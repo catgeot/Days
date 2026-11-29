@@ -19,6 +19,7 @@ import {
 } from '../../pages/Home/lib/exploreMonthlyPicks.js';
 import { resolveTravelSpotFromSearchQuery } from '../../utils/travelSpotResolve.js';
 import { buildGygActivitiesSearchQuery } from '../../components/PlaceCard/tabs/planner/locationRules.js';
+import { resolveTourPlaceQuery } from './tourHomonymGuard.js';
 import { canShowMrtTnaStrip, resolveMrtTnaQuery } from '../../utils/mrtTnaQuery.js';
 import { buildGygPlannerCmp, getGygHomeUrl, getMrtSearchUrl } from '../../utils/affiliate.js';
 import { GYG_PARTNER_ID } from '../../utils/gygAffiliateLinks.js';
@@ -124,6 +125,7 @@ export function resolveKnownServiceRegion(input) {
 export function isTourRegionSupported(location) {
   if (!location || typeof location !== 'object') return false;
   if (canShowMrtTnaStrip(location)) return true;
+  if (resolveTourPlaceQuery(location)?.liveEmpty) return true;
   return Boolean(buildGygActivitiesSearchQuery(location));
 }
 
@@ -143,6 +145,14 @@ export function resolveTourWidgetTarget(location) {
   }
   const query = buildGygActivitiesSearchQuery(location);
   if (!query) {
+    if (resolveTourPlaceQuery(location)?.liveEmpty) {
+      return {
+        kind: 'gyg',
+        query: null,
+        cmp: buildGygPlannerCmp(location),
+        partnerId: GYG_PARTNER_ID,
+      };
+    }
     return { kind: 'none', query: null, cmp: null, partnerId: null };
   }
   return {

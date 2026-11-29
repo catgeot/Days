@@ -56,7 +56,7 @@ const HOMONYM_CITIES = [
     names: ['cambridge'],
     homes: [
       { countries: ['united kingdom', 'uk', 'england', '영국'], lat: 52.2053, lng: 0.1218, km: 40, query: null, tokens: ['cambridge'] },
-      { countries: ['united states', 'usa', 'us', '미국'], lat: 42.3736, lng: -71.1097, km: 25, query: 'Cambridge MA', tokens: ['cambridge ma', 'massachusetts', '보스턴', 'boston'] },
+      { countries: ['united states', 'usa', 'us', '미국'], lat: 42.3736, lng: -71.1097, km: 25, query: 'Boston Cambridge', tokens: ['boston cambridge', 'cambridge', 'massachusetts', '보스턴', 'boston', 'harvard'] },
     ],
   },
   {
@@ -89,7 +89,16 @@ const HOMONYM_CITIES = [
     names: ['alexandria'],
     homes: [
       { countries: ['egypt', '이집트'], lat: 31.2001, lng: 29.9187, km: 40, query: null, tokens: ['alexandria'] },
-      { countries: ['united states', 'usa', 'us', '미국'], lat: 38.8048, lng: -77.0469, km: 25, query: 'Alexandria VA', tokens: ['alexandria va', 'virginia', '버지니아'] },
+      {
+        countries: ['united states', 'usa', 'us', '미국'],
+        lat: 38.8048,
+        lng: -77.0469,
+        km: 25,
+        query: 'Alexandria VA',
+        tokens: ['alexandria', 'virginia', '버지니아', 'washington', 'national mall'],
+        directFallback: true,
+        fallback: { query: 'National Mall', labelKo: '워싱턴 DC', labelEn: 'Washington DC' },
+      },
     ],
   },
   {
@@ -134,6 +143,7 @@ function norm(value) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     .replace(/[()（）]/g, ' ')
     .replace(/[^a-z0-9가-힣\s-]+/g, ' ')
     .replace(/[-_]+/g, ' ')
@@ -258,6 +268,18 @@ function matchesRomblonVillage(location) {
 }
 
 function planFromHome(home) {
+  if (home?.directFallback && home.fallback?.query) {
+    return {
+      displayEn: null,
+      replaceDisplay: false,
+      query: home.query || home.fallback.query,
+      matchTokens: home.tokens || [norm(home.fallback.query)],
+      fallback: home.fallback,
+      blockBare: false,
+      directFallback: true,
+      liveEmpty: false,
+    };
+  }
   if (!home?.query) return null;
   return {
     displayEn: null,
@@ -266,6 +288,8 @@ function planFromHome(home) {
     matchTokens: home.tokens || [norm(home.query)],
     fallback: null,
     blockBare: false,
+    directFallback: false,
+    liveEmpty: false,
   };
 }
 
@@ -278,23 +302,25 @@ function planFromHome(home) {
  *   matchTokens: string[],
  *   fallback: { query: string, labelKo: string, labelEn: string } | null,
  *   blockBare: boolean,
+ *   directFallback: boolean,
+ *   liveEmpty: boolean,
  * } | null}
  */
 export function resolveTourPlaceQuery(location) {
   if (!location || typeof location !== 'object') return null;
 
   if (matchesTinian(location)) {
+    // Widget q=Tinian, q=Saipan, and q=Northern Mariana Islands all return
+    // unrelated places (Tiananmen, Fansipan, Seychelles). No parent iframe.
     return {
       displayEn: 'Tinian',
       replaceDisplay: true,
       query: 'Tinian',
       matchTokens: ['tinian', '티니안'],
-      fallback: {
-        query: 'Saipan',
-        labelKo: '사이판',
-        labelEn: 'Saipan',
-      },
+      fallback: null,
       blockBare: false,
+      directFallback: false,
+      liveEmpty: true,
     };
   }
 
@@ -310,6 +336,8 @@ export function resolveTourPlaceQuery(location) {
         labelEn: 'Philippines',
       },
       blockBare: false,
+      directFallback: true,
+      liveEmpty: false,
     };
   }
 
@@ -332,6 +360,8 @@ export function resolveTourPlaceQuery(location) {
       matchTokens: [norm(inner)],
       fallback: null,
       blockBare: false,
+      directFallback: false,
+      liveEmpty: false,
     };
   }
 
@@ -342,6 +372,8 @@ export function resolveTourPlaceQuery(location) {
     matchTokens: [],
     fallback: null,
     blockBare: true,
+    directFallback: false,
+    liveEmpty: false,
   };
 }
 
@@ -378,20 +410,40 @@ function textHits(blob, tokens) {
  * @param {Array<string | object> | null | undefined} products
  * @param {string | null | undefined} [passedQuery]
  */
-export function selectTourListing(location, products, passedQuery) {
-  const plan = resolveTourPlaceQuery(location);
-  const query = String(passedQuery || plan?.query || '').trim() || null;
-  const displayEn = plan?.replaceDisplay ? plan.displayEn : null;
-
-  if (plan?.blockBare) {
+function liveListing(plan, displayEn) {
+  if (plan?.liveEmpty) {
     return { status: 'empty', query: null, products: [], label: null, displayEn };
   }
+  if (plan?.directFallback && plan.fallback?.query) {
+    return {
+      status: 'fallback',
+      query: plan.fallback.query,
+      products: null,
+      label: plan.fallback,
+      displayEn,
+    };
+  }
+  return null;
+}
+
+export function selectTourListing(location, products, passedQuery) {
+  const plan = resolveTourPlaceQuery(location);
+  const passed = String(passedQuery || '').trim() || null;
+  const plannedQuery = String(plan?.query || '').trim() || null;
+  const query = passed || plannedQuery;
+  const displayEn = plan?.replaceDisplay ? plan.displayEn : null;
 
   if (!Array.isArray(products)) {
-    if (!query) {
+    const live = liveListing(plan, displayEn);
+    if (live) return live;
+    if (plan?.blockBare || !query) {
       return { status: 'empty', query: null, products: [], label: null, displayEn };
     }
     return { status: 'primary', query, products: null, label: null, displayEn };
+  }
+
+  if (plan?.blockBare) {
+    return { status: 'empty', query: null, products: [], label: null, displayEn };
   }
 
   const tokens = plan?.matchTokens?.length
@@ -399,15 +451,13 @@ export function selectTourListing(location, products, passedQuery) {
     : [query, location?.name, location?.name_en, location?.country_en].filter(Boolean);
   const matched = products.filter((product) => textHits(productBlob(product), tokens));
   if (matched.length) {
-    return { status: 'primary', query, products: matched, label: null, displayEn };
+    const kept = plan?.query && (plan.liveEmpty || plan.directFallback || plan.replaceDisplay)
+      ? plan.query
+      : query;
+    return { status: 'primary', query: kept, products: matched, label: null, displayEn };
   }
 
-  const onPlannedPlace =
-    !plan?.query ||
-    !query ||
-    norm(query) === norm(plan.query) ||
-    norm(query).includes(norm(plan.query));
-  if (onPlannedPlace && plan?.fallback?.query) {
+  if (plan?.directFallback && plan.fallback?.query) {
     return {
       status: 'fallback',
       query: plan.fallback.query,
@@ -425,13 +475,19 @@ export function homonymAuditRow(location) {
   const head = norm(splitParen(raw).head);
   const city = HOMONYM_CITIES.find((row) => row.names.includes(head));
   const plan = resolveTourPlaceQuery(location);
-  const query = plan?.blockBare ? '' : plan?.query || raw;
+  const query = plan?.liveEmpty
+    ? ''
+    : plan?.directFallback
+      ? (plan.fallback?.query || '')
+      : plan?.blockBare
+        ? ''
+        : plan?.query || raw;
   let risk = 'none';
   if (city) {
     const home = matchingHome(city, location);
     const bare = norm(query) === head;
-    if (plan?.query && norm(plan.query) !== head) risk = 'fixed';
-    else if (plan?.blockBare) risk = 'fixed';
+    if (plan?.liveEmpty || plan?.directFallback || plan?.blockBare) risk = 'fixed';
+    else if (plan?.query && norm(plan.query) !== head) risk = 'fixed';
     else if (!home && bare) risk = 'high';
     else if (home?.query && bare) risk = 'high';
     else risk = 'ok';

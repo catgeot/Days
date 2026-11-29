@@ -33,9 +33,10 @@ test('Tinian globe label — subtitle and tour query use Tinian, not San Jose', 
   const { primaryName, secondaryName } = getPlaceTitleLines(location);
   assert.equal(primaryName, '티니안');
   assert.equal(secondaryName, 'Tinian');
-  const query = buildGygActivitiesSearchQuery(location);
-  assert.equal(query, 'Tinian');
-  assert.doesNotMatch(query, /san jose/i);
+  assert.equal(buildGygActivitiesSearchQuery(location), null);
+  const live = selectTourListing(location);
+  assert.equal(live.status, 'empty');
+  assert.equal(live.query, null);
 });
 
 test('Tinian stored English "San Jose (Tinian)" does not survive into the card or the query', () => {
@@ -51,7 +52,10 @@ test('Tinian stored English "San Jose (Tinian)" does not survive into the card o
   };
   const { secondaryName } = getPlaceTitleLines(location);
   assert.equal(secondaryName, 'Tinian');
-  assert.equal(buildGygActivitiesSearchQuery(location), 'Tinian');
+  assert.equal(buildGygActivitiesSearchQuery(location), null);
+  const live = selectTourListing(location);
+  assert.equal(live.status, 'empty');
+  assert.equal(live.query, null);
 });
 
 test('unrelated San Jose products are dropped; parent region is the fallback', () => {
@@ -70,11 +74,12 @@ test('unrelated San Jose products are dropped; parent region is the fallback', (
     },
   ];
   const wrong = selectTourListing(location, yosemite, 'San Jose (Tinian)');
-  assert.equal(wrong.status, 'fallback');
-  assert.equal(wrong.query, 'Saipan');
-  assert.equal(wrong.label.labelKo, '사이판');
+  assert.equal(wrong.status, 'empty');
+  assert.equal(wrong.query, null);
   assert.deepEqual(wrong.products, []);
-  assert.doesNotMatch(JSON.stringify(wrong.products), /요세미티|Yosemite|San Jose/i);
+  const live = selectTourListing(location);
+  assert.equal(live.status, 'empty');
+  assert.equal(live.query, null);
 
   const tinianTours = [{ title: 'Tinian North Field historical tour', location: 'Tinian' }];
   const right = selectTourListing(location, tinianTours, 'Tinian');
@@ -118,8 +123,8 @@ test('famous default cities keep a bare tour query', () => {
 
 test('clear homonym settlements query the local place, not the famous city', () => {
   const cases = [
-    ['boston-cambridge', 'Cambridge MA'],
-    ['washington-dc-alexandria', 'Alexandria VA'],
+    ['boston-cambridge', 'Boston Cambridge'],
+    ['washington-dc-alexandria', 'National Mall'],
     ['hobart-kingston', 'Kingston Tasmania'],
     ['london-richmond', 'Richmond London'],
   ];
@@ -158,5 +163,16 @@ test('place catalog has no bare homonym tour query outside its home city', () =>
     lng: 145.63,
   });
   assert.equal(tinian.fixed, true);
-  assert.equal(tinian.query, 'Tinian');
+  assert.equal(tinian.query, '');
+  const romblon = {
+    name: '롬블론',
+    name_ko: '롬블론',
+    name_en: 'San Jose',
+    country_en: 'Philippines',
+  };
+  const romblonLive = selectTourListing(romblon);
+  assert.equal(romblonLive.status, 'fallback');
+  assert.equal(romblonLive.query, 'Philippines');
+  assert.equal(romblonLive.label.labelKo, '필리핀');
+  assert.equal(buildGygActivitiesSearchQuery(romblon), 'Philippines');
 });

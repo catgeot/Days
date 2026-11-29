@@ -102,6 +102,8 @@ export const buildGygActivitiesSearchQuery = (location) => {
     }
 
     const planned = resolveTourPlaceQuery(location);
+    if (planned?.liveEmpty) return null;
+    if (planned?.directFallback && planned.fallback?.query) return planned.fallback.query;
     if (planned?.query) return planned.query;
     if (planned?.blockBare) return planned.fallback?.query || null;
 
