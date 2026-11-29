@@ -7,7 +7,8 @@
  *
  * Feasibility: same canonical country and ≤ 180 km, plus sourced cross-border
  * links in CURATED_NEARBY_LINKS. See gygNearbyFallback.js.
- * A candidate is kept only when its own verdict is "on".
+ * A candidate is kept only when its own verdict is "on" and its live top 3
+ * stay in the target city (RELEVANCE_EXCLUDED_QUERIES).
  * liveEmpty origins (Tinian) are included even though the probe skips them.
  */
 import { writeFileSync } from 'node:fs';
@@ -23,6 +24,8 @@ import {
   canonCountry,
   haversineKm,
   hasNearbyCoords,
+  isRelevanceExcludedQuery,
+  RELEVANCE_EXCLUDED_QUERIES,
   selectCuratedCandidates,
   selectNearbyCandidates,
 } from '../src/shared/serviceRegion/gygNearbyFallback.js';
@@ -118,7 +121,9 @@ export function buildNearbyFallbackMap(
   const onQuery = (place) => {
     const entry = byKey.get(normActivitiesFrameKey(place?.q));
     if (entry?.v !== 'on') return '';
-    return String(entry.q || place.q || '').trim();
+    const probed = String(entry.q || place.q || '').trim();
+    if (isRelevanceExcludedQuery(probed)) return '';
+    return probed;
   };
 
   const empty = [];
@@ -194,8 +199,9 @@ export function buildNearbyFallbackMap(
       sameCountry: true,
       crossBorder: 'curated-link-with-source',
       requireVerdict: 'on',
+      relevanceExcluded: RELEVANCE_EXCLUDED_QUERIES,
       notes:
-        'Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. Cross-border candidates come only from CURATED_NEARBY_LINKS, each with an https source, and only when the destination verdict is on. liveEmpty origins such as Tinian are included even though the probe does not query them.',
+        'Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. Cross-border candidates come only from CURATED_NEARBY_LINKS, each with an https source, and only when the destination verdict is on. liveEmpty origins such as Tinian are included even though the probe does not query them. Queries in relevanceExcluded are verdict on but their live top 3 products are outside the target city, so they are not offered.',
     },
     summary: {
       frameEmpty: empty.length - liveEmpty,

@@ -8,14 +8,20 @@
     "sameCountry": true,
     "crossBorder": "curated-link-with-source",
     "requireVerdict": "on",
-    "notes": "Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. Cross-border candidates come only from CURATED_NEARBY_LINKS, each with an https source, and only when the destination verdict is on. liveEmpty origins such as Tinian are included even though the probe does not query them."
+    "relevanceExcluded": [
+      "Saipan American Memorial Park",
+      "Maipú",
+      "Museo de la Memoria",
+      "Puente Alto"
+    ],
+    "notes": "Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. Cross-border candidates come only from CURATED_NEARBY_LINKS, each with an https source, and only when the destination verdict is on. liveEmpty origins such as Tinian are included even though the probe does not query them. Queries in relevanceExcluded are verdict on but their live top 3 products are outside the target city, so they are not offered."
   },
   "summary": {
     "frameEmpty": 127,
     "liveEmpty": 1,
     "considered": 128,
-    "nearby": 15,
-    "stillEmpty": 113
+    "nearby": 3,
+    "stillEmpty": 125
   },
   "stillEmpty": [
     {
@@ -94,6 +100,17 @@
       "nearestCountry": "Thailand",
       "nearestKm": 318,
       "reject": "cross-border-no-curated-link"
+    },
+    {
+      "name": "찰란카노아",
+      "nameEn": "Chalan Kanoa",
+      "q": "Chalan Kanoa",
+      "kind": "settlement",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 203.8,
+      "reject": "same-country-over-180km"
     },
     {
       "name": "추크 라군",
@@ -226,6 +243,17 @@
       "nearestCountry": "Azerbaijan",
       "nearestKm": 547.7,
       "reject": "cross-border-no-curated-link"
+    },
+    {
+      "name": "가라판",
+      "nameEn": "Garapan",
+      "q": "Garapan",
+      "kind": "settlement",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 210.4,
+      "reject": "same-country-over-180km"
     },
     {
       "name": "가지푸르",
@@ -877,6 +905,94 @@
       "reject": "cross-border-no-curated-link"
     },
     {
+      "name": "사이판",
+      "nameEn": "Saipan",
+      "q": "Saipan",
+      "kind": "spot",
+      "countryEn": "Northern Mariana Islands",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 210.1,
+      "reject": "cross-border-no-curated-link"
+    },
+    {
+      "name": "사이판",
+      "nameEn": "Saipan",
+      "q": "Saipan",
+      "kind": "hub",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 209.1,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 만세절벽",
+      "nameEn": "Saipan Banzai Cliff",
+      "q": "Saipan Banzai Cliff",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 223.2,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 금지섬 전망대",
+      "nameEn": "Saipan Bird Island Overlook",
+      "q": "Saipan Bird Island Overlook",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 220.4,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 Grotto",
+      "nameEn": "Saipan Grotto",
+      "q": "Saipan Grotto",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 220.4,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 마나가하 섬",
+      "nameEn": "Saipan Managaha Island",
+      "q": "Saipan Managaha Island",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 213.4,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 마이크로 비치",
+      "nameEn": "Saipan Micro Beach",
+      "q": "Saipan Micro Beach",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 210.6,
+      "reject": "same-country-over-180km"
+    },
+    {
+      "name": "사이판 자살절벽",
+      "nameEn": "Saipan Suicide Cliff",
+      "q": "Saipan Suicide Cliff",
+      "kind": "attr",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 218.2,
+      "reject": "same-country-over-180km"
+    },
+    {
       "name": "사바르",
       "nameEn": "Savar",
       "q": "Savar",
@@ -1064,6 +1180,17 @@
       "reject": "cross-border-no-curated-link"
     },
     {
+      "name": "수수페",
+      "nameEn": "Susupe",
+      "q": "Susupe",
+      "kind": "settlement",
+      "countryEn": "USA",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 204.3,
+      "reject": "same-country-over-180km"
+    },
+    {
       "name": "테헤란",
       "nameEn": "Tehran",
       "q": "Tehran",
@@ -1185,6 +1312,17 @@
       "reject": "cross-border-no-curated-link"
     },
     {
+      "name": "티니안",
+      "nameEn": "Tinian",
+      "q": "Tinian",
+      "kind": "label",
+      "countryEn": "Northern Mariana Islands",
+      "nearestOn": "Guam Two Lovers Point",
+      "nearestCountry": "USA",
+      "nearestKm": 185.5,
+      "reject": "curated-destination-not-on"
+    },
+    {
       "name": "베네수엘라",
       "nameEn": "Venezuela",
       "q": "Venezuela",
@@ -1264,46 +1402,6 @@
   ],
   "places": [
     {
-      "slug": "saipan-chalan-kanoa",
-      "q": "Chalan Kanoa",
-      "name": "찰란카노아",
-      "nameEn": "Chalan Kanoa",
-      "kind": "settlement",
-      "lat": 15.15,
-      "lng": 145.7,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 7.4,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "saipan-garapan",
-      "q": "Garapan",
-      "name": "가라판",
-      "nameEn": "Garapan",
-      "kind": "settlement",
-      "lat": 15.207,
-      "lng": 145.72,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 0.8,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
       "slug": "",
       "q": "Mercado Central",
       "name": "산티아고 중앙시장",
@@ -1348,166 +1446,6 @@
       ]
     },
     {
-      "slug": "saipan",
-      "q": "Saipan",
-      "name": "사이판",
-      "nameEn": "Saipan",
-      "kind": "spot",
-      "lat": 15.1909,
-      "lng": 145.7467,
-      "countryEn": "Northern Mariana Islands",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 3.9,
-          "reason": "same-island-label",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan",
-      "name": "사이판",
-      "nameEn": "Saipan",
-      "kind": "hub",
-      "lat": 15.1778,
-      "lng": 145.7505,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 5.2,
-          "reason": "same-country-180km",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Banzai Cliff",
-      "name": "사이판 만세절벽",
-      "nameEn": "Saipan Banzai Cliff",
-      "kind": "attr",
-      "lat": 15.2869,
-      "lng": 145.8181,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 13.3,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Bird Island Overlook",
-      "name": "사이판 금지섬 전망대",
-      "nameEn": "Saipan Bird Island Overlook",
-      "kind": "attr",
-      "lat": 15.2594,
-      "lng": 145.8156,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 11.5,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Grotto",
-      "name": "사이판 Grotto",
-      "nameEn": "Saipan Grotto",
-      "kind": "attr",
-      "lat": 15.2553,
-      "lng": 145.8236,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 12.1,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Managaha Island",
-      "name": "사이판 마나가하 섬",
-      "nameEn": "Saipan Managaha Island",
-      "kind": "attr",
-      "lat": 15.2417,
-      "lng": 145.7125,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 3.2,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Micro Beach",
-      "name": "사이판 마이크로 비치",
-      "nameEn": "Saipan Micro Beach",
-      "kind": "attr",
-      "lat": 15.2115,
-      "lng": 145.7158,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 0.5,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "",
-      "q": "Saipan Suicide Cliff",
-      "name": "사이판 자살절벽",
-      "nameEn": "Saipan Suicide Cliff",
-      "kind": "attr",
-      "lat": 15.2497,
-      "lng": 145.7908,
-      "countryEn": "USA",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 8.6,
-          "reason": "same-parent",
-          "kind": "attr"
-        }
-      ]
-    },
-    {
       "slug": "santiago-san-bernardo",
       "q": "San Bernardo",
       "name": "산베르나르도",
@@ -1518,34 +1456,34 @@
       "countryEn": "Chile",
       "candidates": [
         {
-          "q": "Maipú",
-          "name": "마이푸",
-          "nameEn": "Maipú",
-          "km": 10.5,
-          "reason": "same-parent",
-          "kind": "settlement"
-        },
-        {
-          "q": "Puente Alto",
-          "name": "푸엔테알토",
-          "nameEn": "Puente Alto",
-          "km": 11.7,
-          "reason": "same-parent",
-          "kind": "settlement"
-        },
-        {
-          "q": "Museo de la Memoria",
-          "name": "산티아고 기억 박물관",
-          "nameEn": "Museo de la Memoria",
-          "km": 16,
-          "reason": "same-parent",
-          "kind": "attr"
-        },
-        {
           "q": "Palacio de La Moneda",
           "name": "산티아고 라 모네다",
           "nameEn": "Palacio de La Moneda",
           "km": 17.1,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Cerro Santa Lucía",
+          "name": "산티아고 산타 루시아",
+          "nameEn": "Cerro Santa Lucía",
+          "km": 17.7,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Santiago Plaza de Armas",
+          "name": "산티아고 아르마스 광장",
+          "nameEn": "Santiago Plaza de Armas",
+          "km": 17.8,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Bellavista",
+          "name": "산티아고 벨라비스타",
+          "nameEn": "Bellavista",
+          "km": 18.7,
           "reason": "same-parent",
           "kind": "attr"
         }
@@ -1561,14 +1499,6 @@
       "lng": -70.6693,
       "countryEn": "Chile",
       "candidates": [
-        {
-          "q": "Museo de la Memoria",
-          "name": "산티아고 기억 박물관",
-          "nameEn": "Museo de la Memoria",
-          "km": 1,
-          "reason": "same-country-180km",
-          "kind": "attr"
-        },
         {
           "q": "Palacio de La Moneda",
           "name": "산티아고 라 모네다",
@@ -1592,58 +1522,16 @@
           "km": 2.6,
           "reason": "same-country-180km",
           "kind": "attr"
-        }
-      ]
-    },
-    {
-      "slug": "saipan-susupe",
-      "q": "Susupe",
-      "name": "수수페",
-      "nameEn": "Susupe",
-      "kind": "settlement",
-      "lat": 15.15,
-      "lng": 145.71,
-      "countryEn": "USA",
-      "candidates": [
+        },
         {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판 아메리칸 메모리얼 파크",
-          "nameEn": "Saipan American Memorial Park",
-          "km": 7.2,
-          "reason": "same-parent",
+          "q": "Bellavista",
+          "name": "산티아고 벨라비스타",
+          "nameEn": "Bellavista",
+          "km": 3.7,
+          "reason": "same-country-180km",
           "kind": "attr"
         }
       ]
-    },
-    {
-      "slug": "tinian",
-      "q": "Tinian",
-      "name": "티니안",
-      "nameEn": "Tinian",
-      "kind": "label",
-      "lat": 15,
-      "lng": 145.63,
-      "countryEn": "Northern Mariana Islands",
-      "candidates": [
-        {
-          "q": "Saipan American Memorial Park",
-          "name": "사이판",
-          "nameEn": "Saipan",
-          "km": 25.6,
-          "reason": "curated-flight",
-          "kind": "attr",
-          "source": "https://www.starmarianasair.com/flights-schedules",
-          "sourceNote": "Star Marianas Air published timetable: daily Saipan–Tinian (S2 1201–1210 and S2 2101–2110).",
-          "via": "Saipan American Memorial Park"
-        }
-      ],
-      "liveEmpty": true,
-      "aliases": [
-        "tinian",
-        "san jose tinian",
-        "티니안"
-      ],
-      "matchKm": 80
     }
   ]
 }

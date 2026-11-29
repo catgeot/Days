@@ -304,13 +304,13 @@ test('nearby fallback notice, chips, empty, own tours, and parent fallback', asy
       assertView(node) {
         const notice = node.querySelector('[data-tour-nearby-fallback]');
         assert.ok(notice);
-        assert.match(notice.textContent, /산티아고 투어가 없어 가까운 산티아고 기억 박물관 투어를 보여 드려요/);
+        assert.match(notice.textContent, /산티아고 투어가 없어 가까운 산티아고 라 모네다 투어를 보여 드려요/);
         const chips = [...node.querySelectorAll('[data-tour-nearby-chip]')];
         assert.ok(chips.length >= 2);
         assert.equal(chips[0].getAttribute('aria-pressed'), 'true');
         assert.equal(chips[0].style.minHeight, '44px');
         assert.equal(chips[0].style.minWidth, '44px');
-        assert.equal(node.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Museo de la Memoria');
+        assert.equal(node.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Palacio de La Moneda');
         assert.equal(node.querySelector('[data-tour-region-fallback]'), null);
         return chips[1];
       },
@@ -326,8 +326,8 @@ test('nearby fallback notice, chips, empty, own tours, and parent fallback', asy
   await act(async () => {
     secondChip.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   });
-  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Palacio de La Moneda');
-  assert.match(container.querySelector('[data-tour-nearby-fallback]').textContent, /산티아고 라 모네다/);
+  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Santiago Plaza de Armas');
+  assert.match(container.querySelector('[data-tour-nearby-fallback]').textContent, /산티아고 아르마스 광장/);
 
   async function show(location) {
     await act(async () => {
@@ -344,10 +344,9 @@ test('nearby fallback notice, chips, empty, own tours, and parent fallback', asy
     lat: 14.97,
     lng: 145.63,
   });
-  assert.match(container.textContent, /티니안 투어가 없어 가까운 사이판 투어를 보여 드려요/);
-  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Saipan American Memorial Park');
-  assert.match(container.querySelector('[data-tour-nearby-chip]')?.textContent || '', /사이판/);
-  assert.equal(container.querySelector('[data-tour-nearby-chip]')?.style.minHeight, '44px');
+  assert.match(container.textContent, /이 장소와 맞는 투어가 없어요/);
+  assert.equal(container.querySelector('[data-tour-nearby-chip]'), null);
+  assert.equal(container.querySelector('[data-gyg-q]'), null);
   assert.equal(container.querySelector('[data-tour-region-fallback]'), null);
 
   await show({

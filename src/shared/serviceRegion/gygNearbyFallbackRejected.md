@@ -11,6 +11,7 @@ Each row is a place that still renders the empty tour state. `nearest on` is the
 | Bagan Archaeological Museum | Myanmar | Doi Inthanon (Thailand) | 475.7 | cross-border-no-curated-link |
 | Bogyoke Aung San Market | Myanmar | Doi Inthanon (Thailand) | 318.5 | cross-border-no-curated-link |
 | Botataung Pagoda | Myanmar | Doi Inthanon (Thailand) | 318 | cross-border-no-curated-link |
+| Chalan Kanoa | USA | Guam Two Lovers Point (USA) | 203.8 | same-country-over-180km |
 | Chuuk Lagoon | Federated States of Micronesia | Guam Talofofo Falls (USA) | 1014.3 | cross-border-no-curated-link |
 | Dhaka | Bangladesh | Dakshineswar Kali Temple (India) | 246.1 | cross-border-no-curated-link |
 | Dhaka Ahsan Manzil | Bangladesh | Dakshineswar Kali Temple (India) | 239.9 | cross-border-no-curated-link |
@@ -23,6 +24,7 @@ Each row is a place that still renders the empty tour state. `nearest on` is the
 | Dhammayangyi Temple | Myanmar | Doi Inthanon (Thailand) | 474 | cross-border-no-curated-link |
 | Diego Garcia | Indian Ocean | Maldives (Maldives) | 1173.1 | non-country |
 | Eslamshahr | Iran | Baku Flame Towers (Azerbaijan) | 547.7 | cross-border-no-curated-link |
+| Garapan | USA | Guam Two Lovers Point (USA) | 210.4 | same-country-over-180km |
 | Gazipur | Bangladesh | Dakshineswar Kali Temple (India) | 258.3 | cross-border-no-curated-link |
 | Greenland | Greenland | Reykjavik Old Town (Iceland) | 1193.5 | cross-border-no-curated-link |
 | Hlaingthaya | Myanmar | Doi Inthanon (Thailand) | 319.9 | cross-border-no-curated-link |
@@ -82,6 +84,14 @@ Each row is a place that still renders the empty tour state. `nearest on` is the
 | Saint Petersburg Peter and Paul Fortress | Russia | Nastola (Finland) | 264.9 | cross-border-no-curated-link |
 | Saint Petersburg St. Isaac's Cathedral | Russia | Nastola (Finland) | 265.2 | cross-border-no-curated-link |
 | Saint Petersburg Summer Garden | Russia | Nastola (Finland) | 266.2 | cross-border-no-curated-link |
+| Saipan | Northern Mariana Islands | Guam Two Lovers Point (USA) | 210.1 | cross-border-no-curated-link |
+| Saipan | USA | Guam Two Lovers Point (USA) | 209.1 | same-country-over-180km |
+| Saipan Banzai Cliff | USA | Guam Two Lovers Point (USA) | 223.2 | same-country-over-180km |
+| Saipan Bird Island Overlook | USA | Guam Two Lovers Point (USA) | 220.4 | same-country-over-180km |
+| Saipan Grotto | USA | Guam Two Lovers Point (USA) | 220.4 | same-country-over-180km |
+| Saipan Managaha Island | USA | Guam Two Lovers Point (USA) | 213.4 | same-country-over-180km |
+| Saipan Micro Beach | USA | Guam Two Lovers Point (USA) | 210.6 | same-country-over-180km |
+| Saipan Suicide Cliff | USA | Guam Two Lovers Point (USA) | 218.2 | same-country-over-180km |
 | Savar | Bangladesh | Dakshineswar Kali Temple (India) | 236.5 | cross-border-no-curated-link |
 | Shahin Shahr | Iran | Lusail (Qatar) | 827.3 | cross-border-no-curated-link |
 | Shahriar | Iran | Baku Flame Towers (Azerbaijan) | 533.6 | cross-border-no-curated-link |
@@ -99,6 +109,7 @@ Each row is a place that still renders the empty tour state. `nearest on` is the
 | St. Helena | St. Helena | Robben Island (South Africa) | 3120.7 | cross-border-no-curated-link |
 | Sulamani Temple Bagan | Myanmar | Doi Inthanon (Thailand) | 473.5 | cross-border-no-curated-link |
 | Sule Pagoda | Myanmar | Doi Inthanon (Thailand) | 318.6 | cross-border-no-curated-link |
+| Susupe | USA | Guam Two Lovers Point (USA) | 204.3 | same-country-over-180km |
 | Tehran | Iran | Baku Flame Towers (Azerbaijan) | 537 | cross-border-no-curated-link |
 | Tehran Azadi Tower | Iran | Baku Flame Towers (Azerbaijan) | 534.8 | cross-border-no-curated-link |
 | Tehran Golestan Palace | Iran | Baku Flame Towers (Azerbaijan) | 538.7 | cross-border-no-curated-link |
@@ -110,6 +121,7 @@ Each row is a place that still renders the empty tour state. `nearest on` is the
 | Thanlyin | Myanmar | Doi Inthanon (Thailand) | 312 | cross-border-no-curated-link |
 | Thatbyinnyu Temple | Myanmar | Doi Inthanon (Thailand) | 475.3 | cross-border-no-curated-link |
 | Timbuktu | Mali | Ait Ourir (Morocco) | 1711.5 | cross-border-no-curated-link |
+| Tinian | Northern Mariana Islands | Guam Two Lovers Point (USA) | 185.5 | curated-destination-not-on |
 | Venezuela | Venezuela | Turbaco (Colombia) | 930.9 | cross-border-no-curated-link |
 | Vladivostok | Russia | Acheng (China) | 474.5 | cross-border-no-curated-link |
 | Yakutsk | Russia | Harbin (China) | 1816 | cross-border-no-curated-link |

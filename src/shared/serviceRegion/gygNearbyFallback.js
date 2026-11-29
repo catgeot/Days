@@ -29,6 +29,27 @@ export const NEARBY_SAME_ISLAND_KM = 25;
 export const NEARBY_LIMIT = 4;
 
 /**
+ * Verdict "on" only means the widget frame rendered. These queries' live top 3
+ * products are outside the target city, so the builder must not offer them.
+ * Measured 2026-11-29 against activities.frame (ko-KR, partner LRKVVU4, 3 items).
+ * docs/qa/pr982-resubmit-relevance.md
+ */
+export const RELEVANCE_EXCLUDED_QUERIES = [
+  'Saipan American Memorial Park',
+  'Maipú',
+  'Museo de la Memoria',
+  'Puente Alto',
+];
+
+const RELEVANCE_EXCLUDED_KEYS = new Set(
+  RELEVANCE_EXCLUDED_QUERIES.map((query) => normActivitiesFrameKey(query)),
+);
+
+export function isRelevanceExcludedQuery(query) {
+  return RELEVANCE_EXCLUDED_KEYS.has(normActivitiesFrameKey(query));
+}
+
+/**
  * Named short connections. `toQuery` must be a verdict-"on" catalog query.
  * `from` matches the empty place's q / name / slug. Display labels are the
  * island the schedule flies to; the iframe query stays `toQuery`.

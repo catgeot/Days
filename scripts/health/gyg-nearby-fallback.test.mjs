@@ -5,6 +5,7 @@ import { normActivitiesFrameKey } from '../../src/shared/serviceRegion/gygActivi
 import { selectTourListing } from '../../src/shared/serviceRegion/tourHomonymGuard.js';
 import {
   canonCountry,
+  isRelevanceExcludedQuery,
   selectCuratedCandidates,
   selectNearbyCandidates,
 } from '../../src/shared/serviceRegion/gygNearbyFallback.js';
@@ -227,8 +228,12 @@ test('committed nearby map matches the offline rule', () => {
   assert.equal(nearbyMap.summary.frameEmpty, 127);
   assert.equal(nearbyMap.summary.liveEmpty, 1);
   assert.equal(nearbyMap.summary.nearby + nearbyMap.summary.stillEmpty, nearbyMap.summary.considered);
-  assert.equal(nearbyMap.summary.nearby, 15);
-  assert.equal(nearbyMap.summary.stillEmpty, 113);
+  assert.equal(nearbyMap.summary.nearby, 3);
+  assert.equal(nearbyMap.summary.stillEmpty, 125);
+  assert.deepEqual(
+    nearbyMap.places.map((place) => place.q),
+    ['Mercado Central', 'San Bernardo', 'Santiago'],
+  );
   assert.equal(
     nearbyMap.places.some((place) => place.q === 'Diego Garcia' || place.q === 'Fukuoka'),
     false,
@@ -249,11 +254,21 @@ test('committed nearby map matches the offline rule', () => {
         assert.match(candidate.source, /^https:\/\//);
         assert.ok(candidate.via);
       }
+      assert.equal(isRelevanceExcludedQuery(candidate.q), false);
     }
   }
   const tinianRow = nearbyMap.places.find((place) => place.q === 'Tinian');
-  assert.equal(tinianRow.liveEmpty, true);
-  assert.equal(tinianRow.candidates[0].name, '사이판');
+  assert.equal(tinianRow, undefined);
+  const tinianEmpty = nearbyMap.stillEmpty.find((place) => place.q === 'Tinian');
+  assert.equal(tinianEmpty.reject, 'curated-destination-not-on');
+  assert.equal(
+    nearbyMap.places.find((place) => place.q === 'Santiago').candidates[0].q,
+    'Palacio de La Moneda',
+  );
+  assert.equal(
+    nearbyMap.places.find((place) => place.q === 'Mercado Central').candidates[0].q,
+    'Santiago Plaza de Armas',
+  );
   const diego = nearbyMap.stillEmpty.find((place) => place.q === 'Diego Garcia');
   assert.equal(diego.reject, 'non-country');
   assert.ok(diego.nearestOn);
@@ -317,11 +332,9 @@ test('listing keeps on and parent fallback, and uses nearby only when empty', ()
     lat: 14.97,
     lng: 145.63,
   });
-  assert.equal(tinian.status, 'nearby');
-  assert.equal(tinian.query, 'Saipan American Memorial Park');
-  assert.equal(tinian.label.labelKo, '사이판');
+  assert.equal(tinian.status, 'empty');
+  assert.equal(tinian.query, null);
   assert.equal(tinian.displayEn, 'Tinian');
-  assert.equal(tinian.candidates[0].reason, 'curated-flight');
 
   const sanJoseTinian = selectTourListing({
     slug: 'san-jose-tinian',
@@ -331,8 +344,8 @@ test('listing keeps on and parent fallback, and uses nearby only when empty', ()
     lat: 14.97,
     lng: 145.63,
   });
-  assert.equal(sanJoseTinian.status, 'nearby');
-  assert.equal(sanJoseTinian.query, 'Saipan American Memorial Park');
+  assert.equal(sanJoseTinian.status, 'empty');
+  assert.equal(sanJoseTinian.query, null);
   assert.equal(sanJoseTinian.displayEn, 'Tinian');
 
   const santiago = selectTourListing({
@@ -345,9 +358,13 @@ test('listing keeps on and parent fallback, and uses nearby only when empty', ()
     lng: -70.6693,
   });
   assert.equal(santiago.status, 'nearby');
-  assert.equal(santiago.query, 'Museo de la Memoria');
-  assert.equal(santiago.label.labelKo, '산티아고 기억 박물관');
+  assert.equal(santiago.query, 'Palacio de La Moneda');
+  assert.equal(santiago.label.labelKo, '산티아고 라 모네다');
   assert.ok(santiago.candidates.length >= 2);
+  assert.equal(
+    santiago.candidates.some((row) => row.query === 'Museo de la Memoria'),
+    false,
+  );
 
   const frame = {
     version: 1,
