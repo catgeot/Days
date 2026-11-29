@@ -493,7 +493,9 @@
       "listRegionAria": "투어 목록",
       "listFullscreenAria": "투어 전체 목록",
       "scrollTopAria": "맨 위로",
-      "scrollTop": "맨 위"
+      "scrollTop": "맨 위",
+      "noMatchingTours": "이 장소와 맞는 투어가 없어요",
+      "regionFallback": "{{place}} 투어가 없어 {{region}} 투어를 보여 드려요"
     },
     "serviceRegion": {
       "placeholder": "도시·지역 이름 입력 (예: 방콕)",

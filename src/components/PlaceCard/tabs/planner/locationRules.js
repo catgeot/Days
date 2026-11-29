@@ -1,5 +1,7 @@
 // 플래너 지역별 제휴/노출 규칙 단일 관리 파일
 
+import { resolveTourPlaceQuery } from '../../../../shared/serviceRegion/tourHomonymGuard.js';
+
 export const GYG_CITY_CONFIGS = [
     { locationId: '2008', keys: ['mount-everest', '에베레스트', 'everest'] },
     { locationId: '168995', keys: ['costa-rica', '코스타리카', 'costa rica'] },
@@ -98,6 +100,10 @@ export const buildGygActivitiesSearchQuery = (location) => {
     if (slug && GYG_ACTIVITIES_Q_BY_SLUG[slug]) {
         return GYG_ACTIVITIES_Q_BY_SLUG[slug];
     }
+
+    const planned = resolveTourPlaceQuery(location);
+    if (planned?.query) return planned.query;
+    if (planned?.blockBare) return planned.fallback?.query || null;
 
     const cityEn = String(
         location?.name_en || location?.curation_data?.locationEn || ''

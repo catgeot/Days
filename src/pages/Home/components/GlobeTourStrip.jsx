@@ -189,7 +189,12 @@ export default function GlobeTourStrip({
       useMrtTna,
       location?.slug,
       location?.name,
+      location?.name_ko,
       location?.name_en,
+      location?.country,
+      location?.country_en,
+      location?.lat,
+      location?.lng,
       location?.curation_data?.locationEn,
     ]
   );

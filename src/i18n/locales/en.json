@@ -723,7 +723,9 @@
       "listRegionAria": "Tour list",
       "listFullscreenAria": "Full tour list",
       "scrollTopAria": "Scroll to top",
-      "scrollTop": "Top"
+      "scrollTop": "Top",
+      "noMatchingTours": "No tours match this place",
+      "regionFallback": "No {{place}} tours — showing {{region}}"
     },
     "serviceRegion": {
       "placeholder": "City or region (e.g. Bangkok)",
