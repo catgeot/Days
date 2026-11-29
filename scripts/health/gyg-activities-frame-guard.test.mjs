@@ -152,3 +152,45 @@ test('committed activities.frame map wires off-topic queries to a parent or empt
   assert.equal(live.status, 'fallback');
   assert.equal(live.query, queries[normActivitiesFrameKey(off.fb)].q);
 });
+
+test('Hangul alias keys survive normalization', () => {
+  assert.equal(normActivitiesFrameKey('후쿠오카'), '후쿠오카');
+  assert.equal(normActivitiesFrameKey('São Paulo'), 'sao paulo');
+});
+
+test('Fukuoka keeps its own tours; Romblon falls back; Diego Garcia stays empty', () => {
+  const fukuoka = selectTourListing({
+    slug: 'fukuoka',
+    name: '후쿠오카',
+    name_en: 'Fukuoka',
+    country: '일본',
+    country_en: 'Japan',
+    lat: 33.5902,
+    lng: 130.4017,
+  }, undefined, 'Fukuoka');
+  assert.equal(fukuoka.status, 'primary');
+  assert.equal(fukuoka.query, '후쿠오카');
+
+  const romblon = selectTourListing({
+    name: '롬블론',
+    name_en: 'Romblon',
+    country: '필리핀',
+    country_en: 'Philippines',
+    lat: 12.5789,
+    lng: 122.2706,
+  });
+  assert.equal(romblon.status, 'fallback');
+  assert.equal(romblon.query, 'Philippines');
+
+  const diego = selectTourListing({
+    slug: 'diego-garcia',
+    name: '디에고 가르시아',
+    name_en: 'Diego Garcia',
+    country: '영국령 인도양 지역',
+    country_en: 'Indian Ocean',
+    lat: -7.3195,
+    lng: 72.4229,
+  }, undefined, 'Diego Garcia');
+  assert.equal(diego.status, 'empty');
+  assert.equal(diego.query, null);
+});

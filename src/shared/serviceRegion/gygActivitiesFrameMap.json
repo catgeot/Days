@@ -4,9 +4,9 @@
   "summary": {
     "places": 4896,
     "uniqueQueries": 4817,
-    "onTopic": 4014,
-    "fallback": 807,
-    "empty": 75,
+    "onTopic": 3981,
+    "fallback": 788,
+    "empty": 127,
     "unprobed": 0,
     "examples": {
       "fallback": [
@@ -16,18 +16,38 @@
           "query": "Romblon",
           "fallback": "Philippines",
           "sample": [
-            "Chateau of Rambouillet Entrance Ticket",
-            "Sylt: Round-Trip or 1-Way Passenger Ferry to Rømø, Denmark"
+            "랑부이예 성 입장권",
+            "질트: 덴마크 뢰묠까지 왕복 또는 편도 승객 페리"
           ]
         },
         {
-          "name": "잉카 트레일",
+          "name": "안다만 제도",
           "kind": "spot",
-          "query": "Inca Trail",
-          "fallback": "Peru",
+          "query": "Andaman Islands",
+          "fallback": "India",
           "sample": [
-            "Mallorca Island Tour with Boat, Train, Tram and Bus",
-            "Mallorca Longevity Workshop – The Secret of Longevity in Mallorca"
+            "푸켓: 멋진 안다만해, 피피, 마야 & 마이톤 섬",
+            "아만다 럭셔리 크루즈 - 하롱과 란하베이 여러 날 크루즈"
+          ]
+        },
+        {
+          "name": "크리스마스 섬",
+          "kind": "spot",
+          "query": "Christmas Island",
+          "fallback": "Australia",
+          "sample": [
+            "레이캬비크: 아이슬란드 전통을 만나는 크리스마스 워킹 투어",
+            "레이캬비크 크리스마스 음식 투어"
+          ]
+        },
+        {
+          "name": "보르네오",
+          "kind": "spot",
+          "query": "Borneo",
+          "fallback": "Malaysia",
+          "sample": [
+            "보르네오의 유목민 국경 지역: 말레이시아 • 브루나이 • 인도네시아",
+            "바이런 베이: 럭셔리 브런치 강 크루즈"
           ]
         },
         {
@@ -36,28 +56,8 @@
           "query": "Carstensz Pyramid",
           "fallback": "Indonesia",
           "sample": [
-            "Basilica Cistern Fast-Track Entry Ticket & Audio Guide",
-            "Cairo: Giza Pyramids Skip-the-Line Fast Entry Pass"
-          ]
-        },
-        {
-          "name": "후쿠오카",
-          "kind": "spot",
-          "query": "Fukuoka",
-          "fallback": "Japan",
-          "sample": [
-            "South Phu Quoc: Pro Snorkeling by Speedboat – Max 12 Pax",
-            "Koh Rong Boat Tour: Snorkeling, Fishing, Sunset, and Plankton"
-          ]
-        },
-        {
-          "name": "대마도",
-          "kind": "spot",
-          "query": "Tsushima (Daemado)",
-          "fallback": "Japan",
-          "sample": [
-            "Dynamic Tokyo: Full-Day/Tea Experience, Buffet Lunch & Cruise",
-            "Madame Tussauds Entry Ticket"
+            "예레바탄 사라이 패스트트랙 입장권 & 오디오 가이드",
+            "카이로: 기자 피라미드 우선 입장 패스"
           ]
         },
         {
@@ -66,18 +66,8 @@
           "query": "Cocos (Keeling) Islands",
           "fallback": "Australia",
           "sample": [
-            "Gold Coast: Snorkel with Sea Turtles at Cook Island",
-            "Koggala Lake Kayaking Adventure with Cinnamon Island Visit"
-          ]
-        },
-        {
-          "name": "후쿠오카",
-          "kind": "hub",
-          "query": "Fukuoka",
-          "fallback": "Japan",
-          "sample": [
-            "South Phu Quoc: Pro Snorkeling by Speedboat – Max 12 Pax",
-            "Koh Rong Boat Tour: Snorkeling, Fishing, Sunset, and Plankton"
+            "골드코스트: 쿡섬에서 바다거북과 함께하는 스노클링",
+            "코갈라 호수 카약 어드벤처 & 시나몬 섬 방문"
           ]
         },
         {
@@ -86,8 +76,8 @@
           "query": "Pori",
           "fallback": "Finland",
           "sample": [
-            "Kayaking Route: Porís de Candelaria - Cueva Bonita",
-            "Bus Connection between Pula and Poreč"
+            "풀라와 포레치 간 버스 교통편",
+            "푼타: 파로스 & 안티파로스 크루즈, 수영 & 점심 식사"
           ]
         },
         {
@@ -96,18 +86,8 @@
           "query": "Canterbury",
           "fallback": "United Kingdom",
           "sample": [
-            "Kaikoura: Whale Watching Cruise",
-            "Lake Tekapo: Alpine Stargazing Experience with a Guide"
-          ]
-        },
-        {
-          "name": "고아",
-          "kind": "hub",
-          "query": "Goa",
-          "fallback": "India",
-          "sample": [
-            "Genoa: Aquarium of Genoa Entry Ticket",
-            "From Genova: Portofino Return Transfer by Open-Top Bus"
+            "카이코우라: 고래 관람 크루즈",
+            "테카포 호수: 가이드와 함께하는 알파인 별 관측 체험하기"
           ]
         },
         {
@@ -116,18 +96,38 @@
           "query": "Karachi",
           "fallback": "Pakistan",
           "sample": [
-            "Chachapoyas: Karajía Sarcophagi & Quiocta Cave Tour",
-            "Kochi: Kathakali Evening Dance Show w/ Dinner & Transfer"
+            "차차포야스: 카라히아 석관 & 키옥타 동굴 투어",
+            "코치: 카타칼리 이브닝 댄스 쇼 & 저녁 식사 & 교통편"
           ]
         },
         {
-          "name": "쓰시마",
+          "name": "이슬라마바드",
           "kind": "hub",
-          "query": "Tsushima",
-          "fallback": "Japan",
+          "query": "Islamabad",
+          "fallback": "Pakistan",
           "sample": [
-            "Shenzhen: Xiaomeisha Resort Beach Entry Ticket",
-            "Nikko: Toshogu Shrine Ticket (Exchange at Tobu Nikko Station)"
+            "이슬람 문명 센터(티켓 및 전통 음식 포함)",
+            "터키 이슬람 예술 박물관: 입장권 & 오디오 가이드"
+          ]
+        },
+        {
+          "name": "다안",
+          "kind": "settlement",
+          "query": "Da'an",
+          "fallback": "Taipei",
+          "sample": [
+            "나바라의 중세 노선: 올리테, 우후에, 카스티요 데 하비에르, 마리아 데 레이레",
+            "팜플로나 출발: 레이레 수도원 & 하비에르성 가이드 투어"
+          ]
+        },
+        {
+          "name": "스린",
+          "kind": "settlement",
+          "query": "Shilin",
+          "fallback": "Taipei",
+          "sample": [
+            "쿤밍: 석림 티켓 & PDF 여행 가이드",
+            "쿤밍: 창후호 가이드 워킹 투어(사니족 전설 이야기)"
           ]
         }
       ],
@@ -137,8 +137,8 @@
           "kind": "spot",
           "query": "Palau",
           "sample": [
-            "From Sardinia: La Maddalena Archipelago Full-Day Boat Tour",
-            "From Palau or La Maddalena: catamaran trip to La Maddalena"
+            "사르데냐에서 출발: 라 마달레나 군도 종일 보트 투어",
+            "팔라우 또는 라 마다레나에서 출발: 라 마다레나로 가는 쌍동선(카타마란) 여행"
           ]
         },
         {
@@ -146,8 +146,17 @@
           "kind": "spot",
           "query": "Diego Garcia",
           "sample": [
-            "Salvador: 6-Hour Anthropological City Tour with Lunch",
-            "Salvador/BA: Tour to Frades Island and Itaparica"
+            "살바도르: 점심 식사가 포함된 6시간 인류학적 시티 투어",
+            "살바도르/바이아: 프라지스섬 및 이타파리카섬 투어"
+          ]
+        },
+        {
+          "name": "사하라 사막",
+          "kind": "spot",
+          "query": "Sahara Desert",
+          "sample": [
+            "마라케시 출발: 3일 메르주가와 사하라 사막 투어",
+            "마라케시: 투브칼산 정상 2일 트레킹(4,167m, 식사 포함)"
           ]
         },
         {
@@ -155,8 +164,8 @@
           "kind": "spot",
           "query": "Moscow",
           "sample": [
-            "Milan: City Sightseeing Hop-On Hop-Off Bus with Audio Guide",
-            "Milan: Serravalle Designer Outlet Roundtrip Bus Transfer"
+            "밀라노: 오디오 가이드가 있는 시티 관광 홉온홉오프 버스",
+            "밀라노: 세라발레 디자이너 아울렛 왕복 버스 교통편"
           ]
         },
         {
@@ -164,7 +173,16 @@
           "kind": "spot",
           "query": "Midway Atoll",
           "sample": [
-            "Midway, Utah: Horseback Riding Tour with Guide"
+            "유타주 미드웨이: 가이드와 함께하는 승마 투어"
+          ]
+        },
+        {
+          "name": "바간",
+          "kind": "spot",
+          "query": "Bagan",
+          "sample": [
+            "헤론스 크릭: 바고 메이즈 입장권",
+            "바쿠: 구바, 히날리크, 캔디 케인 투어(수제 점심 식사 포함)"
           ]
         },
         {
@@ -172,8 +190,8 @@
           "kind": "spot",
           "query": "St. Helena",
           "sample": [
-            "Beaufort: Historic City Tour by Bus",
-            "Beaufort: Local History and Film Sites Tour by golf cart"
+            "보퍼트: 버스로 떠나는 역사적인 시티 투어",
+            "보퍼트: 골프 카트로 즐기는 지역 역사 및 영화 촬영지 투어"
           ]
         },
         {
@@ -181,26 +199,8 @@
           "kind": "spot",
           "query": "Antarctica",
           "sample": [
-            "Christchurch International Antarctic Centre Entry Tickets",
-            "Barcelona: Immersive Antarctic Exhibition"
-          ]
-        },
-        {
-          "name": "케르겔렌 제도",
-          "kind": "spot",
-          "query": "Kerguelen Islands",
-          "sample": [
-            "Cartagena: 5 Islands Boat Tour with Lunch, Snorkeling, & Bar",
-            "From Hervey Bay: K'gari Island Day Trip with Ferry & Lunch"
-          ]
-        },
-        {
-          "name": "야쿠츠크",
-          "kind": "spot",
-          "query": "Yakutsk",
-          "sample": [
-            "Tokyo: Yakatabune Dinner Cruise, Sukiyaki, Show & Tower Option",
-            "Shanghai: Yaoxue Ice & Snow World"
+            "크라이스트처치 국제 남극 센터 입장권",
+            "바르셀로나: 몰입형 남극 전시회"
           ]
         }
       ]
@@ -229,11 +229,19 @@
     },
     "85 sky tower": {
       "q": "85 Sky Tower",
-      "v": "on"
+      "v": "off",
+      "fb": "Kaohsiung",
+      "ko": "가오슝",
+      "en": "Kaohsiung",
+      "countryEn": "Taiwan"
     },
     "a ma temple": {
       "q": "A-Ma Temple",
-      "v": "on"
+      "v": "off",
+      "fb": "Macau",
+      "ko": "마카오",
+      "en": "Macau",
+      "countryEn": "Macau"
     },
     "aachen": {
       "q": "Aachen",
@@ -293,11 +301,7 @@
     },
     "acheng": {
       "q": "Acheng",
-      "v": "off",
-      "fb": "Harbin",
-      "ko": "하얼빈",
-      "en": "Harbin",
-      "countryEn": "China"
+      "v": "on"
     },
     "achim": {
       "q": "Achim",
@@ -409,7 +413,11 @@
     },
     "al akbar mosque": {
       "q": "Al-Akbar Mosque",
-      "v": "on"
+      "v": "off",
+      "fb": "Surabaya",
+      "ko": "수라바야",
+      "en": "Surabaya",
+      "countryEn": "Indonesia"
     },
     "al azhar park": {
       "q": "Al-Azhar Park",
@@ -429,7 +437,11 @@
     },
     "al hair": {
       "q": "Al Hair",
-      "v": "on"
+      "v": "off",
+      "fb": "Riyadh",
+      "ko": "리야드",
+      "en": "Riyadh",
+      "countryEn": "Saudi Arabia"
     },
     "al jalali fort": {
       "q": "Al Jalali Fort",
@@ -445,7 +457,11 @@
     },
     "al rahma floating mosque": {
       "q": "Al Rahma Floating Mosque",
-      "v": "on"
+      "v": "off",
+      "fb": "Jeddah",
+      "ko": "제다",
+      "en": "Jeddah",
+      "countryEn": "Saudi Arabia"
     },
     "al rayyan": {
       "q": "Al Rayyan",
@@ -493,7 +509,11 @@
     },
     "albrecht durer house": {
       "q": "Albrecht Durer House",
-      "v": "on"
+      "v": "off",
+      "fb": "Nuremberg",
+      "ko": "뉘른베르크",
+      "en": "Nuremberg",
+      "countryEn": "Germany"
     },
     "albufeira": {
       "q": "Albufeira",
@@ -501,11 +521,7 @@
     },
     "alcala de guadaira": {
       "q": "Alcala de Guadaira",
-      "v": "off",
-      "fb": "Seville",
-      "ko": "세비야",
-      "en": "Seville",
-      "countryEn": "Spain"
+      "v": "on"
     },
     "alcala de henares": {
       "q": "Alcala de Henares",
@@ -742,9 +758,6 @@
     "ananda temple bagan": {
       "q": "Ananda Temple Bagan",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "anarkali bazaar": {
@@ -757,7 +770,11 @@
     },
     "anau": {
       "q": "Anau",
-      "v": "on"
+      "v": "off",
+      "fb": "Bora Bora",
+      "ko": "보라보라",
+      "en": "Bora Bora",
+      "countryEn": "French Polynesia"
     },
     "anchorage": {
       "q": "Anchorage",
@@ -785,7 +802,11 @@
     },
     "andaman islands": {
       "q": "Andaman Islands",
-      "v": "on"
+      "v": "off",
+      "fb": "India",
+      "ko": "인도",
+      "en": "India",
+      "countryEn": "India"
     },
     "andean sanctuaries museum": {
       "q": "Andean Sanctuaries Museum",
@@ -1006,19 +1027,11 @@
     },
     "arnoldstein": {
       "q": "Arnoldstein",
-      "v": "off",
-      "fb": "Villach",
-      "ko": "필라흐",
-      "en": "Villach",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "arnstadt": {
       "q": "Arnstadt",
-      "v": "off",
-      "fb": "Erfurt",
-      "ko": "에르푸르트",
-      "en": "Erfurt",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "aros aarhus art museum": {
       "q": "ARoS Aarhus Art Museum",
@@ -1042,7 +1055,11 @@
     },
     "art deco historic district": {
       "q": "Art Deco Historic District",
-      "v": "on"
+      "v": "off",
+      "fb": "Miami",
+      "ko": "마이애미",
+      "en": "Miami",
+      "countryEn": "USA"
     },
     "art institute of chicago": {
       "q": "Art Institute of Chicago",
@@ -1157,7 +1174,7 @@
       "v": "on"
     },
     "atsuta jingu": {
-      "q": "Atsuta Jingu",
+      "q": "아츠타 신궁",
       "v": "on"
     },
     "aubagne": {
@@ -1214,7 +1231,11 @@
     },
     "aurora": {
       "q": "Aurora",
-      "v": "on"
+      "v": "off",
+      "fb": "Denver",
+      "ko": "덴버",
+      "en": "Denver",
+      "countryEn": "USA"
     },
     "austin": {
       "q": "Austin",
@@ -1358,11 +1379,13 @@
     },
     "bagan": {
       "q": "Bagan",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Myanmar"
     },
     "bagan archaeological museum": {
       "q": "Bagan Archaeological Museum",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Myanmar"
     },
     "bagheria": {
       "q": "Bagheria",
@@ -1450,7 +1473,11 @@
     },
     "bale": {
       "q": "Bale",
-      "v": "on"
+      "v": "off",
+      "fb": "Rovinj",
+      "ko": "로비니",
+      "en": "Rovinj",
+      "countryEn": "Croatia"
     },
     "bali": {
       "q": "Bali",
@@ -1498,7 +1525,11 @@
     },
     "ban jelacic square": {
       "q": "Ban Jelačić Square",
-      "v": "on"
+      "v": "off",
+      "fb": "Zagreb",
+      "ko": "자그레브",
+      "en": "Zagreb",
+      "countryEn": "Croatia"
     },
     "ban nam khem tsunami memorial park": {
       "q": "Ban Nam Khem Tsunami Memorial Park",
@@ -1535,22 +1566,30 @@
     "bang niang market": {
       "q": "Bang Niang Market",
       "v": "off",
-      "fb": "Khao Lak",
-      "ko": "카오락",
-      "en": "Khao Lak",
+      "fb": "Thailand",
+      "ko": "태국",
+      "en": "Thailand",
       "countryEn": "Thailand"
     },
     "bang pa in": {
       "q": "Bang Pa-in",
-      "v": "on"
+      "v": "off",
+      "fb": "Ayutthaya",
+      "ko": "아유타야",
+      "en": "Ayutthaya",
+      "countryEn": "Thailand"
     },
     "bang pa in palace": {
-      "q": "Bang Pa-In Palace",
+      "q": "아유타야 방파인궁",
       "v": "on"
     },
     "bang sai": {
       "q": "Bang Sai",
-      "v": "on"
+      "v": "off",
+      "fb": "Ayutthaya",
+      "ko": "아유타야",
+      "en": "Ayutthaya",
+      "countryEn": "Thailand"
     },
     "bang sak beach": {
       "q": "Bang Sak Beach",
@@ -1625,12 +1664,8 @@
       "countryEn": "Spain"
     },
     "barbican plymouth": {
-      "q": "Barbican Plymouth",
-      "v": "off",
-      "fb": "Plymouth",
-      "ko": "플리머스",
-      "en": "Plymouth",
-      "countryEn": "United Kingdom"
+      "q": "플리머스 바비칸",
+      "v": "on"
     },
     "barcelona": {
       "q": "Barcelona",
@@ -1738,7 +1773,11 @@
     },
     "basilica of saint sernin": {
       "q": "Basilica of Saint-Sernin",
-      "v": "on"
+      "v": "off",
+      "fb": "Toulouse",
+      "ko": "툴루즈",
+      "en": "Toulouse",
+      "countryEn": "France"
     },
     "basilica of san petronio bologna": {
       "q": "Basilica of San Petronio Bologna",
@@ -1850,11 +1889,7 @@
     },
     "beaney house museum": {
       "q": "Beaney House Museum",
-      "v": "off",
-      "fb": "United Kingdom",
-      "ko": "영국",
-      "en": "United Kingdom",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "beaumont leys": {
       "q": "Beaumont Leys",
@@ -1878,7 +1913,11 @@
     },
     "beeston": {
       "q": "Beeston",
-      "v": "on"
+      "v": "off",
+      "fb": "Nottingham",
+      "ko": "노팅엄",
+      "en": "Nottingham",
+      "countryEn": "United Kingdom"
     },
     "beethoven house bonn": {
       "q": "Beethoven House Bonn",
@@ -1886,15 +1925,15 @@
     },
     "begnas": {
       "q": "Begnas",
-      "v": "on"
+      "v": "off",
+      "fb": "Pokhara",
+      "ko": "포카라",
+      "en": "Pokhara",
+      "countryEn": "Nepal"
     },
     "beibei": {
       "q": "Beibei",
-      "v": "off",
-      "fb": "Chongqing",
-      "ko": "충칭",
-      "en": "Chongqing",
-      "countryEn": "China"
+      "v": "on"
     },
     "beidendorf": {
       "q": "Beidendorf",
@@ -1950,14 +1989,10 @@
     },
     "belisce": {
       "q": "Belišće",
-      "v": "off",
-      "fb": "Osijek",
-      "ko": "오시예크",
-      "en": "Osijek",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "bell tower": {
-      "q": "Bell Tower",
+      "q": "시안 종루",
       "v": "on"
     },
     "bellagio fountains": {
@@ -1998,7 +2033,11 @@
     },
     "belvedere palace weimar": {
       "q": "Belvedere Palace Weimar",
-      "v": "on"
+      "v": "off",
+      "fb": "Weimar",
+      "ko": "바이마르",
+      "en": "Weimar",
+      "countryEn": "Germany"
     },
     "belvedere park tunis": {
       "q": "Belvedere Park Tunis",
@@ -2050,11 +2089,7 @@
     },
     "bergisch gladbach": {
       "q": "Bergisch Gladbach",
-      "v": "off",
-      "fb": "Cologne",
-      "ko": "쾰른",
-      "en": "Cologne",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "bergisel ski jump": {
       "q": "Bergisel Ski Jump",
@@ -2109,12 +2144,8 @@
       "v": "on"
     },
     "bibliotheca alexandrina": {
-      "q": "Bibliotheca Alexandrina",
-      "v": "off",
-      "fb": "Alexandria",
-      "ko": "알렉산드리아",
-      "en": "Alexandria",
-      "countryEn": "Egypt"
+      "q": "알렉산드리아 도서관",
+      "v": "on"
     },
     "big ben": {
       "q": "Big Ben",
@@ -2134,7 +2165,11 @@
     },
     "bijia mountain": {
       "q": "Bijia Mountain",
-      "v": "on"
+      "v": "off",
+      "fb": "Shenzhen",
+      "ko": "선전",
+      "en": "Shenzhen",
+      "countryEn": "China"
     },
     "bilbao": {
       "q": "Bilbao",
@@ -2150,7 +2185,11 @@
     },
     "binh thanh": {
       "q": "Binh Thanh",
-      "v": "on"
+      "v": "off",
+      "fb": "Ho Chi Minh City",
+      "ko": "호찌민",
+      "en": "Ho Chi Minh City",
+      "countryEn": "Vietnam"
     },
     "binnenalster": {
       "q": "Binnenalster",
@@ -2186,7 +2225,11 @@
     },
     "bishan": {
       "q": "Bishan",
-      "v": "on"
+      "v": "off",
+      "fb": "Chongqing",
+      "ko": "충칭",
+      "en": "Chongqing",
+      "countryEn": "China"
     },
     "bishoftu": {
       "q": "Bishoftu",
@@ -2274,7 +2317,11 @@
     },
     "blue mosque": {
       "q": "Blue Mosque",
-      "v": "on"
+      "v": "off",
+      "fb": "Istanbul",
+      "ko": "이스탄불",
+      "en": "Istanbul",
+      "countryEn": "Turkey"
     },
     "bo kaap": {
       "q": "Bo-Kaap",
@@ -2298,7 +2345,11 @@
     },
     "bodenheim": {
       "q": "Bodenheim",
-      "v": "on"
+      "v": "off",
+      "fb": "Mainz",
+      "ko": "마인츠",
+      "en": "Mainz",
+      "countryEn": "Germany"
     },
     "bodleian library": {
       "q": "Bodleian Library",
@@ -2325,12 +2376,8 @@
       "v": "on"
     },
     "bogd khan palace museum": {
-      "q": "Bogd Khan Palace Museum",
-      "v": "off",
-      "fb": "Ulaanbaatar",
-      "ko": "울란바토르",
-      "en": "Ulaanbaatar",
-      "countryEn": "Mongolia"
+      "q": "보그드 칸 궁전 박물관",
+      "v": "on"
     },
     "bogota": {
       "q": "Bogotá",
@@ -2375,11 +2422,19 @@
     },
     "boom": {
       "q": "Boom",
-      "v": "on"
+      "v": "off",
+      "fb": "Antwerp",
+      "ko": "앤트워프",
+      "en": "Antwerp",
+      "countryEn": "Belgium"
     },
     "bootle": {
       "q": "Bootle",
-      "v": "on"
+      "v": "off",
+      "fb": "Liverpool",
+      "ko": "리버풀",
+      "en": "Liverpool",
+      "countryEn": "United Kingdom"
     },
     "bora bora": {
       "q": "Bora Bora",
@@ -2411,7 +2466,11 @@
     },
     "borneo": {
       "q": "Borneo",
-      "v": "on"
+      "v": "off",
+      "fb": "Malaysia",
+      "ko": "말레이시아",
+      "en": "Malaysia",
+      "countryEn": "Malaysia"
     },
     "borobudur": {
       "q": "Borobudur",
@@ -2464,7 +2523,11 @@
     },
     "bottcherstrasse": {
       "q": "Bottcherstrasse",
-      "v": "on"
+      "v": "off",
+      "fb": "Bremen",
+      "ko": "브레멘",
+      "en": "Bremen",
+      "countryEn": "Germany"
     },
     "bou inania madrasa": {
       "q": "Bou Inania Madrasa",
@@ -2520,7 +2583,11 @@
     },
     "brandon": {
       "q": "Brandon",
-      "v": "on"
+      "v": "off",
+      "fb": "Tampa",
+      "ko": "탬파",
+      "en": "Tampa",
+      "countryEn": "USA"
     },
     "brandon hill bristol": {
       "q": "Brandon Hill Bristol",
@@ -2596,7 +2663,11 @@
     },
     "brighton beach": {
       "q": "Brighton Beach",
-      "v": "on"
+      "v": "off",
+      "fb": "Brighton",
+      "ko": "브라이턴",
+      "en": "Brighton",
+      "countryEn": "United Kingdom"
     },
     "brighton marina": {
       "q": "Brighton Marina",
@@ -2640,15 +2711,15 @@
     },
     "brodwino": {
       "q": "Brodwino",
-      "v": "on"
+      "v": "off",
+      "fb": "Sopot",
+      "ko": "소포트",
+      "en": "Sopot",
+      "countryEn": "Poland"
     },
     "brookline": {
       "q": "Brookline",
-      "v": "off",
-      "fb": "Boston",
-      "ko": "보스턴",
-      "en": "Boston",
-      "countryEn": "USA"
+      "v": "on"
     },
     "brooklyn": {
       "q": "Brooklyn",
@@ -2672,11 +2743,7 @@
     },
     "bruehlsche terrasse": {
       "q": "Bruehlsche Terrasse",
-      "v": "off",
-      "fb": "Dresden",
-      "ko": "드레스덴",
-      "en": "Dresden",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "bruges": {
       "q": "Bruges",
@@ -2791,12 +2858,8 @@
       "countryEn": "Uzbekistan"
     },
     "bunk art": {
-      "q": "Bunk'Art",
-      "v": "off",
-      "fb": "Tirana",
-      "ko": "티라나",
-      "en": "Tirana",
-      "countryEn": "Albania"
+      "q": "티라나 벙크아트",
+      "v": "on"
     },
     "burano": {
       "q": "Burano",
@@ -2864,7 +2927,11 @@
     },
     "bygdoy": {
       "q": "Bygdoy",
-      "v": "on"
+      "v": "off",
+      "fb": "Oslo",
+      "ko": "오슬로",
+      "en": "Oslo",
+      "countryEn": "Norway"
     },
     "byward market": {
       "q": "ByWard Market",
@@ -2924,11 +2991,7 @@
     },
     "cakovec": {
       "q": "Čakovec",
-      "v": "off",
-      "fb": "Varaždin",
-      "ko": "바라주딘",
-      "en": "Varaždin",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "cala salada": {
       "q": "Cala Salada",
@@ -3037,9 +3100,9 @@
     "canal city hakata": {
       "q": "Canal City Hakata",
       "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
+      "fb": "Fukuoka",
+      "ko": "후쿠오카",
+      "en": "Fukuoka",
       "countryEn": "Japan"
     },
     "canal du midi toulouse": {
@@ -3124,7 +3187,11 @@
     },
     "cape zanpa": {
       "q": "Cape Zanpa",
-      "v": "on"
+      "v": "off",
+      "fb": "Okinawa",
+      "ko": "오키나와",
+      "en": "Okinawa",
+      "countryEn": "Japan"
     },
     "capilano suspension bridge": {
       "q": "Capilano Suspension Bridge",
@@ -3167,12 +3234,8 @@
       "v": "on"
     },
     "capri island": {
-      "q": "Capri Island",
-      "v": "off",
-      "fb": "Naples",
-      "ko": "나폴리",
-      "en": "Naples",
-      "countryEn": "Italy"
+      "q": "카프리 섬",
+      "v": "on"
     },
     "capuchin catacombs of palermo": {
       "q": "Capuchin Catacombs of Palermo",
@@ -3324,11 +3387,7 @@
     },
     "castillo san felipe": {
       "q": "Castillo San Felipe",
-      "v": "off",
-      "fb": "Cartagena",
-      "ko": "카르타헤나",
-      "en": "Cartagena",
-      "countryEn": "Colombia"
+      "v": "on"
     },
     "castlefield": {
       "q": "Castlefield",
@@ -3408,7 +3467,11 @@
     },
     "cave hill": {
       "q": "Cave Hill",
-      "v": "on"
+      "v": "off",
+      "fb": "Belfast",
+      "ko": "벨파스트",
+      "en": "Belfast",
+      "countryEn": "UK"
     },
     "cavern club": {
       "q": "Cavern Club",
@@ -3416,7 +3479,11 @@
     },
     "caversham": {
       "q": "Caversham",
-      "v": "on"
+      "v": "off",
+      "fb": "Reading",
+      "ko": "레딩",
+      "en": "Reading",
+      "countryEn": "United Kingdom"
     },
     "caversham reading": {
       "q": "Caversham Reading",
@@ -3456,7 +3523,11 @@
     },
     "central market": {
       "q": "Central Market",
-      "v": "on"
+      "v": "off",
+      "fb": "Kuala Lumpur",
+      "ko": "쿠알라룸푸르",
+      "en": "Kuala Lumpur",
+      "countryEn": "Malaysia"
     },
     "central market hall": {
       "q": "Central Market Hall",
@@ -3509,7 +3580,11 @@
     },
     "chandler s ford": {
       "q": "Chandler's Ford",
-      "v": "on"
+      "v": "off",
+      "fb": "Southampton",
+      "ko": "사우스햄튼",
+      "en": "Southampton",
+      "countryEn": "United Kingdom"
     },
     "chandni chowk": {
       "q": "Chandni Chowk",
@@ -3577,7 +3652,11 @@
     },
     "charlton kings": {
       "q": "Charlton Kings",
-      "v": "on"
+      "v": "off",
+      "fb": "Cheltenham",
+      "ko": "첼튼엄",
+      "en": "Cheltenham",
+      "countryEn": "United Kingdom"
     },
     "charminar": {
       "q": "Charminar",
@@ -3592,7 +3671,7 @@
       "v": "on"
     },
     "chateau dif": {
-      "q": "Chateau dIf",
+      "q": "이프 성",
       "v": "on"
     },
     "chateau frontenac": {
@@ -3605,7 +3684,11 @@
     },
     "chaweng": {
       "q": "Chaweng",
-      "v": "on"
+      "v": "off",
+      "fb": "Koh Samui",
+      "ko": "코사무이",
+      "en": "Koh Samui",
+      "countryEn": "Thailand"
     },
     "chaweng beach koh samui": {
       "q": "Chaweng Beach Koh Samui",
@@ -3633,7 +3716,11 @@
     },
     "cheltenham montpellier": {
       "q": "Cheltenham Montpellier",
-      "v": "on"
+      "v": "off",
+      "fb": "Cheltenham",
+      "ko": "첼튼엄",
+      "en": "Cheltenham",
+      "countryEn": "United Kingdom"
     },
     "cheltenham pittville park": {
       "q": "Cheltenham Pittville Park",
@@ -3685,11 +3772,7 @@
     },
     "chenggong": {
       "q": "Chenggong",
-      "v": "off",
-      "fb": "Kunming",
-      "ko": "쿤밍",
-      "en": "Kunming",
-      "countryEn": "China"
+      "v": "on"
     },
     "chengyang": {
       "q": "Chengyang",
@@ -3700,12 +3783,8 @@
       "v": "on"
     },
     "cherni vrah viewpoint": {
-      "q": "Cherni Vrah Viewpoint",
-      "v": "off",
-      "fb": "Sofia",
-      "ko": "소피아",
-      "en": "Sofia",
-      "countryEn": "Bulgaria"
+      "q": "소피아 체르니브르흐 전망",
+      "v": "on"
     },
     "chester": {
       "q": "Chester",
@@ -3745,7 +3824,11 @@
     },
     "chia": {
       "q": "Chía",
-      "v": "on"
+      "v": "off",
+      "fb": "Bogotá",
+      "ko": "보고타",
+      "en": "Bogotá",
+      "countryEn": "Colombia"
     },
     "chiang mai": {
       "q": "Chiang Mai",
@@ -3849,7 +3932,11 @@
     },
     "chong kneas": {
       "q": "Chong Kneas",
-      "v": "on"
+      "v": "off",
+      "fb": "Siem Reap",
+      "ko": "시엠립",
+      "en": "Siem Reap",
+      "countryEn": "Cambodia"
     },
     "chongqing": {
       "q": "Chongqing",
@@ -3897,7 +3984,11 @@
     },
     "christmas island": {
       "q": "Christmas Island",
-      "v": "on"
+      "v": "off",
+      "fb": "Australia",
+      "ko": "호주",
+      "en": "Australia",
+      "countryEn": "Australia"
     },
     "chugiak": {
       "q": "Chugiak",
@@ -3929,7 +4020,8 @@
     },
     "chuuk lagoon": {
       "q": "Chuuk Lagoon",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Federated States of Micronesia"
     },
     "chylonia": {
       "q": "Chylonia",
@@ -3968,7 +4060,7 @@
       "v": "on"
     },
     "citadel of qaitbay": {
-      "q": "Citadel of Qaitbay",
+      "q": "알렉산드리아 카이트베이요새",
       "v": "on"
     },
     "citadel of saladin": {
@@ -4049,7 +4141,11 @@
     },
     "clevedon": {
       "q": "Clevedon",
-      "v": "on"
+      "v": "off",
+      "fb": "Bristol",
+      "ko": "브리스틀",
+      "en": "Bristol",
+      "countryEn": "United Kingdom"
     },
     "cliffords tower york": {
       "q": "Cliffords Tower York",
@@ -4061,11 +4157,19 @@
     },
     "clifton beach karachi": {
       "q": "Clifton Beach Karachi",
-      "v": "on"
+      "v": "off",
+      "fb": "Pakistan",
+      "ko": "파키스탄",
+      "en": "Pakistan",
+      "countryEn": "Pakistan"
     },
     "clifton karachi": {
       "q": "Clifton Karachi",
-      "v": "on"
+      "v": "off",
+      "fb": "Pakistan",
+      "ko": "파키스탄",
+      "en": "Pakistan",
+      "countryEn": "Pakistan"
     },
     "clifton suspension bridge bristol": {
       "q": "Clifton Suspension Bridge Bristol",
@@ -4108,7 +4212,7 @@
       "v": "on"
     },
     "colchester": {
-      "q": "Colchester",
+      "q": "콜체스터",
       "v": "on"
     },
     "colchester castle": {
@@ -4169,7 +4273,11 @@
     },
     "coloane": {
       "q": "Coloane",
-      "v": "on"
+      "v": "off",
+      "fb": "Macau",
+      "ko": "마카오",
+      "en": "Macau",
+      "countryEn": "Macau"
     },
     "cologne": {
       "q": "Cologne",
@@ -4248,7 +4356,7 @@
       "v": "on"
     },
     "convento de la popa": {
-      "q": "Convento de la Popa",
+      "q": "카르타헤나 라 포파 수도원",
       "v": "on"
     },
     "cook islands": {
@@ -4264,12 +4372,8 @@
       "v": "on"
     },
     "cope visitor centre": {
-      "q": "COPE Visitor Centre",
-      "v": "off",
-      "fb": "Vientiane",
-      "ko": "비엔티안",
-      "en": "Vientiane",
-      "countryEn": "Laos"
+      "q": "비엔티안 코프자이케오",
+      "v": "on"
     },
     "copenhagen": {
       "q": "Copenhagen",
@@ -4329,11 +4433,7 @@
     },
     "costessey": {
       "q": "Costessey",
-      "v": "off",
-      "fb": "Norwich",
-      "ko": "노리치",
-      "en": "Norwich",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "cottesloe": {
       "q": "Cottesloe",
@@ -4404,7 +4504,7 @@
       "v": "on"
     },
     "cristo blanco": {
-      "q": "Cristo Blanco",
+      "q": "쿠스코 크리스토 블랑코",
       "v": "on"
     },
     "crivitz": {
@@ -4525,7 +4625,11 @@
     },
     "dali": {
       "q": "Dali",
-      "v": "on"
+      "v": "off",
+      "fb": "Taichung",
+      "ko": "타이중",
+      "en": "Taichung",
+      "countryEn": "Taiwan"
     },
     "dalian": {
       "q": "Dalian",
@@ -4593,7 +4697,11 @@
     },
     "dambwa": {
       "q": "Dambwa",
-      "v": "on"
+      "v": "off",
+      "fb": "Livingstone",
+      "ko": "리빙스톤",
+      "en": "Livingstone",
+      "countryEn": "Zambia"
     },
     "dameisha beach": {
       "q": "Dameisha Beach",
@@ -4672,12 +4780,8 @@
       "v": "on"
     },
     "david sheldrick elephant orphanage": {
-      "q": "David Sheldrick Elephant Orphanage",
-      "v": "off",
-      "fb": "Nairobi",
-      "ko": "나이로비",
-      "en": "Nairobi",
-      "countryEn": "Kenya"
+      "q": "나이로비 데이비드셸드릭코끼리고아원",
+      "v": "on"
     },
     "davis islands": {
       "q": "Davis Islands",
@@ -4741,7 +4845,11 @@
     },
     "dehiwala": {
       "q": "Dehiwala",
-      "v": "on"
+      "v": "off",
+      "fb": "Colombo",
+      "ko": "콜롬보",
+      "en": "Colombo",
+      "countryEn": "Sri Lanka"
     },
     "deira": {
       "q": "Deira",
@@ -4857,74 +4965,55 @@
     },
     "devonport dockyard": {
       "q": "Devonport Dockyard",
-      "v": "on"
+      "v": "off",
+      "fb": "Plymouth",
+      "ko": "플리머스",
+      "en": "Plymouth",
+      "countryEn": "United Kingdom"
     },
     "dhaka": {
       "q": "Dhaka",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Bangladesh"
     },
     "dhaka ahsan manzil": {
       "q": "Dhaka Ahsan Manzil",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka bangladesh national museum": {
       "q": "Dhaka Bangladesh National Museum",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka lalbagh fort": {
       "q": "Dhaka Lalbagh Fort",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka new market": {
       "q": "Dhaka New Market",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka ramna park": {
       "q": "Dhaka Ramna Park",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka sadarghat": {
       "q": "Dhaka Sadarghat",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhaka star mosque": {
       "q": "Dhaka Star Mosque",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "dhammayangyi temple": {
       "q": "Dhammayangyi Temple",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "diamond head": {
@@ -4998,11 +5087,7 @@
     },
     "dobratsch": {
       "q": "Dobratsch",
-      "v": "off",
-      "fb": "Villach",
-      "ko": "필라흐",
-      "en": "Villach",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "dobrota": {
       "q": "Dobrota",
@@ -5014,7 +5099,11 @@
     },
     "doge s palace": {
       "q": "Doge's Palace",
-      "v": "on"
+      "v": "off",
+      "fb": "Venice",
+      "ko": "베네치아",
+      "en": "Venice",
+      "countryEn": "Italy"
     },
     "doha": {
       "q": "Doha",
@@ -5098,11 +5187,7 @@
     },
     "dorf mecklenburg": {
       "q": "Dorf Mecklenburg",
-      "v": "off",
-      "fb": "Wismar",
-      "ko": "비스마르",
-      "en": "Wismar",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "dornbirn": {
       "q": "Dornbirn",
@@ -5138,7 +5223,11 @@
     },
     "dream mall": {
       "q": "Dream Mall",
-      "v": "on"
+      "v": "off",
+      "fb": "Kaohsiung",
+      "ko": "가오슝",
+      "en": "Kaohsiung",
+      "countryEn": "Taiwan"
     },
     "dresden": {
       "q": "Dresden",
@@ -5202,7 +5291,11 @@
     },
     "dufferin terrace": {
       "q": "Dufferin Terrace",
-      "v": "on"
+      "v": "off",
+      "fb": "Quebec City",
+      "ko": "퀘벡시티",
+      "en": "Quebec City",
+      "countryEn": "Canada"
     },
     "duga resa": {
       "q": "Duga Resa",
@@ -5326,11 +5419,7 @@
     },
     "earley": {
       "q": "Earley",
-      "v": "off",
-      "fb": "Reading",
-      "ko": "레딩",
-      "en": "Reading",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "earthquake park": {
       "q": "Earthquake Park",
@@ -5358,7 +5447,11 @@
     },
     "eastleigh": {
       "q": "Eastleigh",
-      "v": "on"
+      "v": "off",
+      "fb": "Southampton",
+      "ko": "사우스햄튼",
+      "en": "Southampton",
+      "countryEn": "United Kingdom"
     },
     "eat street markets brisbane": {
       "q": "Eat Street Markets Brisbane",
@@ -5370,7 +5463,11 @@
     },
     "ec1 science and technology center": {
       "q": "EC1 Science and Technology Center",
-      "v": "on"
+      "v": "off",
+      "fb": "Lodz",
+      "ko": "우치",
+      "en": "Lodz",
+      "countryEn": "Poland"
     },
     "ecatepec": {
       "q": "Ecatepec",
@@ -5426,7 +5523,7 @@
     },
     "egypt": {
       "q": "Egypt",
-      "v": "on"
+      "v": "off"
     },
     "egyptian museum cairo": {
       "q": "Egyptian Museum Cairo",
@@ -5522,7 +5619,11 @@
     },
     "electronic city": {
       "q": "Electronic City",
-      "v": "on"
+      "v": "off",
+      "fb": "Bangalore",
+      "ko": "방갈로르",
+      "en": "Bangalore",
+      "countryEn": "India"
     },
     "elephanta caves": {
       "q": "Elephanta Caves",
@@ -5598,7 +5699,11 @@
     },
     "ensenada zarman beach": {
       "q": "Ensenada Zarman Beach",
-      "v": "on"
+      "v": "off",
+      "fb": "Ushuaia",
+      "ko": "우수아이아",
+      "en": "Ushuaia",
+      "countryEn": "Argentina"
     },
     "entebbe": {
       "q": "Entebbe",
@@ -5699,7 +5804,11 @@
     },
     "ettlingen": {
       "q": "Ettlingen",
-      "v": "on"
+      "v": "off",
+      "fb": "Karlsruhe",
+      "ko": "카를스루에",
+      "en": "Karlsruhe",
+      "countryEn": "Germany"
     },
     "euphrasian basilica": {
       "q": "Euphrasian Basilica",
@@ -5707,7 +5816,11 @@
     },
     "eureka tower": {
       "q": "Eureka Tower",
-      "v": "on"
+      "v": "off",
+      "fb": "Melbourne",
+      "ko": "멜버른",
+      "en": "Melbourne",
+      "countryEn": "Australia"
     },
     "euromast": {
       "q": "Euromast",
@@ -5779,7 +5892,11 @@
     },
     "exmouth": {
       "q": "Exmouth",
-      "v": "on"
+      "v": "off",
+      "fb": "Exeter",
+      "ko": "엑서터",
+      "en": "Exeter",
+      "countryEn": "United Kingdom"
     },
     "exploseum bydgoszcz": {
       "q": "Exploseum Bydgoszcz",
@@ -5791,11 +5908,7 @@
     },
     "faaa": {
       "q": "Faaa",
-      "v": "off",
-      "fb": "Tahiti",
-      "ko": "타히티",
-      "en": "Tahiti",
-      "countryEn": "French Polynesia"
+      "v": "on"
     },
     "faanui": {
       "q": "Faanui",
@@ -5983,11 +6096,7 @@
     },
     "finkenstein": {
       "q": "Finkenstein",
-      "v": "off",
-      "fb": "Villach",
-      "ko": "필라흐",
-      "en": "Villach",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "finland": {
       "q": "Finland",
@@ -6006,16 +6115,12 @@
       "v": "on"
     },
     "fisherman s bastion": {
-      "q": "Fisherman's Bastion",
+      "q": "어부의 요새",
       "v": "on"
     },
     "fisherman s wharf": {
       "q": "Fisherman's Wharf",
-      "v": "off",
-      "fb": "San Francisco",
-      "ko": "샌프란시스코",
-      "en": "San Francisco",
-      "countryEn": "USA"
+      "v": "on"
     },
     "fishermans village bo phut": {
       "q": "Fishermans Village Bo Phut",
@@ -6063,7 +6168,11 @@
     },
     "fo guang shan": {
       "q": "Fo Guang Shan",
-      "v": "on"
+      "v": "off",
+      "fb": "Kaohsiung",
+      "ko": "가오슝",
+      "en": "Kaohsiung",
+      "countryEn": "Taiwan"
     },
     "foginovo beach karlovac": {
       "q": "Foginovo Beach Karlovac",
@@ -6131,7 +6240,11 @@
     },
     "fort st elmo": {
       "q": "Fort St Elmo",
-      "v": "on"
+      "v": "off",
+      "fb": "Valletta",
+      "ko": "발레타",
+      "en": "Valletta",
+      "countryEn": "Malta"
     },
     "fort st george chennai": {
       "q": "Fort St George Chennai",
@@ -6243,11 +6356,7 @@
     },
     "freilassing": {
       "q": "Freilassing",
-      "v": "off",
-      "fb": "Salzburg",
-      "ko": "잘츠부르크",
-      "en": "Salzburg",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "freital": {
       "q": "Freital",
@@ -6327,23 +6436,15 @@
     },
     "fujisaki hachimangu": {
       "q": "Fujisaki Hachimangu",
-      "v": "off",
-      "fb": "Kumamoto",
-      "ko": "구마모토",
-      "en": "Kumamoto",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "fukashi shrine": {
       "q": "Fukashi Shrine",
       "v": "on"
     },
     "fukuoka": {
-      "q": "Fukuoka",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "q": "후쿠오카",
+      "v": "on"
     },
     "fukuoka tower": {
       "q": "Fukuoka Tower",
@@ -6362,16 +6463,12 @@
       "v": "on"
     },
     "furth": {
-      "q": "Furth",
+      "q": "퓌르트",
       "v": "on"
     },
     "fusaki": {
       "q": "Fusaki",
-      "v": "off",
-      "fb": "Ishigaki",
-      "ko": "이시가키",
-      "en": "Ishigaki",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "fusaki beach": {
       "q": "Fusaki Beach",
@@ -6387,7 +6484,11 @@
     },
     "futarasan shrine": {
       "q": "Futarasan Shrine",
-      "v": "on"
+      "v": "off",
+      "fb": "Nikko",
+      "ko": "닛코",
+      "en": "Nikko",
+      "countryEn": "Japan"
     },
     "fuzimiao shopping area": {
       "q": "Fuzimiao Shopping Area",
@@ -6466,12 +6567,8 @@
       "v": "on"
     },
     "gamla stan": {
-      "q": "Gamla Stan",
-      "v": "off",
-      "fb": "Stockholm",
-      "ko": "스톡홀름",
-      "en": "Stockholm",
-      "countryEn": "Sweden"
+      "q": "감라스탄",
+      "v": "on"
     },
     "gamle stavanger": {
       "q": "Gamle Stavanger",
@@ -6495,19 +6592,11 @@
     },
     "ganjingzi": {
       "q": "Ganjingzi",
-      "v": "off",
-      "fb": "Dalian",
-      "ko": "다롄",
-      "en": "Dalian",
-      "countryEn": "China"
+      "v": "on"
     },
     "gaoling": {
       "q": "Gaoling",
-      "v": "off",
-      "fb": "Xi'an",
-      "ko": "시안",
-      "en": "Xi'an",
-      "countryEn": "China"
+      "v": "on"
     },
     "gaomei wetlands": {
       "q": "Gaomei Wetlands",
@@ -6540,7 +6629,11 @@
     },
     "garland": {
       "q": "Garland",
-      "v": "on"
+      "v": "off",
+      "fb": "Dallas",
+      "ko": "달라스",
+      "en": "Dallas",
+      "countryEn": "USA"
     },
     "gas works park": {
       "q": "Gas Works Park",
@@ -6576,18 +6669,11 @@
     },
     "gazi husrev beg mosque": {
       "q": "Gazi Husrev-beg Mosque",
-      "v": "off",
-      "fb": "Sarajevo",
-      "ko": "사라예보",
-      "en": "Sarajevo",
-      "countryEn": "Bosnia and Herzegovina"
+      "v": "on"
     },
     "gazipur": {
       "q": "Gazipur",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "gdansk": {
@@ -6612,11 +6698,7 @@
     },
     "gediminas castle tower": {
       "q": "Gediminas Castle Tower",
-      "v": "off",
-      "fb": "Vilnius",
-      "ko": "빌뉴스",
-      "en": "Vilnius",
-      "countryEn": "Lithuania"
+      "v": "on"
     },
     "gellert hill": {
       "q": "Gellért Hill",
@@ -6648,7 +6730,11 @@
     },
     "george square": {
       "q": "George Square",
-      "v": "on"
+      "v": "off",
+      "fb": "Glasgow",
+      "ko": "글래스고",
+      "en": "Glasgow",
+      "countryEn": "United Kingdom"
     },
     "george town": {
       "q": "George Town",
@@ -6816,7 +6902,11 @@
     },
     "glenorchy": {
       "q": "Glenorchy",
-      "v": "on"
+      "v": "off",
+      "fb": "Hobart",
+      "ko": "호바트",
+      "en": "Hobart",
+      "countryEn": "Australia"
     },
     "glover garden": {
       "q": "Glover Garden",
@@ -6827,12 +6917,8 @@
       "v": "on"
     },
     "goa": {
-      "q": "Goa",
-      "v": "off",
-      "fb": "India",
-      "ko": "인도",
-      "en": "India",
-      "countryEn": "India"
+      "q": "고아",
+      "v": "on"
     },
     "goethe house weimar": {
       "q": "Goethe House Weimar",
@@ -7003,7 +7089,7 @@
       "v": "on"
     },
     "grand palace": {
-      "q": "Grand Palace",
+      "q": "방콕 왕궁",
       "v": "on"
     },
     "grand park of tirana": {
@@ -7088,7 +7174,8 @@
     },
     "greenland": {
       "q": "Greenland",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Greenland"
     },
     "greenwich": {
       "q": "Greenwich",
@@ -7104,11 +7191,7 @@
     },
     "greifswald cathedral": {
       "q": "Greifswald Cathedral",
-      "v": "off",
-      "fb": "Greifswald",
-      "ko": "그라이프스발트",
-      "en": "Greifswald",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "greifswald markt": {
       "q": "Greifswald Markt",
@@ -7172,7 +7255,11 @@
     },
     "grosvenor museum": {
       "q": "Grosvenor Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Chester",
+      "ko": "체스터",
+      "en": "Chester",
+      "countryEn": "United Kingdom"
     },
     "grote markt antwerp": {
       "q": "Grote Markt Antwerp",
@@ -7348,11 +7435,7 @@
     },
     "gusukube": {
       "q": "Gusukube",
-      "v": "off",
-      "fb": "Miyakojima",
-      "ko": "미야코지마",
-      "en": "Miyakojima",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "gutenberg museum mainz": {
       "q": "Gutenberg Museum Mainz",
@@ -7387,12 +7470,8 @@
       "v": "on"
     },
     "haga gothenburg": {
-      "q": "Haga Gothenburg",
-      "v": "off",
-      "fb": "Gothenburg",
-      "ko": "예테보리",
-      "en": "Gothenburg",
-      "countryEn": "Sweden"
+      "q": "예테보리 하가",
+      "v": "on"
     },
     "hagatna": {
       "q": "Hagatna",
@@ -7404,7 +7483,11 @@
     },
     "hagen": {
       "q": "Hagen",
-      "v": "on"
+      "v": "off",
+      "fb": "Dortmund",
+      "ko": "도르트문트",
+      "en": "Dortmund",
+      "countryEn": "Germany"
     },
     "hagia sophia": {
       "q": "Hagia Sophia",
@@ -7412,15 +7495,15 @@
     },
     "haicang": {
       "q": "Haicang",
-      "v": "off",
-      "fb": "Xiamen",
-      "ko": "샤먼",
-      "en": "Xiamen",
-      "countryEn": "China"
+      "v": "on"
     },
     "haitang": {
       "q": "Haitang",
-      "v": "on"
+      "v": "off",
+      "fb": "Sanya",
+      "ko": "산야",
+      "en": "Sanya",
+      "countryEn": "China"
     },
     "hakata": {
       "q": "Hakata",
@@ -7484,11 +7567,7 @@
     },
     "hallstadt": {
       "q": "Hallstadt",
-      "v": "off",
-      "fb": "Bamberg",
-      "ko": "밤베르크",
-      "en": "Bamberg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "halong bay": {
       "q": "Halong Bay",
@@ -7616,7 +7695,11 @@
     },
     "hard": {
       "q": "Hard",
-      "v": "on"
+      "v": "off",
+      "fb": "Bregenz",
+      "ko": "브레겐츠",
+      "en": "Bregenz",
+      "countryEn": "Austria"
     },
     "harestock": {
       "q": "Harestock",
@@ -7684,7 +7767,11 @@
     },
     "hauzenberg": {
       "q": "Hauzenberg",
-      "v": "on"
+      "v": "off",
+      "fb": "Passau",
+      "ko": "파사우",
+      "en": "Passau",
+      "countryEn": "Germany"
     },
     "havana": {
       "q": "Havana",
@@ -7780,7 +7867,11 @@
     },
     "hellesdon": {
       "q": "Hellesdon",
-      "v": "on"
+      "v": "off",
+      "fb": "Norwich",
+      "ko": "노리치",
+      "en": "Norwich",
+      "countryEn": "United Kingdom"
     },
     "helsinki": {
       "q": "Helsinki",
@@ -7847,12 +7938,8 @@
       "v": "on"
     },
     "herrenhausen gardens": {
-      "q": "Herrenhausen Gardens",
-      "v": "off",
-      "fb": "Hannover",
-      "ko": "하노버",
-      "en": "Hannover",
-      "countryEn": "Germany"
+      "q": "헤렌하우젠 정원",
+      "v": "on"
     },
     "herzogenrath": {
       "q": "Herzogenrath",
@@ -7916,15 +8003,15 @@
     },
     "hin ta hin yai rocks": {
       "q": "Hin Ta Hin Yai Rocks",
-      "v": "on"
+      "v": "off",
+      "fb": "Koh Samui",
+      "ko": "코사무이",
+      "en": "Koh Samui",
+      "countryEn": "Thailand"
     },
     "hirakubo lighthouse": {
       "q": "Hirakubo Lighthouse",
-      "v": "off",
-      "fb": "Ishigaki",
-      "ko": "이시가키",
-      "en": "Ishigaki",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "hirara": {
       "q": "Hirara",
@@ -7952,11 +8039,7 @@
     },
     "hitakatsu port": {
       "q": "Hitakatsu Port",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "hlaingthaya": {
       "q": "Hlaingthaya",
@@ -8077,11 +8160,7 @@
     },
     "holy trinity church karlovac": {
       "q": "Holy Trinity Church Karlovac",
-      "v": "off",
-      "fb": "Karlovac",
-      "ko": "카를로바츠",
-      "en": "Karlovac",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "homburg": {
       "q": "Homburg",
@@ -8129,7 +8208,11 @@
     },
     "hoole": {
       "q": "Hoole",
-      "v": "on"
+      "v": "off",
+      "fb": "Chester",
+      "ko": "체스터",
+      "en": "Chester",
+      "countryEn": "United Kingdom"
     },
     "horsens": {
       "q": "Horsens",
@@ -8205,19 +8288,11 @@
     },
     "huangpi": {
       "q": "Huangpi",
-      "v": "off",
-      "fb": "Wuhan",
-      "ko": "우한",
-      "en": "Wuhan",
-      "countryEn": "China"
+      "v": "on"
     },
     "huangqu": {
       "q": "Huangqu",
-      "v": "off",
-      "fb": "Dunhuang",
-      "ko": "둔황",
-      "en": "Dunhuang",
-      "countryEn": "China"
+      "v": "on"
     },
     "huaqing palace": {
       "q": "Huaqing Palace",
@@ -8233,7 +8308,11 @@
     },
     "hukuru miskiy": {
       "q": "Hukuru Miskiy",
-      "v": "on"
+      "v": "off",
+      "fb": "Male",
+      "ko": "말레",
+      "en": "Male",
+      "countryEn": "Maldives"
     },
     "hulan": {
       "q": "Hulan",
@@ -8357,7 +8436,11 @@
     },
     "igls": {
       "q": "Igls",
-      "v": "on"
+      "v": "off",
+      "fb": "Innsbruck",
+      "ko": "인스브루크",
+      "en": "Innsbruck",
+      "countryEn": "Austria"
     },
     "iguazu falls": {
       "q": "Iguazu Falls",
@@ -8404,12 +8487,8 @@
       "v": "on"
     },
     "inca trail": {
-      "q": "Inca Trail",
-      "v": "off",
-      "fb": "Peru",
-      "ko": "페루",
-      "en": "Peru",
-      "countryEn": "Peru"
+      "q": "잉카 트레일",
+      "v": "on"
     },
     "independence hall": {
       "q": "Independence Hall",
@@ -8453,11 +8532,7 @@
     },
     "ingelheim": {
       "q": "Ingelheim",
-      "v": "off",
-      "fb": "Mainz",
-      "ko": "마인츠",
-      "en": "Mainz",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "inglewood calgary": {
       "q": "Inglewood Calgary",
@@ -8563,11 +8638,7 @@
     },
     "isahaya": {
       "q": "Isahaya",
-      "v": "off",
-      "fb": "Nagasaki",
-      "ko": "나가사키",
-      "en": "Nagasaki",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "isezakicho shopping street": {
       "q": "Isezakicho Shopping Street",
@@ -8683,11 +8754,7 @@
     },
     "islamabad pakistan monument": {
       "q": "Islamabad Pakistan Monument",
-      "v": "off",
-      "fb": "Pakistan",
-      "ko": "파키스탄",
-      "en": "Pakistan",
-      "countryEn": "Pakistan"
+      "v": "on"
     },
     "islamabad rawal lake park": {
       "q": "Islamabad Rawal Lake Park",
@@ -8743,7 +8810,11 @@
     },
     "isuien garden": {
       "q": "Isuien Garden",
-      "v": "on"
+      "v": "off",
+      "fb": "Nara",
+      "ko": "나라",
+      "en": "Nara",
+      "countryEn": "Japan"
     },
     "itagui": {
       "q": "Itagüí",
@@ -8754,7 +8825,7 @@
       "v": "on"
     },
     "itmad ud daulah tomb": {
-      "q": "Itmad-ud-Daulah Tomb",
+      "q": "아그라 이티마드우드다울라",
       "v": "on"
     },
     "itsukushima shrine miyajima": {
@@ -8767,19 +8838,11 @@
     },
     "izuhara": {
       "q": "Izuhara",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "izuhara town": {
       "q": "Izuhara Town",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "jabal al qalaa viewpoint": {
       "q": "Jabal Al Qalaa Viewpoint",
@@ -8923,11 +8986,7 @@
     },
     "jiangxia": {
       "q": "Jiangxia",
-      "v": "off",
-      "fb": "Wuhan",
-      "ko": "우한",
-      "en": "Wuhan",
-      "countryEn": "China"
+      "v": "on"
     },
     "jiefangbei": {
       "q": "Jiefangbei",
@@ -8959,11 +9018,7 @@
     },
     "jinning": {
       "q": "Jinning",
-      "v": "off",
-      "fb": "Kunming",
-      "ko": "쿤밍",
-      "en": "Kunming",
-      "countryEn": "China"
+      "v": "on"
     },
     "jinzhou dalian": {
       "q": "Jinzhou Dalian",
@@ -9058,12 +9113,8 @@
       "v": "on"
     },
     "jozenji dori avenue": {
-      "q": "Jozenji-dori Avenue",
-      "v": "off",
-      "fb": "Sendai",
-      "ko": "센다이",
-      "en": "Sendai",
-      "countryEn": "Japan"
+      "q": "센다이 조젠지도리",
+      "v": "on"
     },
     "juhu beach": {
       "q": "Juhu Beach",
@@ -9079,7 +9130,11 @@
     },
     "jurong": {
       "q": "Jurong",
-      "v": "on"
+      "v": "off",
+      "fb": "Nanjing",
+      "ko": "난징",
+      "en": "Nanjing",
+      "countryEn": "China"
     },
     "jurong east": {
       "q": "Jurong East",
@@ -9087,7 +9142,11 @@
     },
     "juselius mausoleum": {
       "q": "Juselius Mausoleum",
-      "v": "on"
+      "v": "off",
+      "fb": "Finland",
+      "ko": "핀란드",
+      "en": "Finland",
+      "countryEn": "Finland"
     },
     "jyvaskyla": {
       "q": "Jyvaskyla",
@@ -9131,11 +9190,7 @@
     },
     "kaeppele wuerzburg": {
       "q": "Kaeppele Wuerzburg",
-      "v": "off",
-      "fb": "Wuerzburg",
-      "ko": "뷔르츠부르크",
-      "en": "Wuerzburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "kahului": {
       "q": "Kahului",
@@ -9163,7 +9218,11 @@
     },
     "kalemegdan fortress": {
       "q": "Kalemegdan Fortress",
-      "v": "on"
+      "v": "off",
+      "fb": "Belgrade",
+      "ko": "베오그라드",
+      "en": "Belgrade",
+      "countryEn": "Serbia"
     },
     "kalyan": {
       "q": "Kalyan",
@@ -9266,11 +9325,7 @@
     },
     "kaneishi castle ruins": {
       "q": "Kaneishi Castle Ruins",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "kanemori red brick warehouse": {
       "q": "Kanemori Red Brick Warehouse",
@@ -9343,11 +9398,7 @@
     },
     "karlikowo": {
       "q": "Karlikowo",
-      "v": "off",
-      "fb": "Sopot",
-      "ko": "소포트",
-      "en": "Sopot",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "karlin": {
       "q": "Karlin",
@@ -9495,11 +9546,7 @@
     },
     "kaufungen": {
       "q": "Kaufungen",
-      "v": "off",
-      "fb": "Kassel",
-      "ko": "카셀",
-      "en": "Kassel",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "kauniainen": {
       "q": "Kauniainen",
@@ -9535,11 +9582,7 @@
     },
     "kechi": {
       "q": "Kechi",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "kegon falls": {
       "q": "Kegon Falls",
@@ -9550,20 +9593,12 @@
       "v": "on"
     },
     "kelham island museum sheffield": {
-      "q": "Kelham Island Museum Sheffield",
-      "v": "off",
-      "fb": "Sheffield",
-      "ko": "셰필드",
-      "en": "Sheffield",
-      "countryEn": "United Kingdom"
+      "q": "셰필드 켈햄 아일랜드 박물관",
+      "v": "on"
     },
     "kelham island sheffield": {
-      "q": "Kelham Island Sheffield",
-      "v": "off",
-      "fb": "Sheffield",
-      "ko": "셰필드",
-      "en": "Sheffield",
-      "countryEn": "United Kingdom"
+      "q": "셰필드 켈햄 아일랜드",
+      "v": "on"
     },
     "kelvin heights": {
       "q": "Kelvin Heights",
@@ -9644,7 +9679,7 @@
     },
     "khao lak": {
       "q": "Khao Lak",
-      "v": "on"
+      "v": "off"
     },
     "khao lak phang nga": {
       "q": "Khao Lak Phang Nga",
@@ -9678,15 +9713,15 @@
     },
     "kibaha": {
       "q": "Kibaha",
-      "v": "off",
-      "fb": "Dar es Salaam",
-      "ko": "다르에스살람",
-      "en": "Dar es Salaam",
-      "countryEn": "Tanzania"
+      "v": "on"
     },
     "kidlington": {
       "q": "Kidlington",
-      "v": "on"
+      "v": "off",
+      "fb": "Oxford",
+      "ko": "옥스퍼드",
+      "en": "Oxford",
+      "countryEn": "United Kingdom"
     },
     "kiel": {
       "q": "Kiel",
@@ -9750,11 +9785,7 @@
     },
     "king richard iii visitor centre": {
       "q": "King Richard III Visitor Centre",
-      "v": "off",
-      "fb": "Leicester",
-      "ko": "레스터",
-      "en": "Leicester",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "king s college chapel": {
       "q": "King's College Chapel",
@@ -9798,7 +9829,11 @@
     },
     "kira": {
       "q": "Kira",
-      "v": "on"
+      "v": "off",
+      "fb": "Kampala",
+      "ko": "캄팔라",
+      "en": "Kampala",
+      "countryEn": "Uganda"
     },
     "kirchzarten": {
       "q": "Kirchzarten",
@@ -9815,11 +9850,7 @@
     },
     "kirjurinluoto": {
       "q": "Kirjurinluoto",
-      "v": "off",
-      "fb": "Finland",
-      "ko": "핀란드",
-      "en": "Finland",
-      "countryEn": "Finland"
+      "v": "on"
     },
     "kirkgate market leeds": {
       "q": "Kirkgate Market Leeds",
@@ -9895,11 +9926,7 @@
     },
     "knokke heist": {
       "q": "Knokke-Heist",
-      "v": "off",
-      "fb": "Bruges",
-      "ko": "브뤼헤",
-      "en": "Bruges",
-      "countryEn": "Belgium"
+      "v": "on"
     },
     "kobe": {
       "q": "Kobe",
@@ -9910,12 +9937,8 @@
       "v": "on"
     },
     "kofuku ji temple": {
-      "q": "Kofuku-ji Temple",
-      "v": "off",
-      "fb": "Nara",
-      "ko": "나라",
-      "en": "Nara",
-      "countryEn": "Japan"
+      "q": "나라 고후쿠지",
+      "v": "on"
     },
     "koh samui": {
       "q": "Koh Samui",
@@ -9923,7 +9946,11 @@
     },
     "kokusai street": {
       "q": "Kokusai Street",
-      "v": "on"
+      "v": "off",
+      "fb": "Naha",
+      "ko": "나하",
+      "en": "Naha",
+      "countryEn": "Japan"
     },
     "kolkata": {
       "q": "Kolkata",
@@ -9943,11 +9970,7 @@
     },
     "konigsbrunn": {
       "q": "Königsbrunn",
-      "v": "off",
-      "fb": "Augsburg",
-      "ko": "아우크스부르크",
-      "en": "Augsburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "konigswinter": {
       "q": "Königswinter",
@@ -10076,7 +10099,11 @@
     },
     "kotte": {
       "q": "Kotte",
-      "v": "on"
+      "v": "off",
+      "fb": "Colombo",
+      "ko": "콜롬보",
+      "en": "Colombo",
+      "countryEn": "Sri Lanka"
     },
     "koutoubia mosque": {
       "q": "Koutoubia Mosque",
@@ -10129,9 +10156,6 @@
     "kronstadt": {
       "q": "Kronstadt",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "krzywy domek": {
@@ -10364,7 +10388,11 @@
     },
     "la mesa": {
       "q": "La Mesa",
-      "v": "on"
+      "v": "off",
+      "fb": "San Diego",
+      "ko": "샌디에고",
+      "en": "San Diego",
+      "countryEn": "USA"
     },
     "la paz": {
       "q": "La Paz",
@@ -10448,11 +10476,19 @@
     },
     "lahti harbour": {
       "q": "Lahti Harbour",
-      "v": "on"
+      "v": "off",
+      "fb": "Lahti",
+      "ko": "라흐티",
+      "en": "Lahti",
+      "countryEn": "Finland"
     },
     "lahti market square": {
       "q": "Lahti Market Square",
-      "v": "on"
+      "v": "off",
+      "fb": "Lahti",
+      "ko": "라흐티",
+      "en": "Lahti",
+      "countryEn": "Finland"
     },
     "lahti ski jump tower": {
       "q": "Lahti Ski Jump Tower",
@@ -10472,14 +10508,18 @@
     },
     "lakatamia": {
       "q": "Lakatamia",
-      "v": "on"
+      "v": "off",
+      "fb": "Nicosia",
+      "ko": "니코시아",
+      "en": "Nicosia",
+      "countryEn": "Cyprus"
     },
     "lake ashi": {
       "q": "Lake Ashi",
       "v": "on"
     },
     "lake chuzenji": {
-      "q": "Lake Chuzenji",
+      "q": "닛코 주젠지호",
       "v": "on"
     },
     "lake constance promenade bregenz": {
@@ -10576,7 +10616,11 @@
     },
     "lansdowne": {
       "q": "Lansdowne",
-      "v": "on"
+      "v": "off",
+      "fb": "Philadelphia",
+      "ko": "필라델피아",
+      "en": "Philadelphia",
+      "countryEn": "USA"
     },
     "lao cai": {
       "q": "Lao Cai",
@@ -10591,7 +10635,7 @@
       "v": "on"
     },
     "lara": {
-      "q": "Lara",
+      "q": "라라",
       "v": "on"
     },
     "larco museum": {
@@ -10604,11 +10648,19 @@
     },
     "las cabanas beach": {
       "q": "Las Cabanas Beach",
-      "v": "on"
+      "v": "off",
+      "fb": "El Nido",
+      "ko": "엘니도",
+      "en": "El Nido",
+      "countryEn": "Philippines"
     },
     "las piedras": {
       "q": "Las Piedras",
-      "v": "on"
+      "v": "off",
+      "fb": "Montevideo",
+      "ko": "몬테비데오",
+      "en": "Montevideo",
+      "countryEn": "Uruguay"
     },
     "las vegas": {
       "q": "Las Vegas",
@@ -10652,7 +10704,11 @@
     },
     "laverstock": {
       "q": "Laverstock",
-      "v": "on"
+      "v": "off",
+      "fb": "Salisbury",
+      "ko": "솔즈베리",
+      "en": "Salisbury",
+      "countryEn": "United Kingdom"
     },
     "lazienki park": {
       "q": "Lazienki Park",
@@ -10688,7 +10744,11 @@
     },
     "legionowo": {
       "q": "Legionowo",
-      "v": "on"
+      "v": "off",
+      "fb": "Warsaw",
+      "ko": "바르샤바",
+      "en": "Warsaw",
+      "countryEn": "Poland"
     },
     "legoland malaysia": {
       "q": "Legoland Malaysia",
@@ -10744,7 +10804,11 @@
     },
     "leoben": {
       "q": "Leoben",
-      "v": "on"
+      "v": "off",
+      "fb": "Graz",
+      "ko": "그라츠",
+      "en": "Graz",
+      "countryEn": "Austria"
     },
     "leona vicario": {
       "q": "Leona Vicario",
@@ -10899,12 +10963,8 @@
       "countryEn": "Norway"
     },
     "lim fjord near rovinj": {
-      "q": "Lim Fjord near Rovinj",
-      "v": "off",
-      "fb": "Rovinj",
-      "ko": "로비니",
-      "en": "Rovinj",
-      "countryEn": "Croatia"
+      "q": "림 피오르드",
+      "v": "on"
     },
     "lima": {
       "q": "Lima",
@@ -10940,11 +11000,7 @@
     },
     "lingchuan": {
       "q": "Lingchuan",
-      "v": "off",
-      "fb": "Guilin",
-      "ko": "구이린",
-      "en": "Guilin",
-      "countryEn": "China"
+      "v": "on"
     },
     "lingering garden": {
       "q": "Lingering Garden",
@@ -10952,11 +11008,7 @@
     },
     "lingui": {
       "q": "Lingui",
-      "v": "off",
-      "fb": "Guilin",
-      "ko": "구이린",
-      "en": "Guilin",
-      "countryEn": "China"
+      "v": "on"
     },
     "lingyin temple": {
       "q": "Lingyin Temple",
@@ -10968,11 +11020,7 @@
     },
     "lintong": {
       "q": "Lintong",
-      "v": "off",
-      "fb": "Xi'an",
-      "ko": "시안",
-      "en": "Xi'an",
-      "countryEn": "China"
+      "v": "on"
     },
     "linz": {
       "q": "Linz",
@@ -11100,7 +11148,11 @@
     },
     "lodhi garden": {
       "q": "Lodhi Garden",
-      "v": "on"
+      "v": "off",
+      "fb": "Delhi",
+      "ko": "델리",
+      "en": "Delhi",
+      "countryEn": "India"
     },
     "lodo denver": {
       "q": "LoDo Denver",
@@ -11232,11 +11284,7 @@
     },
     "lubeck cathedral": {
       "q": "Lubeck Cathedral",
-      "v": "off",
-      "fb": "Lubeck",
-      "ko": "뤼베크",
-      "en": "Lubeck",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "lubeck town hall": {
       "q": "Lubeck Town Hall",
@@ -11441,7 +11489,11 @@
     },
     "mae lao": {
       "q": "Mae Lao",
-      "v": "on"
+      "v": "off",
+      "fb": "Chiang Rai",
+      "ko": "치앙라이",
+      "en": "Chiang Rai",
+      "countryEn": "Thailand"
     },
     "magdeburg": {
       "q": "Magdeburg",
@@ -11525,19 +11577,11 @@
     },
     "majdanek memorial": {
       "q": "Majdanek Memorial",
-      "v": "off",
-      "fb": "Lublin",
-      "ko": "루블린",
-      "en": "Lublin",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "major s hill park": {
-      "q": "Major's Hill Park",
-      "v": "off",
-      "fb": "Ottawa",
-      "ko": "오타와",
-      "en": "Ottawa",
-      "countryEn": "Canada"
+      "q": "오타와 메이저스 힐 파크",
+      "v": "on"
     },
     "makati": {
       "q": "Makati",
@@ -11581,7 +11625,11 @@
     },
     "malecon havana": {
       "q": "Malecón Havana",
-      "v": "on"
+      "v": "off",
+      "fb": "Havana",
+      "ko": "하바나",
+      "en": "Havana",
+      "countryEn": "Cuba"
     },
     "mali": {
       "q": "Mali",
@@ -11604,7 +11652,7 @@
       "v": "on"
     },
     "malmo castle": {
-      "q": "Malmo Castle",
+      "q": "말뫼 성",
       "v": "on"
     },
     "malta": {
@@ -11709,7 +11757,11 @@
     },
     "mansfield": {
       "q": "Mansfield",
-      "v": "on"
+      "v": "off",
+      "fb": "Nottingham",
+      "ko": "노팅엄",
+      "en": "Nottingham",
+      "countryEn": "United Kingdom"
     },
     "manufaktura": {
       "q": "Manufaktura",
@@ -11717,14 +11769,18 @@
     },
     "manzamo": {
       "q": "Manzamo",
-      "v": "on"
+      "v": "off",
+      "fb": "Okinawa",
+      "ko": "오키나와",
+      "en": "Okinawa",
+      "countryEn": "Japan"
     },
     "manzeki bridge": {
       "q": "Manzeki Bridge",
       "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
+      "fb": "Tsushima",
+      "ko": "쓰시마",
+      "en": "Tsushima",
       "countryEn": "Japan"
     },
     "maracana stadium": {
@@ -11733,11 +11789,7 @@
     },
     "maracena": {
       "q": "Maracena",
-      "v": "off",
-      "fb": "Granada",
-      "ko": "그라나다",
-      "en": "Granada",
-      "countryEn": "Spain"
+      "v": "on"
     },
     "maramba": {
       "q": "Maramba",
@@ -11753,7 +11805,11 @@
     },
     "marc chagall museum": {
       "q": "Marc Chagall Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Nice",
+      "ko": "니스",
+      "en": "Nice",
+      "countryEn": "France"
     },
     "margao": {
       "q": "Margao",
@@ -11878,14 +11934,15 @@
     "marvdasht": {
       "q": "Marvdasht",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "mas museum": {
       "q": "MAS Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Antwerp",
+      "ko": "앤트워프",
+      "en": "Antwerp",
+      "countryEn": "Belgium"
     },
     "maschsee": {
       "q": "Maschsee",
@@ -11993,19 +12050,11 @@
     },
     "mausoleum at halicarnassus": {
       "q": "Mausoleum at Halicarnassus",
-      "v": "off",
-      "fb": "Bodrum",
-      "ko": "보드룸",
-      "en": "Bodrum",
-      "countryEn": "Turkey"
+      "v": "on"
     },
     "maximilian museum": {
       "q": "Maximilian Museum",
-      "v": "off",
-      "fb": "Augsburg",
-      "ko": "아우크스부르크",
-      "en": "Augsburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "mayflower park southampton": {
       "q": "Mayflower Park Southampton",
@@ -12093,14 +12142,15 @@
     },
     "mercado 28": {
       "q": "Mercado 28",
-      "v": "on"
+      "v": "off",
+      "fb": "Cancún",
+      "ko": "칸쿤",
+      "en": "Cancún",
+      "countryEn": "Mexico"
     },
     "mercado central": {
       "q": "Mercado Central",
       "v": "off",
-      "fb": "Santiago",
-      "ko": "산티아고",
-      "en": "Santiago",
       "countryEn": "Chile"
     },
     "mercado central valencia": {
@@ -12117,19 +12167,19 @@
     },
     "mercado libertad": {
       "q": "Mercado Libertad",
-      "v": "on"
+      "v": "off",
+      "fb": "Guadalajara",
+      "ko": "과달라하라",
+      "en": "Guadalajara",
+      "countryEn": "Mexico"
     },
     "mercado municipal de sao paulo": {
       "q": "Mercado Municipal de São Paulo",
       "v": "on"
     },
     "mercado san pedro": {
-      "q": "Mercado San Pedro",
-      "v": "off",
-      "fb": "Cusco",
-      "ko": "쿠스코",
-      "en": "Cusco",
-      "countryEn": "Peru"
+      "q": "쿠스코 산 페드로 시장",
+      "v": "on"
     },
     "mercato del pesce bari": {
       "q": "Mercato del Pesce Bari",
@@ -12382,7 +12432,11 @@
     },
     "miramar havana": {
       "q": "Miramar Havana",
-      "v": "on"
+      "v": "off",
+      "fb": "Havana",
+      "ko": "하바나",
+      "en": "Havana",
+      "countryEn": "Cuba"
     },
     "mirogoj cemetery": {
       "q": "Mirogoj Cemetery",
@@ -12415,9 +12469,9 @@
     "miuda beach": {
       "q": "Miuda Beach",
       "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
+      "fb": "Tsushima",
+      "ko": "쓰시마",
+      "en": "Tsushima",
       "countryEn": "Japan"
     },
     "miyagawa morning market": {
@@ -12454,11 +12508,7 @@
     },
     "modling": {
       "q": "Modling",
-      "v": "off",
-      "fb": "Vienna",
-      "ko": "비엔나",
-      "en": "Vienna",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "mohammed bin zayed city": {
       "q": "Mohammed Bin Zayed City",
@@ -12553,16 +12603,12 @@
       "countryEn": "Egypt"
     },
     "monte alban": {
-      "q": "Monte Albán",
+      "q": "몬테 알반",
       "v": "on"
     },
     "monte dei cappuccini": {
-      "q": "Monte dei Cappuccini",
-      "v": "off",
-      "fb": "Turin",
-      "ko": "토리노",
-      "en": "Turin",
-      "countryEn": "Italy"
+      "q": "토리노 몬테 데이 카푸치니",
+      "v": "on"
     },
     "monte palace tropical garden": {
       "q": "Monte Palace Tropical Garden",
@@ -12618,7 +12664,11 @@
     },
     "montrose": {
       "q": "Montrose",
-      "v": "on"
+      "v": "off",
+      "fb": "Houston",
+      "ko": "휴스턴",
+      "en": "Houston",
+      "countryEn": "USA"
     },
     "monument to the battle of the nations": {
       "q": "Monument to the Battle of the Nations",
@@ -12650,7 +12700,11 @@
     },
     "mortsel": {
       "q": "Mortsel",
-      "v": "on"
+      "v": "off",
+      "fb": "Antwerp",
+      "ko": "앤트워프",
+      "en": "Antwerp",
+      "countryEn": "Belgium"
     },
     "moscow": {
       "q": "Moscow",
@@ -12706,11 +12760,7 @@
     },
     "motomachi shopping street": {
       "q": "Motomachi Shopping Street",
-      "v": "off",
-      "fb": "Kobe",
-      "ko": "고베",
-      "en": "Kobe",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "motovun": {
       "q": "Motovun",
@@ -12727,9 +12777,9 @@
     "mount ariake viewpoint": {
       "q": "Mount Ariake Viewpoint",
       "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
+      "fb": "Tsushima",
+      "ko": "쓰시마",
+      "en": "Tsushima",
       "countryEn": "Japan"
     },
     "mount bromo": {
@@ -12798,7 +12848,11 @@
     },
     "mount moiwa": {
       "q": "Mount Moiwa",
-      "v": "on"
+      "v": "off",
+      "fb": "Sapporo",
+      "ko": "삿포로",
+      "en": "Sapporo",
+      "countryEn": "Japan"
     },
     "mount ngongotaha lookout": {
       "q": "Mount Ngongotaha Lookout",
@@ -12814,7 +12868,11 @@
     },
     "mount pahia": {
       "q": "Mount Pahia",
-      "v": "on"
+      "v": "off",
+      "fb": "Bora Bora",
+      "ko": "보라보라",
+      "en": "Bora Bora",
+      "countryEn": "French Polynesia"
     },
     "mount phousi": {
       "q": "Mount Phousi",
@@ -12890,7 +12948,11 @@
     },
     "mukono": {
       "q": "Mukono",
-      "v": "on"
+      "v": "off",
+      "fb": "Kampala",
+      "ko": "캄팔라",
+      "en": "Kampala",
+      "countryEn": "Uganda"
     },
     "mumbai": {
       "q": "Mumbai",
@@ -13034,11 +13096,7 @@
     },
     "museum of slavonia": {
       "q": "Museum of Slavonia",
-      "v": "off",
-      "fb": "Osijek",
-      "ko": "오시예크",
-      "en": "Osijek",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "museum of tahiti and her islands": {
       "q": "Museum of Tahiti and Her Islands",
@@ -13046,7 +13104,11 @@
     },
     "museum of the revolution havana": {
       "q": "Museum of the Revolution Havana",
-      "v": "on"
+      "v": "off",
+      "fb": "Havana",
+      "ko": "하바나",
+      "en": "Havana",
+      "countryEn": "Cuba"
     },
     "museum of zagreb": {
       "q": "Museum of Zagreb",
@@ -13054,19 +13116,11 @@
     },
     "muslim quarter": {
       "q": "Muslim Quarter",
-      "v": "off",
-      "fb": "Xi'an",
-      "ko": "시안",
-      "en": "Xi'an",
-      "countryEn": "China"
+      "v": "on"
     },
     "mussafah": {
       "q": "Mussafah",
-      "v": "off",
-      "fb": "Abu Dhabi",
-      "ko": "아부다비",
-      "en": "Abu Dhabi",
-      "countryEn": "UAE"
+      "v": "on"
     },
     "musselburgh": {
       "q": "Musselburgh",
@@ -13078,7 +13132,11 @@
     },
     "mutrah corniche": {
       "q": "Mutrah Corniche",
-      "v": "on"
+      "v": "off",
+      "fb": "Muscat",
+      "ko": "무스카트",
+      "en": "Muscat",
+      "countryEn": "Oman"
     },
     "mutrah souq": {
       "q": "Mutrah Souq",
@@ -13103,9 +13161,6 @@
     "myinkaba": {
       "q": "Myinkaba",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "mylapore": {
@@ -13127,11 +13182,7 @@
     },
     "nadrau": {
       "q": "Nadrau",
-      "v": "off",
-      "fb": "Fiji",
-      "ko": "피지",
-      "en": "Fiji",
-      "countryEn": "Fiji"
+      "v": "on"
     },
     "nagamachi samurai district": {
       "q": "Nagamachi Samurai District",
@@ -13225,9 +13276,9 @@
     "nang thong beach": {
       "q": "Nang Thong Beach",
       "v": "off",
-      "fb": "Khao Lak",
-      "ko": "카오락",
-      "en": "Khao Lak",
+      "fb": "Thailand",
+      "ko": "태국",
+      "en": "Thailand",
       "countryEn": "Thailand"
     },
     "nanjing": {
@@ -13281,9 +13332,6 @@
     "narayanganj": {
       "q": "Narayanganj",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "naschmarkt": {
@@ -13296,7 +13344,11 @@
     },
     "nasinneula observation tower": {
       "q": "Nasinneula Observation Tower",
-      "v": "on"
+      "v": "off",
+      "fb": "Tampere",
+      "ko": "탐페레",
+      "en": "Tampere",
+      "countryEn": "Finland"
     },
     "nastola": {
       "q": "Nastola",
@@ -13304,7 +13356,11 @@
     },
     "nathon": {
       "q": "Nathon",
-      "v": "on"
+      "v": "off",
+      "fb": "Koh Samui",
+      "ko": "코사무이",
+      "en": "Koh Samui",
+      "countryEn": "Thailand"
     },
     "national air and space museum": {
       "q": "National Air and Space Museum",
@@ -13323,16 +13379,16 @@
       "v": "on"
     },
     "national monument": {
-      "q": "National Monument",
-      "v": "off",
-      "fb": "Jakarta",
-      "ko": "자카르타",
-      "en": "Jakarta",
-      "countryEn": "Indonesia"
+      "q": "자카르타 모나스",
+      "v": "on"
     },
     "national mosque": {
       "q": "National Mosque",
-      "v": "on"
+      "v": "off",
+      "fb": "Kuala Lumpur",
+      "ko": "쿠알라룸푸르",
+      "en": "Kuala Lumpur",
+      "countryEn": "Malaysia"
     },
     "national museum belgrade": {
       "q": "National Museum Belgrade",
@@ -13381,7 +13437,11 @@
     },
     "national museum of natural science": {
       "q": "National Museum of Natural Science",
-      "v": "on"
+      "v": "off",
+      "fb": "Taichung",
+      "ko": "타이중",
+      "en": "Taichung",
+      "countryEn": "Taiwan"
     },
     "national museum of oman": {
       "q": "National Museum of Oman",
@@ -13409,11 +13469,7 @@
     },
     "national museum of the philippines": {
       "q": "National Museum of the Philippines",
-      "v": "off",
-      "fb": "Manila",
-      "ko": "마닐라",
-      "en": "Manila",
-      "countryEn": "Philippines"
+      "v": "on"
     },
     "national museum szczecin": {
       "q": "National Museum Szczecin",
@@ -13425,7 +13481,11 @@
     },
     "national palace of culture": {
       "q": "National Palace of Culture",
-      "v": "on"
+      "v": "off",
+      "fb": "Sofia",
+      "ko": "소피아",
+      "en": "Sofia",
+      "countryEn": "Bulgaria"
     },
     "national railway museum": {
       "q": "National Railway Museum",
@@ -13433,7 +13493,11 @@
     },
     "national space centre": {
       "q": "National Space Centre",
-      "v": "on"
+      "v": "off",
+      "fb": "Leicester",
+      "ko": "레스터",
+      "en": "Leicester",
+      "countryEn": "United Kingdom"
     },
     "national taiwan museum of fine arts": {
       "q": "National Taiwan Museum of Fine Arts",
@@ -13441,7 +13505,11 @@
     },
     "national tea museum": {
       "q": "National Tea Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Hangzhou",
+      "ko": "항저우",
+      "en": "Hangzhou",
+      "countryEn": "China"
     },
     "national waterfront museum": {
       "q": "National Waterfront Museum",
@@ -13550,11 +13618,7 @@
     },
     "neumunster": {
       "q": "Neumünster",
-      "v": "off",
-      "fb": "Kiel",
-      "ko": "키일",
-      "en": "Kiel",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "neusa": {
       "q": "Neusäß",
@@ -13566,18 +13630,11 @@
     },
     "neutraubling": {
       "q": "Neutraubling",
-      "v": "off",
-      "fb": "Regensburg",
-      "ko": "레겐스부르크",
-      "en": "Regensburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "new bagan": {
       "q": "New Bagan",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "new caledonia": {
@@ -13770,11 +13827,7 @@
     },
     "nonoichi": {
       "q": "Nonoichi",
-      "v": "off",
-      "fb": "Kanazawa",
-      "ko": "가나자와",
-      "en": "Kanazawa",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "nonthaburi": {
       "q": "Nonthaburi",
@@ -13858,7 +13911,11 @@
     },
     "norwood": {
       "q": "Norwood",
-      "v": "on"
+      "v": "off",
+      "fb": "Adelaide",
+      "ko": "애들레이드",
+      "en": "Adelaide",
+      "countryEn": "Australia"
     },
     "notre dame basilica montreal": {
       "q": "Notre-Dame Basilica Montreal",
@@ -13870,7 +13927,11 @@
     },
     "notre dame cathedral basilica": {
       "q": "Notre-Dame Cathedral Basilica",
-      "v": "on"
+      "v": "off",
+      "fb": "Ottawa",
+      "ko": "오타와",
+      "en": "Ottawa",
+      "countryEn": "Canada"
     },
     "notre dame cathedral basilica of saigon": {
       "q": "Notre-Dame Cathedral Basilica of Saigon",
@@ -13939,9 +14000,6 @@
     "nyaung u": {
       "q": "Nyaung-U",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "nyborg": {
@@ -13998,15 +14056,15 @@
     },
     "obernzell": {
       "q": "Obernzell",
-      "v": "off",
-      "fb": "Passau",
-      "ko": "파사우",
-      "en": "Passau",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "obhur": {
       "q": "Obhur",
-      "v": "on"
+      "v": "off",
+      "fb": "Jeddah",
+      "ko": "제다",
+      "en": "Jeddah",
+      "countryEn": "Saudi Arabia"
     },
     "obrenovac": {
       "q": "Obrenovac",
@@ -14026,7 +14084,11 @@
     },
     "ochsenfurt": {
       "q": "Ochsenfurt",
-      "v": "on"
+      "v": "off",
+      "fb": "Wuerzburg",
+      "ko": "뷔르츠부르크",
+      "en": "Wuerzburg",
+      "countryEn": "Germany"
     },
     "oct loft": {
       "q": "OCT LOFT",
@@ -14066,7 +14128,11 @@
     },
     "ogulin": {
       "q": "Ogulin",
-      "v": "on"
+      "v": "off",
+      "fb": "Karlovac",
+      "ko": "카를로바츠",
+      "en": "Karlovac",
+      "countryEn": "Croatia"
     },
     "ohori park": {
       "q": "Ohori Park",
@@ -14115,14 +14181,18 @@
     "old goa": {
       "q": "Old Goa",
       "v": "off",
-      "fb": "India",
-      "ko": "인도",
-      "en": "India",
+      "fb": "Goa",
+      "ko": "고아",
+      "en": "Goa",
       "countryEn": "India"
     },
     "old havana": {
       "q": "Old Havana",
-      "v": "on"
+      "v": "off",
+      "fb": "Havana",
+      "ko": "하바나",
+      "en": "Havana",
+      "countryEn": "Cuba"
     },
     "old jaffa": {
       "q": "Old Jaffa",
@@ -14310,7 +14380,11 @@
     },
     "orleans": {
       "q": "Orléans",
-      "v": "on"
+      "v": "off",
+      "fb": "Ottawa",
+      "ko": "오타와",
+      "en": "Ottawa",
+      "countryEn": "Canada"
     },
     "orlowo cliff": {
       "q": "Orlowo Cliff",
@@ -14338,11 +14412,7 @@
     },
     "osaki hachimangu": {
       "q": "Osaki Hachimangu",
-      "v": "off",
-      "fb": "Sendai",
-      "ko": "센다이",
-      "en": "Sendai",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "osasco": {
       "q": "Osasco",
@@ -14509,12 +14579,8 @@
       "v": "on"
     },
     "palace of holyroodhouse": {
-      "q": "Palace of Holyroodhouse",
-      "v": "off",
-      "fb": "Edinburgh",
-      "ko": "에든버러",
-      "en": "Edinburgh",
-      "countryEn": "United Kingdom"
+      "q": "홀리루드 궁전",
+      "v": "on"
     },
     "palace of knossos": {
       "q": "Palace of Knossos",
@@ -14567,11 +14633,7 @@
     },
     "palavas les flots": {
       "q": "Palavas-les-Flots",
-      "v": "off",
-      "fb": "Montpellier",
-      "ko": "몽펠리에",
-      "en": "Montpellier",
-      "countryEn": "France"
+      "v": "on"
     },
     "palawan": {
       "q": "Palawan",
@@ -14667,11 +14729,7 @@
     },
     "panyu": {
       "q": "Panyu",
-      "v": "off",
-      "fb": "Guangzhou",
-      "ko": "광저우",
-      "en": "Guangzhou",
-      "countryEn": "China"
+      "v": "on"
     },
     "paochueh temple": {
       "q": "Paochueh Temple",
@@ -14714,12 +14772,8 @@
       "v": "on"
     },
     "park guell": {
-      "q": "Park Guell",
-      "v": "off",
-      "fb": "Barcelona",
-      "ko": "바르셀로나",
-      "en": "Barcelona",
-      "countryEn": "Spain"
+      "q": "구엘 공원",
+      "v": "on"
     },
     "park miejski sopot": {
       "q": "Park Miejski Sopot",
@@ -14758,12 +14812,8 @@
       "v": "on"
     },
     "parque kennedy": {
-      "q": "Parque Kennedy",
-      "v": "off",
-      "fb": "Lima",
-      "ko": "리마",
-      "en": "Lima",
-      "countryEn": "Peru"
+      "q": "리마 케네디 공원",
+      "v": "on"
     },
     "parque natural da ria formosa trails": {
       "q": "Parque Natural da Ria Formosa Trails",
@@ -14847,7 +14897,11 @@
     },
     "patan": {
       "q": "Patan",
-      "v": "on"
+      "v": "off",
+      "fb": "Kathmandu",
+      "ko": "카트만두",
+      "en": "Kathmandu",
+      "countryEn": "Nepal"
     },
     "patkuli viewing platform": {
       "q": "Patkuli Viewing Platform",
@@ -14867,11 +14921,7 @@
     },
     "paucarpata": {
       "q": "Paucarpata",
-      "v": "off",
-      "fb": "Arequipa",
-      "ko": "아레키파",
-      "en": "Arequipa",
-      "countryEn": "Peru"
+      "v": "on"
     },
     "pazari i ri": {
       "q": "Pazari i Ri",
@@ -14882,12 +14932,8 @@
       "v": "on"
     },
     "peace memorial park": {
-      "q": "Peace Memorial Park",
-      "v": "off",
-      "fb": "Hiroshima",
-      "ko": "히로시마",
-      "en": "Hiroshima",
-      "countryEn": "Japan"
+      "q": "평화기념공원",
+      "v": "on"
     },
     "pearl city": {
       "q": "Pearl City",
@@ -14915,11 +14961,7 @@
     },
     "pegli": {
       "q": "Pegli",
-      "v": "off",
-      "fb": "Genoa",
-      "ko": "제노바",
-      "en": "Genoa",
-      "countryEn": "Italy"
+      "v": "on"
     },
     "penampang": {
       "q": "Penampang",
@@ -14947,11 +14989,7 @@
     },
     "penshaw monument": {
       "q": "Penshaw Monument",
-      "v": "off",
-      "fb": "Durham",
-      "ko": "더럼",
-      "en": "Durham",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "people s square": {
       "q": "People's Square",
@@ -15037,9 +15075,6 @@
     "peterhof": {
       "q": "Peterhof",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "petersberg citadel": {
@@ -15096,7 +15131,11 @@
     },
     "pfaffenteich": {
       "q": "Pfaffenteich",
-      "v": "on"
+      "v": "off",
+      "fb": "Schwerin",
+      "ko": "슈베린",
+      "en": "Schwerin",
+      "countryEn": "Germany"
     },
     "pflugerville": {
       "q": "Pflugerville",
@@ -15147,12 +15186,8 @@
       "v": "on"
     },
     "phoenix see dortmund": {
-      "q": "Phoenix See Dortmund",
-      "v": "off",
-      "fb": "Dortmund",
-      "ko": "도르트문트",
-      "en": "Dortmund",
-      "countryEn": "Germany"
+      "q": "도르트문트 피닉스호수",
+      "v": "on"
     },
     "phong dien hue": {
       "q": "Phong Dien Hue",
@@ -15235,20 +15270,12 @@
       "v": "on"
     },
     "piccadilly gardens": {
-      "q": "Piccadilly Gardens",
-      "v": "off",
-      "fb": "Manchester",
-      "ko": "맨체스터",
-      "en": "Manchester",
-      "countryEn": "United Kingdom"
+      "q": "피카딜리 가든스",
+      "v": "on"
     },
     "picnic island beach": {
-      "q": "Picnic Island Beach",
-      "v": "off",
-      "fb": "Tampa",
-      "ko": "탬파",
-      "en": "Tampa",
-      "countryEn": "USA"
+      "q": "탬파 피크닉 아일랜드 비치",
+      "v": "on"
     },
     "pico do arieiro": {
       "q": "Pico do Arieiro",
@@ -15337,7 +15364,11 @@
     },
     "place royale": {
       "q": "Place Royale",
-      "v": "on"
+      "v": "off",
+      "fb": "Quebec City",
+      "ko": "퀘벡시티",
+      "en": "Quebec City",
+      "countryEn": "Canada"
     },
     "plains of abraham": {
       "q": "Plains of Abraham",
@@ -15349,15 +15380,15 @@
     },
     "plate": {
       "q": "Plate",
-      "v": "on"
+      "v": "off",
+      "fb": "Schwerin",
+      "ko": "슈베린",
+      "en": "Schwerin",
+      "countryEn": "Germany"
     },
     "playa d en bossa": {
       "q": "Playa d'en Bossa",
-      "v": "off",
-      "fb": "Ibiza",
-      "ko": "이비자",
-      "en": "Ibiza",
-      "countryEn": "Spain"
+      "v": "on"
     },
     "plaza bolivar": {
       "q": "Plaza Bolívar",
@@ -15369,11 +15400,7 @@
     },
     "plaza de armas": {
       "q": "Plaza de Armas",
-      "v": "off",
-      "fb": "Lima",
-      "ko": "리마",
-      "en": "Lima",
-      "countryEn": "Peru"
+      "v": "on"
     },
     "plaza de espana seville": {
       "q": "Plaza de España Seville",
@@ -15396,7 +15423,7 @@
       "v": "on"
     },
     "plaza santo domingo": {
-      "q": "Plaza Santo Domingo",
+      "q": "카르타헤나 산토 도밍고 광장",
       "v": "on"
     },
     "plitvice lakes": {
@@ -15404,12 +15431,16 @@
       "v": "on"
     },
     "plymouth": {
-      "q": "Plymouth",
+      "q": "플리머스",
       "v": "on"
     },
     "plymouth hoe": {
       "q": "Plymouth Hoe",
-      "v": "on"
+      "v": "off",
+      "fb": "Plymouth",
+      "ko": "플리머스",
+      "en": "Plymouth",
+      "countryEn": "United Kingdom"
     },
     "plympton": {
       "q": "Plympton",
@@ -15542,15 +15573,27 @@
     },
     "pori art museum": {
       "q": "Pori Art Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Finland",
+      "ko": "핀란드",
+      "en": "Finland",
+      "countryEn": "Finland"
     },
     "pori city hall": {
       "q": "Pori City Hall",
-      "v": "on"
+      "v": "off",
+      "fb": "Finland",
+      "ko": "핀란드",
+      "en": "Finland",
+      "countryEn": "Finland"
     },
     "pori theatre": {
       "q": "Pori Theatre",
-      "v": "on"
+      "v": "off",
+      "fb": "Finland",
+      "ko": "핀란드",
+      "en": "Finland",
+      "countryEn": "Finland"
     },
     "porirua": {
       "q": "Porirua",
@@ -15609,12 +15652,8 @@
       "v": "on"
     },
     "porta palazzo market": {
-      "q": "Porta Palazzo Market",
-      "v": "off",
-      "fb": "Turin",
-      "ko": "토리노",
-      "en": "Turin",
-      "countryEn": "Italy"
+      "q": "토리노 포르타 팔라초 시장",
+      "v": "on"
     },
     "portland": {
       "q": "Portland",
@@ -15642,11 +15681,7 @@
     },
     "portschach": {
       "q": "Pörtschach",
-      "v": "off",
-      "fb": "Klagenfurt",
-      "ko": "클라겐푸르트",
-      "en": "Klagenfurt",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "portsmouth": {
       "q": "Portsmouth",
@@ -15725,12 +15760,8 @@
       "v": "on"
     },
     "prado museum": {
-      "q": "Prado Museum",
-      "v": "off",
-      "fb": "Madrid",
-      "ko": "마드리드",
-      "en": "Madrid",
-      "countryEn": "Spain"
+      "q": "프라도 미술관",
+      "v": "on"
     },
     "prague": {
       "q": "Prague",
@@ -15789,20 +15820,24 @@
       "countryEn": "Cambodia"
     },
     "preseren square": {
-      "q": "Preseren Square",
-      "v": "off",
-      "fb": "Ljubljana",
-      "ko": "류블랴나",
-      "en": "Ljubljana",
-      "countryEn": "Slovenia"
+      "q": "프레셰렌 광장",
+      "v": "on"
     },
     "prestbury": {
       "q": "Prestbury",
-      "v": "on"
+      "v": "off",
+      "fb": "Cheltenham",
+      "ko": "첼튼엄",
+      "en": "Cheltenham",
+      "countryEn": "United Kingdom"
     },
     "pride park stadium": {
       "q": "Pride Park Stadium",
-      "v": "on"
+      "v": "off",
+      "fb": "Derby",
+      "ko": "더비",
+      "en": "Derby",
+      "countryEn": "United Kingdom"
     },
     "prince s island park": {
       "q": "Prince's Island Park",
@@ -15858,19 +15893,23 @@
     },
     "pruszkow": {
       "q": "Pruszkow",
-      "v": "off",
-      "fb": "Warsaw",
-      "ko": "바르샤바",
-      "en": "Warsaw",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "pu awy": {
       "q": "Puławy",
-      "v": "on"
+      "v": "off",
+      "fb": "Lublin",
+      "ko": "루블린",
+      "en": "Lublin",
+      "countryEn": "Poland"
     },
     "pub street": {
       "q": "Pub Street",
-      "v": "on"
+      "v": "off",
+      "fb": "Siem Reap",
+      "ko": "시엠립",
+      "en": "Siem Reap",
+      "countryEn": "Cambodia"
     },
     "pueblito paisa": {
       "q": "Pueblito Paisa",
@@ -15963,9 +16002,6 @@
     "pushkin": {
       "q": "Pushkin",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "putatan": {
@@ -15978,7 +16014,11 @@
     },
     "puteri harbour": {
       "q": "Puteri Harbour",
-      "v": "on"
+      "v": "off",
+      "fb": "Johor Bahru",
+      "ko": "조호르바루",
+      "en": "Johor Bahru",
+      "countryEn": "Malaysia"
     },
     "pyhaselka waterfront joensuu": {
       "q": "Pyhaselka Waterfront Joensuu",
@@ -15990,7 +16030,11 @@
     },
     "pyynikki observation tower": {
       "q": "Pyynikki Observation Tower",
-      "v": "on"
+      "v": "off",
+      "fb": "Tampere",
+      "ko": "탐페레",
+      "en": "Tampere",
+      "countryEn": "Finland"
     },
     "qatar": {
       "q": "Qatar",
@@ -15998,11 +16042,7 @@
     },
     "qibray": {
       "q": "Qibray",
-      "v": "off",
-      "fb": "Tashkent",
-      "ko": "타슈켄트",
-      "en": "Tashkent",
-      "countryEn": "Uzbekistan"
+      "v": "on"
     },
     "qili": {
       "q": "Qili",
@@ -16126,15 +16166,15 @@
     },
     "qutub minar": {
       "q": "Qutub Minar",
-      "v": "on"
+      "v": "off",
+      "fb": "Delhi",
+      "ko": "델리",
+      "en": "Delhi",
+      "countryEn": "India"
     },
     "raclawice panorama": {
-      "q": "Raclawice Panorama",
-      "v": "off",
-      "fb": "Wroclaw",
-      "ko": "브로츠와프",
-      "en": "Wroclaw",
-      "countryEn": "Poland"
+      "q": "라츠와비체 파노라마",
+      "v": "on"
     },
     "radcliffe camera": {
       "q": "Radcliffe Camera",
@@ -16194,7 +16234,11 @@
     },
     "randa": {
       "q": "Randa",
-      "v": "on"
+      "v": "off",
+      "fb": "Zermatt",
+      "ko": "체르마트",
+      "en": "Zermatt",
+      "countryEn": "Switzerland"
     },
     "randburg": {
       "q": "Randburg",
@@ -16290,11 +16334,7 @@
     },
     "reef hq aquarium": {
       "q": "Reef HQ Aquarium",
-      "v": "off",
-      "fb": "Cairns",
-      "ko": "케언즈",
-      "en": "Cairns",
-      "countryEn": "Australia"
+      "v": "on"
     },
     "reeperbahn": {
       "q": "Reeperbahn",
@@ -16350,11 +16390,7 @@
     },
     "reporoa": {
       "q": "Reporoa",
-      "v": "off",
-      "fb": "Rotorua",
-      "ko": "로토루아",
-      "en": "Rotorua",
-      "countryEn": "New Zealand"
+      "v": "on"
     },
     "reposaari": {
       "q": "Reposaari",
@@ -16446,15 +16482,27 @@
     },
     "ribnica fortress": {
       "q": "Ribnica Fortress",
-      "v": "on"
+      "v": "off",
+      "fb": "Podgorica",
+      "ko": "포드고리차",
+      "en": "Podgorica",
+      "countryEn": "Montenegro"
     },
     "richardson": {
       "q": "Richardson",
-      "v": "on"
+      "v": "off",
+      "fb": "Dallas",
+      "ko": "달라스",
+      "en": "Dallas",
+      "countryEn": "USA"
     },
     "richmond hill": {
       "q": "Richmond Hill",
-      "v": "on"
+      "v": "off",
+      "fb": "Savannah",
+      "ko": "사바나",
+      "en": "Savannah",
+      "countryEn": "United States"
     },
     "richmond london": {
       "q": "Richmond London",
@@ -16562,7 +16610,11 @@
     },
     "river wensum walk": {
       "q": "River Wensum Walk",
-      "v": "on"
+      "v": "off",
+      "fb": "Norwich",
+      "ko": "노리치",
+      "en": "Norwich",
+      "countryEn": "United Kingdom"
     },
     "riverside market christchurch": {
       "q": "Riverside Market Christchurch",
@@ -16702,11 +16754,7 @@
     },
     "round rock": {
       "q": "Round Rock",
-      "v": "off",
-      "fb": "Austin",
-      "ko": "오스틴",
-      "en": "Austin",
-      "countryEn": "USA"
+      "v": "on"
     },
     "round tower copenhagen": {
       "q": "Round Tower Copenhagen",
@@ -16738,11 +16786,7 @@
     },
     "royal albert memorial museum": {
       "q": "Royal Albert Memorial Museum",
-      "v": "off",
-      "fb": "Exeter",
-      "ko": "엑서터",
-      "en": "Exeter",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "royal armouries museum leeds": {
       "q": "Royal Armouries Museum Leeds",
@@ -16894,11 +16938,7 @@
     },
     "saarbrucken castle": {
       "q": "Saarbrucken Castle",
-      "v": "off",
-      "fb": "Saarbrucken",
-      "ko": "자를브뤼켄",
-      "en": "Saarbrucken",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "saarland museum": {
       "q": "Saarland Museum",
@@ -16935,9 +16975,6 @@
     "sadra": {
       "q": "Sadra",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "sagrada familia": {
@@ -16954,7 +16991,8 @@
     },
     "sahara desert": {
       "q": "Sahara Desert",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Sahara"
     },
     "saint augustin de desmaures": {
       "q": "Saint-Augustin-de-Desmaures",
@@ -16966,7 +17004,11 @@
     },
     "saint cyprien": {
       "q": "Saint-Cyprien",
-      "v": "on"
+      "v": "off",
+      "fb": "Toulouse",
+      "ko": "툴루즈",
+      "en": "Toulouse",
+      "countryEn": "France"
     },
     "saint denis": {
       "q": "Saint-Denis",
@@ -16982,62 +17024,50 @@
     },
     "saint paul": {
       "q": "Saint Paul",
-      "v": "on"
+      "v": "off",
+      "fb": "Minneapolis",
+      "ko": "미니애폴리스",
+      "en": "Minneapolis",
+      "countryEn": "USA"
     },
     "saint petersburg": {
       "q": "Saint Petersburg",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Russia"
     },
     "saint petersburg church of the savior on spilled blood": {
       "q": "Saint Petersburg Church of the Savior on Spilled Blood",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saint petersburg hermitage museum": {
       "q": "Saint Petersburg Hermitage Museum",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Russia"
     },
     "saint petersburg neva embankment viewpoint": {
       "q": "Saint Petersburg Neva Embankment Viewpoint",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saint petersburg nevsky prospect": {
       "q": "Saint Petersburg Nevsky Prospect",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saint petersburg peter and paul fortress": {
       "q": "Saint Petersburg Peter and Paul Fortress",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saint petersburg st isaac s cathedral": {
       "q": "Saint Petersburg St. Isaac's Cathedral",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saint petersburg summer garden": {
       "q": "Saint Petersburg Summer Garden",
       "v": "off",
-      "fb": "Saint Petersburg",
-      "ko": "상트페테르부르크",
-      "en": "Saint Petersburg",
       "countryEn": "Russia"
     },
     "saipan": {
@@ -17046,8 +17076,7 @@
     },
     "saipan american memorial park": {
       "q": "Saipan American Memorial Park",
-      "v": "off",
-      "countryEn": "USA"
+      "v": "on"
     },
     "saipan banzai cliff": {
       "q": "Saipan Banzai Cliff",
@@ -17133,7 +17162,11 @@
     },
     "salt lake": {
       "q": "Salt Lake",
-      "v": "on"
+      "v": "off",
+      "fb": "Kolkata",
+      "ko": "콜카타",
+      "en": "Kolkata",
+      "countryEn": "India"
     },
     "saltash": {
       "q": "Saltash",
@@ -17221,10 +17254,11 @@
     },
     "san bernardo": {
       "q": "San Bernardo",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Chile"
     },
     "san blas": {
-      "q": "San Blas",
+      "q": "쿠스코 산 블라스",
       "v": "on"
     },
     "san camilo market": {
@@ -17252,7 +17286,7 @@
       "v": "on"
     },
     "san francisco monastery": {
-      "q": "San Francisco Monastery",
+      "q": "리마 산 프란시스코 수도원",
       "v": "on"
     },
     "san giorgio maggiore": {
@@ -17269,7 +17303,11 @@
     },
     "san jeronimo": {
       "q": "San Jerónimo",
-      "v": "on"
+      "v": "off",
+      "fb": "Cusco",
+      "ko": "쿠스코",
+      "en": "Cusco",
+      "countryEn": "Peru"
     },
     "san jose palawan": {
       "q": "San Jose Palawan",
@@ -17285,15 +17323,27 @@
     },
     "san miguelito": {
       "q": "San Miguelito",
-      "v": "on"
+      "v": "off",
+      "fb": "Panama City",
+      "ko": "파나마시티",
+      "en": "Panama City",
+      "countryEn": "Panama"
     },
     "san sebastian": {
       "q": "San Sebastián",
-      "v": "on"
+      "v": "off",
+      "fb": "Cusco",
+      "ko": "쿠스코",
+      "en": "Cusco",
+      "countryEn": "Peru"
     },
     "san thome basilica": {
       "q": "San Thome Basilica",
-      "v": "on"
+      "v": "off",
+      "fb": "Chennai",
+      "ko": "첸나이",
+      "en": "Chennai",
+      "countryEn": "India"
     },
     "sanctuary of san luca bologna": {
       "q": "Sanctuary of San Luca Bologna",
@@ -17317,7 +17367,11 @@
     },
     "sandy bay beach": {
       "q": "Sandy Bay Beach",
-      "v": "on"
+      "v": "off",
+      "fb": "Hobart",
+      "ko": "호바트",
+      "en": "Hobart",
+      "countryEn": "Australia"
     },
     "sanganer": {
       "q": "Sanganer",
@@ -17337,11 +17391,7 @@
     },
     "sangzhi": {
       "q": "Sangzhi",
-      "v": "off",
-      "fb": "Zhangjiajie",
-      "ko": "장가계",
-      "en": "Zhangjiajie",
-      "countryEn": "China"
+      "v": "on"
     },
     "sankeien garden": {
       "q": "Sankeien Garden",
@@ -17393,7 +17443,11 @@
     },
     "santa eularia": {
       "q": "Santa Eularia",
-      "v": "on"
+      "v": "off",
+      "fb": "Ibiza",
+      "ko": "이비자",
+      "en": "Ibiza",
+      "countryEn": "Spain"
     },
     "santa justa lift": {
       "q": "Santa Justa Lift",
@@ -17425,7 +17479,8 @@
     },
     "santiago": {
       "q": "Santiago",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Chile"
     },
     "santiago de compostela": {
       "q": "Santiago de Compostela",
@@ -17634,9 +17689,6 @@
     "savar": {
       "q": "Savar",
       "v": "off",
-      "fb": "Dhaka",
-      "ko": "다카",
-      "en": "Dhaka",
       "countryEn": "Bangladesh"
     },
     "scandicci": {
@@ -17645,11 +17697,7 @@
     },
     "sche litz": {
       "q": "Scheßlitz",
-      "v": "off",
-      "fb": "Bamberg",
-      "ko": "밤베르크",
-      "en": "Bamberg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "schiedam": {
       "q": "Schiedam",
@@ -17668,12 +17716,8 @@
       "v": "on"
     },
     "schloss wilhelmshoehe": {
-      "q": "Schloss Wilhelmshoehe",
-      "v": "off",
-      "fb": "Kassel",
-      "ko": "카셀",
-      "en": "Kassel",
-      "countryEn": "Germany"
+      "q": "카셀 빌헬름스회에 궁전",
+      "v": "on"
     },
     "schlossberg freiburg": {
       "q": "Schlossberg Freiburg",
@@ -17737,11 +17781,7 @@
     },
     "schweich": {
       "q": "Schweich",
-      "v": "off",
-      "fb": "Trier",
-      "ko": "트리어",
-      "en": "Trier",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "schweinfurt": {
       "q": "Schweinfurt",
@@ -17773,7 +17813,11 @@
     },
     "science and industry museum": {
       "q": "Science and Industry Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Manchester",
+      "ko": "맨체스터",
+      "en": "Manchester",
+      "countryEn": "United Kingdom"
     },
     "scotland": {
       "q": "Scotland",
@@ -17841,7 +17885,11 @@
     },
     "sefa utaki": {
       "q": "Sefa Utaki",
-      "v": "on"
+      "v": "off",
+      "fb": "Okinawa",
+      "ko": "오키나와",
+      "en": "Okinawa",
+      "countryEn": "Japan"
     },
     "sefrou": {
       "q": "Sefrou",
@@ -17869,11 +17917,7 @@
     },
     "selvazzano dentro": {
       "q": "Selvazzano Dentro",
-      "v": "off",
-      "fb": "Padua",
-      "ko": "파도바",
-      "en": "Padua",
-      "countryEn": "Italy"
+      "v": "on"
     },
     "seminyak": {
       "q": "Seminyak",
@@ -18067,11 +18111,7 @@
     },
     "sherwood forest visitor centre": {
       "q": "Sherwood Forest Visitor Centre",
-      "v": "off",
-      "fb": "Nottingham",
-      "ko": "노팅엄",
-      "en": "Nottingham",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "shibuya": {
       "q": "Shibuya",
@@ -18083,7 +18123,11 @@
     },
     "shilin": {
       "q": "Shilin",
-      "v": "on"
+      "v": "off",
+      "fb": "Taipei",
+      "ko": "타이베이",
+      "en": "Taipei",
+      "countryEn": "Taiwan"
     },
     "shilin night market": {
       "q": "Shilin Night Market",
@@ -18119,11 +18163,7 @@
     },
     "shiraho": {
       "q": "Shiraho",
-      "v": "off",
-      "fb": "Ishigaki",
-      "ko": "이시가키",
-      "en": "Ishigaki",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "shirakawa": {
       "q": "Shirakawa",
@@ -18131,62 +18171,42 @@
     },
     "shiraz": {
       "q": "Shiraz",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Iran"
     },
     "shiraz arg of karim khan": {
       "q": "Shiraz Arg of Karim Khan",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz eram garden": {
       "q": "Shiraz Eram Garden",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz nasir al mulk mosque": {
       "q": "Shiraz Nasir al-Mulk Mosque",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz persepolis": {
       "q": "Shiraz Persepolis",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz tomb of hafez": {
       "q": "Shiraz Tomb of Hafez",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz tomb of saadi": {
       "q": "Shiraz Tomb of Saadi",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiraz vakil bazaar": {
       "q": "Shiraz Vakil Bazaar",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "shiroyama park takayama": {
@@ -18203,11 +18223,7 @@
     },
     "shuangcheng": {
       "q": "Shuangcheng",
-      "v": "off",
-      "fb": "Harbin",
-      "ko": "하얼빈",
-      "en": "Harbin",
-      "countryEn": "China"
+      "v": "on"
     },
     "shuangliu": {
       "q": "Shuangliu",
@@ -18215,15 +18231,15 @@
     },
     "shuhe": {
       "q": "Shuhe",
-      "v": "off",
-      "fb": "Lijiang",
-      "ko": "리장",
-      "en": "Lijiang",
-      "countryEn": "China"
+      "v": "on"
     },
     "shukkeien garden": {
       "q": "Shukkeien Garden",
-      "v": "on"
+      "v": "off",
+      "fb": "Hiroshima",
+      "ko": "히로시마",
+      "en": "Hiroshima",
+      "countryEn": "Japan"
     },
     "shuri castle": {
       "q": "Shuri Castle",
@@ -18237,17 +18253,11 @@
     "shwesandaw pagoda bagan": {
       "q": "Shwesandaw Pagoda Bagan",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "shwezigon pagoda bagan": {
       "q": "Shwezigon Pagoda Bagan",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "sibelius hall": {
@@ -18304,11 +18314,19 @@
     },
     "siilinjarvi": {
       "q": "Siilinjärvi",
-      "v": "on"
+      "v": "off",
+      "fb": "Kuopio",
+      "ko": "쿠오피오",
+      "en": "Kuopio",
+      "countryEn": "Finland"
     },
     "sikandra": {
       "q": "Sikandra",
-      "v": "on"
+      "v": "off",
+      "fb": "Agra",
+      "ko": "아그라",
+      "en": "Agra",
+      "countryEn": "India"
     },
     "silesian library": {
       "q": "Silesian Library",
@@ -18320,7 +18338,11 @@
     },
     "silkeborg": {
       "q": "Silkeborg",
-      "v": "on"
+      "v": "off",
+      "fb": "Aarhus",
+      "ko": "오르후스",
+      "en": "Aarhus",
+      "countryEn": "Denmark"
     },
     "silom": {
       "q": "Silom",
@@ -18508,11 +18530,7 @@
     },
     "solec kujawski": {
       "q": "Solec Kujawski",
-      "v": "off",
-      "fb": "Bydgoszcz",
-      "ko": "비드고슈치",
-      "en": "Bydgoszcz",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "solent sky museum": {
       "q": "Solent Sky Museum",
@@ -18596,11 +18614,7 @@
     },
     "sosnowiec": {
       "q": "Sosnowiec",
-      "v": "off",
-      "fb": "Katowice",
-      "ko": "카토비체",
-      "en": "Katowice",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "souq waqif": {
       "q": "Souq Waqif",
@@ -18608,7 +18622,7 @@
     },
     "south africa": {
       "q": "South Africa",
-      "v": "on"
+      "v": "off"
     },
     "south australian museum": {
       "q": "South Australian Museum",
@@ -18708,11 +18722,7 @@
     },
     "spodek": {
       "q": "Spodek",
-      "v": "off",
-      "fb": "Katowice",
-      "ko": "카토비체",
-      "en": "Katowice",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "spondon": {
       "q": "Spondon",
@@ -18724,11 +18734,7 @@
     },
     "sprengel museum": {
       "q": "Sprengel Museum",
-      "v": "off",
-      "fb": "Hannover",
-      "ko": "하노버",
-      "en": "Hannover",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "spring valley": {
       "q": "Spring Valley",
@@ -18776,7 +18782,11 @@
     },
     "st fagans national museum of history": {
       "q": "St Fagans National Museum of History",
-      "v": "on"
+      "v": "off",
+      "fb": "Cardiff",
+      "ko": "카디프",
+      "en": "Cardiff",
+      "countryEn": "United Kingdom"
     },
     "st fin barre s cathedral": {
       "q": "St Fin Barre's Cathedral",
@@ -18841,7 +18851,11 @@
     },
     "st julian s": {
       "q": "St Julian's",
-      "v": "on"
+      "v": "off",
+      "fb": "Valletta",
+      "ko": "발레타",
+      "en": "Valletta",
+      "countryEn": "Malta"
     },
     "st kilda": {
       "q": "St Kilda",
@@ -18852,12 +18866,8 @@
       "v": "on"
     },
     "st lorenz church": {
-      "q": "St. Lorenz Church",
-      "v": "off",
-      "fb": "Nuremberg",
-      "ko": "뉘른베르크",
-      "en": "Nuremberg",
-      "countryEn": "Germany"
+      "q": "성 로렌츠 교회",
+      "v": "on"
     },
     "st louis cathedral": {
       "q": "St. Louis Cathedral",
@@ -18880,7 +18890,7 @@
       "v": "on"
     },
     "st mary church lubeck": {
-      "q": "St Mary Church Lubeck",
+      "q": "뤼베크 성 마리엔 교회",
       "v": "on"
     },
     "st mary church stralsund": {
@@ -19017,11 +19027,19 @@
     },
     "stanley park": {
       "q": "Stanley Park",
-      "v": "on"
+      "v": "off",
+      "fb": "Vancouver",
+      "ko": "밴쿠버",
+      "en": "Vancouver",
+      "countryEn": "Canada"
     },
     "stanmore": {
       "q": "Stanmore",
-      "v": "on"
+      "v": "off",
+      "fb": "Winchester",
+      "ko": "윈체스터",
+      "en": "Winchester",
+      "countryEn": "United Kingdom"
     },
     "star ferry": {
       "q": "Star Ferry",
@@ -19029,11 +19047,7 @@
     },
     "stara varos": {
       "q": "Stara Varoš",
-      "v": "off",
-      "fb": "Podgorica",
-      "ko": "포드고리차",
-      "en": "Podgorica",
-      "countryEn": "Montenegro"
+      "v": "on"
     },
     "stargard": {
       "q": "Stargard",
@@ -19069,7 +19083,11 @@
     },
     "stephen avenue": {
       "q": "Stephen Avenue",
-      "v": "on"
+      "v": "off",
+      "fb": "Calgary",
+      "ko": "캘거리",
+      "en": "Calgary",
+      "countryEn": "Canada"
     },
     "steyr": {
       "q": "Steyr",
@@ -19177,7 +19195,11 @@
     },
     "subiaco": {
       "q": "Subiaco",
-      "v": "on"
+      "v": "off",
+      "fb": "Perth",
+      "ko": "퍼스",
+      "en": "Perth",
+      "countryEn": "Australia"
     },
     "sugarloaf mountain": {
       "q": "Sugarloaf Mountain",
@@ -19192,7 +19214,7 @@
       "v": "on"
     },
     "sukhbaatar square": {
-      "q": "Sükhbaatar Square",
+      "q": "수흐바타르 광장",
       "v": "on"
     },
     "sukhumvit": {
@@ -19202,14 +19224,12 @@
     "sulamani temple bagan": {
       "q": "Sulamani Temple Bagan",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "sule pagoda": {
       "q": "Sule Pagoda",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Myanmar"
     },
     "sultan abu bakar mosque": {
       "q": "Sultan Abu Bakar Mosque",
@@ -19394,11 +19414,7 @@
     },
     "swarzedz": {
       "q": "Swarzędz",
-      "v": "off",
-      "fb": "Poznan",
-      "ko": "포즈난",
-      "en": "Poznan",
-      "countryEn": "Poland"
+      "v": "on"
     },
     "swayambhunath": {
       "q": "Swayambhunath",
@@ -19426,7 +19442,11 @@
     },
     "swords in rock": {
       "q": "Swords in Rock",
-      "v": "on"
+      "v": "off",
+      "fb": "Stavanger",
+      "ko": "스타방에르",
+      "en": "Stavanger",
+      "countryEn": "Norway"
     },
     "sydney": {
       "q": "Sydney",
@@ -19469,12 +19489,8 @@
       "v": "on"
     },
     "szechenyi thermal bath": {
-      "q": "Széchenyi Thermal Bath",
-      "v": "off",
-      "fb": "Budapest",
-      "ko": "부다페스트",
-      "en": "Budapest",
-      "countryEn": "Hungary"
+      "q": "세체니 온천",
+      "v": "on"
     },
     "szentendre": {
       "q": "Szentendre",
@@ -19526,11 +19542,7 @@
     },
     "tahiti arahoho blowhole": {
       "q": "Tahiti Arahoho Blowhole",
-      "v": "off",
-      "fb": "Tahiti",
-      "ko": "타히티",
-      "en": "Tahiti",
-      "countryEn": "French Polynesia"
+      "v": "on"
     },
     "tahiti faarumai waterfalls": {
       "q": "Tahiti Faarumai Waterfalls",
@@ -19550,11 +19562,7 @@
     },
     "tahiti teahupo o viewpoint": {
       "q": "Tahiti Teahupo'o Viewpoint",
-      "v": "off",
-      "fb": "Tahiti",
-      "ko": "타히티",
-      "en": "Tahiti",
-      "countryEn": "French Polynesia"
+      "v": "on"
     },
     "tahko": {
       "q": "Tahko",
@@ -19610,11 +19618,7 @@
     },
     "takase river walk": {
       "q": "Takase River Walk",
-      "v": "off",
-      "fb": "Takayama",
-      "ko": "다카야마",
-      "en": "Takayama",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "takayama": {
       "q": "Takayama",
@@ -19646,11 +19650,7 @@
     },
     "talence": {
       "q": "Talence",
-      "v": "off",
-      "fb": "Bordeaux",
-      "ko": "보르도",
-      "en": "Bordeaux",
-      "countryEn": "France"
+      "v": "on"
     },
     "talgar": {
       "q": "Talgar",
@@ -19726,7 +19726,11 @@
     },
     "tan ky old house": {
       "q": "Tan Ky Old House",
-      "v": "on"
+      "v": "off",
+      "fb": "Hoi An",
+      "ko": "호이안",
+      "en": "Hoi An",
+      "countryEn": "Vietnam"
     },
     "tanah lot": {
       "q": "Tanah Lot",
@@ -19822,11 +19826,7 @@
     },
     "taunusstein": {
       "q": "Taunusstein",
-      "v": "off",
-      "fb": "Wiesbaden",
-      "ko": "비스바덴",
-      "en": "Wiesbaden",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "taxila": {
       "q": "Taxila",
@@ -19898,7 +19898,11 @@
     },
     "teatro solis": {
       "q": "Teatro Solís",
-      "v": "on"
+      "v": "off",
+      "fb": "Montevideo",
+      "ko": "몬테비데오",
+      "en": "Montevideo",
+      "countryEn": "Uruguay"
     },
     "technoseum mannheim": {
       "q": "Technoseum Mannheim",
@@ -19973,7 +19977,7 @@
       "v": "on"
     },
     "teleferiqo": {
-      "q": "TeleferiQo",
+      "q": "텔레페리코 키토",
       "v": "on"
     },
     "teltow": {
@@ -20050,7 +20054,11 @@
     },
     "tetovo": {
       "q": "Tetovo",
-      "v": "on"
+      "v": "off",
+      "fb": "Skopje",
+      "ko": "스코페",
+      "en": "Skopje",
+      "countryEn": "North Macedonia"
     },
     "texas state capitol": {
       "q": "Texas State Capitol",
@@ -20061,20 +20069,12 @@
       "v": "on"
     },
     "tham chang cave": {
-      "q": "Tham Chang Cave",
-      "v": "off",
-      "fb": "Vang Vieng",
-      "ko": "방비엥",
-      "en": "Vang Vieng",
-      "countryEn": "Laos"
+      "q": "방비엥 탐창동굴",
+      "v": "on"
     },
     "tham phu kham cave": {
-      "q": "Tham Phu Kham Cave",
-      "v": "off",
-      "fb": "Vang Vieng",
-      "ko": "방비엥",
-      "en": "Vang Vieng",
-      "countryEn": "Laos"
+      "q": "방비엥 탐푸캄동굴",
+      "v": "on"
     },
     "thamel": {
       "q": "Thamel",
@@ -20092,9 +20092,6 @@
     "thatbyinnyu temple": {
       "q": "Thatbyinnyu Temple",
       "v": "off",
-      "fb": "Bagan",
-      "ko": "바간",
-      "en": "Bagan",
       "countryEn": "Myanmar"
     },
     "the beatles story": {
@@ -20122,7 +20119,7 @@
       "v": "on"
     },
     "the galleria": {
-      "q": "The Galleria",
+      "q": "휴스턴 갤러리아",
       "v": "on"
     },
     "the herbert art gallery": {
@@ -20183,7 +20180,11 @@
     },
     "thien mu pagoda": {
       "q": "Thien Mu Pagoda",
-      "v": "on"
+      "v": "off",
+      "fb": "Hue",
+      "ko": "후에",
+      "en": "Hue",
+      "countryEn": "Vietnam"
     },
     "thimphu": {
       "q": "Thimphu",
@@ -20259,11 +20260,7 @@
     },
     "tiandu": {
       "q": "Tiandu",
-      "v": "off",
-      "fb": "Sanya",
-      "ko": "산야",
-      "en": "Sanya",
-      "countryEn": "China"
+      "v": "on"
     },
     "tiergarten": {
       "q": "Tiergarten",
@@ -20287,7 +20284,11 @@
     },
     "tiger hill": {
       "q": "Tiger Hill",
-      "v": "on"
+      "v": "off",
+      "fb": "Suzhou",
+      "ko": "쑤저우",
+      "en": "Suzhou",
+      "countryEn": "China"
     },
     "tikal": {
       "q": "Tikal",
@@ -20336,11 +20337,7 @@
     },
     "tjornin": {
       "q": "Tjornin",
-      "v": "off",
-      "fb": "Reykjavik",
-      "ko": "레이캬비크",
-      "en": "Reykjavik",
-      "countryEn": "Iceland"
+      "v": "on"
     },
     "tlalnepantla": {
       "q": "Tlalnepantla",
@@ -20352,19 +20349,19 @@
     },
     "tocumen": {
       "q": "Tocumen",
-      "v": "on"
+      "v": "off",
+      "fb": "Panama City",
+      "ko": "파나마시티",
+      "en": "Panama City",
+      "countryEn": "Panama"
     },
     "todai ji temple": {
-      "q": "Todai-ji Temple",
+      "q": "나라 도다이지",
       "v": "on"
     },
     "togitsu": {
       "q": "Togitsu",
-      "v": "off",
-      "fb": "Nagasaki",
-      "ko": "나가사키",
-      "en": "Nagasaki",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "toivolan vanha piha": {
       "q": "Toivolan Vanha Piha",
@@ -20400,7 +20397,11 @@
     },
     "ton chong fa waterfall": {
       "q": "Ton Chong Fa Waterfall",
-      "v": "on"
+      "v": "off",
+      "fb": "Thailand",
+      "ko": "태국",
+      "en": "Thailand",
+      "countryEn": "Thailand"
     },
     "tonala": {
       "q": "Tonalá",
@@ -20412,19 +20413,19 @@
     },
     "tongan": {
       "q": "Tongan",
-      "v": "on"
+      "v": "off",
+      "fb": "Xiamen",
+      "ko": "샤먼",
+      "en": "Xiamen",
+      "countryEn": "China"
     },
     "tongzhou": {
       "q": "Tongzhou",
       "v": "on"
     },
     "tonle sap": {
-      "q": "Tonle Sap",
-      "v": "off",
-      "fb": "Siem Reap",
-      "ko": "시엠립",
-      "en": "Siem Reap",
-      "countryEn": "Cambodia"
+      "q": "시엠립 톤레삽",
+      "v": "on"
     },
     "tony knowles coastal trail": {
       "q": "Tony Knowles Coastal Trail",
@@ -20444,11 +20445,7 @@
     },
     "topsham": {
       "q": "Topsham",
-      "v": "off",
-      "fb": "Exeter",
-      "ko": "엑서터",
-      "en": "Exeter",
-      "countryEn": "United Kingdom"
+      "v": "on"
     },
     "toripolliisi oulu": {
       "q": "Toripolliisi Oulu",
@@ -20479,7 +20476,7 @@
       "v": "on"
     },
     "torre del reloj": {
-      "q": "Torre del Reloj",
+      "q": "카르타헤나 시계탑",
       "v": "on"
     },
     "torremolinos": {
@@ -20488,7 +20485,11 @@
     },
     "torrent": {
       "q": "Torrent",
-      "v": "on"
+      "v": "off",
+      "fb": "Valencia",
+      "ko": "발렌시아",
+      "en": "Valencia",
+      "countryEn": "Spain"
     },
     "torres del paine": {
       "q": "Torres del Paine",
@@ -20556,11 +20557,7 @@
     },
     "treffen": {
       "q": "Treffen",
-      "v": "off",
-      "fb": "Villach",
-      "ko": "필라흐",
-      "en": "Villach",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "trelleborg": {
       "q": "Trelleborg",
@@ -20580,11 +20577,7 @@
     },
     "tribunj": {
       "q": "Tribunj",
-      "v": "off",
-      "fb": "Šibenik",
-      "ko": "시베니크",
-      "en": "Šibenik",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "trier": {
       "q": "Trier",
@@ -20604,7 +20597,11 @@
     },
     "triple bridge": {
       "q": "Triple Bridge",
-      "v": "on"
+      "v": "off",
+      "fb": "Ljubljana",
+      "ko": "류블랴나",
+      "en": "Ljubljana",
+      "countryEn": "Slovenia"
     },
     "trogir": {
       "q": "Trogir",
@@ -20648,11 +20645,7 @@
     },
     "tsubata": {
       "q": "Tsubata",
-      "v": "off",
-      "fb": "Kanazawa",
-      "ko": "가나자와",
-      "en": "Kanazawa",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "tsuboya yachimun street": {
       "q": "Tsuboya Yachimun Street",
@@ -20660,19 +20653,11 @@
     },
     "tsushima": {
       "q": "Tsushima",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "tsushima daemado": {
       "q": "Tsushima (Daemado)",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "tsutenkaku": {
       "q": "Tsutenkaku",
@@ -20692,11 +20677,7 @@
     },
     "tugu pahlawan": {
       "q": "Tugu Pahlawan",
-      "v": "off",
-      "fb": "Surabaya",
-      "ko": "수라바야",
-      "en": "Surabaya",
-      "countryEn": "Indonesia"
+      "v": "on"
     },
     "tuira oulu": {
       "q": "Tuira Oulu",
@@ -20740,7 +20721,11 @@
     },
     "turia gardens": {
       "q": "Turia Gardens",
-      "v": "on"
+      "v": "off",
+      "fb": "Valencia",
+      "ko": "발렌시아",
+      "en": "Valencia",
+      "countryEn": "Spain"
     },
     "turin": {
       "q": "Turin",
@@ -20868,7 +20853,11 @@
     },
     "ulmer museum": {
       "q": "Ulmer Museum",
-      "v": "on"
+      "v": "off",
+      "fb": "Ulm",
+      "ko": "울름",
+      "en": "Ulm",
+      "countryEn": "Germany"
     },
     "ulsoor lake": {
       "q": "Ulsoor Lake",
@@ -20896,7 +20885,11 @@
     },
     "umcs botanical garden lublin": {
       "q": "UMCS Botanical Garden Lublin",
-      "v": "on"
+      "v": "off",
+      "fb": "Lublin",
+      "ko": "루블린",
+      "en": "Lublin",
+      "countryEn": "Poland"
     },
     "umeda sky building": {
       "q": "Umeda Sky Building",
@@ -20976,11 +20969,7 @@
     },
     "untersberg": {
       "q": "Untersberg",
-      "v": "off",
-      "fb": "Salzburg",
-      "ko": "잘츠부르크",
-      "en": "Salzburg",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "uppal": {
       "q": "Uppal",
@@ -20996,7 +20985,11 @@
     },
     "upper darby": {
       "q": "Upper Darby",
-      "v": "on"
+      "v": "off",
+      "fb": "Philadelphia",
+      "ko": "필라델피아",
+      "en": "Philadelphia",
+      "countryEn": "USA"
     },
     "urgup": {
       "q": "Urgup",
@@ -21124,11 +21117,7 @@
     },
     "valpovo": {
       "q": "Valpovo",
-      "v": "off",
-      "fb": "Osijek",
-      "ko": "오시예크",
-      "en": "Osijek",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "van gogh museum": {
       "q": "Van Gogh Museum",
@@ -21180,11 +21169,7 @@
     },
     "varazdin castle park": {
       "q": "Varaždin Castle Park",
-      "v": "off",
-      "fb": "Varaždin",
-      "ko": "바라주딘",
-      "en": "Varaždin",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "varazdin cathedral": {
       "q": "Varaždin Cathedral",
@@ -21232,11 +21217,7 @@
     },
     "velden": {
       "q": "Velden",
-      "v": "off",
-      "fb": "Klagenfurt",
-      "ko": "클라겐푸르트",
-      "en": "Klagenfurt",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "veles": {
       "q": "Veles",
@@ -21281,7 +21262,11 @@
     },
     "ventanilla": {
       "q": "Ventanilla",
-      "v": "on"
+      "v": "off",
+      "fb": "Lima",
+      "ko": "리마",
+      "en": "Lima",
+      "countryEn": "Peru"
     },
     "vernazza": {
       "q": "Vernazza",
@@ -21309,11 +21294,7 @@
     },
     "via dell amore": {
       "q": "Via dell'Amore",
-      "v": "off",
-      "fb": "Cinque Terre",
-      "ko": "친퀘테레",
-      "en": "Cinque Terre",
-      "countryEn": "Italy"
+      "v": "on"
     },
     "viacha": {
       "q": "Viacha",
@@ -21409,11 +21390,7 @@
     },
     "villa angiolina": {
       "q": "Villa Angiolina",
-      "v": "off",
-      "fb": "Opatija",
-      "ko": "오파티야",
-      "en": "Opatija",
-      "countryEn": "Croatia"
+      "v": "on"
     },
     "villach": {
       "q": "Villach",
@@ -21634,11 +21611,7 @@
     },
     "wals siezenheim": {
       "q": "Wals-Siezenheim",
-      "v": "off",
-      "fb": "Salzburg",
-      "ko": "잘츠부르크",
-      "en": "Salzburg",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "walt disney concert hall": {
       "q": "Walt Disney Concert Hall",
@@ -21650,7 +21623,11 @@
     },
     "walter sisulu botanical garden": {
       "q": "Walter Sisulu Botanical Garden",
-      "v": "on"
+      "v": "off",
+      "fb": "Johannesburg",
+      "ko": "요하네스버그",
+      "en": "Johannesburg",
+      "countryEn": "South Africa"
     },
     "waly chrobrego": {
       "q": "Waly Chrobrego",
@@ -21666,11 +21643,7 @@
     },
     "wandsbek": {
       "q": "Wandsbek",
-      "v": "off",
-      "fb": "Hamburg",
-      "ko": "함부르크",
-      "en": "Hamburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "war remnants museum": {
       "q": "War Remnants Museum",
@@ -21790,7 +21763,11 @@
     },
     "wat xieng thong": {
       "q": "Wat Xieng Thong",
-      "v": "on"
+      "v": "off",
+      "fb": "Luang Prabang",
+      "ko": "루앙프라방",
+      "en": "Luang Prabang",
+      "countryEn": "Laos"
     },
     "wat yai chai mongkhon": {
       "q": "Wat Yai Chai Mongkhon",
@@ -21798,11 +21775,7 @@
     },
     "watatsumi shrine tsushima": {
       "q": "Watatsumi Shrine Tsushima",
-      "v": "off",
-      "fb": "Japan",
-      "ko": "일본",
-      "en": "Japan",
-      "countryEn": "Japan"
+      "v": "on"
     },
     "waterloo": {
       "q": "Waterloo",
@@ -21834,11 +21807,7 @@
     },
     "weiz": {
       "q": "Weiz",
-      "v": "off",
-      "fb": "Graz",
-      "ko": "그라츠",
-      "en": "Graz",
-      "countryEn": "Austria"
+      "v": "on"
     },
     "wekiwa springs state park": {
       "q": "Wekiwa Springs State Park",
@@ -21886,10 +21855,14 @@
     },
     "west bromwich": {
       "q": "West Bromwich",
-      "v": "on"
+      "v": "off",
+      "fb": "Birmingham",
+      "ko": "버밍엄",
+      "en": "Birmingham",
+      "countryEn": "United Kingdom"
     },
     "west lake": {
-      "q": "West Lake",
+      "q": "항저우 서호",
       "v": "on"
     },
     "west mersea": {
@@ -21914,7 +21887,11 @@
     },
     "westgate towers": {
       "q": "Westgate Towers",
-      "v": "on"
+      "v": "off",
+      "fb": "United Kingdom",
+      "ko": "영국",
+      "en": "United Kingdom",
+      "countryEn": "United Kingdom"
     },
     "westlands": {
       "q": "Westlands",
@@ -21941,12 +21918,8 @@
       "v": "on"
     },
     "white house": {
-      "q": "White House",
-      "v": "off",
-      "fb": "Washington, D.C.",
-      "ko": "워싱턴 D.C.",
-      "en": "Washington, D.C.",
-      "countryEn": "USA"
+      "q": "백악관",
+      "v": "on"
     },
     "whitefield": {
       "q": "Whitefield",
@@ -21974,15 +21947,15 @@
     },
     "wieck": {
       "q": "Wieck",
+      "v": "on"
+    },
+    "wieck harbour": {
+      "q": "Wieck Harbour",
       "v": "off",
       "fb": "Greifswald",
       "ko": "그라이프스발트",
       "en": "Greifswald",
       "countryEn": "Germany"
-    },
-    "wieck harbour": {
-      "q": "Wieck Harbour",
-      "v": "on"
     },
     "wieliczka": {
       "q": "Wieliczka",
@@ -22014,7 +21987,11 @@
     },
     "wigston": {
       "q": "Wigston",
-      "v": "on"
+      "v": "off",
+      "fb": "Leicester",
+      "ko": "레스터",
+      "en": "Leicester",
+      "countryEn": "United Kingdom"
     },
     "wilanow palace": {
       "q": "Wilanow Palace",
@@ -22110,7 +22087,11 @@
     },
     "wivenhoe": {
       "q": "Wivenhoe",
-      "v": "on"
+      "v": "off",
+      "fb": "Colchester",
+      "ko": "콜체스터",
+      "en": "Colchester",
+      "countryEn": "United Kingdom"
     },
     "wollaton hall": {
       "q": "Wollaton Hall",
@@ -22130,23 +22111,27 @@
     },
     "wolvesey castle": {
       "q": "Wolvesey Castle",
-      "v": "on"
+      "v": "off",
+      "fb": "Winchester",
+      "ko": "윈체스터",
+      "en": "Winchester",
+      "countryEn": "United Kingdom"
     },
     "woodbridge": {
       "q": "Woodbridge",
-      "v": "on"
+      "v": "off",
+      "fb": "Ipswich",
+      "ko": "입스위치",
+      "en": "Ipswich",
+      "countryEn": "United Kingdom"
     },
     "world of coca cola": {
       "q": "World of Coca-Cola",
       "v": "on"
     },
     "worthersee lakeshore": {
-      "q": "Worthersee Lakeshore",
-      "v": "off",
-      "fb": "Klagenfurt",
-      "ko": "클라겐푸르트",
-      "en": "Klagenfurt",
-      "countryEn": "Austria"
+      "q": "뵈르터제",
+      "v": "on"
     },
     "worthing": {
       "q": "Worthing",
@@ -22170,11 +22155,7 @@
     },
     "wuerzburg cathedral": {
       "q": "Wuerzburg Cathedral",
-      "v": "off",
-      "fb": "Wuerzburg",
-      "ko": "뷔르츠부르크",
-      "en": "Wuerzburg",
-      "countryEn": "Germany"
+      "v": "on"
     },
     "wuhan": {
       "q": "Wuhan",
@@ -22214,7 +22195,11 @@
     },
     "wujiang": {
       "q": "Wujiang",
-      "v": "on"
+      "v": "off",
+      "fb": "Suzhou",
+      "ko": "쑤저우",
+      "en": "Suzhou",
+      "countryEn": "China"
     },
     "wulingyuan": {
       "q": "Wulingyuan",
@@ -22249,7 +22234,7 @@
       "v": "on"
     },
     "xi an city wall": {
-      "q": "Xi'an City Wall",
+      "q": "시안 성벽",
       "v": "on"
     },
     "xiamen": {
@@ -22364,7 +22349,8 @@
     },
     "yangon chinatown": {
       "q": "Yangon Chinatown",
-      "v": "on"
+      "v": "off",
+      "countryEn": "Myanmar"
     },
     "yangtze river cableway": {
       "q": "Yangtze River Cableway",
@@ -22372,11 +22358,7 @@
     },
     "yanshan": {
       "q": "Yanshan",
-      "v": "off",
-      "fb": "Guilin",
-      "ko": "구이린",
-      "en": "Guilin",
-      "countryEn": "China"
+      "v": "on"
     },
     "yap": {
       "q": "Yap",
@@ -22413,7 +22395,11 @@
     },
     "yellow fortress": {
       "q": "Yellow Fortress",
-      "v": "on"
+      "v": "off",
+      "fb": "Sarajevo",
+      "ko": "사라예보",
+      "en": "Sarajevo",
+      "countryEn": "Bosnia and Herzegovina"
     },
     "yellowknife": {
       "q": "Yellowknife",
@@ -22453,11 +22439,7 @@
     },
     "yivli minaret": {
       "q": "Yivli Minaret",
-      "v": "off",
-      "fb": "Antalya",
-      "ko": "안탈리아",
-      "en": "Antalya",
-      "countryEn": "Turkey"
+      "v": "on"
     },
     "ylojarvi": {
       "q": "Ylöjärvi",
@@ -22505,7 +22487,11 @@
     },
     "yongkang": {
       "q": "Yongkang",
-      "v": "on"
+      "v": "off",
+      "fb": "Tainan",
+      "ko": "타이난",
+      "en": "Tainan",
+      "countryEn": "Taiwan"
     },
     "york": {
       "q": "York",
@@ -22545,11 +22531,7 @@
     },
     "yubei": {
       "q": "Yubei",
-      "v": "off",
-      "fb": "Chongqing",
-      "ko": "충칭",
-      "en": "Chongqing",
-      "countryEn": "China"
+      "v": "on"
     },
     "yuexiu park": {
       "q": "Yuexiu Park",
@@ -22561,11 +22543,7 @@
     },
     "yuhang": {
       "q": "Yuhang",
-      "v": "off",
-      "fb": "Hangzhou",
-      "ko": "항저우",
-      "en": "Hangzhou",
-      "countryEn": "China"
+      "v": "on"
     },
     "yulong": {
       "q": "Yulong",
@@ -22581,7 +22559,11 @@
     },
     "yura": {
       "q": "Yura",
-      "v": "on"
+      "v": "off",
+      "fb": "Arequipa",
+      "ko": "아레키파",
+      "en": "Arequipa",
+      "countryEn": "Peru"
     },
     "yyteri beach": {
       "q": "Yyteri Beach",
@@ -22605,7 +22587,11 @@
     },
     "zaisan memorial": {
       "q": "Zaisan Memorial",
-      "v": "on"
+      "v": "off",
+      "fb": "Ulaanbaatar",
+      "ko": "울란바토르",
+      "en": "Ulaanbaatar",
+      "countryEn": "Mongolia"
     },
     "zambia": {
       "q": "Zambia",
@@ -22634,9 +22620,6 @@
     "zarqan": {
       "q": "Zarqan",
       "v": "off",
-      "fb": "Shiraz",
-      "ko": "시라즈",
-      "en": "Shiraz",
       "countryEn": "Iran"
     },
     "zasip": {
@@ -22717,11 +22700,7 @@
     },
     "zhuanqukou": {
       "q": "Zhuanqukou",
-      "v": "off",
-      "fb": "Dunhuang",
-      "ko": "둔황",
-      "en": "Dunhuang",
-      "countryEn": "China"
+      "v": "on"
     },
     "zhuhai": {
       "q": "Zhuhai",

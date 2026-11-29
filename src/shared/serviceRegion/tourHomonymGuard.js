@@ -466,6 +466,9 @@ export function selectTourListing(location, products, passedQuery, frameMap) {
         displayEn,
       };
     }
+    if (framed?.kind === 'primary' && framed.query) {
+      return { status: 'primary', query: framed.query, products: null, label: null, displayEn };
+    }
     return { status: 'primary', query, products: null, label: null, displayEn };
   }
 

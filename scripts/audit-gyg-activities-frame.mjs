@@ -1,6 +1,7 @@
 /**
  * Offline probe of the public GetYourGuide activities.frame widget.
  * Not part of CI. No secrets. One polite in-flight gap, resume from a local cache.
+ * Locale and currency match the Korean app widget: ko-KR / KRW, 12 items.
  *
  *   node scripts/audit-gyg-activities-frame.mjs --sample
  *   node scripts/audit-gyg-activities-frame.mjs
@@ -12,7 +13,7 @@
 import { writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TRAVEL_SPOTS } from '../src/pages/Home/data/travelSpots.js';
-import { buildGygActivitiesSearchQuery } from '../src/components/PlaceCard/tabs/planner/locationRules.js';
+import { buildGygActivitiesSearchQuery, GYG_CITY_CONFIGS } from '../src/components/PlaceCard/tabs/planner/locationRules.js';
 import { normActivitiesFrameKey } from '../src/shared/serviceRegion/gygActivitiesFrameGuard.js';
 import { GYG_PARTNER_ID } from '../src/utils/gygAffiliateLinks.js';
 import hubs from '../src/pages/Home/data/cityAttractionHubs.json' with { type: 'json' };
@@ -20,7 +21,7 @@ import settlements from '../src/pages/Home/data/mapboxSettlementPlaces.json' wit
 
 const ROOT = resolve(import.meta.dirname, '..');
 const MAP_PATH = resolve(ROOT, 'src/shared/serviceRegion/gygActivitiesFrameMap.json');
-const CACHE_PATH = process.env.GYG_FRAME_CACHE || '/tmp/gyg-activities-frame-products.json';
+const CACHE_PATH = process.env.GYG_FRAME_CACHE || '/tmp/gyg-activities-frame-products-ko12.json';
 const GAP_MS = 320;
 const NEAR_KM = 180;
 const args = new Set(process.argv.slice(2));
@@ -178,13 +179,14 @@ export function parseActivitiesFrame(html) {
     const next = raw.indexOf('"title":[0,"', match.index + 12);
     const window = raw.slice(match.index, next === -1 ? match.index + 5000 : next);
     const abstract = window.match(/"abstract":\[0,"((?:\\.|[^"\\])*)"\]/);
-    const location = window.match(/"primaryLocation":\[0,\{"id":\[0,\d+\],"name":\[0,"((?:\\.|[^"\\])*)"\]/);
+    const location = window.match(/"primaryLocation":\[0,\{"id":\[0,(\d+)\],"name":\[0,"((?:\\.|[^"\\])*)"\]/);
     const lat = window.match(/"latitude":\[0,(-?\d+(?:\.\d+)?)\]/);
     const lng = window.match(/"longitude":\[0,(-?\d+(?:\.\d+)?)\]/);
     products.push({
       title: unescapeJs(match[1]),
       abstract: abstract ? unescapeJs(abstract[1]) : '',
-      location: location ? unescapeJs(location[1]) : '',
+      location: location ? unescapeJs(location[2]) : '',
+      locationId: location ? location[1] : '',
       lat: lat ? Number(lat[1]) : null,
       lng: lng ? Number(lng[1]) : null,
     });
@@ -213,9 +215,9 @@ async function fetchQuery(q) {
   const url = new URL('https://widget.getyourguide.com/default/activities.frame');
   url.searchParams.set('q', q);
   url.searchParams.set('partner_id', GYG_PARTNER_ID);
-  url.searchParams.set('locale_code', 'en-US');
-  url.searchParams.set('currency', 'USD');
-  url.searchParams.set('number_of_items', '6');
+  url.searchParams.set('locale_code', 'ko-KR');
+  url.searchParams.set('currency', 'KRW');
+  url.searchParams.set('number_of_items', '12');
   let lastStatus = 0;
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     await takeSlot();
@@ -254,8 +256,9 @@ function normText(value) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     .replace(/&/g, ' ')
-    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/[^a-z0-9가-힣\s]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -377,28 +380,125 @@ function productInCountry(product, countryEn, index) {
   return box.points.some((place) => kmBetween(place, product) <= 2000);
 }
 
-function productBlob(product) {
-  return `${product.title || ''} ${product.abstract || ''} ${product.location || ''}`;
+const TOKEN_SKIP = new Set([
+  'island', 'islands', 'park', 'beach', 'cathedral', 'observatory', 'lighthouse',
+  'street', 'market', 'garden', 'gardens', 'museum', 'tower', 'lake', 'river',
+  '섬', '공원', '해변', '대성당', '전망대', '등대', '거리', '시장', '정원', '박물관', '타워', '호수',
+]);
+
+function placeTokens(places, query) {
+  const parents = new Set();
+  for (const place of places) {
+    for (const value of [place.parentCity, place.parentNameEn, place.country, place.country_en]) {
+      const text = normText(value);
+      if (text) parents.add(text);
+    }
+  }
+  const tokens = [];
+  for (const source of [query, ...places.flatMap((place) => [place.name, place.name_en])]) {
+    for (const token of normText(source).split(' ')) {
+      if (!token || parents.has(token) || TOKEN_SKIP.has(token)) continue;
+      if (/[가-힣]/.test(token) ? token.length >= 2 : token.length >= 4) tokens.push(token);
+    }
+  }
+  return [...new Set(tokens)];
+}
+
+function cardMentions(product, tokens) {
+  const hay = normText(`${product.title || ''} ${product.abstract || ''} ${product.location || ''}`);
+  if (!hay) return false;
+  return tokens.some((token) => {
+    if (/[가-힣]/.test(token)) return hay.includes(token);
+    return hay.split(' ').some((word) => word === token);
+  });
+}
+
+function locationIdsFor(places) {
+  const ids = new Set();
+  for (const place of places) {
+    const blob = `${place.q || ''} ${place.name_en || ''} ${place.name || ''}`.toLowerCase();
+    for (const config of GYG_CITY_CONFIGS) {
+      if (config.keys.some((key) => blob.includes(String(key).toLowerCase()))) ids.add(String(config.locationId));
+    }
+  }
+  return ids;
+}
+
+function mentionNear(product, anchors) {
+  if (!anchors.length || !Number.isFinite(product.lat)) return true;
+  const nearest = Math.min(...anchors.map((place) => kmBetween(place, product)));
+  return nearest <= 320;
+}
+
+function productOnPlace(product, tokens, anchors, ids) {
+  if (cardMentions(product, tokens) && mentionNear(product, anchors)) return true;
+  if (product.locationId && ids.has(String(product.locationId))) return true;
+  return anchors.some((place) => kmBetween(place, product) <= 80);
+}
+
+function singleCountry(places) {
+  const countries = [...new Set(places.map((place) => String(place.country_en || '').trim()).filter(Boolean))];
+  return countries.length === 1 ? countries[0] : '';
+}
+
+function productClearlyForeign(product, tokens, anchors, ids, countryEn, countryIndex) {
+  if (productOnPlace(product, tokens, anchors, ids)) return false;
+  if (countryEn && productInCountry(product, countryEn, countryIndex)) return false;
+  if (!product.location && !Number.isFinite(product.lat)) return false;
+  if (countryEn) return true;
+  const nearest = anchors.length
+    ? Math.min(...anchors.map((place) => kmBetween(place, product)))
+    : Infinity;
+  return (Boolean(product.location) && nearest > 80) || nearest > 400;
+}
+
+function isCountryLevel(meta) {
+  return Boolean(
+    meta.asCountry &&
+      (meta.places.length === 0 ||
+        meta.places.every((place) => normActivitiesFrameKey(place.q) === normActivitiesFrameKey(place.country_en))),
+  );
 }
 
 function classifyQuery(meta, products, countryIndex) {
   if (!products) return 'error';
   if (!products.length) return 'none';
-  const countryLevel =
-    meta.asCountry &&
-    (meta.places.length === 0 ||
-      meta.places.every((place) => normActivitiesFrameKey(place.q) === normActivitiesFrameKey(place.country_en)));
-  if (countryLevel) {
+  if (isCountryLevel(meta)) {
     const country = meta.places[0]?.country_en || meta.q;
     const hits = products.filter((product) => productInCountry(product, country, countryIndex)).length;
     return hits * 2 >= products.length ? 'on' : 'off';
   }
+  const tokens = placeTokens(meta.places, meta.q);
   const anchors = meta.places.filter((place) => Number.isFinite(place.lat) && Number.isFinite(place.lng));
-  for (const product of products) {
-    if (mentions(productBlob(product), meta.q)) return 'on';
-    if (anchors.some((place) => kmBetween(place, product) <= NEAR_KM)) return 'on';
-  }
-  return 'off';
+  const ids = locationIdsFor(meta.places);
+  const countryEn = singleCountry(meta.places);
+  if (products.some((product) => productOnPlace(product, tokens, anchors, ids))) return 'on';
+  const foreign = products.filter((product) =>
+    productClearlyForeign(product, tokens, anchors, ids, countryEn, countryIndex),
+  ).length;
+  return foreign * 2 > products.length ? 'off' : 'on';
+}
+
+function hangulAlias(places) {
+  const names = [...new Set(places.map((place) => String(place.name || '').trim()).filter((name) => /[가-힣]/.test(name)))];
+  if (names.length !== 1) return '';
+  const alias = names[0];
+  if (normActivitiesFrameKey(alias) === normActivitiesFrameKey(places[0]?.q)) return '';
+  return alias;
+}
+
+function aliasNamesPlace(meta, products) {
+  if (!products?.length) return false;
+  const tokens = placeTokens(meta.places, meta.q);
+  const anchors = meta.places.filter((place) => Number.isFinite(place.lat) && Number.isFinite(place.lng));
+  const named = products.some((product) => cardMentions(product, tokens) && mentionNear(product, anchors));
+  if (!named) return false;
+  if (!anchors.length) return true;
+  const far = products.filter((product) => {
+    if (!Number.isFinite(product.lat)) return false;
+    return Math.min(...anchors.map((place) => kmBetween(place, product))) > 400;
+  }).length;
+  return far * 2 <= products.length;
 }
 
 function consensus(values) {
@@ -429,18 +529,31 @@ function chooseParent(options, verdicts) {
   return null;
 }
 
+function resolvedQuery(meta, cache, countryIndex) {
+  const cached = cache[meta.key];
+  const base = cached?.ok ? classifyQuery(meta, cached.products, countryIndex) : 'error';
+  if (base !== 'off' || !meta.places.length) return { v: base, q: meta.q };
+  const alias = hangulAlias(meta.places);
+  const aliasHit = alias && cache[normActivitiesFrameKey(alias)];
+  if (aliasHit?.ok && aliasNamesPlace(meta, aliasHit.products)) return { v: 'on', q: alias };
+  return { v: 'off', q: meta.q };
+}
+
 function writeMap(places, queries, cache, countryIndex) {
+  const resolved = new Map();
   const verdicts = new Map();
   for (const meta of queries.values()) {
-    const cached = cache[meta.key];
-    verdicts.set(meta.key, cached?.ok ? classifyQuery(meta, cached.products, countryIndex) : 'error');
+    const row = resolvedQuery(meta, cache, countryIndex);
+    resolved.set(meta.key, row);
+    verdicts.set(meta.key, row.v);
   }
 
   const outQueries = {};
   for (const meta of [...queries.values()].sort((a, b) => a.key.localeCompare(b.key))) {
-    const verdict = verdicts.get(meta.key);
-    if (verdict === 'error') continue;
-    const entry = { q: meta.q, v: verdict };
+    const row = resolved.get(meta.key);
+    const verdict = row?.v;
+    if (!verdict || verdict === 'error') continue;
+    const entry = { q: row.q, v: verdict };
     if (verdict !== 'on' && meta.places.length) {
       const { options, countryEn } = parentOptions(meta.places);
       const parent = chooseParent(options, verdicts);
@@ -522,6 +635,23 @@ function printSummary(summary) {
   }, null, 2));
 }
 
+async function probeAliases(queries, cache, countryIndex) {
+  const pending = new Map();
+  for (const meta of queries.values()) {
+    const cached = cache[meta.key];
+    if (!cached?.ok || !meta.places.length) continue;
+    if (classifyQuery(meta, cached.products, countryIndex) !== 'off') continue;
+    const alias = hangulAlias(meta.places);
+    if (!alias) continue;
+    const key = normActivitiesFrameKey(alias);
+    if (!key || cache[key]?.ok || pending.has(key)) continue;
+    pending.set(key, { key, q: alias, asCountry: false, places: meta.places });
+  }
+  if (!pending.size) return;
+  console.log(`alias probe ${pending.size}`);
+  await probe(pending, cache);
+}
+
 async function probe(queries, cache) {
   const pending = [...queries.values()].filter((meta) => !cache[meta.key]?.ok);
   console.log(`probe ${pending.length} queries (${queries.size} unique, cache ${Object.keys(cache).length})`);
@@ -539,6 +669,7 @@ async function probe(queries, cache) {
           title: product.title,
           abstract: product.abstract,
           location: product.location,
+          locationId: product.locationId || '',
           lat: product.lat,
           lng: product.lng,
         })),
@@ -635,6 +766,7 @@ async function main() {
     return;
   }
   if (!reclassify) await probe(queries, cache);
+  await probeAliases(queries, cache, countryIndex);
   const summary = writeMap(places, queries, cache, countryIndex);
   printSummary(summary);
 }

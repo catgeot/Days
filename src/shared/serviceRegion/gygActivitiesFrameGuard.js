@@ -14,6 +14,9 @@ export function normActivitiesFrameKey(value) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    // NFD splits Hangul into jamo. Recompose before the character filter or
+    // a Korean alias key collapses to empty (후쿠오카 → "").
+    .normalize('NFC')
     .replace(/[()（）]/g, ' ')
     .replace(/[^a-z0-9가-힣\s-]+/g, ' ')
     .replace(/[-_]+/g, ' ')
