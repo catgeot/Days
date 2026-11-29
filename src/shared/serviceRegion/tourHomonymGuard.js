@@ -8,7 +8,6 @@
  * are off-topic fuzzy fills.
  */
 import { resolveGygFrameGuard } from './gygActivitiesFrameGuard.js';
-import { lookupNearbyEntry } from './gygNearbyFallback.js';
 
 const PLACEHOLDER_COUNTRY = new Set([
   '',
@@ -440,29 +439,8 @@ function liveListing(plan, displayEn) {
   return null;
 }
 
-function nearbyListing(location, query, displayEn, nearbyMap) {
-  const entry = lookupNearbyEntry(location, query, nearbyMap);
-  const candidates = (entry?.candidates || []).filter((row) => row?.q);
-  if (!candidates.length) return null;
-  const first = candidates[0];
-  return {
-    status: 'nearby',
-    query: first.q,
-    products: null,
-    label: { labelKo: first.name || first.q, labelEn: first.nameEn || first.q },
-    candidates: candidates.map((row) => ({
-      query: row.q,
-      labelKo: row.name || row.q,
-      labelEn: row.nameEn || row.q,
-      km: row.km,
-      reason: row.reason,
-    })),
-    displayEn,
-  };
-}
-
 /** Live iframe: homonym plan, then the activities.frame allow/fallback map. */
-export function selectTourListing(location, products, passedQuery, frameMap, nearbyMap) {
+export function selectTourListing(location, products, passedQuery, frameMap) {
   const plan = resolveTourPlaceQuery(location);
   const passed = String(passedQuery || '').trim() || null;
   const plannedQuery = String(plan?.query || '').trim() || null;
@@ -470,29 +448,13 @@ export function selectTourListing(location, products, passedQuery, frameMap, nea
   const displayEn = plan?.replaceDisplay ? plan.displayEn : null;
 
   if (!Array.isArray(products)) {
-    if (plan?.liveEmpty) {
-      const nearby = nearbyListing(location, plannedQuery || query, displayEn, nearbyMap);
-      if (nearby) return nearby;
-      return { status: 'empty', query: null, products: [], label: null, displayEn };
-    }
     const live = liveListing(plan, displayEn);
     if (live) return live;
     if (plan?.blockBare || !query) {
-      if (!plan?.blockBare) {
-        const nearby = nearbyListing(
-          location,
-          plannedQuery || location?.name_en || location?.name,
-          displayEn,
-          nearbyMap,
-        );
-        if (nearby) return nearby;
-      }
       return { status: 'empty', query: null, products: [], label: null, displayEn };
     }
     const framed = resolveGygFrameGuard(location, query, frameMap);
     if (framed?.kind === 'empty') {
-      const nearby = nearbyListing(location, query, displayEn, nearbyMap);
-      if (nearby) return nearby;
       return { status: 'empty', query: null, products: [], label: null, displayEn };
     }
     if (framed?.kind === 'fallback') {
