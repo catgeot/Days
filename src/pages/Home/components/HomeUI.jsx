@@ -426,7 +426,11 @@ const HomeUI = React.memo(({
         ) : null}
 
         {!isTourCinema ? (
-          <div className="md:hidden pointer-events-auto flex flex-col items-start gap-2">
+          <div
+            data-testid="home-mobile-shortcut-column"
+            className="pointer-events-auto flex w-max max-w-full flex-col items-start gap-2 self-start md:hidden"
+          >
+            {/* self-start·w-max: 가로로 늘리면 z-100 띠가 우측 로그북 펜(z-70) 탭을 먹는다. */}
             {renderQuickLinks()}
             <HomeSocialEntryLink />
           </div>

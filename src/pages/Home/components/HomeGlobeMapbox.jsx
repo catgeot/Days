@@ -3414,6 +3414,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           </button>
           <Link
             to="/blog"
+            data-testid="home-globe-logbook"
             className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-emerald-300 md:hidden`}
             aria-label="로그북"
             title="로그북"
