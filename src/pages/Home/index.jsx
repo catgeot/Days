@@ -96,6 +96,10 @@ import {
 import { navigatePlaceReturnToBlog } from '../../shared/navigation/logbookBlogReturnNavigate.js';
 import { clearExploreReturn, peekExploreReturn } from './lib/exploreReturnSnapshot';
 import {
+  placeSearchOpenedMonthlyCard,
+  shouldRestoreHomeSummaryAfterPlaceBack,
+} from './lib/homeSummaryRestore.js';
+import {
   claimCurationHomeHandoff,
   clearCurationPendingHomeSession,
   clearCurationGlobeSyncFlush,
@@ -1677,12 +1681,17 @@ function Home() {
   }, [routeLocation.pathname, savedTrips, placeRouteRetryEpoch]);
 
   const prevPathRef = useRef(routeLocation.pathname);
+  const prevSearchRef = useRef(routeLocation.search);
+  /** Survives a canonical /place redirect that strips `?monthly=`. */
+  const placeOpenedFromMonthlyCardRef = useRef(false);
   useEffect(() => () => {
     clearExploreReturn();
   }, []);
   useEffect(() => {
     const currentPath = routeLocation.pathname;
+    const currentSearch = routeLocation.search;
     const prevPath = prevPathRef.current;
+    const prevSearch = prevSearchRef.current;
 
     queueMicrotask(() => {
       if (currentPath.startsWith('/explore') && prevPath.startsWith('/place/')) {
@@ -1692,13 +1701,31 @@ function Home() {
       }
     });
 
+    if (currentPath.startsWith('/place/') && placeSearchOpenedMonthlyCard(currentSearch)) {
+      placeOpenedFromMonthlyCardRef.current = true;
+    }
+    const openedFromMonthlyCard = placeOpenedFromMonthlyCardRef.current
+      || placeSearchOpenedMonthlyCard(prevSearch);
+    if (!currentPath.startsWith('/place/')) {
+      placeOpenedFromMonthlyCardRef.current = false;
+    }
+
     prevPathRef.current = currentPath;
+    prevSearchRef.current = currentSearch;
 
     if (currentPath === '/' && (prevPath.startsWith('/place/') || prevPath.startsWith('/explore'))) {
       if (prevPath.startsWith('/place/')) {
         recalibrateHomeChromeAfterNav();
       }
       const fromSearch = Boolean(routeLocation.state?.fromSearch);
+      const skipSummary = skipHomeSummaryRestoreRef.current;
+      skipHomeSummaryRestoreRef.current = false;
+      const fromMonthlyCard = prevPath.startsWith('/place/') && openedFromMonthlyCard;
+      const restoreSummary = shouldRestoreHomeSummaryAfterPlaceBack({
+        fromMonthlyCard,
+        fromSearch,
+        skipSummary,
+      });
       const fromPrevPlacePath =
         !fromSearch && prevPath.startsWith('/place/')
           ? resolveFocusLocationFromPlacePath(prevPath, category, savedTrips)
@@ -1714,12 +1741,17 @@ function Home() {
         setIsCardExpanded(false);
       });
 
+      if (fromMonthlyCard && !fromSearch) {
+        // addScoutPin already selected this place. Leaving that selection
+        // mounts the summary on `/` and unmounts the monthly cards.
+        selectedLocationRef.current = null;
+        setSelectedLocation(null);
+      }
+
       if (focusForHome) {
         rememberGlobeFocus(focusForHome);
-        selectedLocationRef.current = focusForHome;
-        const skipSummary = skipHomeSummaryRestoreRef.current;
-        skipHomeSummaryRestoreRef.current = false;
-        if (!fromSearch && !skipSummary) {
+        if (restoreSummary) {
+          selectedLocationRef.current = focusForHome;
           setSelectedLocation(focusForHome);
         }
         const { lat, lng, name } = focusForHome;
@@ -1736,7 +1768,7 @@ function Home() {
         revealRandomGlobeFace();
       }
     }
-  }, [routeLocation.pathname, routeLocation.state?.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
+  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
