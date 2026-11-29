@@ -5,15 +5,18 @@
 -- The Peru page was reading Kilimanjaro because the name 「리마」/「Lima」 fuzzy-matched
 -- 「Mount Kilimanjaro」. Apply this INSERT only after the lookup fix is deployed.
 --
--- Sources (official):
---   Korea visa / safety: https://www.0404.go.kr/
---   Peru visa exoneration (República de Corea, Turista 90*): https://cdn.www.gob.pe/uploads/document/file/3284513/2315744-exoneracion-de-visas-pas-ordinario-16-07-2026-v2.pdf
---   Visa footnote (90*): «(90*) días, prorrogables única vez por igual periodo, dentro de un plazo de
---     trescientos sesenta y cinco (365) días contados desde su primer ingreso al territorio nacional.»
---   TAM Virtual (auto en control migratorio): https://www.gob.pe/institucion/migraciones/noticias/882413-como-puedes-obtener-tu-tarjeta-andina-de-migracion-tam-virtual
---   MigraCheck prerregistro / e-gates (Aeropuerto Jorge Chávez): https://www.gob.pe/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck
---   Arrival airport LIM (Jorge Chávez): https://www.lima-airport.com/
---   Museo Larco (colección precolombina / antiguo Perú): https://www.museolarco.org/coleccion/
+-- Sources (fetched in agent VM, 2026-11-29):
+--   Korea MOFA visa waiver list (페루 90일·협정): https://overseas.mofa.go.kr/us-chicago-ko/brd/m_4760/view.do?seq=1302621
+--     Quote: «페루 90 일 … 협정» (일반여권 열)
+--   Peru RREE visa exoneration (Korea–Peru, tourism): https://www.gob.pe/institucion/rree/noticias/603108-peru-y-corea-levantaran-la-suspension-del-acuerdo-de-exencion-de-visas
+--     Quote: «ingresar al territorio … para realizar turismo sin necesidad de una visa»
+--   Korea safety (passport): https://www.0404.go.kr/
+--   TAM Virtual (auto at migratory control): https://www.gob.pe/institucion/migraciones/noticias/882413-como-puedes-obtener-tu-tarjeta-andina-de-migracion-tam-virtual
+--     Quote: «Se trata de un documento electrónico que se genera de forma automática durante el control migratorio»
+--   MigraCheck prerregistro: https://www.gob.pe/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck
+--   Arrival airport LIM: https://www.lima-airport.com/
+--   Museo Larco (precolombina): https://www.museolarco.org/coleccion/
+--     Quote: «comprender la profundidad de nuestra historia precolombina»
 
 INSERT INTO public.place_toolkit (
   id,
@@ -50,11 +53,11 @@ SELECT
       }
     ],
     "visa": {
-      "advice": "**입국**\n- 페루 외교부 비자 면제 표(일반여권)에 따르면 대한민국(República de Corea) 국민은 관광(Turista) 목적으로 비자 면제로 입국할 수 있어요. 체류는 최대 90일이며, 첫 입국일부터 365일 이내에 한 번만 같은 기간으로 연장할 수 있어요.\n- 입국 이민 통제 시 타르헤타 안디나 de Migración(TAM) 가상 문서가 자동으로 발급돼요(필요하면 이민청 안내에서 무료로 다운로드할 수 있어요).\n- 한국 외교부 해외안전여행(0404)에서 여권 유효기간·체류 조건도 함께 확인해 주세요.",
+      "advice": "**입국**\n- 한국 외교부 비자 면제 표에는 페루가 일반여권 기준 90일·협정으로 나와 있어요.\n- 페루 외교부는 한·페 비자 면제 협정에 따라 관광 목적으로 비자 없이 입국할 수 있다고 안내해요.\n- 이민 통제 시 타르헤타 안디나 de Migración(TAM) 가상 문서가 자동으로 발급돼요(필요하면 이민청 안내에서 무료로 받을 수 있어요).\n- 한국 외교부 해외안전여행(0404)에서 여권 유효기간·체류 조건도 함께 확인해 주세요.",
       "url": "https://www.0404.go.kr/"
     },
     "flight": {
-      "advice": "**항공권**\n- 도착 공항은 [@호르헤 차베스 국제공항(Jorge Chávez International Airport)@]이에요. 티켓 최종 도착 코드가 LIM인지 확인해 주세요.\n- 인천·아시아에서 오는 편은 경유가 많아요.",
+      "advice": "**항공권**\n- 도착 공항은 [@리마 국제공항(Lima Airport, LIM)@]이에요. 티켓 최종 도착 코드가 LIM인지 확인해 주세요.\n- 인천·아시아에서 오는 편은 경유가 많아요.",
       "url": "https://www.lima-airport.com/"
     },
     "accommodation": {
@@ -82,7 +85,7 @@ SELECT
       "url": "https://www.0404.go.kr/"
     },
     "airport_transfer": {
-      "advice": "**공항에서 시내**\n- [@호르헤 차베스 국제공항(Jorge Chávez International Airport)@] 터미널 밖에는 공식 택시 카운터와 인증 셔틀·버스 안내가 있어요. 비공식 호객은 피하고, 카운터·앱 예약만 이용해요.\n- 미라플로레스까지 이동 시간은 교통 상황에 따라 크게 달라져요.",
+      "advice": "**공항에서 시내**\n- [@리마 국제공항(Lima Airport, LIM)@] 터미널 밖에는 공식 택시 카운터와 인증 셔틀·버스 안내가 있어요. 비공식 호객은 피하고, 카운터·앱 예약만 이용해요.\n- 미라플로레스까지 이동 시간은 교통 상황에 따라 크게 달라져요.",
       "url": "https://www.lima-airport.com/en/pasajeros/servicios"
     },
     "ferry_booking": null

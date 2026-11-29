@@ -23,7 +23,6 @@ import { isQaMooniMarkdownFixtureEnabled } from './shared/cloudPreview/isQaMooni
 import { isGateoFestivalRoadEnabled } from './shared/gateoFeatureFlags.js';
 import { isQaFestivalRoadFixtureEnabled } from './shared/cloudPreview/isQaFestivalRoadFixtureEnabled.js';
 import { isQaRestaurantPlannerFixtureEnabled } from './shared/cloudPreview/isQaRestaurantPlannerFixtureEnabled.js';
-import { isQaToolkitInsertPreviewFixtureEnabled } from './shared/cloudPreview/isQaToolkitInsertPreviewFixtureEnabled.js';
 const MooniChatMarkdownFixturePage = isQaMooniMarkdownFixtureEnabled
   ? lazy(() => import('./pages/Qa/MooniChatMarkdownFixturePage.jsx'))
   : null;
@@ -48,10 +47,6 @@ const FestivalRoadFixturePage = festivalRoadFixtureOn
 const restaurantPlannerFixtureOn = isQaRestaurantPlannerFixtureEnabled();
 const RestaurantPlannerFixturePage = restaurantPlannerFixtureOn
   ? lazy(() => import('./pages/Qa/RestaurantPlannerFixturePage.jsx'))
-  : null;
-const toolkitInsertPreviewFixtureOn = isQaToolkitInsertPreviewFixtureEnabled();
-const ToolkitInsertPreviewFixturePage = toolkitInsertPreviewFixtureOn
-  ? lazy(() => import('./pages/Qa/ToolkitInsertPreviewFixturePage.jsx'))
   : null;
 import AboutPage from './pages/AboutPage';
 
@@ -249,16 +244,6 @@ function App() {
                   element={
                     <Suspense fallback={null}>
                       <RestaurantPlannerFixturePage />
-                    </Suspense>
-                  }
-                />
-              ) : null}
-              {toolkitInsertPreviewFixtureOn && ToolkitInsertPreviewFixturePage ? (
-                <Route
-                  path="/qa/toolkit-insert-preview"
-                  element={
-                    <Suspense fallback={null}>
-                      <ToolkitInsertPreviewFixturePage />
                     </Suspense>
                   }
                 />
