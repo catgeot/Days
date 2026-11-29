@@ -112,14 +112,31 @@ function getOfficialSpotLookup() {
   return cachedOfficialLookup;
 }
 
-/** porto ⊂ portovecchio 같은 접두 부분 일치 오매칭 방지 */
+/** 접두 뒤에 행정 접미사만 남은 경우(제주+도)는 같은 곳으로 본다 */
+const GEO_PREFIX_REST_RE = /^(도|시|군|구|읍|면|리|섬|제도)$/u;
+
+/**
+ * porto ⊂ portovecchio, 산티아고 ⊂ 산티아고데콤포스텔라.
+ * 이어지는 글자가 한글·하이픈이어도 더 긴 지명이면 거부한다.
+ */
 function isAmbiguousPrefixFuzzyMatch(core, normalizedName) {
   if (!core || !normalizedName || core === normalizedName) return false;
   const longer = core.length >= normalizedName.length ? core : normalizedName;
   const shorter = core.length >= normalizedName.length ? normalizedName : core;
   if (shorter.length < 2 || !longer.startsWith(shorter)) return false;
-  const next = longer[shorter.length];
-  return Boolean(next && /[a-z0-9]/i.test(next));
+  const rest = longer.slice(shorter.length);
+  if (!rest || GEO_PREFIX_REST_RE.test(rest)) return false;
+  return true;
+}
+
+/** lima ⊂ kilimanjaro 처럼 짧은 이름이 긴 이름 한가운데에만 있으면 동명이 아님 */
+function isInteriorSubstringMatch(core, normalizedName) {
+  if (!core || !normalizedName || core === normalizedName) return false;
+  const hay = normalizedName.length >= core.length ? normalizedName : core;
+  const needle = normalizedName.length >= core.length ? core : normalizedName;
+  if (needle.length < 3 || !hay.includes(needle)) return false;
+  if (hay.startsWith(needle) || hay.endsWith(needle)) return false;
+  return true;
 }
 
 /** nice ⊂ venice, 니스 ⊂ 베니스 — 짧은 잔여 접두와 함께하는 suffix contains 오매칭 방지 */
@@ -185,13 +202,21 @@ function resolveFuzzy(spots, placeId) {
     const fuzzyKo =
       sn.length >= 2 &&
       (sn === core ||
-        (sn.includes(core) && !isSpuriousSuffixContainsMatch(core, sn)) ||
-        (core.includes(sn) && !isAttractionParentContainment(core, sn)));
+        (sn.includes(core) &&
+          !isSpuriousSuffixContainsMatch(core, sn) &&
+          !isInteriorSubstringMatch(core, sn)) ||
+        (core.includes(sn) &&
+          !isAttractionParentContainment(core, sn) &&
+          !isInteriorSubstringMatch(core, sn)));
     const fuzzyEn =
       sen.length >= 2 &&
       (sen === core ||
-        (sen.includes(core) && !isSpuriousSuffixContainsMatch(core, sen)) ||
-        (core.includes(sen) && !isAttractionParentContainment(core, sen)));
+        (sen.includes(core) &&
+          !isSpuriousSuffixContainsMatch(core, sen) &&
+          !isInteriorSubstringMatch(core, sen)) ||
+        (core.includes(sen) &&
+          !isAttractionParentContainment(core, sen) &&
+          !isInteriorSubstringMatch(core, sen)));
     if (fuzzyKo && isAmbiguousPrefixFuzzyMatch(core, sn)) return false;
     if (fuzzyEn && isAmbiguousPrefixFuzzyMatch(core, sen)) return false;
     return fuzzyKo || fuzzyEn;
