@@ -5,7 +5,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /home-(theme-monthly-mobile|mooni-mobile-chrome-overlap)\.spec\.js/,
+  testMatch: /home-(theme-monthly-mobile|mooni-mobile-chrome-overlap|monthly-place-back)\.spec\.js/,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -41,6 +41,44 @@ export default defineConfig({
       use: {
         ...devices['Desktop Safari'],
         viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
+      name: 'webkit-theme-monthly-1440',
+      testMatch: /home-monthly-place-back\.spec\.js/,
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
+      name: 'chromium-theme-monthly-390',
+      testMatch: /home-monthly-place-back\.spec\.js/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+    {
+      name: 'chromium-theme-monthly-1280',
+      testMatch: /home-monthly-place-back\.spec\.js/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
+      name: 'chromium-theme-monthly-1440',
+      testMatch: /home-monthly-place-back\.spec\.js/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
         deviceScaleFactor: 1,
       },
     },

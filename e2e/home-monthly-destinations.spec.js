@@ -515,8 +515,8 @@ test.describe('home monthly card gestures (WebKit 390)', () => {
         await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
         await goBack();
         await expect.poll(() => new URL(page.url()).pathname).toBe('/');
-        // Browser history pop restores the globe summary and hides the card.
-        // In-app back sets the skip flag, so the summary stays closed.
+        // Monthly-card browser Back and in-app back both leave the summary closed.
+        // A summary that was opened from the pin itself can still come back; close it.
         const summaryClose = page.getByRole('button', { name: '써머리 닫기' });
         if (await summaryClose.isVisible()) {
           await summaryClose.click();
