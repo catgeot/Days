@@ -35,8 +35,10 @@ test('Tinian globe label — subtitle and tour query use Tinian, not San Jose', 
   assert.equal(secondaryName, 'Tinian');
   assert.equal(buildGygActivitiesSearchQuery(location), null);
   const live = selectTourListing(location);
-  assert.equal(live.status, 'empty');
-  assert.equal(live.query, null);
+  assert.equal(live.status, 'nearby');
+  assert.equal(live.query, 'Saipan American Memorial Park');
+  assert.equal(live.label.labelKo, '사이판');
+  assert.equal(live.displayEn, 'Tinian');
 });
 
 test('Tinian stored English "San Jose (Tinian)" does not survive into the card or the query', () => {
@@ -54,8 +56,9 @@ test('Tinian stored English "San Jose (Tinian)" does not survive into the card o
   assert.equal(secondaryName, 'Tinian');
   assert.equal(buildGygActivitiesSearchQuery(location), null);
   const live = selectTourListing(location);
-  assert.equal(live.status, 'empty');
-  assert.equal(live.query, null);
+  assert.equal(live.status, 'nearby');
+  assert.equal(live.query, 'Saipan American Memorial Park');
+  assert.equal(live.displayEn, 'Tinian');
 });
 
 test('unrelated San Jose products are dropped; parent region is the fallback', () => {
@@ -78,8 +81,9 @@ test('unrelated San Jose products are dropped; parent region is the fallback', (
   assert.equal(wrong.query, null);
   assert.deepEqual(wrong.products, []);
   const live = selectTourListing(location);
-  assert.equal(live.status, 'empty');
-  assert.equal(live.query, null);
+  assert.equal(live.status, 'nearby');
+  assert.equal(live.query, 'Saipan American Memorial Park');
+  assert.equal(live.displayEn, 'Tinian');
 
   const tinianTours = [{ title: 'Tinian North Field historical tour', location: 'Tinian' }];
   const right = selectTourListing(location, tinianTours, 'Tinian');
