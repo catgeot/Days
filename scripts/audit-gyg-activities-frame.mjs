@@ -14,6 +14,7 @@ import { writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TRAVEL_SPOTS } from '../src/pages/Home/data/travelSpots.js';
 import { buildGygActivitiesSearchQuery, GYG_CITY_CONFIGS } from '../src/components/PlaceCard/tabs/planner/locationRules.js';
+import { resolveTourPlaceQuery } from '../src/shared/serviceRegion/tourHomonymGuard.js';
 import { normActivitiesFrameKey } from '../src/shared/serviceRegion/gygActivitiesFrameGuard.js';
 import { GYG_PARTNER_ID } from '../src/utils/gygAffiliateLinks.js';
 import hubs from '../src/pages/Home/data/cityAttractionHubs.json' with { type: 'json' };
@@ -48,17 +49,27 @@ function latinQuery(value) {
   return text;
 }
 
-export function collectPlaces() {
+export function collectPlaces(options = {}) {
+  const keepLiveEmpty = Boolean(options.keepLiveEmpty);
   const places = [];
   const hubById = new Map(hubs.map((hub) => [hub.hubId, hub]));
 
   const push = (kind, loc, parent = {}) => {
     if (!loc || domestic(loc)) return;
-    const q = buildGygActivitiesSearchQuery(loc);
+    let q = buildGygActivitiesSearchQuery(loc);
+    let liveEmpty = false;
+    if (!q && keepLiveEmpty) {
+      const plan = resolveTourPlaceQuery(loc);
+      if (plan?.liveEmpty && plan.query) {
+        q = plan.query;
+        liveEmpty = true;
+      }
+    }
     if (!q) return;
     places.push({
       kind,
       q,
+      liveEmpty,
       slug: String(loc.slug || '').trim().toLowerCase(),
       name: String(loc.name || loc.name_en || q),
       name_en: String(loc.name_en || ''),

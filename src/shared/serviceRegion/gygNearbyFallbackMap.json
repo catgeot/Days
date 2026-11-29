@@ -6,13 +6,15 @@
     "sameIslandKm": 25,
     "limit": 4,
     "sameCountry": true,
-    "crossBorder": false,
+    "crossBorder": "curated-link-with-source",
     "requireVerdict": "on",
-    "notes": "Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. No curated ferry or flight edges."
+    "notes": "Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. Cross-border candidates come only from CURATED_NEARBY_LINKS, each with an https source, and only when the destination verdict is on. liveEmpty origins such as Tinian are included even though the probe does not query them."
   },
   "summary": {
-    "empty": 127,
-    "nearby": 14,
+    "frameEmpty": 127,
+    "liveEmpty": 1,
+    "considered": 128,
+    "nearby": 15,
     "stillEmpty": 113
   },
   "stillEmpty": [
@@ -21,791 +23,1243 @@
       "nameEn": "Ananda Temple Bagan",
       "q": "Ananda Temple Bagan",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 475.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "남극 대륙",
       "nameEn": "Antarctica",
       "q": "Antarctica",
       "kind": "spot",
-      "countryEn": "Antarctica"
+      "countryEn": "Antarctica",
+      "nearestOn": "Puerto Williams",
+      "nearestCountry": "Argentina",
+      "nearestKm": 3605.8,
+      "reject": "non-country"
     },
     {
       "name": "바간",
       "nameEn": "Bagan",
       "q": "Bagan",
       "kind": "spot",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 475.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간",
       "nameEn": "Bagan",
       "q": "Bagan",
       "kind": "hub",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 475.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 고고학박물관",
       "nameEn": "Bagan Archaeological Museum",
       "q": "Bagan Archaeological Museum",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 475.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 보죠아웅산시장",
       "nameEn": "Bogyoke Aung San Market",
       "q": "Bogyoke Aung San Market",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 318.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 보타타웅파고다",
       "nameEn": "Botataung Pagoda",
       "q": "Botataung Pagoda",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 318,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "추크 라군",
       "nameEn": "Chuuk Lagoon",
       "q": "Chuuk Lagoon",
       "kind": "spot",
-      "countryEn": "Federated States of Micronesia"
+      "countryEn": "Federated States of Micronesia",
+      "nearestOn": "Guam Talofofo Falls",
+      "nearestCountry": "USA",
+      "nearestKm": 1014.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카",
       "nameEn": "Dhaka",
       "q": "Dhaka",
       "kind": "hub",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 246.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 아흐산 만질",
       "nameEn": "Dhaka Ahsan Manzil",
       "q": "Dhaka Ahsan Manzil",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 239.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 국립박물관",
       "nameEn": "Dhaka Bangladesh National Museum",
       "q": "Dhaka Bangladesh National Museum",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 240.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 랄바그 요새",
       "nameEn": "Dhaka Lalbagh Fort",
       "q": "Dhaka Lalbagh Fort",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 238.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 뉴마켓",
       "nameEn": "Dhaka New Market",
       "q": "Dhaka New Market",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 239.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 라마나 공원",
       "nameEn": "Dhaka Ramna Park",
       "q": "Dhaka Ramna Park",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 241,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 사다르갓 리버프론트",
       "nameEn": "Dhaka Sadarghat",
       "q": "Dhaka Sadarghat",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 240,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "다카 스타 모스크",
       "nameEn": "Dhaka Star Mosque",
       "q": "Dhaka Star Mosque",
       "kind": "attr",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 239.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 담마얀지사원",
       "nameEn": "Dhammayangyi Temple",
       "q": "Dhammayangyi Temple",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 474,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "디에고 가르시아",
       "nameEn": "Diego Garcia",
       "q": "Diego Garcia",
       "kind": "spot",
-      "countryEn": "Indian Ocean"
+      "countryEn": "Indian Ocean",
+      "nearestOn": "Maldives",
+      "nearestCountry": "Maldives",
+      "nearestKm": 1173.1,
+      "reject": "non-country"
     },
     {
       "name": "에슬람샤흐르",
       "nameEn": "Eslamshahr",
       "q": "Eslamshahr",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 547.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "가지푸르",
       "nameEn": "Gazipur",
       "q": "Gazipur",
       "kind": "settlement",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 258.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "그린란드",
       "nameEn": "Greenland",
       "q": "Greenland",
       "kind": "spot",
-      "countryEn": "Greenland"
+      "countryEn": "Greenland",
+      "nearestOn": "Reykjavik Old Town",
+      "nearestCountry": "Iceland",
+      "nearestKm": 1193.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "흘라잉타야",
       "nameEn": "Hlaingthaya",
       "q": "Hlaingthaya",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 319.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "인세인",
       "nameEn": "Insein",
       "q": "Insein",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 315.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이르쿠츠크",
       "nameEn": "Irkutsk",
       "q": "Irkutsk",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Gandantegchinlen Monastery",
+      "nearestCountry": "Mongolia",
+      "nearestKm": 519.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한",
       "nameEn": "Isfahan",
       "q": "Isfahan",
       "kind": "hub",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 804.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 첼헬소툰궁전",
       "nameEn": "Isfahan Chehel Sotoun",
       "q": "Isfahan Chehel Sotoun",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 805.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 바자르",
       "nameEn": "Isfahan Grand Bazaar",
       "q": "Isfahan Grand Bazaar",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 805.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 바지예르다리",
       "nameEn": "Isfahan Khaju Bridge",
       "q": "Isfahan Khaju Bridge",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 802.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 나크쉬자한광장",
       "nameEn": "Isfahan Naqsh-e Jahan Square",
       "q": "Isfahan Naqsh-e Jahan Square",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 805.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 이맘모스크",
       "nameEn": "Isfahan Shah Mosque",
       "q": "Isfahan Shah Mosque",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 804.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 셰이크롯폴라모스크",
       "nameEn": "Isfahan Sheikh Lotfollah Mosque",
       "q": "Isfahan Sheikh Lotfollah Mosque",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 805.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "이스파한 시요세폴다리",
       "nameEn": "Isfahan Si-o-se-pol",
       "q": "Isfahan Si-o-se-pol",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 803.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "캄차카",
       "nameEn": "Kamchatka",
       "q": "Kamchatka",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Hokkaido",
+      "nearestCountry": "Japan",
+      "nearestKm": 1872.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "캄차카 반도",
       "nameEn": "Kamchatka Peninsula",
       "q": "Kamchatka Peninsula",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Hokkaido",
+      "nearestCountry": "Japan",
+      "nearestKm": 1860.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 칸다우지호수",
       "nameEn": "Kandawgyi Lake",
       "q": "Kandawgyi Lake",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 316.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "카라지",
       "nameEn": "Karaj",
       "q": "Karaj",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 511.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "케르겔렌 제도",
       "nameEn": "Kerguelen Islands",
       "q": "Kerguelen Islands",
       "kind": "spot",
-      "countryEn": "French Southern and Antarctic Lands"
+      "countryEn": "French Southern and Antarctic Lands",
+      "nearestOn": "La Reunion",
+      "nearestCountry": "La Reunion",
+      "nearestKm": 3401.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "힘키",
       "nameEn": "Khimki",
       "q": "Khimki",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 771.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "호메이니샤흐르",
       "nameEn": "Khomeyni Shahr",
       "q": "Khomeyni Shahr",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 808.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "키리바시",
       "nameEn": "Kiribati",
       "q": "Kiribati",
       "kind": "spot",
-      "countryEn": "Kiribati"
+      "countryEn": "Kiribati",
+      "nearestOn": "Solomon Islands",
+      "nearestCountry": "Solomon Islands",
+      "nearestKm": 1694.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "코스라에",
       "nameEn": "Kosrae",
       "q": "Kosrae",
       "kind": "spot",
-      "countryEn": "Federated States of Micronesia"
+      "countryEn": "Federated States of Micronesia",
+      "nearestOn": "Solomon Islands",
+      "nearestCountry": "Solomon Islands",
+      "nearestKm": 1696.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "크론시타트",
       "nameEn": "Kronstadt",
       "q": "Kronstadt",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 235.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "류베르치",
       "nameEn": "Lyubertsy",
       "q": "Lyubertsy",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 798.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "마르브다슈트",
       "nameEn": "Marvdasht",
       "q": "Marvdasht",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 512,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "미드웨이 환초",
       "nameEn": "Midway Atoll",
       "q": "Midway Atoll",
       "kind": "spot",
-      "countryEn": "Midway Atoll"
+      "countryEn": "Midway Atoll",
+      "nearestOn": "USS Arizona Memorial",
+      "nearestCountry": "USA",
+      "nearestKm": 2099.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바",
       "nameEn": "Moscow",
       "q": "Moscow",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바",
       "nameEn": "Moscow",
       "q": "Moscow",
       "kind": "hub",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 아르바트 거리",
       "nameEn": "Moscow Arbat Street",
       "q": "Moscow Arbat Street",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 780.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 볼쇼이 극장",
       "nameEn": "Moscow Bolshoi Theatre",
       "q": "Moscow Bolshoi Theatre",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 크렘린",
       "nameEn": "Moscow Kremlin",
       "q": "Moscow Kremlin",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 붉은광장",
       "nameEn": "Moscow Red Square",
       "q": "Moscow Red Square",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 스파로 힐스",
       "nameEn": "Moscow Sparrow Hills",
       "q": "Moscow Sparrow Hills",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 777.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 성 바실리 대성당",
       "nameEn": "Moscow St. Basil's Cathedral",
       "q": "Moscow St. Basil's Cathedral",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "모스크바 트레티야코프 미술관",
       "nameEn": "Moscow Tretyakov Gallery",
       "q": "Moscow Tretyakov Gallery",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 782.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "미인카바",
       "nameEn": "Myinkaba",
       "q": "Myinkaba",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 474.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "미티시치",
       "nameEn": "Mytishchi",
       "q": "Mytishchi",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Naujoji Vilnia",
+      "nearestCountry": "Lithuania",
+      "nearestKm": 790.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "나자파바드",
       "nameEn": "Najafabad",
       "q": "Najafabad",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 802.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "나라양간즈",
       "nameEn": "Narayanganj",
       "q": "Narayanganj",
       "kind": "settlement",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 244.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 국립박물관",
       "nameEn": "National Museum of Myanmar",
       "q": "National Museum of Myanmar",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 319,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "나우루",
       "nameEn": "Nauru",
       "q": "Nauru",
       "kind": "spot",
-      "countryEn": "Nauru"
+      "countryEn": "Nauru",
+      "nearestOn": "Solomon Islands",
+      "nearestCountry": "Solomon Islands",
+      "nearestKm": 1261.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "뉴바간",
       "nameEn": "New Bagan",
       "q": "New Bagan",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 474.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "냥우",
       "nameEn": "Nyaung-U",
       "q": "Nyaung-U",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 471.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "팔라우",
       "nameEn": "Palau",
       "q": "Palau",
       "kind": "spot",
-      "countryEn": "Palau"
+      "countryEn": "Palau",
+      "nearestOn": "Raja Ampat",
+      "nearestCountry": "Indonesia",
+      "nearestKm": 971.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "페르세폴리스",
       "nameEn": "Persepolis",
       "q": "Persepolis",
       "kind": "spot",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 520.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "페테르고프",
       "nameEn": "Peterhof",
       "q": "Peterhof",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 248,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "핏케언 제도",
       "nameEn": "Pitcairn Islands",
       "q": "Pitcairn Islands",
       "kind": "spot",
-      "countryEn": "Pitcairn Islands"
+      "countryEn": "Pitcairn Islands",
+      "nearestOn": "Easter Island",
+      "nearestCountry": "Chile",
+      "nearestKm": 2082.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "폰페이",
       "nameEn": "Pohnpei",
       "q": "Pohnpei",
       "kind": "spot",
-      "countryEn": "Federated States of Micronesia"
+      "countryEn": "Federated States of Micronesia",
+      "nearestOn": "Guam Talofofo Falls",
+      "nearestCountry": "USA",
+      "nearestKm": 1632.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "푸시킨",
       "nameEn": "Pushkin",
       "q": "Pushkin",
       "kind": "settlement",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 282.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "사드라",
       "nameEn": "Sadra",
       "q": "Sadra",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 497.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "사하라 사막",
       "nameEn": "Sahara Desert",
       "q": "Sahara Desert",
       "kind": "spot",
-      "countryEn": "Sahara"
+      "countryEn": "Sahara",
+      "nearestOn": "Abu Simbel",
+      "nearestCountry": "Egypt",
+      "nearestKm": 622.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크",
       "nameEn": "Saint Petersburg",
       "q": "Saint Petersburg",
       "kind": "hub",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 266.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 피의 구세주 교회",
       "nameEn": "Saint Petersburg Church of the Savior on Spilled Blood",
       "q": "Saint Petersburg Church of the Savior on Spilled Blood",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 266.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 에르미타주",
       "nameEn": "Saint Petersburg Hermitage Museum",
       "q": "Saint Petersburg Hermitage Museum",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 265.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 네바강 전망",
       "nameEn": "Saint Petersburg Neva Embankment Viewpoint",
       "q": "Saint Petersburg Neva Embankment Viewpoint",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 265.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 네프스키 거리",
       "nameEn": "Saint Petersburg Nevsky Prospect",
       "q": "Saint Petersburg Nevsky Prospect",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 266.1,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 페트로파블롭스크 요새",
       "nameEn": "Saint Petersburg Peter and Paul Fortress",
       "q": "Saint Petersburg Peter and Paul Fortress",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 264.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 이삭 대성당",
       "nameEn": "Saint Petersburg St. Isaac's Cathedral",
       "q": "Saint Petersburg St. Isaac's Cathedral",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 265.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "상트페테르부르크 여름정원",
       "nameEn": "Saint Petersburg Summer Garden",
       "q": "Saint Petersburg Summer Garden",
       "kind": "attr",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Nastola",
+      "nearestCountry": "Finland",
+      "nearestKm": 266.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "사바르",
       "nameEn": "Savar",
       "q": "Savar",
       "kind": "settlement",
-      "countryEn": "Bangladesh"
+      "countryEn": "Bangladesh",
+      "nearestOn": "Dakshineswar Kali Temple",
+      "nearestCountry": "India",
+      "nearestKm": 236.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "샤힌샤흐르",
       "nameEn": "Shahin Shahr",
       "q": "Shahin Shahr",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 827.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "샤흐리아르",
       "nameEn": "Shahriar",
       "q": "Shahriar",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 533.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈",
       "nameEn": "Shiraz",
       "q": "Shiraz",
       "kind": "hub",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 476.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 아르기카림칸",
       "nameEn": "Shiraz Arg of Karim Khan",
       "q": "Shiraz Arg of Karim Khan",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 478.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 에람정원",
       "nameEn": "Shiraz Eram Garden",
       "q": "Shiraz Eram Garden",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 479.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 나시르올몰크모스크",
       "nameEn": "Shiraz Nasir al-Mulk Mosque",
       "q": "Shiraz Nasir al-Mulk Mosque",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 477.4,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 페르세폴리스",
       "nameEn": "Shiraz Persepolis",
       "q": "Shiraz Persepolis",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 520.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 하페즈묘",
       "nameEn": "Shiraz Tomb of Hafez",
       "q": "Shiraz Tomb of Hafez",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 479.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 사디묘",
       "nameEn": "Shiraz Tomb of Saadi",
       "q": "Shiraz Tomb of Saadi",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 479.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "시라즈 바킬시장",
       "nameEn": "Shiraz Vakil Bazaar",
       "q": "Shiraz Vakil Bazaar",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 477.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 슈에다곤파고다",
       "nameEn": "Shwedagon Pagoda",
       "q": "Shwedagon Pagoda",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 317.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 슈에산도파고다",
       "nameEn": "Shwesandaw Pagoda Bagan",
       "q": "Shwesandaw Pagoda Bagan",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 474.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 슈에지곤파고다",
       "nameEn": "Shwezigon Pagoda Bagan",
       "q": "Shwezigon Pagoda Bagan",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 474.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "세인트 헬레나",
       "nameEn": "St. Helena",
       "q": "St. Helena",
       "kind": "spot",
-      "countryEn": "St. Helena"
+      "countryEn": "St. Helena",
+      "nearestOn": "Robben Island",
+      "nearestCountry": "South Africa",
+      "nearestKm": 3120.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 술라마니사원",
       "nameEn": "Sulamani Temple Bagan",
       "q": "Sulamani Temple Bagan",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 473.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 쑤레파고다",
       "nameEn": "Sule Pagoda",
       "q": "Sule Pagoda",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 318.6,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란",
       "nameEn": "Tehran",
       "q": "Tehran",
       "kind": "hub",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 537,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 아자디타워",
       "nameEn": "Tehran Azadi Tower",
       "q": "Tehran Azadi Tower",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 534.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 골레스탄궁전",
       "nameEn": "Tehran Golestan Palace",
       "q": "Tehran Golestan Palace",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 538.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 밀라드타워",
       "nameEn": "Tehran Milad Tower",
       "q": "Tehran Milad Tower",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 530.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 국립박물관",
       "nameEn": "Tehran National Museum of Iran",
       "q": "Tehran National Museum of Iran",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 537.8,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 니야바란궁전",
       "nameEn": "Tehran Niavaran Palace",
       "q": "Tehran Niavaran Palace",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 525.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 타지리시시장",
       "nameEn": "Tehran Tajrish Bazaar",
       "q": "Tehran Tajrish Bazaar",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 525.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "테헤란 담반드전망",
       "nameEn": "Tehran Tochal Viewpoint",
       "q": "Tehran Tochal Viewpoint",
       "kind": "attr",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Baku Flame Towers",
+      "nearestCountry": "Azerbaijan",
+      "nearestKm": 516.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "탄린",
       "nameEn": "Thanlyin",
       "q": "Thanlyin",
       "kind": "settlement",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 312,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "바간 탓비뉴사원",
       "nameEn": "Thatbyinnyu Temple",
       "q": "Thatbyinnyu Temple",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 475.3,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "팀북투",
       "nameEn": "Timbuktu",
       "q": "Timbuktu, Mali",
       "kind": "spot",
-      "countryEn": "Mali"
+      "countryEn": "Mali",
+      "nearestOn": "Ait Ourir",
+      "nearestCountry": "Morocco",
+      "nearestKm": 1711.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "베네수엘라",
       "nameEn": "Venezuela",
       "q": "Venezuela",
       "kind": "spot",
-      "countryEn": "Venezuela"
+      "countryEn": "Venezuela",
+      "nearestOn": "Turbaco",
+      "nearestCountry": "Colombia",
+      "nearestKm": 930.9,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "블라디보스토크",
       "nameEn": "Vladivostok",
       "q": "Vladivostok",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Acheng",
+      "nearestCountry": "China",
+      "nearestKm": 474.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "야쿠츠크",
       "nameEn": "Yakutsk",
       "q": "Yakutsk",
       "kind": "spot",
-      "countryEn": "Russia"
+      "countryEn": "Russia",
+      "nearestOn": "Harbin",
+      "nearestCountry": "China",
+      "nearestKm": 1816,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤",
       "nameEn": "Yangon",
       "q": "Yangon",
       "kind": "hub",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 312.7,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "양곤 차이나타운",
       "nameEn": "Yangon Chinatown",
       "q": "Yangon Chinatown",
       "kind": "attr",
-      "countryEn": "Myanmar"
+      "countryEn": "Myanmar",
+      "nearestOn": "Doi Inthanon",
+      "nearestCountry": "Thailand",
+      "nearestKm": 319.5,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "야프",
       "nameEn": "Yap",
       "q": "Yap",
       "kind": "spot",
-      "countryEn": "Federated States of Micronesia"
+      "countryEn": "Federated States of Micronesia",
+      "nearestOn": "Guam Piti Dolphin Viewpoint",
+      "nearestCountry": "USA",
+      "nearestKm": 843.2,
+      "reject": "cross-border-no-curated-link"
     },
     {
       "name": "자르간",
       "nameEn": "Zarqan",
       "q": "Zarqan",
       "kind": "settlement",
-      "countryEn": "Iran"
+      "countryEn": "Iran",
+      "nearestOn": "Lusail",
+      "nearestCountry": "Qatar",
+      "nearestKm": 499.2,
+      "reject": "cross-border-no-curated-link"
     }
   ],
   "places": [
@@ -1160,6 +1614,36 @@
           "kind": "attr"
         }
       ]
+    },
+    {
+      "slug": "tinian",
+      "q": "Tinian",
+      "name": "티니안",
+      "nameEn": "Tinian",
+      "kind": "label",
+      "lat": 15,
+      "lng": 145.63,
+      "countryEn": "Northern Mariana Islands",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판",
+          "nameEn": "Saipan",
+          "km": 25.6,
+          "reason": "curated-flight",
+          "kind": "attr",
+          "source": "https://www.starmarianasair.com/flights-schedules",
+          "sourceNote": "Star Marianas Air published timetable: daily Saipan–Tinian (S2 1201–1210 and S2 2101–2110).",
+          "via": "Saipan American Memorial Park"
+        }
+      ],
+      "liveEmpty": true,
+      "aliases": [
+        "tinian",
+        "san jose tinian",
+        "티니안"
+      ],
+      "matchKm": 80
     }
   ]
 }

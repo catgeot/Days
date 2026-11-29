@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { normActivitiesFrameKey } from '../../src/shared/serviceRegion/gygActivitiesFrameGuard.js';
 import { selectTourListing } from '../../src/shared/serviceRegion/tourHomonymGuard.js';
 import {
   canonCountry,
+  selectCuratedCandidates,
   selectNearbyCandidates,
 } from '../../src/shared/serviceRegion/gygNearbyFallback.js';
-import { buildNearbyFallbackMap } from '../build-gyg-nearby-fallback.mjs';
+import { buildNearbyFallbackMap, renderRejectedMarkdown } from '../build-gyg-nearby-fallback.mjs';
 import frameMap from '../../src/shared/serviceRegion/gygActivitiesFrameMap.json' with { type: 'json' };
 import nearbyMap from '../../src/shared/serviceRegion/gygNearbyFallbackMap.json' with { type: 'json' };
 
-const REASONS = new Set(['same-parent', 'same-country-180km', 'same-island-label']);
+const REASONS = new Set(['same-parent', 'same-country-180km', 'same-island-label', 'curated-flight']);
 
 function onQuery(place) {
   return place.onQuery || '';
@@ -86,6 +88,50 @@ test('nearby candidates stay in-country, on-topic, and within 180 km', () => {
   assert.ok(picked[0].km < picked[1].km);
   assert.equal(canonCountry('Indian Ocean'), '');
   assert.equal(canonCountry('USA'), 'united states');
+
+  const park = {
+    q: 'Saipan American Memorial Park',
+    name: '사이판 아메리칸 메모리얼 파크',
+    name_en: 'Saipan American Memorial Park',
+    country_en: 'USA',
+    lat: 15.2139,
+    lng: 145.7194,
+    kind: 'attr',
+    onQuery: 'Saipan American Memorial Park',
+  };
+  const guam = {
+    q: 'Guam',
+    name_en: 'Guam',
+    country_en: 'Guam',
+    lat: 13.44,
+    lng: 144.79,
+    kind: 'spot',
+    onQuery: 'Guam',
+  };
+  assert.deepEqual(selectNearbyCandidates(tinian, [park, guam], onQuery), []);
+  const curated = selectCuratedCandidates(tinian, [park, guam], onQuery);
+  assert.deepEqual(curated.map((row) => row.q), ['Saipan American Memorial Park']);
+  assert.equal(curated[0].name, '사이판');
+  assert.equal(curated[0].reason, 'curated-flight');
+  assert.equal(curated[0].source, 'https://www.starmarianasair.com/flights-schedules');
+  assert.deepEqual(
+    selectCuratedCandidates(tinian, [park], onQuery, [
+      {
+        from: ['tinian'],
+        toQuery: 'Saipan American Memorial Park',
+        labelKo: '사이판',
+        labelEn: 'Saipan',
+        mode: 'flight',
+        maxKm: 80,
+        source: '',
+      },
+    ]),
+    [],
+  );
+  assert.deepEqual(
+    selectCuratedCandidates(tinian, [{ ...park, onQuery: '' }], onQuery),
+    [],
+  );
 
   const diego = {
     q: 'Diego Garcia',
@@ -178,9 +224,11 @@ test('committed nearby map matches the offline rule', () => {
   assert.deepEqual(built.summary, nearbyMap.summary);
   assert.deepEqual(built.places, nearbyMap.places);
   assert.deepEqual(built.stillEmpty, nearbyMap.stillEmpty);
-  assert.equal(nearbyMap.summary.empty, 127);
-  assert.equal(nearbyMap.summary.nearby + nearbyMap.summary.stillEmpty, 127);
-  assert.ok(nearbyMap.summary.nearby > 0);
+  assert.equal(nearbyMap.summary.frameEmpty, 127);
+  assert.equal(nearbyMap.summary.liveEmpty, 1);
+  assert.equal(nearbyMap.summary.nearby + nearbyMap.summary.stillEmpty, nearbyMap.summary.considered);
+  assert.equal(nearbyMap.summary.nearby, 15);
+  assert.equal(nearbyMap.summary.stillEmpty, 113);
   assert.equal(
     nearbyMap.places.some((place) => place.q === 'Diego Garcia' || place.q === 'Fukuoka'),
     false,
@@ -197,8 +245,22 @@ test('committed nearby map matches the offline rule', () => {
       assert.equal(frameMap.queries[key]?.q, candidate.q);
       assert.ok(candidate.km <= 180);
       assert.ok(REASONS.has(candidate.reason));
+      if (candidate.reason.startsWith('curated-')) {
+        assert.match(candidate.source, /^https:\/\//);
+        assert.ok(candidate.via);
+      }
     }
   }
+  const tinianRow = nearbyMap.places.find((place) => place.q === 'Tinian');
+  assert.equal(tinianRow.liveEmpty, true);
+  assert.equal(tinianRow.candidates[0].name, '사이판');
+  const diego = nearbyMap.stillEmpty.find((place) => place.q === 'Diego Garcia');
+  assert.equal(diego.reject, 'non-country');
+  assert.ok(diego.nearestOn);
+  assert.equal(
+    readFileSync(new URL('../../src/shared/serviceRegion/gygNearbyFallbackRejected.md', import.meta.url), 'utf8'),
+    renderRejectedMarkdown(nearbyMap),
+  );
 });
 
 test('listing keeps on and parent fallback, and uses nearby only when empty', () => {
@@ -255,9 +317,23 @@ test('listing keeps on and parent fallback, and uses nearby only when empty', ()
     lat: 14.97,
     lng: 145.63,
   });
-  assert.equal(tinian.status, 'empty');
-  assert.equal(tinian.query, null);
+  assert.equal(tinian.status, 'nearby');
+  assert.equal(tinian.query, 'Saipan American Memorial Park');
+  assert.equal(tinian.label.labelKo, '사이판');
   assert.equal(tinian.displayEn, 'Tinian');
+  assert.equal(tinian.candidates[0].reason, 'curated-flight');
+
+  const sanJoseTinian = selectTourListing({
+    slug: 'san-jose-tinian',
+    name: '티니안',
+    name_en: 'San Jose (Tinian)',
+    country_en: 'Northern Mariana Islands',
+    lat: 14.97,
+    lng: 145.63,
+  });
+  assert.equal(sanJoseTinian.status, 'nearby');
+  assert.equal(sanJoseTinian.query, 'Saipan American Memorial Park');
+  assert.equal(sanJoseTinian.displayEn, 'Tinian');
 
   const santiago = selectTourListing({
     slug: 'santiago',

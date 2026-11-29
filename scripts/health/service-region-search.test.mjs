@@ -336,6 +336,21 @@ test('nearby fallback notice, chips, empty, own tours, and parent fallback', asy
   }
 
   await show({
+    slug: 'tinian',
+    name: '티니안',
+    name_en: 'Tinian',
+    country: '북마리아나 제도',
+    country_en: 'Northern Mariana Islands',
+    lat: 14.97,
+    lng: 145.63,
+  });
+  assert.match(container.textContent, /티니안 투어가 없어 가까운 사이판 투어를 보여 드려요/);
+  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Saipan American Memorial Park');
+  assert.match(container.querySelector('[data-tour-nearby-chip]')?.textContent || '', /사이판/);
+  assert.equal(container.querySelector('[data-tour-nearby-chip]')?.style.minHeight, '44px');
+  assert.equal(container.querySelector('[data-tour-region-fallback]'), null);
+
+  await show({
     slug: 'diego-garcia',
     name: '디에고 가르시아',
     name_en: 'Diego Garcia',
