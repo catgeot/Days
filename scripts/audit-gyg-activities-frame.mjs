@@ -14,6 +14,7 @@ import { writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TRAVEL_SPOTS } from '../src/pages/Home/data/travelSpots.js';
 import { buildGygActivitiesSearchQuery, GYG_CITY_CONFIGS } from '../src/components/PlaceCard/tabs/planner/locationRules.js';
+import { resolveTourPlaceQuery } from '../src/shared/serviceRegion/tourHomonymGuard.js';
 import { normActivitiesFrameKey } from '../src/shared/serviceRegion/gygActivitiesFrameGuard.js';
 import { GYG_PARTNER_ID } from '../src/utils/gygAffiliateLinks.js';
 import hubs from '../src/pages/Home/data/cityAttractionHubs.json' with { type: 'json' };
@@ -48,17 +49,28 @@ function latinQuery(value) {
   return text;
 }
 
-function collectPlaces() {
+export function collectPlaces(options = {}) {
+  const keepLiveEmpty = Boolean(options.keepLiveEmpty);
   const places = [];
   const hubById = new Map(hubs.map((hub) => [hub.hubId, hub]));
 
   const push = (kind, loc, parent = {}) => {
     if (!loc || domestic(loc)) return;
-    const q = buildGygActivitiesSearchQuery(loc);
+    let q = buildGygActivitiesSearchQuery(loc);
+    let liveEmpty = false;
+    if (!q && keepLiveEmpty) {
+      const plan = resolveTourPlaceQuery(loc);
+      if (plan?.liveEmpty && plan.query) {
+        q = plan.query;
+        liveEmpty = true;
+      }
+    }
     if (!q) return;
     places.push({
       kind,
       q,
+      liveEmpty,
+      slug: String(loc.slug || '').trim().toLowerCase(),
       name: String(loc.name || loc.name_en || q),
       name_en: String(loc.name_en || ''),
       country: String(loc.country || ''),
@@ -304,7 +316,7 @@ function mentionsCountry(text, countryEn) {
   return aliases.some((alias) => mentions(text, alias));
 }
 
-function kmBetween(a, b) {
+export function kmBetween(a, b) {
   if (!Number.isFinite(a?.lat) || !Number.isFinite(a?.lng) || !Number.isFinite(b?.lat) || !Number.isFinite(b?.lng)) {
     return Infinity;
   }
@@ -506,7 +518,7 @@ function consensus(values) {
   return unique.length === 1 ? unique[0] : '';
 }
 
-function parentOptions(places) {
+export function parentOptions(places) {
   const options = [];
   const cityEn = consensus(places.map((place) => place.parentNameEn));
   const cityKo = consensus(places.map((place) => place.parentCity));
@@ -522,7 +534,7 @@ function parentOptions(places) {
   return { options, countryEn };
 }
 
-function chooseParent(options, verdicts) {
+export function chooseParent(options, verdicts) {
   for (const option of options) {
     if (verdicts.get(normActivitiesFrameKey(option.q)) === 'on') return option;
   }
