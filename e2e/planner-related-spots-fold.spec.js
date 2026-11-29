@@ -100,6 +100,8 @@ test.describe('Planner stage tabs — related region fold @mocked', () => {
     await openPlanner(page, 'fukuoka');
     await expect(page.getByTestId('related-spots-region')).toBeVisible();
     await expect(page.getByTestId('related-spots-mobile-toggle')).toBeVisible();
+    await expect(page.getByTestId('related-spots-region')).toContainText('구마모토');
+    await expect(page.getByTestId('related-spots-region')).toContainText('나가사키');
     const bottom = await tabRowBottom(page);
     expect(bottom).toBeLessThan(height);
   });

@@ -1622,7 +1622,7 @@
       "bookmark": "Bookmark",
       "relatedSpots": "Related destinations",
       "relatedSpotsSubtitle": "Same region — different gateways and schedules",
-      "relatedSpotsMobileSummary": "{{region}} · {{gateways}}",
+      "relatedSpotsMobileSummary": "{{region}} · {{cities}} gateways",
       "relatedSpotsExpandAria": "Expand related destinations and gateway airports",
       "relatedSpotsCollapseAria": "Collapse related destinations and gateway airports",
       "relatedList": "More places in this region",

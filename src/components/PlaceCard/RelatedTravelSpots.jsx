@@ -2,11 +2,7 @@ import React, { useMemo, useRef, useCallback, useId, useState, useEffect } from 
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, MapPin } from 'lucide-react';
-import {
-  getClusterForSlug,
-  getRelatedTravelSpots,
-  formatGatewayIataForSlug,
-} from '../../utils/travelSpotClusters.js';
+import { getClusterForSlug, getRelatedTravelSpots } from '../../utils/travelSpotClusters.js';
 import { getPlaceStableKey } from '../../utils/travelSpotResolve.js';
 import { plannerCaption, plannerMicroLabel } from './tabs/planner/readableText';
 
@@ -27,6 +23,23 @@ function useMobileCollapseViewport() {
   }, []);
 
   return isMobile;
+}
+
+function formatRelatedCityNames(related, isEn) {
+  const labels = related
+    .map((spot) => {
+      const en = String(spot.name_en || '').trim();
+      const ko = String(spot.name || '').trim();
+      return isEn && en ? en : ko;
+    })
+    .filter(Boolean);
+  if (!labels.length) return '';
+  if (isEn) {
+    if (labels.length === 1) return labels[0];
+    if (labels.length === 2) return `${labels[0]} & ${labels[1]}`;
+    return `${labels.slice(0, -1).join(', ')} & ${labels[labels.length - 1]}`;
+  }
+  return labels.join('·');
 }
 
 /**
@@ -89,25 +102,10 @@ export default function RelatedTravelSpots({ location, className = '' }) {
     cluster && (isEn && cluster.labelEn ? cluster.labelEn : cluster.labelKo);
   const clusterNotes = cluster && (isEn && cluster.notesEn ? cluster.notesEn : cluster.notes);
 
-  const gatewaySummary = useMemo(() => {
-    if (!related.length) return '';
-    const codes = [];
-    const seen = new Set();
-    const pushCode = (raw) => {
-      const token = String(raw || '').trim();
-      if (!token) return;
-      for (const part of token.split(/[·,/]/)) {
-        const code = part.trim();
-        if (code && !seen.has(code)) {
-          seen.add(code);
-          codes.push(code);
-        }
-      }
-    };
-    pushCode(formatGatewayIataForSlug(currentSlug));
-    for (const spot of related) pushCode(spot.gatewayIata);
-    return codes.join(' · ');
-  }, [currentSlug, related]);
+  const relatedCitySummary = useMemo(
+    () => formatRelatedCityNames(related, isEn),
+    [related, isEn],
+  );
 
   if (!related.length || !cluster) return null;
 
@@ -190,13 +188,15 @@ export default function RelatedTravelSpots({ location, className = '' }) {
           <span className="min-w-0 flex-1 text-sm font-bold text-gray-800 break-keep">
             {t('place.common.relatedSpotsMobileSummary', {
               region: clusterLabel,
-              gateways: gatewaySummary,
+              cities: relatedCitySummary,
             })}
           </span>
           <ChevronDown size={18} className="shrink-0 text-slate-500" aria-hidden />
           <span className="sr-only">{t('place.common.relatedSpotsExpandAria')}</span>
         </button>
-      ) : (
+      ) : null}
+
+      {!showCollapsedMobile ? (
         <>
           <div className="mb-3">
             <div className="flex items-start gap-2">
@@ -222,9 +222,16 @@ export default function RelatedTravelSpots({ location, className = '' }) {
               ) : null}
             </div>
           </div>
-          <div id={panelId}>{relatedSpotList}</div>
         </>
-      )}
+      ) : null}
+
+      <div
+        id={panelId}
+        className={showCollapsedMobile ? 'hidden' : undefined}
+        aria-hidden={showCollapsedMobile ? true : undefined}
+      >
+        {relatedSpotList}
+      </div>
     </section>
   );
 }

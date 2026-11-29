@@ -1392,7 +1392,7 @@
       "bookmark": "즐겨찾기",
       "relatedSpots": "연관 여행지",
       "relatedSpotsSubtitle": "같은 권역이지만 관문 공항·일정이 다릅니다",
-      "relatedSpotsMobileSummary": "{{region}} · {{gateways}}",
+      "relatedSpotsMobileSummary": "{{region}} · {{cities}} 관문 공항",
       "relatedSpotsExpandAria": "같은 권역 여행지와 관문 공항 정보를 펼쳐요",
       "relatedSpotsCollapseAria": "같은 권역 여행지와 관문 공항 정보를 접어요",
       "relatedList": "같은 권역 여행지 목록",
