@@ -387,7 +387,7 @@ function pushHubAttractionCluster(hub, out, seen, opts = {}) {
     if (!opts.skipHub) {
       pushUnique(out, seen, hubToSuggestion(hub));
     }
-  } else if (!opts.skipHub) {
+  } else if (!opts.skipHub && !leadWithAttraction) {
     pushUnique(out, seen, hubToSuggestion(hub));
   }
 
@@ -398,6 +398,10 @@ function pushHubAttractionCluster(hub, out, seen, opts = {}) {
   for (const attraction of hub.attractions || []) {
     if (isHiddenHubScenicAttraction(hub.hubId, attraction.name)) continue;
     pushUnique(out, seen, attractionToSuggestion(hub, attraction));
+  }
+
+  if (leadWithAttraction && !opts.skipHub && !preferSettlement) {
+    pushUnique(out, seen, hubToSuggestion(hub));
   }
 
   if (opts.includeSettlements) {
