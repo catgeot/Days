@@ -2,9 +2,12 @@
  * Tour query / English subtitle guard.
  * A village or airport city that shares a name with a famous city
  * (San Jose, Cambridge, Alexandria, …) must not be sent to GetYourGuide as
- * that bare name. Explicit places (Tinian) and coord/country homes decide
- * the query, the subtitle, and an empty-or-parent fallback.
+ * that bare name. Explicit places (Tinian, Romblon) and coord/country homes
+ * decide the query, the subtitle, and an empty-or-parent fallback.
+ * The activities.frame map then drops catalog queries whose live results
+ * are off-topic fuzzy fills.
  */
+import { resolveGygFrameGuard } from './gygActivitiesFrameGuard.js';
 
 const PLACEHOLDER_COUNTRY = new Set([
   '',
@@ -136,6 +139,7 @@ const HOMONYM_CITIES = [
 ];
 
 const TINIAN = { lat: 15.0, lng: 145.63, km: 80 };
+const ROMBLON = { lat: 12.58, lng: 122.27, km: 80 };
 
 function norm(value) {
   return String(value ?? '')
@@ -259,12 +263,21 @@ function matchesTinian(location) {
   return false;
 }
 
-function matchesRomblonVillage(location) {
+function matchesRomblon(location) {
   const keys = identityKeys(location);
-  const isRomblon = keys.some((key) => key === 'romblon' || key === '롬블론');
-  if (!isRomblon) return false;
   const english = location?.name_en || location?.curation_data?.locationEn || '';
-  return norm(splitParen(english).head) === 'san jose';
+  const head = norm(splitParen(english).head);
+  const name = norm(location?.name || location?.name_ko || '');
+  const named =
+    keys.some((key) => key === 'romblon' || key === '롬블론') ||
+    head === 'romblon' ||
+    name === 'romblon' ||
+    name === '롬블론';
+  if (!named) return false;
+  // Village pin: reverse-geocoded San Jose, including saved cards that have no coords.
+  if (head === 'san jose') return true;
+  const coords = coordsOf(location);
+  return Boolean(coords && kmBetween(coords, ROMBLON) <= ROMBLON.km);
 }
 
 function planFromHome(home) {
@@ -324,7 +337,7 @@ export function resolveTourPlaceQuery(location) {
     };
   }
 
-  if (matchesRomblonVillage(location)) {
+  if (matchesRomblon(location)) {
     return {
       displayEn: 'Romblon',
       replaceDisplay: true,
@@ -426,7 +439,8 @@ function liveListing(plan, displayEn) {
   return null;
 }
 
-export function selectTourListing(location, products, passedQuery) {
+/** Live iframe: homonym plan, then the activities.frame allow/fallback map. */
+export function selectTourListing(location, products, passedQuery, frameMap) {
   const plan = resolveTourPlaceQuery(location);
   const passed = String(passedQuery || '').trim() || null;
   const plannedQuery = String(plan?.query || '').trim() || null;
@@ -438,6 +452,22 @@ export function selectTourListing(location, products, passedQuery) {
     if (live) return live;
     if (plan?.blockBare || !query) {
       return { status: 'empty', query: null, products: [], label: null, displayEn };
+    }
+    const framed = resolveGygFrameGuard(location, query, frameMap);
+    if (framed?.kind === 'empty') {
+      return { status: 'empty', query: null, products: [], label: null, displayEn };
+    }
+    if (framed?.kind === 'fallback') {
+      return {
+        status: 'fallback',
+        query: framed.query,
+        products: null,
+        label: { labelKo: framed.labelKo, labelEn: framed.labelEn },
+        displayEn,
+      };
+    }
+    if (framed?.kind === 'primary' && framed.query) {
+      return { status: 'primary', query: framed.query, products: null, label: null, displayEn };
     }
     return { status: 'primary', query, products: null, label: null, displayEn };
   }
