@@ -260,6 +260,35 @@ jobs:
           CI: true
         run: npm run test:e2e:editorial-blog-head-meta
 
+  planner-related-spots-fold-e2e:
+    name: Planner related spots fold E2E
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — planner related spots fold
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          CI: true
+          DEV_SSL: '0'
+        run: npm run test:e2e:planner-related-spots-fold
+
   safari-tab-reload-e2e:
     name: Safari tab reload E2E (Chromium · WebKit 390)
     runs-on: ubuntu-24.04
