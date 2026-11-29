@@ -12,6 +12,7 @@ import {
 import { recordTravelAgencyVisit } from '../../../../../utils/travelAgencyVisits.js';
 import { buildGygActivitiesSearchQuery } from '../locationRules';
 import { selectTourListing } from '../../../../../shared/serviceRegion/tourHomonymGuard.js';
+import activitiesFrameMap from '../../../../../shared/serviceRegion/gygActivitiesFrameMap.json' with { type: 'json' };
 import { getLocalizedPlaceName } from '../../../common/locationDisplay';
 
 /** 파트너 프리뷰 공식 폭 — 740에서 Activities 2열 (560은 패딩 후 1열로 남는 경우 많음) */
@@ -98,7 +99,7 @@ const GetYourGuideActivitiesWidget = ({
   const gygCurrency = resolveGygCurrency(i18n.language);
   const listing = useMemo(() => {
     const passed = queryProp != null ? queryProp : buildGygActivitiesSearchQuery(location);
-    return selectTourListing(location, products, passed);
+    return selectTourListing(location, products, passed, activitiesFrameMap);
   }, [
     queryProp,
     products,
@@ -110,6 +111,8 @@ const GetYourGuideActivitiesWidget = ({
     location?.country_en,
     location?.lat,
     location?.lng,
+    location?.parentNameEn,
+    location?.parentCity,
     location?.curation_data?.locationEn,
   ]);
   const query = listing.query;

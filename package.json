@@ -16,6 +16,7 @@
     "lint:ci": "node scripts/run-lint-ci.mjs",
     "preview": "vite preview",
     "audit:airports": "node scripts/audit-rental-airports.mjs",
+    "audit:gyg-activities-frame": "node scripts/audit-gyg-activities-frame.mjs",
     "audit:city-attraction-hubs": "node scripts/audit-city-attraction-hubs.mjs",
     "audit:city-attraction-coords": "node scripts/audit-city-attraction-coords.mjs",
     "verify:city-attraction-coords": "node scripts/verify-city-attraction-coords.mjs",
