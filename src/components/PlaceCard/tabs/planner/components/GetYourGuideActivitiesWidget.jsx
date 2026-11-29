@@ -115,13 +115,18 @@ const GetYourGuideActivitiesWidget = ({
     location?.parentCity,
     location?.curation_data?.locationEn,
   ]);
-  const query = listing.query;
+  const nearbyCandidates = listing.status === 'nearby' ? listing.candidates || [] : [];
+  const nearbyKey = nearbyCandidates.map((candidate) => candidate.query).join('|');
+  const [nearbyPick, setNearbyPick] = useState({ key: '', index: 0 });
+  const nearbyIndex = nearbyPick.key === nearbyKey ? nearbyPick.index : 0;
+  const selectedNearby = nearbyCandidates[nearbyIndex] || nearbyCandidates[0] || null;
+  const query = selectedNearby?.query || listing.query;
   const cmp = useMemo(() => buildGygPlannerCmp(location), [location?.slug]);
   const isBoxed = variant !== 'open';
   const items = Math.max(1, Number(itemCount) || GYG_ACTIVITIES_ITEM_COUNT);
   const openFramePx =
     !isBoxed && frameWidth != null && Number(frameWidth) > 0 ? Number(frameWidth) : null;
-  const remountKey = `${location?.slug || query || 'gyg-activities'}|${items}|${openFramePx || 'fluid'}|${gygLocale}|${gygCurrency}`;
+  const remountKey = `${location?.slug || 'gyg'}|${query || ''}|${items}|${openFramePx || 'fluid'}|${gygLocale}|${gygCurrency}`;
   const homeHref = useMemo(
     () => getGygHomeUrl({ cmp, locale: i18n.language }),
     [cmp, i18n.language]
@@ -227,6 +232,58 @@ const GetYourGuideActivitiesWidget = ({
         {t('home.tourStrip.regionFallback', { place: placeLabel, region: regionLabel })}
       </p>
     ) : null;
+  const nearbyLabel = selectedNearby
+    ? i18n.language?.startsWith('en')
+      ? selectedNearby.labelEn
+      : selectedNearby.labelKo
+    : '';
+  const nearbyNotice = selectedNearby ? (
+    <p
+      data-tour-nearby-fallback=""
+      className={`mb-3 text-center text-[12px] font-medium leading-snug break-keep ${
+        isBoxed ? 'text-orange-800/85' : 'text-orange-100/80'
+      }`}
+    >
+      {t('home.tourStrip.nearbyFallback', { place: placeLabel, nearby: nearbyLabel })}
+    </p>
+  ) : null;
+  const nearbyChips = nearbyCandidates.length ? (
+    <div
+      role="group"
+      aria-label={t('home.tourStrip.nearbyChips')}
+      data-tour-nearby-chips=""
+      className="mb-3 flex flex-wrap gap-2"
+    >
+      {nearbyCandidates.map((candidate, index) => {
+        const label = i18n.language?.startsWith('en') ? candidate.labelEn : candidate.labelKo;
+        const selected = index === nearbyIndex;
+        return (
+          <button
+            key={candidate.query}
+            type="button"
+            data-tour-nearby-chip={candidate.query}
+            aria-pressed={selected}
+            style={{ minHeight: 44, minWidth: 44 }}
+            onClick={(event) => {
+              event.stopPropagation();
+              setNearbyPick({ key: nearbyKey, index });
+            }}
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-[13px] font-medium ${
+              selected
+                ? isBoxed
+                  ? 'border-orange-400 bg-white text-orange-900'
+                  : 'border-orange-200/70 bg-white/15 text-orange-50'
+                : isBoxed
+                  ? 'border-orange-200 bg-white/70 text-orange-800'
+                  : 'border-white/20 bg-white/5 text-orange-100/85'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
 
   if (!query) {
     return (
@@ -413,6 +470,8 @@ const GetYourGuideActivitiesWidget = ({
       <div data-tour-listing={listing.status} className={`mt-0 w-full min-w-0 ${className}`.trim()}>
         {chrome}
         {fallbackNotice}
+        {nearbyNotice}
+        {nearbyChips}
         <div
           className="min-w-0"
           style={
@@ -435,6 +494,8 @@ const GetYourGuideActivitiesWidget = ({
     >
       {chrome}
       {fallbackNotice}
+      {nearbyNotice}
+      {nearbyChips}
       <div className="w-full min-w-0">{frame}</div>
       {moreFooter}
     </div>

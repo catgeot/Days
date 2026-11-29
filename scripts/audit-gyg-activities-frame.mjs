@@ -48,7 +48,7 @@ function latinQuery(value) {
   return text;
 }
 
-function collectPlaces() {
+export function collectPlaces() {
   const places = [];
   const hubById = new Map(hubs.map((hub) => [hub.hubId, hub]));
 
@@ -59,6 +59,7 @@ function collectPlaces() {
     places.push({
       kind,
       q,
+      slug: String(loc.slug || '').trim().toLowerCase(),
       name: String(loc.name || loc.name_en || q),
       name_en: String(loc.name_en || ''),
       country: String(loc.country || ''),
@@ -304,7 +305,7 @@ function mentionsCountry(text, countryEn) {
   return aliases.some((alias) => mentions(text, alias));
 }
 
-function kmBetween(a, b) {
+export function kmBetween(a, b) {
   if (!Number.isFinite(a?.lat) || !Number.isFinite(a?.lng) || !Number.isFinite(b?.lat) || !Number.isFinite(b?.lng)) {
     return Infinity;
   }
@@ -506,7 +507,7 @@ function consensus(values) {
   return unique.length === 1 ? unique[0] : '';
 }
 
-function parentOptions(places) {
+export function parentOptions(places) {
   const options = [];
   const cityEn = consensus(places.map((place) => place.parentNameEn));
   const cityKo = consensus(places.map((place) => place.parentCity));
@@ -522,7 +523,7 @@ function parentOptions(places) {
   return { options, countryEn };
 }
 
-function chooseParent(options, verdicts) {
+export function chooseParent(options, verdicts) {
   for (const option of options) {
     if (verdicts.get(normActivitiesFrameKey(option.q)) === 'on') return option;
   }

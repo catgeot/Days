@@ -289,6 +289,91 @@ test('recent regions stay read-only and this month recommends two or three', () 
   );
 });
 
+test('nearby fallback notice, chips, empty, own tours, and parent fallback', async () => {
+  const cases = [
+    {
+      location: {
+        slug: 'santiago',
+        name: '산티아고',
+        name_en: 'Santiago',
+        country: '칠레',
+        country_en: 'Chile',
+        lat: -33.4489,
+        lng: -70.6693,
+      },
+      assertView(node) {
+        const notice = node.querySelector('[data-tour-nearby-fallback]');
+        assert.ok(notice);
+        assert.match(notice.textContent, /산티아고 투어가 없어 가까운 산티아고 기억 박물관 투어를 보여 드려요/);
+        const chips = [...node.querySelectorAll('[data-tour-nearby-chip]')];
+        assert.ok(chips.length >= 2);
+        assert.equal(chips[0].getAttribute('aria-pressed'), 'true');
+        assert.equal(chips[0].style.minHeight, '44px');
+        assert.equal(chips[0].style.minWidth, '44px');
+        assert.equal(node.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Museo de la Memoria');
+        assert.equal(node.querySelector('[data-tour-region-fallback]'), null);
+        return chips[1];
+      },
+    },
+  ];
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => {
+    root.render(React.createElement(GetYourGuideActivitiesWidget, { location: cases[0].location, variant: 'boxed' }));
+  });
+  const secondChip = cases[0].assertView(container);
+  await act(async () => {
+    secondChip.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  });
+  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Palacio de La Moneda');
+  assert.match(container.querySelector('[data-tour-nearby-fallback]').textContent, /산티아고 라 모네다/);
+
+  async function show(location) {
+    await act(async () => {
+      root.render(React.createElement(GetYourGuideActivitiesWidget, { location, variant: 'boxed' }));
+    });
+  }
+
+  await show({
+    slug: 'diego-garcia',
+    name: '디에고 가르시아',
+    name_en: 'Diego Garcia',
+    country: '영국령 인도양 지역',
+    country_en: 'Indian Ocean',
+    lat: -7.3195,
+    lng: 72.4229,
+  });
+  assert.match(container.textContent, /이 장소와 맞는 투어가 없어요/);
+  assert.equal(container.querySelector('[data-tour-nearby-chip]'), null);
+  assert.equal(container.querySelector('[data-gyg-q]'), null);
+
+  await show({
+    slug: 'fukuoka',
+    name: '후쿠오카',
+    name_en: 'Fukuoka',
+    country: '일본',
+    country_en: 'Japan',
+    lat: 33.5902,
+    lng: 130.4017,
+  });
+  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), '후쿠오카');
+  assert.equal(container.querySelector('[data-tour-nearby-fallback]'), null);
+  assert.equal(container.querySelector('[data-tour-region-fallback]'), null);
+
+  await show({
+    name: '롬블론',
+    name_en: 'Romblon',
+    country: '필리핀',
+    country_en: 'Philippines',
+    lat: 12.5789,
+    lng: 122.2706,
+  });
+  assert.match(container.textContent, /롬블론 투어가 없어 필리핀 투어를 보여 드려요/);
+  assert.equal(container.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Philippines');
+  assert.equal(container.querySelector('[data-tour-nearby-chip]'), null);
+});
+
 test('widget query waits for confirm, reset restores, and affiliate fields follow the new region', async () => {
   container = document.createElement('div');
   document.body.appendChild(container);

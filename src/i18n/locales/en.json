@@ -725,7 +725,9 @@
       "scrollTopAria": "Scroll to top",
       "scrollTop": "Top",
       "noMatchingTours": "No tours match this place",
-      "regionFallback": "No {{place}} tours — showing {{region}}"
+      "regionFallback": "No {{place}} tours — showing {{region}}",
+      "nearbyFallback": "No {{place}} tours — showing nearby {{nearby}}",
+      "nearbyChips": "Nearby places"
     },
     "serviceRegion": {
       "placeholder": "City or region (e.g. Bangkok)",

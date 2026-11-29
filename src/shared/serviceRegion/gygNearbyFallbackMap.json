@@ -1,0 +1,1165 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-29",
+  "rule": {
+    "maxKm": 180,
+    "sameIslandKm": 25,
+    "limit": 4,
+    "sameCountry": true,
+    "crossBorder": false,
+    "requireVerdict": "on",
+    "notes": "Same canonical country within 180 km, nearest first. Ocean and continent labels are not countries. same-island-label (≤ 25 km and the catalog names the candidate as that place) only repairs a split country string. No curated ferry or flight edges."
+  },
+  "summary": {
+    "empty": 127,
+    "nearby": 14,
+    "stillEmpty": 113
+  },
+  "stillEmpty": [
+    {
+      "name": "바간 아난다사원",
+      "nameEn": "Ananda Temple Bagan",
+      "q": "Ananda Temple Bagan",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "남극 대륙",
+      "nameEn": "Antarctica",
+      "q": "Antarctica",
+      "kind": "spot",
+      "countryEn": "Antarctica"
+    },
+    {
+      "name": "바간",
+      "nameEn": "Bagan",
+      "q": "Bagan",
+      "kind": "spot",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "바간",
+      "nameEn": "Bagan",
+      "q": "Bagan",
+      "kind": "hub",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "바간 고고학박물관",
+      "nameEn": "Bagan Archaeological Museum",
+      "q": "Bagan Archaeological Museum",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "양곤 보죠아웅산시장",
+      "nameEn": "Bogyoke Aung San Market",
+      "q": "Bogyoke Aung San Market",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "양곤 보타타웅파고다",
+      "nameEn": "Botataung Pagoda",
+      "q": "Botataung Pagoda",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "추크 라군",
+      "nameEn": "Chuuk Lagoon",
+      "q": "Chuuk Lagoon",
+      "kind": "spot",
+      "countryEn": "Federated States of Micronesia"
+    },
+    {
+      "name": "다카",
+      "nameEn": "Dhaka",
+      "q": "Dhaka",
+      "kind": "hub",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 아흐산 만질",
+      "nameEn": "Dhaka Ahsan Manzil",
+      "q": "Dhaka Ahsan Manzil",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 국립박물관",
+      "nameEn": "Dhaka Bangladesh National Museum",
+      "q": "Dhaka Bangladesh National Museum",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 랄바그 요새",
+      "nameEn": "Dhaka Lalbagh Fort",
+      "q": "Dhaka Lalbagh Fort",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 뉴마켓",
+      "nameEn": "Dhaka New Market",
+      "q": "Dhaka New Market",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 라마나 공원",
+      "nameEn": "Dhaka Ramna Park",
+      "q": "Dhaka Ramna Park",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 사다르갓 리버프론트",
+      "nameEn": "Dhaka Sadarghat",
+      "q": "Dhaka Sadarghat",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "다카 스타 모스크",
+      "nameEn": "Dhaka Star Mosque",
+      "q": "Dhaka Star Mosque",
+      "kind": "attr",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "바간 담마얀지사원",
+      "nameEn": "Dhammayangyi Temple",
+      "q": "Dhammayangyi Temple",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "디에고 가르시아",
+      "nameEn": "Diego Garcia",
+      "q": "Diego Garcia",
+      "kind": "spot",
+      "countryEn": "Indian Ocean"
+    },
+    {
+      "name": "에슬람샤흐르",
+      "nameEn": "Eslamshahr",
+      "q": "Eslamshahr",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "가지푸르",
+      "nameEn": "Gazipur",
+      "q": "Gazipur",
+      "kind": "settlement",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "그린란드",
+      "nameEn": "Greenland",
+      "q": "Greenland",
+      "kind": "spot",
+      "countryEn": "Greenland"
+    },
+    {
+      "name": "흘라잉타야",
+      "nameEn": "Hlaingthaya",
+      "q": "Hlaingthaya",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "인세인",
+      "nameEn": "Insein",
+      "q": "Insein",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "이르쿠츠크",
+      "nameEn": "Irkutsk",
+      "q": "Irkutsk",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "이스파한",
+      "nameEn": "Isfahan",
+      "q": "Isfahan",
+      "kind": "hub",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 첼헬소툰궁전",
+      "nameEn": "Isfahan Chehel Sotoun",
+      "q": "Isfahan Chehel Sotoun",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 바자르",
+      "nameEn": "Isfahan Grand Bazaar",
+      "q": "Isfahan Grand Bazaar",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 바지예르다리",
+      "nameEn": "Isfahan Khaju Bridge",
+      "q": "Isfahan Khaju Bridge",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 나크쉬자한광장",
+      "nameEn": "Isfahan Naqsh-e Jahan Square",
+      "q": "Isfahan Naqsh-e Jahan Square",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 이맘모스크",
+      "nameEn": "Isfahan Shah Mosque",
+      "q": "Isfahan Shah Mosque",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 셰이크롯폴라모스크",
+      "nameEn": "Isfahan Sheikh Lotfollah Mosque",
+      "q": "Isfahan Sheikh Lotfollah Mosque",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "이스파한 시요세폴다리",
+      "nameEn": "Isfahan Si-o-se-pol",
+      "q": "Isfahan Si-o-se-pol",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "캄차카",
+      "nameEn": "Kamchatka",
+      "q": "Kamchatka",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "캄차카 반도",
+      "nameEn": "Kamchatka Peninsula",
+      "q": "Kamchatka Peninsula",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "양곤 칸다우지호수",
+      "nameEn": "Kandawgyi Lake",
+      "q": "Kandawgyi Lake",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "카라지",
+      "nameEn": "Karaj",
+      "q": "Karaj",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "케르겔렌 제도",
+      "nameEn": "Kerguelen Islands",
+      "q": "Kerguelen Islands",
+      "kind": "spot",
+      "countryEn": "French Southern and Antarctic Lands"
+    },
+    {
+      "name": "힘키",
+      "nameEn": "Khimki",
+      "q": "Khimki",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "호메이니샤흐르",
+      "nameEn": "Khomeyni Shahr",
+      "q": "Khomeyni Shahr",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "키리바시",
+      "nameEn": "Kiribati",
+      "q": "Kiribati",
+      "kind": "spot",
+      "countryEn": "Kiribati"
+    },
+    {
+      "name": "코스라에",
+      "nameEn": "Kosrae",
+      "q": "Kosrae",
+      "kind": "spot",
+      "countryEn": "Federated States of Micronesia"
+    },
+    {
+      "name": "크론시타트",
+      "nameEn": "Kronstadt",
+      "q": "Kronstadt",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "류베르치",
+      "nameEn": "Lyubertsy",
+      "q": "Lyubertsy",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "마르브다슈트",
+      "nameEn": "Marvdasht",
+      "q": "Marvdasht",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "미드웨이 환초",
+      "nameEn": "Midway Atoll",
+      "q": "Midway Atoll",
+      "kind": "spot",
+      "countryEn": "Midway Atoll"
+    },
+    {
+      "name": "모스크바",
+      "nameEn": "Moscow",
+      "q": "Moscow",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바",
+      "nameEn": "Moscow",
+      "q": "Moscow",
+      "kind": "hub",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 아르바트 거리",
+      "nameEn": "Moscow Arbat Street",
+      "q": "Moscow Arbat Street",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 볼쇼이 극장",
+      "nameEn": "Moscow Bolshoi Theatre",
+      "q": "Moscow Bolshoi Theatre",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 크렘린",
+      "nameEn": "Moscow Kremlin",
+      "q": "Moscow Kremlin",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 붉은광장",
+      "nameEn": "Moscow Red Square",
+      "q": "Moscow Red Square",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 스파로 힐스",
+      "nameEn": "Moscow Sparrow Hills",
+      "q": "Moscow Sparrow Hills",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 성 바실리 대성당",
+      "nameEn": "Moscow St. Basil's Cathedral",
+      "q": "Moscow St. Basil's Cathedral",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "모스크바 트레티야코프 미술관",
+      "nameEn": "Moscow Tretyakov Gallery",
+      "q": "Moscow Tretyakov Gallery",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "미인카바",
+      "nameEn": "Myinkaba",
+      "q": "Myinkaba",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "미티시치",
+      "nameEn": "Mytishchi",
+      "q": "Mytishchi",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "나자파바드",
+      "nameEn": "Najafabad",
+      "q": "Najafabad",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "나라양간즈",
+      "nameEn": "Narayanganj",
+      "q": "Narayanganj",
+      "kind": "settlement",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "양곤 국립박물관",
+      "nameEn": "National Museum of Myanmar",
+      "q": "National Museum of Myanmar",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "나우루",
+      "nameEn": "Nauru",
+      "q": "Nauru",
+      "kind": "spot",
+      "countryEn": "Nauru"
+    },
+    {
+      "name": "뉴바간",
+      "nameEn": "New Bagan",
+      "q": "New Bagan",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "냥우",
+      "nameEn": "Nyaung-U",
+      "q": "Nyaung-U",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "팔라우",
+      "nameEn": "Palau",
+      "q": "Palau",
+      "kind": "spot",
+      "countryEn": "Palau"
+    },
+    {
+      "name": "페르세폴리스",
+      "nameEn": "Persepolis",
+      "q": "Persepolis",
+      "kind": "spot",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "페테르고프",
+      "nameEn": "Peterhof",
+      "q": "Peterhof",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "핏케언 제도",
+      "nameEn": "Pitcairn Islands",
+      "q": "Pitcairn Islands",
+      "kind": "spot",
+      "countryEn": "Pitcairn Islands"
+    },
+    {
+      "name": "폰페이",
+      "nameEn": "Pohnpei",
+      "q": "Pohnpei",
+      "kind": "spot",
+      "countryEn": "Federated States of Micronesia"
+    },
+    {
+      "name": "푸시킨",
+      "nameEn": "Pushkin",
+      "q": "Pushkin",
+      "kind": "settlement",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "사드라",
+      "nameEn": "Sadra",
+      "q": "Sadra",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "사하라 사막",
+      "nameEn": "Sahara Desert",
+      "q": "Sahara Desert",
+      "kind": "spot",
+      "countryEn": "Sahara"
+    },
+    {
+      "name": "상트페테르부르크",
+      "nameEn": "Saint Petersburg",
+      "q": "Saint Petersburg",
+      "kind": "hub",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 피의 구세주 교회",
+      "nameEn": "Saint Petersburg Church of the Savior on Spilled Blood",
+      "q": "Saint Petersburg Church of the Savior on Spilled Blood",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 에르미타주",
+      "nameEn": "Saint Petersburg Hermitage Museum",
+      "q": "Saint Petersburg Hermitage Museum",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 네바강 전망",
+      "nameEn": "Saint Petersburg Neva Embankment Viewpoint",
+      "q": "Saint Petersburg Neva Embankment Viewpoint",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 네프스키 거리",
+      "nameEn": "Saint Petersburg Nevsky Prospect",
+      "q": "Saint Petersburg Nevsky Prospect",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 페트로파블롭스크 요새",
+      "nameEn": "Saint Petersburg Peter and Paul Fortress",
+      "q": "Saint Petersburg Peter and Paul Fortress",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 이삭 대성당",
+      "nameEn": "Saint Petersburg St. Isaac's Cathedral",
+      "q": "Saint Petersburg St. Isaac's Cathedral",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "상트페테르부르크 여름정원",
+      "nameEn": "Saint Petersburg Summer Garden",
+      "q": "Saint Petersburg Summer Garden",
+      "kind": "attr",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "사바르",
+      "nameEn": "Savar",
+      "q": "Savar",
+      "kind": "settlement",
+      "countryEn": "Bangladesh"
+    },
+    {
+      "name": "샤힌샤흐르",
+      "nameEn": "Shahin Shahr",
+      "q": "Shahin Shahr",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "샤흐리아르",
+      "nameEn": "Shahriar",
+      "q": "Shahriar",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈",
+      "nameEn": "Shiraz",
+      "q": "Shiraz",
+      "kind": "hub",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 아르기카림칸",
+      "nameEn": "Shiraz Arg of Karim Khan",
+      "q": "Shiraz Arg of Karim Khan",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 에람정원",
+      "nameEn": "Shiraz Eram Garden",
+      "q": "Shiraz Eram Garden",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 나시르올몰크모스크",
+      "nameEn": "Shiraz Nasir al-Mulk Mosque",
+      "q": "Shiraz Nasir al-Mulk Mosque",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 페르세폴리스",
+      "nameEn": "Shiraz Persepolis",
+      "q": "Shiraz Persepolis",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 하페즈묘",
+      "nameEn": "Shiraz Tomb of Hafez",
+      "q": "Shiraz Tomb of Hafez",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 사디묘",
+      "nameEn": "Shiraz Tomb of Saadi",
+      "q": "Shiraz Tomb of Saadi",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "시라즈 바킬시장",
+      "nameEn": "Shiraz Vakil Bazaar",
+      "q": "Shiraz Vakil Bazaar",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "양곤 슈에다곤파고다",
+      "nameEn": "Shwedagon Pagoda",
+      "q": "Shwedagon Pagoda",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "바간 슈에산도파고다",
+      "nameEn": "Shwesandaw Pagoda Bagan",
+      "q": "Shwesandaw Pagoda Bagan",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "바간 슈에지곤파고다",
+      "nameEn": "Shwezigon Pagoda Bagan",
+      "q": "Shwezigon Pagoda Bagan",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "세인트 헬레나",
+      "nameEn": "St. Helena",
+      "q": "St. Helena",
+      "kind": "spot",
+      "countryEn": "St. Helena"
+    },
+    {
+      "name": "바간 술라마니사원",
+      "nameEn": "Sulamani Temple Bagan",
+      "q": "Sulamani Temple Bagan",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "양곤 쑤레파고다",
+      "nameEn": "Sule Pagoda",
+      "q": "Sule Pagoda",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "테헤란",
+      "nameEn": "Tehran",
+      "q": "Tehran",
+      "kind": "hub",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 아자디타워",
+      "nameEn": "Tehran Azadi Tower",
+      "q": "Tehran Azadi Tower",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 골레스탄궁전",
+      "nameEn": "Tehran Golestan Palace",
+      "q": "Tehran Golestan Palace",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 밀라드타워",
+      "nameEn": "Tehran Milad Tower",
+      "q": "Tehran Milad Tower",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 국립박물관",
+      "nameEn": "Tehran National Museum of Iran",
+      "q": "Tehran National Museum of Iran",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 니야바란궁전",
+      "nameEn": "Tehran Niavaran Palace",
+      "q": "Tehran Niavaran Palace",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 타지리시시장",
+      "nameEn": "Tehran Tajrish Bazaar",
+      "q": "Tehran Tajrish Bazaar",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "테헤란 담반드전망",
+      "nameEn": "Tehran Tochal Viewpoint",
+      "q": "Tehran Tochal Viewpoint",
+      "kind": "attr",
+      "countryEn": "Iran"
+    },
+    {
+      "name": "탄린",
+      "nameEn": "Thanlyin",
+      "q": "Thanlyin",
+      "kind": "settlement",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "바간 탓비뉴사원",
+      "nameEn": "Thatbyinnyu Temple",
+      "q": "Thatbyinnyu Temple",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "팀북투",
+      "nameEn": "Timbuktu",
+      "q": "Timbuktu, Mali",
+      "kind": "spot",
+      "countryEn": "Mali"
+    },
+    {
+      "name": "베네수엘라",
+      "nameEn": "Venezuela",
+      "q": "Venezuela",
+      "kind": "spot",
+      "countryEn": "Venezuela"
+    },
+    {
+      "name": "블라디보스토크",
+      "nameEn": "Vladivostok",
+      "q": "Vladivostok",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "야쿠츠크",
+      "nameEn": "Yakutsk",
+      "q": "Yakutsk",
+      "kind": "spot",
+      "countryEn": "Russia"
+    },
+    {
+      "name": "양곤",
+      "nameEn": "Yangon",
+      "q": "Yangon",
+      "kind": "hub",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "양곤 차이나타운",
+      "nameEn": "Yangon Chinatown",
+      "q": "Yangon Chinatown",
+      "kind": "attr",
+      "countryEn": "Myanmar"
+    },
+    {
+      "name": "야프",
+      "nameEn": "Yap",
+      "q": "Yap",
+      "kind": "spot",
+      "countryEn": "Federated States of Micronesia"
+    },
+    {
+      "name": "자르간",
+      "nameEn": "Zarqan",
+      "q": "Zarqan",
+      "kind": "settlement",
+      "countryEn": "Iran"
+    }
+  ],
+  "places": [
+    {
+      "slug": "saipan-chalan-kanoa",
+      "q": "Chalan Kanoa",
+      "name": "찰란카노아",
+      "nameEn": "Chalan Kanoa",
+      "kind": "settlement",
+      "lat": 15.15,
+      "lng": 145.7,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 7.4,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "saipan-garapan",
+      "q": "Garapan",
+      "name": "가라판",
+      "nameEn": "Garapan",
+      "kind": "settlement",
+      "lat": 15.207,
+      "lng": 145.72,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 0.8,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Mercado Central",
+      "name": "산티아고 중앙시장",
+      "nameEn": "Mercado Central",
+      "kind": "attr",
+      "lat": -33.4322,
+      "lng": -70.6509,
+      "countryEn": "Chile",
+      "candidates": [
+        {
+          "q": "Santiago Plaza de Armas",
+          "name": "산티아고 아르마스 광장",
+          "nameEn": "Santiago Plaza de Armas",
+          "km": 0.6,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Cerro Santa Lucía",
+          "name": "산티아고 산타 루시아",
+          "nameEn": "Cerro Santa Lucía",
+          "km": 1.2,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Palacio de La Moneda",
+          "name": "산티아고 라 모네다",
+          "nameEn": "Palacio de La Moneda",
+          "km": 1.2,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Bellavista",
+          "name": "산티아고 벨라비스타",
+          "nameEn": "Bellavista",
+          "km": 1.5,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "saipan",
+      "q": "Saipan",
+      "name": "사이판",
+      "nameEn": "Saipan",
+      "kind": "spot",
+      "lat": 15.1909,
+      "lng": 145.7467,
+      "countryEn": "Northern Mariana Islands",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 3.9,
+          "reason": "same-island-label",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan",
+      "name": "사이판",
+      "nameEn": "Saipan",
+      "kind": "hub",
+      "lat": 15.1778,
+      "lng": 145.7505,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 5.2,
+          "reason": "same-country-180km",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Banzai Cliff",
+      "name": "사이판 만세절벽",
+      "nameEn": "Saipan Banzai Cliff",
+      "kind": "attr",
+      "lat": 15.2869,
+      "lng": 145.8181,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 13.3,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Bird Island Overlook",
+      "name": "사이판 금지섬 전망대",
+      "nameEn": "Saipan Bird Island Overlook",
+      "kind": "attr",
+      "lat": 15.2594,
+      "lng": 145.8156,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 11.5,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Grotto",
+      "name": "사이판 Grotto",
+      "nameEn": "Saipan Grotto",
+      "kind": "attr",
+      "lat": 15.2553,
+      "lng": 145.8236,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 12.1,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Managaha Island",
+      "name": "사이판 마나가하 섬",
+      "nameEn": "Saipan Managaha Island",
+      "kind": "attr",
+      "lat": 15.2417,
+      "lng": 145.7125,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 3.2,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Micro Beach",
+      "name": "사이판 마이크로 비치",
+      "nameEn": "Saipan Micro Beach",
+      "kind": "attr",
+      "lat": 15.2115,
+      "lng": 145.7158,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 0.5,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "",
+      "q": "Saipan Suicide Cliff",
+      "name": "사이판 자살절벽",
+      "nameEn": "Saipan Suicide Cliff",
+      "kind": "attr",
+      "lat": 15.2497,
+      "lng": 145.7908,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 8.6,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "santiago-san-bernardo",
+      "q": "San Bernardo",
+      "name": "산베르나르도",
+      "nameEn": "San Bernardo",
+      "kind": "settlement",
+      "lat": -33.5922,
+      "lng": -70.6996,
+      "countryEn": "Chile",
+      "candidates": [
+        {
+          "q": "Maipú",
+          "name": "마이푸",
+          "nameEn": "Maipú",
+          "km": 10.5,
+          "reason": "same-parent",
+          "kind": "settlement"
+        },
+        {
+          "q": "Puente Alto",
+          "name": "푸엔테알토",
+          "nameEn": "Puente Alto",
+          "km": 11.7,
+          "reason": "same-parent",
+          "kind": "settlement"
+        },
+        {
+          "q": "Museo de la Memoria",
+          "name": "산티아고 기억 박물관",
+          "nameEn": "Museo de la Memoria",
+          "km": 16,
+          "reason": "same-parent",
+          "kind": "attr"
+        },
+        {
+          "q": "Palacio de La Moneda",
+          "name": "산티아고 라 모네다",
+          "nameEn": "Palacio de La Moneda",
+          "km": 17.1,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "santiago",
+      "q": "Santiago",
+      "name": "산티아고",
+      "nameEn": "Santiago",
+      "kind": "hub",
+      "lat": -33.4489,
+      "lng": -70.6693,
+      "countryEn": "Chile",
+      "candidates": [
+        {
+          "q": "Museo de la Memoria",
+          "name": "산티아고 기억 박물관",
+          "nameEn": "Museo de la Memoria",
+          "km": 1,
+          "reason": "same-country-180km",
+          "kind": "attr"
+        },
+        {
+          "q": "Palacio de La Moneda",
+          "name": "산티아고 라 모네다",
+          "nameEn": "Palacio de La Moneda",
+          "km": 1.6,
+          "reason": "same-country-180km",
+          "kind": "attr"
+        },
+        {
+          "q": "Santiago Plaza de Armas",
+          "name": "산티아고 아르마스 광장",
+          "nameEn": "Santiago Plaza de Armas",
+          "km": 2.1,
+          "reason": "same-country-180km",
+          "kind": "attr"
+        },
+        {
+          "q": "Cerro Santa Lucía",
+          "name": "산티아고 산타 루시아",
+          "nameEn": "Cerro Santa Lucía",
+          "km": 2.6,
+          "reason": "same-country-180km",
+          "kind": "attr"
+        }
+      ]
+    },
+    {
+      "slug": "saipan-susupe",
+      "q": "Susupe",
+      "name": "수수페",
+      "nameEn": "Susupe",
+      "kind": "settlement",
+      "lat": 15.15,
+      "lng": 145.71,
+      "countryEn": "USA",
+      "candidates": [
+        {
+          "q": "Saipan American Memorial Park",
+          "name": "사이판 아메리칸 메모리얼 파크",
+          "nameEn": "Saipan American Memorial Park",
+          "km": 7.2,
+          "reason": "same-parent",
+          "kind": "attr"
+        }
+      ]
+    }
+  ]
+}
