@@ -4,10 +4,21 @@ import test from 'node:test';
 import { resolveHubAttraction } from '../../src/pages/Home/lib/cityAttractionHubs.js';
 import { resolveExploreSearchAlias } from '../../src/pages/Home/lib/exploreSearchAliases.js';
 import { parseKoreaRegionalExploreQuery } from '../../src/pages/Home/lib/exploreRegionalPlaceQuery.js';
+import { localizeExploreGroupTitle } from '../../src/i18n/exploreUi.js';
 import {
   buildCuratedEnterDisambiguation,
   buildLocalSearchSuggestions,
 } from '../../src/pages/Home/lib/searchSuggestions.js';
+
+function countAdjacentExploreGroupHeadings(items, locale = 'ko') {
+  let count = 0;
+  for (let i = 0; i < (items || []).length; i++) {
+    const groupTitle = localizeExploreGroupTitle(items[i]?.groupTitle, locale);
+    const prevGroup = localizeExploreGroupTitle(items[i - 1]?.groupTitle, locale);
+    if (groupTitle && groupTitle !== prevGroup) count += 1;
+  }
+  return count;
+}
 
 const FORTRESS_QUERIES = ['수원 화성', '수원화성', '수원 화성 ', '수원  화성'];
 
@@ -51,6 +62,28 @@ test('Enter and local search put Suwon Hwaseong Fortress first', async () => {
     assert.doesNotMatch(choice.title, /도시와 명소를 골라주세요/, query);
     assertFortressFirst(choice.candidates, query);
     assertFortressFirst(buildLocalSearchSuggestions(query), query);
+  }
+});
+
+test('수원 화성 hub cluster keeps a single 수원 명소 subheading', () => {
+  for (const query of FORTRESS_QUERIES) {
+    const items = buildLocalSearchSuggestions(query);
+    assert.equal(
+      countAdjacentExploreGroupHeadings(items),
+      1,
+      `${query} subheading count`,
+    );
+    assert.equal(items[0].name, '수원화성', query);
+    assert.ok(
+      items.some((item) => item.kind === 'city' && item.name === '수원'),
+      `${query} keeps 수원 hub card`,
+    );
+    const names = items.map((item) => item.name);
+    assert.equal(
+      names.filter((name) => name === '수원화성').length,
+      1,
+      `${query} fortress row once`,
+    );
   }
 });
 
