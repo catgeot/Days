@@ -8,6 +8,7 @@ import {
 } from './formatUrlName.js';
 import { placeNamesConflict } from './freeSearchPlaceVideo.js';
 import { canonTravelCountryKey } from './travelRegionCountry.js';
+import { resolveTourPlaceQuery } from '../../../shared/serviceRegion/tourHomonymGuard.js';
 
 /**
  * @param {{
@@ -84,7 +85,7 @@ export function resolveGlobeLabelPinFields({
   const slug = formatUrlName(slugBase) || `label-${lat}-${lng}`;
   const displayName = labelMatchesCountry ? countryKo || label : label;
 
-  return {
+  const drafted = {
     slug,
     name: displayName,
     name_en: slugBase,
@@ -93,5 +94,23 @@ export function resolveGlobeLabelPinFields({
     country_en: countryEn || 'Explore',
     display_name: displayName,
     labelMatchesCountry,
+    lat,
+    lng,
   };
+  const planned = resolveTourPlaceQuery(drafted);
+  if (planned?.replaceDisplay && planned.displayEn) {
+    const nameIsVillageLabel =
+      !drafted.name_en ||
+      drafted.name.toLowerCase() === String(drafted.name_en).toLowerCase();
+    drafted.name_en = planned.displayEn;
+    if (nameIsVillageLabel && !/[\uAC00-\uD7A3]/.test(drafted.name)) {
+      drafted.name = planned.displayEn;
+      drafted.name_ko = planned.displayEn;
+      drafted.display_name = planned.displayEn;
+    }
+    drafted.slug = formatUrlName(planned.displayEn) || drafted.slug;
+  }
+  delete drafted.lat;
+  delete drafted.lng;
+  return drafted;
 }

@@ -11,6 +11,8 @@ import {
 } from '../../../../../utils/affiliate';
 import { recordTravelAgencyVisit } from '../../../../../utils/travelAgencyVisits.js';
 import { buildGygActivitiesSearchQuery } from '../locationRules';
+import { selectTourListing } from '../../../../../shared/serviceRegion/tourHomonymGuard.js';
+import { getLocalizedPlaceName } from '../../../common/locationDisplay';
 
 /** 파트너 프리뷰 공식 폭 — 740에서 Activities 2열 (560은 패딩 후 1열로 남는 경우 많음) */
 export const GYG_ACTIVITIES_FRAME_WIDTH = 740;
@@ -84,6 +86,8 @@ const GetYourGuideActivitiesWidget = ({
   regionSearch = null,
   omitQueryChip = false,
   className = '',
+  /** Mock or fetched titles. Unrelated homonym hits are not rendered. */
+  products = undefined,
 }) => {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -92,16 +96,23 @@ const GetYourGuideActivitiesWidget = ({
   const frameHostRef = useRef(null);
   const gygLocale = resolveGygLocale(i18n.language);
   const gygCurrency = resolveGygCurrency(i18n.language);
-  const query = useMemo(
-    () => (queryProp != null ? queryProp : buildGygActivitiesSearchQuery(location)),
-    [
-      queryProp,
-      location?.slug,
-      location?.name,
-      location?.name_en,
-      location?.curation_data?.locationEn,
-    ]
-  );
+  const listing = useMemo(() => {
+    const passed = queryProp != null ? queryProp : buildGygActivitiesSearchQuery(location);
+    return selectTourListing(location, products, passed);
+  }, [
+    queryProp,
+    products,
+    location?.slug,
+    location?.name,
+    location?.name_ko,
+    location?.name_en,
+    location?.country,
+    location?.country_en,
+    location?.lat,
+    location?.lng,
+    location?.curation_data?.locationEn,
+  ]);
+  const query = listing.query;
   const cmp = useMemo(() => buildGygPlannerCmp(location), [location?.slug]);
   const isBoxed = variant !== 'open';
   const items = Math.max(1, Number(itemCount) || GYG_ACTIVITIES_ITEM_COUNT);
@@ -196,7 +207,36 @@ const GetYourGuideActivitiesWidget = ({
     }
   }, [query]);
 
-  if (!query) return null;
+  const placeLabel =
+    getLocalizedPlaceName(location, i18n.language) || location?.name || location?.name_en || '';
+  const regionLabel =
+    listing.label && i18n.language?.startsWith('en')
+      ? listing.label.labelEn
+      : listing.label?.labelKo;
+  const fallbackNotice =
+    listing.status === 'fallback' && regionLabel ? (
+      <p
+        data-tour-region-fallback=""
+        className={`mb-3 text-center text-[12px] font-medium leading-snug break-keep ${
+          isBoxed ? 'text-orange-800/85' : 'text-orange-100/80'
+        }`}
+      >
+        {t('home.tourStrip.regionFallback', { place: placeLabel, region: regionLabel })}
+      </p>
+    ) : null;
+
+  if (!query) {
+    return (
+      <p
+        data-tour-listing="empty"
+        className={`px-2 py-6 text-center text-[13px] leading-relaxed break-keep ${
+          isBoxed ? 'text-orange-900/70' : 'text-white/70'
+        }`}
+      >
+        {t('home.tourStrip.noMatchingTours')}
+      </p>
+    );
+  }
 
   const sponsoredText = (
     <span className="inline-flex items-baseline gap-1 uppercase tracking-wide">
@@ -367,8 +407,9 @@ const GetYourGuideActivitiesWidget = ({
 
   if (!isBoxed) {
     return (
-      <div className={`mt-0 w-full min-w-0 ${className}`.trim()}>
+      <div data-tour-listing={listing.status} className={`mt-0 w-full min-w-0 ${className}`.trim()}>
         {chrome}
+        {fallbackNotice}
         <div
           className="min-w-0"
           style={
@@ -385,8 +426,12 @@ const GetYourGuideActivitiesWidget = ({
   }
 
   return (
-    <div className={`mt-3 rounded-xl border border-orange-100 bg-orange-50/50 p-3 ${className}`.trim()}>
+    <div
+      data-tour-listing={listing.status}
+      className={`mt-3 rounded-xl border border-orange-100 bg-orange-50/50 p-3 ${className}`.trim()}
+    >
       {chrome}
+      {fallbackNotice}
       <div className="w-full min-w-0">{frame}</div>
       {moreFooter}
     </div>
