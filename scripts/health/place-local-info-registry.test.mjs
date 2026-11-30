@@ -100,7 +100,9 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.match(safety.value, /11\.14\(토\) 전국 5차 집회가 있었어요/);
   assert.match(safety.value, /11\.17\(화\)/);
   assert.match(safety.value, /2026-11-26·주프랑스대사관/);
-  assert.match(safety.value, /드론을 촬영하면/);
+  assert.match(safety.value, /드론으로 촬영하면/);
+  assert.match(safety.value, /다른 나라로 이동할 때는 그 나라의 드론 규정을 따로 확인해요/);
+  assert.match(safety.value, /적발·구류되면 현지 경찰 지시에 따르고/);
   assert.match(safety.value, /Géoportail/);
   assert.match(safety.value, /\+82-2-3210-0404/);
   assert.match(safety.value, /\+33-6-8028-5396/);
@@ -168,7 +170,10 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
       assert.match(translated, /took place on 11\.5 \(Thu\)/i);
       assert.match(translated, /took place on 11\.14 \(Sat\)/i);
       assert.match(translated, /11\.17 \(Tue\)/i);
-      assert.match(translated, /drone in a restricted area/i);
+      assert.match(translated, /photographing or filming with a drone in a restricted area/i);
+      assert.equal(/flying or photographing with a drone in a restricted area.*criminal/i.test(translated), false);
+      assert.match(translated, /check that country.s drone rules separately/i);
+      assert.match(translated, /caught or detained/i);
       assert.deepEqual(hangulOutsideEnglishProperNounParens(translated), []);
       continue;
     }
