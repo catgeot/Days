@@ -24,6 +24,18 @@ const LOUVRE = {
   name: '루브르 박물관 방문 안내',
   url: 'https://www.louvre.fr/en/visit',
 };
+const SAFETY_NOV26_DRONE = {
+  name: '외교부 안전공지 (주프랑스대사관)',
+  url: 'https://www.0404.go.kr/bbs/safetyNtc/1335049/detail2?ntnCd=248',
+};
+const FR_IGN_DRONE_MAP = {
+  name: '프랑스 국토지리원 Géoportail 드론 제한구역',
+  url: 'https://www.service-public.gouv.fr/particuliers/vosdroits/R51382',
+};
+const FR_DGAC_DRONE_REG = {
+  name: '프랑스 민간항공청(DGAC) 드론 등록',
+  url: 'https://alphatango.aviation-civile.gouv.fr',
+};
 const SAFETY_NOV14 = {
   name: '외교부 안전공지 (주프랑스대사관)',
   url: 'https://www.0404.go.kr/bbs/safetyNtc/1335048/detail2?ntnCd=248',
@@ -66,13 +78,13 @@ export const PARIS_CITY_FACTS = {
     ),
     verifiedSlot(
       '치안',
-      '10.31(토) 전국 3차 시위가 있었어요.\n11.5(목) 전국 파업·시위가 있었어요.\n11.7(토) 전국 4차 집회가 있었어요.\n11.14(토) 전국 5차 집회가 있었어요.\n외교부 안전공지(2026-11-14·주프랑스대사관)는 11.14 집회에서 레퓌블리크 광장에서 나시옹 광장까지 14:00 출발 행진을 안내했어요.\n집회를 마주치면 구경·촬영하지 말고 바로 떠나라고 해요.\n11.17(화)에는 공무원 노조 등의 전국 파업이 예고되어 있었어요.\n이동 전 RATP·SNCF·항공사·파리경찰청 공식 안내를 확인해요.\n주프랑스대사관 야간·휴일 긴급연락은 +33-6-8028-5396이고, 영사콜센터는 +82-2-3210-0404예요.',
-      [SAFETY_NOV14, SAFETY_NOV7, SAFETY_NOV5, SAFETY_OCT31_DAY],
-      '2026-11-26',
+      '10.31(토) 전국 3차 시위가 있었어요.\n11.5(목) 전국 파업·시위가 있었어요.\n11.7(토) 전국 4차 집회가 있었어요.\n11.14(토) 전국 5차 집회가 있었어요.\n외교부 안전공지(2026-11-14·주프랑스대사관)는 11.14 집회에서 레퓌블리크 광장에서 나시옹 광장까지 14:00 출발 행진을 안내했어요.\n집회를 마주치면 구경·촬영하지 말고 바로 떠나라고 해요.\n11.17(화)에는 공무원 노조 등의 전국 파업이 예고되어 있었어요.\n외교부 안전공지(2026-11-26·주프랑스대사관)는 사전 허가 없이 제한구역에서 드론을 촬영하면 현지법에 따라 형사처벌을 받을 수 있다고 해요.\n파리 시내 전역은 파리경찰청(Préfecture de police de Paris)의 별도 허가 없이는 드론을 날릴 수 없고, 다른 도시·마을 시가지(Agglomération)의 공공장소도 제한돼요.\n국방·안보 지정 구역의 항공 촬영은 특별허가가 필요하고, 원자력발전소·군사시설·공항 주변·교도소 등 주요 시설 촬영도 제한돼요.\n비행 전에 프랑스 국토지리원(IGN) Géoportail 드론 제한구역 지도에서 장소를 확인하고, 드론 등급별로 프랑스 민간항공청(DGAC)에 등록해야 하는지 확인해요.\n이동 전 RATP·SNCF·항공사·파리경찰청 공식 안내를 확인해요.\n주프랑스대사관 야간·휴일 긴급연락은 +33-6-8028-5396이고, 영사콜센터는 +82-2-3210-0404예요.',
+      [SAFETY_NOV26_DRONE, FR_IGN_DRONE_MAP, FR_DGAC_DRONE_REG, SAFETY_NOV14, SAFETY_NOV7, SAFETY_NOV5, SAFETY_OCT31_DAY],
+      '2026-11-30',
       {
         id: 'safety',
         kind: 'event',
-        checkedOn: '2026-11-26',
+        checkedOn: '2026-11-30',
       },
     ),
     emptySlot('season', '시즌'),

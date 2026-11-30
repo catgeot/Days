@@ -99,11 +99,26 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.match(safety.value, /11\.7\(토\) 전국 4차 집회가 있었어요/);
   assert.match(safety.value, /11\.14\(토\) 전국 5차 집회가 있었어요/);
   assert.match(safety.value, /11\.17\(화\)/);
+  assert.match(safety.value, /2026-11-26·주프랑스대사관/);
+  assert.match(safety.value, /드론을 촬영하면/);
+  assert.match(safety.value, /Géoportail/);
   assert.match(safety.value, /\+82-2-3210-0404/);
   assert.match(safety.value, /\+33-6-8028-5396/);
   assert.equal(/유로|환전|카드|통화|Banque/i.test(safety.value), false);
   assert.equal(/\beuro\b|currency|exchange|\bcard\b/i.test(enSafety.value), false);
-  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1335048/detail2?ntnCd=248');
+  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1335049/detail2?ntnCd=248');
+  assert.equal(
+    safety.sources.some(
+      (source) => source.url === 'https://www.service-public.gouv.fr/particuliers/vosdroits/R51382',
+    ),
+    true,
+  );
+  assert.equal(
+    safety.sources.some(
+      (source) => source.url === 'https://alphatango.aviation-civile.gouv.fr',
+    ),
+    true,
+  );
   assert.equal(
     safety.sources.some((source) => source.url === 'https://www.0404.go.kr/bbs/safetyNtc/1335047/detail2?ntnCd=248'),
     true,
@@ -116,9 +131,9 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
     safety.sources.some((source) => source.url === 'https://www.0404.go.kr/bbs/safetyNtc/1335045/detail2?ntnCd=248'),
     true,
   );
-  assert.equal(safety.checkedAt, '2026-11-26');
+  assert.equal(safety.checkedAt, '2026-11-30');
   assert.equal(safety.kind, 'event');
-  assert.equal(safety.checkedOn, '2026-11-26');
+  assert.equal(safety.checkedOn, '2026-11-30');
   assert.equal(safety.endsAt, null);
   assert.equal(enSafety.sources[0].name, 'MOFA safety notice (Embassy of Korea in France)');
   assert.match(factValueForLocale('paris', enSafety, 'en'), /took place on 11\.5 \(Thu\)/i);
@@ -153,6 +168,7 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
       assert.match(translated, /took place on 11\.5 \(Thu\)/i);
       assert.match(translated, /took place on 11\.14 \(Sat\)/i);
       assert.match(translated, /11\.17 \(Tue\)/i);
+      assert.match(translated, /drone in a restricted area/i);
       assert.deepEqual(hangulOutsideEnglishProperNounParens(translated), []);
       continue;
     }
@@ -169,8 +185,8 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.equal(cairoMoney.checkedAt, '');
   assert.match(cairoMoney.value, /EGP/);
   assert.equal(cairoSafety.kind, 'standing');
-  assert.equal(cairoSafety.checkedOn, '2026-11-26');
-  assert.equal(cairoSafety.checkedAt, '2026-11-26');
+  assert.equal(cairoSafety.checkedOn, '2026-11-30');
+  assert.equal(cairoSafety.checkedAt, '2026-11-30');
   assert.match(cairoSafety.value, /여행유의/);
   assert.match(cairoSafety.value, /공수병\(광견병\)/);
   assert.match(cairoSafety.value, /알아이야트/);
