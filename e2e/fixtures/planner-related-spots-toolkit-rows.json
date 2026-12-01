@@ -1,0 +1,56 @@
+{
+  "fukuoka": {
+    "place_id": "fukuoka",
+    "toolkit_updated_at": "2026-11-01T00:00:00.000Z",
+    "essential_guide": {
+      "categories": {
+        "visa": {
+          "advice": "한국 여권은 90일 무비자 입국이 가능해요."
+        },
+        "pre_travel": [
+          {
+            "label": "여권",
+            "done": false
+          }
+        ]
+      },
+      "primary_arrival_airports_iata": ["FUK"]
+    }
+  },
+  "paris": {
+    "place_id": "paris",
+    "toolkit_updated_at": "2026-11-01T00:00:00.000Z",
+    "essential_guide": {
+      "categories": {
+        "visa": {
+          "advice": "ETIAS 신청 여부를 출발 전에 확인해요."
+        },
+        "pre_travel": [
+          {
+            "label": "여권",
+            "done": false
+          }
+        ]
+      },
+      "primary_arrival_airports_iata": ["CDG"]
+    }
+  },
+  "busan": {
+    "place_id": "busan",
+    "toolkit_updated_at": "2026-11-01T00:00:00.000Z",
+    "essential_guide": {
+      "categories": {
+        "visa": {
+          "advice": "국내 여행은 별도 비자가 필요하지 않아요."
+        },
+        "pre_travel": [
+          {
+            "label": "신분증",
+            "done": false
+          }
+        ]
+      },
+      "primary_arrival_airports_iata": ["PUS"]
+    }
+  }
+}

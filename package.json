@@ -17,6 +17,7 @@
     "preview": "vite preview",
     "audit:airports": "node scripts/audit-rental-airports.mjs",
     "audit:gyg-activities-frame": "node scripts/audit-gyg-activities-frame.mjs",
+    "build:gyg-nearby-fallback": "node scripts/build-gyg-nearby-fallback.mjs",
     "audit:city-attraction-hubs": "node scripts/audit-city-attraction-hubs.mjs",
     "audit:city-attraction-coords": "node scripts/audit-city-attraction-coords.mjs",
     "verify:city-attraction-coords": "node scripts/verify-city-attraction-coords.mjs",
@@ -279,6 +280,7 @@
     "test:e2e:mooni-festival-detail-wait": "playwright test --config=playwright.config.mooni-festival-detail-wait.js",
     "test:e2e:reels-locale": "playwright test --config=playwright.config.reels-locale.js",
     "test:e2e:editorial-blog-head-meta": "playwright test --config=playwright.config.editorial-blog-head-meta.js",
+    "test:e2e:planner-related-spots-fold": "DEV_SSL=0 playwright test --config=playwright.config.planner-related-spots-fold.js",
     "test:e2e:home-monthly": "DEV_SSL=0 playwright test --config=playwright.config.home-monthly.js",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"

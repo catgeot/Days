@@ -725,7 +725,9 @@
       "scrollTopAria": "Scroll to top",
       "scrollTop": "Top",
       "noMatchingTours": "No tours match this place",
-      "regionFallback": "No {{place}} tours — showing {{region}}"
+      "regionFallback": "No {{place}} tours — showing {{region}}",
+      "nearbyFallback": "No {{place}} tours — showing nearby {{nearby}}",
+      "nearbyChips": "Nearby places"
     },
     "serviceRegion": {
       "placeholder": "City or region (e.g. Bangkok)",
@@ -1622,6 +1624,9 @@
       "bookmark": "Bookmark",
       "relatedSpots": "Related destinations",
       "relatedSpotsSubtitle": "Same region — different gateways and schedules",
+      "relatedSpotsMobileSummary": "{{region}} · {{cities}} gateways",
+      "relatedSpotsExpandAria": "Expand related destinations and gateway airports",
+      "relatedSpotsCollapseAria": "Collapse related destinations and gateway airports",
       "relatedList": "More places in this region",
       "loadInfoFailed": "Could not load related information.",
       "searchGoogle": "Search on Google",
