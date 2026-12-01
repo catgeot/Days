@@ -43,6 +43,7 @@
 | 2026-11-23 | FB | https://www.facebook.com/reel/2134426237214130 | reel-13 | place:tour-126369 | 순천 선암사 | 전남 순천 | live |
 | 2026-11-27 | IG | https://www.instagram.com/gateo_travel/reel/DgOtqxEO6l8/ | reel-14 | place:tour-126201 | 영주 소수서원 | 경북 영주 | live |
 | 2026-11-27 | FB | https://www.facebook.com/reel/2233533067581218 | reel-14 | place:tour-126201 | 영주 소수서원 | 경북 영주 | live |
+| 2026-11-30 | IG | https://www.instagram.com/gateo_travel/reel/DgWbkO6p2D2/ | reel-08 | place:hwaseong-fortress | 수원 화성 | 경기 수원 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 
