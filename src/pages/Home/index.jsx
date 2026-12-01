@@ -7,7 +7,6 @@ import ChatModal from './components/ChatModal';
 import MooniAgentFab from './components/MooniAgentFab';
 import SearchDiscoveryModal from './components/SearchDiscoveryModal';
 import LogoPanel from './components/LogoPanel';
-import SiteUpdateBanner from '../../shared/components/SiteUpdateBanner';
 import HomePlaceCardSummary from './components/HomePlaceCardSummary';
 import HomeDocumentHead from './HomeDocumentHead';
 import HomePlaceSummaryDocumentHead from './HomePlaceSummaryDocumentHead.jsx';
@@ -25,7 +24,7 @@ import { useGlobeLogic } from './hooks/useGlobeLogic';
 import { useTravelData } from './hooks/useTravelData';
 import { useSearchEngine } from './hooks/useSearchEngine';
 import { useHomeHandlers } from './hooks/useHomeHandlers';
-import { formatUrlName, getPlaceUrlParam } from './lib/formatUrlName';
+import { formatUrlName, getPlaceUrlParam, resolvePlaceUrlParamForPath } from './lib/formatUrlName';
 import { resolvePlaceCardHref } from './lib/placeCardHref.js';
 import { cachePlaceLocation, mergeCachedPlaceIfCoordsMatch } from './lib/placeLocationCache';
 import { enrichJoseonRoyalTombsPromoPin } from './lib/joseonRoyalTombsPromoCopy.js';
@@ -96,6 +95,10 @@ import {
 } from './lib/placeReturnTo';
 import { navigatePlaceReturnToBlog } from '../../shared/navigation/logbookBlogReturnNavigate.js';
 import { clearExploreReturn, peekExploreReturn } from './lib/exploreReturnSnapshot';
+import {
+  placeSearchOpenedMonthlyCard,
+  shouldRestoreHomeSummaryAfterPlaceBack,
+} from './lib/homeSummaryRestore.js';
 import {
   claimCurationHomeHandoff,
   clearCurationPendingHomeSession,
@@ -1145,7 +1148,9 @@ function Home() {
         ? `/${tab.trim().toLowerCase()}`
         : '';
 
-    const param = getPlaceUrlParam(prepared);
+    const livePathForParam = typeof window !== 'undefined' ? window.location.pathname : routeLocation.pathname;
+    const pathSlugForParam = livePathForParam.match(/\/place\/([^/?#]+)/)?.[1] || '';
+    const param = resolvePlaceUrlParamForPath(prepared, pathSlugForParam);
     if (!param) {
       if (targetPlace.lat != null && targetPlace.lng != null) {
         navigate(`/place/city-${targetPlace.lat}-${targetPlace.lng}${tabSuffix}`);
@@ -1475,7 +1480,7 @@ function Home() {
             { selectedLocation: selectedLocationRef.current },
           );
 
-          const canonicalParam = getPlaceUrlParam(focusTarget);
+          const canonicalParam = resolvePlaceUrlParamForPath(focusTarget, normalizedTargetSlug);
           const preserveSearchCoordUrl =
             normalizedTargetSlug.startsWith('search-') &&
             focusTarget?.uiPlace &&
@@ -1676,12 +1681,17 @@ function Home() {
   }, [routeLocation.pathname, savedTrips, placeRouteRetryEpoch]);
 
   const prevPathRef = useRef(routeLocation.pathname);
+  const prevSearchRef = useRef(routeLocation.search);
+  /** Survives a canonical /place redirect that strips `?monthly=`. */
+  const placeOpenedFromMonthlyCardRef = useRef(false);
   useEffect(() => () => {
     clearExploreReturn();
   }, []);
   useEffect(() => {
     const currentPath = routeLocation.pathname;
+    const currentSearch = routeLocation.search;
     const prevPath = prevPathRef.current;
+    const prevSearch = prevSearchRef.current;
 
     queueMicrotask(() => {
       if (currentPath.startsWith('/explore') && prevPath.startsWith('/place/')) {
@@ -1691,13 +1701,31 @@ function Home() {
       }
     });
 
+    if (currentPath.startsWith('/place/') && placeSearchOpenedMonthlyCard(currentSearch)) {
+      placeOpenedFromMonthlyCardRef.current = true;
+    }
+    const openedFromMonthlyCard = placeOpenedFromMonthlyCardRef.current
+      || placeSearchOpenedMonthlyCard(prevSearch);
+    if (!currentPath.startsWith('/place/')) {
+      placeOpenedFromMonthlyCardRef.current = false;
+    }
+
     prevPathRef.current = currentPath;
+    prevSearchRef.current = currentSearch;
 
     if (currentPath === '/' && (prevPath.startsWith('/place/') || prevPath.startsWith('/explore'))) {
       if (prevPath.startsWith('/place/')) {
         recalibrateHomeChromeAfterNav();
       }
       const fromSearch = Boolean(routeLocation.state?.fromSearch);
+      const skipSummary = skipHomeSummaryRestoreRef.current;
+      skipHomeSummaryRestoreRef.current = false;
+      const fromMonthlyCard = prevPath.startsWith('/place/') && openedFromMonthlyCard;
+      const restoreSummary = shouldRestoreHomeSummaryAfterPlaceBack({
+        fromMonthlyCard,
+        fromSearch,
+        skipSummary,
+      });
       const fromPrevPlacePath =
         !fromSearch && prevPath.startsWith('/place/')
           ? resolveFocusLocationFromPlacePath(prevPath, category, savedTrips)
@@ -1713,12 +1741,17 @@ function Home() {
         setIsCardExpanded(false);
       });
 
+      if (fromMonthlyCard && !fromSearch) {
+        // addScoutPin already selected this place. Leaving that selection
+        // mounts the summary on `/` and unmounts the monthly cards.
+        selectedLocationRef.current = null;
+        setSelectedLocation(null);
+      }
+
       if (focusForHome) {
         rememberGlobeFocus(focusForHome);
-        selectedLocationRef.current = focusForHome;
-        const skipSummary = skipHomeSummaryRestoreRef.current;
-        skipHomeSummaryRestoreRef.current = false;
-        if (!fromSearch && !skipSummary) {
+        if (restoreSummary) {
+          selectedLocationRef.current = focusForHome;
           setSelectedLocation(focusForHome);
         }
         const { lat, lng, name } = focusForHome;
@@ -1735,7 +1768,7 @@ function Home() {
         revealRandomGlobeFace();
       }
     }
-  }, [routeLocation.pathname, routeLocation.state?.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
+  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -1835,6 +1868,7 @@ function Home() {
       if (hasCoords) {
         moveToLocation(lat, lng, selectedLocation.name, selectedLocation.category || category, {
           location: selectedLocation,
+          placeCardOffset: false,
         });
       }
     }
@@ -2071,7 +2105,7 @@ function Home() {
       {isPlaceCardSummaryVisible && serviceModalSummaryActive && selectedLocation ? (
         <HomePlaceSummaryDocumentHead location={selectedLocation} />
       ) : null}
-      <div className="w-full h-full">
+      <div className="gateo-home-globe-shell w-full h-full" data-testid="home-globe-shell">
         <HomeGlobe
           ref={globeRef}
           onGlobeClick={handleGlobeClick}
@@ -2100,7 +2134,6 @@ function Home() {
       </div>
 
       <div className={`relative z-10 transition-opacity duration-1000 ${isZenMode ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-        <SiteUpdateBanner />
         <HomeUI
           homeChromeEpoch={homeChromeEpoch}
           onSearch={handleSmartSearch} onTickerClick={handleSmartSearch}

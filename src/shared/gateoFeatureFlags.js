@@ -42,6 +42,12 @@ export const GATEO_ENV_FLAG_NAMES = {
   HOME_WATCH_CARD: 'VITE_GATEO_HOME_WATCH_CARD',
   /** Last home-watch slot becomes a /reels poster. Default off. */
   SELF_REELS: 'VITE_GATEO_SELF_REELS',
+  /** /social card list. Default off. `?social_links=1` previews the same screen. */
+  SOCIAL_LINKS: 'VITE_GATEO_SOCIAL_LINKS',
+  /** Full-screen /social reels player. Default off. `?social_reels=1` previews it. */
+  SOCIAL_REELS: 'VITE_GATEO_SOCIAL_REELS',
+  /** Reel heart likes. Default off. `?social_likes=1` previews it (with the reels player). */
+  SOCIAL_LIKES: 'VITE_GATEO_SOCIAL_LIKES',
   /** Home watch card month title, next-month text switch, and lower placement. Default off. */
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
@@ -249,6 +255,87 @@ export function isGateoHomeWatchCardEnabled() {
 /** Self-hosted reels poster on the home watch card. Default off. */
 export function isGateoSelfReelsEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SELF_REELS);
+}
+
+export const SOCIAL_LINKS_QUERY_PARAM = 'social_links';
+
+/** @param {string | null | undefined} search */
+export function isSocialLinksQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      SOCIAL_LINKS_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** Card page. Default off. Env `'1'` or `?social_links=1` turns it on. */
+export function isGateoSocialLinksEnabled(search) {
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SOCIAL_LINKS)) return true;
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return isSocialLinksQueryEnabled(source);
+}
+
+export const SOCIAL_REELS_QUERY_PARAM = 'social_reels';
+
+/** @param {string | null | undefined} search */
+export function isSocialReelsQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      SOCIAL_REELS_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** On-site reels player. Default off. Env `'1'` or `?social_reels=1` turns it on. */
+export function isGateoSocialReelsEnabled(search) {
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SOCIAL_REELS)) return true;
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return isSocialReelsQueryEnabled(source);
+}
+
+export const SOCIAL_LIKES_QUERY_PARAM = 'social_likes';
+
+/** @param {string | null | undefined} search */
+export function isSocialLikesQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      SOCIAL_LIKES_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** Reel likes. Default off. Env `'1'` or `?social_likes=1` turns the heart on. */
+export function isGateoSocialLikesEnabled(search) {
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SOCIAL_LIKES)) return true;
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return isSocialLikesQueryEnabled(source);
 }
 
 export const HOME_MONTHLY_SWITCH_QUERY_PARAM = 'home_monthly_switch';

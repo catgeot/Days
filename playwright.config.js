@@ -131,12 +131,14 @@ export default defineConfig({
         /patrol-explore-empty\.spec\.js/,
         /patrol-festival-tours\.spec\.js/,
         /patrol-blog-bottom\.spec\.js/,
+        /logbook-article-body-center\.spec\.js/,
         /explore-seowon-search\.spec\.js/,
         /explore-suggest-rank\.spec\.js/,
         /agency-home-link\.spec\.js/,
         /tour-modal-region-search\.spec\.js/,
         /khao-lak-place-qa\.spec\.js/,
         /mooni-chat-modal-header-chrome\.spec\.js/,
+        /home-globe-rotate-reset\.spec\.js/,
       ],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },
@@ -449,7 +451,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-logbook-article-pad',
-      testMatch: /patrol-blog-bottom\.spec\.js/,
+      testMatch: /patrol-blog-bottom\.spec\.js|logbook-article-body-center\.spec\.js/,
       timeout: 180_000,
       use: {
         ...devices['Desktop Safari'],

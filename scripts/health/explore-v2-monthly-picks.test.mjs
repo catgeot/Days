@@ -31,6 +31,7 @@ import {
   isGateoExploreV2Enabled,
 } from '../../src/shared/gateoFeatureFlags.js';
 import {
+  EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
   EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
 } from '../../src/pages/Home/data/exploreMonthlyPickHeroUrls.js';
 import {
@@ -151,13 +152,17 @@ test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () =>
     assert.ok(entry.reason.length <= 16, `${entry.slug} summary too long: ${entry.reason}`);
     assert.ok(entry.reason_en.length <= 18, `${entry.slug} en summary too long: ${entry.reason_en}`);
     assert.match(entry.reason, /월|\//, `${entry.slug} summary should say when`);
+    assert.ok(entry.best.length >= 12 && entry.best.length <= 160, entry.slug);
+    assert.ok(entry.best_en.length >= 12 && entry.best_en.length <= 220, entry.slug);
     assert.equal(entry.estimate, false);
     assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1);
+    assert.ok(entry.sources.some((source) => source.label_en));
     for (const raw of entry.sources) {
       const source = normalizeMonthlyPickSource(raw);
       assert.ok(source, `invalid source ${JSON.stringify(raw)}`);
       assert.ok(isValidMonthlyPickSource(source.url), `invalid url ${source.url}`);
       assert.ok(source.label.length > 0 && source.label !== '출처');
+      assert.ok(String(raw.label_en || '').length > 0);
     }
     assert.match(String(entry.checked || ''), /^\d{4}-\d{2}-\d{2}$/);
   }
@@ -172,6 +177,9 @@ test('2027-01 monthly picks resolve verified heroes', () => {
     const url = resolveExploreMonthlyPickHeroUrl({ slug });
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
+    const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[slug];
+    assert.ok(credit?.ko && credit?.en, `missing credit ${slug}`);
+    assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
   }
 });
 
@@ -285,6 +293,12 @@ test('January preview stays closed on Nov 30 KST and opens from Dec 1 00:00', ()
   assert.equal(exploreNextMonthPreviewMinDay(instantAtKst(2026, 12, 1, 0, 0, 0)), 1);
   assert.equal(dec1.showPreview, true);
   assert.equal(dec1.previewPickKey, '2027-01');
+
+  const dec2 = getExploreMonthlyPickSchedule(instantAtKst(2026, 12, 2, 12, 0, 0));
+  assert.equal(dec2.currentMonthKey, '2026-12');
+  assert.equal(dec2.currentPickKey, '2026-12');
+  assert.equal(dec2.showPreview, true);
+  assert.equal(dec2.previewPickKey, '2027-01');
 
   const dec15 = getExploreMonthlyPickSchedule(instantAtKst(2026, 12, 15, 12, 0, 0));
   assert.equal(dec15.currentMonthKey, '2026-12');

@@ -29,8 +29,8 @@
     },
     "siteNotice": {
       "refreshHeader": "Update",
-      "refreshTitle": "A new version is available",
-      "refreshBody": "Refresh the page to use the latest features.",
+      "refreshTitle": "The site has been updated",
+      "refreshBody": "Refresh to get the latest features.",
       "close": "Close",
       "reload": "Refresh"
     },
@@ -178,7 +178,15 @@
       "curation": {
         "short": "Pick",
         "label": "AI curation"
+      },
+      "reviewHub": {
+        "short": "Reviews",
+        "label": "Review hub"
       }
+    },
+    "socialEntry": {
+      "label": "Places from our reels",
+      "aria": "Go to {{label}}"
     },
     "globe": {
       "themeToggle": "Change globe mood",
@@ -715,7 +723,11 @@
       "listRegionAria": "Tour list",
       "listFullscreenAria": "Full tour list",
       "scrollTopAria": "Scroll to top",
-      "scrollTop": "Top"
+      "scrollTop": "Top",
+      "noMatchingTours": "No tours match this place",
+      "regionFallback": "No {{place}} tours — showing {{region}}",
+      "nearbyFallback": "No {{place}} tours — showing nearby {{nearby}}",
+      "nearbyChips": "Nearby places"
     },
     "serviceRegion": {
       "placeholder": "City or region (e.g. Bangkok)",
@@ -1034,6 +1046,10 @@
         "suffix": "Events & festivals",
         "desc": "See events and festivals in {{name}} and plan your trip around them."
       }
+    },
+    "monthlyReason": {
+      "kicker": "Why we picked it for {{month}}",
+      "source": "Source"
     },
     "summary": {
       "flightLoading": "Searching…",
@@ -1608,6 +1624,9 @@
       "bookmark": "Bookmark",
       "relatedSpots": "Related destinations",
       "relatedSpotsSubtitle": "Same region — different gateways and schedules",
+      "relatedSpotsMobileSummary": "{{region}} · {{cities}} gateways",
+      "relatedSpotsExpandAria": "Expand related destinations and gateway airports",
+      "relatedSpotsCollapseAria": "Collapse related destinations and gateway airports",
       "relatedList": "More places in this region",
       "loadInfoFailed": "Could not load related information.",
       "searchGoogle": "Search on Google",
@@ -2458,6 +2477,7 @@
       "syncing": "Syncing your logbook...",
       "countPrivate": "{{count}} memories are shining.",
       "countPublic": "{{count}} stories shared by travelers.",
+      "countPublicCombined": "{{total}} travel records shared ({{travelogues}} travelogues · {{reviews}} reviews)",
       "countPublicFiltered": "{{count}} public entries in '{{location}}'",
       "tabMine": "My entries",
       "tabFeed": "Explore feed",
@@ -2879,6 +2899,7 @@
       "placeholderOrType": "Or type your own…",
       "placeholderDirect": "Type directly…",
       "topicPrompt": "What can I help with first?",
+      "companionCurationLink": "Find more destinations for your taste → AI curation",
       "backTopic": "Other topics",
       "mooniSessionTitle": "MOONi travel chat",
       "travelSessionTitle": "Travel chat",

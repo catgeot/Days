@@ -5,6 +5,7 @@ import { ArrowUp, BedDouble, ChevronRight, ExternalLink, Luggage, MapPin, Ticket
 import GetYourGuideActivitiesWidget from '../../../components/PlaceCard/tabs/planner/components/GetYourGuideActivitiesWidget';
 import MrtTnaActivitiesWidget from '../../../components/PlaceCard/tabs/planner/components/MrtTnaActivitiesWidget';
 import { buildGygActivitiesSearchQuery } from '../../../components/PlaceCard/tabs/planner/locationRules';
+import { resolveTourPlaceQuery } from '../../../shared/serviceRegion/tourHomonymGuard.js';
 import ServiceRegionSearch from '../../../shared/serviceRegion/ServiceRegionSearch.jsx';
 import {
   buildTourActivitiesWidgetQuery,
@@ -183,18 +184,37 @@ export default function GlobeTourStrip({
       location?.isScanning,
     ]
   );
+  const tourPlan = useMemo(
+    () => resolveTourPlaceQuery(location),
+    [
+      location?.slug,
+      location?.name,
+      location?.name_ko,
+      location?.name_en,
+      location?.country,
+      location?.country_en,
+      location?.lat,
+      location?.lng,
+      location?.curation_data?.locationEn,
+    ]
+  );
   const gygQuery = useMemo(
     () => (useMrtTna ? null : buildGygActivitiesSearchQuery(location)),
     [
       useMrtTna,
       location?.slug,
       location?.name,
+      location?.name_ko,
       location?.name_en,
+      location?.country,
+      location?.country_en,
+      location?.lat,
+      location?.lng,
       location?.curation_data?.locationEn,
     ]
   );
   const eligible =
-    !location?.isScanning && (useMrtTna || Boolean(gygQuery));
+    !location?.isScanning && (useMrtTna || Boolean(gygQuery) || Boolean(tourPlan?.liveEmpty));
   const peerStayEligible = useMemo(
     () => canShowMrtStayStrip(location) && !location?.isScanning,
     [

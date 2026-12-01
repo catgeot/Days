@@ -2,6 +2,7 @@ import React, {
   useRef,
   useState,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useCallback,
   forwardRef,
@@ -23,6 +24,7 @@ import {
   nextOverlayClickGuardUntil,
 } from '../lib/globeOverlayClickGuard';
 import { normalizeLngNear } from '../lib/globeLngUtils';
+import { offsetPlaceCardFlyCenter } from '../lib/homePlaceCardFlyOffset.js';
 import {
   GLOBE_FACE_REGION_DEFAULT_ZOOM,
   GLOBE_FACE_REGION_FLY_MS,
@@ -121,7 +123,7 @@ import {
   resetGlobeMapStyleLatch,
   whenGlobeMapStyleReady,
 } from '../lib/globeMapStyleGuard.js';
-import { canResumeGlobeAutoRotate } from '../lib/globeRotateResume.js';
+import { canResumeGlobeAutoRotate, globeSpinDeltaSeconds } from '../lib/globeRotateResume.js';
 import { passesGlobeTierPolicy } from '../lib/globeSpotVisibility';
 import { flushCurationGlobeSyncIfPending } from '../lib/curationPlaceBridge.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -198,6 +200,12 @@ const WATER_COLOR_BY_THEME = {
 
 const GLOBE_CLICK_TOLERANCE_PX = 3;
 const DRAG_CLICK_GUARD_MS = 180;
+/** Drag/tap clears autoRotateRef. interactionRef alone does not spin — restart after the gesture. */
+const GLOBE_GESTURE_ROTATE_RESUME_MS = 450;
+/** iOS can drop touchend. A stuck interaction flag must not freeze spin for the rest of the visit. */
+const GLOBE_GESTURE_IDLE_CLEAR_MS = 2500;
+/** Safari globe init and an interrupted flyTo can leave isMoving true with no moveend. */
+const GLOBE_STUCK_MOVING_MS = 400;
 const PLACE_LABEL_LAYER_HINTS = [
   'place-label',
   'settlement',
@@ -257,6 +265,22 @@ function placeLabelPropertyKeysForLocale(locale) {
 
 const GLOBE_MAP_BTN_BASE =
   'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+
+const ZERO_GLOBE_PADDING = { top: 0, bottom: 0, left: 0, right: 0 };
+
+function clearStickyGlobePadding(map) {
+  if (!map || map._removed || typeof map.getPadding !== 'function' || typeof map.setPadding !== 'function') {
+    return;
+  }
+  try {
+    const pad = map.getPadding() || {};
+    const sum = (pad.top || 0) + (pad.bottom || 0) + (pad.left || 0) + (pad.right || 0);
+    if (sum < 0.5) return;
+    map.setPadding(ZERO_GLOBE_PADDING);
+  } catch {
+    // Map may be mid-teardown.
+  }
+}
 
 const GLOBE_VIEW = {
   default: { longitude: 0, latitude: 20, zoom: 1.25, pitch: 0, bearing: 0 },
@@ -468,6 +492,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   userPausedRotateRef.current = autoRotatePaused;
   const rotationFrameRef = useRef(null);
   const rotationTimer = useRef(null);
+  const rotateResumeRetryRef = useRef(0);
+  const gestureResumeTimerRef = useRef(null);
+  const labelSpinDeadlineRef = useRef(0);
+  const lastRotateTickAtRef = useRef(0);
   /** 써머리「이 지역 보기」몰입 중 — 자전 금지·exitImmerse 대상 */
   const immerseActiveRef = useRef(false);
   /** @type {React.MutableRefObject<{ iso?: string, iso3166_2?: string, bbox?: number[], settleZoom?: number } | null>} */
@@ -504,6 +532,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const globeOverlaysRevealedRef = useRef(false);
   const placeCardOpenRef = useRef(placeCardOpen);
   placeCardOpenRef.current = placeCardOpen;
+  const lastPinFocusRef = useRef(null);
   const globeLabelsSettledRef = useRef(false);
   const resumeRotateAfterLabelsTimerRef = useRef(null);
   const basemapLabelsAppliedRef = useRef(false);
@@ -558,19 +587,26 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     reachBoundariesVisibleRef.current = reachBoundariesVisible;
   }, [reachBoundariesVisible]);
 
-  const buildRotateResumeSnapshot = useCallback((map) => ({
-    pauseRender: pauseRender || !mapLoadedRef.current,
-    userPausedRotate: userPausedRotateRef.current,
-    interaction: interactionRef.current,
-    tourActive: tourActiveRef.current,
-    immerseActive: immerseActiveRef.current,
-    flightCinemaActive: flightCinemaActiveRef.current,
-    cameraAnimating: cameraAnimatingRef.current,
-    globeCameraBusy: map ? isGlobeCameraBusy(map) : false,
-    mapMoving: map && typeof map.isMoving === 'function' ? map.isMoving() : false,
-    labelsSettled: globeLabelsSettledRef.current,
-    placeCardOpen: placeCardOpenRef.current,
-  }), [pauseRender]);
+  const buildRotateResumeSnapshot = useCallback((map) => {
+    const zoomNow = map && typeof map.getZoom === 'function' ? map.getZoom() : null;
+    // Summary card pauses spin only while framed on a place. Space zoom must
+    // still rotate — padding used to leave this gate stuck after 우주로 복귀.
+    const placeCardBlocksRotate = placeCardOpenRef.current
+      && (!Number.isFinite(zoomNow) || zoomNow > GLOBE_VIEW.default.zoom + 0.45);
+    return {
+      pauseRender: pauseRender || !mapLoadedRef.current,
+      userPausedRotate: userPausedRotateRef.current,
+      interaction: interactionRef.current,
+      tourActive: tourActiveRef.current,
+      immerseActive: immerseActiveRef.current,
+      flightCinemaActive: flightCinemaActiveRef.current,
+      cameraAnimating: cameraAnimatingRef.current,
+      globeCameraBusy: map ? isGlobeCameraBusy(map) : false,
+      mapMoving: map && typeof map.isMoving === 'function' ? map.isMoving() : false,
+      labelsSettled: globeLabelsSettledRef.current,
+      placeCardOpen: placeCardBlocksRotate,
+    };
+  }, [pauseRender]);
 
   const canResumeRotate = useCallback(
     (map) => canResumeGlobeAutoRotate(buildRotateResumeSnapshot(map)),
@@ -578,16 +614,110 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   );
 
   const tryResumeAutoRotate = useCallback((map) => {
-    if (!map) return;
-    const zoom = map.getZoom?.();
-    if (
-      canResumeRotate(map)
-      && Number.isFinite(zoom)
-      && zoom <= GLOBE_VIEW.rotateZoomThreshold
-    ) {
+    if (!map || map._removed) return;
+    const zoomOk = (live) => {
+      const zoom = live.getZoom?.();
+      return canResumeRotate(live)
+        && Number.isFinite(zoom)
+        && zoom <= GLOBE_VIEW.rotateZoomThreshold;
+    };
+    if (zoomOk(map)) {
       autoRotateRef.current = true;
+      return;
     }
-  }, [canResumeRotate]);
+    const snap = buildRotateResumeSnapshot(map);
+    const hardStop = snap.pauseRender || snap.userPausedRotate || snap.interaction
+      || snap.tourActive || snap.immerseActive || snap.flightCinemaActive
+      || snap.placeCardOpen || !snap.labelsSettled;
+    if (hardStop) return;
+    if (!(snap.mapMoving || snap.cameraAnimating || snap.globeCameraBusy)) return;
+    // One retry misses a flyTo/inertia that is still moving. Keep waiting while
+    // the only blockers are camera motion. A sticky isMoving (no moveend on iOS)
+    // must not give up — stop the camera and spin.
+    let left = 8;
+    const token = rotateResumeRetryRef.current + 1;
+    rotateResumeRetryRef.current = token;
+    const retry = () => {
+      if (rotateResumeRetryRef.current !== token) return;
+      const live = mapRef.current?.getMap?.();
+      if (!live || live._removed) return;
+      if (zoomOk(live)) {
+        autoRotateRef.current = true;
+        return;
+      }
+      const again = buildRotateResumeSnapshot(live);
+      const blocked = again.pauseRender || again.userPausedRotate || again.interaction
+        || again.tourActive || again.immerseActive || again.flightCinemaActive
+        || again.placeCardOpen || !again.labelsSettled;
+      if (blocked) return;
+      left -= 1;
+      if (left <= 0) {
+        if (again.mapMoving && !again.cameraAnimating && !again.globeCameraBusy) {
+          try {
+            live.stop();
+          } catch {
+            // stop() throws if the map was removed mid-retry
+          }
+        }
+        const zoom = live.getZoom?.();
+        const cleared = canResumeGlobeAutoRotate({ ...again, mapMoving: false });
+        if (cleared && Number.isFinite(zoom) && zoom <= GLOBE_VIEW.rotateZoomThreshold) {
+          autoRotateRef.current = true;
+        }
+        return;
+      }
+      if (!(again.mapMoving || again.cameraAnimating || again.globeCameraBusy)) return;
+      window.setTimeout(retry, 400);
+    };
+    window.setTimeout(retry, 400);
+  }, [buildRotateResumeSnapshot, canResumeRotate]);
+
+  const endUserGesture = useCallback(() => {
+    interactionRef.current = false;
+    if (gestureResumeTimerRef.current) window.clearTimeout(gestureResumeTimerRef.current);
+    gestureResumeTimerRef.current = window.setTimeout(() => {
+      gestureResumeTimerRef.current = null;
+      if (interactionRef.current || userPausedRotateRef.current) return;
+      tryResumeAutoRotate(mapRef.current?.getMap?.());
+    }, GLOBE_GESTURE_ROTATE_RESUME_MS);
+  }, [tryResumeAutoRotate]);
+
+  useEffect(() => {
+    let idle = 0;
+    const clearIdle = () => {
+      if (idle) window.clearTimeout(idle);
+      idle = 0;
+    };
+    const armIdle = () => {
+      clearIdle();
+      idle = window.setTimeout(() => {
+        idle = 0;
+        if (!interactionRef.current || userPausedRotateRef.current) return;
+        interactionRef.current = false;
+        tryResumeAutoRotate(mapRef.current?.getMap?.());
+      }, GLOBE_GESTURE_IDLE_CLEAR_MS);
+    };
+    const endStuck = () => {
+      if (!interactionRef.current) return;
+      clearIdle();
+      endUserGesture();
+    };
+    window.addEventListener('touchstart', armIdle, true);
+    window.addEventListener('touchmove', armIdle, true);
+    window.addEventListener('touchend', endStuck, true);
+    window.addEventListener('touchcancel', endStuck, true);
+    window.addEventListener('pointerup', endStuck, true);
+    window.addEventListener('pointercancel', endStuck, true);
+    return () => {
+      clearIdle();
+      window.removeEventListener('touchstart', armIdle, true);
+      window.removeEventListener('touchmove', armIdle, true);
+      window.removeEventListener('touchend', endStuck, true);
+      window.removeEventListener('touchcancel', endStuck, true);
+      window.removeEventListener('pointerup', endStuck, true);
+      window.removeEventListener('pointercancel', endStuck, true);
+    };
+  }, [endUserGesture, tryResumeAutoRotate]);
 
   const toggleReachBoundaries = useCallback(() => {
     setReachBoundariesVisible((prev) => {
@@ -1503,6 +1633,40 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [globeTheme, tryRevealGlobeOverlays, beginFirstLabelSettle, pauseRender]);
 
   useEffect(() => {
+    if (pauseRender || !mapReady) return undefined;
+    const timer = window.setTimeout(() => {
+      if (globeLabelsSettledRef.current || firstLabelSettleStartedRef.current) return;
+      const map = mapRef.current?.getMap?.();
+      if (!map || map._removed) return;
+      beginFirstLabelSettle(map);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [beginFirstLabelSettle, mapReady, pauseRender]);
+
+  // Callback identity churn used to reset the settle timer forever on iOS, so
+  // labels never settled and every resume path (including 우주로 복귀) stayed still.
+  useEffect(() => {
+    if (pauseRender || !mapReady || labelSpinDeadlineRef.current) return undefined;
+    labelSpinDeadlineRef.current = window.setTimeout(() => {
+      labelSpinDeadlineRef.current = 0;
+      const map = mapRef.current?.getMap?.();
+      if (!map || map._removed) return;
+      globeLabelsSettledRef.current = true;
+      if (
+        !userPausedRotateRef.current
+        && !interactionRef.current
+        && !tourActiveRef.current
+        && !immerseActiveRef.current
+        && !flightCinemaActiveRef.current
+      ) {
+        autoRotateRef.current = true;
+      }
+      tryResumeAutoRotate(map);
+    }, 2200);
+    return undefined;
+  }, [mapReady, pauseRender, tryResumeAutoRotate]);
+
+  useEffect(() => {
     if (import.meta.env.DEV && prevStyleTransitioningRef.current && !isStyleTransitioning) {
       markGlobeLoadPhase('opacity-visible');
     }
@@ -1535,19 +1699,31 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     if (!map || pauseRender) return false;
     if (!isGlobeMapStyleReady(map)) return false;
 
+    lastPinFocusRef.current = { lat, lng };
+
     const currentCenter = map.getCenter();
     const currentZoom = map.getZoom();
     const normalizedLng = normalizeLngNear(currentCenter.lng, lng);
-    const lngDelta = normalizeLngDelta(currentCenter.lng, lng);
-    const latDelta = Math.abs(currentCenter.lat - lat);
-    const isAlreadyNearTarget = lngDelta < 0.2 && latDelta < 0.2;
     const forceFlyZoom = options?.forceFlyZoom === true;
     const targetZoom = forceFlyZoom
       ? GLOBE_VIEW.flyZoom
       : Math.max(currentZoom, GLOBE_VIEW.flyZoom);
     const flyDuration = GLOBE_VIEW.orientFlyDuration;
+    const aimSouth = options.placeCardOffset === true
+      || (options.placeCardOffset !== false && placeCardOpenRef.current);
+    const cameraCenter = aimSouth
+      ? offsetPlaceCardFlyCenter(lat, normalizedLng, {
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          zoom: targetZoom,
+        })
+      : { lat, lng: normalizedLng };
+    const lngDelta = normalizeLngDelta(currentCenter.lng, cameraCenter.lng);
+    const latDelta = Math.abs(currentCenter.lat - cameraCenter.lat);
+    const isAlreadyNearTarget = lngDelta < 0.2 && latDelta < 0.2;
 
     if (isAlreadyNearTarget && !forceFlyZoom && Math.abs(currentZoom - targetZoom) < 0.05) {
+      clearStickyGlobePadding(map);
       flushPendingGateoMarkerSource(map);
       clearGlobeCameraBusy(map);
       scheduleOrientRotateResume(map, 0);
@@ -1556,13 +1732,15 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
     try {
       cameraAnimatingRef.current = true;
-      map.flyTo({
-        center: [normalizedLng, lat],
+      const flyOpts = {
+        center: [cameraCenter.lng, cameraCenter.lat],
         zoom: targetZoom,
         pitch: GLOBE_VIEW.default.pitch,
         duration: flyDuration,
-        essential: true
-      });
+        essential: true,
+        padding: ZERO_GLOBE_PADDING,
+      };
+      map.flyTo(flyOpts);
       map.once('moveend', () => {
         cameraAnimatingRef.current = false;
         try {
@@ -1594,6 +1772,28 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     scheduleOrientRotateResume(map, flyDuration);
     return true;
   }, [applyPlaceLabelVisibility, pauseRender, scheduleOrientRotateResume]);
+
+  const placeCardWasOpenRef = useRef(placeCardOpen);
+  useLayoutEffect(() => {
+    const wasOpen = placeCardWasOpenRef.current;
+    placeCardWasOpenRef.current = placeCardOpen;
+    if (!placeCardOpen) {
+      if (wasOpen) clearStickyGlobePadding(mapRef.current?.getMap?.());
+      return undefined;
+    }
+    const target = lastPinFocusRef.current;
+    if (!target) return undefined;
+    let inner;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        executeFocus(target.lat, target.lng, { placeCardOffset: true });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+    };
+  }, [placeCardOpen, executeFocus]);
 
   /** TOUR_READY pivot — ease center only; pitch/zoom/bearing unchanged (no flyTo). */
   const pivotTourExplore = useCallback((location) => {
@@ -1710,7 +1910,9 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const applyPendingFocus = useCallback(() => {
     if (!pendingFocusRef.current) return false;
     const pending = pendingFocusRef.current;
-    const applied = executeFocus(pending.lat, pending.lng);
+    const applied = executeFocus(pending.lat, pending.lng, {
+      placeCardOffset: pending.placeCardOffset,
+    });
     if (applied) {
       pendingFocusRef.current = null;
     }
@@ -1723,7 +1925,11 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     if (!map) {
       addRipple(lat, lng, 2000);
       if (shouldFocus) {
-        pendingFocusRef.current = { lat, lng };
+        pendingFocusRef.current = {
+          lat,
+          lng,
+          placeCardOffset: options.placeCardOffset,
+        };
       }
       return;
     }
@@ -1735,6 +1941,8 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     addRipple(lat, lng, 2000);
     if (!shouldFocus) {
       pendingFocusRef.current = null;
+      // Click ripple does not fly. Leaving autoRotateRef false here froze the globe after every tap.
+      endUserGesture();
       return;
     }
 
@@ -1759,11 +1967,18 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       return;
     }
 
-    const applied = executeFocus(lat, lng, { forceFlyZoom: wasImmersed });
+    const applied = executeFocus(lat, lng, {
+      forceFlyZoom: wasImmersed,
+      placeCardOffset: options.placeCardOffset,
+    });
     if (!applied) {
-      pendingFocusRef.current = { lat, lng };
+      pendingFocusRef.current = {
+        lat,
+        lng,
+        placeCardOffset: options.placeCardOffset,
+      };
     }
-  }, [addRipple, executeFocus, globeMode, pivotTourExplore]);
+  }, [addRipple, endUserGesture, executeFocus, globeMode, pivotTourExplore]);
 
   const showMobileActionMessage = useCallback((message) => {
     setMobileActionMessage(message);
@@ -2070,6 +2285,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   const finalizeSpaceReturn = useCallback(() => {
     interactionRef.current = false;
+    cameraAnimatingRef.current = false;
     immerseActiveRef.current = false;
     autoRotateRef.current = !pauseRender;
     setRipples([]);
@@ -2106,23 +2322,33 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       bearing: GLOBE_VIEW.default.bearing
     };
 
+    let finished = false;
+    let fallback = 0;
     const finishReturn = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(fallback);
       map.off('moveend', finishReturn);
+      clearStickyGlobePadding(map);
       finalizeSpaceReturn();
     };
 
     try {
       map.stop();
+      clearStickyGlobePadding(map);
+      fallback = window.setTimeout(finishReturn, 2200);
       map.once('moveend', finishReturn);
       map.flyTo({
         ...returnCamera,
+        padding: ZERO_GLOBE_PADDING,
         duration: 1200,
         essential: true
       });
     } catch {
+      window.clearTimeout(fallback);
       map.off('moveend', finishReturn);
-      map.jumpTo(returnCamera);
-      finalizeSpaceReturn();
+      map.jumpTo({ ...returnCamera, padding: ZERO_GLOBE_PADDING });
+      finishReturn();
     }
   }, [endTour, finalizeSpaceReturn, globeMode, onReturnToSpace]);
 
@@ -2443,17 +2669,29 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     exitImmerse,
     clearImmerseState,
     isImmersed: () => Boolean(immerseActiveRef.current),
+    projectLngLat: (lng, lat) => {
+      const map = mapRef.current?.getMap();
+      if (!map || map._removed || !Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+      try {
+        const point = map.project([lng, lat]);
+        return { x: point.x, y: point.y };
+      } catch {
+        return null;
+      }
+    },
     getMapView: () => {
       const map = mapRef.current?.getMap();
       if (!map || map._removed) return null;
       try {
         const center = map.getCenter();
         const bounds = map.getBounds();
+        const padding = typeof map.getPadding === 'function' ? map.getPadding() : null;
         return {
           zoom: map.getZoom(),
           pitch: map.getPitch(),
           altitude: null,
           center: { lng: center.lng, lat: center.lat },
+          padding,
           bounds: bounds
             ? [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
             : null,
@@ -2643,32 +2881,71 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [pauseRender, mapReady, applyPendingFocus]);
 
   useEffect(() => {
-    const tick = (ts) => {
-      const map = mapRef.current?.getMap();
-      if (!map || pauseRender) {
-        rotationFrameRef.current = requestAnimationFrame(tick);
+    let movingSince = 0;
+
+    const spinOnce = (map, now) => {
+      const zoom = map.getZoom?.();
+      const zoomOk = Number.isFinite(zoom) && zoom <= GLOBE_VIEW.rotateZoomThreshold;
+      const snap = buildRotateResumeSnapshot(map);
+      const blocked = snap.pauseRender || snap.userPausedRotate || snap.interaction
+        || snap.tourActive || snap.immerseActive || snap.flightCinemaActive
+        || snap.cameraAnimating || snap.globeCameraBusy
+        || snap.placeCardOpen || !snap.labelsSettled;
+      if (!autoRotateRef.current || !zoomOk || blocked) {
+        movingSince = 0;
+        spinOnce.lastWall = now;
         return;
       }
-
-      const shouldRotate = autoRotateRef.current
-        && canResumeGlobeAutoRotate(buildRotateResumeSnapshot(map))
-        && map.getZoom() <= GLOBE_VIEW.rotateZoomThreshold;
-      if (shouldRotate) {
-        const speed = isZenMode ? 1.8 : 3;
-        const center = map.getCenter();
-        const lastTs = tick.lastTs || ts;
-        const delta = (ts - lastTs) / 1000;
-        tick.lastTs = ts;
-        map.jumpTo({ center: [center.lng - delta * speed, center.lat] });
+      if (snap.mapMoving) {
+        if (!movingSince) movingSince = now;
+        if (now - movingSince < GLOBE_STUCK_MOVING_MS) {
+          spinOnce.lastWall = now;
+          return;
+        }
+        try {
+          map.stop();
+        } catch {
+          // A removed map throws. The next tick no-ops.
+        }
       } else {
-        tick.lastTs = ts;
+        movingSince = 0;
       }
+      const deltaSec = globeSpinDeltaSeconds(now, spinOnce.lastWall);
+      spinOnce.lastWall = now;
+      if (!(deltaSec > 0)) return;
+      const speed = isZenMode ? 1.8 : 3;
+      const center = map.getCenter();
+      try {
+        map.jumpTo({ center: [center.lng - deltaSec * speed, center.lat] });
+        map.triggerRepaint?.();
+      } catch {
+        // jumpTo throws after style teardown.
+      }
+    };
 
+    const tick = () => {
+      const now = performance.now();
+      lastRotateTickAtRef.current = now;
+      const map = mapRef.current?.getMap();
+      if (map && !pauseRender) spinOnce(map, now);
+      else spinOnce.lastWall = now;
       rotationFrameRef.current = requestAnimationFrame(tick);
     };
 
+    // iOS can leave requestAnimationFrame unscheduled until a gesture. setInterval
+    // still runs in the foreground, so idle spin does not depend on the rAF chain.
+    const heartbeat = window.setInterval(() => {
+      const now = performance.now();
+      if (now - lastRotateTickAtRef.current < 250) return;
+      const map = mapRef.current?.getMap();
+      if (!map || pauseRender || map._removed) return;
+      lastRotateTickAtRef.current = now;
+      spinOnce(map, now);
+    }, 200);
+
     rotationFrameRef.current = requestAnimationFrame(tick);
     return () => {
+      window.clearInterval(heartbeat);
       if (rotationFrameRef.current) cancelAnimationFrame(rotationFrameRef.current);
       if (rotationTimer.current) clearTimeout(rotationTimer.current);
     };
@@ -2680,6 +2957,14 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     if (resumeRotateAfterLabelsTimerRef.current) {
       window.clearTimeout(resumeRotateAfterLabelsTimerRef.current);
       resumeRotateAfterLabelsTimerRef.current = null;
+    }
+    if (gestureResumeTimerRef.current) {
+      window.clearTimeout(gestureResumeTimerRef.current);
+      gestureResumeTimerRef.current = null;
+    }
+    if (labelSpinDeadlineRef.current) {
+      window.clearTimeout(labelSpinDeadlineRef.current);
+      labelSpinDeadlineRef.current = 0;
     }
     firstLabelPumpTimersRef.current.forEach((id) => window.clearTimeout(id));
     firstLabelPumpTimersRef.current = [];
@@ -2821,6 +3106,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     } else if (!isMapEventOnGlobe(map, event)) {
       return;
     }
+    if (gestureResumeTimerRef.current) {
+      window.clearTimeout(gestureResumeTimerRef.current);
+      gestureResumeTimerRef.current = null;
+    }
     interactionRef.current = true;
     autoRotateRef.current = false;
   }, []);
@@ -2830,8 +3119,8 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [pauseAutoRotateIfGlobeHit]);
 
   const handleInteractionEnd = useCallback(() => {
-    interactionRef.current = false;
-  }, []);
+    endUserGesture();
+  }, [endUserGesture]);
 
   useEffect(() => () => {
     globeMapAliveRef.current = false;
@@ -2879,8 +3168,13 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       onPointerDown={handleInteractionStart}
       onPointerUp={handleInteractionEnd}
       onPointerCancel={handleInteractionEnd}
-      onPointerLeave={handleInteractionEnd}
-      onWheel={handleInteractionStart}
+      onPointerLeave={() => {
+        interactionRef.current = false;
+      }}
+      onWheel={(event) => {
+        handleInteractionStart(event);
+        endUserGesture();
+      }}
     >
       <div
         className={`gateo-globe-map gateo-mapbox-map absolute inset-0 transition-opacity duration-300 ${
@@ -3054,14 +3348,14 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           suppressClickUntilRef.current = Date.now() + DRAG_CLICK_GUARD_MS;
         }}
         onDragEnd={() => {
-          interactionRef.current = false;
           suppressClickUntilRef.current = Date.now() + DRAG_CLICK_GUARD_MS;
+          endUserGesture();
         }}
         onZoomStart={(event) => {
           pauseAutoRotateIfGlobeHit(event);
         }}
         onZoomEnd={() => {
-          interactionRef.current = false;
+          endUserGesture();
         }}
         onZoom={() => {
           syncMapZoom();
@@ -3120,6 +3414,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           </button>
           <Link
             to="/blog"
+            data-testid="home-globe-logbook"
             className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-emerald-300 md:hidden`}
             aria-label="로그북"
             title="로그북"

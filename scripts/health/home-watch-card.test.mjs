@@ -41,6 +41,7 @@ import {
   HOME_WATCH_CARD_LAYOUT,
   HOME_WATCH_DISMISS_KEY,
   HOME_WATCH_DISMISS_MS,
+  layoutHomeMonthlyCard,
   buildHomeWatchSlots,
   dismissHomeWatchCard,
   homeWatchClickParams,
@@ -48,13 +49,41 @@ import {
   homeWatchViewParams,
   isHomeWatchDismissed,
   rectsOverlap,
+  shouldApplyHomeWatchGlobeLift,
   shouldHideHomeWatchCard,
+  HOME_WATCH_MOBILE_GLOBE_LIFT_PX,
 } from '../../src/pages/Home/lib/homeWatchCardModel.js';
 
 const HOME_WATCH_TASTE_MAX_KO = 16;
 const HOME_WATCH_TASTE_MAX_EN = 18;
 
 const NOW = 1_763_900_000_000;
+
+test('mobile globe lift applies only when the home watch bar is on screen', () => {
+  assert.equal(HOME_WATCH_MOBILE_GLOBE_LIFT_PX, 60);
+  assert.equal(shouldApplyHomeWatchGlobeLift(390, true), true);
+  assert.equal(shouldApplyHomeWatchGlobeLift(1279, true), true);
+  assert.equal(shouldApplyHomeWatchGlobeLift(1280, true), false);
+  assert.equal(shouldApplyHomeWatchGlobeLift(390, false), false);
+  const css = fs.readFileSync(new URL('../../src/index.css', import.meta.url), 'utf8');
+  assert.match(css, /data-home-watch-globe-lift/);
+  assert.match(css, /\.gateo-home-globe-shell \.gateo-globe-map/);
+  assert.match(
+    css,
+    /html\[data-home-watch-globe-lift='1'\] \.gateo-home-globe-shell \.gateo-globe-map \{\s*top:/,
+  );
+  assert.doesNotMatch(css, /\.gateo-home-globe-shell \.gateo-globe-map \{[^}]*transform\s*:/);
+  assert.doesNotMatch(css, /data-home-watch-globe-lift[\s\S]{0,120}\.gateo-home-globe-shell \{\s*transform/);
+  const home = fs.readFileSync(new URL('../../src/pages/Home/index.jsx', import.meta.url), 'utf8');
+  assert.match(home, /gateo-home-globe-shell/);
+  assert.match(home, /data-testid="home-globe-shell"/);
+  const banner = fs.readFileSync(
+    new URL('../../src/shared/components/SiteUpdateBanner.jsx', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(banner, /backdrop-blur|bg-slate-950\/|bg-black\/(?:20|80|82)/);
+  assert.match(banner, /bg-\[#020617\]/);
+});
 
 test('home watch card defaults on unless env or query disables', () => {
   const cardKey = GATEO_ENV_FLAG_NAMES.HOME_WATCH_CARD;
@@ -316,10 +345,17 @@ test('continue place photo follows the place-card source and falls back when emp
   assert.equal(HOME_WATCH_CONTINUE_FALLBACK_CLASS.includes('og-image'), false);
   assert.match(HOME_WATCH_CONTINUE_FALLBACK_CLASS, /from-slate-800/);
   assert.match(HOME_WATCH_CONTINUE_FALLBACK_CLASS, /to-slate-950/);
-  assert.equal(HOME_WATCH_CARD_LAYOUT.mobile.height, 85);
+  assert.equal(HOME_WATCH_CARD_LAYOUT.mobile.height, 96);
+  const mobilePlaced = layoutHomeMonthlyCard({
+    viewportWidth: 390,
+    viewportHeight: 844,
+    safeBottom: 0,
+  });
+  assert.equal(mobilePlaced.height, HOME_WATCH_CARD_LAYOUT.mobile.height);
   assert.equal(HOME_WATCH_CARD_LAYOUT.desktop.height, 85);
   assert.equal(HOME_WATCH_CAPTION_BAND, 'rgba(0,0,0,0.86)');
   const cardSrc = fs.readFileSync(new URL('../../src/pages/Home/components/HomeWatchCard.jsx', import.meta.url), 'utf8');
+  assert.match(cardSrc, /homeWatchCardHeightForWidth/);
   assert.match(cardSrc, /data-caption-role="name"/);
   assert.match(cardSrc, /data-caption-role="label"/);
   assert.match(cardSrc, /data-caption-role="subtitle"/);

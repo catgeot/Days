@@ -29,7 +29,7 @@
     },
     "siteNotice": {
       "refreshHeader": "업데이트 안내",
-      "refreshTitle": "새 버전이 배포되었습니다",
+      "refreshTitle": "사이트가 업데이트됐어요",
       "refreshBody": "새로고침하면 최신 기능을 사용할 수 있어요.",
       "close": "닫기",
       "reload": "새로고침"
@@ -178,7 +178,15 @@
       "curation": {
         "short": "추천",
         "label": "AI 큐레이션"
+      },
+      "reviewHub": {
+        "short": "리뷰",
+        "label": "리뷰 창고"
       }
+    },
+    "socialEntry": {
+      "label": "릴스에 나온 곳",
+      "aria": "{{label}}으로 이동"
     },
     "globe": {
       "themeToggle": "지구본 무드 변경",
@@ -485,7 +493,11 @@
       "listRegionAria": "투어 목록",
       "listFullscreenAria": "투어 전체 목록",
       "scrollTopAria": "맨 위로",
-      "scrollTop": "맨 위"
+      "scrollTop": "맨 위",
+      "noMatchingTours": "이 장소와 맞는 투어가 없어요",
+      "regionFallback": "{{place}} 투어가 없어 {{region}} 투어를 보여 드려요",
+      "nearbyFallback": "{{place}} 투어가 없어 가까운 {{nearby}} 투어를 보여 드려요",
+      "nearbyChips": "가까운 장소"
     },
     "serviceRegion": {
       "placeholder": "도시·지역 이름 입력 (예: 방콕)",
@@ -804,6 +816,10 @@
         "suffix": "행사·축제",
         "desc": "{{name}}에서 열리는 행사·축제 일정과 여행 준비 정보를 확인하세요."
       }
+    },
+    "monthlyReason": {
+      "kicker": "{{month}}월에 고른 이유예요",
+      "source": "출처"
     },
     "summary": {
       "flightLoading": "조회 중…",
@@ -1378,6 +1394,9 @@
       "bookmark": "즐겨찾기",
       "relatedSpots": "연관 여행지",
       "relatedSpotsSubtitle": "같은 권역이지만 관문 공항·일정이 다릅니다",
+      "relatedSpotsMobileSummary": "{{region}} · {{cities}} 관문 공항",
+      "relatedSpotsExpandAria": "같은 권역 여행지와 관문 공항 정보를 펼쳐요",
+      "relatedSpotsCollapseAria": "같은 권역 여행지와 관문 공항 정보를 접어요",
       "relatedList": "같은 권역 여행지 목록",
       "loadInfoFailed": "관련 정보를 불러올 수 없습니다.",
       "searchGoogle": "구글에서 검색하기",
@@ -2221,6 +2240,7 @@
       "syncing": "우주의 기록을 동기화하는 중...",
       "countPrivate": "총 {{count}}개의 기억이 빛나고 있습니다.",
       "countPublic": "우주 여행자들의 {{count}}개 기록이 공유되고 있습니다.",
+      "countPublicCombined": "여행 기록 {{total}}개가 공유되고 있어요(기행문 {{travelogues}} · 리뷰 {{reviews}})",
       "countPublicFiltered": "'{{location}}' 지역의 공개된 기록 {{count}}개",
       "tabMine": "내 기록",
       "tabFeed": "탐험 피드",
@@ -2642,6 +2662,7 @@
       "placeholderOrType": "또는 직접 입력…",
       "placeholderDirect": "직접 입력…",
       "topicPrompt": "무엇부터 도와드릴까요?",
+      "companionCurationLink": "취향에 맞는 여행지 더 찾기 → AI 큐레이션",
       "backTopic": "다른 주제",
       "mooniSessionTitle": "MOONi 여행 대화",
       "travelSessionTitle": "여행 대화",

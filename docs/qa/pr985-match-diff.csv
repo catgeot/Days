@@ -1,0 +1,7 @@
+key,before,after,classification,sources,via
+"리마","toolkit:kilimanjaro; spot:(none)","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"
+"산티아고","toolkit:santiago-de-compostela; spot:santiago-de-compostela","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"
+"lima","toolkit:kilimanjaro; spot:kilimanjaro","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"
+"Lima","toolkit:kilimanjaro; spot:kilimanjaro","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"
+"santiago","toolkit:santiago-de-compostela; spot:(none)","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"
+"Santiago","toolkit:santiago-de-compostela; spot:(none)","toolkit:(none); spot:(none)","fixed wrong match","citiesData","route-slug"

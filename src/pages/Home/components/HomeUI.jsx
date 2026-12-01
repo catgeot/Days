@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Globe2,
   Map,
+  Star,
   ChevronDown,
   ChevronUp,
   User,
@@ -34,6 +35,8 @@ import { CATEGORY_LABELS } from './SearchDiscovery/constants';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import TrustLinkBar from '../../../shared/layout/TrustLinkBar';
 import HomeWatchCard from './HomeWatchCard';
+import HomeSocialEntryLink from './HomeSocialEntryLink';
+import { REVIEW_HUB_HREF } from '../../../logbookOfficialReviews/logbookReviewHubArrival.js';
 
 const MOBILE_QUICK_LINK_DEFS = [
   {
@@ -69,6 +72,15 @@ const MOBILE_QUICK_LINK_DEFS = [
     iconWrapClass: 'border-sky-400/35 bg-sky-500/15 text-sky-300 group-hover:bg-sky-500/25',
   },
 ];
+
+const REVIEW_HUB_QUICK_LINK = {
+  key: 'reviewHub',
+  to: REVIEW_HUB_HREF,
+  icon: Star,
+  chipClass:
+    'border-violet-400/50 bg-[#16101c] shadow-[0_0_18px_rgba(167,139,250,0.28)] hover:border-violet-300/75 hover:bg-[#1c1424]',
+  iconWrapClass: 'border-violet-300/40 bg-violet-500/20 text-violet-200 group-hover:bg-violet-500/30',
+};
 
 /** 모바일 활성 카테고리 — 테마색 글로우 (배포본과 동일) */
 const CATEGORY_ACTIVE_MOBILE = {
@@ -144,7 +156,9 @@ const HomeUI = React.memo(({
   const { t, i18n } = useTranslation();
   const mobileQuickLinks = React.useMemo(
     () =>
-      MOBILE_QUICK_LINK_DEFS.map((item) => ({
+      MOBILE_QUICK_LINK_DEFS.map((item) =>
+        item.key === 'curation' ? REVIEW_HUB_QUICK_LINK : item,
+      ).map((item) => ({
         ...item,
         shortLabel: t(`home.quickLinks.${item.key}.short`),
         label: t(`home.quickLinks.${item.key}.label`),
@@ -365,6 +379,9 @@ const HomeUI = React.memo(({
         isPlaceCardVisible={isPlaceCardVisible}
         isTourCinema={isTourCinema}
         isFlightCinema={isFlightCinema}
+        yieldToMobileGlobeMenu={Boolean(
+          !isMdUp && faceRegionsOpen && mobileRegionsExpanded && selectedCategory,
+        )}
       />
       <div className="fixed top-0 left-0 right-0 z-[100] p-4 md:p-6 flex flex-col gap-2 md:grid md:grid-cols-12 md:items-start md:gap-3 pointer-events-none w-full max-md:overflow-x-clip">
         <div
@@ -409,8 +426,13 @@ const HomeUI = React.memo(({
         ) : null}
 
         {!isTourCinema ? (
-          <div className="md:hidden pointer-events-auto">
+          <div
+            data-testid="home-mobile-shortcut-column"
+            className="pointer-events-auto flex w-max max-w-full flex-col items-start gap-2 self-start md:hidden"
+          >
+            {/* self-start·w-max: 가로로 늘리면 z-100 띠가 우측 로그북 펜(z-70) 탭을 먹는다. */}
             {renderQuickLinks()}
+            <HomeSocialEntryLink />
           </div>
         ) : null}
 
@@ -450,6 +472,7 @@ const HomeUI = React.memo(({
             {!isTourCinema ? (
               <div className="flex flex-col items-start gap-2 pb-1">
                 {renderQuickLinks()}
+                <HomeSocialEntryLink />
               </div>
             ) : null}
           </div>
@@ -502,9 +525,12 @@ const HomeUI = React.memo(({
          ${isPlaceCardVisible && !isFlightCinema ? 'max-lg:hidden' : ''}
          ${isFlightCinema ? 'max-lg:hidden' : ''}`}
       >
-        <TrustLinkBar variant="stack" />
+        {!hideExploreChrome && faceRegionsOpen && selectedCategory ? null : (
+          <TrustLinkBar variant="stack" />
+        )}
         {!hideExploreChrome && faceRegionsOpen && selectedCategory && (
           <div
+            data-testid="home-globe-country-menu"
             className="flex flex-col items-start gap-1.5 animate-fade-in-right"
             onPointerDown={(event) => event.stopPropagation()}
             onTouchStart={(event) => event.stopPropagation()}

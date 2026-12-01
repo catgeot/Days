@@ -202,6 +202,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
 
   const indexAllow = [
     /^[+-]\s*import \{/,
+    /^[+-].*placeCardOffset: false/,
+    /^[+-].*SiteUpdateBanner/,
     /^[+-]\s*import .*tripChatUtils/,
     /^[+-].*resolveCoordinatePlaceIdentity/,
     /^[+-].*coordinatePlaceIdentity\.js/,
@@ -350,6 +352,47 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*navigatePlaceReturnToBlog/,
     /^[+-].*logbookBlogReturnNavigate/,
     /^[+-].*leavePlaceCard/,
+    // #976 monthly-card browser Back must not restore the home summary.
+    /^\+import \{$/,
+    /^\+  placeSearchOpenedMonthlyCard,$/,
+    /^\+  shouldRestoreHomeSummaryAfterPlaceBack,$/,
+    /^\+\} from '\.\/lib\/homeSummaryRestore\.js';$/,
+    /^\+  const prevSearchRef = useRef\(routeLocation\.search\);$/,
+    /^\+  \/\*\* Survives a canonical \/place redirect that strips `\?monthly=`\. \*\/$/,
+    /^\+  const placeOpenedFromMonthlyCardRef = useRef\(false\);$/,
+    /^\+    const currentSearch = routeLocation\.search;$/,
+    /^\+    const prevSearch = prevSearchRef\.current;$/,
+    /^\+    if \(currentPath\.startsWith\('\/place\/'\) && placeSearchOpenedMonthlyCard\(currentSearch\)\) \{$/,
+    /^\+      placeOpenedFromMonthlyCardRef\.current = true;$/,
+    /^\+    \}$/,
+    /^\+    const openedFromMonthlyCard = placeOpenedFromMonthlyCardRef\.current$/,
+    /^\+      \|\| placeSearchOpenedMonthlyCard\(prevSearch\);$/,
+    /^\+    if \(!currentPath\.startsWith\('\/place\/'\)\) \{$/,
+    /^\+      placeOpenedFromMonthlyCardRef\.current = false;$/,
+    /^\+$/,
+    /^\+    prevSearchRef\.current = currentSearch;$/,
+    /^\+      const skipSummary = skipHomeSummaryRestoreRef\.current;$/,
+    /^-        const skipSummary = skipHomeSummaryRestoreRef\.current;$/,
+    /^\+      skipHomeSummaryRestoreRef\.current = false;$/,
+    /^-        skipHomeSummaryRestoreRef\.current = false;$/,
+    /^\+      const fromMonthlyCard = prevPath\.startsWith\('\/place\/'\) && openedFromMonthlyCard;$/,
+    /^\+      const restoreSummary = shouldRestoreHomeSummaryAfterPlaceBack\(\{$/,
+    /^\+        fromMonthlyCard,$/,
+    /^\+        fromSearch,$/,
+    /^\+        skipSummary,$/,
+    /^\+      \}\);$/,
+    /^\+      if \(fromMonthlyCard && !fromSearch\) \{$/,
+    /^\+        \/\/ addScoutPin already selected this place\. Leaving that selection$/,
+    /^\+        \/\/ mounts the summary on `\/` and unmounts the monthly cards\.$/,
+    /^\+        selectedLocationRef\.current = null;$/,
+    /^\+        setSelectedLocation\(null\);$/,
+    /^\+      \}$/,
+    /^-        selectedLocationRef\.current = focusForHome;$/,
+    /^-        if \(!fromSearch && !skipSummary\) \{$/,
+    /^\+        if \(restoreSummary\) \{$/,
+    /^\+          selectedLocationRef\.current = focusForHome;$/,
+    /^-  \}, \[routeLocation\.pathname, routeLocation\.state\?\.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav\]\);$/,
+    /^\+  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav\]\);$/,
     /^-\s*import SEO from '\.\.\/\.\.\/components\/SEO';$/,
     /^\+\s*import HomeDocumentHead from '\.\/HomeDocumentHead';$/,
     /^-\s*import \{$/,
@@ -411,7 +454,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
           /routeLocation\.pathname\.startsWith\('\/explore'\)/.test(diff)) ||
         (/selectedFromSearch\?\.kind === 'festival'/.test(diff) &&
           /selectedFromSearch\?\.festivalContentId/.test(diff)) ||
-        (/handleMooniPlannerHandoff/.test(diff) && /mooniChatPlannerReturn/.test(diff)))
+        (/handleMooniPlannerHandoff/.test(diff) && /mooniChatPlannerReturn/.test(diff)) ||
+        (/gateo-home-globe-shell/.test(diff) && /home-globe-shell/.test(diff)))
     ) {
       return;
     }

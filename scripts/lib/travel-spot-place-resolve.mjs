@@ -102,6 +102,33 @@ export function buildSpotLookup(spots) {
   return lookup;
 }
 
+const GEO_PREFIX_REST_RE = /^(도|시|군|구|읍|면|리|섬|제도)$/u;
+
+function isAmbiguousPrefixFuzzyMatch(core, normalizedName) {
+  if (!core || !normalizedName || core === normalizedName) return false;
+  const longer = core.length >= normalizedName.length ? core : normalizedName;
+  const shorter = core.length >= normalizedName.length ? normalizedName : core;
+  if (shorter.length < 2 || !longer.startsWith(shorter)) return false;
+  const rest = longer.slice(shorter.length);
+  if (!rest || GEO_PREFIX_REST_RE.test(rest)) return false;
+  return true;
+}
+
+function isInteriorSubstringMatch(core, normalizedName) {
+  if (!core || !normalizedName || core === normalizedName) return false;
+  const hay = normalizedName.length >= core.length ? normalizedName : core;
+  const needle = normalizedName.length >= core.length ? core : normalizedName;
+  if (needle.length < 3 || !hay.includes(needle)) return false;
+  if (hay.startsWith(needle) || hay.endsWith(needle)) return false;
+  return true;
+}
+
+function allowsContainment(core, name) {
+  if (!name || name === core) return true;
+  if (isAmbiguousPrefixFuzzyMatch(core, name) || isInteriorSubstringMatch(core, name)) return false;
+  return true;
+}
+
 function resolveFuzzy(spots, placeId) {
   const core = normalizePlaceKey(String(placeId).replace(STRIP_SUFFIX_RE, '').replace(STRIP_INFIX_RE, ''));
   if (core.length < 2) return null;
@@ -109,8 +136,8 @@ function resolveFuzzy(spots, placeId) {
   const candidates = spots.filter((s) => {
     const sn = normalizePlaceKey(s.name);
     const sen = normalizePlaceKey(s.name_en);
-    const matchKo = sn.length >= 2 && (sn === core || sn.includes(core) || core.includes(sn));
-    const matchEn = sen.length >= 2 && (sen === core || sen.includes(core) || core.includes(sen));
+    const matchKo = sn.length >= 2 && (sn === core || (sn.includes(core) && allowsContainment(core, sn)) || (core.includes(sn) && allowsContainment(core, sn)));
+    const matchEn = sen.length >= 2 && (sen === core || (sen.includes(core) && allowsContainment(core, sen)) || (core.includes(sen) && allowsContainment(core, sen)));
     return matchKo || matchEn;
   });
 

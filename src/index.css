@@ -47,6 +47,32 @@ body {
   touch-action: none;
 }
 
+/* 모바일: 「지금 볼 거리」 바가 있을 때만 맵 레이어를 위로 (툴바는 셸 밖이라 유지).
+   transform 금지 — iOS Safari는 WebGL 조상 transform에서 캔버스 갱신(자전)이 멈춘다. */
+.gateo-home-globe-shell .gateo-globe-map {
+  top: 0;
+  bottom: auto;
+  height: 100%;
+  transition: top 0.35s ease;
+}
+
+@media (max-width: 1279px) {
+  .gateo-home-globe-shell .gateo-globe-map {
+    --home-globe-mobile-base-lift: 10px;
+    top: calc(-1 * var(--home-globe-mobile-base-lift));
+  }
+
+  html[data-home-watch-globe-lift='1'] .gateo-home-globe-shell .gateo-globe-map {
+    top: calc(-1 * (var(--home-watch-globe-lift, 60px) + var(--home-globe-mobile-base-lift, 10px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateo-home-globe-shell .gateo-globe-map {
+    transition: none;
+  }
+}
+
 @keyframes mooni-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -55,6 +81,19 @@ body {
 .mooni-float {
   display: inline-block;
   animation: mooni-float 3s ease-in-out infinite;
+}
+
+/* FAB only — iOS long-press callout. Not applied to the page. */
+.mooni-fab,
+.mooni-fab * {
+  -webkit-touch-callout: none;
+}
+
+/* Document root, only while the FAB is dragging. */
+html.mooni-fab-dragging,
+html.mooni-fab-dragging * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -174,6 +213,26 @@ body {
   animation: quick-links-twinkle-curation 5.6s ease-in-out infinite;
 }
 
+@keyframes quick-links-twinkle-reviewHub {
+  0%, 24%, 100% {
+    color: rgba(196, 181, 253, 0.75);
+    text-shadow: none;
+    filter: brightness(0.92);
+  }
+  12% {
+    color: #ddd6fe;
+    text-shadow:
+      0 0 10px rgba(167, 139, 250, 0.75),
+      0 0 16px rgba(139, 92, 246, 0.55);
+    filter: brightness(1.2);
+  }
+}
+
+.quick-links-collapsed-item-reviewHub {
+  display: inline-block;
+  animation: quick-links-twinkle-reviewHub 5.6s ease-in-out infinite;
+}
+
 /* 홈 좌상단 바로가기 접힘 배너 — 호흡하는 앰비언트 글로우 & 테두리 */
 @keyframes quick-links-banner-breathe {
   0%, 100% {
@@ -214,6 +273,11 @@ body {
   .quick-links-collapsed-item-curation {
     animation: none;
     color: #7dd3fc;
+    filter: none;
+  }
+  .quick-links-collapsed-item-reviewHub {
+    animation: none;
+    color: #c4b5fd;
     filter: none;
   }
   .quick-links-banner-breathe {
@@ -650,7 +714,7 @@ body {
 /* Flag-on home monthly card. JS measures the About row; this keeps the first paint
    above the bottom chrome and inside the iPhone safe area. */
 .home-monthly-card {
-  right: 6.75rem;
+  right: 0.75rem;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 8.75rem);
 }
 
@@ -659,6 +723,27 @@ body {
     right: 7.5rem;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
   }
+}
+
+/* Native horizontal pan. snap-stop stays normal so a flick can cross tiles.
+   The scroller is not a descendant of backdrop-filter (that layer is a sibling). */
+.home-monthly-scroller {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+.home-monthly-scroller > li,
+.home-monthly-scroller a {
+  touch-action: pan-x;
+}
+
+.home-monthly-scroller > li {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
 }
 
 .place-review-focus-current {

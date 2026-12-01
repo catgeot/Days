@@ -1,5 +1,7 @@
 import { register } from 'node:module';
 
+globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
+
 globalThis.__VITE_ENV__ = {
   DEV: false,
   PROD: true,
@@ -21,6 +23,9 @@ globalThis.__VITE_ENV__ = {
   VITE_GATEO_HOME_WATCH_CARD: process.env.VITE_GATEO_HOME_WATCH_CARD || '',
   VITE_GATEO_HOME_MONTHLY_SWITCH: process.env.VITE_GATEO_HOME_MONTHLY_SWITCH || '',
   VITE_GATEO_SELF_REELS: process.env.VITE_GATEO_SELF_REELS || '',
+  VITE_GATEO_SOCIAL_LINKS: process.env.VITE_GATEO_SOCIAL_LINKS || '',
+  VITE_GATEO_SOCIAL_REELS: process.env.VITE_GATEO_SOCIAL_REELS || '',
+  VITE_GATEO_SOCIAL_LIKES: process.env.VITE_GATEO_SOCIAL_LIKES || '',
   VITE_GATEO_AIRPORT_PICKUP_LINKS: process.env.VITE_GATEO_AIRPORT_PICKUP_LINKS || '',
 };
 

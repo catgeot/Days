@@ -45,6 +45,10 @@ import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLo
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
+import {
+  readPlaceMonthlyPickKey,
+  resolvePlaceMonthlyPick,
+} from '../../../pages/Home/lib/placeMonthlyReason.js';
 import PlaceEditorialTravelogueCard from '../common/PlaceEditorialTravelogueCard';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
@@ -226,7 +230,11 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         size={20}
         aria-hidden
       />
-      {showPhotoCredit || img?.source === 'wikimedia' || String(img?.id || '').startsWith('commons-') ? (
+      {showPhotoCredit ||
+      img?.source === 'wikimedia' ||
+      img?.source === 'korea-scenic-ssot' ||
+      img?.source === 'local-scenic-official' ||
+      String(img?.id || '').startsWith('commons-') ? (
         <GalleryGridPhotoCredit
           image={img}
           location={photoCreditLocation}
@@ -1035,15 +1043,23 @@ const PlaceGalleryView = React.memo(({
       }),
     [locale, location, showDescriptionInKoreanLabel, curationOverview, fixedOverview],
   );
+  const hasMonthlyReason = Boolean(
+    resolvePlaceMonthlyPick({
+      slug: location?.slug || location?.canonical_slug,
+      now: new Date(),
+      monthKey: readPlaceMonthlyPickKey(routerLocation.search),
+    }),
+  );
   const showMobileGalleryOverview = useMemo(
     () =>
+      hasMonthlyReason ||
       shouldShowMobileGalleryOverviewSection({
         curationOverview,
         fixedOverview,
         overviewQuery,
         localeNotices,
       }),
-    [curationOverview, fixedOverview, overviewQuery, localeNotices],
+    [hasMonthlyReason, curationOverview, fixedOverview, overviewQuery, localeNotices],
   );
   const hasPlaceOverview = Boolean(curationOverview || fixedOverview);
   const { mountInGallery } = usePlaceDesktopLeftInfoLayout();
@@ -1098,9 +1114,10 @@ const PlaceGalleryView = React.memo(({
           credit={selectedPhotoCredit}
           tone="lightbox"
           interactiveLinks
-          allowAuthorWrap={false}
+          allowAuthorWrap
+          rowClassName="min-w-0 max-w-full whitespace-normal"
           providerLinkClassName={linkClassName}
-          authorLinkClassName={`${linkClassName} max-w-[40vw] md:max-w-[18rem]`.trim()}
+          authorLinkClassName={`${linkClassName} max-w-[min(100%,18rem)]`.trim()}
           LinkComponent={GalleryLink}
         />
       </span>

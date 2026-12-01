@@ -6,6 +6,7 @@ import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
 import { latinFromVisitedSlug } from '../../../pages/Home/lib/visitedPlaceSearch.js';
 import { sanitizeTourContentIdEnglishFallback } from '../../../pages/Home/lib/formatUrlName.js';
 import { TRAVEL_SPOT_TOOLKIT_SYNONYMS } from '../../../../scripts/data/travel-spot-place-id-aliases.mjs';
+import { resolveTourPlaceQuery } from '../../../shared/serviceRegion/tourHomonymGuard.js';
 
 const HANGUL_REGEX = /[\u3131-\u318e\uac00-\ud7a3]/i;
 
@@ -61,8 +62,16 @@ function englishFromToolkitSynonymRegistry(location) {
   return '';
 }
 
+function homonymEnglishLabel(location) {
+  const plan = resolveTourPlaceQuery(location);
+  if (plan?.replaceDisplay && plan.displayEn) return plan.displayEn;
+  return '';
+}
+
 /** 검색·카드 — name_en 없을 때 slug/place_id 라틴 슬러그에서 영문 표기 */
 export function resolveEnglishPlaceLabel(location) {
+  const replaced = homonymEnglishLabel(location);
+  if (replaced) return replaced;
   const direct = sanitizeTourContentIdEnglishFallback(
     location?.name_en || location?.curation_data?.locationEn,
   );
@@ -81,8 +90,19 @@ export function resolveEnglishPlaceLabel(location) {
  * 카드 헤더용 주·부 지명.
  * 보조줄은 다른 문자권(한글↔영문)일 때만 — 한글끼리 행정명 중복은 숨김.
  */
+function primaryAfterHomonym(location, primaryName) {
+  const plan = resolveTourPlaceQuery(location);
+  if (!plan?.replaceDisplay || !plan.displayEn) return primaryName;
+  const badEn = normalizeText(location?.name_en || location?.curation_data?.locationEn);
+  if (!badEn || primaryName.toLowerCase() !== badEn.toLowerCase()) return primaryName;
+  if (primaryName.toLowerCase() === plan.displayEn.toLowerCase()) return primaryName;
+  const koreanName = normalizeText(location?.name_ko);
+  if (hasHangul(koreanName) && koreanName.toLowerCase() !== badEn.toLowerCase()) return koreanName;
+  return plan.displayEn;
+}
+
 export const getPlaceTitleLines = (location) => {
-  const primaryName = normalizeText(location?.name);
+  const primaryName = primaryAfterHomonym(location, normalizeText(location?.name));
   const englishName = resolveEnglishPlaceLabel(location);
   const koreanName = normalizeText(location?.name_ko || location?.curation_data?.location);
 
@@ -119,6 +139,8 @@ export const getPlaceTitleLines = (location) => {
 
 /** locale별 표시명 — en일 때 name_en·country_en 우선 */
 export function getLocalizedPlaceName(location, locale = 'ko') {
+  const replaced = homonymEnglishLabel(location);
+  if (locale === 'en' && replaced) return replaced;
   if (locale === 'en') {
     const english = sanitizeTourContentIdEnglishFallback(
       location?.name_en || location?.curation_data?.locationEn,

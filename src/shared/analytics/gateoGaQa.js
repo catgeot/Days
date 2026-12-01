@@ -1,5 +1,11 @@
 const QA_STORAGE_KEY = 'gateo_qa';
 const GA_MEASUREMENT_ID = 'G-7949KKNHRX';
+export const GATEO_GA_PRODUCTION_HOST = 'www.gateo.kr';
+
+/** @param {string} [hostname] */
+export function isGateoGaProductionHost(hostname) {
+  return String(hostname ?? '') === GATEO_GA_PRODUCTION_HOST;
+}
 const BOT_UA_RE = /bot|crawler|spider|slurp|headless|lighthouse|preview/i;
 
 function defaultTrafficEnv() {
@@ -74,9 +80,42 @@ export function isGateoQaTraffic(env) {
 }
 
 /**
+ * QA marker (`gateo_qa` / `?qa=1`), `navigator.webdriver`, or `?crawler=1`.
+ * Real visitors are unmarked.
  * @param {Parameters<typeof readGateoTrafficSignals>[0]} [env]
  */
-export function shouldSkipGateoGaLoad(env) {
+export function shouldMarkGateoInternalTraffic(env) {
+  if (isGateoQaTraffic(env)) return true;
+  const win = env?.window;
+  const search =
+    env?.search ??
+    win?.location?.search ??
+    (typeof window !== 'undefined' ? window.location.search : '');
+  try {
+    return new URLSearchParams(String(search || '')).get('crawler') === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Copies params and adds `traffic_type: 'internal'` only for QA, webdriver, or `?crawler=1`.
+ * @param {Record<string, unknown>} [params]
+ * @param {Parameters<typeof readGateoTrafficSignals>[0]} [env]
+ */
+export function withGateoTrafficType(params, env) {
+  const base = params && typeof params === 'object' ? { ...params } : {};
+  if (!shouldMarkGateoInternalTraffic(env)) return base;
+  return { ...base, traffic_type: 'internal' };
+}
+
+/**
+ * @param {Parameters<typeof readGateoTrafficSignals>[0]} [env]
+ */
+export function shouldSkipGateoGaLoad(env = defaultTrafficEnv()) {
+  const win = env.window;
+  const hostname = env.hostname ?? win?.location?.hostname ?? '';
+  if (!isGateoGaProductionHost(hostname)) return true;
   return isGateoQaTraffic(env);
 }
 

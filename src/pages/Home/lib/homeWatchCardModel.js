@@ -16,9 +16,35 @@ export const HOME_WATCH_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const HOME_WATCH_CARD_LAYOUT = {
   /** 390: above the category bar, footer links, and the MOONi intro bubble. */
-  mobile: { bottom: 228, height: 85, side: 12, slots: 3, maxWidth: 1279 },
+  mobile: { bottom: 228, height: 96, side: 12, slots: 3, maxWidth: 1279 },
   desktop: { left: 300, bottom: 110, height: 85, minWidth: 1280, slots: 4 },
 };
+
+/** Mobile-only globe nudge when the default home watch bar is on screen (clears bottom crowding). */
+export const HOME_WATCH_MOBILE_GLOBE_LIFT_PX = 60;
+export const HOME_WATCH_GLOBE_LIFT_DATA_ATTR = 'homeWatchGlobeLift';
+export const HOME_WATCH_GLOBE_LIFT_CSS_VAR = '--home-watch-globe-lift';
+
+export function shouldApplyHomeWatchGlobeLift(viewportWidth, shown) {
+  if (!shown) return false;
+  return Number(viewportWidth) < HOME_WATCH_CARD_LAYOUT.desktop.minWidth;
+}
+
+export function syncHomeWatchGlobeLift({
+  shown = false,
+  viewportWidth = typeof window === 'undefined' ? 390 : window.innerWidth,
+  doc = typeof document === 'undefined' ? null : document,
+} = {}) {
+  if (!doc?.documentElement) return;
+  const root = doc.documentElement;
+  if (shouldApplyHomeWatchGlobeLift(viewportWidth, shown)) {
+    root.dataset[HOME_WATCH_GLOBE_LIFT_DATA_ATTR] = '1';
+    root.style.setProperty(HOME_WATCH_GLOBE_LIFT_CSS_VAR, `${HOME_WATCH_MOBILE_GLOBE_LIFT_PX}px`);
+    return;
+  }
+  delete root.dataset[HOME_WATCH_GLOBE_LIFT_DATA_ATTR];
+  root.style.removeProperty(HOME_WATCH_GLOBE_LIFT_CSS_VAR);
+}
 
 /**
  * Opaque color behind each caption line (label, name, taste chip, subtitle).
@@ -35,6 +61,11 @@ export const HOME_WATCH_CAPTION_BAND = 'rgba(0,0,0,0.86)';
 export const HOME_MONTHLY_PREVIEW_START_DAY = 1;
 export const HOME_MONTHLY_PREVIEW_START_QUERY = 'home_monthly_preview_start';
 export const HOME_MONTHLY_CARD_GAP = 8;
+/** Mobile matches `left` inset (full width); desktop clears the docked MOONi. */
+export const HOME_MONTHLY_CARD_RIGHT = {
+  mobile: HOME_WATCH_CARD_LAYOUT.mobile.side,
+  desktop: 120,
+};
 
 /** @param {string | null | undefined} search */
 export function resolveHomeMonthlyPreviewStartDay(
@@ -81,26 +112,24 @@ export function homeMonthlySwitchState(
 }
 
 /**
- * Flag-on placement: sit just above the bottom About row / nav / chat,
- * and stop short of the MOONi button. `obstacles` are viewport rects.
+ * Flag-on placement: sit just above the bottom About row / nav / chat.
+ * Width stays on the fixed inset. `obstacles` are viewport rects.
+ * `mooni` is accepted and ignored so a dragged button cannot reflow the card.
  */
 export function layoutHomeMonthlyCard({
   viewportWidth,
   viewportHeight,
   safeBottom = 0,
-  mooni = null,
   obstacles = [],
   gap = HOME_MONTHLY_CARD_GAP,
 } = {}) {
   const width = Number(viewportWidth) || 0;
   const height = Number(viewportHeight) || 0;
-  const left = width >= HOME_WATCH_CARD_LAYOUT.desktop.minWidth
+  const desktop = width >= HOME_WATCH_CARD_LAYOUT.desktop.minWidth;
+  const left = desktop
     ? HOME_WATCH_CARD_LAYOUT.desktop.left
     : HOME_WATCH_CARD_LAYOUT.mobile.side;
-  let right = HOME_WATCH_CARD_LAYOUT.mobile.side;
-  if (mooni && mooni.width > 0 && mooni.height > 0 && mooni.left < width) {
-    right = Math.max(right, width - mooni.left + gap);
-  }
+  const right = desktop ? HOME_MONTHLY_CARD_RIGHT.desktop : HOME_MONTHLY_CARD_RIGHT.mobile;
   const cardLeft = left;
   const cardRight = width - right;
   let bottom = Math.max(0, Number(safeBottom) || 0) + gap;
@@ -111,13 +140,22 @@ export function layoutHomeMonthlyCard({
     if (!overlapsX) continue;
     bottom = Math.max(bottom, height - rect.top + gap);
   }
+  const cardHeight = desktop
+    ? HOME_WATCH_CARD_LAYOUT.desktop.height
+    : HOME_WATCH_CARD_LAYOUT.mobile.height;
   return {
     left,
     right,
     bottom,
-    height: HOME_WATCH_CARD_LAYOUT.mobile.height,
-    top: height - bottom - HOME_WATCH_CARD_LAYOUT.mobile.height,
+    height: cardHeight,
+    top: height - bottom - cardHeight,
   };
+}
+
+export function homeWatchCardHeightForWidth(width) {
+  return Number(width) >= HOME_WATCH_CARD_LAYOUT.desktop.minWidth
+    ? HOME_WATCH_CARD_LAYOUT.desktop.height
+    : HOME_WATCH_CARD_LAYOUT.mobile.height;
 }
 
 export function homeWatchSlotCountForWidth(width) {
@@ -137,14 +175,180 @@ export function rectsOverlap(a, b, padding = 0) {
   );
 }
 
+export const MOONI_FAB_HINT_BASE_GAP = 8;
+export const MOONI_FAB_HINT_MAX_WIDTH = 220;
+
+/**
+ * Margin below the MOONi hint (above the FAB) so the hint box clears `obstacles`.
+ * `hintOnRight` mirrors MooniAgentFab placement relative to the FAB.
+ */
+export function mooniFabHintMarginBottom({
+  fabRect,
+  hintWidth = MOONI_FAB_HINT_MAX_WIDTH,
+  hintHeight,
+  hintOnRight = false,
+  baseGap = MOONI_FAB_HINT_BASE_GAP,
+  obstacles = [],
+  clearanceGap = HOME_MONTHLY_CARD_GAP,
+} = {}) {
+  const fab = fabRect;
+  const height = Number(hintHeight) || 0;
+  if (!fab || fab.width < 1 || fab.height < 1 || height < 1) return baseGap;
+  const width = Math.min(Math.max(1, Number(hintWidth) || MOONI_FAB_HINT_MAX_WIDTH), MOONI_FAB_HINT_MAX_WIDTH);
+  let marginBottom = Math.max(0, Number(baseGap) || 0);
+  const pad = Number(clearanceGap) || 0;
+
+  const computeHint = () => {
+    const hintLeft = hintOnRight ? fab.left : fab.right - width;
+    const hintRight = hintOnRight ? fab.left + width : fab.right;
+    const hintBottom = fab.top - marginBottom;
+    return {
+      left: hintLeft,
+      right: hintRight,
+      top: hintBottom - height,
+      bottom: hintBottom,
+      width,
+      height,
+    };
+  };
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const hint = computeHint();
+    for (const obs of obstacles) {
+      if (!obs || obs.width < 1 || obs.height < 1) continue;
+      if (!rectsOverlap(hint, obs)) continue;
+      const shift = hint.bottom - obs.top + pad;
+      if (shift > 0.5) {
+        marginBottom += shift;
+        changed = true;
+        break;
+      }
+    }
+  }
+
+  return marginBottom;
+}
+
+/** Pixels to add beyond `baseGap` (Tailwind mb-2) for inline style. */
+export function mooniFabHintExtraMarginBottom(options) {
+  const baseGap = Math.max(0, Number(options?.baseGap) || MOONI_FAB_HINT_BASE_GAP);
+  const total = mooniFabHintMarginBottom(options);
+  return Math.max(0, total - baseGap);
+}
+
+export const MOONI_FAB_MOBILE_CHROME_SELECTORS = [
+  '[data-testid="home-category-bar"]',
+  '[data-testid="home-about-row"]',
+  '[data-testid="home-globe-country-menu"]',
+];
+
+/**
+ * When the FAB overlaps any obstacle, raise `bottom` so the FAB rests `gap` px above it.
+ * `right` stays put. No overlap returns `pos`.
+ */
+export function mooniFabPositionAboveObstacles({
+  pos,
+  fabRect,
+  obstacles = [],
+  viewportHeight,
+  gap = HOME_MONTHLY_CARD_GAP,
+} = {}) {
+  if (!pos || typeof pos.right !== 'number' || typeof pos.bottom !== 'number') return pos;
+  if (!fabRect || fabRect.width < 1 || fabRect.height < 1) return pos;
+  const height = Number(viewportHeight);
+  if (!Number.isFinite(height) || height < 1) return pos;
+
+  const list = (Array.isArray(obstacles) ? obstacles : []).filter(
+    (obs) => obs && obs.width >= 1 && obs.height >= 1,
+  );
+  const hits = list.filter((obs) => rectsOverlap(fabRect, obs));
+  if (!hits.length) return pos;
+
+  const ceiling = Math.min(...hits.map((obs) => obs.top));
+  const pad = Number.isFinite(Number(gap)) ? Number(gap) : 0;
+  const bottom = height - ceiling + pad;
+  if (!(bottom > pos.bottom + 0.5)) return pos;
+  return { right: pos.right, bottom };
+}
+
+/**
+ * When the FAB overlaps the placed monthly card, one of its tiles, or a header
+ * control, raise `bottom` so the FAB rests `gap` px above that obstacle.
+ * `right` stays put. No overlap (card dismissed or absent) returns `pos`.
+ */
+export function mooniFabPositionAboveMonthlyCard({
+  pos,
+  fabRect,
+  cardRect = null,
+  obstacles = [],
+  viewportHeight,
+  gap = HOME_MONTHLY_CARD_GAP,
+} = {}) {
+  const merged = [];
+  if (cardRect && cardRect.width >= 1 && cardRect.height >= 1) merged.push(cardRect);
+  for (const obs of Array.isArray(obstacles) ? obstacles : []) {
+    if (obs && obs.width >= 1 && obs.height >= 1) merged.push(obs);
+  }
+  return mooniFabPositionAboveObstacles({
+    pos,
+    fabRect,
+    obstacles: merged,
+    viewportHeight,
+    gap,
+  });
+}
+
+/** @param {(typeof document)['querySelectorAll']} root */
+export function collectMooniFabObstacleRects(selectors, root = document) {
+  const rects = [];
+  for (const sel of selectors) {
+    for (const el of root.querySelectorAll(sel)) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width >= 1 && rect.height >= 1) rects.push(rect);
+    }
+  }
+  return rects;
+}
+
+export function mooniFabPositionClearingObstacles({
+  pos,
+  fabRect,
+  obstacles = [],
+  viewportHeight,
+  gap = HOME_MONTHLY_CARD_GAP,
+  resolveFabRect,
+  maxPasses = 12,
+} = {}) {
+  if (!pos || !fabRect || fabRect.width < 1) return pos;
+  let current = pos;
+  let rect = fabRect;
+  for (let pass = 0; pass < maxPasses; pass += 1) {
+    const next = mooniFabPositionAboveObstacles({
+      pos: current,
+      fabRect: rect,
+      obstacles,
+      viewportHeight,
+      gap,
+    });
+    if (Math.abs(next.bottom - current.bottom) < 0.5) return current;
+    current = next;
+    rect = typeof resolveFabRect === 'function' ? resolveFabRect(current) : rect;
+  }
+  return current;
+}
+
 export function shouldHideHomeWatchCard({
   placeCard = false,
   explore = false,
   mooniChat = false,
   cinema = false,
   siteNotice = false,
+  /** Mobile globe country/subregion menu open — yields the highlights bar. */
+  mobileGlobeRegionsMenu = false,
 } = {}) {
-  return Boolean(placeCard || explore || mooniChat || cinema || siteNotice);
+  return Boolean(placeCard || explore || mooniChat || cinema || siteNotice || mobileGlobeRegionsMenu);
 }
 
 export function isHomeWatchDismissed(now = Date.now(), storage = defaultStorage()) {
@@ -196,14 +400,14 @@ export function reviewerForPlaceSlug(slug, rows) {
   return normalizePersonaLabel(matches[0]?.persona_label);
 }
 
-export function buildHomeWatchMonthlyDestinations(now = new Date(), rows = [], monthKey) {
+export function buildHomeWatchMonthlyDestinations(now = new Date(), rows = [], monthKey, language = 'ko') {
   const resolvedKey = monthKey
     ? resolveExploreV2MonthlyPickKey(monthKey)
     : resolveExploreV2MonthlyPickKey(resolveExploreCurrentMonthPickKey(now));
   const cards = partitionExploreMonthlyPickCardsByHero(buildVisibleMonthlyPickCards(resolvedKey)).withHero;
   return cards.map(({ entry, spot, imageUrl }) => {
     const slug = String(spot?.slug || entry?.slug || '').trim();
-    const name = monthlyPickDisplayName(spot, slug);
+    const name = monthlyPickDisplayName(spot, slug, language);
     const reviewer = reviewerForPlaceSlug(slug, rows);
     return {
       slug,
@@ -211,7 +415,9 @@ export function buildHomeWatchMonthlyDestinations(now = new Date(), rows = [], m
       imageUrl,
       reason: String(entry?.reason || '').trim(),
       reasonEn: String(entry?.reason_en || '').trim(),
-      href: slug ? `/place/${getPlaceUrlParam(spot) || slug}` : '',
+      href: slug
+        ? `/place/${getPlaceUrlParam(spot) || slug}?monthly=${encodeURIComponent(resolvedKey)}`
+        : '',
       reviewer,
       reviewerHref: reviewer ? buildLogbookReviewerFilterHref(reviewer) : '',
     };
