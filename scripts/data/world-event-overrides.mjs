@@ -9,9 +9,12 @@
  * D5-b-3 #34 배치 A: vienna · amsterdam · prague · marrakech
  * D5-b-3 #35 배치 B: tokyo · kyoto · bangkok
  * Monthly 2026-12: sapporo · vienna · hong-kong · seoul · sydney
+ * Monthly 2026-12 batch B: dec-jan 2027 검증 19건 (`world-event-overrides-202612-dec-jan.mjs`)
  *
  * @typedef {import('../lib/world-event-schema.mjs').WorldEventOverride} WorldEventOverride
  */
+
+import { WORLD_EVENT_OVERRIDES_DEC_JAN_2027 } from './world-event-overrides-202612-dec-jan.mjs';
 
 /** @type {WorldEventOverride[]} */
 export const WORLD_EVENT_OVERRIDES = [
@@ -4575,4 +4578,5 @@ export const WORLD_EVENT_OVERRIDES = [
     ],
     priority: 1,
   },
+  ...WORLD_EVENT_OVERRIDES_DEC_JAN_2027,
 ];

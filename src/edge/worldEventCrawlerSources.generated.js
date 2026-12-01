@@ -42,6 +42,42 @@ export default {
       "detailOverview": "바르셀로나 수호성인 메르세(Mercè)를 기념하는 도시 축제로, 9월 셋째 주 전후 약 일주일간 거리 공연·카스텔레르스(인탑)·코레포크(불꽃 퍼레이드)가 이어집니다. 전체 시즌 숙박보다 9/22~24 절정 전후 2~3박으로 고딕 지구·엘 본 기점을 잡아 야간 행사와 메트로 이동을 묶는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Merc%C3%A8_2016_-_Castellers_a_la_Pla%C3%A7a_de_Sant_Jaume_01.jpg/1280px-Merc%C3%A8_2016_-_Castellers_a_la_Pla%C3%A7a_de_Sant_Jaume_01.jpg"
     },
+    "berlin-gendarmenmarkt-christmas-2026": {
+      "id": "berlin-gendarmenmarkt-christmas-2026",
+      "slug": "berlin",
+      "title": "베를린 겐다르멘마르크 크리스마스 마켓",
+      "titleEn": "Gendarmenmarkt Christmas Market (WeihnachtsZauber)",
+      "startDate": "2026-11-23",
+      "endDate": "2026-12-31",
+      "detailOverview": "visitBerlin 공식 안내 기준 2026년 11월 23일부터 12월 31일까지 겐다르멘마르크 WeihnachtsZauber 크리스마스 마켓이 열리는 연말 시즌입니다."
+    },
+    "chicago-christkindlmarket-2026": {
+      "id": "chicago-christkindlmarket-2026",
+      "slug": "chicago",
+      "title": "시카고 크리스트킨들마켓(데일리 플라자)",
+      "titleEn": "Christkindlmarket Chicago (Daley Plaza)",
+      "startDate": "2026-11-20",
+      "endDate": "2026-12-24",
+      "detailOverview": "Christkindlmarket 공식 Daley Plaza 페이지 기준 2026년 11월 20일부터 12월 24일까지 시카고 데일리 플라자 독일식 크리스마스 마켓이 열립니다."
+    },
+    "copenhagen-jul-markets-2026": {
+      "id": "copenhagen-jul-markets-2026",
+      "slug": "copenhagen",
+      "title": "티볼리 크리스마스 in 티볼리",
+      "titleEn": "Christmas in Tivoli",
+      "startDate": "2026-11-13",
+      "endDate": "2027-01-03",
+      "detailOverview": "Tivoli 공식 안내 기준 2026년 11월 13일부터 2027년 1월 3일까지 티볼리 가든 크리스마스 시즌(마켓·조명)이 운영됩니다."
+    },
+    "dubai-dsf-2026": {
+      "id": "dubai-dsf-2026",
+      "slug": "dubai",
+      "title": "두바이 쇼핑 페스티벌",
+      "titleEn": "Dubai Shopping Festival",
+      "startDate": "2026-12-04",
+      "endDate": "2027-01-17",
+      "detailOverview": "Visit Dubai 공식 DSF 2027 페이지 기준 2026년 12월 4일부터 2027년 1월 17일까지 두바이 쇼핑 페스티벌 시즌이 진행됩니다."
+    },
     "dubai-fitness-challenge-2026": {
       "id": "dubai-fitness-challenge-2026",
       "slug": "dubai",
@@ -63,6 +99,15 @@ export default {
       "detailOverviewEn": "The world's largest performing arts festival fills Edinburgh's Old Town and registered Fringe venues with thousands of shows throughout August. Most visitors pick a focused 3–5 night stay rather than booking for the full month.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Edinburgh_Festival_Fringe_Street_Performer.jpg/1280px-Edinburgh_Festival_Fringe_Street_Performer.jpg"
     },
+    "edinburgh-hogmanay-2026": {
+      "id": "edinburgh-hogmanay-2026",
+      "slug": "edinburgh",
+      "title": "에든버러 호그머니",
+      "titleEn": "Edinburgh's Hogmanay",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-01",
+      "detailOverview": "에든버러 공식 호그머니로, 2026년 12월 29일 토치라이트 퍼레이드로 시작해 12월 31일 스트리트 파티·자정 불꽃으로 2027년을 맞이하는 4일 시즌입니다."
+    },
     "hanoi-tet-2027": {
       "id": "hanoi-tet-2027",
       "slug": "hanoi",
@@ -72,6 +117,15 @@ export default {
       "endDate": "2027-02-10",
       "detailOverview": "베트남 음력 설(뗏) 연휴로, 하노이 올드쿼터·호안끼엠 일대 꽃 시장·제례·불꽃놀이가 이어집니다. 연휴 전후 3~4박으로 올드쿼터 기점을 잡아 설 분위기와 현지 행사를 둘러보는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Hansers_tim_hieu_Tet_Nguyen_Dan_16-02-2026_1771376540207.jpg/1280px-Hansers_tim_hieu_Tet_Nguyen_Dan_16-02-2026_1771376540207.jpg"
+    },
+    "helsinki-christmas-market-2026": {
+      "id": "helsinki-christmas-market-2026",
+      "slug": "helsinki",
+      "title": "헬싱키 크리스마스 마켓",
+      "titleEn": "Helsinki Christmas Market",
+      "startDate": "2026-11-27",
+      "endDate": "2026-12-22",
+      "detailOverview": "MyHelsinki 공식 행사 페이지 기준 2026년 11월 27일부터 12월 22일까지 대성당 앞 세나아틴토리 크리스마스 마켓이 열립니다."
     },
     "hong-kong-winterfest-2026": {
       "id": "hong-kong-winterfest-2026",
@@ -123,6 +177,15 @@ export default {
       "detailOverview": "런던 서부에서 열리는 노팅힐 카니발은 캐리비안 거리 축제로, 마스 밴드와 사운드 시스템·강철 드럼 밴드가 Great Western Road와 Ladbroke Grove를 따라 이동합니다. 토요일 Panorama 강철 드럼 밴드 대회, 일요일 패밀리데이(J'Ouvert·어린이 퍼레이드), 월요일 성인 퍼레이드로 이어지므로 주말 전후 2~3박으로 Bayswater·노팅힐 카니발 인근에 머물며 일정을 나눠 보는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Notting_Hill_Carnival_2014_%282%29.JPG/1280px-Notting_Hill_Carnival_2014_%282%29.JPG"
     },
+    "london-nydp-2027": {
+      "id": "london-nydp-2027",
+      "slug": "london",
+      "title": "런던 새해 첫날 퍼레이드",
+      "titleEn": "London's New Year's Day Parade",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-01",
+      "detailOverview": "London Parade 공식 사이트 기준 2027년 1월 1일(금) 13:00~16:30, 피카디리에서 화이트홀까지 이어지는 새해 첫날 퍼레이드입니다."
+    },
     "los-angeles-rose-parade-2027": {
       "id": "los-angeles-rose-parade-2027",
       "slug": "los-angeles",
@@ -133,6 +196,24 @@ export default {
       "detailOverview": "캘리포니아 패서디나에서 매년 1월 1일 열리는 장미 축제 퍼레이드(Tournament of Roses Parade)로, 꽃으로 덮은 플로트가 콜로라도 대로를 따라 이동합니다. 같은 날 오후 로즈볼 대학 미식축구 경기가 이어지므로, 퍼레이드 전후 2~3박으로 패서디나·올드타운 기점을 잡아 새벽 관람·경기 관람을 묶는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Tournament_of_Roses_Parade_2010_Float.jpg/1280px-Tournament_of_Roses_Parade_2010_Float.jpg"
     },
+    "macau-light-festival-2026": {
+      "id": "macau-light-festival-2026",
+      "slug": "macau",
+      "title": "마카오 빛 축제",
+      "titleEn": "Macao Light Festival",
+      "startDate": "2026-12-05",
+      "endDate": "2027-01-10",
+      "detailOverview": "MGTO Macao Light Festival 공식 사이트 기준 2026년 12월 5일부터 2027년 1월 10일까지 야간 조명·루트가 운영되는 겨울 빛 축제입니다."
+    },
+    "madeira-new-year-fireworks-2026": {
+      "id": "madeira-new-year-fireworks-2026",
+      "slug": "madeira",
+      "title": "마데이라 새해 불꽃",
+      "titleEn": "Madeira New Year fireworks",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01",
+      "detailOverview": "Visit Madeira 공식 페이지 기준 2026년 12월 31일 밤 항구·만을 따라 새해 불꽃이 진행되며, 겨울 축제 시즌은 12월~1월에 겹칩니다."
+    },
     "marrakech-rose-festival-2027": {
       "id": "marrakech-rose-festival-2027",
       "slug": "marrakech",
@@ -142,6 +223,15 @@ export default {
       "endDate": "2027-05-10",
       "detailOverview": "모로코 다데스 계곡 켈라at M'Gouna에서 열리는 장미 수확 축제로, 마라케시에서 당일·1박 투어로 방문하는 경우가 많습니다. 페스티벌 전날 체크인 2박으로 메디나 기점 투어를 잡는 일정이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/At_fountain_of_Morocco_Royal_rose_garden_in_Flower_festival_commemorative_park._%288131033157%29.jpg/1280px-At_fountain_of_Morocco_Royal_rose_garden_in_Flower_festival_commemorative_park._%288131033157%29.jpg"
+    },
+    "melbourne-australian-open-2027": {
+      "id": "melbourne-australian-open-2027",
+      "slug": "melbourne",
+      "title": "멜버른 호주 오픈",
+      "titleEn": "Australian Open",
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-31",
+      "detailOverview": "Australian Open 공식 보도 기준 2027년 1월 10일부터 1월 31일까지 멜버른 파크에서 메인 드로우가 진행되는 그랜드슬램 시즌입니다."
     },
     "munich-oktoberfest-2026": {
       "id": "munich-oktoberfest-2026",
@@ -164,6 +254,33 @@ export default {
       "detailOverview": "메이시스 추수감사절 퍼레이드와 블랙 프라이데이·홀리데이 시즌이 겹치는 11월 말 뉴욕 방문 시즌입니다. 퍼레이드 당일 전후 2~4박으로 미드타운·헤럴드스퀘어 기점을 잡는 것이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Macy%27s_parade_balloon_inflation_%2811678%29.jpg/1280px-Macy%27s_parade_balloon_inflation_%2811678%29.jpg"
     },
+    "new-york-times-square-nye-2026": {
+      "id": "new-york-times-square-nye-2026",
+      "slug": "new-york",
+      "title": "타임스퀘어 새해맞이 볼 드롭",
+      "titleEn": "Times Square New Year's Eve",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01",
+      "detailOverview": "Times Square Alliance 공식 FAQ 기준 New Year's Eve 2027 행사는 2026년 12월 31일(목) 저녁 볼 드롭·뷰잉 구역으로 진행됩니다."
+    },
+    "osaka-midosuji-illumination-2026": {
+      "id": "osaka-midosuji-illumination-2026",
+      "slug": "osaka",
+      "title": "오사카 미도스지 일루미네이션",
+      "titleEn": "Midosuji Illumination",
+      "startDate": "2026-11-03",
+      "endDate": "2026-12-31",
+      "detailOverview": "오사카 빛의 음악회(공식) 영문 페이지 기준 2026년 11월 3일부터 12월 31일까지 미도스지 거리 일루미네이션이 켜지는 연말 시즌입니다."
+    },
+    "paris-champs-elysees-lights-2026": {
+      "id": "paris-champs-elysees-lights-2026",
+      "slug": "paris",
+      "title": "파리 샹젤리제 연말 조명",
+      "titleEn": "Champs-Élysées festive lights",
+      "startDate": "2026-11-22",
+      "endDate": "2027-01-04",
+      "detailOverview": "Paris je t'aime·Ville de Paris 기준 2026년 11월 22일부터 2027년 1월 4일까지 샹젤리제 연말 조명과 마켓이 운영됩니다."
+    },
     "paris-nuit-blanche-2027": {
       "id": "paris-nuit-blanche-2027",
       "slug": "paris",
@@ -173,6 +290,15 @@ export default {
       "endDate": "2027-06-06",
       "detailOverview": "파리 시청이 주최하는 연중 밤샘 현대미술 축제로, 6월 첫째 토요일 밤부터 일요일 새벽까지 도시 곳곳에서 설치·공연·투영이 열립니다. 전 시즌 숙박보다 행사 전후 2~3박으로 마레·생제르맹·루브르 기점을 잡아 야간 파르쿠르(예술 루트)와 메트로 이동을 묶는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Nuit_Blanche_2011_-_Paris.jpg/1280px-Nuit_Blanche_2011_-_Paris.jpg"
+    },
+    "phuket-kings-cup-regatta-2026": {
+      "id": "phuket-kings-cup-regatta-2026",
+      "slug": "phuket",
+      "title": "푸켓 킹스컵 요트 레가타",
+      "titleEn": "King's Cup Regatta",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-12",
+      "detailOverview": "King's Cup Regatta 공식 사이트 기준 2026년 12월 5일부터 12일까지 푸켓에서 국제 요트 레가타가 진행됩니다."
     },
     "prague-spring-festival-2027": {
       "id": "prague-spring-festival-2027",
@@ -203,6 +329,15 @@ export default {
       "endDate": "2027-02-09",
       "detailOverview": "로마 시에서 부활한 로마 카니발은 사순절 전 주에 피아차 델 포폴로·비아 델 코르소·피아차 나보나 일대에서 퍼레이드·카니발 마스크·역사 재현 행진이 이어집니다. 전체 시즌 숙박보다 행사 전후 2~3박으로 센트로 스토리코에 머물며 개막 행사와 마르디 그라 절정을 나눠 보는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Carosello_al_Carnevale_Romano_febbraio_2013.jpg/1280px-Carosello_al_Carnevale_Romano_febbraio_2013.jpg"
+    },
+    "rome-piazza-navona-market-2026": {
+      "id": "rome-piazza-navona-market-2026",
+      "slug": "rome",
+      "title": "로마 나보나 광장 베파나·크리스마스 마켓",
+      "titleEn": "Piazza Navona Festa della Befana",
+      "startDate": "2026-12-01",
+      "endDate": "2027-01-06",
+      "detailOverview": "Roma Capitale 행사·Albo(QH/435/2026) 기준 2026-2027 에디션은 2026년 12월 1일부터 2027년 1월 6일까지 나보나 광장 Festa della Befana 기간입니다."
     },
     "sapporo-white-illumination-2026": {
       "id": "sapporo-white-illumination-2026",
@@ -235,6 +370,24 @@ export default {
       "detailOverview": "마리나 베이 스트리트 서킷에서 열리는 F1 나이트 레이스로, 금~일 3일간 레이스·콘서트·축제가 이어집니다. 전체 시즌 숙박보다 레이스 주말 전후 2~3박으로 마리나 베이·시티홀 기점을 잡아 야간 레이스와 주변 행사를 둘러보는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Formula_One_Grand_Prix_Singapore_2013_-_Ferrari_3.jpg/1280px-Formula_One_Grand_Prix_Singapore_2013_-_Ferrari_3.jpg"
     },
+    "singapore-marina-bay-countdown-2026": {
+      "id": "singapore-marina-bay-countdown-2026",
+      "slug": "singapore",
+      "title": "싱가포르 마리나베이 카운트다운",
+      "titleEn": "Marina Bay Singapore Countdown 2027",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01",
+      "detailOverview": "URA·Marina Bay Singapore Countdown 2027 공식 페이지 기준 2026년 12월 31일 밤 10시 30분부터 네 차례 불꽃으로 2027년을 맞이하는 카운트다운입니다."
+    },
+    "stockholm-lucia-celebrations-2026": {
+      "id": "stockholm-lucia-celebrations-2026",
+      "slug": "stockholm",
+      "title": "스톡홀름 루시아의 날(스토르쾌르칸)",
+      "titleEn": "St Lucia celebrations at Stockholm Cathedral",
+      "startDate": "2026-12-13",
+      "endDate": "2026-12-13",
+      "detailOverview": "Storkyrkans Kammarkör 공식 일정 기준 2026년 12월 13일(일) 스토르쾌르칸에서 루시아 축전 공연이 진행됩니다."
+    },
     "sydney-nye-fireworks-2026": {
       "id": "sydney-nye-fireworks-2026",
       "slug": "sydney",
@@ -254,6 +407,15 @@ export default {
       "endDate": "2027-06-19",
       "detailOverview": "시드니 하버·오페라 하우스 일대를 조명으로 물드는 겨울 빛 축제입니다. 개막 주말·중순 주말 2~4박으로 서큘러 키·더 록스 기점을 잡아 야간 설치·라이트쇼를 둘러보는 방문이 일반적입니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Vivid_Lights_Sydney_%2818358343820%29.jpg/1280px-Vivid_Lights_Sydney_%2818358343820%29.jpg"
+    },
+    "taipei-new-year-fireworks-2026": {
+      "id": "taipei-new-year-fireworks-2026",
+      "slug": "taipei",
+      "title": "타이베이 101 새해 불꽃",
+      "titleEn": "Taipei New Year's Party & 101 fireworks",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01",
+      "detailOverview": "타이베이시 관광전파국 FAQ 기준 2027 타이베이 새해맞이 행사는 2026년 12월 31일 19시부터 2027년 1월 1일 01시까지 시청 앞 시민광장·101 불꽃 카운트다운이 진행됩니다."
     },
     "tokyo-sakura-season-2027": {
       "id": "tokyo-sakura-season-2027",
@@ -284,6 +446,15 @@ export default {
       "endDate": "2027-06-30",
       "detailOverview": "9월부터 익년 6월까지 이어지는 오페라·발레·콘서트 시즌입니다. 전체 기간 숙박보다 공연 일정에 맞춘 2~4박 방문이 일반적이며, 관람하려는 작품·날짜를 먼저 정한 뒤 숙소를 잡는 것이 좋습니다.",
       "heroImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Wien_-_Staatsoper%2C_Zuschauerraum_mit_B%C3%BChne.JPG/1280px-Wien_-_Staatsoper%2C_Zuschauerraum_mit_B%C3%BChne.JPG"
+    },
+    "warsaw-christmas-market-2026": {
+      "id": "warsaw-christmas-market-2026",
+      "slug": "warsaw",
+      "title": "바르샤바 Jarmark Warszawski",
+      "titleEn": "Jarmark Warszawski (Christmas market)",
+      "startDate": "2026-11-20",
+      "endDate": "2027-01-06",
+      "detailOverview": "Jarmark Warszawski 공식 사이트 기준 II 에디션은 2026년 11월 20일부터 2027년 1월 6일까지 디파일라드 광장에서 열립니다."
     }
   },
   "places": {
@@ -303,6 +474,18 @@ export default {
       "name": "바르셀로나",
       "name_en": "Barcelona"
     },
+    "berlin": {
+      "name": "베를린",
+      "name_en": "Berlin"
+    },
+    "chicago": {
+      "name": "시카고",
+      "name_en": "Chicago"
+    },
+    "copenhagen": {
+      "name": "코펜하겐",
+      "name_en": "Copenhagen"
+    },
     "dubai": {
       "name": "두바이",
       "name_en": "Dubai"
@@ -314,6 +497,10 @@ export default {
     "hanoi": {
       "name": "하노이",
       "name_en": "Hanoi"
+    },
+    "helsinki": {
+      "name": "헬싱키",
+      "name_en": "Helsinki"
     },
     "hong-kong": {
       "name": "홍콩",
@@ -339,9 +526,21 @@ export default {
       "name": "로스앤젤레스",
       "name_en": "Los Angeles"
     },
+    "macau": {
+      "name": "마카오",
+      "name_en": "Macau"
+    },
+    "madeira": {
+      "name": "마데이라",
+      "name_en": "Madeira"
+    },
     "marrakech": {
       "name": "마라케시",
       "name_en": "Marrakech"
+    },
+    "melbourne": {
+      "name": "멜버른",
+      "name_en": "Melbourne"
     },
     "munich": {
       "name": "뮌헨",
@@ -351,9 +550,17 @@ export default {
       "name": "뉴욕",
       "name_en": "New York"
     },
+    "osaka": {
+      "name": "오사카",
+      "name_en": "Osaka"
+    },
     "paris": {
       "name": "파리",
       "name_en": "Paris"
+    },
+    "phuket": {
+      "name": "푸켓",
+      "name_en": "Phuket"
     },
     "prague": {
       "name": "프라하",
@@ -379,9 +586,17 @@ export default {
       "name": "싱가포르",
       "name_en": "Singapore"
     },
+    "stockholm": {
+      "name": "스톡홀름",
+      "name_en": "Stockholm"
+    },
     "sydney": {
       "name": "시드니",
       "name_en": "Sydney"
+    },
+    "taipei": {
+      "name": "타이베이",
+      "name_en": "Taipei"
     },
     "tokyo": {
       "name": "도쿄",
@@ -390,6 +605,10 @@ export default {
     "vienna": {
       "name": "빈",
       "name_en": "Vienna"
+    },
+    "warsaw": {
+      "name": "바르샤바",
+      "name_en": "Warsaw"
     }
   }
 };

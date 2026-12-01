@@ -1,0 +1,171 @@
+{
+  "verifiedAt": "2026-12-01",
+  "window": "2026-12-01 .. 2027-01-31",
+  "keptCount": 19,
+  "droppedCount": 2,
+  "dropped": [
+    {
+      "id": "auckland-anniversary-regatta-2027",
+      "reasonKo": "공식 regatta.org.nz는 2027년 2월 1일(월)로 안내하며, 요청 윈도(2026-12~2027-01) 밖입니다."
+    },
+    {
+      "id": "cape-town-minstrel-carnival-2027",
+      "reasonKo": "City of Cape Town 공식 보도자료(2026-10-21)는 「전통적인 1월 2일」만 명시하고 2027년 날짜 문구가 없습니다."
+    }
+  ],
+  "events": [
+    {
+      "id": "edinburgh-hogmanay-2026",
+      "sourceUrl": "https://www.edinburghshogmanay.com/",
+      "dateTextQuoted": "Celebrations kick off on 29 December 2026 … Ring in 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-01"
+    },
+    {
+      "id": "berlin-gendarmenmarkt-christmas-2026",
+      "sourceUrl": "https://www.visitberlin.de/en/christmas-market-weihnachtszauber-gendarmenmarkt-berlin",
+      "dateTextQuoted": "23 November – 31 December 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-23",
+      "endDate": "2026-12-31"
+    },
+    {
+      "id": "london-nydp-2027",
+      "sourceUrl": "https://londonparade.com/parade-location-timing/",
+      "dateTextQuoted": "Friday, the 1st of January 2027 · Timing: 1 pm- 4:30 pm",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-01"
+    },
+    {
+      "id": "new-york-times-square-nye-2026",
+      "sourceUrl": "https://www.timessquarenyc.org/nye/nye-faq",
+      "dateTextQuoted": "As we approach New Year's Eve 2027 … Thursday, December 31, 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01"
+    },
+    {
+      "id": "chicago-christkindlmarket-2026",
+      "sourceUrl": "https://www.christkindlmarket.com/daleyplaza/",
+      "dateTextQuoted": "November 20 – December 24, 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-20",
+      "endDate": "2026-12-24"
+    },
+    {
+      "id": "melbourne-australian-open-2027",
+      "sourceUrl": "https://ausopen.com/articles/news/australian-open-2027-dates-announced",
+      "dateTextQuoted": "10 January 2027 to 31 January 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-31"
+    },
+    {
+      "id": "taipei-new-year-fireworks-2026",
+      "sourceUrl": "https://www.tpedoit.gov.taipei/News_Content.aspx?n=4F905810069A3EC5&s=EA01A7B819F22AE9&sms=87415A8B9CE81B16",
+      "sourceUrlEn": "https://2027newyear.travel.taipei/en/",
+      "dateTextQuoted": "115年12月31日晚間7時至116年1月1日凌晨1時",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01"
+    },
+    {
+      "id": "macau-light-festival-2026",
+      "sourceUrl": "https://lum.macaotourism.gov.mo/en/",
+      "dateTextQuoted": "5 December 2026 – 10 January 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-05",
+      "endDate": "2027-01-10"
+    },
+    {
+      "id": "singapore-marina-bay-countdown-2026",
+      "sourceUrl": "https://www.marinabaycountdown.gov.sg/about/marina-bay-singapore-countdown-2027/",
+      "dateTextQuoted": "Singapore ushers in 2027 … fireworks … from 10:30pm … into the first minutes of 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01"
+    },
+    {
+      "id": "dubai-dsf-2026",
+      "sourceUrl": "https://www.visitdubai.com/en/dubai-shopping-festival-2027",
+      "dateTextQuoted": "4 December 2026 – 17 January 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-04",
+      "endDate": "2027-01-17"
+    },
+    {
+      "id": "osaka-midosuji-illumination-2026",
+      "sourceUrl": "https://hikari-kyoen.com/en/core/midosuji/",
+      "dateTextQuoted": "November 3, 2026 – December 31, 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-03",
+      "endDate": "2026-12-31"
+    },
+    {
+      "id": "copenhagen-jul-markets-2026",
+      "sourceUrl": "https://www.tivoli.dk/en/opening-hours-and-seasons/christmas-in-tivoli",
+      "dateTextQuoted": "13 November 2026 - 3 January 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-13",
+      "endDate": "2027-01-03"
+    },
+    {
+      "id": "phuket-kings-cup-regatta-2026",
+      "sourceUrl": "https://kingscup.com/",
+      "dateTextQuoted": "5–12 December 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-12"
+    },
+    {
+      "id": "rome-piazza-navona-market-2026",
+      "sourceUrl": "https://www.comune.roma.it/web/it/evento-assessorato-attivita-produttive-pari-opportunita/festa-di-piazza-navona-2025-2026.page",
+      "dateTextQuoted": "Le iniziative … nella … Festa della Befana, nel periodo compreso tra il 1° dicembre 2026 e il 6 gennaio 2027 (Albo DD rep. QH/435/2026 del 09/10/2026)",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-01",
+      "endDate": "2027-01-06"
+    },
+    {
+      "id": "paris-champs-elysees-lights-2026",
+      "sourceUrl": "https://parisjetaime.com/eng/event/illuminations-des-champs-elysees-e221",
+      "dateTextQuoted": "From 22 November 2026 to 4 January 2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-22",
+      "endDate": "2027-01-04"
+    },
+    {
+      "id": "warsaw-christmas-market-2026",
+      "sourceUrl": "https://www.jarmark.waw.pl/",
+      "dateTextQuoted": "20.11.2026 – 06.01.2027",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-20",
+      "endDate": "2027-01-06"
+    },
+    {
+      "id": "stockholm-lucia-celebrations-2026",
+      "sourceUrl": "https://storkyrkanskammarkor.se/en/concerts/st-lucia-celebrations-in-the-stockholm-cathedral/",
+      "dateTextQuoted": "Sunday, December 13, 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-13",
+      "endDate": "2026-12-13"
+    },
+    {
+      "id": "helsinki-st-thomas-christmas-2026",
+      "sourceUrl": "https://www.myhelsinki.fi/en/events/helsinki-christmas-market",
+      "dateTextQuoted": "27 Nov – 22 Dec 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-11-27",
+      "endDate": "2026-12-22"
+    },
+    {
+      "id": "madeira-new-year-fireworks-2026",
+      "sourceUrl": "https://www.visitmadeira.com/en/whats-on/events/christmas-and-new-year-festivities/",
+      "dateTextQuoted": "1 December 2026 to 10 January 2027; New Year's Eve fireworks 31 December 2026",
+      "fetchedAt": "2026-12-01",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01"
+    }
+  ]
+}
