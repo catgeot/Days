@@ -2301,7 +2301,8 @@
     "headlineRegion": "{{region}} · {{count}}",
     "badge": {
       "ongoing": "Ongoing",
-      "upcoming": "Opening soon"
+      "upcoming": "Opening soon",
+      "ended": "Ended event"
     },
     "empty": "No events in this region yet.",
     "card": {
@@ -2321,6 +2322,8 @@
     "seoTitle": "{{title}} — World events — GATEO",
     "seoDescription": "Event dates, stays, and planner links for world events on GATEO",
     "backToHub": "All events",
+    "endedBadge": "Ended event",
+    "nextSeasonTbd": "Next season TBD",
     "overview": "About this event",
     "highlights": "Highlights",
     "typeGuide": "Event type guide",
