@@ -33,7 +33,7 @@ test('past events excluded from hub filter', () => {
 });
 
 test('hub region list has no past events as of 2026-11-22 KST', () => {
-  const all = getWorldEventsForHubRegion('all');
+  const all = getWorldEventsForHubRegion('all', KST_TODAY);
   assert.ok(all.length >= 20);
   assert.ok(all.length <= 22);
   for (const event of all) {
@@ -95,17 +95,17 @@ test('filterWorldEventsForHub keeps upcoming and ongoing only', () => {
 test('place slug lists exclude past events like hub (2026-11-22 KST)', () => {
   const pastOnlySlugs = ['munich', 'istanbul', 'edinburgh', 'london'];
   for (const slug of pastOnlySlugs) {
-    const events = getWorldEventsForSlug(slug);
+    const events = getWorldEventsForSlug(slug, KST_TODAY);
     assert.equal(events.length, 0, `${slug} place list empty when only past events`);
     for (const event of events) {
       assert.notEqual(getWorldEventTimelineBucket(event, KST_TODAY), 'past', event.id);
     }
   }
 
-  const munichIds = getWorldEventsForSlug('munich').map((e) => e.id);
+  const munichIds = getWorldEventsForSlug('munich', KST_TODAY).map((e) => e.id);
   assert.ok(!munichIds.includes('munich-oktoberfest-2026'));
 
-  const vienna = getWorldEventsForSlug('vienna');
+  const vienna = getWorldEventsForSlug('vienna', KST_TODAY);
   assert.ok(vienna.length >= 1, 'vienna has active events for place rail');
   assert.ok(
     vienna.some((e) => e.id === 'vienna-staatsoper-season-2026'),

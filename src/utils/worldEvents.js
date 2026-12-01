@@ -56,11 +56,11 @@ export function getWorldEventById(eventId) {
  * @param {string | null | undefined} slug
  * @returns {WorldEvent[]}
  */
-export function getWorldEventsForSlug(slug) {
+export function getWorldEventsForSlug(slug, todayYmd) {
   const key = String(slug || '').trim().toLowerCase();
   if (!key) return [];
   const list = eventsBySlug.get(key) ?? [];
-  return filterWorldEventsForHub(list);
+  return filterWorldEventsForHub(list, todayYmd);
 }
 
 /**
@@ -265,9 +265,9 @@ export function getWorldEventRegionId(event) {
  * @param {string | null | undefined} regionId — `all` or empty = 전체
  * @returns {WorldEvent[]}
  */
-export function getWorldEventsForHubRegion(regionId) {
-  const events = [...filterWorldEventsForHub(worldEventsData.events ?? [])].sort(
-    compareWorldEventsForHubList,
+export function getWorldEventsForHubRegion(regionId, todayYmd) {
+  const events = [...filterWorldEventsForHub(worldEventsData.events ?? [], todayYmd)].sort(
+    (a, b) => compareWorldEventsForHubList(a, b, todayYmd),
   );
   const key = String(regionId || '').trim();
   if (!key || key === 'all') return events;
