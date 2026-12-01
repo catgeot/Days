@@ -33,7 +33,7 @@ test('past events excluded from hub filter', () => {
 });
 
 test('hub region list has no past events as of 2026-11-22 KST', () => {
-  const all = getWorldEventsForHubRegion('all');
+  const all = getWorldEventsForHubRegion('all', KST_TODAY);
   assert.ok(all.length >= 20);
   assert.ok(all.length <= 22);
   for (const event of all) {

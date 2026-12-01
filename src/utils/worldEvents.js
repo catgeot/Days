@@ -6,6 +6,7 @@ import {
   compareWorldEventsForList,
   filterWorldEventsForHub,
 } from '../shared/worldEventTimeline.js';
+import { todayYmdKst } from '../shared/tripWindow.js';
 
 /** @typedef {import('../../scripts/lib/world-event-schema.mjs').WorldEventOverride} WorldEvent */
 
@@ -265,9 +266,9 @@ export function getWorldEventRegionId(event) {
  * @param {string | null | undefined} regionId — `all` or empty = 전체
  * @returns {WorldEvent[]}
  */
-export function getWorldEventsForHubRegion(regionId) {
-  const events = [...filterWorldEventsForHub(worldEventsData.events ?? [])].sort(
-    compareWorldEventsForHubList,
+export function getWorldEventsForHubRegion(regionId, todayYmd = todayYmdKst()) {
+  const events = [...filterWorldEventsForHub(worldEventsData.events ?? [], todayYmd)].sort((a, b) =>
+    compareWorldEventsForHubList(a, b, todayYmd),
   );
   const key = String(regionId || '').trim();
   if (!key || key === 'all') return events;
