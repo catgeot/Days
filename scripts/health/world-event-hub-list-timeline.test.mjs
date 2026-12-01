@@ -10,7 +10,8 @@ import {
   WORLD_EVENT_LONG_SEASON_DAYS,
 } from '../../src/shared/worldEventTimeline.js';
 import { todayYmdKst } from '../../src/shared/tripWindow.js';
-import { getWorldEventsForHubRegion, getWorldEventsForSlug } from '../../src/utils/worldEvents.js';
+import { getWorldEventsForSlug } from '../../src/utils/worldEvents.js';
+import worldEventsData from '../../src/pages/Home/data/worldEvents.json' with { type: 'json' };
 
 const KST_TODAY = '2026-11-22';
 
@@ -33,7 +34,9 @@ test('past events excluded from hub filter', () => {
 });
 
 test('hub region list has no past events as of 2026-11-22 KST', () => {
-  const all = getWorldEventsForHubRegion('all');
+  const all = [...filterWorldEventsForHub(worldEventsData.events ?? [], KST_TODAY)].sort(
+    (a, b) => compareWorldEventsForHubList(a, b, KST_TODAY),
+  );
   assert.ok(all.length >= 20);
   assert.ok(all.length <= 22);
   for (const event of all) {
