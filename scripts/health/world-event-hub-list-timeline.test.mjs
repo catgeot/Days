@@ -34,8 +34,9 @@ test('past events excluded from hub filter', () => {
 
 test('hub region list has no past events as of 2026-11-22 KST', () => {
   const all = getWorldEventsForHubRegion('all');
-  assert.ok(all.length >= 20);
-  assert.ok(all.length <= 22);
+  assert.ok(all.length >= 35);
+  assert.ok(all.length <= 40);
+  assert.equal(all.length, 38, 'hub active count at 2026-11-22 after dec-jan SSOT batch');
   for (const event of all) {
     assert.notEqual(getWorldEventTimelineBucket(event, KST_TODAY), 'past', event.id);
     const badge = getWorldEventHubBadgeKind(event, KST_TODAY);
@@ -93,7 +94,7 @@ test('filterWorldEventsForHub keeps upcoming and ongoing only', () => {
 });
 
 test('place slug lists exclude past events like hub (2026-11-22 KST)', () => {
-  const pastOnlySlugs = ['munich', 'istanbul', 'edinburgh', 'london'];
+  const pastOnlySlugs = ['munich', 'istanbul'];
   for (const slug of pastOnlySlugs) {
     const events = getWorldEventsForSlug(slug);
     assert.equal(events.length, 0, `${slug} place list empty when only past events`);
@@ -104,6 +105,13 @@ test('place slug lists exclude past events like hub (2026-11-22 KST)', () => {
 
   const munichIds = getWorldEventsForSlug('munich').map((e) => e.id);
   assert.ok(!munichIds.includes('munich-oktoberfest-2026'));
+
+  const edinburghIds = getWorldEventsForSlug('edinburgh').map((e) => e.id);
+  assert.ok(edinburghIds.includes('edinburgh-hogmanay-2026'));
+  assert.ok(!edinburghIds.includes('edinburgh-fringe-2026'));
+
+  const londonIds = getWorldEventsForSlug('london').map((e) => e.id);
+  assert.ok(londonIds.includes('london-nydp-2027'));
 
   const vienna = getWorldEventsForSlug('vienna');
   assert.ok(vienna.length >= 1, 'vienna has active events for place rail');
