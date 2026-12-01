@@ -70,3 +70,14 @@ export function resolveExploreMonthlyPickDesktopColClass(index) {
   }
   return 'col-span-6';
 }
+
+/** Cards past the six-slot mosaic stay visible. The first six rows are unchanged. */
+export function exploreMonthlyPickDesktopExtraSlots(cardCount) {
+  const used = EXPLORE_MONTHLY_PICK_DESKTOP_ROWS.flat().length;
+  const count = Number(cardCount) || 0;
+  const slots = [];
+  for (let index = used; index < count; index += 1) {
+    slots.push({ index, colClass: 'col-span-3', variant: 'mid' });
+  }
+  return slots;
+}

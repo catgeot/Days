@@ -5,6 +5,7 @@ import {
   EXPLORE_MONTHLY_PICK_DESKTOP_ROW_CLASS,
   EXPLORE_MONTHLY_PICK_DESKTOP_ROWS,
   EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS,
+  exploreMonthlyPickDesktopExtraSlots,
   resolveExploreMonthlyPickLayoutBGridClass,
   resolveExploreMonthlyPickLayoutBVariant,
 } from './exploreMonthlyGridLayout.js';
@@ -14,6 +15,7 @@ const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
   const desktop = useExploreMonthlyPickDesktopLayout();
 
   if (desktop) {
+    const extraSlots = exploreMonthlyPickDesktopExtraSlots(cards.length);
     return (
       <div data-testid="explore-v2-monthly-layout-b" className="w-full min-w-0">
         <div
@@ -49,6 +51,32 @@ const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
               })}
             </div>
           ))}
+          {extraSlots.length > 0 ? (
+            <div
+              data-testid="explore-v2-monthly-desktop-row-extra"
+              className={EXPLORE_MONTHLY_PICK_DESKTOP_ROW_CLASS}
+              data-row-kind="extra"
+            >
+              {extraSlots.map(({ index, colClass, variant }) => {
+                const card = cards[index];
+                if (!card) return null;
+                const slug = String(card.spot?.slug || card.entry?.slug || '').toLowerCase();
+                return (
+                  <ExploreMonthlyPickItem
+                    key={card.spot?.id ?? card.entry?.slug ?? slug}
+                    spot={card.spot}
+                    entry={card.entry}
+                    imageUrl={card.imageUrl}
+                    onSelect={onSelectSpot}
+                    variant={variant}
+                    pickIndex={index}
+                    desktop
+                    className={colClass}
+                  />
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
     );

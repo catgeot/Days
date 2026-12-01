@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   EXPLORE_MONTHLY_PICK_DESKTOP_ROWS,
+  exploreMonthlyPickDesktopExtraSlots,
   resolveExploreMonthlyPickDesktopVariant,
   resolveExploreMonthlyPickLayoutBGridClass,
   resolveExploreMonthlyPickLayoutBVariant,
@@ -107,4 +108,9 @@ test('(g) desktop mapping follows array order 1–6 without jeju slot exception'
   );
   assert.equal(resolveExploreMonthlyPickDesktopVariant(3), 'mid');
   assert.notEqual(resolveExploreMonthlyPickDesktopVariant(3), 'wide');
+  assert.deepEqual(exploreMonthlyPickDesktopExtraSlots(6), []);
+  assert.deepEqual(
+    exploreMonthlyPickDesktopExtraSlots(8).map((slot) => slot.index),
+    [6, 7],
+  );
 });
