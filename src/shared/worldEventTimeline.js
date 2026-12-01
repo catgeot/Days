@@ -122,11 +122,12 @@ export function compareWorldEventsForList(a, b, todayYmd = todayYmdIso()) {
 /**
  * @param {{ startDate?: string, endDate?: string }} event
  * @param {string} [todayYmd]
- * @returns {'ongoing' | 'upcoming' | null}
+ * @returns {'ongoing' | 'upcoming' | 'ended' | null}
  */
 export function getWorldEventHubBadgeKind(event, todayYmd = todayYmdKst()) {
   const bucket = getWorldEventTimelineBucket(event, todayYmd);
   if (bucket === 'upcoming') return 'upcoming';
   if (bucket === 'ongoing') return 'ongoing';
+  if (bucket === 'past') return 'ended';
   return null;
 }
