@@ -91,12 +91,12 @@ async function openFirstMonthlyDestination(page, width) {
 
 test('browser back from a monthly card returns the cards, not the place summary', async ({ page }, testInfo) => {
   const width = testInfo.project.use.viewport?.width ?? 390;
-  await openMonthlyHome(page, { decemberView: width >= 1280 });
+  await openMonthlyHome(page, { at: NOVEMBER_AT });
   const card = page.getByTestId('home-watch-card');
   await expect(card).toBeVisible({ timeout: 60_000 });
   await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
-  const monthKey = width >= 1280 ? '2026-12' : '2026-11';
-  const monthTitle = width >= 1280 ? '12월 여행지' : '11월 여행지';
+  const monthKey = '2026-11';
+  const monthTitle = '11월 여행지';
   await expect(card).toHaveAttribute('data-month-key', monthKey);
   await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
 

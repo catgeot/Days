@@ -34,7 +34,7 @@ test('past events excluded from hub filter', () => {
 
 test('hub region list has no past events as of 2026-11-22 KST', () => {
   const all = getWorldEventsForHubRegion('all');
-  assert.ok(all.length >= 19);
+  assert.ok(all.length >= 20);
   assert.ok(all.length <= 22);
   for (const event of all) {
     assert.notEqual(getWorldEventTimelineBucket(event, KST_TODAY), 'past', event.id);
