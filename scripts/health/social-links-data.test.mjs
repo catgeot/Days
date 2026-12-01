@@ -257,11 +257,11 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    '0b450729453e06fbac104fac2fa79f1bc82594d8dce1e963068ab80fc4417424',
+    'a1028750b927cd6efc436b435beb28cb57e8c4a5004dccaaaa41b8c828fcf8a6',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.rows.length, 39);
+  assert.equal(parsed.rows.length, 40);
   const built = buildSocialLinkCards(parsed.rows);
   assert.equal(built.ok, true);
   const catalog = loadSocialPlaceCatalog(root);
@@ -292,7 +292,9 @@ test('posted-links.md matches the published file and builds the live cards', () 
     reel06.targets.map((target) => target.slug),
     ['tour-127240', 'tour-128113', 'tour-990000000002'],
   );
-  assert.equal(cards.find((card) => card.campaignId === 'reel-08').targets[0].slug, 'hwaseong-fortress');
+  const reel08 = cards.find((card) => card.campaignId === 'reel-08');
+  assert.equal(reel08.targets[0].slug, 'hwaseong-fortress');
+  assert.equal(reel08.region, '경기 수원');
   const reel14 = cards.find((card) => card.campaignId === 'reel-14');
   assert.equal(reel14?.targets[0]?.slug, 'tour-126201');
   assert.equal(
