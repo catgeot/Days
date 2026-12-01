@@ -48,7 +48,7 @@ SELECT
     "pre_travel": [
       {
         "title": "MigraCheck 사전 등록 (선택)",
-        "url": "https://www.gob.pe/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck",
+        "url": "https://www.gob.pe/en/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck",
         "cost": null
       }
     ],
@@ -58,7 +58,7 @@ SELECT
     },
     "flight": {
       "advice": "**항공권**\n- 도착 공항은 [@리마 국제공항(Lima Airport, LIM)@]이에요. 티켓 최종 도착 코드가 LIM인지 확인해 주세요.\n- 인천·아시아에서 오는 편은 경유가 많아요.",
-      "url": "https://www.lima-airport.com/"
+      "url": "https://www.lima-airport.com/en/"
     },
     "accommodation": {
       "advice": "**머무를 동네**\n- 첫 숙소로 많이 고르는 곳은 [@미라플로레스(Miraflores)@]예요. 역사 중심은 [@리마 역사 구시가(Centro Histórico de Lima)@] 쪽이에요.",
