@@ -1,8 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { TRAVEL_SPOTS } from '../pages/Home/data/travelSpots.js';
 import {
   TRAVEL_SPOT_PLACE_ID_ALIASES,
   TRAVEL_SPOT_PLACE_ID_BLOCKLIST,
 } from '../../scripts/data/travel-spot-place-id-aliases.mjs';
+
+const TRAVEL_SPOTS_LIST_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../pages/Home/data/travelSpots-list.json',
+);
+
+function loadSearchKeysBySlug() {
+  const bySlug = new Map();
+  try {
+    const list = JSON.parse(readFileSync(TRAVEL_SPOTS_LIST_PATH, 'utf8'));
+    for (const row of list) {
+      if (!row?.slug) continue;
+      const keys = new Set([row.slug, row.name, row.name_en, ...(row.searchKeys || [])]);
+      bySlug.set(row.slug, keys);
+    }
+  } catch {
+    /* ignore */
+  }
+  return bySlug;
+}
 
 const STRIP_SUFFIX_RE = /\s*(제도|국립공원|국립\s*공원|호수|섬|기지|station|시|군|주)\s*$/gi;
 const STRIP_INFIX_RE = /\s*(제도|국립공원|국립\s*공원)\s*/gi;
@@ -90,7 +114,15 @@ export function buildSpotLookup(spots = TRAVEL_SPOTS, { includeKeywords = true }
     add(spot.name_en, spot, { force: true });
   }
 
-  // 3) 명시 별칭 — 최우선 (접미사 strip 없이 등록: 다윈섬≠다윈)
+  // 3) travelSpots-list searchKeys
+  const searchBySlug = loadSearchKeysBySlug();
+  for (const spot of spots) {
+    for (const k of searchBySlug.get(spot.slug) || []) {
+      add(k, spot, { force: true, stripGeoSuffix: false });
+    }
+  }
+
+  // 4) 명시 별칭 — 최우선 (접미사 strip 없이 등록: 다윈섬≠다윈)
   for (const [placeId, slug] of Object.entries(TRAVEL_SPOT_PLACE_ID_ALIASES)) {
     const spot = bySlug.get(slug);
     if (!spot) continue;
