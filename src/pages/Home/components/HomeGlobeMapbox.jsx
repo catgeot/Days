@@ -134,6 +134,10 @@ import {
   waitForGlobeIntroPaintDeferral,
   maybeWriteGlobeIntroSeen,
 } from '../lib/globeFlytoIntroGate.js';
+import {
+  clearGlobeIntroWatchArrivalSlug,
+  setGlobeIntroWatchArrivalSlug,
+} from '../lib/globeIntroHomeWatch.js';
 import { passesGlobeTierPolicy } from '../lib/globeSpotVisibility';
 import { flushCurationGlobeSyncIfPending } from '../lib/curationPlaceBridge.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -2845,7 +2849,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [globeMode, pauseRender, tryRevealGlobeOverlays, tryResumeAutoRotate]);
 
   useEffect(() => {
-    if (!globeIntroGate.run) return undefined;
+    if (!globeIntroGate.run) {
+      clearGlobeIntroWatchArrivalSlug();
+      return undefined;
+    }
     const onUser = (event) => {
       if (isGlobeIntroSkipTarget(event)) return;
       globeIntroPreemptedRef.current = true;
@@ -2938,6 +2945,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             setGlobeIntroSkipVisible(false);
             return;
           }
+          setGlobeIntroWatchArrivalSlug(decision.destination?.slug);
           if (typeof window !== 'undefined') {
             window.__gateoGlobeIntroTarget = decision.destination;
           }
@@ -3043,6 +3051,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
     return () => {
       disposed = true;
+      clearGlobeIntroWatchArrivalSlug();
       if (fallbackId) window.clearTimeout(fallbackId);
       if (giveUpId) window.clearTimeout(giveUpId);
       if (idleHook) {
