@@ -225,3 +225,17 @@ export function exploreV2MonthlyPickPreviewHeadline(monthKey) {
 export function monthlyPickHeadingMonthNumber(monthKey) {
   return Number(String(monthKey || '').split('-')[1]) || 0;
 }
+
+/** @param {{ monthKey: string, month: number, isPreview: boolean }} option */
+export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (option.isPreview) {
+    if (isEn) return `Preview ${option.month}`;
+    return `${option.month}월 미리 보기`;
+  }
+  if (isEn) return String(option.month);
+  return `${option.month}월`;
+}
