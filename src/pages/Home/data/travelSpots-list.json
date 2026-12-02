@@ -1208,10 +1208,10 @@
     "searchKeys": [
       "patagonia",
       "파타고니아",
-      "northern patagonia",
+      "patagonia (northern)",
       "patagonia",
       "patagonia",
-      "northernpatagonia"
+      "patagonia(northern)"
     ],
     "country_en": "Argentina"
   },
@@ -3736,10 +3736,10 @@
     "searchKeys": [
       "tsushima",
       "대마도",
+      "tsushima (daemado)",
       "tsushima",
       "tsushima",
-      "tsushima",
-      "tsushima"
+      "tsushima(daemado)"
     ],
     "country_en": "Japan"
   },
@@ -4392,9 +4392,8 @@
     "searchKeys": [
       "khao-lak",
       "카오락",
+      "카오 락",
       "khao lak",
-      "khao lak",
-      "khaolak",
       "khaolak"
     ],
     "country_en": "Thailand"
