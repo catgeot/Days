@@ -107,6 +107,75 @@ export function resolveKoreaProvinceCatalogHub(name) {
   return null;
 }
 
+function officialProvinceKoName(query) {
+  const queries = expandKoreaAdminPlaceQueries(query);
+  for (const q of queries) {
+    const exact = PROVINCE_KO.find((ko) => compactKey(ko) === compactKey(q));
+    if (exact) return exact;
+  }
+  let best = '';
+  for (const q of queries) {
+    const bare = stripKoreaAdminSuffix(q);
+    if (bare.length < 2) continue;
+    for (const ko of PROVINCE_KO) {
+      if (stripKoreaAdminSuffix(ko) === bare && ko.length > best.length) best = ko;
+    }
+  }
+  return best;
+}
+
+function provinceEnglishLabel(officialKo) {
+  const slugs = PROVINCE_EN.filter(([, ko]) => ko === officialKo).map(([en]) => en);
+  const slug = slugs.find((en) => en.endsWith('-do')) || slugs[0] || '';
+  if (!slug) return { slug: '', label: '' };
+  const label = slug
+    .split('-')
+    .filter(Boolean)
+    .map((part, index) =>
+      index > 0 && part === 'do' ? 'do' : part.charAt(0).toUpperCase() + part.slice(1),
+    )
+    .join('-');
+  return { slug, label };
+}
+
+/**
+ * 도 검색인데 카탈로그 허브 표기가 시(제주시)이면 Enter용 도 카드.
+ * 허브 이름 그대로(제주시·부산)는 null — 기존 도시 선택으로 보낸다.
+ * @param {string | null | undefined} query
+ */
+export function buildProvinceCityHubMismatchEnterPin(query) {
+  const q = String(query || '').trim();
+  if (!q || !isKoreaProvinceLevelName(q)) return null;
+  const hub = resolveKoreaProvinceCatalogHub(q);
+  if (!hub?.hubId) return null;
+  const hubName = String(hub.name || '').trim();
+  if (!/시$/u.test(hubName)) return null;
+  if (compactKey(q) === compactKey(hubName)) return null;
+  const official = officialProvinceKoName(q);
+  if (!official || compactKey(official) === compactKey(hubName)) return null;
+  const { slug, label } = provinceEnglishLabel(official);
+  if (!slug || !label) return null;
+  const lat = Number(hub.lat);
+  const lng = Number(hub.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return {
+    id: `visited-${slug}`,
+    slug,
+    place_id: slug,
+    kind: 'city',
+    badge: '장소',
+    name: official,
+    name_en: label,
+    name_ko: official,
+    country: hub.country || '대한민국',
+    country_en: hub.country_en || 'South Korea',
+    lat,
+    lng,
+    source: 'visited',
+    uiPlace: true,
+  };
+}
+
 /**
  * TourAPI 행 — title이 시·도명이고 POI 허브가 아니면 Enter는 홈(강원도→2714533 방지).
  * @param {object | null | undefined} pin

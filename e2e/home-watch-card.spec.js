@@ -21,7 +21,11 @@ async function box(locator) {
   return raw;
 }
 
-async function gotoHome(page, path = '/') {
+/** 2026-11-25 12:00 KST. `MONTHLY_PICKS['2026-11']` starts with kyoto; the real clock rolls the card on the 1st. */
+const NOVEMBER_KST = '2026-11-25T03:00:00.000Z';
+
+async function gotoHome(page, path = '/', time) {
+  if (time) await page.clock.install({ time: new Date(time) });
   await page.addInitScript(() => {
     window.__gateoGaEvents = window.__gateoGaEvents || [];
   });
@@ -248,8 +252,9 @@ test.describe('home watch card', () => {
   });
 
   test('destination click routes and the card hides on the place', async ({ page }) => {
-    await gotoHome(page);
+    await gotoHome(page, '/', NOVEMBER_KST);
     const slot = page.getByTestId('home-watch-slot-destination').first();
+    await expect(slot.locator('a')).toHaveAttribute('href', /\/place\/kyoto\?monthly=2026-11/);
     await slot.locator('a').click();
     await expect(page).toHaveURL(/\/place\/kyoto/, { timeout: 30_000 });
     await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
@@ -289,7 +294,7 @@ test.describe('home watch card', () => {
         ]),
       );
     });
-    await gotoHome(page);
+    await gotoHome(page, '/', NOVEMBER_KST);
     const badge = page.getByTestId('home-watch-reviewer').first();
     await expect(badge).toHaveText('야경렌즈');
     await badge.click();
@@ -327,7 +332,7 @@ test.describe('home watch card', () => {
   });
 
   test('hides for explore, MOONi, the place card, and a site notice', async ({ page }) => {
-    await gotoHome(page);
+    await gotoHome(page, '/', NOVEMBER_KST);
     await page.evaluate(() => {
       const notice = document.createElement('div');
       notice.setAttribute('data-site-update-notice', '');
@@ -347,7 +352,9 @@ test.describe('home watch card', () => {
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('home-watch-card')).toBeVisible();
-    await page.getByTestId('home-watch-slot-destination').first().locator('a').click();
+    const dest = page.getByTestId('home-watch-slot-destination').first();
+    await expect(dest.locator('a')).toHaveAttribute('href', /\/place\/kyoto\?monthly=2026-11/);
+    await dest.locator('a').click();
     await expect(page).toHaveURL(/\/place\/kyoto/);
     await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
   });

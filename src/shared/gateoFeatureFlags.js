@@ -50,8 +50,12 @@ export const GATEO_ENV_FLAG_NAMES = {
   SOCIAL_LIKES: 'VITE_GATEO_SOCIAL_LIKES',
   /** Home watch card month title, next-month text switch, and lower placement. Default off. */
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
+  /** Explore monthly row — in-row month text switch (replaces dual sections). Default off. */
+  EXPLORE_MONTHLY_PICKER: 'VITE_GATEO_EXPLORE_MONTHLY_PICKER',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
+  /** Home globe fly-to intro. Default off. `?globe_intro=1` previews it. */
+  GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
   /** Place card / gallery / review — Google Maps directions CTA. Default off. `?place_directions=1` previews. */
   PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
 };
@@ -367,9 +371,41 @@ export function isGateoHomeMonthlySwitchEnabled(search) {
   return isHomeMonthlySwitchQueryEnabled(source);
 }
 
+export const EXPLORE_MONTHLY_PICKER_QUERY_PARAM = 'monthly_picker';
+
+/** @param {string | null | undefined} search */
+export function isExploreMonthlyPickerQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      EXPLORE_MONTHLY_PICKER_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** Explore /explore monthly text picker. Default off. `?monthly_picker=1` previews without env. */
+export function isGateoExploreMonthlyPickerEnabled(search) {
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER)) return true;
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return isExploreMonthlyPickerQueryEnabled(source);
+}
+
 /** Airport pickup booking row on overseas arrival → lodging legs. Default off. */
 export function isGateoAirportPickupLinksEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.AIRPORT_PICKUP_LINKS);
+}
+
+/** Home globe fly-in intro. Default off. Preview query lives in globeFlytoIntroGate. */
+export function isGateoGlobeIntroEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.GLOBE_INTRO);
 }
 
 export const PLACE_DIRECTIONS_QUERY_PARAM = 'place_directions';
