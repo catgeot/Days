@@ -162,6 +162,136 @@ export function hasDirectionsTarget(target) {
  * }} target
  * @returns {string}
  */
+const GATEO_NAVER_APPNAME = 'https://www.gateo.kr';
+
+export const NAVER_MAP_ANDROID_INSTALL_URL =
+  'https://play.google.com/store/apps/details?id=com.nhn.android.nmap';
+export const NAVER_MAP_IOS_INSTALL_URL = 'https://apps.apple.com/kr/app/id311867728';
+
+/**
+ * @param {unknown} country
+ */
+export function isSouthKoreaDirectionsCountry(country) {
+  return countryDirectionsMapKey(country) === 'KR';
+}
+
+/**
+ * @param {unknown} ua
+ */
+export function isMobileDirectionsUserAgent(ua) {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(String(ua ?? ''));
+}
+
+/**
+ * @param {unknown} ua
+ */
+export function naverMapInstallUrlForUserAgent(ua) {
+  const text = String(ua ?? '');
+  if (/Android/i.test(text)) return NAVER_MAP_ANDROID_INSTALL_URL;
+  if (/iPhone|iPad|iPod/i.test(text)) return NAVER_MAP_IOS_INSTALL_URL;
+  return NAVER_MAP_ANDROID_INSTALL_URL;
+}
+
+/**
+ * @param {{
+ *   lat?: number | null,
+ *   lng?: number | null,
+ *   name?: string,
+ * }} target
+ */
+function directionsCoordsOnly(target) {
+  const lat = parseCoord(target?.lat);
+  const lng = parseCoord(target?.lng);
+  if (lat == null || lng == null) return null;
+  const latFixed = Number(lat.toFixed(6));
+  const lngFixed = Number(lng.toFixed(6));
+  if (latFixed === 0 && lngFixed === 0) return null;
+  return { lat: latFixed, lng: lngFixed };
+}
+
+/**
+ * Naver Map web — destination-only (`-` start). Coords are lng,lat per map.naver.com/p/directions.
+ * @param {{
+ *   lat?: number | null,
+ *   lng?: number | null,
+ *   name?: string,
+ * }} target
+ * @returns {string}
+ */
+export function buildNaverMapWebDirectionsUrl(target) {
+  const coords = directionsCoordsOnly(target);
+  if (!coords) return '';
+  const name = String(target?.name ?? '').trim();
+  const nameSeg = name ? encodeURIComponent(name) : '';
+  return `https://map.naver.com/p/directions/-/${coords.lng},${coords.lat},${nameSeg},,/car`;
+}
+
+/**
+ * Naver Map app scheme — dlat/dlng only (no slat/slng → user current location in app).
+ * @param {{
+ *   lat?: number | null,
+ *   lng?: number | null,
+ *   name?: string,
+ * }} target
+ * @returns {string}
+ */
+export function buildNaverMapAppDirectionsUrl(target) {
+  const coords = directionsCoordsOnly(target);
+  if (!coords) return '';
+  const name = String(target?.name ?? '').trim();
+  const params = new URLSearchParams({
+    dlat: String(coords.lat),
+    dlng: String(coords.lng),
+    appname: GATEO_NAVER_APPNAME,
+  });
+  if (name) params.set('dname', name);
+  return `nmap://route/car?${params.toString()}`;
+}
+
+/**
+ * Kakao Map web — `/link/to/이름,위도,경도` (destination preset).
+ * @param {{
+ *   lat?: number | null,
+ *   lng?: number | null,
+ *   name?: string,
+ * }} target
+ * @returns {string}
+ */
+export function buildKakaoMapWebDirectionsUrl(target) {
+  const coords = directionsCoordsOnly(target);
+  if (!coords) return '';
+  const name = String(target?.name ?? '').trim() || '목적지';
+  return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${coords.lat},${coords.lng}`;
+}
+
+/**
+ * Kakao Map app — destination `ep` only (no `sp` → current location).
+ * @param {{
+ *   lat?: number | null,
+ *   lng?: number | null,
+ * }} target
+ * @returns {string}
+ */
+export function buildKakaoMapAppDirectionsUrl(target) {
+  const coords = directionsCoordsOnly(target);
+  if (!coords) return '';
+  const params = new URLSearchParams({
+    ep: `${coords.lat},${coords.lng}`,
+    by: 'CAR',
+  });
+  return `kakaomap://route?${params.toString()}`;
+}
+
+/** @deprecated Use buildNaverMapWebDirectionsUrl — kept for provider switch */
+export function buildNaverDirectionsUrl(target) {
+  return buildNaverMapWebDirectionsUrl(target ?? {});
+}
+
+/** @deprecated Use buildKakaoMapWebDirectionsUrl */
+export function buildKakaoDirectionsUrl(target) {
+  return buildKakaoMapWebDirectionsUrl(target ?? {});
+}
+
 export function buildGoogleDirectionsUrl(target) {
   const placeId = normalizePlaceId(target?.placeId);
   const address = String(target?.address ?? '').trim();
@@ -193,16 +323,6 @@ export function buildGoogleDirectionsUrl(target) {
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
-/** @returns {string} TODO(place-directions): Naver Map directions — not implemented */
-export function buildNaverDirectionsUrl() {
-  return '';
-}
-
-/** @returns {string} TODO(place-directions): Kakao Map directions — not implemented */
-export function buildKakaoDirectionsUrl() {
-  return '';
-}
-
 /**
  * Shared SSOT — outbound directions URL for a place pin / card target.
  * @param {{
@@ -231,9 +351,9 @@ export function buildDirectionsUrl(input) {
 
   switch (provider) {
     case 'naver':
-      return buildNaverDirectionsUrl(providerPayload);
+      return buildNaverMapWebDirectionsUrl(providerPayload);
     case 'kakao':
-      return buildKakaoDirectionsUrl(providerPayload);
+      return buildKakaoMapWebDirectionsUrl(providerPayload);
     case 'google':
     default:
       return buildGoogleDirectionsUrl(providerPayload);
