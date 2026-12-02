@@ -7,7 +7,10 @@ import {
   isExploreMonthlySectionInView,
   resolveExploreMonthlyScrollRoot,
 } from '../../lib/exploreMonthlySectionInView';
-import { measureExploreMonthlyPillMobileAnchor } from '../../lib/exploreMonthlyPillMobileLayout';
+import {
+  measureExploreMonthlyPillExploreAnchor,
+  measureExploreMonthlyPillMobileAnchor,
+} from '../../lib/exploreMonthlyPillMobileLayout';
 
 const ExploreMonthlyFloatingMonthPill = ({
   sectionRef,
@@ -15,6 +18,7 @@ const ExploreMonthlyFloatingMonthPill = ({
   selectedMonthKey,
   onSelectMonth,
   language = 'ko',
+  anchorMode = 'explore',
 }) => {
   const listboxId = useId();
   const pillRef = useRef(null);
@@ -22,8 +26,7 @@ const ExploreMonthlyFloatingMonthPill = ({
   const [open, setOpen] = useState(false);
   const [sectionVisible, setSectionVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [mobileAnchor, setMobileAnchor] = useState(null);
-  const [isMobileLayout, setIsMobileLayout] = useState(false);
+  const [anchor, setAnchor] = useState(null);
 
   const selectedOption =
     options.find((o) => o.monthKey === selectedMonthKey) || options[0];
@@ -64,30 +67,33 @@ const ExploreMonthlyFloatingMonthPill = ({
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const mobileMq = window.matchMedia('(max-width: 767px)');
-    const syncMq = () => setIsMobileLayout(mobileMq.matches);
-    syncMq();
-    mobileMq.addEventListener('change', syncMq);
-    return () => mobileMq.removeEventListener('change', syncMq);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const sync = () => setMobileAnchor(measureExploreMonthlyPillMobileAnchor(window));
+    const measure =
+      anchorMode === 'home'
+        ? () => measureExploreMonthlyPillMobileAnchor(window)
+        : () => measureExploreMonthlyPillExploreAnchor(window);
+    const sync = () => setAnchor(measure());
     sync();
-    const fab = document.querySelector('.mooni-fab');
-    const ro = fab && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    if (fab && ro) ro.observe(fab);
+    const observeEl =
+      anchorMode === 'home'
+        ? document.querySelector('.mooni-fab')
+        : document.querySelector('[data-testid="explore-scroll-to-top"]');
+    const ro =
+      observeEl && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    if (observeEl && ro) ro.observe(observeEl);
+    const scrollRoot =
+      anchorMode === 'explore' ? document.querySelector('.modal-scroll-area') : null;
+    scrollRoot?.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     window.visualViewport?.addEventListener('resize', sync);
     window.visualViewport?.addEventListener('scroll', sync);
     return () => {
       ro?.disconnect();
+      scrollRoot?.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
       window.visualViewport?.removeEventListener('resize', sync);
       window.visualViewport?.removeEventListener('scroll', sync);
     };
-  }, [sectionVisible]);
+  }, [sectionVisible, anchorMode]);
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
@@ -141,19 +147,22 @@ const ExploreMonthlyFloatingMonthPill = ({
   const isEn = String(language || '').toLowerCase().startsWith('en');
   const chooseLabel = isEn ? 'Choose month' : '달 선택';
 
-  const mobileHostStyle =
-    mobileAnchor != null
-      ? { bottom: mobileAnchor.bottom, right: mobileAnchor.right }
-      : {
+  const fallbackHostStyle =
+    anchorMode === 'home'
+      ? {
           bottom: 'max(6.25rem, calc(3.75rem + env(safe-area-inset-bottom, 0px)))',
           right: 16,
-        };
+        }
+      : { bottom: 24, right: 24 };
+
+  const hostStyle =
+    anchor != null ? { bottom: anchor.bottom, right: anchor.right } : fallbackHostStyle;
 
   return (
     <div
       data-testid="explore-v2-monthly-picker-pill-host"
-      className={`pointer-events-none fixed z-[52] max-md:left-auto max-md:flex max-md:justify-end md:inset-x-auto md:left-auto md:right-8 md:top-[min(58vh,520px)] md:bottom-auto md:px-0 ${fadeClass} ${reducedMotion ? '' : 'transition-all duration-300 ease-out'}`}
-      style={isMobileLayout ? mobileHostStyle : undefined}
+      className={`pointer-events-none fixed z-[52] left-auto flex justify-end ${fadeClass} ${reducedMotion ? '' : 'transition-all duration-300 ease-out'}`}
+      style={hostStyle}
       aria-hidden={!showPill}
     >
       <div className="pointer-events-auto relative">

@@ -17,6 +17,9 @@ async function openExplore(page, viewport, search = '') {
   await page.setViewportSize(viewport);
   const suffix = search ? (search.startsWith('?') ? search : `?${search}`) : '';
   await page.goto(`/explore${suffix}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await page.evaluate(() => {
+    document.querySelector('[data-cloud-preview-work-log]')?.remove();
+  });
 }
 
 function overlaps(a, b) {
@@ -38,9 +41,7 @@ async function boundingBox(locator) {
   });
 }
 
-function mooniFabShell(page) {
-  return page.getByTestId('mooni-fab-open').locator('xpath=ancestor::*[contains(@class,"fixed")][1]');
-}
+const scrollToTop = (page) => page.getByTestId('explore-scroll-to-top');
 
 test.describe('Explore monthly picker @flagOff', () => {
   test.use({ ignoreHTTPSErrors: true });
@@ -78,31 +79,65 @@ test.describe('Explore monthly picker @flagOff', () => {
     await expect(monthlyPickerPill(page)).toHaveCount(0);
   });
 
-  test('floating pill does not overlap MOONi FAB (query)', async ({ page }) => {
+  test('floating pill bottom aligns with explore scroll-to-top (query, 390x844)', async ({ page }) => {
     await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=1');
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
+    await monthlyScrollArea(page).evaluate((el) => {
+      el.scrollTop = Math.max(320, el.scrollTop);
+    });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      return el && !el.classList.contains('pointer-events-none');
+    });
     await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('mooni-fab-open')).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(350);
     const pillBox = await boundingBox(monthlyPickerPill(page));
-    const mooniBox = await boundingBox(mooniFabShell(page));
-    expect(overlaps(pillBox, mooniBox)).toBe(false);
-    expect(pillBox.bottom).toBeLessThanOrEqual(mooniBox.top - 8);
+    const scrollBox = await boundingBox(scrollToTop(page));
+    expect(Math.abs(pillBox.bottom - scrollBox.bottom)).toBeLessThanOrEqual(2);
+    expect(overlaps(pillBox, scrollBox)).toBe(false);
     expect(pillBox.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('floating pill does not overlap MOONi FAB at 360x780 (query)', async ({ page }) => {
-    await openExplore(page, { width: 360, height: 780 }, 'monthly_picker=1');
+  test('floating pill bottom aligns with explore scroll-to-top (query, 360x800)', async ({ page }) => {
+    await openExplore(page, { width: 360, height: 800 }, 'monthly_picker=1');
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
+    await monthlyScrollArea(page).evaluate((el) => {
+      el.scrollTop = Math.max(320, el.scrollTop);
+    });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      return el && !el.classList.contains('pointer-events-none');
+    });
     await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('mooni-fab-open')).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(350);
     const pillBox = await boundingBox(monthlyPickerPill(page));
-    const mooniBox = await boundingBox(mooniFabShell(page));
-    expect(overlaps(pillBox, mooniBox)).toBe(false);
-    expect(pillBox.bottom).toBeLessThanOrEqual(mooniBox.top - 8);
+    const scrollBox = await boundingBox(scrollToTop(page));
+    expect(Math.abs(pillBox.bottom - scrollBox.bottom)).toBeLessThanOrEqual(2);
+    expect(overlaps(pillBox, scrollBox)).toBe(false);
+  });
+
+  test('floating pill bottom aligns with explore scroll-to-top (query, 1280x800)', async ({ page }) => {
+    await openExplore(page, { width: 1280, height: 800 }, 'monthly_picker=1');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+    await monthlyScrollArea(page).evaluate((el) => {
+      el.scrollTop = Math.max(320, el.scrollTop);
+    });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      return el && !el.classList.contains('pointer-events-none');
+    });
+    await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(350);
+    const pillBox = await boundingBox(monthlyPickerPill(page));
+    const scrollBox = await boundingBox(scrollToTop(page));
+    expect(Math.abs(pillBox.bottom - scrollBox.bottom)).toBeLessThanOrEqual(2);
+    expect(overlaps(pillBox, scrollBox)).toBe(false);
   });
 
   test('floating pill with query: in view, below hidden, select updates section', async ({ page }) => {
@@ -133,8 +168,19 @@ test.describe('Explore monthly picker @flagOff', () => {
       el.scrollTop = 0;
     });
     await section.scrollIntoViewIfNeeded();
+    await monthlyScrollArea(page).evaluate((el) => {
+      el.scrollTop = Math.max(320, el.scrollTop);
+    });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      return el && !el.classList.contains('pointer-events-none');
+    });
     await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
-    await monthlyPickerPill(page).click();
+    await page.waitForTimeout(350);
+    await page.evaluate(() => {
+      document.querySelector('[data-cloud-preview-work-log]')?.remove();
+    });
+    await monthlyPickerPill(page).click({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
     await page.getByTestId('explore-v2-monthly-picker-pill-option-2027-01').click();
     await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지 미리 보기');

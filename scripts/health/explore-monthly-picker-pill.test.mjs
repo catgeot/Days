@@ -8,6 +8,8 @@ import {
 import { isExploreMonthlySectionInView } from '../../src/pages/Home/lib/exploreMonthlySectionInView.js';
 import {
   exploreMonthlyPillBottomAboveMooni,
+  exploreMonthlyPillBottomAlignedToAnchor,
+  exploreMonthlyPillExploreAnchorFallback,
   rectsOverlap,
 } from '../../src/pages/Home/lib/exploreMonthlyPillMobileLayout.js';
 
@@ -59,4 +61,22 @@ test('pill bottom above MOONi top with 8px gap', () => {
       { left: 294, right: 374, top: 708, bottom: 812, width: 80, height: 104 },
     ),
   );
+});
+
+test('explore pill bottom matches scroll-to-top bottom', () => {
+  const scrollBottomMobile = 844 - 24;
+  assert.equal(
+    exploreMonthlyPillBottomAlignedToAnchor({ viewportHeight: 844, anchorBottom: scrollBottomMobile }),
+    24,
+  );
+  const scrollBottomDesktop = 800 - 40;
+  assert.equal(
+    exploreMonthlyPillBottomAlignedToAnchor({ viewportHeight: 800, anchorBottom: scrollBottomDesktop }),
+    40,
+  );
+  const mobileFallback = exploreMonthlyPillExploreAnchorFallback({
+    matchMedia: () => ({ matches: false }),
+    innerHeight: 844,
+  });
+  assert.deepEqual(mobileFallback, { bottom: 24, right: 24 });
 });
