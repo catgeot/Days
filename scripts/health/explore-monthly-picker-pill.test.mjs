@@ -6,6 +6,10 @@ import {
   exploreMonthlyPickerOptionLabel,
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
 import { isExploreMonthlySectionInView } from '../../src/pages/Home/lib/exploreMonthlySectionInView.js';
+import {
+  exploreMonthlyPillBottomAboveMooni,
+  rectsOverlap,
+} from '../../src/pages/Home/lib/exploreMonthlyPillMobileLayout.js';
 
 test('floating pill label: ko 12월 and en Dec', () => {
   assert.equal(
@@ -40,4 +44,19 @@ test('section in view helper respects intersection', () => {
   );
   assert.equal(isExploreMonthlySectionInView({ isIntersecting: false, intersectionRatio: 0 }), false);
   assert.equal(isExploreMonthlySectionInView(null), false);
+});
+
+test('pill bottom above MOONi top with 8px gap', () => {
+  assert.equal(
+    exploreMonthlyPillBottomAboveMooni({ viewportHeight: 844, mooniTop: 708, gap: 8 }),
+    144,
+  );
+  const pillBottom = 844 - 144;
+  assert.equal(pillBottom, 700);
+  assert.ok(
+    !rectsOverlap(
+      { left: 299, right: 374, top: 656, bottom: 700, width: 75, height: 44 },
+      { left: 294, right: 374, top: 708, bottom: 812, width: 80, height: 104 },
+    ),
+  );
 });

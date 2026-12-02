@@ -19,6 +19,29 @@ async function openExplore(page, viewport, search = '') {
   await page.goto(`/explore${suffix}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
 }
 
+function overlaps(a, b) {
+  if (!a || !b || a.width < 1 || b.width < 1) return false;
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+async function boundingBox(locator) {
+  return locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      left: Math.round(r.left),
+      right: Math.round(r.right),
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+    };
+  });
+}
+
+function mooniFabShell(page) {
+  return page.getByTestId('mooni-fab-open').locator('xpath=ancestor::*[contains(@class,"fixed")][1]');
+}
+
 test.describe('Explore monthly picker @flagOff', () => {
   test.use({ ignoreHTTPSErrors: true });
 
@@ -53,6 +76,33 @@ test.describe('Explore monthly picker @flagOff', () => {
     await openExplore(page, { width: 390, height: 844 });
     await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPickerPill(page)).toHaveCount(0);
+  });
+
+  test('floating pill does not overlap MOONi FAB (query)', async ({ page }) => {
+    await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=1');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+    await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('mooni-fab-open')).toBeVisible({ timeout: 15_000 });
+    const pillBox = await boundingBox(monthlyPickerPill(page));
+    const mooniBox = await boundingBox(mooniFabShell(page));
+    expect(overlaps(pillBox, mooniBox)).toBe(false);
+    expect(pillBox.bottom).toBeLessThanOrEqual(mooniBox.top - 8);
+    expect(pillBox.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('floating pill does not overlap MOONi FAB at 360x780 (query)', async ({ page }) => {
+    await openExplore(page, { width: 360, height: 780 }, 'monthly_picker=1');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+    await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('mooni-fab-open')).toBeVisible({ timeout: 15_000 });
+    const pillBox = await boundingBox(monthlyPickerPill(page));
+    const mooniBox = await boundingBox(mooniFabShell(page));
+    expect(overlaps(pillBox, mooniBox)).toBe(false);
+    expect(pillBox.bottom).toBeLessThanOrEqual(mooniBox.top - 8);
   });
 
   test('floating pill with query: in view, below hidden, select updates section', async ({ page }) => {

@@ -7,6 +7,7 @@ import {
   isExploreMonthlySectionInView,
   resolveExploreMonthlyScrollRoot,
 } from '../../lib/exploreMonthlySectionInView';
+import { measureExploreMonthlyPillMobileAnchor } from '../../lib/exploreMonthlyPillMobileLayout';
 
 const ExploreMonthlyFloatingMonthPill = ({
   sectionRef,
@@ -21,6 +22,8 @@ const ExploreMonthlyFloatingMonthPill = ({
   const [open, setOpen] = useState(false);
   const [sectionVisible, setSectionVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [mobileAnchor, setMobileAnchor] = useState(null);
+  const [isMobileLayout, setIsMobileLayout] = useState(false);
 
   const selectedOption =
     options.find((o) => o.monthKey === selectedMonthKey) || options[0];
@@ -58,6 +61,33 @@ const ExploreMonthlyFloatingMonthPill = ({
     observer.observe(sectionEl);
     return () => observer.disconnect();
   }, [sectionRef, options.length]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mobileMq = window.matchMedia('(max-width: 767px)');
+    const syncMq = () => setIsMobileLayout(mobileMq.matches);
+    syncMq();
+    mobileMq.addEventListener('change', syncMq);
+    return () => mobileMq.removeEventListener('change', syncMq);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const sync = () => setMobileAnchor(measureExploreMonthlyPillMobileAnchor(window));
+    sync();
+    const fab = document.querySelector('.mooni-fab');
+    const ro = fab && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    if (fab && ro) ro.observe(fab);
+    window.addEventListener('resize', sync);
+    window.visualViewport?.addEventListener('resize', sync);
+    window.visualViewport?.addEventListener('scroll', sync);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', sync);
+      window.visualViewport?.removeEventListener('resize', sync);
+      window.visualViewport?.removeEventListener('scroll', sync);
+    };
+  }, [sectionVisible]);
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
@@ -111,10 +141,19 @@ const ExploreMonthlyFloatingMonthPill = ({
   const isEn = String(language || '').toLowerCase().startsWith('en');
   const chooseLabel = isEn ? 'Choose month' : '달 선택';
 
+  const mobileHostStyle =
+    mobileAnchor != null
+      ? { bottom: mobileAnchor.bottom, right: mobileAnchor.right }
+      : {
+          bottom: 'max(6.25rem, calc(3.75rem + env(safe-area-inset-bottom, 0px)))',
+          right: 16,
+        };
+
   return (
     <div
       data-testid="explore-v2-monthly-picker-pill-host"
-      className={`pointer-events-none fixed z-[52] inset-x-0 bottom-0 md:inset-x-auto md:left-auto md:right-8 md:top-[min(58vh,520px)] md:bottom-auto flex justify-end px-4 pb-[max(6.25rem,calc(3.75rem+env(safe-area-inset-bottom,0px)))] md:px-0 md:pb-0 ${fadeClass} ${reducedMotion ? '' : 'transition-all duration-300 ease-out'}`}
+      className={`pointer-events-none fixed z-[52] max-md:left-auto max-md:flex max-md:justify-end md:inset-x-auto md:left-auto md:right-8 md:top-[min(58vh,520px)] md:bottom-auto md:px-0 ${fadeClass} ${reducedMotion ? '' : 'transition-all duration-300 ease-out'}`}
+      style={isMobileLayout ? mobileHostStyle : undefined}
       aria-hidden={!showPill}
     >
       <div className="pointer-events-auto relative">
