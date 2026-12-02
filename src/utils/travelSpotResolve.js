@@ -1,29 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { TRAVEL_SPOTS } from '../pages/Home/data/travelSpots.js';
+import travelSpotsList from '../pages/Home/data/travelSpots-list.json' with { type: 'json' };
 import {
   TRAVEL_SPOT_PLACE_ID_ALIASES,
   TRAVEL_SPOT_PLACE_ID_BLOCKLIST,
 } from '../../scripts/data/travel-spot-place-id-aliases.mjs';
 
-const TRAVEL_SPOTS_LIST_PATH = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../pages/Home/data/travelSpots-list.json',
-);
-
 function loadSearchKeysBySlug() {
   const bySlug = new Map();
-  try {
-    const list = JSON.parse(readFileSync(TRAVEL_SPOTS_LIST_PATH, 'utf8'));
-    for (const row of list) {
-      if (!row?.slug) continue;
-      const keys = new Set([row.slug, row.name, row.name_en, ...(row.searchKeys || [])]);
-      bySlug.set(row.slug, keys);
-    }
-  } catch {
-    /* ignore */
+  for (const row of travelSpotsList) {
+    if (!row?.slug) continue;
+    const keys = new Set([row.slug, row.name, row.name_en, ...(row.searchKeys || [])]);
+    bySlug.set(row.slug, keys);
   }
   return bySlug;
 }
