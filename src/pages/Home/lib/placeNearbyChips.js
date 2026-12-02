@@ -33,6 +33,37 @@ function selfKeys(location) {
   return keys;
 }
 
+export function roundedCoordKey(lat, lng) {
+  const a = Number(lat);
+  const b = Number(lng);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+  return `${a.toFixed(4)},${b.toFixed(4)}`;
+}
+
+function preferNearbyHit(a, b, viewerHubId) {
+  const hub = String(viewerHubId || '').trim().toLowerCase();
+  if (hub) {
+    const aMatch = String(a.pin.hubId || '').trim().toLowerCase() === hub;
+    const bMatch = String(b.pin.hubId || '').trim().toLowerCase() === hub;
+    if (aMatch && !bMatch) return a;
+    if (bMatch && !aMatch) return b;
+  }
+  if (a.km < b.km) return a;
+  if (b.km < a.km) return b;
+  return a;
+}
+
+function dedupeHitsByRoundedCoord(hits, viewerHubId) {
+  const byCoord = new Map();
+  for (const hit of hits) {
+    const key = roundedCoordKey(hit.pin.lat, hit.pin.lng);
+    if (!key) continue;
+    const prev = byCoord.get(key);
+    byCoord.set(key, prev ? preferNearbyHit(prev, hit, viewerHubId) : hit);
+  }
+  return [...byCoord.values()];
+}
+
 /**
  * 장소 하단 칩 — 좌표가 있는 허브 명소만. 카탈로그 무작위·해외 폴백 없음.
  * @param {object | null | undefined} location
@@ -66,10 +97,11 @@ export function listPlaceNearbyChips(location, opts = {}) {
     }
   }
 
-  hits.sort(
+  const deduped = dedupeHitsByRoundedCoord(hits, location?.hubId);
+  deduped.sort(
     (a, b) => a.km - b.km || String(a.pin.name).localeCompare(String(b.pin.name), 'ko'),
   );
-  return hits.slice(0, max).map((hit) => ({
+  return deduped.slice(0, max).map((hit) => ({
     name: hit.pin.name,
     data: hit.pin,
     isBridge: false,
