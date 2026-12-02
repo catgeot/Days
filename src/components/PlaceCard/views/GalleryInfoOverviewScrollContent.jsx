@@ -102,7 +102,6 @@ export default function GalleryInfoOverviewScrollContent({
     <div className="animate-fade-in space-y-5">
       <PlaceMonthlyReasonBox location={selectedPlace} />
       {restaurantPin ? <PlaceRestaurantMapOutbound location={selectedPlace} /> : null}
-      <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
       <div className="space-y-4">
         <PlaceGalleryLocaleNoticeChips
           showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
@@ -130,6 +129,7 @@ export default function GalleryInfoOverviewScrollContent({
             fallback={t('place.fallback.infoUpdating')}
           />
         )}
+        <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
       </div>
 
       {restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}
