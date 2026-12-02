@@ -12,6 +12,11 @@ import {
   hasDirectionsTarget,
   resolveDirectionsProvider,
 } from '../../src/utils/placeDirectionsUrl.js';
+import {
+  GATEO_ENV_FLAG_NAMES,
+  isGateoPlaceDirectionsEnabled,
+  isPlaceDirectionsQueryEnabled,
+} from '../../src/shared/gateoFeatureFlags.js';
 
 test('buildDirectionsUrl uses lat,lng destination without origin (google)', () => {
   const url = buildDirectionsUrl({
@@ -143,53 +148,104 @@ const { default: PlaceDirectionsLink } = await import(
   '../../src/components/PlaceCard/common/PlaceDirectionsLink.jsx'
 );
 
-test('PlaceDirectionsLink hidden without coords', async () => {
-  const container = window.document.getElementById('root');
-  const root = createRoot(container);
-  await i18n.changeLanguage('ko');
-  await act(async () => {
-    root.render(
-      React.createElement(PlaceDirectionsLink, {
-        target: { name: '카오락', country: '태국' },
-      }),
-    );
+const PLACE_DIRECTIONS_FLAG = GATEO_ENV_FLAG_NAMES.PLACE_DIRECTIONS;
+
+async function withPlaceDirectionsFlag(enabled, fn) {
+  const prev = globalThis.__VITE_ENV__[PLACE_DIRECTIONS_FLAG];
+  if (enabled) globalThis.__VITE_ENV__[PLACE_DIRECTIONS_FLAG] = '1';
+  else delete globalThis.__VITE_ENV__[PLACE_DIRECTIONS_FLAG];
+  try {
+    return await fn();
+  } finally {
+    if (prev === undefined) delete globalThis.__VITE_ENV__[PLACE_DIRECTIONS_FLAG];
+    else globalThis.__VITE_ENV__[PLACE_DIRECTIONS_FLAG] = prev;
+  }
+}
+
+test('VITE_GATEO_PLACE_DIRECTIONS defaults off; query param preview', async () => {
+  await withPlaceDirectionsFlag(false, async () => {
+    assert.equal(isGateoPlaceDirectionsEnabled(''), false);
+    assert.equal(isGateoPlaceDirectionsEnabled('?place_directions=1'), true);
+    assert.equal(isPlaceDirectionsQueryEnabled('?place_directions=1'), true);
   });
-  assert.equal(container.querySelector('[data-place-directions]'), null);
-  await act(async () => {
-    root.unmount();
+  await withPlaceDirectionsFlag(true, async () => {
+    assert.equal(isGateoPlaceDirectionsEnabled(''), true);
   });
 });
 
-test('PlaceDirectionsLink i18n label and security attrs', async () => {
-  const container = window.document.getElementById('root');
-  const root = createRoot(container);
-  await i18n.changeLanguage('ko');
-  await act(async () => {
-    root.render(
-      React.createElement(PlaceDirectionsLink, {
-        target: { name: '카오락', country: '태국', lat: 8.63, lng: 98.24 },
-      }),
-    );
+test('PlaceDirectionsLink hidden when rollout flag off', async () => {
+  await withPlaceDirectionsFlag(false, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await i18n.changeLanguage('ko');
+    await act(async () => {
+      root.render(
+        React.createElement(PlaceDirectionsLink, {
+          target: { name: '카오락', country: '태국', lat: 8.63, lng: 98.24 },
+        }),
+      );
+    });
+    assert.equal(container.querySelector('[data-place-directions]'), null);
+    await act(async () => {
+      root.unmount();
+    });
   });
-  const link = container.querySelector('[data-place-directions]');
-  assert.ok(link);
-  assert.equal(link.getAttribute('target'), '_blank');
-  assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
-  assert.match(link.textContent, /길찾기 · 구글 지도/);
-  assert.match(link.getAttribute('aria-label') || '', /구글 지도/);
+});
 
-  await i18n.changeLanguage('en');
-  await act(async () => {
-    root.render(
-      React.createElement(PlaceDirectionsLink, {
-        target: { name: 'Khao Lak', country: 'Thailand', lat: 8.63, lng: 98.24 },
-      }),
-    );
+test('PlaceDirectionsLink hidden without coords', async () => {
+  await withPlaceDirectionsFlag(true, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await i18n.changeLanguage('ko');
+    await act(async () => {
+      root.render(
+        React.createElement(PlaceDirectionsLink, {
+          target: { name: '카오락', country: '태국' },
+        }),
+      );
+    });
+    assert.equal(container.querySelector('[data-place-directions]'), null);
+    await act(async () => {
+      root.unmount();
+    });
   });
-  const linkEn = container.querySelector('[data-place-directions]');
-  assert.match(linkEn.textContent, /Directions · Google Maps/);
+});
 
-  await act(async () => {
-    root.unmount();
+test('PlaceDirectionsLink i18n text-only label and security attrs', async () => {
+  await withPlaceDirectionsFlag(true, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await i18n.changeLanguage('ko');
+    await act(async () => {
+      root.render(
+        React.createElement(PlaceDirectionsLink, {
+          target: { name: '카오락', country: '태국', lat: 8.63, lng: 98.24 },
+        }),
+      );
+    });
+    const link = container.querySelector('[data-place-directions]');
+    assert.ok(link);
+    assert.equal(link.getAttribute('target'), '_blank');
+    assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+    assert.match(link.textContent, /길찾기 · 구글 지도/);
+    assert.equal(link.querySelector('svg'), null);
+    assert.match(link.getAttribute('aria-label') || '', /카오락 길찾기 \(구글 지도\)/);
+
+    await i18n.changeLanguage('en');
+    await act(async () => {
+      root.render(
+        React.createElement(PlaceDirectionsLink, {
+          target: { name: 'Khao Lak', country: 'Thailand', lat: 8.63, lng: 98.24 },
+          variant: 'compact',
+        }),
+      );
+    });
+    const linkEn = container.querySelector('[data-place-directions]');
+    assert.match(linkEn.textContent, /Directions · Google Maps/);
+    assert.equal(linkEn.querySelector('svg'), null);
+
+    await act(async () => {
+      root.unmount();
+    });
   });
 });

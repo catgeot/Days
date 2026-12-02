@@ -823,7 +823,7 @@
     },
     "directions": {
       "label": "길찾기 · 구글 지도",
-      "ariaLabel": "현재 위치에서 이 장소까지 구글 지도로 길찾기를 열어요"
+      "ariaLabel": "{{name}} 길찾기 (구글 지도)"
     },
     "reviewPlaceLink": {
       "suffix": "영업시간·후기",

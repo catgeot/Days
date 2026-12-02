@@ -1053,7 +1053,7 @@
     },
     "directions": {
       "label": "Directions · Google Maps",
-      "ariaLabel": "Open Google Maps directions from your location to this place"
+      "ariaLabel": "Directions to {{name}} (Google Maps)"
     },
     "reviewPlaceLink": {
       "suffix": "Hours · reviews",
