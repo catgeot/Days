@@ -239,3 +239,18 @@ export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
   if (isEn) return String(option.month);
   return `${option.month}월`;
 }
+
+/** Compact label for the floating month pill (e.g. 12월 / Dec). */
+export function exploreMonthlyPickerPillLabel(option, language = 'ko') {
+  const month = Number(option?.month) || 0;
+  if (!month) return '';
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (isEn) {
+    const d = new Date(2000, month - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'short' });
+  }
+  return `${month}월`;
+}
