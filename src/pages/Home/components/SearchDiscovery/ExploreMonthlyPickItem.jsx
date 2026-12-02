@@ -88,13 +88,13 @@ const ExploreMonthlyPickItem = ({
         ? 'px-3 py-2.5 sm:px-3.5 sm:py-3'
         : 'px-2.5 py-2 sm:px-3 sm:py-2.5';
 
-  const articleRowClass = desktop ? 'h-full min-h-0' : '';
+  const articleRowClass = '';
 
   if (!imageUrl) return null;
 
   return (
     <div
-      className={`flex min-w-0 flex-col ${desktop ? 'h-full' : ''} ${className}`}
+      className={`flex min-w-0 flex-col ${className}`}
       data-testid={`explore-v2-monthly-item-${slug}`}
       data-pick-index={pickIndex}
       data-variant={variant}

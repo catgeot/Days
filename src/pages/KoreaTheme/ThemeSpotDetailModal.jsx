@@ -1941,7 +1941,7 @@ export default function ThemeSpotDetailModal({
     !videosExpanded &&
     videos.length > SCENIC_VIDEOS_PAGE;
 
-  const showEdgeActions =
+  const showViewportClose =
     !lightboxOpen &&
     !mooniOpen &&
     !videosOpen &&
@@ -1951,6 +1951,7 @@ export default function ThemeSpotDetailModal({
     !selectedAttraction &&
     !selectedSameHub &&
     !selectedCourse;
+  const showEdgeActions = showViewportClose;
 
   return (
     <>
