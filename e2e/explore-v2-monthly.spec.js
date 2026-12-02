@@ -263,22 +263,80 @@ async function expectMonthlySummaryNotSources(section) {
   await expect(chiang).not.toContainText('태국 북부의 문화 수도');
 }
 
+async function expectTrustBarClearsMonthlyText(page) {
+  await page.evaluate(() => {
+    const scroll = document.querySelector('.modal-scroll-area');
+    const panels = [...document.querySelectorAll('[data-testid="explore-v2-monthly-text-panel"]')];
+    const panel = panels[panels.length - 1];
+    const trust = [...document.querySelectorAll('[data-testid="home-about-row"]')].find((el) => {
+      const box = el.getBoundingClientRect();
+      return getComputedStyle(el).position === 'fixed' && box.height > 1 && box.width > 1;
+    });
+    if (!scroll || !panel || !trust) return;
+    const delta = panel.getBoundingClientRect().bottom - (scroll.getBoundingClientRect().bottom - 8);
+    scroll.scrollTop += delta;
+  });
+  const report = await page.evaluate(() => {
+    const trust = [...document.querySelectorAll('[data-testid="home-about-row"]')].find((el) => {
+      const box = el.getBoundingClientRect();
+      return getComputedStyle(el).position === 'fixed' && box.height > 1 && box.width > 1;
+    });
+    if (!trust) return { visible: false, overlap: true, captionClear: false };
+    const trustBox = trust.getBoundingClientRect();
+    const scroll = document.querySelector('.modal-scroll-area');
+    const port = scroll?.getBoundingClientRect();
+    const panels = [...document.querySelectorAll('[data-testid="explore-v2-monthly-text-panel"]')];
+    const overlap = panels.some((panel) => {
+      const box = panel.getBoundingClientRect();
+      if (box.width < 1 || box.height < 1) return false;
+      const overlapX = Math.min(box.right, trustBox.right) - Math.max(box.left, trustBox.left);
+      const overlapY = Math.min(box.bottom, trustBox.bottom) - Math.max(box.top, trustBox.top);
+      return overlapX > 1 && overlapY > 1;
+    });
+    const last = panels[panels.length - 1]?.getBoundingClientRect();
+    const captionClear = Boolean(
+      last &&
+      port &&
+      last.height > 8 &&
+      last.top >= port.top - 1 &&
+      last.bottom <= port.bottom + 1 &&
+      last.bottom <= trustBox.top + 1,
+    );
+    return { visible: true, overlap, captionClear, text: trust.innerText };
+  });
+  expect(report.visible).toBe(true);
+  expect(report.overlap).toBe(false);
+  expect(report.captionClear).toBe(true);
+  expect(report.text).toContain('이용약관');
+}
+
 async function expectIrregularMonthlyCardHeights(section) {
   const report = await section.getByTestId('explore-v2-monthly-layout-b').evaluate((root) => {
     const cards = [...root.querySelectorAll('[data-testid^="explore-v2-monthly-card-"]')];
-    const heights = cards.map((el) => Math.round(el.getBoundingClientRect().height));
-    const photos = [...root.querySelectorAll('[data-testid^="explore-v2-monthly-photo-"]')].map((el) =>
-      Math.round(el.getBoundingClientRect().height),
-    );
+    const frames = [...root.querySelectorAll('[data-monthly-photo-frame]')];
+    const ratios = frames.map((el) => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 ? box.width / box.height : 0;
+    });
+    const textBelow = frames.map((frame) => {
+      const text = frame.parentElement?.querySelector('[data-testid="explore-v2-monthly-text-panel"]');
+      if (!text) return false;
+      return frame.getBoundingClientRect().bottom <= text.getBoundingClientRect().top + 1;
+    });
     const tops = cards.map((el) => Math.round(el.getBoundingClientRect().top));
     return {
-      uniqueCards: new Set(heights).size,
-      uniquePhotos: new Set(photos).size,
+      count: frames.length,
+      ratios,
+      textBelow,
       uniqueTops: new Set(tops).size,
     };
   });
-  expect(report.uniqueCards).toBeGreaterThan(2);
-  expect(report.uniquePhotos).toBeGreaterThan(2);
+  expect(report.count).toBe(MONTHLY_VISIBLE_COUNT);
+  for (const ratio of report.ratios) {
+    expect(ratio).toBeGreaterThan(1.7);
+    expect(ratio).toBeLessThan(1.85);
+  }
+  expect(report.textBelow.every(Boolean)).toBe(true);
   expect(report.uniqueTops).toBeGreaterThan(1);
 }
 
@@ -367,6 +425,8 @@ test.describe('Explore monthly picks @flagOff', () => {
     const section = await expectMonthlyMosaic(page);
     await expectNoMonthlyHorizontalOverflow(section);
     await expectDesktopThreeRowGrid(section);
+    await expectIrregularMonthlyCardHeights(section);
+    await expectTrustBarClearsMonthlyText(page);
     await expectNoFullWidthMonthlyBannerOnDesktop(section);
     await expectPhotoTallerThanSummary(section);
     await expectMonthlyCardsDoNotOverlap(section);
@@ -380,6 +440,8 @@ test.describe('Explore monthly picks @flagOff', () => {
     await openExplore(page, { width: 1440, height: 900 });
     const section = await expectMonthlyMosaic(page);
     await expectDesktopThreeRowGrid(section);
+    await expectIrregularMonthlyCardHeights(section);
+    await expectTrustBarClearsMonthlyText(page);
   });
 });
 

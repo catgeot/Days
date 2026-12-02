@@ -29,9 +29,11 @@ async function clipShot(page, name) {
 
 async function scrollPrimaryToBottom(dialog) {
   await dialog.evaluate((el) => {
-    const md = window.matchMedia('(min-width: 768px)').matches;
     const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const primary = md && contentCol instanceof HTMLElement ? contentCol : el;
+    const contentScrolls =
+      contentCol instanceof HTMLElement &&
+      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+    const primary = contentScrolls ? contentCol : el;
     primary.scrollTop = primary.scrollHeight;
     el.scrollTop = el.scrollHeight;
   });

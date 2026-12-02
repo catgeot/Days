@@ -132,9 +132,11 @@ async function installMocks(context, gemini) {
 
 async function measurePrimaryScroller(dialog) {
   return dialog.evaluate((el) => {
-    const md = window.matchMedia('(min-width: 768px)').matches;
     const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const primary = md && contentCol instanceof HTMLElement ? contentCol : el;
+    const contentScrolls =
+      contentCol instanceof HTMLElement &&
+      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+    const primary = contentScrolls ? contentCol : el;
     return {
       scrollTop: primary.scrollTop,
       maxScrollTop: Math.max(0, primary.scrollHeight - primary.clientHeight),
@@ -144,9 +146,11 @@ async function measurePrimaryScroller(dialog) {
 
 async function scrollPrimaryToBottom(dialog) {
   await dialog.evaluate((el) => {
-    const md = window.matchMedia('(min-width: 768px)').matches;
     const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const primary = md && contentCol instanceof HTMLElement ? contentCol : el;
+    const contentScrolls =
+      contentCol instanceof HTMLElement &&
+      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+    const primary = contentScrolls ? contentCol : el;
     const target = Math.max(0, primary.scrollHeight - primary.clientHeight);
     primary.scrollTop = target;
   });

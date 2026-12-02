@@ -75,7 +75,21 @@ test('(c–d) desktop slot variants: mirror tall vs mid vs wide', () => {
   assert.match(gridLayout, /items-stretch/);
   assert.match(item, /variant === 'tall'/);
   assert.match(item, /variant === 'mid'/);
-  assert.match(item, /min-h-\[16rem\]/);
+  assert.match(item, /MonthlyPhotoFrame/);
+  const frame = readFileSync(
+    join(root, 'src/pages/Home/components/MonthlyPhotoFrame.jsx'),
+    'utf8',
+  );
+  const home = readFileSync(
+    join(root, 'src/pages/Home/components/HomeWatchCard.jsx'),
+    'utf8',
+  );
+  assert.match(frame, /aspect-video/);
+  assert.match(frame, /data-monthly-photo-frame/);
+  assert.match(home, /MonthlyPhotoFrame/);
+  assert.doesNotMatch(item, /min-h-\[16rem\]/);
+  assert.doesNotMatch(item, /h-\[208px\]/);
+  assert.doesNotMatch(item, /h-\[132px\]/);
 });
 
 test('(e) xl title and summary use two-line clamp', () => {

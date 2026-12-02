@@ -27,7 +27,7 @@ const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
               key={`desktop-row-${rowIdx}`}
               data-testid={`explore-v2-monthly-desktop-row-${rowIdx + 1}`}
               className={`${EXPLORE_MONTHLY_PICK_DESKTOP_ROW_CLASS}${
-                rowIdx === 1 ? '' : ' min-h-[22rem] sm:min-h-[24rem]'
+                ''
               }`}
               data-row-kind={rowIdx === 1 ? 'mid' : 'mirror'}
             >

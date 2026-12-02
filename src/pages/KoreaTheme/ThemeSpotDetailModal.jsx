@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import AppOutlineBackButton from '../../shared/navigation/AppOutlineBackButton';
 import { OutboundSearchButtons } from '../../shared/outbound/OutboundSearchButtons.jsx';
 import {
   ArrowUp,
@@ -1942,7 +1941,7 @@ export default function ThemeSpotDetailModal({
     !videosExpanded &&
     videos.length > SCENIC_VIDEOS_PAGE;
 
-  const showViewportClose =
+  const showEdgeActions =
     !lightboxOpen &&
     !mooniOpen &&
     !videosOpen &&
@@ -1955,15 +1954,6 @@ export default function ThemeSpotDetailModal({
 
   return (
     <>
-      {showViewportClose ? (
-        <AppOutlineBackButton
-          icon="close"
-          onClick={onClose}
-          ariaLabel={t('korea.common.close')}
-          title={t('korea.common.close')}
-          className="!hidden md:!flex"
-        />
-      ) : null}
     <div
       className={`fixed inset-0 ${overlayZClass} flex items-stretch justify-center pointer-events-none ${THEME_SPOT_MODAL_SAFE_PAD}`}
       role="presentation"
@@ -1978,10 +1968,11 @@ export default function ThemeSpotDetailModal({
           onClose();
         }}
       />
+      <div className="relative z-10 flex h-full w-full max-w-lg items-stretch justify-center gap-2 pointer-events-none md:max-w-[min(100%,90rem)]">
       <div
         ref={dialogRef}
         inert={lightboxOpen || selectedCourse ? true : undefined}
-        className="relative z-10 pointer-events-auto flex h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-2xl md:h-auto md:max-h-[90dvh] md:max-w-2xl md:rounded-3xl lg:max-w-6xl xl:max-w-7xl"
+        className="pointer-events-auto flex h-full min-w-0 w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-2xl md:h-full md:max-h-full md:max-w-2xl md:rounded-3xl lg:max-w-6xl xl:max-w-7xl"
         role="dialog"
         aria-modal={lightboxOpen ? undefined : 'true'}
         aria-labelledby="korea-theme-spot-modal-title"
@@ -2096,7 +2087,7 @@ export default function ThemeSpotDetailModal({
                 fetchPriority="high"
                 decoding="async"
                 onError={() => markGalleryImageBroken(hero)}
-                className="aspect-[16/9] w-full object-cover pointer-events-none select-none sm:aspect-[2/1] lg:aspect-[3/1]"
+                className="aspect-[16/9] w-full object-cover pointer-events-none select-none md:aspect-[3/2]"
               />
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-stone-900/55 px-2.5 py-1 text-[11px] font-bold text-white opacity-95 group-hover:bg-stone-900/70">
                 <Expand size={13} aria-hidden="true" />
@@ -2110,7 +2101,7 @@ export default function ThemeSpotDetailModal({
             </button>
           ) : (
             <div
-              className={`flex aspect-[16/9] w-full items-center justify-center sm:aspect-[2/1] ${
+              className={`flex aspect-[16/9] w-full items-center justify-center md:aspect-[3/2] ${
                 isRestaurant
                   ? 'bg-orange-50 text-orange-800'
                   : 'bg-amber-50 text-amber-800'
@@ -2284,7 +2275,7 @@ export default function ThemeSpotDetailModal({
                       key={`${url}-${index}`}
                       type="button"
                       onClick={() => openLightboxAt(index)}
-                      className="relative aspect-square overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
+                      className="relative aspect-[3/2] overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
                       aria-label={t('korea.theme.spotDetail.photoExpandAria', {
                         index: index + 1,
                       })}
@@ -2655,24 +2646,28 @@ export default function ThemeSpotDetailModal({
           </div>
         </div>
 
-        <div className="hidden md:flex shrink-0 items-center gap-2 border-t border-stone-200/80 bg-white px-3 py-2.5 sm:px-4">
+      </div>
+      {showEdgeActions ? (
+        <div
+          data-theme-spot-edge-actions=""
+          className="pointer-events-auto hidden shrink-0 flex-col gap-2 self-center md:flex"
+        >
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-bold text-stone-700 hover:bg-stone-100"
+            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-stone-200 bg-white px-3 text-xs font-bold text-stone-700 shadow-md hover:bg-stone-100"
           >
-            <ArrowUp size={16} aria-hidden="true" />
             {t('korea.common.scrollToTop')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100"
+            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/90 bg-amber-50 px-3 text-xs font-bold text-amber-950 shadow-md hover:bg-amber-100"
           >
-            <X size={16} aria-hidden="true" />
             {t('korea.theme.spotDetail.close')}
           </button>
         </div>
+      ) : null}
       </div>
 
       <button

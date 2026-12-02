@@ -454,6 +454,7 @@ const PlaceChatPanel = React.memo(({
                         isAiMode={isAiMode}
                         relatedPlaces={relatedPlaces}
                         onRelatedClick={handleRelatedClick}
+                        isMooniChatOpen={isMooniChatOpen}
                     />
                 )}
             </div>
@@ -462,20 +463,20 @@ const PlaceChatPanel = React.memo(({
 
       {/* Footer — 데스크톱 MOONi 진입 */}
       {mediaMode !== 'WIKI' && (
-          <div className="hidden lg:flex flex-col gap-3 p-6 pt-4 bg-gradient-to-t from-[#05070a] via-[#05070a] to-transparent shrink-0 z-20">
-              <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
+          <div className="hidden lg:flex shrink-0 z-20 bg-gradient-to-t from-[#05070a] via-[#05070a] to-transparent px-4 py-2">
               <button
                 type="button"
+                data-testid="place-mooni-ask-line"
                 onClick={openMooni}
-                className="w-full h-12 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-cyan-400/30 rounded-full px-1 pl-2 flex items-center gap-3 transition-all group shadow-lg"
+                className="flex h-10 w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 text-left transition-all hover:border-cyan-400/30 hover:bg-white/10"
               >
-                  <div className="w-9 h-9 rounded-full bg-cyan-500/15 flex items-center justify-center shrink-0 overflow-hidden">
-                      <img src={mooniChar} alt="" className="h-8 w-8 object-contain" draggable={false} />
-                  </div>
-                  <span className="text-sm text-gray-400 group-hover:text-gray-200 font-medium truncate">{t('place.nav.askMooni')}</span>
-                  <div className="ml-auto mr-2 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-cyan-600 group-hover:text-white transition-all">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-500/15">
+                      <img src={mooniChar} alt="" className="h-6 w-6 object-contain" draggable={false} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-none text-gray-400">{t('place.nav.askMooni')}</span>
+                  <span className="mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/5">
                       <Send size={12} />
-                  </div>
+                  </span>
               </button>
           </div>
       )}

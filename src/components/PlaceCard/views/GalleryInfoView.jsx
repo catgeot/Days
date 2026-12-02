@@ -8,9 +8,16 @@ import { getLocalizedPlaceKeywords } from '../../../pages/Home/lib/placeSeoText.
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
+import PlaceSurfaceLocaleToggle from '../common/PlaceSurfaceLocaleToggle';
 import GalleryInfoOverviewScrollContent from './GalleryInfoOverviewScrollContent';
 
-const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces = [], onRelatedClick }) => {
+const GalleryInfoView = React.memo(({
+    selectedPlace,
+    selectedImg,
+    relatedPlaces = [],
+    onRelatedClick,
+    isMooniChatOpen = false,
+}) => {
     const { t, i18n } = useTranslation();
     const { locale } = useLocale();
     const overviewKeywords = useMemo(
@@ -104,9 +111,38 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
         overviewKeywords.length,
     ]);
 
+    const relatedDock = showRelatedDock ? (
+        <div
+            data-gallery-related-dock
+            className="mt-4 border-t border-white/5 pt-3"
+        >
+            <div className="flex flex-wrap gap-2">
+                {relatedPlaces.map((place, idx) => (
+                    <button
+                        key={`rel-${idx}`}
+                        onClick={() => onRelatedClick && onRelatedClick(place.data, place.isBridge)}
+                        className={`group px-3 py-1.5 rounded-lg border transition-all duration-300 font-medium text-[12px] flex items-center gap-1.5 ${
+                            place.isBridge
+                            ? 'bg-fuchsia-500/10 border-fuchsia-500/30 text-fuchsia-300 hover:text-white hover:border-fuchsia-400/60 hover:bg-fuchsia-500/30'
+                            : 'bg-blue-500/5 border-blue-500/20 text-gray-300 hover:text-white hover:border-blue-400/50 hover:bg-blue-500/20'
+                        }`}
+                    >
+                        {place.isBridge ? (
+                            <Sparkles size={13} className="text-fuchsia-400 group-hover:animate-pulse" />
+                        ) : (
+                            <Compass size={13} className="text-blue-400 group-hover:animate-pulse" />
+                        )}
+                        {getLocalizedPlaceName(place.data, i18n.language) || place.name}
+                    </button>
+                ))}
+            </div>
+        </div>
+    ) : null;
+
     const scrollInner = (
         <div className="px-0.5">
             <GalleryInfoOverviewScrollContent {...scrollContentProps} />
+            {relatedDock}
         </div>
     );
 
@@ -121,7 +157,7 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
                 }
             `}</style>
 
-             <div className={`shrink-0 items-center justify-between border-b border-white/5 pb-3 bg-[#1a1a1a]/40 backdrop-blur-md z-10 ${!isPhotoMode ? 'hidden xl:flex' : 'flex'}`}>
+             <div className={`shrink-0 items-center justify-between gap-2 border-b border-white/5 pb-3 bg-[#1a1a1a]/40 backdrop-blur-md z-10 ${!isPhotoMode ? 'hidden lg:flex' : 'flex'}`}>
                  <span className={`text-[11px] font-semibold uppercase tracking-[0.25em] flex items-center gap-2.5 ${
                      isPhotoMode ? 'text-blue-400/90' : 'text-gray-500'
                  }`}>
@@ -137,6 +173,10 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
                         </>
                     )}
                  </span>
+                 <PlaceSurfaceLocaleToggle
+                    isMooniChatOpen={isMooniChatOpen}
+                    className="hidden lg:block"
+                 />
              </div>
 
              {mountInLeftOverview ? (
@@ -164,33 +204,6 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
              </div>
              )}
 
-            {showRelatedDock && (
-                <div
-                    data-gallery-related-dock
-                    className="shrink-0 border-t border-white/5 pt-3"
-                >
-                    <div className="flex flex-wrap gap-2">
-                        {relatedPlaces.map((place, idx) => (
-                            <button
-                                key={`rel-${idx}`}
-                                onClick={() => onRelatedClick && onRelatedClick(place.data, place.isBridge)}
-                                className={`group px-3 py-1.5 rounded-lg border transition-all duration-300 font-medium text-[12px] flex items-center gap-1.5 ${
-                                    place.isBridge
-                                    ? 'bg-fuchsia-500/10 border-fuchsia-500/30 text-fuchsia-300 hover:text-white hover:border-fuchsia-400/60 hover:bg-fuchsia-500/30'
-                                    : 'bg-blue-500/5 border-blue-500/20 text-gray-300 hover:text-white hover:border-blue-400/50 hover:bg-blue-500/20'
-                                }`}
-                            >
-                                {place.isBridge ? (
-                                    <Sparkles size={13} className="text-fuchsia-400 group-hover:animate-pulse" />
-                                ) : (
-                                    <Compass size={13} className="text-blue-400 group-hover:animate-pulse" />
-                                )}
-                                {getLocalizedPlaceName(place.data, i18n.language) || place.name}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
         </div>
     );
 });

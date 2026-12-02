@@ -54,9 +54,11 @@ async function openFestival(page, festivalId) {
 /** Same primary scroller as production scroll-reset (sheet vs md content column). */
 async function measurePrimaryScroller(dialog) {
   return dialog.evaluate((el) => {
-    const md = window.matchMedia('(min-width: 768px)').matches;
     const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const primary = md && contentCol instanceof HTMLElement ? contentCol : el;
+    const contentScrolls =
+      contentCol instanceof HTMLElement &&
+      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+    const primary = contentScrolls ? contentCol : el;
     const maxScrollTop = Math.max(0, primary.scrollHeight - primary.clientHeight);
     return {
       scrollHeight: primary.scrollHeight,
@@ -75,9 +77,11 @@ function isPrimaryScrollerAtBottom(metrics) {
 
 async function nudgePrimaryScrollerToBottom(dialog) {
   await dialog.evaluate((el) => {
-    const md = window.matchMedia('(min-width: 768px)').matches;
     const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const primary = md && contentCol instanceof HTMLElement ? contentCol : el;
+    const contentScrolls =
+      contentCol instanceof HTMLElement &&
+      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+    const primary = contentScrolls ? contentCol : el;
     const target = Math.max(primary.scrollHeight, el.scrollHeight);
     primary.scrollTop = target;
     el.scrollTop = target;
@@ -258,10 +262,11 @@ async function assertOverviewTopInViewport(dialog) {
             const vh = window.innerHeight;
             const title = document.getElementById('korea-festival-sheet-title');
             const titleRect = title?.getBoundingClientRect();
-            const md = window.matchMedia('(min-width: 768px)').matches;
             const contentCol = el.querySelector('[data-festival-sheet-content]');
-            const primary =
-              md && contentCol instanceof HTMLElement ? contentCol : el;
+            const contentScrolls =
+              contentCol instanceof HTMLElement &&
+              ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+            const primary = contentScrolls ? contentCol : el;
             const maxTop = Math.max(0, primary.scrollHeight - primary.clientHeight);
             const scrollOk =
               primary.scrollTop <= maxTop + 2 &&

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from './fixtures.js';
+import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 
@@ -117,8 +118,7 @@ test.describe('home theme monthly mobile layout', () => {
     }
     await shot(page, 'home-390-watch-bar-map-tools', vw, vh);
     const cardClosed = await box(card);
-    expect(cardClosed.height).toBeGreaterThanOrEqual(96);
-    expect(cardClosed.height).toBeLessThan(97);
+    await expectHomeMonthlyPhotoFrame(card);
     expect(vw - cardClosed.right).toBeLessThanOrEqual(14);
 
     const mooni = page.getByTestId('mooni-fab-open');
@@ -231,8 +231,7 @@ test.describe('home theme monthly mobile layout', () => {
     const card = await readyMonthlyCard(page);
     await expect(card).toHaveAttribute('data-monthly-placed', '1');
     const placed = await box(card);
-    expect(placed.height).toBeGreaterThanOrEqual(85);
-    expect(placed.height).toBeLessThan(86);
+    await expectHomeMonthlyPhotoFrame(card);
     expect(placed.left).toBeGreaterThanOrEqual(290);
     expect(placed.left).toBeLessThanOrEqual(310);
     expect(vw - placed.right).toBeGreaterThanOrEqual(115);

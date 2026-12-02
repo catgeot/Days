@@ -29,6 +29,7 @@ import {
   shouldHideHomeWatchCard,
   syncHomeWatchGlobeLift,
 } from '../lib/homeWatchCardModel.js';
+import MonthlyPhotoFrame from './MonthlyPhotoFrame.jsx';
 import { readHomeWatchContinueItems } from '../lib/homeWatchContinue.js';
 import {
   HOME_WATCH_CONTINUE_FALLBACK_CLASS,
@@ -536,7 +537,7 @@ const HomeWatchCard = ({
           ? 'home-monthly-card left-3 right-3 min-[1280px]:left-[300px]'
           : 'left-3 right-3 bottom-[14.25rem] min-[1280px]:left-[300px] min-[1280px]:right-[300px] min-[1280px]:bottom-[110px]'
       }`}
-      style={{ height: `${cardHeightPx}px` }}
+      style={monthly ? undefined : { height: `${cardHeightPx}px` }}
     >
       {monthly ? (
         <div
@@ -583,7 +584,7 @@ const HomeWatchCard = ({
           data-testid={monthly ? 'home-monthly-scroller' : undefined}
           className={
             monthly
-              ? 'home-monthly-scroller pointer-events-auto flex min-h-0 min-w-0 flex-1 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+              ? 'home-monthly-scroller pointer-events-auto flex min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
               : 'flex min-h-0 flex-1 gap-1'
           }
         >
@@ -607,7 +608,7 @@ const HomeWatchCard = ({
                 data-slug={slot.slug || undefined}
                 className={
                   monthly
-                    ? 'relative h-full w-[7.25rem] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-black/40 min-[1280px]:w-[12rem] min-[1280px]:h-full'
+                    ? 'relative w-[7.25rem] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-black/40 min-[1280px]:w-[12rem]'
                     : 'relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/10 bg-black/40'
                 }
               >
@@ -617,28 +618,56 @@ const HomeWatchCard = ({
                   onActivate={() => trackSlot(slot.type)}
                   className="pointer-events-auto absolute inset-0 z-[1] rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                 />
-                <div className="pointer-events-none relative z-0 flex h-full min-w-0 flex-col justify-end">
-                  {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                <div className={`pointer-events-none relative z-0 flex min-w-0 flex-col ${monthly ? '' : 'h-full justify-end'}`}>
+                  {monthly ? (
+                    <MonthlyPhotoFrame data-home-watch-photo="">
+                      {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                          <HomeWatchContinuePhoto href={slot.href} />
+                        </>
+                      ) : null}
+                      {slot.type === 'destination' || slot.type === 'reels' ? (
+                        slot.poster || slot.imageUrl ? (
+                          <img
+                            src={slot.poster || slot.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full object-cover"
+                            draggable={false}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                        )
+                      ) : null}
+                    </MonthlyPhotoFrame>
+                  ) : (
                     <>
-                      <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
-                      <HomeWatchContinuePhoto href={slot.href} />
+                      {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                          <HomeWatchContinuePhoto href={slot.href} />
+                        </>
+                      ) : null}
+                      {slot.type === 'destination' || slot.type === 'reels' ? (
+                        slot.poster || slot.imageUrl ? (
+                          <img
+                            src={slot.poster || slot.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full object-cover"
+                            draggable={false}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                        )
+                      ) : null}
                     </>
-                  ) : null}
-                  {slot.type === 'destination' || slot.type === 'reels' ? (
-                    slot.poster || slot.imageUrl ? (
-                      <img
-                        src={slot.poster || slot.imageUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full object-cover"
-                        draggable={false}
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
-                    )
-                  ) : null}
+                  )}
                   <div
-                    className="relative z-[1] flex w-fit max-w-full flex-col items-start px-0.5"
+                    className={`relative z-[1] flex max-w-full flex-col items-start px-0.5 ${
+                      monthly ? 'h-9 shrink-0 justify-end overflow-hidden' : 'w-fit'
+                    }`}
                     data-testid="home-watch-caption-band"
                   >
                     {slot.type === 'continue' ? (
