@@ -9,9 +9,11 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeEditorialPlaceSlugs } from './logbookEditorialPlaceSlugs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = join(root, 'src/data/logbookEditorialPublished.json');
+const slugFile = join(root, 'src/data/logbookEditorialPlaceSlugs.json');
 
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_ANON_KEY;
@@ -49,4 +51,5 @@ for (const row of rows) {
 }
 
 writeFileSync(outFile, `${JSON.stringify(rows, null, 2)}\n`, 'utf8');
+writeEditorialPlaceSlugs(slugFile, rows);
 console.log(`sync:logbook-editorial-published — ${rows.length} row(s) → ${outFile}`);
