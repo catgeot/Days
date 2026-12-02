@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const FORBIDDEN = ['모바일 위젯 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
+const FORBIDDEN = ['모바일 위젯 로그', '작업 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
 
 if (process.env.VERCEL_ENV === 'preview') {
   console.log('OK  preview debug chrome check skipped (Vercel Preview build)');

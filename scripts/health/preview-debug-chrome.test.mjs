@@ -58,4 +58,16 @@ test('work log and mobile widget log stay off production hosts', () => {
   for (const needle of ['모바일 위젯 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel']) {
     assert.doesNotMatch(workLogSsot, new RegExp(needle), `preview work-log SSOT must not embed guard needle: ${needle}`);
   }
+
+  const verifyScript = readFileSync(
+    join(root, 'scripts/verify-preview-debug-chrome-dist.mjs'),
+    'utf8',
+  );
+  for (const needle of ['모바일 위젯 로그', '작업 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel']) {
+    assert.match(
+      verifyScript,
+      new RegExp(`['\`]${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['\`]`),
+      `verify-preview-debug-chrome-dist must forbid: ${needle}`,
+    );
+  }
 });
