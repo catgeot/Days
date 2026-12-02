@@ -271,4 +271,139 @@ export const MONTHLY_PICKS = {
       estimate: false,
     },
   ],
+  '2027-01': [
+    {
+      slug: 'okinawa',
+      reason: '나고 벚꽃 1/30~',
+      reason_en: 'Nago sakura 1/30–',
+      best: '나고 벚꽃은 1월 30일부터 피기 시작해요.',
+      best_en: 'Nago cherry blossoms start to open from 30 January.',
+      sources: [
+        {
+          url: 'https://nagomun.or.jp/recommend/18205/',
+          label: '나고시관광협회',
+          label_en: 'Nago City Tourism Association',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'kuala-lumpur',
+      reason: '타이푸삼 순례 1/22',
+      reason_en: 'Thaipusam Jan 22',
+      best: '1월 22일은 타이푸삼 순례일이에요.',
+      best_en: '22 January is the Thaipusam pilgrimage day.',
+      sources: [
+        {
+          url: 'https://www.timeanddate.com/holidays/malaysia/thaipusam',
+          label: '타임앤데이트(2차)',
+          label_en: 'Time and Date (secondary)',
+        },
+        {
+          url: 'https://ecentral.my/wp-content/uploads/2026/10/HKA_2027.pdf',
+          label: '공휴일표 사본(2차)',
+          label_en: 'Holiday calendar copy (secondary)',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'banff-national-park',
+      reason: '스노데이즈 1/21~2/7',
+      reason_en: 'SnowDays 1/21–2/7',
+      best: '스노데이즈는 1월 21일부터 2월 7일까지예요.',
+      best_en: 'SnowDays runs from 21 January to 7 February.',
+      sources: [
+        {
+          url: 'https://www.banfflakelouise.com/events/snowdays',
+          label: '밴프·레이크루이스 관광청',
+          label_en: 'Banff & Lake Louise Tourism',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'zermatt',
+      reason: '스키 시즌 ~4/30',
+      reason_en: 'Ski season to 4/30',
+      best: '스키 시즌은 4월 30일까지 이어져요.',
+      best_en: 'The ski season continues through 30 April.',
+      sources: [
+        {
+          url: 'https://snow.myswitzerland.com/snow_reports/zermatt-matterhorn-ski-paradise-170/',
+          label: '스위스관광청',
+          label_en: 'Switzerland Tourism',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'maldives',
+      reason: '11~4월 건기',
+      reason_en: 'Dry season Nov–Apr',
+      best: '11월부터 4월까지가 건기예요.',
+      best_en: 'November to April is the dry season.',
+      sources: [
+        {
+          url: 'https://visitmaldives.com/en/maldives/travel-information',
+          label: '비짓 몰디브',
+          label_en: 'Visit Maldives',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'hawaii',
+      reason: '혹등고래 1~3월 절정',
+      reason_en: 'Whale peak Jan–Mar',
+      best: '혹등고래는 1월부터 3월이 절정이에요.',
+      best_en: 'Humpback whales peak from January through March.',
+      sources: [
+        {
+          url: 'https://hawaiihumpbackwhale.noaa.gov/visit/boating.html',
+          label: 'NOAA 하와이 혹등고래 보호구역',
+          label_en: 'NOAA Hawaiian Islands Humpback Whale Sanctuary',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'bangkok',
+      reason: '11~2월 시원한 건기',
+      reason_en: 'Cool dry Nov–Feb',
+      best: '11월부터 2월까지 시원한 건기예요.',
+      best_en: 'November to February is the cool dry season.',
+      sources: [
+        {
+          url: 'https://www.tatnews.org/2020/11/thailands-comfortable-cooler-months-of-november-february-are-a-fantastic-time-to-travel/',
+          label: '태국관광청(2020)',
+          label_en: 'Tourism Authority of Thailand (2020)',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+    {
+      slug: 'perth',
+      reason: '프린지 1/20~2/14',
+      reason_en: 'Fringe 1/20–2/14',
+      best: '프린지 월드는 1월 20일부터 2월 14일까지예요.',
+      best_en: 'FRINGE WORLD runs from 20 January to 14 February.',
+      sources: [
+        {
+          url: 'https://fringeworld.com.au/',
+          label: 'FRINGE WORLD',
+          label_en: 'FRINGE WORLD',
+        },
+      ],
+      checked: '2026-11-17',
+      estimate: false,
+    },
+  ],
 };
