@@ -157,18 +157,18 @@ const GalleryInfoView = React.memo(({
                 }
             `}</style>
 
-             <div className={`shrink-0 items-center justify-between gap-2 border-b border-white/5 pb-3 bg-[#1a1a1a]/40 backdrop-blur-md z-10 ${!isPhotoMode ? 'hidden lg:flex' : 'flex'}`}>
-                 <span className={`text-[11px] font-semibold uppercase tracking-[0.25em] flex items-center gap-2.5 ${
-                     isPhotoMode ? 'text-blue-400/90' : 'text-gray-500'
+             <div className={`shrink-0 items-center justify-between gap-3 border-b border-white/10 py-3 ${!isPhotoMode ? 'hidden lg:flex' : 'flex'}`}>
+                 <span className={`min-w-0 flex items-center gap-2 text-sm font-bold leading-snug break-keep ${
+                     isPhotoMode ? 'text-blue-300' : 'text-white'
                  }`}>
                     {isPhotoMode ? (
                         <>
-                            <Camera size={13} /> 
+                            <Camera size={16} className="shrink-0" aria-hidden />
                             {t('place.info.photoLogLabel')}
                         </>
                     ) : (
                         <>
-                            <MapPin size={13} /> 
+                            <MapPin size={16} className="shrink-0 text-gray-300" aria-hidden />
                             {t('place.info.overviewLabel')}
                         </>
                     )}
