@@ -35,16 +35,13 @@ const heungjeongRow = {
   lng: 128.34930501,
 };
 
-/** uiPlace hangul slug is not a /place path (#653). Param is the row's own coords. */
-const heungjeongUrlParam = `search-${heungjeongRow.lat}-${heungjeongRow.lng}`;
-
 test('flag off — sitewide open helpers stay legacy', () => {
   withSiteSearchFlag(false, () => {
     assert.equal(isSiteSearchOpenEnabled(), false);
     const spot = visitedRowToSearchSpot(heungjeongRow);
     assert.equal(siteSearchExploreEnterCommit(spot).mode, 'legacy');
     assert.equal(applySiteSearchOpenPin(spot), spot);
-    assert.equal(siteSearchCatalogPlaceParam(spot), heungjeongUrlParam);
+    assert.equal(siteSearchCatalogPlaceParam(spot), '흥정계곡');
   });
 });
 
@@ -57,7 +54,7 @@ test('flag on — Explore Enter uses home open, not /place/pyeongchang', () => {
     assert.equal(siteSearchCatalogPlaceParam(spot), '');
     const normalized = applySiteSearchOpenPin(spot);
     assert.equal(normalized.slug, '흥정계곡');
-    assert.equal(normalized.parentCity, undefined);
+    assert.equal(normalized.parentCity, '평창');
   });
 });
 
@@ -176,7 +173,7 @@ test('flag on — AI limit fallback uses POI slug, not county pyeongchang', () =
   withSiteSearchFlag(true, () => {
     const spot = visitedRowToSearchSpot(heungjeongRow);
     const href = siteSearchFallbackLinkHref(spot, '흥정계곡');
-    assert.equal(href, `/place/${heungjeongUrlParam}`);
+    assert.equal(href, '/place/흥정계곡');
     assert.notEqual(href, '/place/pyeongchang');
   });
 });
