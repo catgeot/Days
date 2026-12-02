@@ -125,13 +125,13 @@ import {
 } from '../lib/globeMapStyleGuard.js';
 import { canResumeGlobeAutoRotate, globeSpinDeltaSeconds } from '../lib/globeRotateResume.js';
 import {
-  GLOBE_INTRO_MAX_MS,
-  GLOBE_INTRO_SKIP_ARIA,
-  GLOBE_INTRO_SKIP_LABEL,
+  GLOBE_INTRO_ARM_GIVEUP_MS,
   GLOBE_INTRO_SKIP_MIN_PX,
+  GLOBE_INTRO_START_ZOOM,
   isGlobeIntroSkipTarget,
   readGlobeIntroEnvOn,
   readGlobeIntroGate,
+  waitForGlobeIntroPaintDeferral,
   writeGlobeIntroSeen,
 } from '../lib/globeFlytoIntroGate.js';
 import { passesGlobeTierPolicy } from '../lib/globeSpotVisibility';
@@ -493,7 +493,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   onGlobeReady,
 }, ref) => {
   const { locale } = useLocale();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { active: flightCinemaActive, routeIatas: flightCinemaRouteIatas } = useOptionalFlightCinemaRoute();
   const mapRef = useRef(null);
   const interactionRef = useRef(false);
@@ -582,6 +582,8 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const highlightCategoryRef = useRef(highlightCategory);
   const globeIntroSpotsRef = useRef(allTravelSpots.length > 0 ? allTravelSpots : travelSpots);
   globeIntroSpotsRef.current = allTravelSpots.length > 0 ? allTravelSpots : travelSpots;
+  const globeIntroLanguageRef = useRef(i18n.language);
+  globeIntroLanguageRef.current = i18n.language;
   const globeIntroBlockRef = useRef(false);
   globeIntroBlockRef.current = Boolean(
     pauseRender || isChatOpen || isZenMode || placeCardOpen || flightCinemaActiveRef.current,
@@ -599,9 +601,6 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       : window.matchMedia.bind(window),
     saveData: typeof navigator !== 'undefined' && navigator.connection?.saveData === true,
   }), []);
-  if (globeIntroGate.run && !globeIntroFinishedRef.current && !globeIntroPreemptedRef.current) {
-    globeIntroActiveRef.current = true;
-  }
   const [globeIntroSkipVisible, setGlobeIntroSkipVisible] = useState(false);
   const [globeIntroPin, setGlobeIntroPin] = useState(null);
   const onGlobeModeChangeRef = useRef(onGlobeModeChange);
@@ -1713,6 +1712,8 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     tryRevealGlobeOverlays();
   }, [mapReady, markerGeoJSON, pauseRender, tryRevealGlobeOverlays]);
 
+  const addRippleRef = useRef(null);
+
   const addRipple = useCallback((lat, lng, ttl = 1600) => {
     const ripple = { id: `${Date.now()}-${Math.random()}`, lat, lng };
     setRipples(prev => [...prev, ripple]);
@@ -1720,6 +1721,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       setRipples(prev => prev.filter(item => item.id !== ripple.id));
     }, ttl);
   }, []);
+  addRippleRef.current = addRipple;
 
   const scheduleOrientRotateResume = useCallback((map, flyDurationMs) => {
     if (rotationTimer.current) clearTimeout(rotationTimer.current);
@@ -2862,7 +2864,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   useEffect(() => {
     if (!globeIntroGate.run || globeIntroFinishedRef.current) return undefined;
-    if (!mapReady || pauseRender) return undefined;
+    if (!mapReady) return undefined;
     const map = mapRef.current?.getMap?.();
     if (!map || map._removed) return undefined;
 
@@ -2872,13 +2874,16 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     let idleHook = null;
     let fallbackId = 0;
     let giveUpId = 0;
-    globeIntroActiveRef.current = true;
-    autoRotateRef.current = false;
 
     const markFinished = () => {
       globeIntroFinishedRef.current = true;
       globeIntroActiveRef.current = false;
       cameraAnimatingRef.current = false;
+      try {
+        map.setMinZoom?.(1);
+      } catch {
+        // Map already removed.
+      }
     };
 
     const restoreHomeView = () => {
@@ -2901,6 +2906,11 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
     const arm = () => {
       if (disposed || globeIntroFinishedRef.current) return;
+      if (globeIntroBlockRef.current) {
+        markFinished();
+        setGlobeIntroSkipVisible(false);
+        return;
+      }
       if (globeIntroPreemptedRef.current) {
         writeGlobeIntroSeen(window.localStorage);
         markFinished();
@@ -2913,6 +2923,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           const destination = mod.pickMonthlyIntroDestination({
             spots: globeIntroSpotsRef.current,
             now: new Date(),
+            language: globeIntroLanguageRef.current,
           });
           const decision = mod.resolveGlobeIntroStart({
             gate: globeIntroGate,
@@ -2930,6 +2941,19 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           if (typeof window !== 'undefined') {
             window.__gateoGlobeIntroTarget = decision.destination;
           }
+          if (decision.action === 'fly') {
+            try {
+              map.setMinZoom?.(0.5);
+              map.jumpTo({
+                ...GLOBE_VIEW.default,
+                zoom: GLOBE_INTRO_START_ZOOM,
+              });
+            } catch (err) {
+              console.error('[globe-intro] start zoom failed', err);
+            }
+          }
+          globeIntroActiveRef.current = true;
+          autoRotateRef.current = false;
           if (decision.action === 'fly') setGlobeIntroSkipVisible(true);
           handle = mod.runGlobeIntro(map, decision, {
             onCameraLock: (locked) => {
@@ -2939,7 +2963,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             onPin: (dest) => {
               setGlobeIntroPin(dest);
               setGlobeIntroSkipVisible(false);
-              addRipple(dest.lat, dest.lng, 2000);
+              addRippleRef.current?.(dest.lat, dest.lng, 2000);
             },
             onSeen: () => writeGlobeIntroSeen(window.localStorage),
             onInterrupt: () => {
@@ -2975,19 +2999,26 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       arm();
     };
 
-    idleHook = () => startOnce();
-    map.once('idle', idleHook);
-    // `idle` also means tiles for the current view. Don't hold the flight on that drain.
-    fallbackId = window.setTimeout(() => {
-      if (started || disposed) return;
-      if (map.loaded?.() || map.isStyleLoaded?.()) startOnce();
-    }, 1200);
-    giveUpId = window.setTimeout(() => {
-      if (started || disposed || globeIntroFinishedRef.current) return;
-      started = true;
-      if (globeIntroGate.startZoom != null) restoreHomeView();
-      else markFinished();
-    }, GLOBE_INTRO_MAX_MS);
+    const hookMapIdle = () => {
+      if (disposed) return;
+      giveUpId = window.setTimeout(() => {
+        if (started || disposed || globeIntroFinishedRef.current) return;
+        started = true;
+        if (globeIntroGate.startZoom != null) restoreHomeView();
+        else markFinished();
+      }, GLOBE_INTRO_ARM_GIVEUP_MS);
+      idleHook = () => startOnce();
+      map.once('idle', idleHook);
+      fallbackId = window.setTimeout(() => {
+        if (started || disposed) return;
+        if (map.loaded?.() || map.isStyleLoaded?.()) startOnce();
+      }, 1200);
+    };
+
+  waitForGlobeIntroPaintDeferral().then(() => {
+    if (disposed) return;
+    hookMapIdle();
+  });
 
     return () => {
       disposed = true;
@@ -3003,8 +3034,13 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
         cameraAnimatingRef.current = false;
       }
       setGlobeIntroSkipVisible(false);
+      try {
+        map.setMinZoom?.(1);
+      } catch {
+        // Map already removed.
+      }
     };
-  }, [addRipple, globeIntroGate, mapReady, pauseRender]);
+  }, [globeIntroGate.run, mapReady]);
 
   useEffect(() => {
     if (!mapReady || pauseRender || isZenMode || !highlightCategory) return;
@@ -3296,9 +3332,6 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   /** 마운트 시 랜덤 카테고리 면 — default(0°,20°)는 아조레스 등 대서양이 항상 노출됨 */
   const initialGlobeViewState = useMemo(() => {
-    if (globeIntroGate.startZoom != null) {
-      return { ...GLOBE_VIEW.default, zoom: globeIntroGate.startZoom };
-    }
     const focus = getCategoryGlobeFaceView(highlightCategory);
     if (!focus) return GLOBE_VIEW.default;
     return {
@@ -3573,7 +3606,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           applyPlaceLabelVisibility();
         }}
         style={{ width: '100%', height: '100%' }}
-        minZoom={globeIntroGate.startZoom != null ? 0.5 : 1}
+        minZoom={1}
         maxZoom={GLOBE_VIEW.maxZoom}
         clickTolerance={GLOBE_CLICK_TOLERANCE_PX}
         dragPan
@@ -3691,9 +3724,9 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             }}
             className="flex items-center justify-center rounded-full border border-white/15 bg-black/65 px-4 text-sm font-bold text-white/90 shadow-lg backdrop-blur-sm hover:bg-black/80 active:scale-95"
             style={{ minHeight: GLOBE_INTRO_SKIP_MIN_PX, minWidth: GLOBE_INTRO_SKIP_MIN_PX }}
-            aria-label={GLOBE_INTRO_SKIP_ARIA}
+            aria-label={t('home.globeIntro.skipAria')}
           >
-            {GLOBE_INTRO_SKIP_LABEL}
+            {t('home.globeIntro.skip')}
           </button>
         </div>
       )}

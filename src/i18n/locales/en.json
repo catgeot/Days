@@ -873,6 +873,10 @@
       "return2d": "Back to 2D",
       "closeAria": "Close"
     },
+    "globeIntro": {
+      "skip": "I'll skip this",
+      "skipAria": "I'll skip the globe intro"
+    },
     "globeTour": {
       "skip": "Skip",
       "reachBoundaryAria": "Reach boundary legend",

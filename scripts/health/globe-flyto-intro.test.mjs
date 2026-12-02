@@ -11,8 +11,6 @@ import {
   GLOBE_INTRO_QUIET_MS,
   GLOBE_INTRO_SAMPLE_MS,
   GLOBE_INTRO_SEEN_KEY,
-  GLOBE_INTRO_SKIP_ARIA,
-  GLOBE_INTRO_SKIP_LABEL,
   GLOBE_INTRO_SKIP_MIN_PX,
   GLOBE_INTRO_START_ZOOM,
   readGlobeIntroEnvOn,
@@ -21,6 +19,7 @@ import {
 } from '../../src/pages/Home/lib/globeFlytoIntroGate.js';
 import {
   globeIntroFlightFrame,
+  globeIntroDestinationName,
   pickMonthlyIntroDestination,
   resolveGlobeIntroStart,
   runGlobeIntro,
@@ -281,7 +280,7 @@ test('reduced motion jumps to the pin and does not fly', () => {
 });
 
 test('flight samples stay inside 8s and end on the destination pin', () => {
-  assert.ok(GLOBE_INTRO_QUIET_MS + GLOBE_INTRO_FLY_MS <= GLOBE_INTRO_MAX_MS);
+  assert.ok(GLOBE_INTRO_FLY_MS <= GLOBE_INTRO_MAX_MS);
   assert.equal(GLOBE_INTRO_MAX_MS, 8000);
   assert.equal(GLOBE_INTRO_SAMPLE_MS, 250);
   const clock = createClock();
@@ -299,7 +298,8 @@ test('flight samples stay inside 8s and end on the destination pin', () => {
     },
   });
   const series = [];
-  for (let t = 0; t <= GLOBE_INTRO_MAX_MS; t += GLOBE_INTRO_SAMPLE_MS) {
+  const budget = GLOBE_INTRO_QUIET_MS + GLOBE_INTRO_MAX_MS + GLOBE_INTRO_SAMPLE_MS;
+  for (let t = 0; t <= budget; t += GLOBE_INTRO_SAMPLE_MS) {
     clock.advance(GLOBE_INTRO_SAMPLE_MS);
     series.push({ t: clock.now(), ...map.getCenter(), zoom: map.getZoom(), phase: handle.phase() });
     if (handle.phase() === 'done') break;
@@ -312,8 +312,9 @@ test('flight samples stay inside 8s and end on the destination pin', () => {
   assert.ok(series[1].zoom > GLOBE_INTRO_START_ZOOM);
   assert.ok(series[1].zoom < series.at(-1).zoom);
   const end = series.at(-1);
-  assert.ok(end.t <= GLOBE_INTRO_MAX_MS);
-  assert.ok(elapsed <= GLOBE_INTRO_MAX_MS);
+  const flightDoneBy = Math.max(0, end.t - GLOBE_INTRO_QUIET_MS);
+  assert.ok(flightDoneBy <= GLOBE_INTRO_MAX_MS, `flight ended at ${flightDoneBy}ms`);
+  assert.ok(elapsed <= GLOBE_INTRO_QUIET_MS + GLOBE_INTRO_MAX_MS + 50);
   assert.ok(Math.abs(end.lat - DEST.lat) < 0.02);
   assert.ok(Math.abs(end.lng - DEST.lng) < 0.02);
   assert.ok(Math.abs(end.zoom - GLOBE_INTRO_END_ZOOM) < 0.02);
@@ -328,21 +329,29 @@ test('flight samples stay inside 8s and end on the destination pin', () => {
   })))}`);
 });
 
-test('a missed moveend still pins by the 8s cap', () => {
+test('a missed moveend still pins by the 8s cap from flight start', () => {
   const clock = createClock();
   const map = createFakeMap(clock, { emitMoveEnd: false });
   let pinned = false;
+  let capAt = null;
   runGlobeIntro(map, flyDecision(), {
     timers: clock,
     onPin: () => {
       pinned = true;
     },
     onSeen: () => {},
+    onDone: ({ reason, elapsedMs }) => {
+      if (reason === 'cap') capAt = elapsedMs;
+    },
   });
-  clock.advance(GLOBE_INTRO_MAX_MS);
+  clock.advance(GLOBE_INTRO_QUIET_MS + GLOBE_INTRO_MAX_MS - 1);
+  assert.equal(pinned, false);
+  clock.advance(1);
   assert.equal(pinned, true);
   assert.equal(map.getZoom(), GLOBE_INTRO_END_ZOOM);
   assert.ok(Math.abs(map.getCenter().lat - DEST.lat) < 0.001);
+  assert.ok(capAt != null);
+  assert.ok(capAt - GLOBE_INTRO_QUIET_MS <= GLOBE_INTRO_MAX_MS + 5);
 });
 
 test('this month uses the first featured destination that has coordinates', () => {
@@ -378,10 +387,36 @@ test('explicit view, save-data, and query off keep the current camera', () => {
   assert.equal(preempted.restoreView, false);
 });
 
-test('skip control copy is Korean 해요체 and at least 44px', () => {
-  assert.match(GLOBE_INTRO_SKIP_LABEL, /요$/);
-  assert.match(GLOBE_INTRO_SKIP_ARIA, /요$/);
+test('skip control copy is i18n Korean 해요체, English label, 44px min', () => {
+  const ko = JSON.parse(
+    fs.readFileSync(new URL('../../src/i18n/locales/ko.json', import.meta.url), 'utf8'),
+  );
+  const en = JSON.parse(
+    fs.readFileSync(new URL('../../src/i18n/locales/en.json', import.meta.url), 'utf8'),
+  );
+  assert.match(String(ko.home.globeIntro.skip), /요$/);
+  assert.match(String(ko.home.globeIntro.skipAria), /요$/);
+  assert.match(String(en.home.globeIntro.skip), /skip/i);
+  assert.ok(String(en.home.globeIntro.skipAria).length > 8);
   assert.ok(GLOBE_INTRO_SKIP_MIN_PX >= 44);
+});
+
+test('English locale uses the same display name as monthly cards', () => {
+  const spot = { slug: 'sapporo', name: '삿포로', name_en: 'Sapporo', lat: 43.0618, lng: 141.3545 };
+  assert.equal(globeIntroDestinationName(spot, 'ko', 'sapporo'), '삿포로');
+  assert.equal(globeIntroDestinationName(spot, 'en', 'sapporo'), 'Sapporo');
+  const ko = pickMonthlyIntroDestination({
+    now: new Date('2026-12-02T12:00:00+09:00'),
+    spots: [spot],
+    language: 'ko',
+  });
+  const en = pickMonthlyIntroDestination({
+    now: new Date('2026-12-02T12:00:00+09:00'),
+    spots: [spot],
+    language: 'en',
+  });
+  assert.equal(ko.name, '삿포로');
+  assert.equal(en.name, 'Sapporo');
 });
 
 test('intro flyTo stays non-essential while existing globe flights keep essential: true', () => {

@@ -9,6 +9,8 @@ export const GLOBE_INTRO_QUERY = 'globe_intro';
 export const GLOBE_INTRO_QUIET_MS = 400;
 export const GLOBE_INTRO_FLY_MS = 7200;
 export const GLOBE_INTRO_MAX_MS = 8000;
+/** Map never became idle / intro never armed — restore home (not the in-flight cap). */
+export const GLOBE_INTRO_ARM_GIVEUP_MS = 12000;
 export const GLOBE_INTRO_SAMPLE_MS = 250;
 
 /** Below the home default (1.25). Map minZoom stays 1 unless this intro arms. */
@@ -16,9 +18,23 @@ export const GLOBE_INTRO_START_ZOOM = 0.55;
 /** Above rotate resume (2.4) and full marker reveal (3.0) so the pin stays put. */
 export const GLOBE_INTRO_END_ZOOM = 3.45;
 
-export const GLOBE_INTRO_SKIP_LABEL = '건너뛸게요';
-export const GLOBE_INTRO_SKIP_ARIA = '지구본 둘러보기를 건너뛸게요';
 export const GLOBE_INTRO_SKIP_MIN_PX = 44;
+
+/** After first paint / LCP — intro work (import, flyTo) must not run before this. */
+export function waitForGlobeIntroPaintDeferral({ windowRef = typeof window !== 'undefined' ? window : null } = {}) {
+  if (!windowRef) return Promise.resolve();
+  return new Promise((resolve) => {
+    const afterLoad = () => {
+      if (typeof windowRef.requestIdleCallback === 'function') {
+        windowRef.requestIdleCallback(() => resolve(), { timeout: 2000 });
+        return;
+      }
+      windowRef.setTimeout(() => resolve(), 16);
+    };
+    if (windowRef.document?.readyState === 'complete') afterLoad();
+    else windowRef.addEventListener('load', afterLoad, { once: true });
+  });
+}
 
 function queryValue(search, name) {
   try {

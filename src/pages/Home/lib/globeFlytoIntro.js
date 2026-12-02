@@ -13,6 +13,18 @@ export { writeGlobeIntroSeen };
 
 const SEOUL_TZ = 'Asia/Seoul';
 
+/** Same rule as explore monthly cards (`monthlyPickDisplayName`). */
+export function globeIntroDestinationName(spot, language = 'ko', slug = '') {
+  const isEn = String(language || '').trim().toLowerCase().startsWith('en');
+  if (isEn) {
+    const en = String(spot?.name_en || '').trim();
+    if (en) return en;
+  }
+  const ko = String(spot?.name || '').trim();
+  if (ko) return ko;
+  return String(slug || spot?.slug || '').trim();
+}
+
 /** Seoul calendar month, matching the explore monthly-pick key (`YYYY-MM`). */
 export function seoulMonthKey(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -34,6 +46,7 @@ export function pickMonthlyIntroDestination({
   now = new Date(),
   picks = MONTHLY_PICKS,
   spots = [],
+  language = 'ko',
 } = {}) {
   const monthKey = seoulMonthKey(now);
   const entries = picks?.[monthKey];
@@ -49,8 +62,8 @@ export function pickMonthlyIntroDestination({
     const lat = Number(spot?.lat);
     const lng = Number(spot?.lng);
     if (!slug || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-    const name = String(spot.name || spot.name_en || slug).trim() || slug;
-    return { slug, name, lat, lng, monthKey };
+    const displayName = globeIntroDestinationName(spot, language, slug);
+    return { slug, name: displayName, displayName, lat, lng, monthKey };
   }
   return null;
 }
@@ -141,6 +154,7 @@ export function runGlobeIntro(map, decision, hooks = {}) {
   let sampleId = 0;
   let quietId = 0;
   let capId = 0;
+  let flightT0 = 0;
   let moveEnd = null;
   const t0 = timers.now();
 
@@ -257,9 +271,30 @@ export function runGlobeIntro(map, decision, hooks = {}) {
   sample();
   sampleId = timers.setInterval(sample, GLOBE_INTRO_SAMPLE_MS);
 
+  const armFlightCap = () => {
+    const capMs = decision.maxMs ?? GLOBE_INTRO_MAX_MS;
+    if (capId) timers.clearTimeout(capId);
+    capId = timers.setTimeout(() => {
+      if (stopped) return;
+      unhookMove();
+      try {
+        map.stop?.();
+      } catch {
+        // Map already removed.
+      }
+      try {
+        jumpToPin();
+      } catch (err) {
+        console.error('[globe-intro] cap jump failed', err);
+      }
+      finish('cap');
+    }, capMs);
+  };
+
   const beginFly = () => {
     if (stopped) return;
     phase = 'flying';
+    flightT0 = timers.now();
     try {
       hooks.onCameraLock?.(true);
     } catch (err) {
@@ -267,6 +302,16 @@ export function runGlobeIntro(map, decision, hooks = {}) {
     }
     moveEnd = () => {
       if (stopped) return;
+      const sinceFlight = flightT0 > 0 ? timers.now() - flightT0 : 0;
+      if (sinceFlight > (decision.maxMs ?? GLOBE_INTRO_MAX_MS)) {
+        try {
+          jumpToPin();
+        } catch (err) {
+          console.error('[globe-intro] late moveend jump failed', err);
+        }
+        finish('cap');
+        return;
+      }
       finish('moveend');
     };
     try {
@@ -286,25 +331,12 @@ export function runGlobeIntro(map, decision, hooks = {}) {
         console.error('[globe-intro] fallback jump failed', jumpErr);
       }
       finish('fly_error');
+      return;
     }
+    armFlightCap();
   };
 
   quietId = timers.setTimeout(beginFly, decision.quietMs ?? GLOBE_INTRO_QUIET_MS);
-  capId = timers.setTimeout(() => {
-    if (stopped) return;
-    unhookMove();
-    try {
-      map.stop?.();
-    } catch {
-      // Map already removed.
-    }
-    try {
-      jumpToPin();
-    } catch (err) {
-      console.error('[globe-intro] cap jump failed', err);
-    }
-    finish('cap');
-  }, decision.maxMs ?? GLOBE_INTRO_MAX_MS);
 
   return {
     phase: () => phase,
