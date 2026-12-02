@@ -54,6 +54,8 @@ export const GATEO_ENV_FLAG_NAMES = {
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
   /** Home globe fly-to intro. Default off. `?globe_intro=1` previews it. */
   GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
+  /** Place card / gallery / review — Google Maps directions CTA. Default off. `?place_directions=1` previews. */
+  PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
 };
 
 /** @param {string} name */
@@ -375,6 +377,33 @@ export function isGateoAirportPickupLinksEnabled() {
 /** Home globe fly-in intro. Default off. Preview query lives in globeFlytoIntroGate. */
 export function isGateoGlobeIntroEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.GLOBE_INTRO);
+}
+
+export const PLACE_DIRECTIONS_QUERY_PARAM = 'place_directions';
+
+/** @param {string | null | undefined} search */
+export function isPlaceDirectionsQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      PLACE_DIRECTIONS_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */
+export function isGateoPlaceDirectionsEnabled(search) {
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_DIRECTIONS)) return true;
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  return isPlaceDirectionsQueryEnabled(source);
 }
 
 /** Festival departure-city field. Unset is on. The string `"0"` is the only off switch. */

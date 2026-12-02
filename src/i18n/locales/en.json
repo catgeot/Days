@@ -1055,6 +1055,14 @@
       "kicker": "Why we picked it for {{month}}",
       "source": "Source"
     },
+    "directions": {
+      "label": "Directions · Google Maps",
+      "ariaLabel": "Directions to {{name}} (Google Maps)"
+    },
+    "reviewPlaceLink": {
+      "suffix": "Hours · reviews",
+      "aria": "Go to {{name}} place page"
+    },
     "summary": {
       "flightLoading": "Searching…",
       "flightRefreshing": "Updating…",
@@ -2776,6 +2784,7 @@
     },
     "public": {
       "notFound": "This entry is private or does not exist.",
+      "notFoundPageTitle": "Post not found",
       "backTitle": "Go back",
       "goHome": "Go home",
       "ctaBody": "Leave your own travel log on GATEO.",

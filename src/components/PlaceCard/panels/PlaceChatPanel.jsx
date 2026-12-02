@@ -12,6 +12,7 @@ import { getRelatedPlaces } from '../../../pages/Home/hooks/useSearchEngine';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { mergeCanonicalTravelSpot, isPlaceholderCountry } from '../../../utils/travelSpotResolve';
 import { getPlaceTitleLinesForLocale, getLocalizedCountryName, getLocalizedPlaceName } from '../common/locationDisplay';
+import { resolvePlaceHeaderLocality } from '../../../pages/Home/lib/placeHeaderLocality.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
@@ -97,6 +98,8 @@ const PlaceChatPanel = React.memo(({
   const plannerNavEligible = isPlacePlannerEligible(location);
   const rawCountry = getLocalizedCountryName(location, locale);
   const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
+  const localityLabel = resolvePlaceHeaderLocality(location, locale);
+  const headerEyebrow = localityLabel || countryLabel;
 
   const placeSlugKey = String(getPlaceUrlParam(location) || location?.slug || '')
     .trim()
@@ -303,7 +306,12 @@ const PlaceChatPanel = React.memo(({
                 tabIndex={supportsHeaderScrollTop ? 0 : undefined}
                 title={supportsHeaderScrollTop ? t(HEADER_SCROLL_TOP_TITLE_KEYS[mediaMode]) : undefined}
              >
-                 <span className="text-[10px] text-blue-300 font-bold tracking-widest uppercase truncate drop-shadow-md">{countryLabel}</span>
+                 {headerEyebrow ? (
+                 <span
+                    data-testid={localityLabel ? 'place-header-locality' : undefined}
+                    className="text-[10px] text-blue-300 font-bold tracking-widest uppercase truncate drop-shadow-md"
+                 >{headerEyebrow}</span>
+                 ) : null}
                  <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
                      <button
                         type="button"

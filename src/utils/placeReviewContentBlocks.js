@@ -24,6 +24,26 @@ function normalizeChipUrl(url) {
   return '';
 }
 
+function normalizePlaceBlock(block) {
+  const slug = typeof block?.slug === 'string' ? block.slug.trim().toLowerCase() : '';
+  const name = typeof block?.name === 'string' ? block.name.trim() : '';
+  if (!slug || !name) return null;
+  const normalized = {
+    type: 'place',
+    slug,
+    name,
+    lat: block?.lat,
+    lng: block?.lng,
+    mapx: block?.mapx,
+    mapy: block?.mapy,
+    google_place_id:
+      typeof block?.google_place_id === 'string' ? block.google_place_id.trim() : undefined,
+    addr1: typeof block?.addr1 === 'string' ? block.addr1.trim() : undefined,
+    suffix: typeof block?.suffix === 'string' ? block.suffix.trim() : undefined,
+  };
+  return normalized;
+}
+
 function normalizeLinksBlock(block) {
   const items = Array.isArray(block?.items) ? block.items : [];
   const normalized = [];
@@ -124,6 +144,11 @@ export function normalizeReviewContentBlocks(blocks) {
     if (block.type === 'links') {
       const links = normalizeLinksBlock(block);
       if (links) normalized.push(links);
+      continue;
+    }
+    if (block.type === 'place') {
+      const placeBlock = normalizePlaceBlock(block);
+      if (placeBlock) normalized.push(placeBlock);
     }
   }
   return normalized;
@@ -182,7 +207,7 @@ export function reviewHasHiddenMediaWhenCollapsed(review) {
   if (!hasReviewContentBlocks(review?.content_blocks)) return false;
 
   const blocks = normalizeReviewContentBlocks(review.content_blocks);
-  if (blocks.some((b) => b.type === 'image' || b.type === 'links')) return true;
+  if (blocks.some((b) => b.type === 'image' || b.type === 'links' || b.type === 'place')) return true;
 
   const gallery = getGalleryImageEntries(review.images, review.content_blocks);
   return gallery.length > 0;

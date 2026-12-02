@@ -29,6 +29,8 @@ import {
   shouldHideHomeWatchCard,
   syncHomeWatchGlobeLift,
 } from '../lib/homeWatchCardModel.js';
+import { markHomeMonthlyPlaceNavigation } from '../lib/homeSummaryRestore.js';
+import { readPlaceMonthlyPickKey } from '../lib/placeMonthlyReason.js';
 import { readHomeWatchContinueItems } from '../lib/homeWatchContinue.js';
 import {
   HOME_WATCH_CONTINUE_FALLBACK_CLASS,
@@ -614,7 +616,24 @@ const HomeWatchCard = ({
                 <WatchSlotLink
                   slot={slot}
                   ariaLabel={ariaLabel}
-                  onActivate={() => trackSlot(slot.type)}
+                  onActivate={() => {
+                    trackSlot(slot.type);
+                    if (
+                      monthly &&
+                      slot.type === 'destination' &&
+                      slot.href &&
+                      typeof window !== 'undefined'
+                    ) {
+                      try {
+                        const monthKey = readPlaceMonthlyPickKey(
+                          new URL(slot.href, window.location.origin).search,
+                        );
+                        if (monthKey) markHomeMonthlyPlaceNavigation(monthKey);
+                      } catch {
+                        /* invalid href */
+                      }
+                    }
+                  }}
                   className="pointer-events-auto absolute inset-0 z-[1] rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                 />
                 <div className="pointer-events-none relative z-0 flex h-full min-w-0 flex-col justify-end">
