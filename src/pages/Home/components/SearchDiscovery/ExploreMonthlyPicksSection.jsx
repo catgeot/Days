@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isGateoExploreMonthlyPickerEnabled } from '../../../../shared/gateoFeatureFlags';
 import {
   buildVisibleMonthlyPickCards,
   exploreV2MonthlyPickHeadline,
@@ -9,6 +10,7 @@ import {
   partitionExploreMonthlyPickCardsByHero,
 } from '../../lib/exploreMonthlyPicks';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
+import ExploreMonthlyPicksWithPicker from './ExploreMonthlyPicksWithPicker';
 
 const ExploreMonthlyPickRow = ({
   monthKey,
@@ -51,7 +53,7 @@ const ExploreMonthlyPickRow = ({
   );
 };
 
-const ExploreMonthlyPicksSection = ({ onSelectSpot }) => {
+const ExploreMonthlyPicksDualRowSection = ({ onSelectSpot }) => {
   const { t, i18n } = useTranslation();
   const schedule = useMemo(() => getExploreMonthlyPickSchedule(), []);
 
@@ -97,6 +99,13 @@ const ExploreMonthlyPicksSection = ({ onSelectSpot }) => {
       />
     </>
   );
+};
+
+const ExploreMonthlyPicksSection = ({ onSelectSpot }) => {
+  if (isGateoExploreMonthlyPickerEnabled()) {
+    return <ExploreMonthlyPicksWithPicker onSelectSpot={onSelectSpot} />;
+  }
+  return <ExploreMonthlyPicksDualRowSection onSelectSpot={onSelectSpot} />;
 };
 
 export default ExploreMonthlyPicksSection;
