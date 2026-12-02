@@ -52,6 +52,8 @@ export const GATEO_ENV_FLAG_NAMES = {
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
+  /** Home globe fly-to intro. Default off. `?globe_intro=1` previews it. */
+  GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
   /** Place card / gallery / review — Google Maps directions CTA. Default off. `?place_directions=1` previews. */
   PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
 };
@@ -370,6 +372,11 @@ export function isGateoHomeMonthlySwitchEnabled(search) {
 /** Airport pickup booking row on overseas arrival → lodging legs. Default off. */
 export function isGateoAirportPickupLinksEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.AIRPORT_PICKUP_LINKS);
+}
+
+/** Home globe fly-in intro. Default off. Preview query lives in globeFlytoIntroGate. */
+export function isGateoGlobeIntroEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.GLOBE_INTRO);
 }
 
 export const PLACE_DIRECTIONS_QUERY_PARAM = 'place_directions';

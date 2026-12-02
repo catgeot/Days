@@ -643,6 +643,10 @@
       "return2d": "2D로 복귀",
       "closeAria": "닫기"
     },
+    "globeIntro": {
+      "skip": "건너뛸게요",
+      "skipAria": "지구본 둘러보기를 건너뛸게요"
+    },
     "globeTour": {
       "skip": "Skip",
       "reachBoundaryAria": "이동 가능 경계 범례",
