@@ -226,64 +226,7 @@ export function monthlyPickHeadingMonthNumber(monthKey) {
   return Number(String(monthKey || '').split('-')[1]) || 0;
 }
 
-/**
- * Next-month preview window aligned with `homeMonthlySwitchState` (KST start day, confirmed picks only).
- * @param {number} previewStartDay — same as `HOME_MONTHLY_PREVIEW_START_DAY` (default 1).
- */
-export function isHomeAlignedNextMonthPreviewOpen(
-  now = new Date(),
-  picks = MONTHLY_PICKS,
-  previewStartDay = 1,
-) {
-  const { day, nextMonthKey } = seoulExploreCalendarParts(now);
-  if (day < previewStartDay) return false;
-  const nextEntries = picks?.[nextMonthKey];
-  return Array.isArray(nextEntries) && nextEntries.length > 0;
-}
-
-/**
- * @typedef {{ monthKey: string, month: number, isPreview: boolean }} ExploreMonthlyPickerOption
- */
-
-/**
- * Selectable months for explore in-row picker (confirmed current + preview next when home window open).
- * @param {number} previewStartDay
- * @returns {{ options: ExploreMonthlyPickerOption[], defaultMonthKey: string | null }}
- */
-export function getExploreMonthlyPickerSchedule(
-  now = new Date(),
-  picks = MONTHLY_PICKS,
-  previewStartDay = 1,
-) {
-  const parts = seoulExploreCalendarParts(now);
-  const currentPickKey = resolveExploreV2MonthlyPickKey(parts.monthKey, picks);
-  /** @type {ExploreMonthlyPickerOption[]} */
-  const options = [];
-  if (currentPickKey) {
-    options.push({
-      monthKey: currentPickKey,
-      month: parts.month,
-      isPreview: false,
-    });
-  }
-  if (isHomeAlignedNextMonthPreviewOpen(now, picks, previewStartDay)) {
-    const nextKey = resolveExploreV2MonthlyPickKey(parts.nextMonthKey, picks);
-    if (nextKey) {
-      const nextMonth = parts.month === 12 ? 1 : parts.month + 1;
-      options.push({
-        monthKey: nextKey,
-        month: nextMonth,
-        isPreview: true,
-      });
-    }
-  }
-  return {
-    options,
-    defaultMonthKey: currentPickKey || options[0]?.monthKey || null,
-  };
-}
-
-/** @param {ExploreMonthlyPickerOption} option */
+/** @param {{ monthKey: string, month: number, isPreview: boolean }} option */
 export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
   const isEn = String(language || '')
     .trim()

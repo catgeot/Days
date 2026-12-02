@@ -89,6 +89,47 @@ export function resolveHomeMonthlyPreviewStartDay(
  * @param {number} [startDay]
  * @param {Record<string, unknown[]>} [picks]
  */
+/**
+ * @typedef {{ monthKey: string, month: number, isPreview: boolean }} ExploreMonthlyPickerOption
+ */
+
+/**
+ * Explore in-row month picker — same keys as {@link homeMonthlySwitchState} + resolved MONTHLY_PICKS.
+ * @param {number} [previewStartDay]
+ * @returns {{ options: ExploreMonthlyPickerOption[], defaultMonthKey: string | null }}
+ */
+export function getExploreMonthlyPickerSchedule(
+  now = new Date(),
+  picks = MONTHLY_PICKS,
+  previewStartDay = HOME_MONTHLY_PREVIEW_START_DAY,
+) {
+  const state = homeMonthlySwitchState(now, previewStartDay, picks);
+  const currentPickKey = resolveExploreV2MonthlyPickKey(state.currentMonthKey, picks);
+  /** @type {ExploreMonthlyPickerOption[]} */
+  const options = [];
+  if (currentPickKey) {
+    options.push({
+      monthKey: currentPickKey,
+      month: state.month,
+      isPreview: false,
+    });
+  }
+  if (state.previewOpen) {
+    const nextKey = resolveExploreV2MonthlyPickKey(state.nextMonthKey, picks);
+    if (nextKey) {
+      options.push({
+        monthKey: nextKey,
+        month: state.nextMonth,
+        isPreview: true,
+      });
+    }
+  }
+  return {
+    options,
+    defaultMonthKey: currentPickKey || options[0]?.monthKey || null,
+  };
+}
+
 export function homeMonthlySwitchState(
   now = new Date(),
   startDay = HOME_MONTHLY_PREVIEW_START_DAY,

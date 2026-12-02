@@ -5,10 +5,10 @@ import {
   exploreMonthlyPickerOptionLabel,
   exploreV2MonthlyPickHeadline,
   exploreV2MonthlyPickPreviewHeadline,
-  getExploreMonthlyPickerSchedule,
   monthlyPickHeadingMonthNumber,
   partitionExploreMonthlyPickCardsByHero,
 } from '../../lib/exploreMonthlyPicks';
+import { getExploreMonthlyPickerSchedule } from '../../lib/homeWatchCardModel';
 import ExploreMonthlyPicker from './ExploreMonthlyPicker';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
 
@@ -81,16 +81,18 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
     >
       <h2
         data-testid="explore-v2-monthly-heading"
-        className="mb-1 text-base font-bold text-white md:text-lg"
+        className={`text-base font-bold text-white md:text-lg ${pickerOptions.length > 1 ? 'mb-1' : 'mb-4'}`}
       >
         {headline}
       </h2>
-      <ExploreMonthlyPicker
-        options={pickerOptions}
-        selectedMonthKey={monthKey}
-        onSelectMonth={onSelectMonth}
-        language={lang}
-      />
+      {pickerOptions.length > 1 ? (
+        <ExploreMonthlyPicker
+          options={pickerOptions}
+          selectedMonthKey={monthKey}
+          onSelectMonth={onSelectMonth}
+          language={lang}
+        />
+      ) : null}
       <ExploreMonthlyPicksLayoutB cards={withHero} onSelectSpot={onSelectSpot} />
     </section>
   );

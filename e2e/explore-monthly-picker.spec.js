@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures.js';
+import {
+  EXPLORE_MONTHLY_PICKER_FIXTURE_NOW,
+  instantAtKst,
+} from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 
-/** @param {number} y @param {number} m @param {number} d */
-function instantAtKst(y, m, d) {
-  return new Date(Date.UTC(y, m - 1, d, 0 - 9));
-}
-
-const DEC_JAN_KST = instantAtKst(2026, 12, 2);
+const TWO_MONTH_FIXTURE = EXPLORE_MONTHLY_PICKER_FIXTURE_NOW;
+const ONE_MONTH_KST = instantAtKst(2027, 1, 15, 12);
 
 const monthlySection = (page) => page.getByTestId('explore-v2-monthly-section');
 const monthlyPreviewSection = (page) => page.getByTestId('explore-v2-monthly-preview-section');
@@ -25,7 +25,7 @@ test.describe('Explore monthly picker @flagOff', () => {
       process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER === '1',
       'legacy path requires picker env flag off',
     );
-    await page.clock.install({ time: DEC_JAN_KST });
+    await page.clock.install({ time: TWO_MONTH_FIXTURE });
   });
 
   test('no picker UI; dual sections when preview window open', async ({ page }) => {
@@ -36,11 +36,15 @@ test.describe('Explore monthly picker @flagOff', () => {
     await expect(monthlySection(page).getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
   });
 
-  test('query monthly_picker=1 enables picker without env', async ({ page }) => {
+  test('query monthly_picker=1 enables two-month picker at Dec fixture', async ({ page }) => {
     await openExplore(page, { width: 1280, height: 720 }, 'monthly_picker=1');
+    const section = monthlySection(page);
     await expect(monthlyPicker(page)).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPreviewSection(page)).toHaveCount(0);
-    await expect(monthlySection(page).getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('12월의 여행지');
+    await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
+    await expect(monthlyPicker(page)).toContainText('12월');
+    await expect(monthlyPicker(page)).toContainText('1월 미리 보기');
   });
 });
 
@@ -52,20 +56,22 @@ test.describe('Explore monthly picker @flagOn', () => {
       process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER !== '1',
       'requires VITE_GATEO_EXPLORE_MONTHLY_PICKER=1',
     );
-    await page.clock.install({ time: DEC_JAN_KST });
   });
 
-  test('month list and selection swaps cards in place', async ({ page }) => {
+  test('two months: 12월 default and 1월 tap swaps cards', async ({ page }) => {
+    await page.clock.install({ time: TWO_MONTH_FIXTURE });
     await openExplore(page, { width: 390, height: 844 });
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPreviewSection(page)).toHaveCount(0);
     await expect(monthlyPicker(page)).toBeVisible();
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('12월의 여행지');
     await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
     await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toHaveCount(0);
 
     const scrollBefore = await page.locator('.modal-scroll-area').first().evaluate((el) => el.scrollTop);
     await page.getByTestId('explore-v2-monthly-picker-2027-01').click();
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지 미리 보기');
     await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible({ timeout: 15_000 });
     await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toHaveCount(0);
 
@@ -73,4 +79,13 @@ test.describe('Explore monthly picker @flagOn', () => {
     expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(3);
   });
 
+  test('single month: no picker row (Jan 2027)', async ({ page }) => {
+    await page.clock.install({ time: ONE_MONTH_KST });
+    await openExplore(page, { width: 390, height: 844 });
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await expect(monthlyPicker(page)).toHaveCount(0);
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지');
+    await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible();
+  });
 });

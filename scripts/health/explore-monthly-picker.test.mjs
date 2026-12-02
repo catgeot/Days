@@ -6,18 +6,16 @@ import {
   isExploreMonthlyPickerQueryEnabled,
   isGateoExploreMonthlyPickerEnabled,
 } from '../../src/shared/gateoFeatureFlags.js';
-import { homeMonthlySwitchState } from '../../src/pages/Home/lib/homeWatchCardModel.js';
 import {
-  exploreMonthlyPickerOptionLabel,
   getExploreMonthlyPickerSchedule,
-  isHomeAlignedNextMonthPreviewOpen,
-} from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
+  homeMonthlySwitchState,
+} from '../../src/pages/Home/lib/homeWatchCardModel.js';
+import { exploreMonthlyPickerOptionLabel } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
+import {
+  EXPLORE_MONTHLY_PICKER_FIXTURE_NOW,
+  instantAtKst,
+} from '../../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 import { MONTHLY_PICKS } from '../../src/pages/Home/data/spotTraits.js';
-
-/** @param {number} y @param {number} m @param {number} d @param {number} [h] */
-function instantAtKst(y, m, d, h = 0) {
-  return new Date(Date.UTC(y, m - 1, d, h - 9));
-}
 
 test('explore monthly picker flag defaults off; env and query enable', () => {
   const key = GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER;
@@ -35,28 +33,24 @@ test('explore monthly picker flag defaults off; env and query enable', () => {
   }
 });
 
-test('picker month list matches home preview window (Dec 2026 — 12 + Jan preview)', () => {
-  const now = instantAtKst(2026, 12, 2, 12);
+test('picker schedule uses homeMonthlySwitchState (fixture 2026-12-02 22:00 KST)', () => {
+  const now = EXPLORE_MONTHLY_PICKER_FIXTURE_NOW;
   const home = homeMonthlySwitchState(now, 1, MONTHLY_PICKS);
+  assert.equal(home.currentMonthKey, '2026-12');
   assert.equal(home.previewOpen, true);
   const { options, defaultMonthKey } = getExploreMonthlyPickerSchedule(now, MONTHLY_PICKS, 1);
   assert.equal(defaultMonthKey, '2026-12');
   assert.equal(options.length, 2);
   assert.equal(options[0].monthKey, '2026-12');
-  assert.equal(options[0].isPreview, false);
   assert.equal(options[1].monthKey, '2027-01');
   assert.equal(options[1].isPreview, true);
-  assert.equal(
-    isHomeAlignedNextMonthPreviewOpen(now, MONTHLY_PICKS, 1),
-    home.previewOpen,
-  );
 });
 
-test('picker omits unconfirmed next month (Feb 2027 not in picks window)', () => {
-  const jan2027 = instantAtKst(2027, 1, 10, 12);
-  const home = homeMonthlySwitchState(jan2027, 1, MONTHLY_PICKS);
+test('picker single-month when home preview closed (Jan 2027 — Feb unconfirmed)', () => {
+  const jan = instantAtKst(2027, 1, 15, 12);
+  const home = homeMonthlySwitchState(jan, 1, MONTHLY_PICKS);
   assert.equal(home.previewOpen, false);
-  const { options } = getExploreMonthlyPickerSchedule(jan2027, MONTHLY_PICKS, 1);
+  const { options } = getExploreMonthlyPickerSchedule(jan, MONTHLY_PICKS, 1);
   assert.equal(options.length, 1);
   assert.equal(options[0].monthKey, '2027-01');
 });
