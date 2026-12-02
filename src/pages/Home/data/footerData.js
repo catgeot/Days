@@ -36,7 +36,7 @@ Contact: admin@gateo.kr`,
   terms: {
     title: 'Terms of Service (이용약관)',
     titleEn: 'Terms of Service',
-    content: `최종 업데이트: 2026-12-02
+    content: `최종 업데이트: 2026-12-03
 
 제 1 조 (목적·서비스의 성격)
 1. GATEO(이하 "서비스", 도메인 gateo.kr)는 여행 정보 제공 및 계획 보조 플랫폼입니다. 운영 주체는 GATEO입니다.
@@ -70,7 +70,7 @@ Contact: admin@gateo.kr`,
 2. YouTube 약관 전문: https://www.youtube.com/t/terms
 
 문의: admin@gateo.kr`,
-    contentEn: `Last updated: 2026-12-02
+    contentEn: `Last updated: 2026-12-03
 
 Article 1 (Purpose & nature of the service)
 1. GATEO (the "Service", domain gateo.kr) is a travel information and trip-planning assistance platform. It is operated by GATEO.
