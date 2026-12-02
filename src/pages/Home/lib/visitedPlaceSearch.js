@@ -298,8 +298,12 @@ function parentCityWhenHubSlugMismatchesName(known, nameKo, nameEn, coords = {})
     };
   }
   if (visitedPoiPlausiblyInHub(known, ko, coords)) {
+    const hubName = String(known.name || '').trim();
+    const hubNameIsCountyLatin =
+      Boolean(hubName) &&
+      normalizeVisitedSearchKey(hubName) === normalizeVisitedSearchKey(nameEn);
     return {
-      parentCity: enIsCounty ? '' : known.name || '',
+      parentCity: hubNameIsCountyLatin ? '' : hubName,
       enIsCounty,
     };
   }

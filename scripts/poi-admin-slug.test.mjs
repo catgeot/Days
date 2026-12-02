@@ -97,7 +97,7 @@ test('Mapbox en POI keeps 흥정계곡 and does not slug the county', () => {
   assert.equal(place.name, '흥정계곡');
   assert.notEqual(place.slug, 'pyeongchang');
   assert.notEqual(String(place.name_en || '').toLowerCase(), 'pyeongchang');
-  assert.equal(place.parentCity, 'Pyeongchang');
+  assert.equal(place.parentCity, '평창');
   assert.notEqual(getPlaceUrlParam(place), 'pyeongchang');
   assert.match(place.slug, /흥정계곡/);
 });

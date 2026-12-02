@@ -1,7 +1,11 @@
 import { TRAVEL_SPOTS } from '../data/travelSpots.js';
 import { mergeCanonicalTravelSpot } from '../../../utils/travelSpotResolve.js';
-import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
+import {
+  isDomesticKoreaLocation,
+  isDomesticKoreaLocationForTourApi,
+} from '../../../utils/tourApiMatch.js';
 import { uiPlacePoiCollidesWithCatalogParam } from './explorePlaceSlugGuard.js';
+import { resolveCityAttractionHub } from './cityAttractionHubs.js';
 import { resolveUniqueKoreaScenicPlaceSlugForContentId } from './placeScenicGateway.js';
 
 /** slug·name_en용 — 한글/CJK만 있으면 false (레소토·에스와티니 라벨 등) */
@@ -73,6 +77,36 @@ export function sanitizeTourContentIdEnglishFallback(value) {
   return isTourContentIdEnglishFallback(value) ? '' : String(value ?? '').trim();
 }
 
+function compactPlaceToken(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '');
+}
+
+function isDomesticPoiPin(loc) {
+  if (!loc || typeof loc !== 'object') return false;
+  const poiLike =
+    loc.uiPlace === true ||
+    loc.poiAttraction === true ||
+    loc.badge === '명소' ||
+    String(loc.kind || '').toLowerCase() === 'poi' ||
+    String(loc.kind || '').toLowerCase() === 'attraction';
+  if (!poiLike) return false;
+  return isDomesticKoreaLocation(loc) || isDomesticKoreaLocationForTourApi(loc);
+}
+
+/** 한글 slug가 이 핀의 이름이고, 그 이름이 시·군 허브 자신이 아닐 때 */
+function hangulSlugIsOwnPoiName(loc, slug) {
+  const key = compactPlaceToken(slug);
+  if (!key || !/[\uAC00-\uD7A3]/.test(String(slug || ''))) return false;
+  const own = [loc?.name, loc?.name_ko].some((name) => compactPlaceToken(name) === key);
+  if (!own) return false;
+  const hub = resolveCityAttractionHub(key);
+  if (hub && compactPlaceToken(hub.name) === key) return false;
+  return true;
+}
+
 /**
  * 브라우저 `/place/:slug` 세그먼트가 `tour-{contentId}`일 때만 scenic placeSlug canonical.
  * 탐색·허브 핀의 getPlaceUrlParam( placeUrlSlug ) 은 변경하지 않는다.
@@ -124,6 +158,13 @@ export function getPlaceUrlParam(loc) {
 
   if (slug && typeof slug === 'string' && !isEphemeralSlug(slug)) {
     if (/[\uAC00-\uD7A3]/.test(slug)) {
+      if (
+        isDomesticPoiPin(merged) &&
+        hangulSlugIsOwnPoiName(merged, slug) &&
+        !uiPlacePoiCollidesWithCatalogParam(merged, slug)
+      ) {
+        return slug;
+      }
       if (merged.uiPlace && Number.isFinite(lat) && Number.isFinite(lng)) {
         return `search-${lat}-${lng}`;
       }
