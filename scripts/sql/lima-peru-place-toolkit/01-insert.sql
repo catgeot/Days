@@ -5,12 +5,18 @@
 -- The Peru page was reading Kilimanjaro because the name 「리마」/「Lima」 fuzzy-matched
 -- 「Mount Kilimanjaro」. Apply this INSERT only after the lookup fix is deployed.
 --
--- Sources (official):
---   Korea visa / safety: https://www.0404.go.kr/
---   Peru visa exoneration (República de Corea, 90d tourist): https://cdn.www.gob.pe/uploads/document/file/3284513/2315744-requerimientos-y-exoneracion-de-visas-para-ciudadanos-extranjeros-que-cuenten-con-pasaportes-ordinarios-5-3-2026.pdf
---   Peru immigration (Migraciones): https://www.migraciones.gob.pe/
---   Pre-registration / e-gates: https://migracheck.migraciones.gob.pe/pe/en
---   Arrival airport LIM (Jorge Chávez): https://www.lima-airport.com/
+-- Sources (fetched in agent VM, 2026-11-29):
+--   Korea MOFA visa waiver list (페루 90일·협정): https://overseas.mofa.go.kr/us-chicago-ko/brd/m_4760/view.do?seq=1302621
+--     Quote: «페루 90 일 … 협정» (일반여권 열)
+--   Peru RREE visa exoneration (Korea–Peru, tourism): https://www.gob.pe/institucion/rree/noticias/603108-peru-y-corea-levantaran-la-suspension-del-acuerdo-de-exencion-de-visas
+--     Quote: «ingresar al territorio … para realizar turismo sin necesidad de una visa»
+--   Korea safety (passport): https://www.0404.go.kr/
+--   TAM Virtual (auto at migratory control): https://www.gob.pe/institucion/migraciones/noticias/882413-como-puedes-obtener-tu-tarjeta-andina-de-migracion-tam-virtual
+--     Quote: «Se trata de un documento electrónico que se genera de forma automática durante el control migratorio»
+--   MigraCheck prerregistro: https://www.gob.pe/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck
+--   Arrival airport LIM: https://www.lima-airport.com/
+--   Museo Larco (precolombina): https://www.museolarco.org/coleccion/
+--     Quote: «comprender la profundidad de nuestra historia precolombina»
 
 INSERT INTO public.place_toolkit (
   id,
@@ -41,21 +47,21 @@ SELECT
   "categories": {
     "pre_travel": [
       {
-        "title": "Migracheck 사전 등록 (선택)",
-        "url": "https://migracheck.migraciones.gob.pe/pe/en",
+        "title": "MigraCheck 사전 등록 (선택)",
+        "url": "https://www.gob.pe/en/institucion/migraciones/pages/109786-haz-tu-prerregistro-migratorio-en-migracheck",
         "cost": null
       }
     ],
     "visa": {
-      "advice": "**입국**\n- 페루 외교부·이민청 자료에 따르면 대한민국 일반여권은 관광 목적 비자 면제(약 90일, 연 365일 내 첫 입국 기준) 대상이에요. 세부는 출국 전에 다시 확인해 주세요.\n- 한국 외교부 해외안전여행(0404)에서 여권 유효기간·체류 조건도 함께 확인해 주세요.\n- 입국 시 전자 입국 카드(TAM) 절차는 공항에서 여권으로 처리돼요. Migracheck 사전 등록은 공항 전자 게이트 이용에 도움이 될 수 있어요.",
+      "advice": "**입국**\n- 한국 외교부 비자 면제 표와 페루 외교부 안내에 따르면, 일반여권으로 관광 목적 최대 90일까지 비자 없이 머물 수 있는 것으로 나와 있어요.\n- 안데스 이민 카드(Tarjeta Andina de Migración, TAM)는 입국 심사 때 전자 문서로 자동 발급돼요(필요하면 이민청 안내에서 무료로 내려받을 수 있어요).\n- 한국 외교부 해외안전여행(0404)에서 여권 유효기간·체류 조건도 함께 확인해 주세요.",
       "url": "https://www.0404.go.kr/"
     },
     "flight": {
-      "advice": "**항공권**\n- 도착 공항은 [@호르헤 차베스 국제공항(LIM)@]이에요. 티켓 최종 도착 코드가 LIM인지 확인해 주세요.\n- 인천·아시아에서 오는 편은 경유가 많아요.",
-      "url": "https://www.lima-airport.com/"
+      "advice": "**항공권**\n- 도착 공항은 [@리마 국제공항(Lima Airport, LIM)@]이에요. 티켓 최종 도착 코드가 LIM인지 확인해 주세요.\n- 인천·아시아에서 오는 편은 경유가 많아요.",
+      "url": "https://www.lima-airport.com/en/"
     },
     "accommodation": {
-      "advice": "**머무를 동네**\n- 첫 숙소로 많이 고르는 곳은 [@미라플로레스(Miraflores)@]예요. 역사 중심은 [@리마 센트로 히스토리코(Lima Centro Histórico)@] 쪽이에요.",
+      "advice": "**머무를 동네**\n- 첫 숙소로 많이 고르는 곳은 [@미라플로레스(Miraflores)@]예요. 역사 중심은 [@리마 역사 구시가(Centro Histórico de Lima)@] 쪽이에요.",
       "url": null
     },
     "connectivity": {
@@ -63,15 +69,15 @@ SELECT
       "url": null
     },
     "transport": {
-      "advice": "**현지 시내·외 교통**\n- 시내는 [@Metropolitano@] BRT와 택시 앱(예: Uber·Cabify)을 많이 써요.\n- 마추픽추·쿠스코로 갈 때는 기차·국내선·장거리 버스 시간을 각각 확인해 주세요.",
+      "advice": "**현지 시내·외 교통**\n- 시내는 [@메트로폴리타노 급행버스(Metropolitano)@] BRT와 택시 앱(예: Uber·Cabify)을 많이 써요.\n- 마추픽추·쿠스코로 갈 때는 기차·국내선·장거리 버스 시간을 각각 확인해 주세요.",
       "url": null
     },
     "apps": {
-      "advice": "**유용한 안내**\n- 공항 편·서비스는 [@Lima Airport (LIM)@] 공식 사이트에서 확인해요.\n- 입국·체류 규정은 [@Migraciones@] 안내를 봐 주세요.",
+      "advice": "**유용한 안내**\n- 공항 편·서비스는 [@리마 공항 공식 사이트(lima-airport.com)@]에서 확인해요.\n- 입국·체류 규정은 [@페루 이민청(Migraciones)@] 안내를 봐 주세요.",
       "url": "https://www.migraciones.gob.pe/"
     },
     "map_poi": {
-      "advice": "**핵심 명소 & 미식**\n- 유네스코 등재 구시가는 [@리마 센트로 히스토리코@]예요. [@플라사 데 아르마스(Plaza de Armas)@]와 [@리마 대성당(Catedral de Lima)@]이 중심이에요.\n- 해안 전망은 [@엘 말레콘(Malecón)@]과 [@미라플로레스(Miraflores)@] 쪽이 좋아요.\n- [@라르코 박물관(Museo Larco)@]은 전-Columbian 컬렉션이 유명해요.\n- 페루 요리 체험은 [@마이도(Maido)@]·[@센트럴(Central)@] 같은 레스토랑 예약과, [@Surquillo Market@] 같은 시장 코스가 많아요.",
+      "advice": "**핵심 명소 & 미식**\n- 유네스코 등재 구시가는 [@리마 역사 구시가(Centro Histórico de Lima)@]예요. [@플라사 데 아르마스(Plaza de Armas)@]와 [@리마 대성당(Catedral de Lima)@]이 중심이에요.\n- 해안 전망은 [@엘 말레콘(Malecón)@]과 [@미라플로레스(Miraflores)@] 쪽이 좋아요.\n- [@라르코 박물관(Museo Larco)@]은 콜럼버스 이전(프리콜롬비아) 시대 유물 컬렉션으로 유명해요.\n- 페루 요리는 [@수르키요 시장(Mercado de Surquillo)@] 같은 시장 코스로 맛보는 경우가 많아요.",
       "url": null
     },
     "safety": {
@@ -79,7 +85,7 @@ SELECT
       "url": "https://www.0404.go.kr/"
     },
     "airport_transfer": {
-      "advice": "**공항에서 시내**\n- [@LIM@] 터미널 밖에는 공식 택시 카운터와 인증 셔틀·버스 안내가 있어요. 비공식 호객은 피하고, 카운터·앱 예약만 이용해요.\n- 미라플로레스까지 이동 시간은 교통 상황에 따라 크게 달라져요.",
+      "advice": "**공항에서 시내**\n- [@리마 국제공항(Lima Airport, LIM)@] 터미널 밖에는 공식 택시 카운터와 인증 셔틀·버스 안내가 있어요. 비공식 호객은 피하고, 카운터·앱 예약만 이용해요.\n- 미라플로레스까지 이동 시간은 교통 상황에 따라 크게 달라져요.",
       "url": "https://www.lima-airport.com/en/pasajeros/servicios"
     },
     "ferry_booking": null

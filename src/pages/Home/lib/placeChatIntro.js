@@ -36,6 +36,7 @@ import {
 import { notifyPlaceChatIntroSaved } from './hydratePlaceGalleryOverview.js';
 import { settlementIntroUsesParentCityKeyOnly } from './settlementIntroParentOnly.js';
 import { shouldAutoGeneratePlaceChatIntro } from '../../../shared/place/placeChatIntroEligibility.js';
+import { resolveCanonicalPlaceName } from '../../../data/placeNameAliases.js';
 
 export {
   isSyntheticOrEmptyPlaceDesc,
@@ -165,15 +166,24 @@ export function buildPlaceChatIntroKeys(locOrName, lng = i18n.language) {
   }
 
   const locale = resolveIntroLocale(lng);
-  const name = normalizeDestinationKey(
+  const rawName = normalizeDestinationKey(
     getLocalizedPlaceName(locOrName, locale) || locOrName.displayLabel || locOrName.name || '',
-  );
-  const label = normalizeDestinationKey(
-    locOrName.displayLabel || formatPlaceChatLabel(locOrName, lng),
   );
   const country = normalizeDestinationKey(
     getLocalizedCountryName(locOrName, locale) || locOrName.country || '',
   );
+  const { canonical: name, original: aliasOriginal, aliased } = resolveCanonicalPlaceName(
+    rawName,
+    country,
+    locale,
+  );
+  const label = normalizeDestinationKey(
+    locOrName.displayLabel || formatPlaceChatLabel(locOrName, lng),
+  );
+  const canonicalLabel =
+    country && name && !isPlaceholderCountry(country) && !name.includes(country)
+      ? `${country} ${name}`
+      : name;
   const parentCity = normalizeDestinationKey(locOrName.parentCity || '');
   const keys = [];
   const push = (k) => {
@@ -191,6 +201,33 @@ export function buildPlaceChatIntroKeys(locOrName, lng = i18n.language) {
       !name.includes(country)
     ) {
       push(`${country} ${name}`);
+    }
+    if (aliased && aliasOriginal !== name && !aliasOriginal.includes(parentCity)) {
+      push(`${parentCity} ${aliasOriginal}`);
+      if (
+        !settlementIntroUsesParentCityKeyOnly(locOrName) &&
+        country &&
+        !isPlaceholderCountry(country) &&
+        !aliasOriginal.includes(country)
+      ) {
+        push(`${country} ${aliasOriginal}`);
+      }
+    }
+    return keys;
+  }
+
+  if (aliased) {
+    push(canonicalLabel);
+    push(name);
+    if (canonicalLabel !== label) push(label);
+    if (aliasOriginal !== name) push(aliasOriginal);
+    if (
+      country &&
+      aliasOriginal &&
+      !isPlaceholderCountry(country) &&
+      !aliasOriginal.includes(country)
+    ) {
+      push(`${country} ${aliasOriginal}`);
     }
     return keys;
   }
@@ -349,7 +386,9 @@ export function resolvePlaceChatIntroPersistKey(locOrName, lng = i18n.language) 
   if (typeof locOrName === 'string') {
     return normalizeDestinationKey(locOrName);
   }
-  return (parentCity && primaryKey) || formatPlaceChatLabel(locOrName, lng) || primaryKey;
+  if (parentCity && primaryKey) return primaryKey;
+  if (primaryKey) return primaryKey;
+  return formatPlaceChatLabel(locOrName, lng) || primaryKey;
 }
 
 /** @returns {string[]} lookup-only keys (country+name, bare) — never used for AI persist */
