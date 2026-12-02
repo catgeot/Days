@@ -16,6 +16,8 @@ import {
   readGlobeIntroEnvOn,
   readGlobeIntroGate,
   writeGlobeIntroSeen,
+  maybeWriteGlobeIntroSeen,
+  isGlobeIntroQueryPreview,
 } from '../../src/pages/Home/lib/globeFlytoIntroGate.js';
 import {
   globeIntroFlightFrame,
@@ -166,7 +168,15 @@ const DEST = { slug: 'sapporo', name: '삿포로', lat: 43.0618, lng: 141.3545, 
 
 function flyDecision(extra = {}) {
   return resolveGlobeIntroStart({
-    gate: { run: true, startZoom: GLOBE_INTRO_START_ZOOM, reducedMotion: false, force: false, reason: 'fly' },
+    gate: {
+      run: true,
+      startZoom: GLOBE_INTRO_START_ZOOM,
+      reducedMotion: false,
+      force: false,
+      queryPreview: false,
+      persistSeen: true,
+      reason: 'fly',
+    },
     destination: DEST,
     ...extra,
   });
@@ -217,6 +227,70 @@ test('intro runs once, then the seen flag blocks a second start', () => {
   const replay = readGlobeIntroGate({ envOn: false, search: '?globe_intro=1', storage });
   assert.equal(replay.run, true);
   assert.equal(replay.force, true);
+  assert.equal(replay.queryPreview, true);
+  assert.equal(replay.persistSeen, false);
+});
+
+test('?globe_intro=1 preview does not persist seen or call onSeen', () => {
+  const storage = memoryStorage();
+  const gate = readGlobeIntroGate({ envOn: false, search: '?globe_intro=1', storage });
+  assert.equal(gate.persistSeen, false);
+  const decision = resolveGlobeIntroStart({ gate, destination: DEST });
+  assert.equal(decision.markSeen, false);
+  const clock = createClock();
+  const map = createFakeMap(clock);
+  let seenHook = 0;
+  runGlobeIntro(map, decision, {
+    timers: clock,
+    onSeen: () => {
+      seenHook += 1;
+      maybeWriteGlobeIntroSeen(storage, gate);
+    },
+  });
+  clock.advance(GLOBE_INTRO_MAX_MS);
+  assert.equal(seenHook, 0);
+  assert.equal(storage.data[GLOBE_INTRO_SEEN_KEY], undefined);
+  const sessionKeys = [];
+  const sessionStorage = {
+    setItem: (key) => sessionKeys.push(key),
+  };
+  assert.equal(isGlobeIntroQueryPreview('?globe_intro=1'), true);
+  assert.equal(sessionKeys.length, 0);
+});
+
+test('?globe_intro=1 with reduced motion still pins without flying', () => {
+  const matchMedia = (query) => ({
+    matches: query === '(prefers-reduced-motion: reduce)',
+  });
+  const gate = readGlobeIntroGate({
+    envOn: false,
+    search: '?globe_intro=1',
+    storage: memoryStorage(),
+    matchMedia,
+  });
+  assert.equal(gate.run, true);
+  assert.equal(gate.reducedMotion, true);
+  assert.equal(gate.persistSeen, false);
+  const decision = resolveGlobeIntroStart({ gate, destination: DEST });
+  assert.equal(decision.action, 'pin');
+  assert.equal(decision.markSeen, false);
+  const clock = createClock();
+  const map = createFakeMap(clock);
+  runGlobeIntro(map, decision, { timers: clock, onSeen: () => {} });
+  assert.equal(map.state.flyCalls.length, 0);
+  assert.equal(map.state.jumpCalls.length, 1);
+});
+
+test('query preview gate never owns intro analytics hooks', () => {
+  const globes = fs
+    .readFileSync(new URL('../../src/pages/Home/lib/globeFlytoIntro.js', import.meta.url), 'utf8');
+  const gate = fs
+    .readFileSync(new URL('../../src/pages/Home/lib/globeFlytoIntroGate.js', import.meta.url), 'utf8');
+  const mapbox = fs
+    .readFileSync(new URL('../../src/pages/Home/components/HomeGlobeMapbox.jsx', import.meta.url), 'utf8');
+  const joined = `${globes}\n${gate}\n${mapbox}`;
+  assert.doesNotMatch(joined, /globe[_-]?intro.*(?:gtag|dataLayer|trackEvent|analytics)/i);
+  assert.doesNotMatch(joined, /(?:gtag|trackEvent)\(.*intro/i);
 });
 
 test('pointer, wheel, and key interrupts stop the flight in place', () => {

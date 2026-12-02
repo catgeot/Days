@@ -81,7 +81,12 @@ export function resolveGlobeIntroStart({
     return { action: 'off', reason: gate?.reason || 'flag_off', markSeen: false, restoreView: false };
   }
   if (preempted) {
-    return { action: 'off', reason: 'preempted', markSeen: true, restoreView: false };
+    return {
+      action: 'off',
+      reason: 'preempted',
+      markSeen: gate.persistSeen !== false,
+      restoreView: false,
+    };
   }
   if (blockedUi) {
     return { action: 'off', reason: 'blocked_ui', markSeen: false, restoreView: Boolean(gate.startZoom != null) };
@@ -90,13 +95,19 @@ export function resolveGlobeIntroStart({
     return { action: 'off', reason: 'no_destination', markSeen: false, restoreView: Boolean(gate.startZoom != null) };
   }
   if (gate.reducedMotion) {
-    return { action: 'pin', reason: 'reduced_motion', destination, markSeen: true, restoreView: false };
+    return {
+      action: 'pin',
+      reason: 'reduced_motion',
+      destination,
+      markSeen: gate.persistSeen !== false,
+      restoreView: false,
+    };
   }
   return {
     action: 'fly',
     reason: 'fly',
     destination,
-    markSeen: true,
+    markSeen: gate.persistSeen !== false,
     restoreView: false,
     startZoom: GLOBE_INTRO_START_ZOOM,
     endZoom: GLOBE_INTRO_END_ZOOM,
@@ -194,6 +205,8 @@ export function runGlobeIntro(map, decision, hooks = {}) {
     return row;
   };
 
+  const shouldMarkSeen = decision.markSeen !== false;
+
   const finish = (reason) => {
     if (stopped) return;
     stopped = true;
@@ -207,10 +220,12 @@ export function runGlobeIntro(map, decision, hooks = {}) {
     }
     sample();
     if (reason === 'interrupt') {
-      try {
-        hooks.onSeen?.();
-      } catch (err) {
-        console.error('[globe-intro] seen flag failed', err);
+      if (shouldMarkSeen) {
+        try {
+          hooks.onSeen?.();
+        } catch (err) {
+          console.error('[globe-intro] seen flag failed', err);
+        }
       }
       try {
         hooks.onInterrupt?.({ reason, samples });
@@ -219,10 +234,12 @@ export function runGlobeIntro(map, decision, hooks = {}) {
       }
       return;
     }
-    try {
-      hooks.onSeen?.();
-    } catch (err) {
-      console.error('[globe-intro] seen flag failed', err);
+    if (shouldMarkSeen) {
+      try {
+        hooks.onSeen?.();
+      } catch (err) {
+        console.error('[globe-intro] seen flag failed', err);
+      }
     }
     try {
       hooks.onPin?.(decision.destination);

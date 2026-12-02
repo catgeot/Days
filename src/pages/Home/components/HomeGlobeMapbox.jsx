@@ -132,7 +132,7 @@ import {
   readGlobeIntroEnvOn,
   readGlobeIntroGate,
   waitForGlobeIntroPaintDeferral,
-  writeGlobeIntroSeen,
+  maybeWriteGlobeIntroSeen,
 } from '../lib/globeFlytoIntroGate.js';
 import { passesGlobeTierPolicy } from '../lib/globeSpotVisibility';
 import { flushCurationGlobeSyncIfPending } from '../lib/curationPlaceBridge.js';
@@ -2912,7 +2912,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
         return;
       }
       if (globeIntroPreemptedRef.current) {
-        writeGlobeIntroSeen(window.localStorage);
+        maybeWriteGlobeIntroSeen(window.localStorage, globeIntroGate);
         markFinished();
         setGlobeIntroSkipVisible(false);
         return;
@@ -2932,7 +2932,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             destination,
           });
           if (decision.action === 'off') {
-            if (decision.markSeen) writeGlobeIntroSeen(window.localStorage);
+            if (decision.markSeen) maybeWriteGlobeIntroSeen(window.localStorage, globeIntroGate);
             if (decision.restoreView) restoreHomeView();
             else markFinished();
             setGlobeIntroSkipVisible(false);
@@ -2965,7 +2965,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
               setGlobeIntroSkipVisible(false);
               addRippleRef.current?.(dest.lat, dest.lng, 2000);
             },
-            onSeen: () => writeGlobeIntroSeen(window.localStorage),
+            onSeen: () => maybeWriteGlobeIntroSeen(window.localStorage, globeIntroGate),
             onInterrupt: () => {
               markFinished();
               setGlobeIntroSkipVisible(false);
@@ -2977,6 +2977,25 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             },
           });
           globeIntroHandleRef.current = handle;
+          if (
+            typeof window !== 'undefined'
+            && (globeIntroGate.queryPreview || import.meta.env.DEV)
+            && handle?.getSamples
+          ) {
+            window.__gateoGlobeIntroPeekMap = () => {
+              try {
+                const center = map.getCenter?.();
+                return {
+                  lat: center?.lat ?? null,
+                  lng: center?.lng ?? null,
+                  zoom: map.getZoom?.() ?? null,
+                };
+              } catch {
+                return null;
+              }
+            };
+            window.__gateoGlobeIntroFlightSamples = () => handle.getSamples();
+          }
         })
         .catch((err) => {
           console.error('[globe-intro] failed to load', err);

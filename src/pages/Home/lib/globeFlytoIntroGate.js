@@ -1,9 +1,14 @@
 import { readGateoEnvFlag, GATEO_ENV_FLAG_NAMES } from '../../../shared/gateoFeatureFlags.js';
 
-/** localStorage. First visit only — query `globe_intro=1` replays for preview. */
+/** localStorage. First visit only — not written when `?globe_intro=1` preview is active. */
 export const GLOBE_INTRO_SEEN_KEY = 'gateo_globe_intro_seen_v1';
 
 export const GLOBE_INTRO_QUERY = 'globe_intro';
+
+/**
+ * `?globe_intro=1` — 플래그 OFF 프리뷰용(대표님 QA). 이 탭·이 로드에만 적용.
+ * localStorage/sessionStorage·라우트 전파·URL strip 없음. VITE_GATEO_GLOBE_INTRO 정식 ON 또는 Stage 폐기 시 제거.
+ */
 
 /** Quiet wait + fly. Cap is the hard stop (moveend or jump-to-pin). */
 export const GLOBE_INTRO_QUIET_MS = 400;
@@ -55,6 +60,11 @@ export function isGlobeIntroQueryOff(search) {
   return value === '0' || value === 'false' || value === 'off';
 }
 
+/** Preview query only — no first-visit persistence for this page load. */
+export function isGlobeIntroQueryPreview(search) {
+  return isGlobeIntroQueryOn(search);
+}
+
 /** Env flag, or `?globe_intro=1` so a preview build can show the intro without Vercel env. */
 export function isGlobeIntroEnabled({ envOn = false, search = '' } = {}) {
   if (isGlobeIntroQueryOff(search)) return false;
@@ -82,6 +92,12 @@ export function writeGlobeIntroSeen(storage) {
   } catch {
     // Private mode / blocked storage — intro still ends, it just may replay.
   }
+}
+
+/** Writes seen only when the intro is not a `?globe_intro=1` preview load. */
+export function maybeWriteGlobeIntroSeen(storage, gate) {
+  if (gate?.persistSeen === false) return;
+  writeGlobeIntroSeen(storage);
 }
 
 export function prefersReducedGlobeMotion(matchMedia) {
@@ -118,21 +134,71 @@ export function readGlobeIntroGate({
   saveData = false,
 } = {}) {
   if (!isGlobeIntroEnabled({ envOn, search })) {
-    return { run: false, startZoom: null, reducedMotion: false, force: false, reason: 'flag_off' };
+    return {
+      run: false,
+      startZoom: null,
+      reducedMotion: false,
+      force: false,
+      queryPreview: false,
+      persistSeen: false,
+      reason: 'flag_off',
+    };
   }
-  const force = isGlobeIntroQueryOn(search);
+  const queryPreview = isGlobeIntroQueryPreview(search);
+  const force = queryPreview;
+  const persistSeen = !queryPreview;
   if (!force && readGlobeIntroSeen(storage)) {
-    return { run: false, startZoom: null, reducedMotion: false, force: false, reason: 'seen' };
+    return {
+      run: false,
+      startZoom: null,
+      reducedMotion: false,
+      force: false,
+      queryPreview: false,
+      persistSeen: false,
+      reason: 'seen',
+    };
   }
   if (globeIntroHasExplicitView(search)) {
-    return { run: false, startZoom: null, reducedMotion: false, force, reason: 'explicit_view' };
+    return {
+      run: false,
+      startZoom: null,
+      reducedMotion: false,
+      force,
+      queryPreview,
+      persistSeen,
+      reason: 'explicit_view',
+    };
   }
   if (saveData === true) {
-    return { run: false, startZoom: null, reducedMotion: false, force, reason: 'save_data' };
+    return {
+      run: false,
+      startZoom: null,
+      reducedMotion: false,
+      force,
+      queryPreview,
+      persistSeen,
+      reason: 'save_data',
+    };
   }
   const reducedMotion = prefersReducedGlobeMotion(matchMedia);
   if (reducedMotion) {
-    return { run: true, startZoom: null, reducedMotion: true, force, reason: 'reduced_motion' };
+    return {
+      run: true,
+      startZoom: null,
+      reducedMotion: true,
+      force,
+      queryPreview,
+      persistSeen,
+      reason: 'reduced_motion',
+    };
   }
-  return { run: true, startZoom: GLOBE_INTRO_START_ZOOM, reducedMotion: false, force, reason: 'fly' };
+  return {
+    run: true,
+    startZoom: GLOBE_INTRO_START_ZOOM,
+    reducedMotion: false,
+    force,
+    queryPreview,
+    persistSeen,
+    reason: 'fly',
+  };
 }
