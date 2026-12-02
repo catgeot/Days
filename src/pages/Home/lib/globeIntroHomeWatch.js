@@ -1,4 +1,4 @@
-import { isGlobeIntroEnabled } from './globeFlytoIntroGate.js';
+import { isGlobeIntroEnabled, isGlobeIntroQueryOn } from './globeFlytoIntroGate.js';
 
 let arrivalSlugForVisit = null;
 const listeners = new Set();
@@ -80,6 +80,27 @@ export function resolveGlobeIntroWatchArrivalSlug({
  * viewport can still show the old “second tile” offset (~one card width) after
  * the intro arrival card moves to DOM index 0.
  */
+function shouldExposeGlobeIntroWatchQa() {
+  if (typeof window === 'undefined') return false;
+  if (!isGlobeIntroQueryOn(window.location.search)) return false;
+  if (import.meta.env.DEV) return true;
+  try {
+    return window.localStorage?.getItem('gateo_qa') === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** E2E / QA preview (`?globe_intro=1` + gateo_qa or DEV): simulate intro arrival without map fly. */
+export function exposeGlobeIntroWatchQaHooks() {
+  if (typeof window === 'undefined' || !shouldExposeGlobeIntroWatchQa()) return;
+  if (window.__gateoGlobeIntroWatchQa) return;
+  window.__gateoGlobeIntroWatchQa = {
+    setArrivalSlug: setGlobeIntroWatchArrivalSlug,
+    clearArrivalSlug: clearGlobeIntroWatchArrivalSlug,
+  };
+}
+
 export function resetHomeWatchRowScrollLeft(scroller, reducedMotion = false) {
   if (!scroller) return;
   if (reducedMotion) {

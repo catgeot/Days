@@ -97,6 +97,7 @@ test('HomeWatchCard monthly «월 여행지» and default «지금 볼 거리» 
   );
   assert.match(homeWatch, /reorderHomeWatchDestinationsForGlobeIntro/);
   assert.match(homeWatch, /resetHomeWatchRowScrollLeft/);
+  assert.match(homeWatch, /exposeGlobeIntroWatchQaHooks/);
   assert.match(
     homeWatch,
     /let destinations = buildHomeWatchMonthlyDestinations[\s\S]*reorderHomeWatchDestinationsForGlobeIntro[\s\S]*buildHomeWatchSlots/,

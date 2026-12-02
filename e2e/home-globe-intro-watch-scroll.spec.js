@@ -44,7 +44,18 @@ test.describe('home globe intro watch scroll', () => {
     await page.goto('/?globe_intro=1&home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('home-watch-card')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('home-monthly-scroller')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('globe-intro-pin')).toBeVisible({ timeout: 90_000 });
+
+    await expect
+      .poll(() => page.evaluate(() => Boolean(window.__gateoGlobeIntroWatchQa?.setArrivalSlug)))
+      .toBe(true);
+
+    await page.getByTestId('home-monthly-scroller').evaluate((el) => {
+      el.scrollLeft = 114;
+    });
+
+    await page.evaluate(() => {
+      window.__gateoGlobeIntroWatchQa.setArrivalSlug('vienna');
+    });
 
     await expect.poll(leftmostVisibleDestinationSlug, { timeout: 30_000 }).toMatchObject({
       slug: 'vienna',

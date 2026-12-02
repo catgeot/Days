@@ -42,6 +42,7 @@ import { readPlaceMonthlyPickKey } from '../lib/placeMonthlyReason.js';
 import { readHomeWatchContinueItems } from '../lib/homeWatchContinue.js';
 import { readGlobeIntroEnvOn } from '../lib/globeFlytoIntroGate.js';
 import {
+  exposeGlobeIntroWatchQaHooks,
   getGlobeIntroWatchArrivalSnapshot,
   reorderHomeWatchDestinationsForGlobeIntro,
   resetHomeWatchRowScrollLeft,
@@ -519,6 +520,10 @@ const HomeWatchCard = ({
     viewedRef.current = true;
     trackEvent('home_watch_card_view', homeWatchViewParams(slots.length));
   }, [shown, slots.length]);
+
+  useEffect(() => {
+    exposeGlobeIntroWatchQaHooks();
+  }, []);
 
   useEffect(() => {
     if (!enabled) return undefined;
