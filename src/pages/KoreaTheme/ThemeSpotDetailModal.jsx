@@ -1969,14 +1969,16 @@ export default function ThemeSpotDetailModal({
           onClose();
         }}
       />
-      <div className="relative z-10 flex h-full w-full max-w-lg items-stretch justify-center gap-2 pointer-events-none md:max-w-[min(100%,90rem)]">
       <div
         ref={dialogRef}
         inert={lightboxOpen || selectedCourse ? true : undefined}
-        className="pointer-events-auto flex h-full min-w-0 w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-2xl md:h-full md:max-h-full md:max-w-2xl md:rounded-3xl lg:max-w-6xl xl:max-w-7xl"
+        className="relative z-10 flex h-full w-full max-w-lg items-stretch justify-center gap-2 pointer-events-none md:max-w-[min(100%,90rem)]"
         role="dialog"
         aria-modal={lightboxOpen ? undefined : 'true'}
         aria-labelledby="korea-theme-spot-modal-title"
+      >
+      <div
+        className="pointer-events-auto flex h-full min-w-0 w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-2xl md:h-full md:max-h-full md:max-w-2xl md:rounded-3xl lg:max-w-6xl xl:max-w-7xl"
       >
         <div className="flex shrink-0 items-start justify-between gap-2 border-b border-stone-200/80 px-4 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
           <div className="min-w-0 pr-1">
