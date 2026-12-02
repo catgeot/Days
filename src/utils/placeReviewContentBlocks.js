@@ -44,6 +44,20 @@ function normalizePlaceBlock(block) {
   return normalized;
 }
 
+function finiteCoord(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim()) {
+    const n = Number(value);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+function mapLinkPlaceId(item) {
+  const raw = item.google_place_id ?? item.place_id ?? item.placeId;
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
 function normalizeLinksBlock(block) {
   const items = Array.isArray(block?.items) ? block.items : [];
   const normalized = [];
@@ -52,7 +66,16 @@ function normalizeLinksBlock(block) {
     const label = typeof item.label === 'string' ? item.label.trim() : '';
     const url = normalizeChipUrl(item.url);
     if (!label || !url || !REVIEW_LINK_KINDS.has(item.kind)) continue;
-    normalized.push({ label, url, kind: item.kind });
+    const next = { label, url, kind: item.kind };
+    const lat = finiteCoord(item.lat ?? item.latitude);
+    const lng = finiteCoord(item.lng ?? item.longitude);
+    if (lat != null && lng != null) {
+      next.lat = lat;
+      next.lng = lng;
+    }
+    const placeId = mapLinkPlaceId(item);
+    if (placeId) next.google_place_id = placeId;
+    normalized.push(next);
     if (normalized.length >= REVIEW_LINK_ITEM_LIMIT) break;
   }
   if (normalized.length === 0) return null;

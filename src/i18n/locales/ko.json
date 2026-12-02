@@ -833,6 +833,10 @@
       "suffix": "영업시간·후기",
       "aria": "{{name}} 장소 페이지로 이동해요"
     },
+    "reviewPlaceChip": {
+      "label": "📍 {{name}}",
+      "aria": "{{name}}"
+    },
     "summary": {
       "flightLoading": "조회 중…",
       "flightRefreshing": "갱신 중…",
