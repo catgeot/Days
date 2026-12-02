@@ -313,10 +313,18 @@ export const useYouTubeSearch = (location, mediaMode) => {
       };
       liveRef.current = {
         ...emptyLive(),
-        rawVideos: placeVideosForClient(cachedData),
+        rawVideos: placeVideosForClient(cachedData, {
+          query: searchQuery,
+          name: location?.name,
+          name_en: location?.name_en,
+        }),
         hasMorePages: cachedData.videos.length > 0,
       };
-      const clientVideos = placeVideosForClient(cachedData);
+      const clientVideos = placeVideosForClient(cachedData, {
+        query: searchQuery,
+        name: location?.name,
+        name_en: location?.name_en,
+      });
       setRawVideos(clientVideos);
       setHasMorePages(clientVideos.length > 0);
       setIsEmptyResult(clientVideos.length === 0);
