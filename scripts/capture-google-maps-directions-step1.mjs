@@ -134,41 +134,38 @@ async function shotViewport(page, fileName, width) {
 
 /** Strip bundled lat/lng for khao-lak so gallery shows no directions CTA. */
 async function installKhaoLakCoordsStrip(page) {
-  await page.route(/\/assets\/index-[^/]+\.js$/, async (route) => {
+  await page.route(/\/assets\/.*\.js$/, async (route) => {
     const response = await route.fetch();
     let body = await response.text();
-    if (body.includes('khao-lak') && body.includes('8.6475')) {
-      body = body.replaceAll('"lat":8.6475,"lng":98.2483', '"lat":null,"lng":null');
-      body = body.replaceAll('"lat":8.648986,"lng":98.2462864', '"lat":null,"lng":null');
+    if (!body.includes('khao-lak') && !body.includes('8.6475')) {
+      await route.fulfill({ response });
+      return;
     }
+    body = body.replaceAll('"lat":8.6475,"lng":98.2483', '"lat":null,"lng":null');
+    body = body.replaceAll('"lat":8.648986,"lng":98.2462864', '"lat":null,"lng":null');
     await route.fulfill({ response, body, headers: response.headers() });
   });
 }
 
 async function openHomePlaceSummaryFromSearch(page) {
-  await page.goto(`${BASE}/?lang=ko`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
-  await page.locator('.mapboxgl-canvas, .mapboxgl-map').first().waitFor({ state: 'visible', timeout: 120_000 });
-  const searchOpen = page.getByRole('button', { name: /여행지 검색|Search destinations/i }).first();
-  await searchOpen.waitFor({ state: 'visible', timeout: 60_000 });
-  await searchOpen.click();
-  const popover = page.locator('[data-search-popover]');
-  await popover.waitFor({ state: 'visible', timeout: 30_000 });
-  const input = popover.locator('input').first();
+  await page.goto(`${BASE}/explore?lang=ko`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  const input = page.locator('input[placeholder]:visible').first();
+  await input.waitFor({ state: 'visible', timeout: 60_000 });
   await input.fill('카오락');
-  const row = popover
-    .locator('button')
+  const row = page
+    .locator('[data-search-popover] button')
     .filter({ hasNotText: 'MOONi' })
     .filter({ hasText: /카오락|Khao/i })
     .first();
   await row.waitFor({ state: 'visible', timeout: 30_000 });
   await row.click();
-  await page.waitForTimeout(2000);
-  if (page.url().includes('/place/')) {
-    await page.goto(`${BASE}/?lang=ko`, { waitUntil: 'domcontentloaded' });
-    await searchOpen.click();
-    await popover.waitFor({ state: 'visible', timeout: 30_000 });
-    await input.fill('카오락');
-    await row.click();
+  await page.waitForTimeout(2500);
+  const cardVisible = await page.locator('.place-summary-card').first().isVisible().catch(() => false);
+  if (!cardVisible) {
+    await page.goto(`${BASE}/place/khao-lak?lang=ko&open=stay`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 120_000,
+    });
     await page.waitForTimeout(2000);
   }
 }
