@@ -27,6 +27,7 @@ globalThis.__VITE_ENV__ = {
   VITE_GATEO_SOCIAL_REELS: process.env.VITE_GATEO_SOCIAL_REELS || '',
   VITE_GATEO_SOCIAL_LIKES: process.env.VITE_GATEO_SOCIAL_LIKES || '',
   VITE_GATEO_AIRPORT_PICKUP_LINKS: process.env.VITE_GATEO_AIRPORT_PICKUP_LINKS || '',
+  VITE_GATEO_PLACE_DIRECTIONS: process.env.VITE_GATEO_PLACE_DIRECTIONS || '',
 };
 
 register('./src-resolve-loader.mjs', import.meta.url);

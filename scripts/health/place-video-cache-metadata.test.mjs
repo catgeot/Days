@@ -42,6 +42,21 @@ test('placeVideosForClient strips title when last_updated expired', () => {
   assert.deepEqual(placeVideosForClient(row), [{ id: 'a' }]);
 });
 
+test('placeVideosForClient filters unrelated titles when query anchor given', () => {
+  const row = {
+    videos: [
+      { id: 'noise', title: '미녀경찰 소개팅' },
+      { id: 'ok', title: 'Aconcagua climb vlog' },
+    ],
+    last_updated: new Date().toISOString(),
+  };
+  const out = placeVideosForClient(row, {
+    query: 'Aconcagua Argentina',
+    name: '아콩카과',
+  });
+  assert.deepEqual(out.map((v) => v.id), ['ok']);
+});
+
 test('expired metadata + future next_retry_at does not refetch (backoff gate)', () => {
   const now = Date.now();
   const row = {

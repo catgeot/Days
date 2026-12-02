@@ -96,9 +96,13 @@ import {
 import { navigatePlaceReturnToBlog } from '../../shared/navigation/logbookBlogReturnNavigate.js';
 import { clearExploreReturn, peekExploreReturn } from './lib/exploreReturnSnapshot';
 import {
+  consumeHomeMonthlyPlaceNavigation,
+  markHomeMonthlyPlaceNavigation,
+  peekHomeMonthlyPlaceNavigation,
   placeSearchOpenedMonthlyCard,
   shouldRestoreHomeSummaryAfterPlaceBack,
 } from './lib/homeSummaryRestore.js';
+import { readPlaceMonthlyPickKey } from './lib/placeMonthlyReason.js';
 import {
   claimCurationHomeHandoff,
   clearCurationPendingHomeSession,
@@ -1672,6 +1676,7 @@ function Home() {
         queueMicrotask(() => setIsCardExpanded(true));
       }
     } else {
+      placeRouteSyncRef.current += 1;
       setPlaceRouteResolve(null);
       queueMicrotask(() => {
         setIsCardExpanded(false);
@@ -1701,11 +1706,19 @@ function Home() {
       }
     });
 
-    if (currentPath.startsWith('/place/') && placeSearchOpenedMonthlyCard(currentSearch)) {
-      placeOpenedFromMonthlyCardRef.current = true;
+    if (currentPath.startsWith('/place/')) {
+      const monthKey = readPlaceMonthlyPickKey(currentSearch);
+      if (monthKey) {
+        placeOpenedFromMonthlyCardRef.current = true;
+        markHomeMonthlyPlaceNavigation(monthKey);
+      } else if (!peekHomeMonthlyPlaceNavigation()) {
+        placeOpenedFromMonthlyCardRef.current = false;
+      }
     }
-    const openedFromMonthlyCard = placeOpenedFromMonthlyCardRef.current
-      || placeSearchOpenedMonthlyCard(prevSearch);
+    const openedFromMonthlyCard =
+      placeOpenedFromMonthlyCardRef.current
+      || placeSearchOpenedMonthlyCard(prevSearch)
+      || peekHomeMonthlyPlaceNavigation();
     if (!currentPath.startsWith('/place/')) {
       placeOpenedFromMonthlyCardRef.current = false;
     }
@@ -1744,6 +1757,8 @@ function Home() {
       if (fromMonthlyCard && !fromSearch) {
         // addScoutPin already selected this place. Leaving that selection
         // mounts the summary on `/` and unmounts the monthly cards.
+        consumeHomeMonthlyPlaceNavigation();
+        placeRouteSyncRef.current += 1;
         selectedLocationRef.current = null;
         setSelectedLocation(null);
       }

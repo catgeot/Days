@@ -26832,7 +26832,9 @@
         "name_en": "Saha Dadaepo Beach",
         "kind": "beach",
         "lat": 35.0475,
-        "lng": 128.9655
+        "lng": 128.9655,
+        "contentId": "126079",
+        "thumbnail": "https://tong.visitkorea.or.kr/cms/resource/08/3497108_image2_1.jpg"
       },
       {
         "name": "사하 감천문화마을",

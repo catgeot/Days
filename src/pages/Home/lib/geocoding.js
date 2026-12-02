@@ -28,6 +28,7 @@ import {
 } from './resolveKoreaDestinationFirstPass.js';
 import { inferPlaceMatchCategory } from './placeMatchCategory.js';
 import { preferOsmCityTitle } from './osmReverseCityTitle.js';
+import { searchFetchSignal, settleWithin } from './searchSettle.js';
 
 const RETRY_FILTERS = [
   "고원", "섬", "산", "해변", "폭포", "마을", "대륙", "반도", "시", "군", "구",
@@ -388,6 +389,7 @@ const fetchMapboxGeocodeFeatures = async (
 
   const response = await fetch(
     `https://api.mapbox.com/geocoding/v5/mapbox.places/${encoded}.json?${params}`,
+    { signal: searchFetchSignal(8000) },
   );
   if (!response.ok) return [];
   const data = await response.json();
@@ -511,7 +513,9 @@ const fetchMapboxForward = async (
 };
 
 // 2. 좌표 찾기 (Forward) — Mapbox(지구본 POI) 우선, Nominatim 폴백
-export const getCoordinatesFromAddress = async (query) => {
+const GEOCODE_FORWARD_DEADLINE_MS = 12000;
+
+const resolveCoordinatesFromAddress = async (query) => {
   const facilityQ = isFacilityQuery(query);
 
   // 🚨 [New] 재시도 로직이 포함된 Fetcher
@@ -528,6 +532,7 @@ export const getCoordinatesFromAddress = async (query) => {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?${params}`,
         {
+          signal: searchFetchSignal(8000),
           headers: {
             'User-Agent': 'ProjectDays/1.0 (contact: project.days.dev@gmail.com)',
             'Accept-Language': acceptLanguage,
@@ -785,6 +790,9 @@ export const getCoordinatesFromAddress = async (query) => {
     return null;
   }
 };
+
+export const getCoordinatesFromAddress = (query) =>
+  settleWithin(resolveCoordinatesFromAddress(query), GEOCODE_FORWARD_DEADLINE_MS, null);
 
 /** Prefer named features (POI / industrial / natural) over settlement-only reverse results. */
 const FEATURE_NAME_ADDRESS_KEYS = [

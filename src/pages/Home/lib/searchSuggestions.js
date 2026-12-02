@@ -47,7 +47,10 @@ import {
 import { searchBoxForward, searchBoxTypesForQuery } from './mapboxSearchBox';
 import { dropUnrelatedMapboxSuggestions } from './exploreRemoteHitMatch.js';
 import { lookupVisitedPlacesForSearch } from './visitedPlaceSearchLookup.js';
-import { dropFarHomonymBusinessHits } from './searchHomonymRegion.js';
+import {
+  dropFarHomonymBusinessHits,
+  keepRegionMatchedRestaurantHits,
+} from './searchHomonymRegion.js';
 import { overlayGeoFieldsOnVisitedSpots } from './visitedPlaceSearch.js';
 import {
   buildMapboxSearchQueries,
@@ -306,7 +309,8 @@ async function finalizeHybridSuggestions(query, regional, list, max = 24, matchO
     query,
     dropMapboxShadowsOfTourSuggestions(withTour),
   );
-  const enriched = policy
+  const regioned = keepRegionMatchedRestaurantHits(query, policy);
+  const enriched = regioned
     .slice(0, max)
     .map(stampExploreRestaurantSuggestion)
     .map(enrichSearchCandidateScenicMedia);
