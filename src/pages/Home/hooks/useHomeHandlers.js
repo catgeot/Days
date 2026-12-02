@@ -61,7 +61,6 @@ import {
 } from '../lib/resolveKoreaDestinationFirstPass.js';
 import { resolveSettlement, settlementToPlacePin } from '../lib/mapboxSettlementPlaces.js';
 import { resolveExploreCityHubExact } from '../lib/exploreHubResolve.js';
-import { buildProvinceCityHubMismatchEnterPin } from '../lib/koreaExploreProvincePlace.js';
 import {
   buildExploreSubmitParityBroadDisambiguation,
   buildExploreSubmitParityDisambiguation,
@@ -75,6 +74,7 @@ import {
   buildHybridSearchSuggestions,
   buildLocalSearchSuggestions,
   ensureDisambiguation,
+  ensureDisambiguationForProvinceCityHub,
   locationToChoiceCandidate,
   prependLocalScenicToHubCandidates,
 } from '../lib/searchSuggestions.js';
@@ -870,24 +870,8 @@ export function useHomeHandlers({
       sessionStorage.getItem('gateo-qa-site-search-ai-limit') === '1';
 
     if (requireChoice && !skipEnterDirectForQa) {
-      // 제주·제주특별자치도 — 제주시 prefix·hybrid 대기 전에 도 카드. 시 이름(제주시)은 통과.
-      const provincePin = buildProvinceCityHubMismatchEnterPin(query);
-      if (provincePin) {
-        const provinceChoice = ensureDisambiguation(
-          query,
-          [provincePin],
-          `'${query}' → 원하는 장소를 선택하세요`,
-        );
-        if (provinceChoice?.candidates?.length) {
-          provinceChoice.candidates = provinceChoice.candidates.map((item) => {
-            const next = { ...item, source: 'visited' };
-            delete next.contentId;
-            delete next.exploreTourAttached;
-            return next;
-          });
-          return provinceChoice;
-        }
-      }
+      const provinceChoice = ensureDisambiguationForProvinceCityHub(query);
+      if (provinceChoice) return provinceChoice;
 
       if (resolveExploreAliasTourPlaceParam(query)) {
         const sync = resolveKoreaDestinationFirstPassSync(query);

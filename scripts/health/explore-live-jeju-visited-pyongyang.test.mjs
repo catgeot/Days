@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { resolveSearchResultSelect } from '../../src/pages/Home/lib/exploreRecentHistory.js';
-import { ensureDisambiguation } from '../../src/pages/Home/lib/searchSuggestions.js';
+import { ensureDisambiguationForProvinceCityHub } from '../../src/pages/Home/lib/searchSuggestions.js';
 import { buildProvinceCityHubMismatchEnterPin } from '../../src/pages/Home/lib/koreaExploreProvincePlace.js';
 import {
   attachKoreaTourContentToExplorePin,
@@ -55,11 +55,11 @@ test('도 검색(제주·제주특별자치도) Enter — 제주시 단일 선�
     assert.equal(pin?.id, 'visited-jeju-do', query);
     assert.equal(pin?.name, '제주특별자치도', query);
     assert.equal(pin?.name_en, 'Jeju-do', query);
-    const choice = ensureDisambiguation(query, [pin], `'${query}' → 원하는 장소를 선택하세요`);
+    const choice = ensureDisambiguationForProvinceCityHub(query);
     assert.equal(choice?.candidates?.length, 1, query);
-    const card = { ...choice.candidates[0], source: 'visited' };
-    delete card.contentId;
-    const decision = resolveSearchResultSelect(card);
+    assert.equal(choice.candidates[0].source, 'visited', query);
+    assert.equal(choice.candidates[0].contentId, undefined, query);
+    const decision = resolveSearchResultSelect(choice.candidates[0]);
     assert.equal(decision?.type, 'place', query);
     assert.equal(decision?.param, 'jeju', query);
   }
