@@ -13,6 +13,64 @@ export { writeGlobeIntroSeen };
 
 const SEOUL_TZ = 'Asia/Seoul';
 
+/** No eligible monthly pick — non-Japan, non-Korea hub from travelSpots SSOT. */
+export const GLOBE_INTRO_FALLBACK_SLUG = 'vienna';
+
+/** Home default globe center before intro flight (matches GLOBE_VIEW.default). */
+export const GLOBE_INTRO_VIEW_DEFAULT = { lng: 0, lat: 20 };
+/** Western Atlantic view when the default→dest ease would center Japan for too long. */
+export const GLOBE_INTRO_VIEW_ATLANTIC = { lng: -62, lat: 14 };
+
+const GLOBE_INTRO_JP_CENTER_BOX = { latMin: 24, latMax: 50, lngMin: 122, lngMax: 154 };
+
+export function globeIntroExcludedCountry(spot) {
+  if (!spot) return false;
+  const en = String(spot.country_en || '').trim().toLowerCase();
+  const ko = String(spot.country || '').trim();
+  if (en === 'japan') return true;
+  if (en === 'south korea' || en === 'korea') return true;
+  if (ko === '일본') return true;
+  if (ko === '한국' || ko === '대한민국' || ko === '남한') return true;
+  return false;
+}
+
+export function globeIntroCenterInJapan(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  return (
+    lat >= GLOBE_INTRO_JP_CENTER_BOX.latMin
+    && lat <= GLOBE_INTRO_JP_CENTER_BOX.latMax
+    && lng >= GLOBE_INTRO_JP_CENTER_BOX.lngMin
+    && lng <= GLOBE_INTRO_JP_CENTER_BOX.lngMax
+  );
+}
+
+/** Samples the intro ease curve; returns how many deciles center on Japan. */
+export function globeIntroFlightJapanCenterHits(fromLng, fromLat, destination, flyMs = GLOBE_INTRO_FLY_MS) {
+  const to = { lng: destination.lng, lat: destination.lat, zoom: GLOBE_INTRO_END_ZOOM };
+  let hits = 0;
+  for (let i = 0; i <= 10; i += 1) {
+    const frame = globeIntroFlightFrame({
+      from: { lng: fromLng, lat: fromLat, zoom: GLOBE_INTRO_START_ZOOM },
+      to,
+      durationMs: flyMs,
+      elapsedMs: (flyMs * i) / 10,
+    });
+    if (globeIntroCenterInJapan(frame.lat, frame.lng)) hits += 1;
+  }
+  return hits;
+}
+
+export function globeIntroResolveFlyStart(destination, flyMs = GLOBE_INTRO_FLY_MS) {
+  const defaultHits = globeIntroFlightJapanCenterHits(
+    GLOBE_INTRO_VIEW_DEFAULT.lng,
+    GLOBE_INTRO_VIEW_DEFAULT.lat,
+    destination,
+    flyMs,
+  );
+  if (defaultHits <= 1) return { ...GLOBE_INTRO_VIEW_DEFAULT };
+  return { ...GLOBE_INTRO_VIEW_ATLANTIC };
+}
+
 /** Same rule as explore monthly cards (`monthlyPickDisplayName`). */
 export function globeIntroDestinationName(spot, language = 'ko', slug = '') {
   const isEn = String(language || '').trim().toLowerCase().startsWith('en');
@@ -38,9 +96,42 @@ export function seoulMonthKey(now = new Date()) {
   return `${year}-${month}`;
 }
 
+function buildIntroDestination(slug, spot, language, monthKey) {
+  const lat = Number(spot?.lat);
+  const lng = Number(spot?.lng);
+  const displayName = globeIntroDestinationName(spot, language, slug);
+  return { slug, name: displayName, displayName, lat, lng, monthKey };
+}
+
+function spotsBySlug(spots) {
+  const bySlug = new Map();
+  for (const spot of spots) {
+    const slug = String(spot?.slug || '').toLowerCase();
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, spot);
+  }
+  return bySlug;
+}
+
+/**
+ * Fixed hub when every monthly pick is Japan/Korea or lacks coordinates.
+ * Uses `GLOBE_INTRO_FALLBACK_SLUG` (Vienna) then Paris from the spot catalog.
+ */
+export function pickGlobeIntroFallbackDestination({ spots = [], language = 'ko', monthKey = '' } = {}) {
+  const bySlug = spotsBySlug(spots);
+  for (const slug of [GLOBE_INTRO_FALLBACK_SLUG, 'paris']) {
+    const spot = bySlug.get(slug);
+    if (!spot || globeIntroExcludedCountry(spot)) continue;
+    const lat = Number(spot?.lat);
+    const lng = Number(spot?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    return buildIntroDestination(slug, spot, language, monthKey || 'fallback');
+  }
+  return null;
+}
+
 /**
  * First featured spot of this month that has coordinates.
- * One destination, stable for the month (not a random pick).
+ * Skips Japan and South Korea (list order). Falls back to Vienna/Paris hub.
  */
 export function pickMonthlyIntroDestination({
   now = new Date(),
@@ -51,21 +142,17 @@ export function pickMonthlyIntroDestination({
   const monthKey = seoulMonthKey(now);
   const entries = picks?.[monthKey];
   if (!monthKey || !Array.isArray(entries)) return null;
-  const bySlug = new Map();
-  for (const spot of spots) {
-    const slug = String(spot?.slug || '').toLowerCase();
-    if (slug && !bySlug.has(slug)) bySlug.set(slug, spot);
-  }
+  const bySlug = spotsBySlug(spots);
   for (const entry of entries) {
     const slug = String(entry?.slug || '').toLowerCase();
     const spot = bySlug.get(slug);
     const lat = Number(spot?.lat);
     const lng = Number(spot?.lng);
     if (!slug || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-    const displayName = globeIntroDestinationName(spot, language, slug);
-    return { slug, name: displayName, displayName, lat, lng, monthKey };
+    if (globeIntroExcludedCountry(spot)) continue;
+    return buildIntroDestination(slug, spot, language, monthKey);
   }
-  return null;
+  return pickGlobeIntroFallbackDestination({ spots, language, monthKey });
 }
 
 /**
@@ -103,6 +190,7 @@ export function resolveGlobeIntroStart({
       restoreView: false,
     };
   }
+  const startCenter = globeIntroResolveFlyStart(destination);
   return {
     action: 'fly',
     reason: 'fly',
@@ -110,6 +198,7 @@ export function resolveGlobeIntroStart({
     markSeen: gate.persistSeen !== false,
     restoreView: false,
     startZoom: GLOBE_INTRO_START_ZOOM,
+    startCenter,
     endZoom: GLOBE_INTRO_END_ZOOM,
     quietMs: GLOBE_INTRO_QUIET_MS,
     flyMs: GLOBE_INTRO_FLY_MS,

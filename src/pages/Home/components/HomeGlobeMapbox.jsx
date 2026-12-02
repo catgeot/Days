@@ -2946,6 +2946,8 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
               map.setMinZoom?.(0.5);
               map.jumpTo({
                 ...GLOBE_VIEW.default,
+                longitude: decision.startCenter?.lng ?? GLOBE_VIEW.default.longitude,
+                latitude: decision.startCenter?.lat ?? GLOBE_VIEW.default.latitude,
                 zoom: GLOBE_INTRO_START_ZOOM,
               });
             } catch (err) {

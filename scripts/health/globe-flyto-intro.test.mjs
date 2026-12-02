@@ -20,8 +20,13 @@ import {
   isGlobeIntroQueryPreview,
 } from '../../src/pages/Home/lib/globeFlytoIntroGate.js';
 import {
+  GLOBE_INTRO_FALLBACK_SLUG,
+  globeIntroExcludedCountry,
   globeIntroFlightFrame,
+  globeIntroFlightJapanCenterHits,
   globeIntroDestinationName,
+  globeIntroResolveFlyStart,
+  pickGlobeIntroFallbackDestination,
   pickMonthlyIntroDestination,
   resolveGlobeIntroStart,
   runGlobeIntro,
@@ -435,15 +440,92 @@ test('this month uses the first featured destination that has coordinates', () =
   assert.ok(Array.isArray(month) && month.length > 0);
   const dest = pickMonthlyIntroDestination({
     now,
-    spots: [{ slug: month[0].slug, name: '삿포로', lat: 43.0618, lng: 141.3545 }],
+    spots: [
+      {
+        slug: month[0].slug,
+        name: '삿포로',
+        lat: 43.0618,
+        lng: 141.3545,
+        country: '일본',
+        country_en: 'Japan',
+      },
+      {
+        slug: month[1].slug,
+        name: '빈',
+        name_en: 'Vienna',
+        lat: 48.2082,
+        lng: 16.3738,
+        country: '오스트리아',
+        country_en: 'Austria',
+      },
+    ],
   });
-  assert.equal(dest.slug, month[0].slug);
+  assert.equal(dest.slug, month[1].slug);
   assert.equal(dest.monthKey, '2026-12');
   const skipped = pickMonthlyIntroDestination({
     now,
-    spots: [{ slug: month[1].slug, name: '다음', lat: 1, lng: 2 }],
+    spots: [{ slug: month[1].slug, name: '다음', lat: 1, lng: 2, country: '오스트리아', country_en: 'Austria' }],
   });
   assert.equal(skipped.slug, month[1].slug);
+});
+
+test('monthly intro skips Japan and South Korea by country on spots', () => {
+  assert.equal(globeIntroExcludedCountry({ country_en: 'Japan' }), true);
+  assert.equal(globeIntroExcludedCountry({ country: '일본' }), true);
+  assert.equal(globeIntroExcludedCountry({ country_en: 'South Korea' }), true);
+  assert.equal(globeIntroExcludedCountry({ country: '한국' }), true);
+  assert.equal(globeIntroExcludedCountry({ country_en: 'Austria' }), false);
+  const now = new Date('2026-12-02T12:00:00+09:00');
+  const month = MONTHLY_PICKS['2026-12'];
+  const dest = pickMonthlyIntroDestination({
+    now,
+    spots: month.map((entry) => {
+      const slug = entry.slug;
+      if (slug === 'sapporo') {
+        return { slug, name: '삿포로', lat: 43.06, lng: 141.35, country: '일본', country_en: 'Japan' };
+      }
+      if (slug === 'vienna') {
+        return { slug, name: '빈', lat: 48.2082, lng: 16.3738, country: '오스트리아', country_en: 'Austria' };
+      }
+      if (slug === 'seoul') {
+        return { slug, name: '서울', lat: 37.56, lng: 126.97, country: '한국', country_en: 'South Korea' };
+      }
+      return { slug, name: slug, lat: 10, lng: 10, country: '프랑스', country_en: 'France' };
+    }),
+  });
+  assert.equal(dest.slug, 'vienna');
+});
+
+test('fallback hub is Vienna then Paris when monthly list has no eligible pick', () => {
+  const spots = [
+    { slug: 'vienna', name: '빈', lat: 48.2082, lng: 16.3738, country: '오스트리아', country_en: 'Austria' },
+    { slug: 'paris', name: '파리', lat: 48.8566, lng: 2.3522, country: '프랑스', country_en: 'France' },
+  ];
+  const hit = pickGlobeIntroFallbackDestination({ spots, monthKey: '2026-12' });
+  assert.equal(hit.slug, GLOBE_INTRO_FALLBACK_SLUG);
+  assert.equal(hit.monthKey, '2026-12');
+  const parisOnly = pickGlobeIntroFallbackDestination({
+    spots: [{ slug: 'paris', name: '파리', lat: 48.8566, lng: 2.3522, country: '프랑스', country_en: 'France' }],
+  });
+  assert.equal(parisOnly.slug, 'paris');
+  const none = pickGlobeIntroFallbackDestination({
+    spots: [{ slug: 'sapporo', name: '삿포로', lat: 43, lng: 141, country: '일본', country_en: 'Japan' }],
+  });
+  assert.equal(none, null);
+});
+
+test('intro fly start avoids dwelling on Japan for December Vienna target', () => {
+  const vienna = { slug: 'vienna', lat: 48.2082, lng: 16.3738 };
+  const sapporo = { slug: 'sapporo', lat: 43.0618, lng: 141.3545 };
+  assert.ok(globeIntroFlightJapanCenterHits(0, 20, sapporo) > 1);
+  assert.ok(globeIntroFlightJapanCenterHits(0, 20, vienna) <= 1);
+  const start = globeIntroResolveFlyStart(vienna);
+  assert.ok(globeIntroFlightJapanCenterHits(start.lng, start.lat, vienna) <= 1);
+  const gate = readGlobeIntroGate({ envOn: true, search: '', storage: memoryStorage() });
+  const decision = resolveGlobeIntroStart({ gate, destination: vienna });
+  assert.equal(decision.action, 'fly');
+  assert.ok(decision.startCenter);
+  assert.ok(globeIntroFlightJapanCenterHits(decision.startCenter.lng, decision.startCenter.lat, vienna) <= 1);
 });
 
 test('explicit view, save-data, and query off keep the current camera', () => {
