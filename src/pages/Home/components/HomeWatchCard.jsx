@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
@@ -32,6 +40,13 @@ import {
 import { markHomeMonthlyPlaceNavigation } from '../lib/homeSummaryRestore.js';
 import { readPlaceMonthlyPickKey } from '../lib/placeMonthlyReason.js';
 import { readHomeWatchContinueItems } from '../lib/homeWatchContinue.js';
+import { readGlobeIntroEnvOn } from '../lib/globeFlytoIntroGate.js';
+import {
+  getGlobeIntroWatchArrivalSnapshot,
+  reorderHomeWatchDestinationsForGlobeIntro,
+  resolveGlobeIntroWatchArrivalSlug,
+  subscribeGlobeIntroWatchArrival,
+} from '../lib/globeIntroHomeWatch.js';
 import {
   HOME_WATCH_CONTINUE_FALLBACK_CLASS,
   continuePlaceSlugFromHref,
@@ -319,6 +334,11 @@ const HomeWatchCard = ({
     .toLowerCase()
     .startsWith('en');
   const { pathname, search } = useLocation();
+  const globeIntroArrivalSlug = useSyncExternalStore(
+    subscribeGlobeIntroWatchArrival,
+    getGlobeIntroWatchArrivalSnapshot,
+    () => null,
+  );
   const { siteNotice, mooniChat } = useHomeWatchChromeFlags();
   const slotCount = useHomeWatchSlotCount();
   const cardRef = useRef(null);
@@ -348,20 +368,29 @@ const HomeWatchCard = ({
       ...item,
       reviewerHref: item.reviewer ? buildLogbookReviewerFilterHref(item.reviewer) : '',
     }));
+    let destinations = buildHomeWatchMonthlyDestinations(
+      new Date(),
+      rows,
+      monthly ? monthKey : undefined,
+      i18n.language,
+    );
+    const introArrivalSlug = resolveGlobeIntroWatchArrivalSlug({
+      envOn: readGlobeIntroEnvOn(),
+      search,
+      arrivalSlug: globeIntroArrivalSlug,
+    });
+    if (introArrivalSlug) {
+      destinations = reorderHomeWatchDestinationsForGlobeIntro(destinations, introArrivalSlug);
+    }
     return buildHomeWatchSlots({
       continueItems,
-      destinations: buildHomeWatchMonthlyDestinations(
-        new Date(),
-        rows,
-        monthly ? monthKey : undefined,
-        i18n.language,
-      ),
+      destinations,
       reelsEnabled: isGateoSelfReelsEnabled(),
       slotCount,
       reelsPoster: isGateoSelfReelsEnabled() ? resolveHomeWatchReelsPoster() : '',
       limitDestinations: !monthly,
     });
-  }, [enabled, monthly, monthKey, slotCount, i18n.language]);
+  }, [enabled, monthly, monthKey, slotCount, i18n.language, search, globeIntroArrivalSlug]);
 
   const [cardHeightPx, setCardHeightPx] = useState(() =>
     homeWatchCardHeightForWidth(typeof window === 'undefined' ? 390 : window.innerWidth),
