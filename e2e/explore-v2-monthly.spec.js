@@ -306,12 +306,28 @@ async function expectTrustBarClearsMonthlyText(page) {
       last.bottom <= port.bottom + 1 &&
       last.bottom <= trustBox.top + 1,
     );
-    return { visible: true, overlap, captionClear, text: trust.innerText };
+    const chat = document.querySelector('[data-testid="home-bottom-chat"]');
+    const chatBox = chat?.getBoundingClientRect();
+    const chatVisible = Boolean(chatBox && chatBox.width > 1 && chatBox.height > 1);
+    const chatClearance = chatVisible && last ? chatBox.top - last.bottom : null;
+    const portClearsChat = chatVisible && port ? chatBox.top - port.bottom : null;
+    return {
+      visible: true,
+      overlap,
+      captionClear,
+      text: trust.innerText,
+      chatVisible,
+      chatClearance,
+      portClearsChat,
+    };
   });
   expect(report.visible).toBe(true);
   expect(report.overlap).toBe(false);
   expect(report.captionClear).toBe(true);
   expect(report.text).toContain('이용약관');
+  expect(report.chatVisible).toBe(true);
+  expect(report.chatClearance).toBeGreaterThanOrEqual(12);
+  expect(report.portClearsChat).toBeGreaterThanOrEqual(12);
 }
 
 async function expectIrregularMonthlyCardHeights(section) {
