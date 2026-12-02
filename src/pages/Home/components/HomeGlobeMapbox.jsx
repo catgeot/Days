@@ -124,6 +124,16 @@ import {
   whenGlobeMapStyleReady,
 } from '../lib/globeMapStyleGuard.js';
 import { canResumeGlobeAutoRotate, globeSpinDeltaSeconds } from '../lib/globeRotateResume.js';
+import {
+  GLOBE_INTRO_MAX_MS,
+  GLOBE_INTRO_SKIP_ARIA,
+  GLOBE_INTRO_SKIP_LABEL,
+  GLOBE_INTRO_SKIP_MIN_PX,
+  isGlobeIntroSkipTarget,
+  readGlobeIntroEnvOn,
+  readGlobeIntroGate,
+  writeGlobeIntroSeen,
+} from '../lib/globeFlytoIntroGate.js';
 import { passesGlobeTierPolicy } from '../lib/globeSpotVisibility';
 import { flushCurationGlobeSyncIfPending } from '../lib/curationPlaceBridge.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -570,6 +580,30 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const regionFlyEndHandlerRef = useRef(null);
   const regionFlyInProgressRef = useRef(false);
   const highlightCategoryRef = useRef(highlightCategory);
+  const globeIntroSpotsRef = useRef(allTravelSpots.length > 0 ? allTravelSpots : travelSpots);
+  globeIntroSpotsRef.current = allTravelSpots.length > 0 ? allTravelSpots : travelSpots;
+  const globeIntroBlockRef = useRef(false);
+  globeIntroBlockRef.current = Boolean(
+    pauseRender || isChatOpen || isZenMode || placeCardOpen || flightCinemaActiveRef.current,
+  );
+  const globeIntroActiveRef = useRef(false);
+  const globeIntroFinishedRef = useRef(false);
+  const globeIntroPreemptedRef = useRef(false);
+  const globeIntroHandleRef = useRef(null);
+  const globeIntroGate = useMemo(() => readGlobeIntroGate({
+    envOn: readGlobeIntroEnvOn(),
+    search: typeof window === 'undefined' ? '' : window.location.search,
+    storage: typeof window === 'undefined' ? null : window.localStorage,
+    matchMedia: typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? null
+      : window.matchMedia.bind(window),
+    saveData: typeof navigator !== 'undefined' && navigator.connection?.saveData === true,
+  }), []);
+  if (globeIntroGate.run && !globeIntroFinishedRef.current && !globeIntroPreemptedRef.current) {
+    globeIntroActiveRef.current = true;
+  }
+  const [globeIntroSkipVisible, setGlobeIntroSkipVisible] = useState(false);
+  const [globeIntroPin, setGlobeIntroPin] = useState(null);
   const onGlobeModeChangeRef = useRef(onGlobeModeChange);
   const tourEngineCallbacksRef = useRef({});
   const [globeMode, setGlobeMode] = useState(GLOBE_MODE.GLOBE_2D);
@@ -1658,6 +1692,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
         && !tourActiveRef.current
         && !immerseActiveRef.current
         && !flightCinemaActiveRef.current
+        && !globeIntroActiveRef.current
       ) {
         autoRotateRef.current = true;
       }
@@ -2808,8 +2843,177 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [globeMode, pauseRender, tryRevealGlobeOverlays, tryResumeAutoRotate]);
 
   useEffect(() => {
+    if (!globeIntroGate.run) return undefined;
+    const onUser = (event) => {
+      if (isGlobeIntroSkipTarget(event)) return;
+      globeIntroPreemptedRef.current = true;
+      const via = event.type === 'keydown' ? 'key' : event.type === 'wheel' ? 'wheel' : 'pointer';
+      globeIntroHandleRef.current?.interrupt(via);
+    };
+    window.addEventListener('pointerdown', onUser, true);
+    window.addEventListener('wheel', onUser, { capture: true, passive: true });
+    window.addEventListener('keydown', onUser, true);
+    return () => {
+      window.removeEventListener('pointerdown', onUser, true);
+      window.removeEventListener('wheel', onUser, true);
+      window.removeEventListener('keydown', onUser, true);
+    };
+  }, [globeIntroGate.run]);
+
+  useEffect(() => {
+    if (!globeIntroGate.run || globeIntroFinishedRef.current) return undefined;
+    if (!mapReady || pauseRender) return undefined;
+    const map = mapRef.current?.getMap?.();
+    if (!map || map._removed) return undefined;
+
+    let disposed = false;
+    let started = false;
+    let handle = null;
+    let idleHook = null;
+    let fallbackId = 0;
+    let giveUpId = 0;
+    globeIntroActiveRef.current = true;
+    autoRotateRef.current = false;
+
+    const markFinished = () => {
+      globeIntroFinishedRef.current = true;
+      globeIntroActiveRef.current = false;
+      cameraAnimatingRef.current = false;
+    };
+
+    const restoreHomeView = () => {
+      const focus = getCategoryGlobeFaceView(highlightCategoryRef.current);
+      try {
+        map.jumpTo({
+          center: [
+            focus?.lng ?? GLOBE_VIEW.default.longitude,
+            focus?.lat ?? GLOBE_VIEW.default.latitude,
+          ],
+          zoom: GLOBE_VIEW.default.zoom,
+          pitch: GLOBE_VIEW.default.pitch,
+          bearing: GLOBE_VIEW.default.bearing,
+        });
+      } catch (err) {
+        console.error('[globe-intro] restore view failed', err);
+      }
+      markFinished();
+    };
+
+    const arm = () => {
+      if (disposed || globeIntroFinishedRef.current) return;
+      if (globeIntroPreemptedRef.current) {
+        writeGlobeIntroSeen(window.localStorage);
+        markFinished();
+        setGlobeIntroSkipVisible(false);
+        return;
+      }
+      import('../lib/globeFlytoIntro.js')
+        .then((mod) => {
+          if (disposed || globeIntroFinishedRef.current) return;
+          const destination = mod.pickMonthlyIntroDestination({
+            spots: globeIntroSpotsRef.current,
+            now: new Date(),
+          });
+          const decision = mod.resolveGlobeIntroStart({
+            gate: globeIntroGate,
+            preempted: globeIntroPreemptedRef.current,
+            blockedUi: globeIntroBlockRef.current || flightCinemaActiveRef.current || tourActiveRef.current,
+            destination,
+          });
+          if (decision.action === 'off') {
+            if (decision.markSeen) writeGlobeIntroSeen(window.localStorage);
+            if (decision.restoreView) restoreHomeView();
+            else markFinished();
+            setGlobeIntroSkipVisible(false);
+            return;
+          }
+          if (typeof window !== 'undefined') {
+            window.__gateoGlobeIntroTarget = decision.destination;
+          }
+          if (decision.action === 'fly') setGlobeIntroSkipVisible(true);
+          handle = mod.runGlobeIntro(map, decision, {
+            onCameraLock: (locked) => {
+              cameraAnimatingRef.current = locked;
+              if (locked) autoRotateRef.current = false;
+            },
+            onPin: (dest) => {
+              setGlobeIntroPin(dest);
+              setGlobeIntroSkipVisible(false);
+              addRipple(dest.lat, dest.lng, 2000);
+            },
+            onSeen: () => writeGlobeIntroSeen(window.localStorage),
+            onInterrupt: () => {
+              markFinished();
+              setGlobeIntroSkipVisible(false);
+              setGlobeIntroPin(null);
+            },
+            onDone: () => {
+              markFinished();
+              setGlobeIntroSkipVisible(false);
+            },
+          });
+          globeIntroHandleRef.current = handle;
+        })
+        .catch((err) => {
+          console.error('[globe-intro] failed to load', err);
+          if (globeIntroGate.startZoom != null) restoreHomeView();
+          else markFinished();
+        });
+    };
+
+    const startOnce = () => {
+      if (started || disposed) return;
+      started = true;
+      if (fallbackId) window.clearTimeout(fallbackId);
+      if (giveUpId) window.clearTimeout(giveUpId);
+      fallbackId = 0;
+      giveUpId = 0;
+      if (idleHook) {
+        try { map.off('idle', idleHook); } catch { /* map gone */ }
+        idleHook = null;
+      }
+      arm();
+    };
+
+    idleHook = () => startOnce();
+    map.once('idle', idleHook);
+    // `idle` also means tiles for the current view. Don't hold the flight on that drain.
+    fallbackId = window.setTimeout(() => {
+      if (started || disposed) return;
+      if (map.loaded?.() || map.isStyleLoaded?.()) startOnce();
+    }, 1200);
+    giveUpId = window.setTimeout(() => {
+      if (started || disposed || globeIntroFinishedRef.current) return;
+      started = true;
+      if (globeIntroGate.startZoom != null) restoreHomeView();
+      else markFinished();
+    }, GLOBE_INTRO_MAX_MS);
+
+    return () => {
+      disposed = true;
+      if (fallbackId) window.clearTimeout(fallbackId);
+      if (giveUpId) window.clearTimeout(giveUpId);
+      if (idleHook) {
+        try { map.off('idle', idleHook); } catch { /* map gone */ }
+      }
+      handle?.release?.();
+      globeIntroHandleRef.current = null;
+      if (!globeIntroFinishedRef.current) {
+        globeIntroActiveRef.current = false;
+        cameraAnimatingRef.current = false;
+      }
+      setGlobeIntroSkipVisible(false);
+    };
+  }, [addRipple, globeIntroGate, mapReady, pauseRender]);
+
+  useEffect(() => {
     if (!mapReady || pauseRender || isZenMode || !highlightCategory) return;
     if (isTourMode(globeMode) || tourActiveRef.current) return;
+    if (globeIntroActiveRef.current) {
+      prevHighlightCategoryRef.current = highlightCategory;
+      prevCategoryFaceEpochRef.current = categoryFaceEpoch;
+      return;
+    }
     if (skipCategoryFaceUntilShareCheckRef.current) return;
 
     const categoryChanged = prevHighlightCategoryRef.current !== highlightCategory;
@@ -2832,6 +3036,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   useEffect(() => {
     if (isTourMode(globeMode)) return;
     if (tourActiveRef.current) return;
+    if (globeIntroActiveRef.current) {
+      autoRotateRef.current = false;
+      return;
+    }
     const map = mapRef.current?.getMap();
     if (pauseRender) {
       autoRotateRef.current = false;
@@ -3088,6 +3296,9 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   /** 마운트 시 랜덤 카테고리 면 — default(0°,20°)는 아조레스 등 대서양이 항상 노출됨 */
   const initialGlobeViewState = useMemo(() => {
+    if (globeIntroGate.startZoom != null) {
+      return { ...GLOBE_VIEW.default, zoom: globeIntroGate.startZoom };
+    }
     const focus = getCategoryGlobeFaceView(highlightCategory);
     if (!focus) return GLOBE_VIEW.default;
     return {
@@ -3362,7 +3573,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           applyPlaceLabelVisibility();
         }}
         style={{ width: '100%', height: '100%' }}
-        minZoom={1}
+        minZoom={globeIntroGate.startZoom != null ? 0.5 : 1}
         maxZoom={GLOBE_VIEW.maxZoom}
         clickTolerance={GLOBE_CLICK_TOLERANCE_PX}
         dragPan
@@ -3375,6 +3586,21 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             key={flightCinemaRouteIatas.join('>')}
             routeIatas={flightCinemaRouteIatas}
           />
+        ) : null}
+
+        {globeIntroPin ? (
+          <Marker
+            longitude={globeIntroPin.lng}
+            latitude={globeIntroPin.lat}
+            anchor="bottom"
+          >
+            <div data-testid="globe-intro-pin" className="flex flex-col items-center pointer-events-none">
+              <span className="mb-1 max-w-[8rem] truncate rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">
+                {globeIntroPin.name}
+              </span>
+              <span className="block h-3.5 w-3.5 rounded-full border-2 border-white bg-sky-400 shadow" />
+            </div>
+          </Marker>
         ) : null}
 
         {ripples.map(ripple => (
@@ -3450,6 +3676,25 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       {mobileActionMessage && !isZenMode && (
         <div className="absolute right-3 top-[calc(50%+8.5rem)] z-[70] pointer-events-none rounded-full bg-black/70 px-3 py-1 text-xs text-white border border-white/15 backdrop-blur-sm">
           {mobileActionMessage}
+        </div>
+      )}
+
+      {globeIntroSkipVisible && !isZenMode && (
+        <div className="absolute left-1/2 top-[8.25rem] z-[80] -translate-x-1/2 pointer-events-auto lg:top-24">
+          <button
+            type="button"
+            data-globe-intro-skip
+            data-testid="globe-intro-skip"
+            onClick={(event) => {
+              event.stopPropagation();
+              globeIntroHandleRef.current?.skip();
+            }}
+            className="flex items-center justify-center rounded-full border border-white/15 bg-black/65 px-4 text-sm font-bold text-white/90 shadow-lg backdrop-blur-sm hover:bg-black/80 active:scale-95"
+            style={{ minHeight: GLOBE_INTRO_SKIP_MIN_PX, minWidth: GLOBE_INTRO_SKIP_MIN_PX }}
+            aria-label={GLOBE_INTRO_SKIP_ARIA}
+          >
+            {GLOBE_INTRO_SKIP_LABEL}
+          </button>
         </div>
       )}
 

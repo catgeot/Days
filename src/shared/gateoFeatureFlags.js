@@ -52,6 +52,8 @@ export const GATEO_ENV_FLAG_NAMES = {
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
+  /** Home globe fly-to intro. Default off. `?globe_intro=1` previews it. */
+  GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
 };
 
 /** @param {string} name */
@@ -368,6 +370,11 @@ export function isGateoHomeMonthlySwitchEnabled(search) {
 /** Airport pickup booking row on overseas arrival → lodging legs. Default off. */
 export function isGateoAirportPickupLinksEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.AIRPORT_PICKUP_LINKS);
+}
+
+/** Home globe fly-in intro. Default off. Preview query lives in globeFlytoIntroGate. */
+export function isGateoGlobeIntroEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.GLOBE_INTRO);
 }
 
 /** Festival departure-city field. Unset is on. The string `"0"` is the only off switch. */
