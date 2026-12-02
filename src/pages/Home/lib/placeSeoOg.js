@@ -90,8 +90,7 @@ function exploreSearchSlugKeys(item) {
  * @param {object} item
  */
 /**
- * Place 카드·SEO와 동일한 슬러그 대표 사진(갤러리 hydrate 전).
- * 국내 hub 명소만 — 해외 hub는 OG pool 아이콘 폴백 유지.
+ * Place SEO 슬러그 대표 URL 중 탐색 카드에 쓸 수 있는 것만 (해시 풀·DEFAULT_OG 제외).
  * @param {object} item
  */
 export function resolveExploreSearchPlaceDetailParityThumbUrl(item) {
@@ -99,7 +98,9 @@ export function resolveExploreSearchPlaceDetailParityThumbUrl(item) {
   if (String(item.source || '') !== 'hub' || String(item.kind || '') !== 'attraction') return null;
   if (!isDomesticKoreaLocation(item)) return null;
   if (!String(item.slug || '').trim()) return null;
-  return getPlaceOgImageUrl(item) || null;
+  const url = getPlaceOgImageUrl(item);
+  if (!url || isGenericPlaceOgImageUrl(url)) return null;
+  return resolveExploreSearchCardThumbUrl({ thumbnail: url });
 }
 
 export function resolveExploreSearchRepresentativeThumbUrl(item) {

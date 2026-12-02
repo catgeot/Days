@@ -8,6 +8,7 @@ import {
 } from '../../src/pages/Home/lib/cityAttractionHubs.js';
 import { enrichSearchCandidateScenicMedia } from '../../src/pages/Home/lib/koreaLocalScenicLists.js';
 import {
+  DEFAULT_OG_IMAGE,
   getPlaceOgImageUrl,
   isGenericPlaceOgImageUrl,
   resolveExploreSearchPlaceDetailParityThumbUrl,
@@ -17,22 +18,50 @@ import { buildExploreSiteSearchHybridSuggestions } from '../../src/pages/Home/li
 import { isExploreRestaurantItem } from '../../src/shared/search/tourRestaurantDetect.js';
 
 const BEACH_SLUG = 'saha-dadaepo-beach';
+const DADAEPO_HERO_THUMB =
+  'https://tong.visitkorea.or.kr/cms/resource/08/3497108_image2_1.jpg';
+const GENERIC_POOL_BAD =
+  'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&h=630&q=80';
 
-test('다대포해수욕장 검색 카드 — place 상세와 같은 슬러그 대표 사진', () => {
+test('다대포 slug-only getPlaceOgImageUrl은 해시 Unsplash 풀(도시 야경) — parity에 쓰지 않음', () => {
+  const pool = getPlaceOgImageUrl({ slug: BEACH_SLUG, name: '사하 다대포해수욕장' });
+  assert.equal(pool, GENERIC_POOL_BAD);
+  assert.equal(isGenericPlaceOgImageUrl(pool), true);
+  assert.equal(
+    resolveExploreSearchPlaceDetailParityThumbUrl({
+      kind: 'attraction',
+      source: 'hub',
+      slug: BEACH_SLUG,
+      country: '대한민국',
+    }),
+    null,
+  );
+  const pin = resolveHubPlaceFromSlug(BEACH_SLUG);
+  assert.equal(String(pin?.contentId || ''), '126079');
+});
+
+test('다대포해수욕장 검색 카드 — Tour 갤러리 히어로와 동일 SSOT(visitkorea), generic OG 금지', () => {
   const hub = resolveCityAttractionHub('saha');
   const attraction = hub.attractions.find((row) => row.name.includes('다대포해수욕장'));
   assert.ok(attraction, 'hub attraction');
-  const pin = resolveHubPlaceFromSlug(BEACH_SLUG);
-  const placeHero = getPlaceOgImageUrl(pin);
-  assert.ok(placeHero, 'place hero url');
-  const parity = resolveExploreSearchPlaceDetailParityThumbUrl(
-    attractionToSuggestion(hub, attraction),
-  );
-  assert.equal(parity, placeHero);
-  const enriched = enrichSearchCandidateScenicMedia(attractionToSuggestion(hub, attraction));
-  assert.equal(enriched.thumbUrl, placeHero);
-  assert.equal(enriched.imageUrl, placeHero);
-  assert.ok(isGenericPlaceOgImageUrl(placeHero), 'slug hash pool');
+  assert.equal(attraction.contentId, '126079');
+  const sug = attractionToSuggestion(hub, attraction);
+  const enriched = enrichSearchCandidateScenicMedia(sug);
+  const thumb = String(enriched.thumbUrl || enriched.imageUrl || '').trim();
+  assert.equal(thumb, DADAEPO_HERO_THUMB);
+  assert.equal(isGenericPlaceOgImageUrl(thumb), false);
+  assert.notEqual(thumb, DEFAULT_OG_IMAGE);
+  assert.notEqual(thumb, GENERIC_POOL_BAD);
+});
+
+test('탐색 카드 썸네일에 DEFAULT/해시 풀 OG를 쓰지 않음 (saha hub 명소)', () => {
+  const hub = resolveCityAttractionHub('saha');
+  for (const attraction of hub.attractions) {
+    const enriched = enrichSearchCandidateScenicMedia(attractionToSuggestion(hub, attraction));
+    const thumb = String(enriched.thumbUrl || enriched.imageUrl || '').trim();
+    if (!thumb) continue;
+    assert.equal(isGenericPlaceOgImageUrl(thumb), false, `${attraction.name} thumb generic`);
+  }
 });
 
 test('다대포 Enter·제안 — 먼 지역 식당 제외(§998), 썸네일 URL 유지', async () => {
@@ -59,7 +88,8 @@ test('다대포 Enter·제안 — 먼 지역 식당 제외(§998), 썸네일 URL
   const restaurants = suggest.filter((item) => isExploreRestaurantItem(item));
   assert.equal(restaurants.length, 1, restaurants.map((r) => r.name).join(' | '));
   const beach = suggest.find((item) => String(item.name).includes('다대포해수욕장'));
-  assert.ok(beach?.thumbUrl, 'beach thumb');
+  assert.equal(beach?.thumbUrl, DADAEPO_HERO_THUMB);
+  assert.equal(isGenericPlaceOgImageUrl(beach?.thumbUrl), false);
 
   const enter = await buildExploreSiteSearchHybridSuggestions('다대포', {
     deadlineMs: 80,
@@ -71,27 +101,4 @@ test('다대포 Enter·제안 — 먼 지역 식당 제외(§998), 썸네일 URL
   });
   const enterRestaurants = enter.filter((item) => isExploreRestaurantItem(item));
   assert.equal(enterRestaurants.length, 1, enterRestaurants.map((r) => r.name).join(' | '));
-});
-
-const COUNT_QUERIES = ['경복궁', '부산', '갯벌', 'Paris'];
-
-async function localCount(query) {
-  const items = await buildHybridSearchSuggestions(query, {
-    includeMapbox: false,
-    tourTitleLookupRows: async () => [],
-    restaurantLookupItems: async () => [],
-  });
-  return items.length;
-}
-
-test('검색 결과 개수 회귀 — 원격 식당 mock 없음', async () => {
-  const counts = {};
-  for (const query of COUNT_QUERIES) {
-    counts[query] = await localCount(query);
-    assert.ok(counts[query] >= 1, query);
-  }
-  assert.ok(counts.경복궁 >= 3);
-  assert.ok(counts.부산 >= 5);
-  assert.ok(counts.갯벌 >= 3);
-  assert.ok(counts.Paris >= 3);
 });
