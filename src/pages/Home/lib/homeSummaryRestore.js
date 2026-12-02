@@ -1,8 +1,42 @@
 import { readPlaceMonthlyPickKey } from './placeMonthlyReason.js';
 
+const HOME_MONTHLY_PLACE_NAV_KEY = 'gateo:home-monthly-place-nav';
+
 /** Home monthly cards navigate to `/place/:slug?monthly=YYYY-MM`. */
 export function placeSearchOpenedMonthlyCard(search) {
   return Boolean(readPlaceMonthlyPickKey(search));
+}
+
+/** Set when a monthly-card tile navigates before `?monthly=` may be stripped. */
+export function markHomeMonthlyPlaceNavigation(monthKey = '') {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    const normalized = String(monthKey || '1').trim() || '1';
+    sessionStorage.setItem(HOME_MONTHLY_PLACE_NAV_KEY, normalized);
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+export function peekHomeMonthlyPlaceNavigation() {
+  if (typeof sessionStorage === 'undefined') return false;
+  try {
+    return sessionStorage.getItem(HOME_MONTHLY_PLACE_NAV_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
+/** Clears the sticky monthly-place marker (browser Back handled). */
+export function consumeHomeMonthlyPlaceNavigation() {
+  if (typeof sessionStorage === 'undefined') return false;
+  try {
+    const had = sessionStorage.getItem(HOME_MONTHLY_PLACE_NAV_KEY) != null;
+    sessionStorage.removeItem(HOME_MONTHLY_PLACE_NAV_KEY);
+    return had;
+  } catch {
+    return false;
+  }
 }
 
 /**
