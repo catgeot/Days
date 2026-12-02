@@ -17,9 +17,22 @@ test.describe('place not found', () => {
     await expect(page.getByText('파리', { exact: false }).first()).toBeVisible({ timeout: 30_000 });
   });
 
-  test('editorial logbook route unaffected', async ({ page }) => {
+  test('missing editorial slug sets document title (ko)', async ({ page }) => {
     await page.goto('/blog/e/not-a-real-slug?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/blog\/e\/not-a-real-slug/);
     await expect(page.getByTestId('place-not-found')).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => document.title), { timeout: 15_000 })
+      .toMatch(/글을 찾을 수 없어요/);
+    await expect
+      .poll(() => page.evaluate(() => document.title), { timeout: 5_000 })
+      .toMatch(/GATEO/);
+  });
+
+  test('missing editorial slug sets document title (en)', async ({ page }) => {
+    await page.goto('/blog/e/not-a-real-slug?lang=en', { waitUntil: 'domcontentloaded' });
+    await expect
+      .poll(() => page.evaluate(() => document.title), { timeout: 15_000 })
+      .toMatch(/Post not found/i);
   });
 });

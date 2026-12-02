@@ -259,7 +259,17 @@ const PublicViewer = () => {
   }, [editorialSlug, report]);
 
   if (errorMsg) {
+    const editorialNotFound = Boolean(editorialSlug);
     return (
+    <>
+      {editorialNotFound ? (
+        <SEO
+          title={t('logbook.public.notFoundPageTitle')}
+          description={errorMsg}
+          url={`/blog/e/${editorialSlug}`}
+          robotsNoIndex
+        />
+      ) : null}
       <div className="min-h-screen bg-white flex flex-col justify-center items-center text-gray-500">
         <Compass size={48} className="mb-4 text-gray-400" />
         <p className="text-xl font-bold mb-6 text-gray-800">{errorMsg}</p>
@@ -267,6 +277,7 @@ const PublicViewer = () => {
           <Home size={16} /> {t('logbook.public.goHome')}
         </button>
       </div>
+      </>
     );
   }
 

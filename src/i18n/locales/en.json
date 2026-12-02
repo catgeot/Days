@@ -2772,6 +2772,7 @@
     },
     "public": {
       "notFound": "This entry is private or does not exist.",
+      "notFoundPageTitle": "Post not found",
       "backTitle": "Go back",
       "goHome": "Go home",
       "ctaBody": "Leave your own travel log on GATEO.",

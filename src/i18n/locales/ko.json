@@ -2535,6 +2535,7 @@
     },
     "public": {
       "notFound": "비공개되었거나 존재하지 않는 기록입니다.",
+      "notFoundPageTitle": "글을 찾을 수 없어요",
       "backTitle": "이전 화면으로 돌아가기",
       "goHome": "처음으로 가기",
       "ctaBody": "GATEO에서 나만의 여행 기록을 남겨보세요.",
