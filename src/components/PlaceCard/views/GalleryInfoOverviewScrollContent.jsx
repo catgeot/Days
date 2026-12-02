@@ -5,7 +5,8 @@ import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceRestaurantMapOutbound from '../common/PlaceRestaurantMapOutbound';
-import GoogleMapsDirectionsLink from '../common/GoogleMapsDirectionsLink.jsx';
+import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
+import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.js';
 import { isExploreRestaurantItem } from '../../../shared/search/tourRestaurantDetect.js';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
@@ -101,7 +102,7 @@ export default function GalleryInfoOverviewScrollContent({
     <div className="animate-fade-in space-y-5">
       <PlaceMonthlyReasonBox location={selectedPlace} />
       {restaurantPin ? <PlaceRestaurantMapOutbound location={selectedPlace} /> : null}
-      <GoogleMapsDirectionsLink location={selectedPlace} />
+      <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
       <div className="space-y-4">
         <PlaceGalleryLocaleNoticeChips
           showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}

@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import GoogleMapsDirectionsLink from '../common/GoogleMapsDirectionsLink.jsx';
+import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
+import { normalizeDirectionsTarget } from '../../../utils/placeDirectionsUrl.js';
 import { buildPlacePath } from '../../../utils/placePlannerPath.js';
 
 /**
@@ -28,18 +29,19 @@ export default function ReviewPlaceLinkRow({ block }) {
   const href = buildPlacePath(slug) || `/place/${slug}`;
   const suffix = String(block?.suffix ?? '').trim() || t('place.reviewPlaceLink.suffix');
 
-  const directionsLocation = useMemo(
-    () => ({
-      slug,
-      name,
-      lat: block?.lat,
-      lng: block?.lng,
-      mapx: block?.mapx,
-      mapy: block?.mapy,
-      google_place_id: block?.google_place_id,
-      addr1: block?.addr1,
-    }),
-    [block, name, slug],
+  const directionsTarget = useMemo(
+    () =>
+      normalizeDirectionsTarget({
+        name,
+        country: block?.country,
+        lat: block?.lat,
+        lng: block?.lng,
+        mapx: block?.mapx,
+        mapy: block?.mapy,
+        placeId: block?.google_place_id,
+        address: block?.addr1,
+      }),
+    [block, name],
   );
 
   return (
@@ -59,8 +61,8 @@ export default function ReviewPlaceLinkRow({ block }) {
         <span className="truncate align-middle">{name}</span>
         <span className="font-medium text-stone-500"> · {suffix}</span>
       </Link>
-      <GoogleMapsDirectionsLink
-        location={directionsLocation}
+      <PlaceDirectionsLink
+        target={directionsTarget}
         variant="compact"
         onClick={(event) => event.stopPropagation()}
       />
