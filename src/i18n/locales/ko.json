@@ -821,6 +821,14 @@
       "kicker": "{{month}}월에 고른 이유예요",
       "source": "출처"
     },
+    "directions": {
+      "label": "길찾기 · 구글 지도",
+      "ariaLabel": "{{name}} 길찾기 (구글 지도)"
+    },
+    "reviewPlaceLink": {
+      "suffix": "영업시간·후기",
+      "aria": "{{name}} 장소 페이지로 이동해요"
+    },
     "summary": {
       "flightLoading": "조회 중…",
       "flightRefreshing": "갱신 중…",
