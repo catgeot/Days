@@ -3,6 +3,7 @@ import { EditorialReviewText } from './EditorialReviewText.jsx';
 import { ReviewLinkChips } from './ReviewLinkChips.jsx';
 import ReviewPlaceLinkRow from './ReviewPlaceLinkRow.jsx';
 import { contentAffiliateSubTag } from '../../../utils/contentAffiliateHref.js';
+import { reviewDestinationEnglishName } from '../../../utils/reviewPlaceMapSearchUrl.js';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
@@ -275,6 +276,7 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
   };
 
   const affiliateSubTag = contentAffiliateSubTag('review', review.slug || review.id);
+  const mapCityName = reviewDestinationEnglishName(review.place_slug || review.slug);
   const usesContentBlocks = hasReviewContentBlocks(review.content_blocks);
   const contentBlocks = usesContentBlocks ? normalizeReviewContentBlocks(review.content_blocks) : [];
   const reviewPlaceBlocks = useMemo(
@@ -466,6 +468,7 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
                       key={`links-${blockIdx}`}
                       items={chipItems}
                       affiliateSubTag={affiliateSubTag}
+                      destinationName={mapCityName}
                     />
                   );
                 }
