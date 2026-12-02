@@ -1071,6 +1071,10 @@
       "suffix": "Hours · reviews",
       "aria": "Go to {{name}} place page"
     },
+    "reviewPlaceChip": {
+      "label": "📍 {{name}}",
+      "aria": "{{name}}"
+    },
     "summary": {
       "flightLoading": "Searching…",
       "flightRefreshing": "Updating…",

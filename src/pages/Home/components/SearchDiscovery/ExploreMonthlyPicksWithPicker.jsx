@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   buildVisibleMonthlyPickCards,
@@ -9,6 +9,7 @@ import {
   partitionExploreMonthlyPickCardsByHero,
 } from '../../lib/exploreMonthlyPicks';
 import { getExploreMonthlyPickerSchedule } from '../../lib/homeWatchCardModel';
+import ExploreMonthlyFloatingMonthPill from './ExploreMonthlyFloatingMonthPill';
 import ExploreMonthlyPicker from './ExploreMonthlyPicker';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
 
@@ -26,6 +27,7 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
     [schedule.options, lang],
   );
 
+  const sectionRef = useRef(null);
   const [selectedMonthKey, setSelectedMonthKey] = useState(() => schedule.defaultMonthKey);
 
   const selectedOption = useMemo(
@@ -73,28 +75,40 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
   }
 
   return (
-    <section
-      data-testid="explore-v2-monthly-section"
-      data-explore-v2-excluded={excludedLabels.join(',') || undefined}
-      className="mb-10 w-full animate-fade-in"
-      aria-label={headline}
-    >
-      <h2
-        data-testid="explore-v2-monthly-heading"
-        className={`text-base font-bold text-white md:text-lg ${pickerOptions.length > 1 ? 'mb-1' : 'mb-4'}`}
+    <>
+      <section
+        ref={sectionRef}
+        data-testid="explore-v2-monthly-section"
+        data-explore-v2-excluded={excludedLabels.join(',') || undefined}
+        className="mb-10 w-full animate-fade-in"
+        aria-label={headline}
       >
-        {headline}
-      </h2>
+        <h2
+          data-testid="explore-v2-monthly-heading"
+          className={`text-base font-bold text-white md:text-lg ${pickerOptions.length > 1 ? 'mb-1' : 'mb-4'}`}
+        >
+          {headline}
+        </h2>
+        {pickerOptions.length > 1 ? (
+          <ExploreMonthlyPicker
+            options={pickerOptions}
+            selectedMonthKey={monthKey}
+            onSelectMonth={onSelectMonth}
+            language={lang}
+          />
+        ) : null}
+        <ExploreMonthlyPicksLayoutB cards={withHero} onSelectSpot={onSelectSpot} />
+      </section>
       {pickerOptions.length > 1 ? (
-        <ExploreMonthlyPicker
+        <ExploreMonthlyFloatingMonthPill
+          sectionRef={sectionRef}
           options={pickerOptions}
           selectedMonthKey={monthKey}
           onSelectMonth={onSelectMonth}
           language={lang}
         />
       ) : null}
-      <ExploreMonthlyPicksLayoutB cards={withHero} onSelectSpot={onSelectSpot} />
-    </section>
+    </>
   );
 };
 

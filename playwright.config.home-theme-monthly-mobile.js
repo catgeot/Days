@@ -5,7 +5,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /home-(theme-monthly-mobile|mooni-mobile-chrome-overlap|monthly-place-back)\.spec\.js/,
+  testMatch: /home-(theme-monthly-mobile|mooni-mobile-chrome-overlap|monthly-place-back|globe-intro-watch-scroll)\.spec\.js/,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
