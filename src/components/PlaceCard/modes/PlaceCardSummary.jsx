@@ -15,6 +15,7 @@ import {
 } from '../../../shared/hooks/useMobileInputViewport.js';
 import { isSyntheticOrEmptyPlaceDesc } from '../../../pages/Home/lib/placeDescText.js';
 import { getLocalizedPlaceDesc } from '../../../pages/Home/lib/placeSeoText.js';
+import GoogleMapsDirectionsLink from '../common/GoogleMapsDirectionsLink.jsx';
 
 const PlaceCardSummary = ({
   location,
@@ -350,6 +351,11 @@ const PlaceCardSummary = ({
                 </div>
               </div>
             ))}
+            {!isScanning && !isCompact ? (
+              <div className="mt-2" onClick={(event) => event.stopPropagation()}>
+                <GoogleMapsDirectionsLink location={location} />
+              </div>
+            ) : null}
           </div>
 
           <div

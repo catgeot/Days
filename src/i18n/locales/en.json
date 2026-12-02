@@ -1051,6 +1051,14 @@
       "kicker": "Why we picked it for {{month}}",
       "source": "Source"
     },
+    "directions": {
+      "label": "Directions · Google Maps",
+      "ariaLabel": "Open Google Maps directions from your location to this place"
+    },
+    "reviewPlaceLink": {
+      "suffix": "Hours · reviews",
+      "aria": "Go to {{name}} place page"
+    },
     "summary": {
       "flightLoading": "Searching…",
       "flightRefreshing": "Updating…",

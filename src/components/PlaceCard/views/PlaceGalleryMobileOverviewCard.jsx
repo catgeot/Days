@@ -8,6 +8,7 @@ import {
   resolveGalleryOverviewLocaleNotices,
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
+import GoogleMapsDirectionsLink from '../common/GoogleMapsDirectionsLink.jsx';
 
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
@@ -42,6 +43,7 @@ export default function PlaceGalleryMobileOverviewCard({
       }`}
     >
       <PlaceMonthlyReasonBox location={location} />
+      <GoogleMapsDirectionsLink location={location} />
       <PlaceGalleryLocaleNoticeChips
         showDescriptionInKoreanLabel={notices.showDescriptionInKoreanLabel}
         showKoreanGuideNotice={notices.showKoreanGuideNotice}
