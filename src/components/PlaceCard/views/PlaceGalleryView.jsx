@@ -1064,7 +1064,7 @@ const PlaceGalleryView = React.memo(({
     [hasMonthlyReason, curationOverview, fixedOverview, overviewQuery, localeNotices],
   );
   const hasPlaceOverview = Boolean(curationOverview || fixedOverview);
-  const { mountInGallery } = usePlaceDesktopLeftInfoLayout();
+  const { mountInGallery, isLg } = usePlaceDesktopLeftInfoLayout();
 
   const photoCaption = useMemo(
     () => (selectedImg ? resolveGalleryPhotoNoteText(selectedImg) : ''),
@@ -1548,12 +1548,14 @@ const PlaceGalleryView = React.memo(({
             </div>
           )}
 
-          <div
-            className={`lg:hidden mb-3 px-6 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}
-            data-place-gallery-mobile-directions=""
-          >
-            <PlaceDirectionsLink target={directionsInputFromLocation(location)} />
-          </div>
+          {!isLg ? (
+            <div
+              className={`mb-3 px-6 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}
+              data-place-gallery-mobile-directions=""
+            >
+              <PlaceDirectionsLink target={directionsInputFromLocation(location)} />
+            </div>
+          ) : null}
 
           <div className="px-6 landscape-phone:px-3">
             {showMobileGalleryOverview && (
