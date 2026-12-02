@@ -57,7 +57,7 @@ test.describe('home globe intro watch scroll', () => {
       window.__gateoGlobeIntroWatchQa.setArrivalSlug('vienna');
     });
 
-    await expect.poll(leftmostVisibleDestinationSlug, { timeout: 30_000 }).toMatchObject({
+    await expect.poll(async () => leftmostVisibleDestinationSlug(page), { timeout: 30_000 }).toMatchObject({
       slug: 'vienna',
     });
     const { scrollLeft } = await leftmostVisibleDestinationSlug(page);
