@@ -47,11 +47,16 @@ export default function PlaceDirectionsLink({
         aria-label={ariaLabel}
         title={label}
         onClick={onClick}
-        className={`inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 rounded-lg border border-sky-400/35 bg-sky-500/15 text-sky-100 transition-colors hover:border-sky-300/55 hover:bg-sky-500/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 rounded-lg border border-sky-800/35 bg-sky-100 text-sky-950 shadow-sm transition-colors hover:border-sky-900/55 hover:bg-sky-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800 ${className}`}
         data-place-directions=""
         data-google-maps-directions=""
       >
-        <Navigation size={18} aria-hidden="true" className="shrink-0" />
+        <Navigation
+          size={18}
+          aria-hidden="true"
+          className="shrink-0 text-sky-950"
+          strokeWidth={2.35}
+        />
       </a>
     );
   }
