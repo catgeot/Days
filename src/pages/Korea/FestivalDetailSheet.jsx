@@ -2712,6 +2712,11 @@ export default function FestivalDetailSheet({
             className="relative flex w-full shrink-0 flex-col bg-stone-100"
             data-festival-photo-strip={photoStripMode}
             data-festival-prior-poster={showPriorEditionPosterLabel ? '1' : '0'}
+            style={
+              heroStrip.loadedCount > 1 && heroColMin.current > 0
+                ? { minHeight: heroColMin.current }
+                : undefined
+            }
           >
             <button
               type="button"
