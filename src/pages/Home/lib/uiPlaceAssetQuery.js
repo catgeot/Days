@@ -1,6 +1,7 @@
 import { formatUrlName, isEphemeralSlug, isUrlSafeEnglishLabel } from './formatUrlName.js';
 import { inferPlaceMatchCategory, PLACE_MATCH_CATEGORY } from './placeMatchCategory.js';
 import { resolveLegacyMishealGalleryQuery } from './legacyMishealPlaceSlugs.js';
+import { resolveCityAttractionHub } from './cityAttractionHubs.js';
 
 const PLACEHOLDER_COUNTRY = new Set([
   'Explore',
@@ -57,12 +58,33 @@ function adminCore(value) {
     .replace(/(gun|si|gu|do|city|county)$/g, '');
 }
 
-/** Pyeongchang / Pyeongchang-gun — 군·시 접미만 무시. 더 긴 POI 이름은 행정구역이 아님. */
+function adminComparableTokens(value) {
+  const raw = String(value || '').trim();
+  const tokens = new Set();
+  const core = adminCore(raw);
+  if (core) tokens.add(core);
+  if (!raw) return tokens;
+  const hub = resolveCityAttractionHub(raw);
+  if (!hub) return tokens;
+  for (const part of [hub.name, hub.name_en, hub.hubId, ...(hub.aliases || [])]) {
+    const token = adminCore(part);
+    if (token) tokens.add(token);
+  }
+  return tokens;
+}
+
+/**
+ * Pyeongchang / Pyeongchang-gun — 군·시 접미만 무시. 더 긴 POI 이름은 행정구역이 아님.
+ * parentCity가 허브 한글명(평창)이어도 name_en·hubId·alias(Pyeongchang)와 같은 행정으로 본다.
+ */
 export function latinNameIsAdminArea(latin, admin) {
-  const a = adminCore(latin);
-  const b = adminCore(admin);
-  if (!a || !b) return false;
-  return a === b;
+  const a = adminComparableTokens(latin);
+  const b = adminComparableTokens(admin);
+  if (!a.size || !b.size) return false;
+  for (const token of a) {
+    if (b.has(token)) return true;
+  }
+  return false;
 }
 
 export function isPoiAttractionPlace(place) {
