@@ -11,7 +11,8 @@
 
 import { useState, useCallback } from 'react';
 import { TRAVEL_SPOTS } from '../data/travelSpots'; 
-import { citiesData } from '../data/citiesData'; 
+import { citiesData } from '../data/citiesData';
+import { listPlaceNearbyChips } from '../lib/placeNearbyChips.js'; 
 
 const removeSpaces = (str) => (str || '').replace(/\s+/g, '').toLowerCase();
 
@@ -81,16 +82,11 @@ const resolvePlaceFromInput = (input) => {
 export const getRelatedPlaces = (currentPlace) => {
   const seed = getPlaceSeed(currentPlace);
 
-  // 🛡️ [Safe Path 1] 데이터가 없으면 결정적 5개 반환
-  if (!currentPlace) {
-    return seededShuffle(ALL_PLACES, seed).slice(0, 5).map(spot => ({
-      name: spot.name,
-      data: spot,
-      isBridge: false 
-    }));
+  const currentTags = currentPlace?.tags || currentPlace?.keywords || [];
+  if (!currentPlace || currentTags.length === 0) {
+    return listPlaceNearbyChips(currentPlace);
   }
 
-  const currentTags = currentPlace.tags || currentPlace.keywords || [];
   const otherPlaces = ALL_PLACES.filter(p => p.name !== currentPlace.name && p.id !== currentPlace.id);
 
   let relatedPool = []; // 교집합이 1개라도 있는 장소

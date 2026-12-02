@@ -1,4 +1,5 @@
 import { supabase } from '../../../shared/api/supabase';
+import { settleWithin } from './searchSettle.js';
 import {
   listTourAttractionCat2,
   listTourAttractionCat3,
@@ -1032,7 +1033,9 @@ export async function lookupKoreaTourAttractionByTitle(opts = {}) {
  * Mapbox 전 First-Pass — 전국 title 조회, 동점 다후보는 null.
  * @param {string} title
  */
-export async function lookupKoreaTourAttractionFirstPass(title, opts = {}) {
+const TOUR_TITLE_LOOKUP_DEADLINE_MS = 8000;
+
+async function lookupKoreaTourAttractionFirstPassInner(title, opts = {}) {
   const needles = tourTitleSearchNeedles(title);
   const compact = String(title || '')
     .trim()
@@ -1055,12 +1058,20 @@ export async function lookupKoreaTourAttractionFirstPass(title, opts = {}) {
   return pickUniqueTourAttractionRowForTitle(rows, compact || needles[0], hubHints, 88);
 }
 
+export function lookupKoreaTourAttractionFirstPass(title, opts = {}) {
+  return settleWithin(
+    lookupKoreaTourAttractionFirstPassInner(title, opts),
+    TOUR_TITLE_LOOKUP_DEADLINE_MS,
+    null,
+  );
+}
+
 /**
  * title ilike 다건 — 향교처럼 유형 검색. 공백 없는 표기(춘천향교)도 찾는다.
  * @param {string} title
  * @param {{ limit?: number }} [opts]
  */
-export async function lookupKoreaTourAttractionsMatchingTitle(
+async function lookupKoreaTourAttractionsMatchingTitleInner(
   title,
   { limit = 80, hubId, onDbRows, fetchAll = false } = {},
 ) {
@@ -1088,4 +1099,12 @@ export async function lookupKoreaTourAttractionsMatchingTitle(
     console.warn('[koreaTourAttractions] matchingTitleLive', err?.message || err);
   }
   return fetchAll ? rows : rows.slice(0, take);
+}
+
+export function lookupKoreaTourAttractionsMatchingTitle(title, opts = {}) {
+  return settleWithin(
+    lookupKoreaTourAttractionsMatchingTitleInner(title, opts),
+    TOUR_TITLE_LOOKUP_DEADLINE_MS,
+    [],
+  );
 }

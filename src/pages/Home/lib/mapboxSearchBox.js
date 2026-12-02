@@ -23,6 +23,7 @@ import {
   universityPlaceNeedsCampusSnap,
 } from '../../../utils/mrtStayQuery.js';
 import { stampExploreRestaurantSuggestion } from '../../../shared/search/exploreRestaurantStamp.js';
+import { searchFetchSignal } from './searchSettle.js';
 
 const MAPBOX_TOKEN = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MAPBOX_TOKEN : '';
 const SEARCHBOX_BASE = 'https://api.mapbox.com/search/searchbox/v1';
@@ -236,7 +237,9 @@ async function searchBoxForwardRaw(query, opts = {}) {
       params.set('proximity', `${opts.proximity[0]},${opts.proximity[1]}`);
     }
 
-    const response = await fetch(`${SEARCHBOX_BASE}/forward?${params}`);
+    const response = await fetch(`${SEARCHBOX_BASE}/forward?${params}`, {
+      signal: searchFetchSignal(8000),
+    });
     const data = await parseJsonOrNull(response);
     if (!data) return [];
     searchBoxAvailable = true;
@@ -348,7 +351,9 @@ export async function searchBoxSuggest(query, opts = {}) {
       params.set('proximity', `${opts.proximity[0]},${opts.proximity[1]}`);
     }
 
-    const response = await fetch(`${SEARCHBOX_BASE}/suggest?${params}`);
+    const response = await fetch(`${SEARCHBOX_BASE}/suggest?${params}`, {
+      signal: searchFetchSignal(8000),
+    });
     const data = await parseJsonOrNull(response);
     if (!data) return { suggestions: [], sessionToken };
 
@@ -413,6 +418,7 @@ async function searchBoxRetrieveOnce(mapboxId, sessionToken, language) {
   });
   const response = await fetch(
     `${SEARCHBOX_BASE}/retrieve/${encodeURIComponent(mapboxId)}?${params}`,
+    { signal: searchFetchSignal(8000) },
   );
   const data = await parseJsonOrNull(response);
   const feature = data?.features?.[0];
@@ -459,6 +465,7 @@ export async function searchBoxCategoryNear(lng, lat, opts = {}) {
         });
         const response = await fetch(
           `${SEARCHBOX_BASE}/category/${encodeURIComponent(categoryId)}?${params}`,
+          { signal: searchFetchSignal(8000) },
         );
         const data = await parseJsonOrNull(response);
         if (!data) return;
