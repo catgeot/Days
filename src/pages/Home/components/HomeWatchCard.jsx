@@ -44,6 +44,7 @@ import { readGlobeIntroEnvOn } from '../lib/globeFlytoIntroGate.js';
 import {
   getGlobeIntroWatchArrivalSnapshot,
   reorderHomeWatchDestinationsForGlobeIntro,
+  resetHomeWatchRowScrollLeft,
   resolveGlobeIntroWatchArrivalSlug,
   subscribeGlobeIntroWatchArrival,
 } from '../lib/globeIntroHomeWatch.js';
@@ -361,6 +362,15 @@ const HomeWatchCard = ({
   const monthKey = viewingNext ? schedule.nextMonthKey : schedule.currentMonthKey;
   useMonthlyTileDrag(scrollerEl, monthly);
 
+  const introArrivalSlug = useMemo(
+    () => resolveGlobeIntroWatchArrivalSlug({
+      envOn: readGlobeIntroEnvOn(),
+      search,
+      arrivalSlug: globeIntroArrivalSlug,
+    }),
+    [search, globeIntroArrivalSlug],
+  );
+
   const slots = useMemo(() => {
     if (!enabled) return [];
     const rows = readReviewRows();
@@ -374,11 +384,6 @@ const HomeWatchCard = ({
       monthly ? monthKey : undefined,
       i18n.language,
     );
-    const introArrivalSlug = resolveGlobeIntroWatchArrivalSlug({
-      envOn: readGlobeIntroEnvOn(),
-      search,
-      arrivalSlug: globeIntroArrivalSlug,
-    });
     if (introArrivalSlug) {
       destinations = reorderHomeWatchDestinationsForGlobeIntro(destinations, introArrivalSlug);
     }
@@ -390,7 +395,7 @@ const HomeWatchCard = ({
       reelsPoster: isGateoSelfReelsEnabled() ? resolveHomeWatchReelsPoster() : '',
       limitDestinations: !monthly,
     });
-  }, [enabled, monthly, monthKey, slotCount, i18n.language, search, globeIntroArrivalSlug]);
+  }, [enabled, monthly, monthKey, slotCount, i18n.language, introArrivalSlug]);
 
   const [cardHeightPx, setCardHeightPx] = useState(() =>
     homeWatchCardHeightForWidth(typeof window === 'undefined' ? 390 : window.innerWidth),
@@ -411,6 +416,16 @@ const HomeWatchCard = ({
     mobileGlobeRegionsMenu: yieldToMobileGlobeMenu,
   });
   const shown = enabled && !hidden && !dismissed && slots.length > 0;
+
+  useLayoutEffect(() => {
+    if (!introArrivalSlug || !shown) return undefined;
+    const scroller = scrollerEl;
+    if (!scroller) return undefined;
+    const reduced = typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resetHomeWatchRowScrollLeft(scroller, reduced);
+    return undefined;
+  }, [introArrivalSlug, shown, slots, scrollerEl]);
 
   useLayoutEffect(() => {
     const apply = () => syncHomeWatchGlobeLift({ shown, viewportWidth: window.innerWidth });
@@ -610,8 +625,8 @@ const HomeWatchCard = ({
           </div>
         </div>
         <ul
-          ref={monthly ? setScrollerNode : undefined}
-          data-testid={monthly ? 'home-monthly-scroller' : undefined}
+          ref={setScrollerNode}
+          data-testid={monthly ? 'home-monthly-scroller' : 'home-watch-row-scroller'}
           className={
             monthly
               ? 'home-monthly-scroller pointer-events-auto flex min-h-0 min-w-0 flex-1 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'

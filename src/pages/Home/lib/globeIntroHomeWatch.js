@@ -74,3 +74,21 @@ export function resolveGlobeIntroWatchArrivalSlug({
   if (!shouldReorderHomeWatchForGlobeIntro({ envOn, search, arrivalSlug })) return '';
   return normalizeSlug(arrivalSlug || arrivalSlugForVisit);
 }
+
+/**
+ * Horizontal watch rows keep scrollLeft when React reorders <li> siblings, so the
+ * viewport can still show the old “second tile” offset (~one card width) after
+ * the intro arrival card moves to DOM index 0.
+ */
+export function resetHomeWatchRowScrollLeft(scroller, reducedMotion = false) {
+  if (!scroller) return;
+  if (reducedMotion) {
+    scroller.scrollLeft = 0;
+    return;
+  }
+  try {
+    scroller.scrollTo({ left: 0, behavior: 'auto' });
+  } catch {
+    scroller.scrollLeft = 0;
+  }
+}
