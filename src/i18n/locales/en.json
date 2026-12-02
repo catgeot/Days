@@ -874,8 +874,8 @@
       "closeAria": "Close"
     },
     "globeIntro": {
-      "skip": "I'll skip this",
-      "skipAria": "I'll skip the globe intro"
+      "skip": "Skip intro",
+      "skipAria": "Skip the globe intro"
     },
     "globeTour": {
       "skip": "Skip",
