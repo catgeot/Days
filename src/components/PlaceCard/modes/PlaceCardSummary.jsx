@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { X, Sparkles, Maximize2, Cuboid, Plane, Loader2, ChevronRight, ScanSearch, ScanEye, LayoutList } from 'lucide-react';
 import BookmarkButton from '../common/BookmarkButton';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve';
-import { getPlaceTitleLinesForLocale, getLocalizedCountryName, getLocalizedPlaceName } from '../common/locationDisplay';
+import {
+  formatPlaceHeaderSecondaryLabel,
+  getPlaceTitleLinesForLocale,
+  getLocalizedCountryName,
+  getLocalizedPlaceName,
+} from '../common/locationDisplay';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { canStartGlobeTour } from '../../../pages/Home/lib/globeTourEligibility';
 import FlightOriginSelector from '../../../pages/Home/components/FlightOriginSelector.jsx';
@@ -278,7 +283,7 @@ const PlaceCardSummary = ({
                   title={secondaryName}
                   className="mt-1 block min-w-0 max-w-full truncate text-left text-xs leading-none text-gray-200/90 font-semibold tracking-normal"
                 >
-                  ({secondaryName})
+                  {formatPlaceHeaderSecondaryLabel(secondaryName)}
                 </span>
               )}
             </div>

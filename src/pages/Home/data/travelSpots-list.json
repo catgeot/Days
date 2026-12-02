@@ -1203,15 +1203,15 @@
     "id": 177,
     "slug": "patagonia",
     "name": "파타고니아",
-    "name_en": "Patagonia (Northern)",
+    "name_en": "Northern Patagonia",
     "country": "아르헨티나",
     "searchKeys": [
       "patagonia",
       "파타고니아",
-      "patagonia (northern)",
+      "northern patagonia",
       "patagonia",
       "patagonia",
-      "patagonia(northern)"
+      "northernpatagonia"
     ],
     "country_en": "Argentina"
   },
@@ -3731,15 +3731,15 @@
     "id": 355,
     "slug": "tsushima",
     "name": "대마도",
-    "name_en": "Tsushima (Daemado)",
+    "name_en": "Tsushima",
     "country": "일본",
     "searchKeys": [
       "tsushima",
       "대마도",
-      "tsushima (daemado)",
       "tsushima",
       "tsushima",
-      "tsushima(daemado)"
+      "tsushima",
+      "tsushima"
     ],
     "country_en": "Japan"
   },
@@ -4392,8 +4392,9 @@
     "searchKeys": [
       "khao-lak",
       "카오락",
-      "카오 락",
       "khao lak",
+      "khao lak",
+      "khaolak",
       "khaolak"
     ],
     "country_en": "Thailand"

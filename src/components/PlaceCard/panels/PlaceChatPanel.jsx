@@ -11,7 +11,12 @@ import BookmarkButton from '../common/BookmarkButton';
 import { getRelatedPlaces } from '../../../pages/Home/hooks/useSearchEngine';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { mergeCanonicalTravelSpot, isPlaceholderCountry } from '../../../utils/travelSpotResolve';
-import { getPlaceTitleLinesForLocale, getLocalizedCountryName, getLocalizedPlaceName } from '../common/locationDisplay';
+import {
+  formatPlaceHeaderSecondaryLabel,
+  getPlaceTitleLinesForLocale,
+  getLocalizedCountryName,
+  getLocalizedPlaceName,
+} from '../common/locationDisplay';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
@@ -324,7 +329,7 @@ const PlaceChatPanel = React.memo(({
                         className="mt-1 block w-full min-w-0 max-w-full text-left text-xs leading-snug text-gray-200/90 font-semibold tracking-normal truncate whitespace-nowrap hover:text-white"
                         title={t('place.nav.copySecondary')}
                      >
-                        ({secondaryName})
+                        {formatPlaceHeaderSecondaryLabel(secondaryName)}
                      </button>
                  )}
                  {copiedType && (
