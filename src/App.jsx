@@ -49,6 +49,7 @@ const RestaurantPlannerFixturePage = restaurantPlannerFixtureOn
   ? lazy(() => import('./pages/Qa/RestaurantPlannerFixturePage.jsx'))
   : null;
 import AboutPage from './pages/AboutPage';
+import TermsPage from './pages/TermsPage';
 
 import Dashboard from './pages/DailyReport/Dashboard';
 import Curation from './pages/DailyReport/Curation';
@@ -251,6 +252,7 @@ function App() {
               <Route path="/qa/:slug" element={<QaShareRedirect />} />
               <Route path="/qa" element={<QaShareIndex />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="/pricing" element={<Navigate to="/about" replace />} />
               <Route path="/product" element={<Navigate to="/explore" replace />} />
             </Route>
