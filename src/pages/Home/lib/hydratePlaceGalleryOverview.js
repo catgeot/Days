@@ -2,6 +2,7 @@ import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
 import { fetchDomesticTourOverviewForLocation } from '../../../utils/tourKeywordPick.js';
 import { shouldUsePlaceGalleryReadonlyOverview } from './placeDescText.js';
 import { fetchPlaceChatIntroSummaryForLocation } from './placeChatIntro.js';
+import { resolveCitiesDataGalleryIntroForHub } from './hubCitiesDataGalleryIntro.js';
 
 /** @type {Map<string, string>} */
 const overviewMemory = new Map();
@@ -89,6 +90,14 @@ export async function hydratePlaceGalleryOverview(location, options = {}) {
         if (tourOverview) {
           overviewMemory.set(key, tourOverview);
           return tourOverview;
+        }
+      }
+
+      if (readonly) {
+        const citiesIntro = resolveCitiesDataGalleryIntroForHub(location, locale);
+        if (citiesIntro) {
+          overviewMemory.set(key, citiesIntro);
+          return citiesIntro;
         }
       }
 
