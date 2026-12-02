@@ -1,6 +1,7 @@
 import { PLACE_SEO_OG_IMAGE_OVERRIDES } from '../../../data/placeSeoOgImageOverrides.js';
 import { curatedPlaceGalleryUrls } from '../../../data/curatedPlaceGalleries.js';
 import { TRAVEL_SPOTS } from '../data/travelSpots.js';
+import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
 
 export const DEFAULT_OG_IMAGE = 'https://www.gateo.kr/og-image.png';
 
@@ -88,6 +89,20 @@ function exploreSearchSlugKeys(item) {
  * /place·SpotThumbnailCard·OG 슬러그 SSOT와 동일한 대표 사진 (해시 풀·DEFAULT_OG 제외).
  * @param {object} item
  */
+/**
+ * Place SEO 슬러그 대표 URL 중 탐색 카드에 쓸 수 있는 것만 (해시 풀·DEFAULT_OG 제외).
+ * @param {object} item
+ */
+export function resolveExploreSearchPlaceDetailParityThumbUrl(item) {
+  if (!item || typeof item !== 'object') return null;
+  if (String(item.source || '') !== 'hub' || String(item.kind || '') !== 'attraction') return null;
+  if (!isDomesticKoreaLocation(item)) return null;
+  if (!String(item.slug || '').trim()) return null;
+  const url = getPlaceOgImageUrl(item);
+  if (!url || isGenericPlaceOgImageUrl(url)) return null;
+  return resolveExploreSearchCardThumbUrl({ thumbnail: url });
+}
+
 export function resolveExploreSearchRepresentativeThumbUrl(item) {
   if (!item || typeof item !== 'object') return null;
   for (const key of exploreSearchSlugKeys(item)) {

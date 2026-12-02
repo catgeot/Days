@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { EditorialReviewText } from './EditorialReviewText.jsx';
 import { ReviewLinkChips } from './ReviewLinkChips.jsx';
+import ReviewPlaceLinkRow from './ReviewPlaceLinkRow.jsx';
 import { contentAffiliateSubTag } from '../../../utils/contentAffiliateHref.js';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -276,6 +277,10 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
   const affiliateSubTag = contentAffiliateSubTag('review', review.slug || review.id);
   const usesContentBlocks = hasReviewContentBlocks(review.content_blocks);
   const contentBlocks = usesContentBlocks ? normalizeReviewContentBlocks(review.content_blocks) : [];
+  const reviewPlaceBlocks = useMemo(
+    () => contentBlocks.filter((block) => block.type === 'place'),
+    [contentBlocks],
+  );
   const collapsedPreviewText = getCollapsedPreviewText(review);
   const plainCollapsedPreview = reviewPlainTextForAccessibility(collapsedPreviewText);
   const galleryEntries = usesContentBlocks
@@ -413,18 +418,23 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
         >
           {usesContentBlocks ? (
             !isExpanded ? (
-              review.is_editorial === true ? (
-                <EditorialReviewText
-                  text={collapsedPreviewText}
-                  inline
-                  className="line-clamp-3"
-                  affiliateSubTag={affiliateSubTag}
-                />
-              ) : (
-                <div className="whitespace-pre-wrap line-clamp-3">
-                  {plainCollapsedPreview}
-                </div>
-              )
+              <>
+                {review.is_editorial === true ? (
+                  <EditorialReviewText
+                    text={collapsedPreviewText}
+                    inline
+                    className="line-clamp-3"
+                    affiliateSubTag={affiliateSubTag}
+                  />
+                ) : (
+                  <div className="whitespace-pre-wrap line-clamp-3">
+                    {plainCollapsedPreview}
+                  </div>
+                )}
+                {reviewPlaceBlocks.map((block, placeIdx) => (
+                  <ReviewPlaceLinkRow key={`place-collapsed-${placeIdx}`} block={block} />
+                ))}
+              </>
             ) : (
               contentBlocks.map((block, blockIdx) => {
                 if (block.type === 'text') {
@@ -458,6 +468,9 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
                       affiliateSubTag={affiliateSubTag}
                     />
                   );
+                }
+                if (block.type === 'place') {
+                  return <ReviewPlaceLinkRow key={`place-${blockIdx}`} block={block} />;
                 }
                 if (block.type === 'image') {
                   const images = review.images || [];

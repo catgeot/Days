@@ -3,6 +3,7 @@
  * 기준점(anchor) = 같은 검색 결과의 장소·관광 POI 또는 TourAPI 공식 제목 일치 항목.
  * 기준점이 없으면 판단하지 않는다(원본 유지). supabase·fetch 없음 — 순수 함수.
  */
+import { isExploreRestaurantItem } from '../../../shared/search/tourRestaurantDetect.js';
 
 export const HOMONYM_REGION_MAX_KM = 60;
 
@@ -232,4 +233,63 @@ export function alignVisitedSpotsToRegionAnchors(spots, anchors, opts = {}) {
       regionAlignedFrom: { lat, lng },
     };
   });
+}
+
+function itemCoords(item) {
+  return { lat: toFiniteCoord(item?.lat), lng: toFiniteCoord(item?.lng) };
+}
+
+function nameIncludesQuery(item, queryKey) {
+  if (!queryKey || queryKey.length < 2) return false;
+  return itemNameKeys(item).some((key) => key.includes(queryKey));
+}
+
+function clusterSpanKm(anchors) {
+  let max = 0;
+  for (let i = 0; i < anchors.length; i += 1) {
+    for (let j = i + 1; j < anchors.length; j += 1) {
+      const a = itemCoords(anchors[i]);
+      const b = itemCoords(anchors[j]);
+      const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
+      if (Number.isFinite(km) && km > max) max = km;
+    }
+  }
+  return max;
+}
+
+/**
+ * 검색어가 한 지역 장소를 가리키면, 그 권역 밖 식당은 뺀다.
+ * 장소 기준점이 여러 지역에 퍼져 있으면(갯벌처럼) 전국 식당을 유지한다.
+ * @param {string} query
+ * @param {object[]} items
+ */
+export function keepRegionMatchedRestaurantHits(query, items) {
+  const list = Array.isArray(items) ? items : [];
+  const queryKey = normalizeKey(query);
+  if (queryKey.length < 2) return list;
+
+  const anchors = list.filter(
+    (item) => !isExploreRestaurantItem(item) && hasCoords(item) && nameIncludesQuery(item, queryKey),
+  );
+  if (!anchors.length) return list;
+  if (anchors.length >= 2 && clusterSpanKm(anchors) > HOMONYM_REGION_MAX_KM) return list;
+
+  const kept = list.filter((item) => {
+    if (!isExploreRestaurantItem(item)) return true;
+    if (!hasCoords(item)) return false;
+    const place = itemCoords(item);
+    return anchors.some((anchor) => {
+      const origin = itemCoords(anchor);
+      const km = haversineKm(origin.lat, origin.lng, place.lat, place.lng);
+      return Number.isFinite(km) && km <= HOMONYM_REGION_MAX_KM;
+    });
+  });
+
+  const places = [];
+  const restaurants = [];
+  for (const item of kept) {
+    if (isExploreRestaurantItem(item)) restaurants.push(item);
+    else places.push(item);
+  }
+  return [...places, ...restaurants];
 }

@@ -10,6 +10,7 @@ import { isGateoSiteSearchEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { EXPLORE_BADGE_FESTIVAL } from '../../../i18n/exploreUi.js';
 import { hangulChoseong } from '../../../utils/hangulSearch.js';
 import { filterChoseongRows, isExploreChoseongQuery } from './exploreChoseongMatch.js';
+import { settleWithin } from './searchSettle.js';
 
 const MAX_ACTIVE = 5;
 const MAX_ENDED = 2;
@@ -435,5 +436,5 @@ export async function mergeExploreFestivalIntoHybridSuggestions(query, hybridIte
   if (!isGateoSiteSearchEnabled()) return hybridItems || [];
   const { items, late } = await applyExploreFestivalMergeStrategy(query, hybridItems, opts);
   if (!late) return items;
-  return late();
+  return settleWithin(late(), 2500, items);
 }

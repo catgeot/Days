@@ -118,9 +118,19 @@ export async function runExploreHybridSuggestUpdate(
   const mergeOpts = { locale, maxItems: EXPLORE_SITE_SEARCH_HYBRID_MAX_ITEMS };
 
   const paintMerged = async (baseItems) => {
-    const withReviews = isEnabled()
-      ? await mergeReview(query, baseItems, mergeOpts)
-      : baseItems;
+    if (!isEnabled()) {
+      tryPaint(baseItems);
+      return;
+    }
+    // 리뷰 색인이 멈추면 첫 제안이 같이 멈추지 않게, 먼저 그리고 리뷰는 나중에 붙인다.
+    tryPaint(baseItems);
+    let withReviews = baseItems;
+    try {
+      withReviews = await mergeReview(query, baseItems, mergeOpts);
+    } catch {
+      return;
+    }
+    if (!isCurrent() || withReviews === baseItems) return;
     tryPaint(withReviews);
   };
 

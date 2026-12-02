@@ -5,6 +5,8 @@ import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceRestaurantMapOutbound from '../common/PlaceRestaurantMapOutbound';
+import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
+import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.js';
 import { isExploreRestaurantItem } from '../../../shared/search/tourRestaurantDetect.js';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
@@ -127,6 +129,7 @@ export default function GalleryInfoOverviewScrollContent({
             fallback={t('place.fallback.infoUpdating')}
           />
         )}
+        <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
       </div>
 
       {restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}
