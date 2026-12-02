@@ -144,7 +144,7 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
              <div
                 ref={summaryScrollRef}
                 data-place-overview-scroll=""
-                className="min-h-0 h-full overflow-y-auto pr-1 custom-scrollbar"
+                className="min-h-0 h-full scroll-pb-3 overflow-y-auto pr-1 pb-3 custom-scrollbar"
              >
                 {scrollInner}
              </div>
@@ -158,7 +158,8 @@ const GalleryInfoView = React.memo(({ selectedPlace, selectedImg, relatedPlaces 
              ) : (
              <div
                 ref={summaryScrollRef}
-                className="min-h-0 flex-1 overflow-y-auto pr-1 custom-scrollbar"
+                data-place-overview-scroll=""
+                className="min-h-0 flex-1 scroll-pb-3 overflow-y-auto pr-1 pb-3 custom-scrollbar"
              >
                 {scrollInner}
              </div>

@@ -132,7 +132,7 @@ export default function GalleryInfoOverviewScrollContent({
           />
         )}
         {isLg ? (
-          <div data-place-gallery-desktop-directions="">
+          <div className="pb-0.5" data-place-gallery-desktop-directions="">
             <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
           </div>
         ) : null}
