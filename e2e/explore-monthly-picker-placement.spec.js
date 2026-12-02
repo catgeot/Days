@@ -9,7 +9,7 @@ const monthlyPickerPillHost = (page) => page.getByTestId('explore-v2-monthly-pic
 const monthlyScrollArea = (page) => page.locator('.modal-scroll-area').first();
 const scrollToTop = (page) => page.getByTestId('explore-scroll-to-top');
 
-async function openExplore(page, viewport, search = 'monthly_picker=1') {
+async function openExplore(page, viewport, search = '') {
   await page.clock.install({ time: TWO_MONTH_FIXTURE });
   await page.setViewportSize(viewport);
   const suffix = search.startsWith('?') ? search : `?${search}`;
@@ -92,15 +92,8 @@ async function assertExplorePillPlacement(page, viewportLabel) {
   }
 }
 
-test.describe('Explore monthly picker pill placement @flagOff', () => {
+test.describe('Explore monthly picker pill placement @defaultOn', () => {
   test.use({ ignoreHTTPSErrors: true });
-
-  test.beforeEach(async ({ page }) => {
-    test.skip(
-      process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER === '1',
-      'query flag path requires env off',
-    );
-  });
 
   test('390x844 pill aligns with scroll-to-top', async ({ page }) => {
     await openExplore(page, { width: 390, height: 844 });
