@@ -18,6 +18,7 @@ import {
   fetchKoreaTourAttractionById,
   lookupKoreaTourAttractionsMatchingTitle,
 } from './koreaTourAttractions.js';
+import { settleWithin } from './searchSettle.js';
 
 const HAS_HANGUL_RE = /[\uAC00-\uD7A3]/;
 
@@ -194,11 +195,14 @@ function suggestionsFromTourRows(rows) {
   return out;
 }
 
+/** Tour 제목·Search Box가 멈춰도 Enter가 로컬 후보로 넘어가게 하는 상한. */
+const TOUR_TITLE_ENTER_DEADLINE_MS = 8000;
+
 /**
  * @param {string} query
  * @param {{ lookupRows?: (title: string) => Promise<object[]> }} [opts]
  */
-export async function buildKoreaTourTitleEnterDisambiguation(query, opts = {}) {
+async function buildKoreaTourTitleEnterDisambiguationInner(query, opts = {}) {
   const q = String(query || '').trim();
   if (tourEnterCallLog) tourEnterCallLog.push(q);
   if (!q) return null;
@@ -225,4 +229,16 @@ export async function buildKoreaTourTitleEnterDisambiguation(query, opts = {}) {
   return makeDisambiguationResult(q, list, {
     title: `'${q}' → 도시·명소·여행지`,
   });
+}
+
+export function buildKoreaTourTitleEnterDisambiguation(query, opts = {}) {
+  if (opts.deadlineMs === 0) return buildKoreaTourTitleEnterDisambiguationInner(query, opts);
+  const deadline = Number.isFinite(Number(opts.deadlineMs))
+    ? Number(opts.deadlineMs)
+    : TOUR_TITLE_ENTER_DEADLINE_MS;
+  return settleWithin(
+    buildKoreaTourTitleEnterDisambiguationInner(query, opts),
+    deadline,
+    null,
+  );
 }
