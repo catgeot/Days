@@ -1053,7 +1053,15 @@
     },
     "directions": {
       "label": "Directions · Google Maps",
-      "ariaLabel": "Directions to {{name}} (Google Maps)"
+      "ariaLabel": "Directions to {{name}} (Google Maps)",
+      "naver": {
+        "label": "Directions · Naver Map",
+        "ariaLabel": "Directions to {{name}} (Naver Map)"
+      },
+      "kakao": {
+        "label": "Directions · Kakao Map",
+        "ariaLabel": "Directions to {{name}} (Kakao Map)"
+      }
     },
     "reviewPlaceLink": {
       "suffix": "Hours · reviews",

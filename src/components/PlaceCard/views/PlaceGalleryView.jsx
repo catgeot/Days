@@ -52,6 +52,8 @@ import {
 import PlaceEditorialTravelogueCard from '../common/PlaceEditorialTravelogueCard';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
+import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
+import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.js';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { useGalleryLongPress } from '../common/galleryLongPress';
@@ -1545,6 +1547,13 @@ const PlaceGalleryView = React.memo(({
               {mobileSecondaryNav}
             </div>
           )}
+
+          <div
+            className={`lg:hidden mb-3 px-6 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}
+            data-place-gallery-mobile-directions=""
+          >
+            <PlaceDirectionsLink target={directionsInputFromLocation(location)} />
+          </div>
 
           <div className="px-6 landscape-phone:px-3">
             {showMobileGalleryOverview && (

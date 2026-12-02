@@ -823,7 +823,15 @@
     },
     "directions": {
       "label": "길찾기 · 구글 지도",
-      "ariaLabel": "{{name}} 길찾기 (구글 지도)"
+      "ariaLabel": "{{name}} 길찾기 (구글 지도)",
+      "naver": {
+        "label": "길찾기 · 네이버 지도",
+        "ariaLabel": "{{name}} 길찾기 (네이버 지도)"
+      },
+      "kakao": {
+        "label": "길찾기 · 카카오맵",
+        "ariaLabel": "{{name}} 길찾기 (카카오맵)"
+      }
     },
     "reviewPlaceLink": {
       "suffix": "영업시간·후기",
