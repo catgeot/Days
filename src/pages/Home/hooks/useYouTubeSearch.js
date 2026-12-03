@@ -28,6 +28,19 @@ const INITIAL_MAX_RESULTS = 10;
 const LOAD_MORE_FIRST_MAX_RESULTS = 20;
 const SESSION_CACHE_MAX = 30;
 
+function placeVideoRelevanceContext(location, searchQuery, freeTarget) {
+  if (freeTarget?.built) {
+    return { skipPlaceRelevance: true };
+  }
+  return {
+    query: searchQuery,
+    name: location?.name,
+    name_en: location?.name_en,
+    slug: location?.slug,
+    searchKeys: location?.searchKeys,
+  };
+}
+
 function mergeVideosById(existing, incoming) {
   const seen = new Set(existing.map((v) => v.id));
   const merged = [...existing];
@@ -257,6 +270,8 @@ export const useYouTubeSearch = (location, mediaMode) => {
       placeKey: currentPlaceKey,
       placeName: location?.name,
       placeNameEn: location?.name_en,
+      placeSlug: location?.slug,
+      placeSearchKeys: location?.searchKeys,
       fromCache: false,
       ...freeFields,
     };
@@ -315,23 +330,18 @@ export const useYouTubeSearch = (location, mediaMode) => {
         placeKey: currentPlaceKey,
         placeName: location?.name,
         placeNameEn: location?.name_en,
+        placeSlug: location?.slug,
+        placeSearchKeys: location?.searchKeys,
         fromCache: true,
         ...freeFields,
       };
+      const relevance = placeVideoRelevanceContext(location, searchQuery, freeTarget);
       liveRef.current = {
         ...emptyLive(),
-        rawVideos: placeVideosForClient(cachedData, {
-          query: searchQuery,
-          name: location?.name,
-          name_en: location?.name_en,
-        }),
+        rawVideos: placeVideosForClient(cachedData, relevance),
         hasMorePages: cachedData.videos.length > 0,
       };
-      const clientVideos = placeVideosForClient(cachedData, {
-        query: searchQuery,
-        name: location?.name,
-        name_en: location?.name_en,
-      });
+      const clientVideos = placeVideosForClient(cachedData, relevance);
       setRawVideos(clientVideos);
       setHasMorePages(clientVideos.length > 0);
       setIsEmptyResult(clientVideos.length === 0);
@@ -358,11 +368,10 @@ export const useYouTubeSearch = (location, mediaMode) => {
 
     if (fetchGenRef.current !== gen) return;
 
-    const list = filterPlaceVideoList(edgeData.videos || [], {
-      query: searchQuery,
-      name: location?.name,
-      name_en: location?.name_en,
-    });
+    const list = filterPlaceVideoList(
+      edgeData.videos || [],
+      placeVideoRelevanceContext(location, searchQuery, freeTarget),
+    );
     const token = edgeData.nextPageToken || null;
     const source = edgeData.paginationSource || null;
     liveRef.current = {
@@ -533,11 +542,15 @@ export const useYouTubeSearch = (location, mediaMode) => {
       if (fetchGenRef.current !== gen || placeKeyRef.current !== placeKeyAtStart) return;
 
       const seen = new Set(excludeVideoIds);
-      const incoming = filterPlaceVideoList(edgeData.videos || [], {
-        query: ctx.searchQuery,
-        name: ctx.placeName,
-        name_en: ctx.placeNameEn,
-      }).filter((v) => v?.id && !seen.has(v.id));
+      const incoming = filterPlaceVideoList(edgeData.videos || [], ctx.freeSearch
+        ? { skipPlaceRelevance: true }
+        : {
+            query: ctx.searchQuery,
+            name: ctx.placeName,
+            name_en: ctx.placeNameEn,
+            slug: ctx.placeSlug,
+            searchKeys: ctx.placeSearchKeys,
+          }).filter((v) => v?.id && !seen.has(v.id));
       const token = edgeData.nextPageToken || null;
 
       if (incoming.length === 0) {

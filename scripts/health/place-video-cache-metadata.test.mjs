@@ -90,6 +90,14 @@ test('placeVideosForClient filters unrelated titles before metadata strip when e
   assert.deepEqual(out, [{ id: 'ok' }]);
 });
 
+test('filterPlaceVideoList skips relevance for free-search pins', () => {
+  const generic = [{ id: 'm0', title: 'm0' }];
+  assert.deepEqual(
+    filterPlaceVideoList(generic, { query: '화곡리 서울', skipPlaceRelevance: true }),
+    generic,
+  );
+});
+
 test('filterPlaceVideoList without catalog query leaves generic list unchanged', () => {
   const generic = [
     { id: 'a', title: '서울 맛집 투어' },

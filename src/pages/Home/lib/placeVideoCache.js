@@ -48,13 +48,23 @@ export function stripYoutubeDisplayMetadata(videos) {
 /**
  * Blocklist + optional place-anchor relevance on full video rows (Edge or cache).
  * @param {unknown[]} videos
- * @param {{ query?: string, name?: string, name_en?: string }} [relevance]
+ * @param {{
+ *   query?: string,
+ *   name?: string,
+ *   name_en?: string,
+ *   slug?: string,
+ *   searchKeys?: string[],
+ *   skipPlaceRelevance?: boolean,
+ * }} [relevance]
  */
 export function filterPlaceVideoList(videos, relevance = {}) {
   let list = filterBlockedPlaceVideos(Array.isArray(videos) ? videos : []);
+  if (relevance.skipPlaceRelevance) return list;
   const query = String(relevance.query || '').trim();
   if (query) {
     const anchor = buildPlaceVideoRelevanceAnchor(query, {
+      slug: relevance.slug,
+      searchKeys: relevance.searchKeys,
       extraAliases: [relevance.name, relevance.name_en].filter(Boolean),
     });
     list = filterRelevantPlaceVideos(list, anchor);

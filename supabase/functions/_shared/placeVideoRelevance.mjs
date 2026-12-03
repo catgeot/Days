@@ -264,6 +264,60 @@ export function buildAnchoredPrimaryQuery(catalogQuery, viewerLang) {
   return `${q} 여행 브이로그`.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Local/native script aliases when spot rows have no `name_local` (catalog query is Latin or KO only).
+ * Slug keys align with travelSpots-list / placeVideoCatalog.
+ */
+const PLACE_VIDEO_NATIVE_ALIASES = {
+  kyoto: ['京都', 'きょうと'],
+  tokyo: ['東京', 'とうきょう'],
+  osaka: ['大阪', 'おおさか'],
+  nara: ['奈良', 'なら'],
+  hiroshima: ['広島', 'ひろしま'],
+  fukuoka: ['福岡', 'ふくおか'],
+  sapporo: ['札幌', 'さっぽろ'],
+  nagoya: ['名古屋', 'なごや'],
+  yokohama: ['横浜', 'よこはま'],
+  kanazawa: ['金沢', 'かなざわ'],
+  okinawa: ['沖縄', 'おきなわ'],
+  beijing: ['北京', '北京市'],
+  shanghai: ['上海', '上海市'],
+  taipei: ['台北', '臺北'],
+  hongkong: ['香港'],
+  seoul: ['서울', '한양'],
+};
+
+function aliasTokenFromLabel(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  if (/[\u3040-\u30ff\u3400-\u9fff]/.test(s)) return s;
+  const folded = normalizeFold(s);
+  return folded.length >= 2 ? folded : '';
+}
+
+/**
+ * @param {{ extraAliases?: string[], slug?: string, searchKeys?: string[] }} opts
+ */
+export function placeVideoRelevanceAliasExtras(opts = {}) {
+  const seen = new Set();
+  const out = [];
+  const push = (raw) => {
+    const tok = aliasTokenFromLabel(raw);
+    if (!tok || seen.has(tok)) return;
+    seen.add(tok);
+    out.push(tok);
+  };
+  for (const raw of opts.extraAliases ?? []) push(raw);
+  const slug = String(opts.slug || '').trim().toLowerCase();
+  if (slug && PLACE_VIDEO_NATIVE_ALIASES[slug]) {
+    for (const raw of PLACE_VIDEO_NATIVE_ALIASES[slug]) push(raw);
+  }
+  if (Array.isArray(opts.searchKeys)) {
+    for (const raw of opts.searchKeys) push(raw);
+  }
+  return out;
+}
+
 export function buildAnchoredFallbackQuery(catalogQuery) {
   const q = String(catalogQuery ?? '').trim();
   if (!q) return '';
@@ -275,16 +329,15 @@ export function buildAnchoredFallbackQuery(catalogQuery) {
 
 /**
  * @param {string} catalogQuery — e.g. "Aconcagua Argentina"
- * @param {{ extraAliases?: string[] }} [opts]
+ * @param {{ extraAliases?: string[], slug?: string, searchKeys?: string[] }} [opts]
  */
 export function buildPlaceVideoRelevanceAnchor(catalogQuery, opts = {}) {
   const tokens = queryTokens(catalogQuery);
   const required = tokens.filter((t) => !COUNTRY_TOKENS.has(t));
   const fallbacks = required.length ? required : tokens;
   const aliases = new Set(fallbacks);
-  for (const raw of opts.extraAliases ?? []) {
-    const a = normalizeFold(raw);
-    if (a.length >= 2) aliases.add(a);
+  for (const a of placeVideoRelevanceAliasExtras(opts)) {
+    aliases.add(a);
   }
   return {
     requiredTokens: [...new Set(fallbacks)],
@@ -299,7 +352,7 @@ function escapeRe(s) {
 function tokenInText(text, token) {
   if (!token || token.length < 2) return false;
   if (text.includes(token)) return true;
-  if (/[\uac00-\ud7a3]/.test(token)) {
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/.test(token)) {
     return text.includes(token);
   }
   const re = new RegExp(`(?:^|[\\s#\\[\\(/_,·])${escapeRe(token)}(?:$|[\\s\\]\\)/_,·#])`, 'i');
