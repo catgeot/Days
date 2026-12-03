@@ -10,8 +10,11 @@ import {
   markYoutubeIdUnplayable,
   clearYoutubeIdsUnplayable,
 } from '../../../utils/youtubeUnplayableStorage.js';
-import { filterBlockedPlaceVideos } from '../../../../supabase/functions/_shared/videoBlocklist.mjs';
-import { placeVideosForClient, shouldRefreshPlaceVideoCache } from '../lib/placeVideoCache.js';
+import {
+  filterPlaceVideoList,
+  placeVideosForClient,
+  shouldRefreshPlaceVideoCache,
+} from '../lib/placeVideoCache.js';
 import {
   freeSearchYouTubeUrl,
   isFreeSearchLocation,
@@ -252,6 +255,8 @@ export const useYouTubeSearch = (location, mediaMode) => {
       fallbackQuery,
       placeId,
       placeKey: currentPlaceKey,
+      placeName: location?.name,
+      placeNameEn: location?.name_en,
       fromCache: false,
       ...freeFields,
     };
@@ -308,6 +313,8 @@ export const useYouTubeSearch = (location, mediaMode) => {
         fallbackQuery,
         placeId,
         placeKey: currentPlaceKey,
+        placeName: location?.name,
+        placeNameEn: location?.name_en,
         fromCache: true,
         ...freeFields,
       };
@@ -351,7 +358,11 @@ export const useYouTubeSearch = (location, mediaMode) => {
 
     if (fetchGenRef.current !== gen) return;
 
-    const list = filterBlockedPlaceVideos(edgeData.videos || []);
+    const list = filterPlaceVideoList(edgeData.videos || [], {
+      query: searchQuery,
+      name: location?.name,
+      name_en: location?.name_en,
+    });
     const token = edgeData.nextPageToken || null;
     const source = edgeData.paginationSource || null;
     liveRef.current = {
@@ -522,9 +533,11 @@ export const useYouTubeSearch = (location, mediaMode) => {
       if (fetchGenRef.current !== gen || placeKeyRef.current !== placeKeyAtStart) return;
 
       const seen = new Set(excludeVideoIds);
-      const incoming = filterBlockedPlaceVideos(edgeData.videos || []).filter(
-        (v) => v?.id && !seen.has(v.id),
-      );
+      const incoming = filterPlaceVideoList(edgeData.videos || [], {
+        query: ctx.searchQuery,
+        name: ctx.placeName,
+        name_en: ctx.placeNameEn,
+      }).filter((v) => v?.id && !seen.has(v.id));
       const token = edgeData.nextPageToken || null;
 
       if (incoming.length === 0) {

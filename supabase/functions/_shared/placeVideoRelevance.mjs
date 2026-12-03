@@ -312,15 +312,14 @@ function tokenInText(text, token) {
  */
 export function placeVideoMentionsAnchor(video, anchor) {
   if (!anchor?.requiredTokens?.length) return true;
-  const title = String(video?.title ?? '').trim();
-  if (!title) return true;
   const summary =
     video?.ai_context && typeof video.ai_context === 'object'
       ? String(video.ai_context.summary ?? '')
       : '';
   const text = normalizeFold(
     `${video?.title ?? ''} ${video?.channelTitle ?? ''} ${summary}`,
-  );
+  ).trim();
+  if (!text) return false;
   const pool = anchor.aliasTokens?.length ? anchor.aliasTokens : anchor.requiredTokens;
   return pool.some((token) => tokenInText(text, token));
 }

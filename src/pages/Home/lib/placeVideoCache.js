@@ -46,22 +46,32 @@ export function stripYoutubeDisplayMetadata(videos) {
 }
 
 /**
- * Serve cached row videos with >30d metadata stripped (ToS), ids + GATEO fields kept.
- * @param {{ videos?: unknown, last_updated?: string | null }} row
+ * Blocklist + optional place-anchor relevance on full video rows (Edge or cache).
+ * @param {unknown[]} videos
  * @param {{ query?: string, name?: string, name_en?: string }} [relevance]
  */
-export function placeVideosForClient(row, relevance = {}) {
-  const videos = Array.isArray(row?.videos) ? row.videos : [];
-  const base = !isMetadataExpired(row?.last_updated)
-    ? videos
-    : stripYoutubeDisplayMetadata(videos);
-  let list = filterBlockedPlaceVideos(base);
+export function filterPlaceVideoList(videos, relevance = {}) {
+  let list = filterBlockedPlaceVideos(Array.isArray(videos) ? videos : []);
   const query = String(relevance.query || '').trim();
   if (query) {
     const anchor = buildPlaceVideoRelevanceAnchor(query, {
       extraAliases: [relevance.name, relevance.name_en].filter(Boolean),
     });
     list = filterRelevantPlaceVideos(list, anchor);
+  }
+  return list;
+}
+
+/**
+ * Serve cached row videos with >30d metadata stripped (ToS), ids + GATEO fields kept.
+ * @param {{ videos?: unknown, last_updated?: string | null }} row
+ * @param {{ query?: string, name?: string, name_en?: string }} [relevance]
+ */
+export function placeVideosForClient(row, relevance = {}) {
+  const videos = Array.isArray(row?.videos) ? row.videos : [];
+  let list = filterPlaceVideoList(videos, relevance);
+  if (isMetadataExpired(row?.last_updated)) {
+    list = stripYoutubeDisplayMetadata(list);
   }
   return list;
 }

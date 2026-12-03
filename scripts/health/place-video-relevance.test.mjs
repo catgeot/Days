@@ -42,6 +42,17 @@ test('Latin catalog uses en search locale and hiking-anchored query', () => {
   assert.match(buildAnchoredPrimaryQuery(q, 'ko'), /Aconcagua Argentina hiking climb travel vlog/i);
 });
 
+test('anchor-required video with no title channel or summary is rejected', () => {
+  const anchor = buildPlaceVideoRelevanceAnchor('Aconcagua Argentina', { extraAliases: ['아콩카과'] });
+  assert.equal(placeVideoMentionsAnchor({ id: 'x' }, anchor), false);
+  assert.equal(placeVideoMentionsAnchor({ id: 'x', channelTitle: '   ' }, anchor), false);
+});
+
+test('아콩카과 in title passes Aconcagua anchor', () => {
+  const anchor = buildPlaceVideoRelevanceAnchor('Aconcagua Argentina', { extraAliases: ['아콩카과'] });
+  assert.equal(placeVideoMentionsAnchor({ title: '아콩카과 정상 등반' }, anchor), true);
+});
+
 test('Korean domestic place keeps ko locale', () => {
   const q = '부산 대한민국';
   assert.deepEqual(placeVideoSearchLocale(q, 'ko'), { relevanceLanguage: 'ko', regionCode: 'KR' });
