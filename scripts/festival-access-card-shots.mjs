@@ -87,10 +87,6 @@ async function openFestival(page, target) {
   if (target.id === 'hampyeong' && pressed !== 'yongsan') {
     throw new Error(`hampyeong origin ${pressed}`);
   }
-  await page.evaluate(() => {
-    document.querySelector('[data-flight-debug-panel]')?.remove();
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
   await card.evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await card.screenshot({ path: `${outDir}/${target.id}-02-access.png` });
   const fare = text.match(/\d{1,3}(?:,\d{3})+원/)?.[0] || '';

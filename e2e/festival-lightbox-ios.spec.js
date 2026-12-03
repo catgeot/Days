@@ -396,14 +396,6 @@ const COFFEE_ID = '825295';
 
 async function shotReal(page, name) {
   await mkdir(REAL_OUT, { recursive: true });
-  await page.evaluate(() => {
-    document.querySelectorAll('body *').forEach((el) => {
-      if ((el.textContent || '').trim() === '모바일 위젯 로그') {
-        const host = el.closest('div.fixed');
-        if (host) host.style.visibility = 'hidden';
-      }
-    });
-  });
   await page.screenshot({
     path: `${REAL_OUT}/${name}.png`,
     clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height },

@@ -45,9 +45,6 @@ async function prepare(page) {
     const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
     return el && !el.classList.contains('pointer-events-none');
   });
-  await page.evaluate(() => {
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
   await page.waitForTimeout(350);
   await page.getByTestId('explore-v2-monthly-picker-pill').waitFor({ timeout: 30_000 });
 }
