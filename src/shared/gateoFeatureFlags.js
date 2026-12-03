@@ -50,7 +50,7 @@ export const GATEO_ENV_FLAG_NAMES = {
   SOCIAL_LIKES: 'VITE_GATEO_SOCIAL_LIKES',
   /** Home watch card month title, next-month text switch, and lower placement. Default off. */
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
-  /** Explore monthly row — in-row month text switch (replaces dual sections). Default off. */
+  /** Explore monthly row — in-row month text switch (replaces dual sections). Default on; `0`/`false`/`off` disables. */
   EXPLORE_MONTHLY_PICKER: 'VITE_GATEO_EXPLORE_MONTHLY_PICKER',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
@@ -386,16 +386,40 @@ export function isExploreMonthlyPickerQueryEnabled(search) {
   }
 }
 
-/** Explore /explore monthly text picker. Default off. `?monthly_picker=1` previews without env. */
+/** @param {string | null | undefined} search */
+export function isExploreMonthlyPickerQueryDisabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      EXPLORE_MONTHLY_PICKER_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '0' || normalized === 'false' || normalized === 'off';
+  } catch {
+    return false;
+  }
+}
+
+function isExploreMonthlyPickerEnvExplicitOff() {
+  const name = GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER;
+  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const normalized = String(raw ?? '').trim().toLowerCase();
+  return normalized === '0' || normalized === 'false' || normalized === 'off';
+}
+
+/** Explore /explore monthly text picker. Default on. `?monthly_picker=0` or env `0` disables; env off + `?monthly_picker=1` previews. */
 export function isGateoExploreMonthlyPickerEnabled(search) {
-  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER)) return true;
   const source =
     search != null
       ? search
       : typeof window !== 'undefined'
         ? window.location.search
         : '';
-  return isExploreMonthlyPickerQueryEnabled(source);
+  if (isExploreMonthlyPickerEnvExplicitOff()) {
+    return isExploreMonthlyPickerQueryEnabled(source);
+  }
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER)) return true;
+  if (isExploreMonthlyPickerQueryDisabled(source)) return false;
+  return true;
 }
 
 /** Airport pickup booking row on overseas arrival → lodging legs. Default off. */
