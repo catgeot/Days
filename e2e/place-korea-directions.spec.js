@@ -16,6 +16,26 @@ async function blockTourOverviewHydrate(page) {
   });
 }
 
+async function expectDirectionsButtonInsideOverviewScroll(locator) {
+  await locator.scrollIntoViewIfNeeded({ timeout: 90_000 });
+  const visible = await locator.evaluate((link) => {
+    const scroller =
+      link.closest('[data-place-overview-scroll]') || link.closest('.overflow-y-auto');
+    if (!link || !scroller) {
+      return { ok: false, reason: 'missing-scroller-or-link' };
+    }
+    const pad = 1;
+    const sr = scroller.getBoundingClientRect();
+    const lr = link.getBoundingClientRect();
+    return {
+      ok: lr.top >= sr.top - pad && lr.bottom <= sr.bottom + pad,
+      lrBottom: lr.bottom,
+      srBottom: sr.bottom,
+    };
+  });
+  expect(visible.ok, JSON.stringify(visible)).toBe(true);
+}
+
 async function revealMobileGalleryOverview(page) {
   const galleryTab = page.getByRole('button', { name: /^(갤러리|Gallery)$/i });
   if ((await galleryTab.count()) > 0) {
@@ -88,24 +108,48 @@ test.describe('place korea local directions @390 mock', () => {
   });
 });
 
+async function expectDesktopKoreaDirectionsLayout(page) {
+  const desktop = page.locator('[data-place-gallery-desktop-directions]');
+  await expect(desktop).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-place-gallery-mobile-directions]')).toHaveCount(0);
+  await expect(page.locator('[data-google-maps-directions]')).toHaveCount(1);
+  await expect(page.locator('[data-naver-map-directions]')).toHaveCount(1);
+  await expect(page.locator('[data-kakao-map-directions]')).toHaveCount(1);
+  await expect(desktop.locator('[data-naver-map-directions]').first()).toBeVisible();
+}
+
 test.describe('place korea local directions @1280 mock', () => {
   test.beforeEach(async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
     await blockLiveSupabase(page);
     await blockTourOverviewHydrate(page);
   });
 
-  test('KR place shows single directions set in left overview only', async ({ page }) => {
+  test('KR place — left overview only; kakao fully inside scroll box @1280x800', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/place/saha-dadaepo-beach?place_directions=1', {
       waitUntil: 'domcontentloaded',
       timeout: 90_000,
     });
-    const desktop = page.locator('[data-place-gallery-desktop-directions]');
-    await expect(desktop).toBeVisible({ timeout: 90_000 });
-    await expect(page.locator('[data-place-gallery-mobile-directions]')).toHaveCount(0);
-    await expect(page.locator('[data-google-maps-directions]')).toHaveCount(1);
-    await expect(page.locator('[data-naver-map-directions]')).toHaveCount(1);
-    await expect(page.locator('[data-kakao-map-directions]')).toHaveCount(1);
-    await expect(desktop.locator('[data-naver-map-directions]').first()).toBeVisible();
+    await expectDesktopKoreaDirectionsLayout(page);
+    const kakao = page.locator('[data-place-gallery-desktop-directions] [data-kakao-map-directions]').first();
+    await expectDirectionsButtonInsideOverviewScroll(kakao);
+  });
+});
+
+test.describe('place korea local directions @1440 mock', () => {
+  test.beforeEach(async ({ page }) => {
+    await blockLiveSupabase(page);
+    await blockTourOverviewHydrate(page);
+  });
+
+  test('KR palace — kakao fully inside overview scroll @1440x900', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/place/gyeongbokgung-palace?place_directions=1&lang=ko', {
+      waitUntil: 'domcontentloaded',
+      timeout: 90_000,
+    });
+    await expectDesktopKoreaDirectionsLayout(page);
+    const kakao = page.locator('[data-place-gallery-desktop-directions] [data-kakao-map-directions]').first();
+    await expectDirectionsButtonInsideOverviewScroll(kakao);
   });
 });
