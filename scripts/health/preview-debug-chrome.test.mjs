@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import {
+  escapeForFailureLog,
+  needleHitContexts,
+  redactSecrets,
+} from '../lib/preview-debug-chrome-dist-diag.mjs';
 import { previewDebugChromeAllowed } from '../../src/shared/cloudPreview/isCloudPreviewSurface.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -50,7 +56,22 @@ test('work log and mobile widget log stay off production hosts', () => {
 
   const viteConfig = readFileSync(join(root, 'vite.config.js'), 'utf8');
   assert.match(viteConfig, /VITE_GATEO_PREVIEW_DEBUG_CHROME_BUNDLED/);
-  assert.match(viteConfig, /VERCEL_ENV === 'preview'/);
+  assert.match(viteConfig, /isGateoVercelPreviewBuild/);
+
+  const envGate = readFileSync(join(root, 'scripts/lib/gateo-vercel-build-env.mjs'), 'utf8');
+  assert.match(envGate, /VERCEL_ENV === 'preview'/);
+  assert.match(envGate, /shouldStubPreviewDebugChromeInBuild/);
+
+  const pkg = readFileSync(join(root, 'package.json'), 'utf8');
+  assert.match(pkg, /clean-production-build-cache\.mjs/);
+  assert.match(viteConfig, /stubs\/production/);
+  assert.match(viteConfig, /gateo-production-preview-debug-chrome-compile-gate/);
+  assert.match(viteConfig, /previewDebugChromeProductionAliases/);
+  const stub = readFileSync(
+    join(root, 'src/shared/cloudPreview/stubs/production/CloudPreviewWorkLog.jsx'),
+    'utf8',
+  );
+  assert.doesNotMatch(stub, /data-cloud-preview-work-log/);
   assert.match(work, /import\('\.\/cloudPreviewWorkLog\.js'\)/);
   assert.doesNotMatch(work, /from '\.\/cloudPreviewWorkLog'/);
   assert.match(work, /data-cloud-preview-work-log/);
@@ -94,4 +115,43 @@ test('work-log verify needle matches the chip marker and ignores travelogue Â«ìž
     needles.filter((needle) => chip.includes(needle)),
     ['data-cloud-preview-work-log'],
   );
+});
+
+test('failure diagnostics redact secrets and stay non-zero', () => {
+  const fakeJwt =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3MjDtHs2Jd0xYjn2wfQ';
+  const pad = 'x'.repeat(40);
+  const payload = `${pad}${fakeJwt} ${pad}data-cloud-preview-work-log${pad}`;
+  const contexts = needleHitContexts(payload, 'data-cloud-preview-work-log', 3);
+  assert.equal(contexts.length, 1);
+  assert.match(contexts[0].context, /\[REDACTED\]/);
+  assert.doesNotMatch(contexts[0].context, /eyJhbGci/);
+  assert.match(escapeForFailureLog('a\nb'), /\\n/);
+  assert.match(redactSecrets(`token=sk_live_${'a'.repeat(32)}`), /\[REDACTED\]/);
+
+  const assetsDir = join(root, 'dist/assets');
+  mkdirSync(assetsDir, { recursive: true });
+  const probeName = '__preview-debug-chrome-verify-probe__.js';
+  const probePath = join(assetsDir, probeName);
+  writeFileSync(probePath, payload, 'utf8');
+  try {
+    const verifyScript = join(root, 'scripts/verify-preview-debug-chrome-dist.mjs');
+    const env = { ...process.env, VERCEL_ENV: 'production' };
+    delete env.VERCEL;
+    const result = spawnSync(process.execPath, [verifyScript], {
+      cwd: root,
+      encoding: 'utf8',
+      env,
+    });
+    assert.notEqual(result.status, 0);
+    const combined = `${result.stdout}${result.stderr}`;
+    assert.match(combined, new RegExp(probeName.replace(/\./g, '\\.')));
+    assert.match(combined, /offset=/);
+    assert.match(combined, /context="/);
+    assert.match(combined, /\[REDACTED\]/);
+    assert.doesNotMatch(combined, new RegExp(fakeJwt.replace(/\./g, '\\.')));
+    assert.match(combined, /data-cloud-preview-work-log/);
+  } finally {
+    unlinkSync(probePath);
+  }
 });
