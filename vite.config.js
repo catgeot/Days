@@ -5,11 +5,6 @@ import { writeFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { resolve } from 'path';
 
-import {
-  isGateoVercelPreviewBuild,
-  shouldStubPreviewDebugChromeInBuild,
-} from './scripts/lib/gateo-vercel-build-env.mjs';
-
 import { TRAVEL_SPOTS } from './src/pages/Home/data/travelSpots.js';
 
 // 여행지 페이지 (1,200개 이상 생성)
@@ -81,47 +76,28 @@ function isPreviewDebugChromeModule(id) {
   return PREVIEW_DEBUG_CHROME_MODULES.some((suffix) => clean.endsWith(suffix));
 }
 
-const PREVIEW_DEBUG_CHROME_ROOT = resolve(__dirname, 'src/shared/cloudPreview');
-const PREVIEW_DEBUG_CHROME_STUB_ROOT = resolve(PREVIEW_DEBUG_CHROME_ROOT, 'stubs/production');
-
-function previewDebugChromeProductionAliases() {
-  if (!shouldStubPreviewDebugChromeInBuild()) return [];
-  const files = [
-    'PreviewDebugChrome.jsx',
-    'CloudPreviewWorkLog.jsx',
-    'cloudPreviewWorkLog.js',
-    'FlightDebugPanel.jsx',
-    'CurationHandoffDebugPanel.jsx',
-    'SeaExploreDebugPanel.jsx',
-  ];
-  return files.map((file) => ({
-    find: resolve(PREVIEW_DEBUG_CHROME_ROOT, file),
-    replacement: resolve(PREVIEW_DEBUG_CHROME_STUB_ROOT, file),
-  }));
-}
-
-const PREVIEW_DEBUG_CHROME_APP_BLOCK =
-  /const previewDebugChromeBundled\s*=[\s\S]*?const PreviewDebugChrome = previewDebugChromeBundled && isPreviewDebugChromeBundled\s*\?\s*lazy\(\(\) => import\('\.\/shared\/cloudPreview\/PreviewDebugChrome\.jsx'\)\)\s*:\s*null;/;
-
 /**
- * Non-preview builds: alias real SSOT to disk stubs, fold the bundle gate to false,
- * and drop the lazy import so Rollup cannot emit preview-only needles regardless of VITE_*.
+ * Production `vite build` still parses the dead `import()` of PreviewDebugChrome,
+ * which keeps the chip module in the graph. Replace those sources before transform
+ * so the data-cloud-preview-work-log marker cannot be emitted. Preview builds keep
+ * the real modules (VERCEL_ENV=preview).
  */
-function gateoProductionPreviewDebugChromeCompileGate() {
+function gateoStubPreviewDebugChromeInProduction() {
   return {
-    name: 'gateo-production-preview-debug-chrome-compile-gate',
+    name: 'gateo-stub-preview-debug-chrome-production',
     apply: 'build',
     enforce: 'pre',
-    transform(code, id) {
-      if (!shouldStubPreviewDebugChromeInBuild()) return null;
-      const clean = id.split('?')[0].replace(/\\/g, '/');
-      if (clean.endsWith('/src/shared/cloudPreview/isPreviewDebugChromeBundled.js')) {
-        return 'export const isPreviewDebugChromeBundled = false;\n';
+    load(id) {
+      if (process.env.VERCEL_ENV === 'preview') return null;
+      if (!isPreviewDebugChromeModule(id)) return null;
+      if (id.split('?')[0].replace(/\\/g, '/').endsWith('/cloudPreviewWorkLog.js')) {
+        return [
+          'export const cloudPreviewProject = { active: false, qaShareSlug: "", previewPath: "" };',
+          'export function cloudPreviewSessionLabel(){ return ""; }',
+          'export const cloudPreviewWorkLog = [];',
+        ].join('\n');
       }
-      if (clean.endsWith('/src/App.jsx') && PREVIEW_DEBUG_CHROME_APP_BLOCK.test(code)) {
-        return code.replace(PREVIEW_DEBUG_CHROME_APP_BLOCK, 'const PreviewDebugChrome = null;');
-      }
-      return null;
+      return 'export default function PreviewDebugChrome(){ return null; }\n';
     },
   };
 }
@@ -151,26 +127,18 @@ function gateoEmitVersionJson() {
 const devSsl = process.env.DEV_SSL !== '0';
 
 export default defineConfig({
-  resolve: {
-    alias: previewDebugChromeProductionAliases(),
-  },
   define: {
     'import.meta.env.VITE_GATEO_QA_MOONI_MD_FIXTURE': JSON.stringify(
-      process.env.VITE_GATEO_QA_MOONI_MD_FIXTURE === '1' || isGateoVercelPreviewBuild()
+      process.env.VITE_GATEO_QA_MOONI_MD_FIXTURE === '1' || process.env.VERCEL_ENV === 'preview'
         ? '1'
         : '',
     ),
     'import.meta.env.VITE_GATEO_PREVIEW_DEBUG_CHROME_BUNDLED': JSON.stringify(
-      isGateoVercelPreviewBuild() ? '1' : '',
+      process.env.VERCEL_ENV === 'preview' ? '1' : '',
     ),
-    ...(shouldStubPreviewDebugChromeInBuild()
-      ? {
-          'import.meta.env.DEV': JSON.stringify(false),
-        }
-      : {}),
   },
   plugins: [
-    gateoProductionPreviewDebugChromeCompileGate(),
+    gateoStubPreviewDebugChromeInProduction(),
     react(),
     ...(devSsl ? [basicSsl()] : []),
     gateoEmitVersionJson(),
@@ -218,7 +186,7 @@ export default defineConfig({
       output: {
         // 🚨 [강화] 수동으로 이름표를 붙여주는 대신, 패키지 이름에 따라 자동으로 쪼개주는 함수 적용
         manualChunks(id) {
-          if (isGateoVercelPreviewBuild() && isPreviewDebugChromeModule(id)) {
+          if (process.env.VERCEL_ENV === 'preview' && isPreviewDebugChromeModule(id)) {
             return 'preview-debug-chrome';
           }
           if (id.includes('node_modules')) {

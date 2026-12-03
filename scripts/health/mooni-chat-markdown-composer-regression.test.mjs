@@ -74,6 +74,6 @@ test('PROD build — QA mooni-markdown fixture route gated off', () => {
   assert.match(gateSrc, /VITE_GATEO_QA_MOONI_MD_FIXTURE/);
   assert.match(
     readFileSync(join(root, 'vite.config.js'), 'utf8'),
-    /isGateoVercelPreviewBuild/,
+    /VERCEL_ENV === 'preview'/,
   );
 });
