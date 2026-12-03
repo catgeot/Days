@@ -7,12 +7,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { isGateoVercelPreviewBuild } from './lib/gateo-vercel-build-env.mjs';
-
 // «작업 로그» is also travelogue body copy. The chip's data attribute is debug-only and survives minify.
 const FORBIDDEN = ['모바일 위젯 로그', 'data-cloud-preview-work-log', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
 
-if (isGateoVercelPreviewBuild()) {
+if (process.env.VERCEL_ENV === 'preview') {
   console.log('OK  preview debug chrome check skipped (Vercel Preview build)');
   process.exit(0);
 }
