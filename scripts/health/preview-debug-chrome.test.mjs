@@ -53,6 +53,7 @@ test('work log and mobile widget log stay off production hosts', () => {
   assert.match(viteConfig, /VERCEL_ENV === 'preview'/);
   assert.match(work, /import\('\.\/cloudPreviewWorkLog\.js'\)/);
   assert.doesNotMatch(work, /from '\.\/cloudPreviewWorkLog'/);
+  assert.match(work, /data-cloud-preview-work-log/);
 
   const workLogSsot = readFileSync(join(root, 'src/shared/cloudPreview/cloudPreviewWorkLog.js'), 'utf8');
   for (const needle of ['모바일 위젯 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel']) {
@@ -63,11 +64,34 @@ test('work log and mobile widget log stay off production hosts', () => {
     join(root, 'scripts/verify-preview-debug-chrome-dist.mjs'),
     'utf8',
   );
-  for (const needle of ['모바일 위젯 로그', '작업 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel']) {
+  for (const needle of ['모바일 위젯 로그', 'data-cloud-preview-work-log', '작업 로그 닫기', 'cloud-preview-work-log-panel']) {
     assert.match(
       verifyScript,
       new RegExp(`['\`]${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['\`]`),
       `verify-preview-debug-chrome-dist must forbid: ${needle}`,
     );
   }
+});
+
+test('work-log verify needle matches the chip marker and ignores travelogue «작업 로그»', () => {
+  const verifyScript = readFileSync(
+    join(root, 'scripts/verify-preview-debug-chrome-dist.mjs'),
+    'utf8',
+  );
+  const list = verifyScript.match(/const FORBIDDEN = \[([\s\S]*?)\]/);
+  assert.ok(list, 'FORBIDDEN list missing');
+  const needles = [...list[1].matchAll(/'([^']*)'/g)].map((match) => match[1]);
+  assert.deepEqual(needles, [
+    '모바일 위젯 로그',
+    'data-cloud-preview-work-log',
+    '작업 로그 닫기',
+    'cloud-preview-work-log-panel',
+  ]);
+  const travelogue = '<p>현장 작업 로그를 남겼다.</p>';
+  assert.equal(needles.some((needle) => travelogue.includes(needle)), false);
+  const chip = '<div data-cloud-preview-work-log>';
+  assert.deepEqual(
+    needles.filter((needle) => chip.includes(needle)),
+    ['data-cloud-preview-work-log'],
+  );
 });
