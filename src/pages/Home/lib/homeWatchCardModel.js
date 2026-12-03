@@ -1,4 +1,5 @@
 import { buildLogbookReviewerFilterHref } from '../../../logbookOfficialReviews/logbookReviewFilterUrl.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { normalizePersonaLabel } from '../../../utils/placeReviewEditorial.js';
 import { MONTHLY_PICKS } from '../data/spotTraits.js';
 import {
@@ -522,7 +523,8 @@ export function buildHomeWatchSlots({
 
 export function resolveHomeWatchReelsPoster() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   const base = String(raw || '').trim().replace(/\/+$/, '');
   if (!base) return '';
   return `${base}/kogl/v1/v5-poster.webp`;

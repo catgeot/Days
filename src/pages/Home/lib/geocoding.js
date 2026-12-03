@@ -28,6 +28,7 @@ import {
 } from './resolveKoreaDestinationFirstPass.js';
 import { inferPlaceMatchCategory } from './placeMatchCategory.js';
 import { preferOsmCityTitle } from './osmReverseCityTitle.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { searchFetchSignal, settleWithin } from './searchSettle.js';
 
 const RETRY_FILTERS = [
@@ -35,7 +36,9 @@ const RETRY_FILTERS = [
   "저수지", "댐", "호수",
 ];
 const HAS_HANGUL_RE = /[\uAC00-\uD7A3]/;
-const MAPBOX_TOKEN = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MAPBOX_TOKEN : '';
+const MAPBOX_TOKEN = typeof import.meta !== 'undefined'
+  ? readStaticViteEnv(() => import.meta.env.VITE_MAPBOX_TOKEN)
+  : '';
 
 /** 세부 시설·명소 쿼리 — 행정구역(군/시)으로 축소·스냅하면 안 되는 입력 */
 export const FACILITY_QUERY_RE =
