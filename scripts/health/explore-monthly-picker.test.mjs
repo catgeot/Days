@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   GATEO_ENV_FLAG_NAMES,
+  isExploreMonthlyPickerQueryDisabled,
   isExploreMonthlyPickerQueryEnabled,
   isGateoExploreMonthlyPickerEnabled,
 } from '../../src/shared/gateoFeatureFlags.js';
@@ -17,14 +18,19 @@ import {
 } from '../../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 import { MONTHLY_PICKS } from '../../src/pages/Home/data/spotTraits.js';
 
-test('explore monthly picker flag defaults off; env and query enable', () => {
+test('explore monthly picker defaults on; query and env disable or override', () => {
   const key = GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER;
   const prev = globalThis.__VITE_ENV__[key];
   try {
     globalThis.__VITE_ENV__[key] = '';
-    assert.equal(isGateoExploreMonthlyPickerEnabled(''), false);
+    assert.equal(isGateoExploreMonthlyPickerEnabled(''), true);
+    assert.equal(isGateoExploreMonthlyPickerEnabled('?monthly_picker=0'), false);
     assert.equal(isExploreMonthlyPickerQueryEnabled('?monthly_picker=1'), true);
+    assert.equal(isExploreMonthlyPickerQueryDisabled('?monthly_picker=0'), true);
     assert.equal(isExploreMonthlyPickerQueryEnabled('?monthly_picker=0'), false);
+    assert.equal(isGateoExploreMonthlyPickerEnabled('?monthly_picker=1'), true);
+    globalThis.__VITE_ENV__[key] = '0';
+    assert.equal(isGateoExploreMonthlyPickerEnabled(''), false);
     assert.equal(isGateoExploreMonthlyPickerEnabled('?monthly_picker=1'), true);
     globalThis.__VITE_ENV__[key] = '1';
     assert.equal(isGateoExploreMonthlyPickerEnabled(''), true);

@@ -9,14 +9,11 @@ const monthlyPickerPillHost = (page) => page.getByTestId('explore-v2-monthly-pic
 const monthlyScrollArea = (page) => page.locator('.modal-scroll-area').first();
 const scrollToTop = (page) => page.getByTestId('explore-scroll-to-top');
 
-async function openExplore(page, viewport, search = 'monthly_picker=1') {
+async function openExplore(page, viewport, search = '') {
   await page.clock.install({ time: TWO_MONTH_FIXTURE });
   await page.setViewportSize(viewport);
   const suffix = search.startsWith('?') ? search : `?${search}`;
   await page.goto(`/explore${suffix}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await page.evaluate(() => {
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
 }
 
 function overlaps(a, b) {
@@ -38,12 +35,6 @@ async function boundingBox(locator) {
   });
 }
 
-async function dismissPreviewChrome(page) {
-  await page.evaluate(() => {
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
-}
-
 async function showPillInSection(page) {
   const section = monthlySection(page);
   await expect(section).toBeVisible({ timeout: 45_000 });
@@ -57,7 +48,6 @@ async function showPillInSection(page) {
   });
   await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(350);
-  await dismissPreviewChrome(page);
 }
 
 async function assertExplorePillPlacement(page, viewportLabel) {
@@ -92,15 +82,8 @@ async function assertExplorePillPlacement(page, viewportLabel) {
   }
 }
 
-test.describe('Explore monthly picker pill placement @flagOff', () => {
+test.describe('Explore monthly picker pill placement @defaultOn', () => {
   test.use({ ignoreHTTPSErrors: true });
-
-  test.beforeEach(async ({ page }) => {
-    test.skip(
-      process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER === '1',
-      'query flag path requires env off',
-    );
-  });
 
   test('390x844 pill aligns with scroll-to-top', async ({ page }) => {
     await openExplore(page, { width: 390, height: 844 });
@@ -120,7 +103,6 @@ test.describe('Explore monthly picker pill placement @flagOff', () => {
   test('menu open 390x844 does not overlap scroll-to-top', async ({ page }) => {
     await openExplore(page, { width: 390, height: 844 });
     await showPillInSection(page);
-    await dismissPreviewChrome(page);
     await monthlyPickerPill(page).click({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
     const pillBox = await boundingBox(monthlyPickerPill(page));
