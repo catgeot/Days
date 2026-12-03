@@ -5,6 +5,8 @@ import { writeFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { resolve } from 'path';
 
+import { isGateoVercelPreviewBuild } from './scripts/lib/gateo-vercel-build-env.mjs';
+
 import { TRAVEL_SPOTS } from './src/pages/Home/data/travelSpots.js';
 
 // 여행지 페이지 (1,200개 이상 생성)
@@ -89,12 +91,9 @@ const devSsl = process.env.DEV_SSL !== '0';
 export default defineConfig({
   define: {
     'import.meta.env.VITE_GATEO_QA_MOONI_MD_FIXTURE': JSON.stringify(
-      process.env.VITE_GATEO_QA_MOONI_MD_FIXTURE === '1' || process.env.VERCEL_ENV === 'preview'
+      process.env.VITE_GATEO_QA_MOONI_MD_FIXTURE === '1' || isGateoVercelPreviewBuild()
         ? '1'
         : '',
-    ),
-    'import.meta.env.VITE_GATEO_PREVIEW_DEBUG_CHROME_BUNDLED': JSON.stringify(
-      process.env.VERCEL_ENV === 'preview' ? '1' : '',
     ),
   },
   plugins: [
@@ -145,17 +144,6 @@ export default defineConfig({
       output: {
         // 🚨 [강화] 수동으로 이름표를 붙여주는 대신, 패키지 이름에 따라 자동으로 쪼개주는 함수 적용
         manualChunks(id) {
-          if (
-            /[\\/]src[\\/]shared[\\/]cloudPreview[\\/]/.test(id)
-            && (
-              id.includes('PreviewDebugChrome')
-              || id.includes('CloudPreviewWorkLog')
-              || id.includes('FlightDebugPanel')
-              || id.includes('cloudPreviewWorkLog')
-            )
-          ) {
-            return 'preview-debug-chrome';
-          }
           if (id.includes('node_modules')) {
             if (
               id.includes('node_modules/react-dom')

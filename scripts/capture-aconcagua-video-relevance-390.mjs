@@ -13,7 +13,8 @@ import {
 } from './youtube-harness-supabase-guard.mjs';
 
 const OUT_DIR = '/opt/cursor/artifacts/aconcagua-video-relevance';
-const VIEWPORT = { width: 390, height: 844 };
+const VIEWPORT_390 = { width: 390, height: 844 };
+const VIEWPORT_1280 = { width: 1280, height: 800 };
 
 function parseBase() {
   const args = process.argv.slice(2);
@@ -32,11 +33,16 @@ ensureHarnessPreviewBuild();
 const harnessNetwork = createHarnessNetworkState();
 await mkdir(OUT_DIR, { recursive: true });
 
+const HANRAN_EDGE = [
+  { id: 'QCrzc9WjzxE', title: '미녀경찰 소개팅 라틴아메리카', channelTitle: 'ch' },
+  { id: 'N6s70JVnFw4', title: '한국남자가 아르헨티나로 여행가서 생긴 일', channelTitle: 'ch' },
+  { id: 'v3', title: '아르헨티나 부에노스아이레스 만원살기', channelTitle: 'ch' },
+  { id: 'v4', title: "'월급 90만원이요?' 물가100% 폭등한 나라의 미녀경찰과 데이트", channelTitle: 'ch' },
+  { id: 'v5', title: '아르헨티나 여행 브이로그 일상', channelTitle: 'ch' },
+];
+
 const BAD_CACHE = {
-  videos: [
-    { id: 'QCrzc9WjzxE', title: '미녀경찰 소개팅 라틴아메리카', channelTitle: 'ch' },
-    { id: 'N6s70JVnFw4', title: '한국남자가 아르헨티나로 여행가서 생긴 일', channelTitle: 'ch' },
-  ],
+  videos: HANRAN_EDGE,
   last_updated: new Date().toISOString(),
   next_retry_at: null,
   fail_count: 0,
@@ -51,10 +57,10 @@ const GOOD_CACHE = {
   fail_count: 0,
 };
 
-async function shot(label, dbRow) {
+async function shot(label, dbRow, { viewport = VIEWPORT_390, edgeVideos = null } = {}) {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
-    viewport: VIEWPORT,
+    viewport,
     deviceScaleFactor: 1,
     ignoreHTTPSErrors: true,
     locale: 'ko-KR',
@@ -67,17 +73,21 @@ async function shot(label, dbRow) {
   await installSupabaseHarnessGuard(page, harnessNetwork);
   await installDefaultSupabaseHarnessMocks(page);
   await page.route('**/rest/v1/place_videos**', async (route) => {
+    const body = dbRow == null
+      ? 'null'
+      : JSON.stringify(dbRow);
     await route.fulfill({
       status: 200,
       contentType: 'application/vnd.pgrst.object+json',
-      body: JSON.stringify(dbRow),
+      body,
     });
   });
+  const edgeList = edgeVideos ?? dbRow?.videos ?? [];
   await page.route('**/functions/v1/fetch-place-videos**', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ success: true, videos: dbRow.videos, nextPageToken: null }),
+      body: JSON.stringify({ success: true, videos: edgeList, nextPageToken: null }),
     });
   });
   await page.route('**/functions/v1/pexels-proxy**', async (route) => {
@@ -102,14 +112,19 @@ async function shot(label, dbRow) {
       root.prepend(host);
     }, dbRow.videos.map((v) => ({ title: v.title })));
   }
+  const suffix = viewport.width === 1280 ? '1280' : '390';
   await page.screenshot({
-    path: path.join(OUT_DIR, `aconcagua-video-${label}-390.png`),
-    clip: { x: 0, y: 0, width: 390, height: 844 },
+    path: path.join(OUT_DIR, `aconcagua-video-${label}-${suffix}.png`),
+    clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
   });
   await browser.close();
 }
 
 await shot('before-bad-cache', BAD_CACHE);
 await shot('after-filtered-cache', GOOD_CACHE);
+await shot('l3-edge-filtered-empty', null, {
+  viewport: VIEWPORT_1280,
+  edgeVideos: HANRAN_EDGE,
+});
 reportHarnessNetworkViolations(harnessNetwork);
-console.log(`Saved 390 screenshots under ${OUT_DIR}`);
+console.log(`Saved screenshots under ${OUT_DIR}`);

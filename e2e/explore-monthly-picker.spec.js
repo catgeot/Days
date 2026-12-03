@@ -17,9 +17,6 @@ async function openExplore(page, viewport, search = '') {
   await page.setViewportSize(viewport);
   const suffix = search ? (search.startsWith('?') ? search : `?${search}`) : '';
   await page.goto(`/explore${suffix}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await page.evaluate(() => {
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
 }
 
 function overlaps(a, b) {
@@ -43,27 +40,37 @@ async function boundingBox(locator) {
 
 const scrollToTop = (page) => page.getByTestId('explore-scroll-to-top');
 
-test.describe('Explore monthly picker @flagOff', () => {
+test.describe('Explore monthly picker @pickerOff', () => {
   test.use({ ignoreHTTPSErrors: true });
 
   test.beforeEach(async ({ page }) => {
-    test.skip(
-      process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER === '1',
-      'legacy path requires picker env flag off',
-    );
     await page.clock.install({ time: TWO_MONTH_FIXTURE });
   });
 
-  test('no picker UI; dual sections when preview window open', async ({ page }) => {
-    await openExplore(page, { width: 390, height: 844 });
+  test('monthly_picker=0: no picker UI; dual sections when preview window open', async ({ page }) => {
+    await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=0');
     await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPicker(page)).toHaveCount(0);
     await expect(monthlyPreviewSection(page)).toBeVisible();
     await expect(monthlySection(page).getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
   });
 
-  test('query monthly_picker=1 enables two-month picker at Dec fixture', async ({ page }) => {
-    await openExplore(page, { width: 1280, height: 720 }, 'monthly_picker=1');
+  test('monthly_picker=0: no floating month pill', async ({ page }) => {
+    await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=0');
+    await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
+    await expect(monthlyPickerPill(page)).toHaveCount(0);
+  });
+});
+
+test.describe('Explore monthly picker @defaultOn', () => {
+  test.use({ ignoreHTTPSErrors: true });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install({ time: TWO_MONTH_FIXTURE });
+  });
+
+  test('default enables two-month picker at Dec fixture', async ({ page }) => {
+    await openExplore(page, { width: 1280, height: 720 });
     const section = monthlySection(page);
     await expect(monthlyPicker(page)).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPreviewSection(page)).toHaveCount(0);
@@ -73,14 +80,8 @@ test.describe('Explore monthly picker @flagOff', () => {
     await expect(monthlyPicker(page)).toContainText('1월 미리 보기');
   });
 
-  test('query flag off: no floating month pill', async ({ page }) => {
+  test('floating pill bottom aligns with explore scroll-to-top (390x844)', async ({ page }) => {
     await openExplore(page, { width: 390, height: 844 });
-    await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
-    await expect(monthlyPickerPill(page)).toHaveCount(0);
-  });
-
-  test('floating pill bottom aligns with explore scroll-to-top (query, 390x844)', async ({ page }) => {
-    await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=1');
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
@@ -100,8 +101,8 @@ test.describe('Explore monthly picker @flagOff', () => {
     expect(pillBox.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('floating pill bottom aligns with explore scroll-to-top (query, 360x800)', async ({ page }) => {
-    await openExplore(page, { width: 360, height: 800 }, 'monthly_picker=1');
+  test('floating pill bottom aligns with explore scroll-to-top (360x800)', async ({ page }) => {
+    await openExplore(page, { width: 360, height: 800 });
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
@@ -120,8 +121,8 @@ test.describe('Explore monthly picker @flagOff', () => {
     expect(overlaps(pillBox, scrollBox)).toBe(false);
   });
 
-  test('floating pill bottom aligns with explore scroll-to-top (query, 1280x800)', async ({ page }) => {
-    await openExplore(page, { width: 1280, height: 800 }, 'monthly_picker=1');
+  test('floating pill bottom aligns with explore scroll-to-top (1280x800)', async ({ page }) => {
+    await openExplore(page, { width: 1280, height: 800 });
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
@@ -140,8 +141,8 @@ test.describe('Explore monthly picker @flagOff', () => {
     expect(overlaps(pillBox, scrollBox)).toBe(false);
   });
 
-  test('floating pill with query: in view, below hidden, select updates section', async ({ page }) => {
-    await openExplore(page, { width: 390, height: 844 }, 'monthly_picker=1');
+  test('floating pill: in view, below hidden, select updates section', async ({ page }) => {
+    await openExplore(page, { width: 390, height: 844 });
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
     await section.scrollIntoViewIfNeeded();
@@ -177,9 +178,6 @@ test.describe('Explore monthly picker @flagOff', () => {
     });
     await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(350);
-    await page.evaluate(() => {
-      document.querySelector('[data-cloud-preview-work-log]')?.remove();
-    });
     await monthlyPickerPill(page).click({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
     await page.getByTestId('explore-v2-monthly-picker-pill-option-2027-01').click();
@@ -187,20 +185,8 @@ test.describe('Explore monthly picker @flagOff', () => {
     await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText('1월');
   });
-});
-
-test.describe('Explore monthly picker @flagOn', () => {
-  test.use({ ignoreHTTPSErrors: true });
-
-  test.beforeEach(async ({ page }) => {
-    test.skip(
-      process.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER !== '1',
-      'requires VITE_GATEO_EXPLORE_MONTHLY_PICKER=1',
-    );
-  });
 
   test('two months: 12월 default and 1월 tap swaps cards', async ({ page }) => {
-    await page.clock.install({ time: TWO_MONTH_FIXTURE });
     await openExplore(page, { width: 390, height: 844 });
     const section = monthlySection(page);
     await expect(section).toBeVisible({ timeout: 45_000 });
