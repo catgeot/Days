@@ -36,6 +36,14 @@ setGlobal('cancelAnimationFrame', (id) => clearTimeout(id));
 
 const sapa = { id: 'sapa', slug: 'sapa', name: '사파', country: '베트남', name_en: 'Sapa' };
 const hanoi = { id: 'hanoi', slug: 'hanoi', name: '하노이', country: '베트남', name_en: 'Hanoi' };
+const aconcagua = {
+  id: 'aconcagua',
+  slug: 'aconcagua',
+  name: '아콩카과',
+  country: '아르헨티나',
+  country_en: 'Argentina',
+  name_en: 'Aconcagua',
+};
 
 function place(i) {
   return {
@@ -403,6 +411,32 @@ test('retryUnplayable clears flags without wiping session load-more list', async
   });
   assert.equal(calls.edge.length, edgeBefore, 'retryUnplayable must not refetch edge');
   assert.equal(hook.videos.length, 10, 'restores playable list including load-more');
+});
+
+test('L3 edge filters Argentina vlog noise for Aconcagua', async () => {
+  const noise = [
+    { id: 'QCrzc9WjzxE', title: '미녀경찰 소개팅' },
+    { id: 'N6s70JVnFw4', title: '한국남자가 아르헨티나로 여행가서 생긴 일' },
+    { id: 'v3', title: '아르헨티나 부에노스아이레스 만원살기' },
+    { id: 'v4', title: '라틴아메리카 데이트 브이로그' },
+    { id: 'v5', title: '아르헨티나 여행 일상' },
+  ];
+  setYouTubeMock({
+    db: async () => ({ data: null }),
+    edge: async () => ({
+      data: {
+        success: true,
+        videos: noise,
+        nextPageToken: null,
+        paginationSource: 'primary',
+      },
+    }),
+  });
+  mount();
+  await render(aconcagua, 'VIDEO');
+  assert.equal(hook.videos.length, 0);
+  assert.equal(hook.isEmpty, true);
+  assert.equal(calls.edge.length, 1);
 });
 
 test('quota refusal sets fetchLimitCode and does not clear a later retry path', async () => {
