@@ -98,6 +98,7 @@ test('duplicate source links get distinct display labels from url ids', () => {
   assert.deepEqual(
     parisKo.map((label) => label.split(' · ').pop()),
     [
+      '1335050',
       '1335049',
       '프랑스 국토지리원 Géoportail 드론 제한구역',
       '프랑스 민간항공청(DGAC) 드론 등록',
@@ -110,6 +111,7 @@ test('duplicate source links get distinct display labels from url ids', () => {
   assert.deepEqual(
     parisEn.map((label) => label.split(' · ').pop()),
     [
+      '1335050',
       '1335049',
       '프랑스 국토지리원 Géoportail 드론 제한구역',
       '프랑스 민간항공청(DGAC) 드론 등록',

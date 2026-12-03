@@ -49,9 +49,13 @@ test('khao-lak city has seven slots with itinerary place names', () => {
   assert.equal(airport.checkedAt, '2026-11-11');
 
   const safety = KHAO_LAK_CITY_FACTS.slots.find((slot) => slot.id === 'safety');
-  assert.equal(safety.checkedOn, '2026-11-30');
-  assert.equal(safety.checkedAt, '2026-11-30');
+  assert.equal(safety.checkedOn, '2026-12-03');
+  assert.equal(safety.checkedAt, '2026-12-03');
   assert.match(safety.value, /팡아주·푸켓은 1단계\(여행유의\)/);
+  assert.match(safety.value, /2026-11-30·주태국대사관/);
+  assert.match(safety.value, /여행 성수기/);
+  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1280574/detail2?ntnCd=260');
+  assert.equal(safety.sources.some((source) => source.url === 'https://www.0404.go.kr/ntnSafetyInfo/260/detail'), true);
 
   assert.equal(resolveKhaoLakVerifiedFacts('khao-lak').slug, 'khao-lak');
   assert.equal(resolveKhaoLakVerifiedFacts('카오락').slug, 'khao-lak');
