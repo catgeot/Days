@@ -12,10 +12,33 @@ function instantAtKst(y, m, d, h = 0, min = 0, sec = 0) {
 
 const SINGLE_MONTH_KST = instantAtKst(2026, 11, 19, 12, 0, 0);
 const PREVIEW_WINDOW_KST = instantAtKst(2026, 11, 20, 0, 0, 0);
+/** Two-row legacy layout (current + preview sections) requires picker off. */
+const PICKER_OFF_QUERY = 'monthly_picker=0';
+const PREVIEW_WINDOW_CALENDAR_MONTH = 11;
+const PREVIEW_NEXT_MONTH_KEY = '2026-12';
+
+/** @param {number} calendarMonth 1–12 */
+function kstMonthPillLabel(calendarMonth) {
+  return `${calendarMonth}월`;
+}
 
 const monthlySection = (page) => page.getByTestId('explore-v2-monthly-section');
 const monthlyPreviewSection = (page) => page.getByTestId('explore-v2-monthly-preview-section');
+const monthlyPickerPill = (page) => page.getByTestId('explore-v2-monthly-picker-pill');
 const SCROLL_AREA = (page) => page.locator('.modal-scroll-area').first();
+
+async function scrollExploreSoMonthlyPillVisible(page) {
+  const section = monthlySection(page);
+  await section.scrollIntoViewIfNeeded();
+  await SCROLL_AREA(page).evaluate((el) => {
+    el.scrollTop = Math.max(320, el.scrollTop);
+  });
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+    return el && !el.classList.contains('pointer-events-none');
+  });
+  await page.waitForTimeout(350);
+}
 
 async function openExplore(page, viewport, search = '') {
   await page.setViewportSize(viewport);
@@ -395,7 +418,7 @@ test.describe('Explore monthly picks preview window @flagOff', () => {
   });
 
   test('390 — Nov section and Dec preview both show mosaic B', async ({ page }) => {
-    await openExplore(page, { width: 390, height: 844 });
+    await openExplore(page, { width: 390, height: 844 }, PICKER_OFF_QUERY);
     const { current, preview } = await expectBothMonthlySectionsWithLayoutB(page);
     await expectNoMonthlyHorizontalOverflow(current);
     await expectNoMonthlyHorizontalOverflow(preview);
@@ -408,12 +431,74 @@ test.describe('Explore monthly picks preview window @flagOff', () => {
   });
 
   test('1280 — desktop three-row grid in Nov and Dec preview sections', async ({ page }) => {
-    await openExplore(page, { width: 1280, height: 720 });
+    await openExplore(page, { width: 1280, height: 720 }, PICKER_OFF_QUERY);
     const { current, preview } = await expectBothMonthlySectionsWithLayoutB(page);
     await expectDesktopThreeRowGrid(current);
     await expectDesktopThreeRowGrid(preview);
     await expectNoFullWidthMonthlyBannerOnDesktop(current);
     await expectNoFullWidthMonthlyBannerOnDesktop(preview);
+  });
+});
+
+test.describe('Explore monthly picks default picker @flagOff', () => {
+  test.use({ ignoreHTTPSErrors: true });
+
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      process.env.VITE_GATEO_EXPLORE_V2 === '1',
+      'default-path tests require env flag off in webServer',
+    );
+    await page.clock.install({ time: PREVIEW_WINDOW_KST });
+  });
+
+  test('390 — floating month pill shows current month; menu switches to next month', async ({
+    page,
+  }) => {
+    await openExplore(page, { width: 390, height: 844 });
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await expect(monthlyPreviewSection(page)).toHaveCount(0);
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText(MONTHLY_HEADING);
+    await scrollExploreSoMonthlyPillVisible(page);
+    await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText(
+      kstMonthPillLabel(PREVIEW_WINDOW_CALENDAR_MONTH),
+    );
+    await monthlyPickerPill(page).click({ timeout: 15_000 });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
+    await page.getByTestId(`explore-v2-monthly-picker-pill-option-${PREVIEW_NEXT_MONTH_KEY}`).click();
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText(PREVIEW_HEADING);
+    await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText(
+      kstMonthPillLabel(12),
+    );
+  });
+
+  test('1280 — floating month pill shows current month; menu switches to next month', async ({
+    page,
+  }) => {
+    await openExplore(page, { width: 1280, height: 720 });
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await expect(monthlyPreviewSection(page)).toHaveCount(0);
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText(MONTHLY_HEADING);
+    await scrollExploreSoMonthlyPillVisible(page);
+    await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText(
+      kstMonthPillLabel(PREVIEW_WINDOW_CALENDAR_MONTH),
+    );
+    await monthlyPickerPill(page).click({ timeout: 15_000 });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
+    await page.getByTestId(`explore-v2-monthly-picker-pill-option-${PREVIEW_NEXT_MONTH_KEY}`).click();
+    await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText(PREVIEW_HEADING);
+    await expect(section.getByTestId('explore-v2-monthly-card-sydney')).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText(
+      kstMonthPillLabel(12),
+    );
   });
 });
 
