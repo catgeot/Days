@@ -7,7 +7,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const FORBIDDEN = ['모바일 위젯 로그', '작업 로그', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
+// «작업 로그» is also travelogue body copy. The chip's data attribute is debug-only and survives minify.
+const FORBIDDEN = ['모바일 위젯 로그', 'data-cloud-preview-work-log', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
 
 if (process.env.VERCEL_ENV === 'preview') {
   console.log('OK  preview debug chrome check skipped (Vercel Preview build)');
