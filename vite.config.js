@@ -62,46 +62,6 @@ function isMooniChatMarkdownDep(id) {
   );
 }
 
-const PREVIEW_DEBUG_CHROME_MODULES = [
-  '/PreviewDebugChrome.jsx',
-  '/CloudPreviewWorkLog.jsx',
-  '/cloudPreviewWorkLog.js',
-  '/FlightDebugPanel.jsx',
-  '/CurationHandoffDebugPanel.jsx',
-  '/SeaExploreDebugPanel.jsx',
-];
-
-function isPreviewDebugChromeModule(id) {
-  const clean = id.split('?')[0].replace(/\\/g, '/');
-  return PREVIEW_DEBUG_CHROME_MODULES.some((suffix) => clean.endsWith(suffix));
-}
-
-/**
- * Production `vite build` still parses the dead `import()` of PreviewDebugChrome,
- * which keeps the chip module in the graph. Replace those sources before transform
- * so the data-cloud-preview-work-log marker cannot be emitted. Preview builds keep
- * the real modules (VERCEL_ENV=preview).
- */
-function gateoStubPreviewDebugChromeInProduction() {
-  return {
-    name: 'gateo-stub-preview-debug-chrome-production',
-    apply: 'build',
-    enforce: 'pre',
-    load(id) {
-      if (process.env.VERCEL_ENV === 'preview') return null;
-      if (!isPreviewDebugChromeModule(id)) return null;
-      if (id.split('?')[0].replace(/\\/g, '/').endsWith('/cloudPreviewWorkLog.js')) {
-        return [
-          'export const cloudPreviewProject = { active: false, qaShareSlug: "", previewPath: "" };',
-          'export function cloudPreviewSessionLabel(){ return ""; }',
-          'export const cloudPreviewWorkLog = [];',
-        ].join('\n');
-      }
-      return 'export default function PreviewDebugChrome(){ return null; }\n';
-    },
-  };
-}
-
 function gateoEmitVersionJson() {
   return {
     name: 'gateo-emit-version-json',
@@ -138,7 +98,6 @@ export default defineConfig({
     ),
   },
   plugins: [
-    gateoStubPreviewDebugChromeInProduction(),
     react(),
     ...(devSsl ? [basicSsl()] : []),
     gateoEmitVersionJson(),
@@ -186,7 +145,15 @@ export default defineConfig({
       output: {
         // 🚨 [강화] 수동으로 이름표를 붙여주는 대신, 패키지 이름에 따라 자동으로 쪼개주는 함수 적용
         manualChunks(id) {
-          if (process.env.VERCEL_ENV === 'preview' && isPreviewDebugChromeModule(id)) {
+          if (
+            /[\\/]src[\\/]shared[\\/]cloudPreview[\\/]/.test(id)
+            && (
+              id.includes('PreviewDebugChrome')
+              || id.includes('CloudPreviewWorkLog')
+              || id.includes('FlightDebugPanel')
+              || id.includes('cloudPreviewWorkLog')
+            )
+          ) {
             return 'preview-debug-chrome';
           }
           if (id.includes('node_modules')) {
