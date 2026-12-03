@@ -1,4 +1,4 @@
-import editorialPublished from './logbookEditorialPublished.json' with { type: 'json' };
+import editorialPlaceSlugs from './logbookEditorialPlaceSlugs.json' with { type: 'json' };
 import { localInfoRegistry } from './placeVerifiedFacts/index.js';
 
 /** 사람 검수·팩트·에디토리얼 기행문 연결 장소 — 무니 intro가 정적 요약을 덮지 않음 */
@@ -6,9 +6,9 @@ const EXPLICIT_LOCK_SLUGS = ['cairo', 'khao-lak', 'paris'];
 
 function collectEditorialPlaceSlugs() {
   const slugs = [];
-  for (const row of editorialPublished) {
-    const slug = String(row?.place_slug || '').trim().toLowerCase();
-    if (slug) slugs.push(slug);
+  for (const slug of editorialPlaceSlugs) {
+    const normalized = String(slug || '').trim().toLowerCase();
+    if (normalized) slugs.push(normalized);
   }
   return slugs;
 }

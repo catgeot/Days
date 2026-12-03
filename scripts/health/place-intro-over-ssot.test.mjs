@@ -51,6 +51,17 @@ test('locked slug SSOT includes khao-lak · cairo · paris · editorial', () => 
   assert.ok(PLACE_INTRO_LOCKED_SLUGS.includes('bangkok'));
 });
 
+test('client lock list tracks place_slug and does not import editorial bodies', () => {
+  const src = readFileSync(join(root, 'src/data/placeIntroLocked.js'), 'utf8');
+  assert.equal(src.includes('logbookEditorialPublished'), false);
+  const slugs = JSON.parse(readFileSync(join(root, 'src/data/logbookEditorialPlaceSlugs.json'), 'utf8'));
+  const rows = JSON.parse(readFileSync(join(root, 'src/data/logbookEditorialPublished.json'), 'utf8'));
+  const expected = [...new Set(
+    rows.map((row) => String(row?.place_slug || '').trim().toLowerCase()).filter(Boolean),
+  )].sort();
+  assert.deepEqual(slugs, expected);
+});
+
 test('flag off — SSOT yap unchanged', () => {
   const yap = {
     slug: 'yap',
