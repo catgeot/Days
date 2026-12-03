@@ -50,7 +50,22 @@ test('work log and mobile widget log stay off production hosts', () => {
 
   const viteConfig = readFileSync(join(root, 'vite.config.js'), 'utf8');
   assert.match(viteConfig, /VITE_GATEO_PREVIEW_DEBUG_CHROME_BUNDLED/);
-  assert.match(viteConfig, /VERCEL_ENV === 'preview'/);
+  assert.match(viteConfig, /isGateoVercelPreviewBuild/);
+
+  const envGate = readFileSync(join(root, 'scripts/lib/gateo-vercel-build-env.mjs'), 'utf8');
+  assert.match(envGate, /VERCEL_ENV === 'preview'/);
+  assert.match(envGate, /shouldStubPreviewDebugChromeInBuild/);
+
+  const pkg = readFileSync(join(root, 'package.json'), 'utf8');
+  assert.match(pkg, /clean-production-build-cache\.mjs/);
+  assert.match(viteConfig, /stubs\/production/);
+  assert.match(viteConfig, /gateo-production-preview-debug-chrome-compile-gate/);
+  assert.match(viteConfig, /previewDebugChromeProductionAliases/);
+  const stub = readFileSync(
+    join(root, 'src/shared/cloudPreview/stubs/production/CloudPreviewWorkLog.jsx'),
+    'utf8',
+  );
+  assert.doesNotMatch(stub, /data-cloud-preview-work-log/);
   assert.match(work, /import\('\.\/cloudPreviewWorkLog\.js'\)/);
   assert.doesNotMatch(work, /from '\.\/cloudPreviewWorkLog'/);
   assert.match(work, /data-cloud-preview-work-log/);
