@@ -14,7 +14,7 @@ export function isProductionSiteHost(hostname) {
 }
 
 /**
- * 작업 로그·모바일 위젯 로그. Dev, localhost, or a Vercel git-branch preview.
+ * Dev, localhost, or a Vercel git-branch preview.
  * Production hosts stay hidden even when a debug query or localStorage flag is set.
  */
 export function previewDebugChromeAllowed(hostname, { dev = false } = {}) {

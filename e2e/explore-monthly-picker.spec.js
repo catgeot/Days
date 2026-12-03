@@ -17,9 +17,6 @@ async function openExplore(page, viewport, search = '') {
   await page.setViewportSize(viewport);
   const suffix = search ? (search.startsWith('?') ? search : `?${search}`) : '';
   await page.goto(`/explore${suffix}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await page.evaluate(() => {
-    document.querySelector('[data-cloud-preview-work-log]')?.remove();
-  });
 }
 
 function overlaps(a, b) {
@@ -181,9 +178,6 @@ test.describe('Explore monthly picker @defaultOn', () => {
     });
     await expect(monthlyPickerPill(page)).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(350);
-    await page.evaluate(() => {
-      document.querySelector('[data-cloud-preview-work-log]')?.remove();
-    });
     await monthlyPickerPill(page).click({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
     await page.getByTestId('explore-v2-monthly-picker-pill-option-2027-01').click();
