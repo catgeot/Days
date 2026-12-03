@@ -23,9 +23,12 @@ import {
   universityPlaceNeedsCampusSnap,
 } from '../../../utils/mrtStayQuery.js';
 import { stampExploreRestaurantSuggestion } from '../../../shared/search/exploreRestaurantStamp.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { searchFetchSignal } from './searchSettle.js';
 
-const MAPBOX_TOKEN = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MAPBOX_TOKEN : '';
+const MAPBOX_TOKEN = typeof import.meta !== 'undefined'
+  ? readStaticViteEnv(() => import.meta.env.VITE_MAPBOX_TOKEN)
+  : '';
 const SEARCHBOX_BASE = 'https://api.mapbox.com/search/searchbox/v1';
 
 /** 여행 명소에 가까운 category canonical id */

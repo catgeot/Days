@@ -1,3 +1,4 @@
+import { readStaticViteEnv } from '../../shared/readStaticViteEnv.js';
 import catalog from './data/socialReels.json';
 import { orderSocialCards, socialTargetHref } from './socialLinksView.js';
 
@@ -8,7 +9,8 @@ export const DEFAULT_SOCIAL_REELS_BASE_URL = 'https://reels.findable.kr';
 
 export function readSocialReelsBaseUrl() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   const trimmed = String(raw ?? '').trim().replace(/\/+$/, '');
   return trimmed || DEFAULT_SOCIAL_REELS_BASE_URL;
 }
