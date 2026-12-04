@@ -164,10 +164,15 @@ test('review place chip label is the short place name in ko and en', () => {
 test('every generic map chip label is generic (checked before suffix strip)', () => {
   const generics = [
     '지도에서 보기',
+    '지도에서 열기',
+    '지도 열기',
     '지도 보기',
     '지도',
     '구글 지도에서 보기',
     'View on map',
+    'Open on map',
+    'Open in map',
+    'Open map',
     'Open in Google Maps',
     'Show on map',
     'Map',
@@ -175,6 +180,46 @@ test('every generic map chip label is generic (checked before suffix strip)', ()
   for (const label of generics) {
     assert.equal(isGenericMapChipLabel(label), true, label);
   }
+});
+
+test('Open on map and Korean open-labels use URL place name; named 지도 labels stay', () => {
+  const translate = (key, options) => `📍 ${options.name}`;
+  const towerUrl = 'https://www.google.com/maps/search/?api=1&query=Tokyo+Tower';
+  assert.equal(
+    formatReviewPlaceChipLabel('Open on map', translate, { url: towerUrl }),
+    '📍 Tokyo Tower',
+  );
+  assert.equal(
+    formatReviewPlaceChipLabel('Open in map', translate, { url: towerUrl }),
+    '📍 Tokyo Tower',
+  );
+  assert.equal(
+    formatReviewPlaceChipLabel('Open map', translate, { url: towerUrl }),
+    '📍 Tokyo Tower',
+  );
+  assert.equal(
+    formatReviewPlaceChipLabel('지도 열기', translate, { url: towerUrl }),
+    '📍 Tokyo Tower',
+  );
+  assert.equal(
+    formatReviewPlaceChipLabel('지도에서 열기', translate, { url: towerUrl }),
+    '📍 Tokyo Tower',
+  );
+  assert.equal(isGenericMapChipLabel('두바이 분수 지도'), false);
+  assert.equal(isGenericMapChipLabel('에비스바시 지도'), false);
+  assert.equal(formatReviewPlaceChipLabel('두바이 분수 지도', translate), '📍 두바이 분수');
+  assert.equal(formatReviewPlaceChipLabel('에비스바시 지도', translate), '📍 에비스바시');
+});
+
+test('identical coordinate search URL with different named labels dedupes to one chip', () => {
+  const translate = (key, options) => `📍 ${options.name}`;
+  const coordUrl = 'https://www.google.com/maps/search/?api=1&query=25.1972%2C55.2744';
+  const prepared = prepareReviewMapLinkChipItems([
+    { kind: 'map', label: '두바이 분수 지도', url: coordUrl },
+    { kind: 'map', label: '에비스바시 지도', url: coordUrl },
+  ], { destinationName: 'Dubai', translate });
+  assert.equal(prepared.length, 1);
+  assert.equal(prepared[0].label, '두바이 분수 지도');
 });
 
 test('coordinate-like map place names are rejected', () => {

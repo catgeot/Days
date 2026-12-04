@@ -13,10 +13,15 @@ const MAP_CHIP_LABEL_RE = /^(.*?)(?:\s+지도|\s+map)$/i;
 
 const GENERIC_MAP_CHIP_LABELS = new Set([
   '지도에서 보기',
+  '지도에서 열기',
+  '지도 열기',
   '지도 보기',
   '지도',
   '구글 지도에서 보기',
   'view on map',
+  'open on map',
+  'open in map',
+  'open map',
   'open in google maps',
   'show on map',
   'see on map',
