@@ -142,6 +142,124 @@ test.describe('LogBook feed branch and review archive @mocked', () => {
     }
   });
 
+  test('travelogue more button sits beside the chip row at 390', async ({ page }) => {
+    const places = [
+      '교토',
+      '길리 메노',
+      '보라카이',
+      '파리',
+      '그리스',
+      '아이슬란드',
+      '프라하',
+      '로마',
+      '런던',
+      '비엔나',
+      '방콕',
+      '오사카',
+    ];
+    const reports = places.map((location, index) => ({
+      id: `e2e-place-chip-${index}`,
+      title: `${location} 기행`,
+      content: '본문',
+      date: `2026-01-${String(index + 1).padStart(2, '0')}`,
+      location,
+      is_public: true,
+      is_deleted: false,
+      is_editorial: true,
+      status: 'published',
+      slug: `e2e-place-chip-${index}`,
+    }));
+    await page.route('**/rest/v1/reports**', (route) => {
+      if (route.request().method() !== 'GET') {
+        return route.fulfill({ status: 405, contentType: 'application/json', body: '{}' });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(reports),
+      });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openBlog(page, `${HUB}&type=travelogue`);
+    const row = page.getByTestId('logbook-place-chip-row');
+    const more = page.getByTestId('logbook-place-chip-more');
+    await expect(more).toBeVisible();
+
+    const boxesIntersect = (a, b) =>
+      a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const visibleChipBox = (chip, scroller) => {
+      const x = Math.max(chip.x, scroller.x);
+      const y = Math.max(chip.y, scroller.y);
+      const right = Math.min(chip.x + chip.width, scroller.x + scroller.width);
+      const bottom = Math.min(chip.y + chip.height, scroller.y + scroller.height);
+      if (right - x < 1 || bottom - y < 1) return null;
+      return { x, y, width: right - x, height: bottom - y };
+    };
+    const assertMoreClearsVisibleChips = async () => {
+      const moreBox = await more.boundingBox();
+      expect(moreBox.width).toBeGreaterThanOrEqual(24);
+      expect(moreBox.height).toBeGreaterThanOrEqual(24);
+      const rowBox = await row.boundingBox();
+      const chips = row.getByRole('button');
+      const count = await chips.count();
+      expect(count).toBe(places.length + 1);
+      for (let i = 0; i < count; i += 1) {
+        const chipBox = await chips.nth(i).boundingBox();
+        const visible = visibleChipBox(chipBox, rowBox);
+        if (!visible) continue;
+        expect(boxesIntersect(visible, moreBox)).toBe(false);
+        const hit = await page.evaluate(({ x, y }) => {
+          const el = document.elementFromPoint(x, y);
+          return {
+            more: Boolean(el?.closest('[data-testid="logbook-place-chip-more"]')),
+            chip: Boolean(el?.closest('[data-testid="logbook-place-chip-row"] button')),
+          };
+        }, { x: visible.x + visible.width / 2, y: visible.y + visible.height / 2 });
+        expect(hit.more).toBe(false);
+        expect(hit.chip).toBe(true);
+      }
+    };
+
+    await assertMoreClearsVisibleChips();
+    const beforeLeft = await row.evaluate((el) => el.scrollLeft);
+    await tap(page, more);
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(beforeLeft);
+    await assertMoreClearsVisibleChips();
+
+    const chips = row.getByRole('button');
+    const count = await chips.count();
+    for (let i = 0; i < count; i += 1) {
+      const pressed = await row.evaluate((scroller, index) => {
+        const chip = scroller.querySelectorAll('button')[index];
+        const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+        scroller.scrollLeft = Math.max(0, Math.min(chip.offsetLeft - 8, maxLeft));
+        const chipBox = chip.getBoundingClientRect();
+        const rowBox = scroller.getBoundingClientRect();
+        const left = Math.max(chipBox.left, rowBox.left);
+        const right = Math.min(chipBox.right, rowBox.right);
+        const top = Math.max(chipBox.top, rowBox.top);
+        const bottom = Math.min(chipBox.bottom, rowBox.bottom);
+        if (right - left < 1 || bottom - top < 1) return 'hidden';
+        const moreEl = document.querySelector('[data-testid="logbook-place-chip-more"]');
+        if (moreEl) {
+          const moreBox = moreEl.getBoundingClientRect();
+          const overlapW = Math.min(right, moreBox.right) - Math.max(left, moreBox.left);
+          const overlapH = Math.min(bottom, moreBox.bottom) - Math.max(top, moreBox.top);
+          if (overlapW > 0 && overlapH > 0) return 'covered';
+        }
+        const pointX = left + Math.min(12, (right - left) / 2);
+        const pointY = top + (bottom - top) / 2;
+        const hit = document.elementFromPoint(pointX, pointY)?.closest('button');
+        if (hit !== chip) return 'miss';
+        chip.click();
+        return 'ok';
+      }, i);
+      expect(pressed).toBe('ok');
+      await expect(chips.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    }
+  });
+
   test('selected region-scope chip stays when its count is zero', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openBlog(page, `${HUB}&logbook_filter=1&region=domestic&country=france`);

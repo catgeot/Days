@@ -76,51 +76,60 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
   }, [chips]);
 
   return (
-    <div className="relative min-w-0">
-      <div
-        ref={scrollerRef}
-        className="flex gap-2 overflow-x-auto overscroll-x-contain pl-5 pr-20 pb-4 touch-pan-x sm:pl-6 xl:pr-6 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-x-visible"
-        role="group"
-        aria-label={groupLabel}
-        data-testid="logbook-place-chip-row"
-      >
-        <button
-          type="button"
-          onClick={() => onSelect('')}
-          aria-pressed={!activePlace}
-          className={placeChipClass(!activePlace)}
+    <div className="flex min-w-0 items-center gap-2 pl-5 pr-3 pb-4 sm:pl-6">
+      <div className="relative min-w-0 flex-1">
+        <div
+          ref={scrollerRef}
+          className="flex gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-x-visible"
+          role="group"
+          aria-label={groupLabel}
+          data-testid="logbook-place-chip-row"
         >
-          {allLabel}
-        </button>
-        {chips.map((chip) => {
-          const active = activePlace === chip.name;
-          return (
-            <button
-              key={chip.name}
-              type="button"
-              onClick={() => onSelect(active ? '' : chip.name)}
-              aria-pressed={active}
-              title={chip.name}
-              className={placeChipClass(active)}
-            >
-              <span className="truncate">{chip.name}</span>
-              <span className={`text-[10px] tabular-nums ${active ? 'text-blue-600/80' : 'text-gray-400'}`}>
-                {chip.count}
-              </span>
-            </button>
-          );
-        })}
+          <button
+            type="button"
+            onClick={() => onSelect('')}
+            aria-pressed={!activePlace}
+            className={placeChipClass(!activePlace)}
+          >
+            {allLabel}
+          </button>
+          {chips.map((chip) => {
+            const active = activePlace === chip.name;
+            return (
+              <button
+                key={chip.name}
+                type="button"
+                onClick={() => onSelect(active ? '' : chip.name)}
+                aria-pressed={active}
+                title={chip.name}
+                className={placeChipClass(active)}
+              >
+                <span className="truncate">{chip.name}</span>
+                <span className={`text-[10px] tabular-nums ${active ? 'text-blue-600/80' : 'text-gray-400'}`}>
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {showFade ? (
+          <div
+            aria-hidden="true"
+            data-testid="logbook-place-chip-fade"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent"
+          />
+        ) : null}
       </div>
       {showFade ? (
         <button
           type="button"
           data-testid="logbook-place-chip-more"
           aria-label="더 보기"
-          className="absolute bottom-4 right-2 top-0 my-auto inline-flex h-7 items-center gap-0.5 rounded-full border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-700 shadow-sm"
+          className="inline-flex h-7 min-h-6 min-w-6 shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-700 shadow-sm"
           onClick={() => {
             const el = scrollerRef.current;
             if (!el) return;
-            el.scrollBy({ left: Math.max(120, Math.round(el.clientWidth * 0.7)), behavior: 'smooth' });
+            el.scrollBy({ left: Math.max(120, Math.round(el.clientWidth * 0.7)), behavior: 'auto' });
           }}
         >
           더 보기
