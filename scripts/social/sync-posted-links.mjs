@@ -1,9 +1,14 @@
 /**
  * SSOT: data/social/posted-links.md → src/pages/Social/data/socialLinks.generated.json
+ *
  * `npm run build` runs this first. No network and no secrets.
  * Missing input writes an empty card list. Does not read posted-log.md.
  * Every table row is read, duplicate URLs collapse, and dates are KST calendar days.
  * Hub attractions (for example saha-dadaepo-beach) resolve from cityAttractionHubs.json.
+ *
+ * 릴스 게시 후 `posted-links.md`만 고치면 안 됩니다. live `reel-*` 카드마다
+ * `src/pages/Social/data/socialReels.json`에 mp4/poster 행을 같은 PR에 넣어야 하고,
+ * 이 스크립트는 두 파일이 어긋나면 **exit 1**로 빌드를 막습니다(다음 게시 reel도 동일).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -16,6 +21,34 @@ import {
 } from './postedLinksModel.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import {
+  auditSocialReelsManifestCombined,
+  formatSocialReelsMediaFilenameErrors,
+  listLiveReelCampaignIds,
+} from '../../src/pages/Social/socialReelsManifestAudit.js';
+
+function loadSocialReelsManifest(root = repoRoot) {
+  const path = join(root, 'src/pages/Social/data/socialReels.json');
+  const raw = JSON.parse(readFileSync(path, 'utf8'));
+  return Array.isArray(raw?.reels) ? raw.reels : [];
+}
+
+function indexManifestEntries(entries) {
+  const map = new Map();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const id = String(entry?.campaignId || '').trim();
+    if (!id || map.has(id)) continue;
+    map.set(id, entry);
+  }
+  return map;
+}
+
+export function assertSocialReelsManifestCoversCards(cards, root = repoRoot) {
+  const entries = loadSocialReelsManifest(root);
+  return auditSocialReelsManifestCombined(cards, entries, indexManifestEntries(entries));
+}
+
+export { listLiveReelCampaignIds };
 export const DEFAULT_POSTED_LINKS_INPUT = join(repoRoot, 'data/social/posted-links.md');
 export const DEFAULT_SOCIAL_LINKS_OUTPUT = join(
   repoRoot,
@@ -194,6 +227,36 @@ export function syncPostedLinks({
     };
   }
   const cards = enrichSocialCards(resolved.cards, usableCatalog);
+  const manifestAudit = assertSocialReelsManifestCoversCards(cards);
+  if (!manifestAudit.ok) {
+    const parts = [];
+    if (manifestAudit.missingInManifest.length) {
+      parts.push(
+        `socialReels.json에 없는 live 릴스: ${manifestAudit.missingInManifest.join(', ')}`,
+      );
+    }
+    if (manifestAudit.orphanInManifest.length) {
+      parts.push(
+        `posted-links에 없는 manifest reel: ${manifestAudit.orphanInManifest.join(', ')}`,
+      );
+    }
+    if (manifestAudit.mediaFilenameMismatches?.length) {
+      parts.push(
+        `socialReels.json 미디어 파일명 불일치: ${formatSocialReelsMediaFilenameErrors(
+          manifestAudit.mediaFilenameMismatches,
+        )}`,
+      );
+    }
+    return {
+      ok: false,
+      error: parts.join(' · '),
+      missingSource: false,
+      cards: [],
+      skipped: built.skipped,
+      excluded: built.excluded,
+      manifestAudit,
+    };
+  }
   writeJsonIfChanged(outputPath, {
     source: 'data/social/posted-links.md',
     missingSource: false,
@@ -205,6 +268,7 @@ export function syncPostedLinks({
     cards,
     skipped: built.skipped,
     excluded: built.excluded,
+    manifestAudit,
   };
 }
 
