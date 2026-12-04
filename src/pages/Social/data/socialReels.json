@@ -1,6 +1,22 @@
 {
   "reels": [
     {
+      "campaignId": "reel-17",
+      "kind": "mp4",
+      "src": "site/reels/reel-17.mp4",
+      "poster": "site/reels/reel-17.jpg",
+      "durationSec": 25.1,
+      "credit": "출처: 국가유산청 '015. 한국의갯벌'(2025)(공공누리 제1유형) | GATEO 편집"
+    },
+    {
+      "campaignId": "reel-16",
+      "kind": "mp4",
+      "src": "site/reels/reel-16.mp4",
+      "poster": "site/reels/reel-16.jpg",
+      "durationSec": 25.1,
+      "credit": "출처: 한국관광공사 | GATEO 편집"
+    },
+    {
       "campaignId": "reel-14",
       "kind": "mp4",
       "src": "site/reels/reel-14.mp4",

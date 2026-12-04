@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSocialCardPhotos } from './useSocialCardPhotos.js';
 import { Helmet } from 'react-helmet-async';
@@ -99,7 +99,7 @@ function SocialPhoto({ url, fallback, credit, className, onBroken, alt }) {
   );
 }
 
-function SocialCardLink({ card, index, now, hero, children }) {
+function SocialCardLink({ card, index, now, hero, children, onOpenReelFromCard }) {
   const href = socialTargetHref(card.targets[0]);
   const params = socialCardEventParams(card, index, now, 'primary');
   const ref = React.useRef(null);
@@ -130,7 +130,10 @@ function SocialCardLink({ card, index, now, hero, children }) {
         data-testid={hero ? 'social-hero' : 'social-card'}
         data-campaign={card.campaignId}
         data-placement={params.placement}
-        onClick={() => trackSocial('social_card_click', params)}
+        onClick={(event) => {
+          trackSocial('social_card_click', params);
+          if (onOpenReelFromCard?.(card.campaignId)) event.preventDefault();
+        }}
         className={`block text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
           hero ? '' : 'min-h-[88px]'
         }`}
@@ -182,7 +185,7 @@ function TogetherLine({ card, index, now, className = '' }) {
   );
 }
 
-function HeroCard({ card, index, now, photo }) {
+function HeroCard({ card, index, now, photo, onOpenReelFromCard }) {
   const placeLabel = card.targets[0]?.type === 'festival' ? '이 축제 보기' : '이 여행지 보기';
   const together = togetherTargets(card).length > 0;
   return (
@@ -191,7 +194,7 @@ function HeroCard({ card, index, now, photo }) {
       data-campaign={card.campaignId}
       className={together ? 'overflow-hidden rounded-2xl bg-white/[0.04] p-3 lg:p-4' : ''}
     >
-      <SocialCardLink card={card} index={index} now={now} hero>
+      <SocialCardLink card={card} index={index} now={now} hero onOpenReelFromCard={onOpenReelFromCard}>
         <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
           <SocialPhoto
             url={photo.url}
@@ -222,7 +225,7 @@ function HeroCard({ card, index, now, photo }) {
   );
 }
 
-function SocialThumbLink({ card, index, now, photo, className, children }) {
+function SocialThumbLink({ card, index, now, photo, className, children, onOpenReelFromCard }) {
   const href = socialTargetHref(card.targets[0]);
   const params = socialCardEventParams(card, index, now, 'primary');
   return (
@@ -230,7 +233,10 @@ function SocialThumbLink({ card, index, now, photo, className, children }) {
       to={href}
       data-testid="social-card-thumb"
       data-campaign={card.campaignId}
-      onClick={() => trackSocial('social_card_click', params)}
+      onClick={(event) => {
+        trackSocial('social_card_click', params);
+        if (onOpenReelFromCard?.(card.campaignId)) event.preventDefault();
+      }}
       className={`block shrink-0 self-stretch text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${className || ''}`}
     >
       {children}
@@ -238,7 +244,7 @@ function SocialThumbLink({ card, index, now, photo, className, children }) {
   );
 }
 
-function ListCard({ card, index, now, photo }) {
+function ListCard({ card, index, now, photo, onOpenReelFromCard }) {
   const ended = socialCardState(card, now) === 'ended';
   const together = togetherTargets(card).length > 0;
   const body = (
@@ -269,6 +275,7 @@ function ListCard({ card, index, now, photo }) {
             now={now}
             photo={photo}
             className="w-[104px] shrink-0 self-stretch"
+            onOpenReelFromCard={onOpenReelFromCard}
           >
             <SocialPhoto
               url={photo.url}
@@ -280,14 +287,14 @@ function ListCard({ card, index, now, photo }) {
             />
           </SocialThumbLink>
           <div className="flex min-w-0 flex-1 flex-col">
-            <SocialCardLink card={card} index={index} now={now}>
+            <SocialCardLink card={card} index={index} now={now} onOpenReelFromCard={onOpenReelFromCard}>
               {body}
             </SocialCardLink>
             <TogetherLine card={card} index={index} now={now} className="pr-3 pb-3 pt-1" />
           </div>
         </>
       ) : (
-        <SocialCardLink card={card} index={index} now={now}>
+        <SocialCardLink card={card} index={index} now={now} onOpenReelFromCard={onOpenReelFromCard}>
           <div className="flex min-h-[88px] w-full items-stretch gap-3">
             <SocialPhoto
               url={photo.url}
@@ -326,6 +333,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
   const location = useLocation();
   const [expanded, setExpanded] = useState(false);
   const [reelOpen, setReelOpen] = useState(false);
+  const [reelStartIndex, setReelStartIndex] = useState(0);
   const reelOpenRef = useRef(null);
   const clock = useMemo(() => (now instanceof Date ? now : new Date()), [now]);
   const source = Array.isArray(cards) ? cards : generated.cards || [];
@@ -341,11 +349,32 @@ export default function SocialLinksPage({ cards, now, reels }) {
     if (!reelsEnabled) return [];
     return buildSocialReelPlaylist(source, readSocialReelCatalog(reels), clock);
   }, [reelsEnabled, reels, source, clock]);
+  const reelIndexByCampaign = useMemo(() => {
+    const map = new Map();
+    reelPlaylist.forEach((entry, playlistIndex) => {
+      map.set(entry.campaignId, playlistIndex);
+    });
+    return map;
+  }, [reelPlaylist]);
+  const openReelsAt = useCallback((startIndex = 0) => {
+    setReelStartIndex(startIndex);
+    setReelOpen(true);
+  }, []);
+  const openReelFromCard = useCallback(
+    (campaignId) => {
+      if (!reelsEnabled || reelPlaylist.length === 0) return false;
+      const playlistIndex = reelIndexByCampaign.get(String(campaignId || ''));
+      if (playlistIndex === undefined) return false;
+      openReelsAt(playlistIndex);
+      return true;
+    },
+    [reelIndexByCampaign, reelPlaylist.length, reelsEnabled, openReelsAt],
+  );
 
   useEffect(() => {
     if (!reelQuery || reelPlaylist.length === 0) return;
-    setReelOpen(true);
-  }, [reelQuery, reelPlaylist.length]);
+    openReelsAt(0);
+  }, [reelQuery, reelPlaylist.length, openReelsAt]);
 
   if (!socialEnabled) {
     return <Navigate to="/" replace />;
@@ -370,7 +399,9 @@ export default function SocialLinksPage({ cards, now, reels }) {
     reelOpen && reelPlaylist.length > 0 && typeof document !== 'undefined'
       ? createPortal(
           <SocialReelsPlayer
+            key={`reels-${reelStartIndex}-${reelPlaylist.map((entry) => entry.campaignId).join(',')}`}
             playlist={reelPlaylist}
+            initialIndex={reelStartIndex}
             onClose={() => {
               setReelOpen(false);
               reelOpenRef.current?.focus?.();
@@ -402,7 +433,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
               ref={reelOpenRef}
               data-testid="social-reels-open"
               className="mt-4 inline-flex h-11 items-center rounded-2xl bg-white px-4 text-sm font-semibold text-black"
-              onClick={() => setReelOpen(true)}
+              onClick={() => openReelsAt(0)}
             >
               지난 릴스 보기
             </button>
@@ -413,7 +444,15 @@ export default function SocialLinksPage({ cards, now, reels }) {
           <EmptyState />
         ) : (
           <div className="flex flex-col gap-6">
-            {hero ? <HeroCard card={hero} index={indexOf(hero)} now={clock} photo={bindPhoto(hero)} /> : null}
+            {hero ? (
+              <HeroCard
+                card={hero}
+                index={indexOf(hero)}
+                now={clock}
+                photo={bindPhoto(hero)}
+                onOpenReelFromCard={openReelFromCard}
+              />
+            ) : null}
             {past.length ? (
               <section>
                 <h2 className="mb-3 text-sm font-semibold text-white/80">지난 게시물</h2>
@@ -425,6 +464,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                       index={indexOf(card)}
                       now={clock}
                       photo={bindPhoto(card)}
+                      onOpenReelFromCard={openReelFromCard}
                     />
                   ))}
                 </div>
@@ -441,6 +481,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                       index={indexOf(card)}
                       now={clock}
                       photo={bindPhoto(card)}
+                      onOpenReelFromCard={openReelFromCard}
                     />
                   ))}
                 </div>
