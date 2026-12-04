@@ -38,10 +38,12 @@ import {
 } from '../../../logbookOfficialReviews/groupLogbookOfficialReviews.js';
 import { pageLogbookOfficialReviewRows } from '../../../logbookOfficialReviews/logbookReviewHubOrder.js';
 import {
+  applyLogbookReviewArchiveFilterToSearchParams,
   applyLogbookReviewFilterToSearchParams,
   logbookReviewFilterUrlNeedsNormalize,
   parseLogbookReviewFilterFromSearch,
 } from '../../../logbookOfficialReviews/logbookReviewFilterUrl.js';
+import { buildLogbookReviewArchiveFacets } from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import { isGateoLogbookReviewFilterEnabled } from '../../../utils/logbookReviewFilterFlag.js';
 import { logbookPlaceKey } from '../../../utils/logbookReadingMeta.js';
 import { resolveLogbookBlogLocationReviewFilter } from '../../../logbookOfficialReviews/logbookBlogLocationReviewFilter.js';
@@ -52,6 +54,7 @@ import {
   reviewHubArrivalDelta,
 } from '../../../logbookOfficialReviews/logbookReviewHubArrival.js';
 import LogbookOfficialReviewFilter from './LogbookOfficialReviewFilter.jsx';
+import LogbookReviewArchiveFilters from './LogbookReviewArchiveFilters.jsx';
 import LogbookOfficialReviewCardGrid from './LogbookOfficialReviewCardGrid.jsx';
 
 export const LOGBOOK_OFFICIAL_REVIEW_HUB_PAGE_SIZE = 10;
@@ -443,20 +446,39 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
 
   const grouped = useMemo(() => groupLogbookOfficialReviews(rows), [rows]);
 
-  const reviewerFilter = useMemo(
-    () => parseLogbookReviewFilterFromSearch(location.search).reviewer,
+  const archiveQuery = useMemo(
+    () => parseLogbookReviewFilterFromSearch(location.search),
     [location.search],
   );
+  const reviewerFilter = archiveQuery.reviewer;
+  const countryKey = archiveQuery.countryKey;
+
+  const archiveFacets = useMemo(() => {
+    const scoped = filterEnabled
+      ? filterLogbookOfficialReviewRows(
+          rows,
+          filterMajor,
+          filterCitySlug || null,
+          null,
+          null,
+        )
+      : rows;
+    return buildLogbookReviewArchiveFacets(scoped, {
+      countryKey,
+      reviewer: reviewerFilter,
+    });
+  }, [rows, filterEnabled, filterMajor, filterCitySlug, countryKey, reviewerFilter]);
 
   const filteredRows = useMemo(() => {
-    if (!filterEnabled && !reviewerFilter) return rows;
+    if (!filterEnabled && !reviewerFilter && !countryKey) return rows;
     return filterLogbookOfficialReviewRows(
       rows,
       filterEnabled ? filterMajor : LOGBOOK_REVIEW_FILTER_MAJOR.ALL,
       filterEnabled ? filterCitySlug || null : null,
       reviewerFilter || null,
+      countryKey || null,
     );
-  }, [rows, filterEnabled, filterMajor, filterCitySlug, reviewerFilter]);
+  }, [rows, filterEnabled, filterMajor, filterCitySlug, reviewerFilter, countryKey]);
 
   const filteredTotal = filteredRows.length;
 
@@ -486,6 +508,35 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
       syncFilterToUrl(filterMajor, slug);
     },
     [filterMajor, resetPagination, syncFilterToUrl],
+  );
+
+  const syncArchiveFilter = useCallback(
+    (reviewer, nextCountry) => {
+      resetPagination();
+      setSearchParams(
+        (prev) =>
+          applyLogbookReviewArchiveFilterToSearchParams(prev, {
+            reviewer,
+            countryKey: nextCountry,
+          }),
+        { replace: false },
+      );
+    },
+    [resetPagination, setSearchParams],
+  );
+
+  const onArchiveReviewerChange = useCallback(
+    (reviewer) => {
+      syncArchiveFilter(reviewer, countryKey);
+    },
+    [countryKey, syncArchiveFilter],
+  );
+
+  const onArchiveCountryChange = useCallback(
+    (nextCountry) => {
+      syncArchiveFilter(reviewerFilter, nextCountry);
+    },
+    [reviewerFilter, syncArchiveFilter],
   );
 
   if (!enabled) {
@@ -535,8 +586,9 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
 
   const hasMore = visibleCount < filteredTotal;
   const headerRound = expanded ? 'rounded-t-2xl' : 'rounded-2xl';
+  const archiveNarrowed = Boolean(reviewerFilter || countryKey);
   const displayFilteredCount =
-    filterEnabled && filteredTotal !== totalCount ? filteredTotal : undefined;
+    (filterEnabled || archiveNarrowed) && filteredTotal !== totalCount ? filteredTotal : undefined;
 
   return (
     <section
@@ -563,6 +615,14 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
           className="border-t border-gray-100 px-3 pb-4 pt-2 sm:px-4"
           data-testid="logbook-official-review-hub-panel"
         >
+          <LogbookReviewArchiveFilters
+            reviewers={archiveFacets.reviewers}
+            regions={archiveFacets.regions}
+            reviewer={reviewerFilter}
+            countryKey={countryKey}
+            onReviewerChange={onArchiveReviewerChange}
+            onCountryChange={onArchiveCountryChange}
+          />
           {filterEnabled ? (
             <LogbookOfficialReviewFilter
               major={filterMajor}
@@ -576,6 +636,14 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
               onMajorChange={onMajorChange}
               onCityChange={onCityChange}
             />
+          ) : null}
+          {(reviewerFilter || countryKey) && filteredTotal === 0 && !isLoading && !(filterEnabled && blogLocationKey) ? (
+            <p
+              className="py-6 text-center text-sm text-gray-500"
+              data-testid="logbook-review-archive-empty"
+            >
+              {t('logbook.officialReviewHub.archive.empty')}
+            </p>
           ) : null}
           {filterEnabled && blogLocationKey && filteredTotal === 0 && !isLoading ? (
             <p
