@@ -45,6 +45,10 @@
 | 2026-11-27 | FB | https://www.facebook.com/reel/2233533067581218 | reel-14 | place:tour-126201 | 영주 소수서원 | 경북 영주 | live |
 | 2026-11-30 | IG | https://www.instagram.com/gateo_travel/reel/DgWbkO6p2D2/ | reel-08 | place:hwaseong-fortress | 수원 화성 | 경기 수원 | live |
 | 2026-12-02 | IG | https://www.gateo.kr/?utm_source=instagram&utm_medium=social&utm_campaign=reel-16 | reel-16 | place:saha-dadaepo-beach | 다대포해수욕장 | 부산 사하 | live |
+| 2026-12-02 | IG | https://www.instagram.com/gateo_travel/reel/DgbmYmIB1WQ/ | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
+| 2026-12-02 | FB | https://www.facebook.com/reel/1827672411852831 | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
+| 2026-12-04 | IG | https://www.instagram.com/gateo_travel/reel/DgguVB9CJ6L/ | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
+| 2026-12-04 | FB | https://www.facebook.com/reel/1819886912606549 | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 

@@ -3,12 +3,31 @@
   "missingSource": false,
   "cards": [
     {
+      "campaignId": "reel-17",
+      "status": "live",
+      "firstPostedAt": "2026-12-04",
+      "latestPostedAt": "2026-12-04",
+      "title": "순천만습지",
+      "region": "전남 순천",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/14/4088614_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "suncheon-bay-wetland"
+        }
+      ]
+    },
+    {
       "campaignId": "reel-16",
       "status": "live",
       "firstPostedAt": "2026-12-02",
       "latestPostedAt": "2026-12-02",
-      "title": "다대포해수욕장",
-      "region": "부산 사하",
+      "title": "부산 다대포",
+      "region": "부산 사하구",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/08/3497108_image2_1.jpg",
       "photoCredit": {
         "kind": "kto",

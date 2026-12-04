@@ -258,11 +258,11 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    '724a0c81d74c0fd3c1600cd2b1695a932296722a649d95faf6cf8c00833aabde',
+    'f7c356eb4e5db5a7905450a98dccfcffc0c699f39ed999426afc87f2f8ee090e',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.rows.length, 41);
+  assert.equal(parsed.rows.length, 45);
   const built = buildSocialLinkCards(parsed.rows);
   assert.equal(built.ok, true);
   const catalog = loadSocialPlaceCatalog(root);
@@ -272,6 +272,7 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.deepEqual(
     cards.map((card) => card.campaignId),
     [
+      'reel-17',
       'reel-16',
       'reel-08',
       'reel-14',
@@ -299,11 +300,17 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.equal(reel08.region, '경기 수원');
   assert.equal(reel08.firstPostedAt, '2026-11-09');
   assert.equal(reel08.latestPostedAt, '2026-11-30');
+  const reel17 = cards.find((card) => card.campaignId === 'reel-17');
+  assert.equal(reel17.title, '순천만습지');
+  assert.equal(reel17.latestPostedAt, '2026-12-04');
+  assert.equal(reel17.targets[0].slug, 'suncheon-bay-wetland');
+  assert.equal(reel17.region, '전남 순천');
+  assert.match(reel17.photoUrl, /visitkorea\.or\.kr/);
   const reel16 = cards.find((card) => card.campaignId === 'reel-16');
-  assert.equal(reel16.title, '다대포해수욕장');
+  assert.equal(reel16.title, '부산 다대포');
   assert.equal(reel16.latestPostedAt, '2026-12-02');
   assert.equal(reel16.targets[0].slug, 'saha-dadaepo-beach');
-  assert.equal(reel16.region, '부산 사하');
+  assert.equal(reel16.region, '부산 사하구');
   assert.match(reel16.photoUrl, /visitkorea\.or\.kr/);
   const reel14 = cards.find((card) => card.campaignId === 'reel-14');
   assert.equal(reel14?.targets[0]?.slug, 'tour-126201');
@@ -321,9 +328,10 @@ test('posted-links.md matches the published file and builds the live cards', () 
     assert.equal(cards.some((card) => card.campaignId === unposted), false);
   }
   const ordered = orderSocialCards(cards, new Date('2026-12-03T12:00:00+09:00'));
-  assert.equal(ordered[0].campaignId, 'reel-16');
-  assert.equal(ordered[1].campaignId, 'reel-08');
-  assert.equal(ordered[1].title, '수원 화성');
+  assert.equal(ordered[0].campaignId, 'reel-17');
+  assert.equal(ordered[1].campaignId, 'reel-16');
+  assert.equal(ordered[2].campaignId, 'reel-08');
+  assert.equal(ordered[2].title, '수원 화성');
   const generated = JSON.parse(
     readFileSync(join(root, 'src/pages/Social/data/socialLinks.generated.json'), 'utf8'),
   );
