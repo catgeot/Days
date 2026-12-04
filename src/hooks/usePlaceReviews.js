@@ -42,7 +42,8 @@ export const usePlaceReviews = (placeSlug, user) => {
           likes:place_review_likes(user_id)
         `)
         .eq('place_slug', placeSlug)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true });
 
       if (fetchError) throw fetchError;
 

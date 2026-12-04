@@ -3,6 +3,7 @@ import { supabase } from '../../../shared/api/supabase';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { selectVisitStories } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import { publicLogbookDetailPath } from '../../../utils/logbookEditorial';
+import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlags.js';
 import {
   placeReviewVisitStoryDisplayTitle,
   placeReviewVisibleInVisitStories,
@@ -17,6 +18,18 @@ export function reviewPlaceSlug(location) {
 
 export function isVisitStoriesFetchEnabled(location) {
   return Boolean(reviewPlaceSlug(location));
+}
+
+export function visitStoryPlaceNames(location, card) {
+  return [
+    location?.name,
+    location?.name_en,
+    location?.name_ko,
+    location?.slug,
+    card?.name,
+    card?.nameEn,
+    ...(card?.aliases || []),
+  ];
 }
 
 export function useVisitStories(location) {
@@ -43,11 +56,18 @@ export function useVisitStories(location) {
     }
     let cancelled = false;
     setReviewsLoading(true);
-    supabase
-      .from('place_reviews')
-      .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at')
+    const reviewSelect = isGateoPlaceReviewCardsEnabled()
+      ? supabase
+        .from('place_reviews')
+        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles(display_name)')
+      : supabase
+        .from('place_reviews')
+        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at');
+    reviewSelect
       .eq('place_slug', slug)
       .eq('is_public', true)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) {
@@ -70,15 +90,7 @@ export function useVisitStories(location) {
 
   const stories = useMemo(() => {
     if (!slug) return [];
-    const names = [
-      location?.name,
-      location?.name_en,
-      location?.name_ko,
-      location?.slug,
-      card?.name,
-      card?.nameEn,
-      ...(card?.aliases || []),
-    ];
+    const names = visitStoryPlaceNames(location, card);
     const entries = [
       ...(blogs || []).filter((blog) => !blog.is_editorial).map((blog) => ({
         id: blog.id,
@@ -94,6 +106,7 @@ export function useVisitStories(location) {
         title: placeReviewVisitStoryDisplayTitle(review),
         editorial: review.is_editorial,
         date: review.created_at,
+        source: review,
       })),
     ];
     return selectVisitStories(entries, names);

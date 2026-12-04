@@ -752,6 +752,10 @@
       "expand": "펼치기",
       "logbookLink": "로그북",
       "reviewLink": "리뷰",
+      "viewAllStories": "전체 보기",
+      "reviewCardCta": "리뷰 보기",
+      "officialReviewerBadge": "GATEO 리뷰어",
+      "travelerReviewBadge": "여행자 후기",
       "confirmed": {
         "entry": "확인된 입국 정보",
         "airport": "확인된 공항→시내 정보",
