@@ -258,18 +258,24 @@ function ListCard({ card, index, now, photo }) {
       data-testid="social-card-shell"
       data-campaign={card.campaignId}
       className={`flex min-h-[88px] items-stretch overflow-hidden rounded-2xl bg-white/[0.04] ${
-        ended ? 'opacity-60' : ''
-      }`}
+        together ? 'gap-3' : ''
+      } ${ended ? 'opacity-60' : ''}`}
     >
       {together ? (
         <>
-          <SocialThumbLink card={card} index={index} now={now} photo={photo} className="w-[104px]">
+          <SocialThumbLink
+            card={card}
+            index={index}
+            now={now}
+            photo={photo}
+            className="w-[104px] shrink-0 self-stretch"
+          >
             <SocialPhoto
               url={photo.url}
               fallback={card.region || card.title}
               credit={photo.credit}
               alt={socialPhotoAlt(card.title, card.region)}
-              className="h-full min-h-full w-full"
+              className="min-h-[88px] h-full w-full"
               onBroken={photo.onBroken}
             />
           </SocialThumbLink>
@@ -277,7 +283,7 @@ function ListCard({ card, index, now, photo }) {
             <SocialCardLink card={card} index={index} now={now}>
               {body}
             </SocialCardLink>
-            <TogetherLine card={card} index={index} now={now} className="px-3 pb-3 pt-1" />
+            <TogetherLine card={card} index={index} now={now} className="pr-3 pb-3 pt-1" />
           </div>
         </>
       ) : (

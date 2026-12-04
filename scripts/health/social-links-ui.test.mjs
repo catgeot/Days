@@ -250,6 +250,11 @@ test('together line stays inside its card shell', async () => {
   }
   const listShell = document.querySelector('[data-campaign="reel-07"]');
   assert.match(listShell.parentElement.className, /grid/);
+  assert.match(listShell.className, /gap-3/);
+  assert.match(
+    listShell.querySelector('[data-testid="social-card-thumb"] .relative').className,
+    /min-h-\[88px\]/,
+  );
 });
 
 test('broken repo photo falls back to centered placeholder', async () => {
