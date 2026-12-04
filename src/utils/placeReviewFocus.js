@@ -117,6 +117,19 @@ export function buildPlaceReviewsHref(placePath, reviewId) {
 }
 
 /**
+ * Targeted review entry (?review=, history focus, or article nested back) starts expanded.
+ * @param {{ reviewId?: string | number, activeFocusId?: string | null, nestedReviewId?: string | null }} args
+ * @returns {boolean}
+ */
+export function shouldStartPlaceReviewExpanded({ reviewId, activeFocusId, nestedReviewId }) {
+  const id = String(reviewId ?? '').trim();
+  if (!id) return false;
+  if (nestedReviewId && id === String(nestedReviewId).trim()) return true;
+  if (activeFocusId && id === String(activeFocusId).trim()) return true;
+  return false;
+}
+
+/**
  * @param {string | number} reviewId
  * @param {ParentNode} [root]
  * @returns {HTMLElement | null}

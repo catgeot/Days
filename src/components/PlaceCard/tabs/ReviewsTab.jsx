@@ -55,6 +55,7 @@ import {
   readPlaceReviewFocusIdFromBrowser,
   readPlaceReviewFocusIdFromHistory,
   scrollPlaceReviewIntoView,
+  shouldStartPlaceReviewExpanded,
   startPlaceReviewFocusSession,
 } from '../../../utils/placeReviewFocus.js';
 import {
@@ -227,9 +228,21 @@ const ReviewStatsBlock = ({ stats, layout = 'desktop' }) => {
 };
 
 // --- 추가: 긴 글 접기 및 이미지 썸네일 렌더링을 담당하는 단일 리뷰 카드 컴포넌트 ---
-export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onToggleLike, onVisible, onRequireLogin, focused = false, initialExpanded = false }) => {
+export const ReviewItem = ({
+  review,
+  user,
+  onEdit,
+  onDelete,
+  onImageClick,
+  onToggleLike,
+  onVisible,
+  onRequireLogin,
+  focused = false,
+  initialExpanded = false,
+  onFocusedExpandedLayout,
+}) => {
   const { t, i18n } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(initialExpanded);
+  const [isExpanded, setIsExpanded] = useState(initialExpanded || focused);
   const [hasViewed, setHasViewed] = useState(false);
   const hubDetailLayout =
     isGateoOfficialEditorialPlaceReview(review) && isLogbookEditorialReviewDetailLayoutActive();
@@ -244,6 +257,16 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
     if (!focused) return;
     queueMicrotask(() => recordViewOnce());
   }, [focused, recordViewOnce]);
+
+  useEffect(() => {
+    if (!focused) return;
+    setIsExpanded(true);
+  }, [focused]);
+
+  useLayoutEffect(() => {
+    if (!focused || !isExpanded) return;
+    onFocusedExpandedLayout?.();
+  }, [focused, isExpanded, onFocusedExpandedLayout]);
 
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -770,6 +793,15 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
   const focusRowReady = Boolean(activeFocusId)
     && reviews.some((review) => String(review?.id) === String(activeFocusId));
 
+  const realignFocusedReviewScroll = useCallback(() => {
+    if (!activeFocusId || userCancelledDeepLinkRef.current) return;
+    const root = scrollContainerRef.current;
+    if (!root) return;
+    scrollPlaceReviewIntoView(root, activeFocusId, { behavior: 'auto' });
+  }, [activeFocusId]);
+
+  const nestedFocusReviewId = pendingNestedRef.current?.reviewId ?? null;
+
   useLayoutEffect(() => {
     if (articleScrollHoldRef.current) return undefined;
     if (!activeFocusId || !focusRowReady) return undefined;
@@ -1092,8 +1124,13 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
                   key={review.id}
                   review={review}
                   user={user}
-                  initialExpanded={pendingNestedRef.current?.reviewId === String(review.id)}
+                  initialExpanded={shouldStartPlaceReviewExpanded({
+                    reviewId: review.id,
+                    activeFocusId,
+                    nestedReviewId: nestedFocusReviewId,
+                  })}
                   focused={String(review.id) === String(activeFocusId)}
+                  onFocusedExpandedLayout={realignFocusedReviewScroll}
                   onEdit={handleEditClick}
                   onDelete={handleDeleteClick}
                   onImageClick={openLightbox}
