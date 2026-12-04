@@ -2,11 +2,16 @@ import { readStaticViteEnv } from '../../shared/readStaticViteEnv.js';
 import catalog from './data/socialReels.json';
 import { orderSocialCards, socialTargetHref } from './socialLinksView.js';
 import {
-  auditSocialReelsManifestIndex,
+  auditSocialReelsManifestCombined,
+  auditSocialReelsManifestMediaFilenames,
   listLiveReelCampaignIds,
 } from './socialReelsManifestAudit.js';
 
-export { listLiveReelCampaignIds, auditSocialReelsManifestIndex };
+export {
+  listLiveReelCampaignIds,
+  auditSocialReelsManifestMediaFilenames,
+  formatSocialReelsMediaFilenameErrors,
+} from './socialReelsManifestAudit.js';
 
 const KINDS = new Set(['mp4']);
 
@@ -83,10 +88,10 @@ export function isLivePostedSocialCard(card) {
   return String(card?.status || '').trim().toLowerCase() === 'live';
 }
 
-/** live 릴스 카드 ↔ manifest (`socialReels.json` rows) 일치 검사. */
+/** live 릴스 카드 ↔ manifest (`socialReels.json` rows) 일치 + 미디어 파일명 검사. */
 export function auditSocialReelsManifest(cards, entries) {
   const byId = indexSocialReels(entries);
-  return auditSocialReelsManifestIndex(cards, byId);
+  return auditSocialReelsManifestCombined(cards, entries, byId);
 }
 
 export function formatSocialReelCredit(credit) {

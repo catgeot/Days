@@ -24,8 +24,10 @@ globalThis.__VITE_ENV__ = {
 const { default: SocialLinksPage } = await import('../../src/pages/Social/SocialLinksPage.jsx');
 const {
   auditSocialReelsManifest,
+  auditSocialReelsManifestMediaFilenames,
   buildSocialReelPlaylist,
   formatSocialReelCredit,
+  formatSocialReelsMediaFilenameErrors,
   isLivePostedSocialCard,
   listLiveReelCampaignIds,
   normalizeSocialReel,
@@ -492,7 +494,34 @@ test('live reel cards and socialReels.json manifest stay in sync', () => {
   assert.equal(audit.ok, true, JSON.stringify(audit));
   assert.deepEqual(audit.missingInManifest, []);
   assert.deepEqual(audit.orphanInManifest, []);
+  assert.deepEqual(audit.mediaFilenameMismatches, []);
   assert.ok(listLiveReelCampaignIds(generated.cards).length >= 2);
+});
+
+test('manifest media filenames match campaignId on shipped catalog', () => {
+  const media = auditSocialReelsManifestMediaFilenames(catalog.default.reels);
+  assert.equal(media.ok, true, formatSocialReelsMediaFilenameErrors(media.mediaFilenameMismatches));
+  assert.deepEqual(media.mediaFilenameMismatches, []);
+});
+
+test('manifest media filename mismatch fails audit', () => {
+  const media = auditSocialReelsManifestMediaFilenames([
+    {
+      campaignId: 'reel-17',
+      kind: 'mp4',
+      src: 'site/reels/reel-16.mp4',
+      poster: 'site/reels/reel-17.jpg',
+    },
+  ]);
+  assert.equal(media.ok, false);
+  assert.deepEqual(media.mediaFilenameMismatches, [
+    {
+      campaignId: 'reel-17',
+      field: 'src',
+      expected: 'reel-17.mp4',
+      actual: 'reel-16.mp4',
+    },
+  ]);
 });
 
 test('shipped playlist order matches visible cards that have mp4', () => {

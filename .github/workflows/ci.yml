@@ -44,7 +44,7 @@ jobs:
       - name: Health — social reel manifest audit (social-reels.test.mjs · social-links-data.test.mjs)
         run: |
           node --import ./scripts/register-src-esm.mjs --import ./scripts/register-jsx-hook.mjs \
-            --test --test-name-pattern='live reel cards and socialReels.json manifest stay in sync|posted-links.md matches the published file' \
+            --test --test-name-pattern='live reel cards and socialReels.json manifest stay in sync|manifest media filenames match campaignId on shipped catalog|manifest media filename mismatch fails audit|posted-links.md matches the published file' \
             scripts/health/social-reels.test.mjs scripts/health/social-links-data.test.mjs
 
       - name: Place chat intro keys (parentCity fallback)

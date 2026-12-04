@@ -348,6 +348,7 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.equal(manifestAudit.ok, true, JSON.stringify(manifestAudit));
   assert.deepEqual(manifestAudit.missingInManifest, []);
   assert.deepEqual(manifestAudit.orphanInManifest, []);
+  assert.deepEqual(manifestAudit.mediaFilenameMismatches, []);
   const syncSource = readFileSync(scriptPath, 'utf8');
   assert.equal(syncSource.includes('posted-log.md'), true);
   assert.equal(syncSource.includes("readFileSync(join(root, 'posted-log.md')"), false);

@@ -22,7 +22,8 @@ import {
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 import {
-  auditSocialReelsManifestIndex,
+  auditSocialReelsManifestCombined,
+  formatSocialReelsMediaFilenameErrors,
   listLiveReelCampaignIds,
 } from '../../src/pages/Social/socialReelsManifestAudit.js';
 
@@ -43,7 +44,8 @@ function indexManifestEntries(entries) {
 }
 
 export function assertSocialReelsManifestCoversCards(cards, root = repoRoot) {
-  return auditSocialReelsManifestIndex(cards, indexManifestEntries(loadSocialReelsManifest(root)));
+  const entries = loadSocialReelsManifest(root);
+  return auditSocialReelsManifestCombined(cards, entries, indexManifestEntries(entries));
 }
 
 export { listLiveReelCampaignIds };
@@ -236,6 +238,13 @@ export function syncPostedLinks({
     if (manifestAudit.orphanInManifest.length) {
       parts.push(
         `posted-links에 없는 manifest reel: ${manifestAudit.orphanInManifest.join(', ')}`,
+      );
+    }
+    if (manifestAudit.mediaFilenameMismatches?.length) {
+      parts.push(
+        `socialReels.json 미디어 파일명 불일치: ${formatSocialReelsMediaFilenameErrors(
+          manifestAudit.mediaFilenameMismatches,
+        )}`,
       );
     }
     return {
