@@ -1,18 +1,22 @@
 /**
  * Targeted review entry starts expanded; plain browse stays collapsed (@mocked).
  */
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { installNormalGateoTraffic } from './normalTrafficInit.js';
 
-const ARTIFACTS_DIR = '/opt/cursor/artifacts';
 const __dir = dirname(fileURLToPath(import.meta.url));
+const SCREENSHOT_DIR =
+  process.env.PLACE_REVIEW_FOCUS_EXPANDED_SCREENSHOT_DIR ||
+  process.env.GATEO_E2E_SCREENSHOT_DIR ||
+  join(process.cwd(), 'test-results', 'place-review-focus-expanded');
 const REVIEW_ROWS = JSON.parse(
   readFileSync(join(__dir, 'fixtures/place-review-focus-expanded.json'), 'utf8'),
 );
 const FOCUS_ID = 'e2e-bangkok-family-focus';
+const SCROLL_TOLERANCE_PX = 25;
 
 test.use({
   ignoreHTTPSErrors: true,
@@ -34,9 +38,9 @@ function fulfillPlaceReviews(route, rows = REVIEW_ROWS) {
 }
 
 async function captureViewport(page, filename, width, height) {
-  if (!existsSync(ARTIFACTS_DIR)) mkdirSync(ARTIFACTS_DIR, { recursive: true });
+  mkdirSync(SCREENSHOT_DIR, { recursive: true });
   await page.screenshot({
-    path: join(ARTIFACTS_DIR, filename),
+    path: join(SCREENSHOT_DIR, filename),
     clip: { x: 0, y: 0, width, height },
   });
 }
@@ -83,5 +87,37 @@ test.describe('Place review focus expanded body @mocked', () => {
     await captureViewport(page, 'bangkok-review-browse-collapsed-390.png', 390, 844);
     await page.setViewportSize({ width: 1280, height: 800 });
     await captureViewport(page, 'bangkok-review-browse-collapsed-1280.png', 1280, 800);
+  });
+
+  test('focused collapse → scroll → re-expand keeps scrollY within tolerance', async ({ page }) => {
+    await page.goto(`/place/bangkok/reviews?review=${FOCUS_ID}&lang=ko`, {
+      waitUntil: 'domcontentloaded',
+    });
+    const card = await waitForReviewList(page);
+    const root = page.locator('[data-place-reviews-scroll-root]');
+    await expect(root).toBeVisible();
+    const toggle = card.locator('[data-review-expand-toggle]');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    const scrollTarget = await root.evaluate((el) => {
+      const target = Math.min(Math.max(0, el.scrollHeight - el.clientHeight), 220);
+      el.scrollTop = target;
+      return el.scrollTop;
+    });
+    expect(scrollTarget).toBeGreaterThan(80);
+
+    const beforeReExpand = await root.evaluate((el) => el.scrollTop);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(async () => root.evaluate((el) => el.scrollTop), { timeout: 5_000 }).toBeTruthy();
+
+    const afterReExpand = await root.evaluate((el) => el.scrollTop);
+    expect(Math.abs(afterReExpand - beforeReExpand)).toBeLessThanOrEqual(SCROLL_TOLERANCE_PX);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await captureViewport(page, 'bangkok-review-reexpand-scroll-preserved-390.png', 390, 844);
   });
 });

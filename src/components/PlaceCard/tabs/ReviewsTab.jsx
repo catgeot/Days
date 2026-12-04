@@ -263,8 +263,12 @@ export const ReviewItem = ({
     setIsExpanded(true);
   }, [focused]);
 
+  const didRunInitialFocusExpandAlignRef = useRef(false);
+
   useLayoutEffect(() => {
     if (!focused || !isExpanded) return;
+    if (didRunInitialFocusExpandAlignRef.current) return;
+    didRunInitialFocusExpandAlignRef.current = true;
     onFocusedExpandedLayout?.();
   }, [focused, isExpanded, onFocusedExpandedLayout]);
 

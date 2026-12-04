@@ -29,5 +29,33 @@
     "user_id": "e2e-pad",
     "user": { "id": "e2e-pad", "display_name": "Pad", "avatar_url": null },
     "likes": []
+  },
+  {
+    "id": "e2e-bangkok-pad-review-2",
+    "place_slug": "bangkok",
+    "content": "E2E bangkok scroll filler 2 — enough list height to test collapse and re-expand without auto realign.",
+    "content_blocks": null,
+    "persona_label": null,
+    "is_public": true,
+    "is_editorial": false,
+    "created_at": "2026-09-28T10:00:00.000Z",
+    "rating": 4,
+    "user_id": "e2e-pad-2",
+    "user": { "id": "e2e-pad-2", "display_name": "Pad2", "avatar_url": null },
+    "likes": []
+  },
+  {
+    "id": "e2e-bangkok-pad-review-3",
+    "place_slug": "bangkok",
+    "content": "E2E bangkok scroll filler 3 — enough list height to test collapse and re-expand without auto realign.",
+    "content_blocks": null,
+    "persona_label": null,
+    "is_public": true,
+    "is_editorial": false,
+    "created_at": "2026-09-25T10:00:00.000Z",
+    "rating": 4,
+    "user_id": "e2e-pad-3",
+    "user": { "id": "e2e-pad-3", "display_name": "Pad3", "avatar_url": null },
+    "likes": []
   }
 ]
