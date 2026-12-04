@@ -76,6 +76,30 @@ test('sibling key lines that share four syllables move to the next clause', () =
   assert.equal(lines[1], '다른 결말이에요');
 });
 
+test('key line cut at a finished sentence does not add an ellipsis', () => {
+  const [sapporo] = buildPlaceReviewKeyLines([
+    { content: '삿포로의 맛은 국물 두 그릇으로 나누면 또렷해져요. 다음 문장은 카드에 넣지 않아요' },
+  ], ['삿포로', 'Sapporo'], 36);
+  assert.equal(sapporo, '맛은 국물 두 그릇으로 나누면 또렷해져요.');
+  assert.doesNotMatch(sapporo, /[.。!?]\s*…$/);
+
+  const [coast] = buildPlaceReviewKeyLines([
+    { content: '카오락은 방삭·팍윕 해변, 한적한 쪽 해안이에요. 이어서 더 긴 설명이 이어져요' },
+  ], ['카오락'], 36);
+  assert.equal(coast, '방삭·팍윕 해변, 한적한 쪽 해안이에요.');
+  assert.doesNotMatch(coast, /[.。!?]\s*…$/);
+
+  const [bang] = buildPlaceReviewKeyLines([
+    { content: '프라하는 첫 문장이다! 두 번째 문장은 길어서 카드 밖으로 넘어가요' },
+  ], ['프라하'], 12);
+  assert.equal(bang, '첫 문장이다!');
+
+  const [periodMark] = buildPlaceReviewKeyLines([
+    { content: '교토는 첫 골목이다。 두 번째 문장은 카드에 남기지 않아요' },
+  ], ['교토'], 12);
+  assert.equal(periodMark, '첫 골목이다。');
+});
+
 test('list title helper stays unstripped so the flag-off row is unchanged', () => {
   assert.equal(
     placeReviewVisitStoryDisplayTitle({ content: '프라하는 카를교 인파에서 한 걸음만 비켜요' }),

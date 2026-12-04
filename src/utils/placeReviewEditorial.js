@@ -21,6 +21,12 @@ export function normalizePersonaLabel(personaLabel) {
   return label;
 }
 
+function appendVisitStoryEllipsis(text) {
+  const trimmed = String(text || '').trim().replace(/[.。!?]+$/u, '').trim();
+  if (!trimmed) return String(text || '').trim();
+  return `${trimmed}…`;
+}
+
 function truncateVisitStoryPlain(plain, maxLen) {
   if (!plain) return '';
   if (plain.length <= maxLen) return plain;
@@ -33,15 +39,14 @@ function truncateVisitStoryPlain(plain, maxLen) {
     slice.lastIndexOf('。'),
   );
   if (sentenceBreak >= Math.floor(maxLen * 0.45)) {
-    const end = plain[sentenceBreak] === '。' ? sentenceBreak + 1 : sentenceBreak + 1;
-    return `${plain.slice(0, end).trim()}…`;
+    return plain.slice(0, sentenceBreak + 1).trim();
   }
 
   const wordBreak = slice.lastIndexOf(' ');
   if (wordBreak >= Math.floor(maxLen * 0.35)) {
-    return `${slice.slice(0, wordBreak).trim()}…`;
+    return appendVisitStoryEllipsis(slice.slice(0, wordBreak));
   }
-  return `${slice.trim()}…`;
+  return appendVisitStoryEllipsis(slice);
 }
 
 /**
