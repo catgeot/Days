@@ -59,6 +59,10 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
     join(root, 'src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx'),
     'utf8',
   );
+  const visibility = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeGalleryFactsAndStoriesVisibility.js'),
+    'utf8',
+  );
   const overview = readFileSync(
     join(root, 'src/components/PlaceCard/views/GalleryInfoOverviewScrollContent.jsx'),
     'utf8',
@@ -72,7 +76,12 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
   assert.doesNotMatch(storiesUi, /useVisitStories/);
   assert.match(overview, /includeLeftLocalInfo/);
   assert.doesNotMatch(gallery, /includeLeftLocalInfo/);
-  assert.match(bundle, /showStoriesLoadingShell = Boolean\(isLoading\)/);
+  assert.match(visibility, /showStoriesLoadingShell = Boolean\(isLoading\)/);
+  assert.match(visibility, /showStoriesBlock =[\s\S]*hasStories \|\| showStoriesLoadingShell/);
+  assert.match(visibility, /knowsNoReviewCards/);
+  assert.match(bundle, /computeGalleryFactsAndStoriesVisibility/);
   assert.match(bundle, /showLoadingShell=\{showStoriesLoadingShell\}/);
   assert.match(storiesUi, /if \(isLoading && !showLoadingShell\) return null/);
+  assert.match(storiesUi, /reviewsFetchLoading && String\(location\?\.slug/);
+  assert.match(visibility, /knowsNoReviewCards/);
 });

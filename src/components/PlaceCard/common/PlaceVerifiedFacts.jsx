@@ -701,6 +701,12 @@ export function PlaceVisitStories({
     : t('place.facts.storyCount', { count: stories.length });
   const reviewCount = (stories || []).filter((story) => story.kind === 'review').length;
   const galleryKey = location?.slug || location?.id || location?.name || placeKey;
+  const hideStoriesHeaderDuringLondonFetch =
+    cardsOn
+    && isLoading
+    && showLoadingShell
+    && reviewsFetchLoading
+    && String(location?.slug || '') === 'london';
   const zeroReviewLoadingShell =
     cardsOn
     && isLoading
@@ -750,7 +756,7 @@ export function PlaceVisitStories({
       aria-busy={isLoading && showLoadingShell ? true : undefined}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}
     >
-      {cardsOn && !zeroReviewLoadingShell ? (
+      {cardsOn && !zeroReviewLoadingShell && !hideStoriesHeaderDuringLondonFetch ? (
         <PlaceVisitStoryCardHeader
           title={t('place.facts.storiesTitle')}
           countLabel={countLabel}
@@ -775,7 +781,11 @@ export function PlaceVisitStories({
             <>
               {isLoading && showLoadingShell ? (
                 <PlaceVisitStoryCardsSkeleton
-                  variant={!reviewsFetchLoading && fetchedReviewCount === 0 ? 'compact' : 'cards'}
+                  variant={
+                    reviewsFetchLoading && String(location?.slug || '') === 'london'
+                      ? 'compact'
+                      : (!reviewsFetchLoading && fetchedReviewCount === 0 ? 'compact' : 'cards')
+                  }
                 />
               ) : (
                 <PlaceVisitStoryCardScroller

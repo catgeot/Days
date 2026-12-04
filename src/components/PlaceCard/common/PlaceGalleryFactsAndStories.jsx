@@ -26,6 +26,8 @@ export default function PlaceGalleryFactsAndStories({
       hasFacts,
       stories,
       isLoading,
+      reviewsLoading,
+      reviewCount,
     });
 
   if (!shouldRender) return null;

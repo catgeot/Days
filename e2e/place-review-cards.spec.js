@@ -202,6 +202,22 @@ function maxTopRange(samples, key) {
   return Math.max(...tops) - Math.min(...tops);
 }
 
+function visitStorySkeletonVariantsDuringLoad(series) {
+  return series
+    .filter((row) => row.visitStorySkeleton || row.storiesLoading)
+    .map((row) => row.visitStorySkeletonVariant)
+    .filter((variant) => variant === 'compact' || variant === 'cards' || variant === 'unknown' || variant === 'pending');
+}
+
+function expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant = false } = {}) {
+  const loadingRows = series.filter((row) => row.visitStorySkeleton || row.storiesLoading);
+  const variants = visitStorySkeletonVariantsDuringLoad(series);
+  if (forbidCardsVariant) {
+    expect(variants).not.toContain('cards');
+  }
+  expect(new Set(variants).size).toBeLessThanOrEqual(1);
+}
+
 async function readGalleryColumnAnchorRow(page) {
   return page.evaluate(() => {
     const scroller = document.querySelector('[data-place-gallery-scroll]');
@@ -216,6 +232,8 @@ async function readGalleryColumnAnchorRow(page) {
       storiesLoading: Boolean(scroller.querySelector('[data-visit-stories-loading="true"]')),
       travelogueLoading: Boolean(scroller.querySelector('[data-place-travelogue-loading="true"]')),
       visitStorySkeleton: Boolean(scroller.querySelector('[data-visit-story-skeleton]')),
+      visitStorySkeletonVariant:
+        scroller.querySelector('[data-visit-story-skeleton]')?.getAttribute('data-visit-story-skeleton') || null,
       reviewCardCount: scroller.querySelectorAll('[data-visit-story-kind="review"]').length,
     };
   });
@@ -705,11 +723,12 @@ test.describe('place visit story cards', () => {
     }
   });
 
-  test('런던 1280 — 리뷰 0건·기행문 1건: 스토리 스켈레톤 접힘 점프 기록(모킹)', async ({ page }, testInfo) => {
+  test('런던 1280 — 리뷰 0건·기행문 1건: 전 구간 로딩·접힘 안정(모킹)', async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     const REVIEW_DELAY_MS = 2_200;
     const REPORT_DELAY_MS = 3_600;
     const SAMPLE_TOTAL_MS = 8_000;
+    const MAX_WHOLE_LOAD_SHIFT_PX = 80;
     const MAX_STORY_COLLAPSE_SHIFT_PX = 80;
 
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -732,6 +751,15 @@ test.describe('place visit story cards', () => {
     const hadSkeleton = series.some((row) => row.visitStorySkeleton || row.storiesLoading || row.storiesInGallery);
     expect(hadSkeleton).toBe(true);
 
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    }
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+
     await expect(galleryScroll.locator('[data-visit-stories]')).toHaveCount(0, { timeout: 45_000 });
     await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
 
@@ -751,10 +779,52 @@ test.describe('place visit story cards', () => {
 
     testInfo.annotations.push({
       type: 'layout-metrics',
-      description: `london-0-review story-collapse loaderTop delta=${collapseShift ?? 'n/a'}px`,
+      description: `london-1280-0-review loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px collapse delta=${collapseShift ?? 'n/a'}px skeletonVariants=${[...new Set(visitStorySkeletonVariantsDuringLoad(series))].join('|') || 'none'}`,
     });
 
     expect(collapseShift).not.toBeNull();
     expect(Math.abs(collapseShift)).toBeLessThanOrEqual(MAX_STORY_COLLAPSE_SHIFT_PX);
+  });
+
+  test('런던 390 — 리뷰 0건·기행문 1건: 전 구간 첫 사진·로더 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_600;
+    const SAMPLE_TOTAL_MS = 8_500;
+    const MAX_WHOLE_LOAD_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      emptyReviewSlugs: ['london'],
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/london?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    }
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `london-390-0-review loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px skeletonVariants=${[...new Set(visitStorySkeletonVariantsDuringLoad(series))].join('|') || 'none'}`,
+    });
+
+    await expect(galleryScroll.locator('[data-visit-stories]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
   });
 });

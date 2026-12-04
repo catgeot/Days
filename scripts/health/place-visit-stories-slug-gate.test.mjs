@@ -51,10 +51,25 @@ test('loading visit stories reserves shell without verified facts card', () => {
     hasFacts: false,
     stories: [],
     isLoading: true,
+    reviewsLoading: true,
+    reviewCount: 0,
   });
   assert.equal(visibility.showStoriesLoadingShell, true);
   assert.equal(visibility.showStoriesBlock, true);
   assert.equal(visibility.shouldRender, true);
+});
+
+test('review fetch done with zero rows — drop stories block even if blogs still loading', () => {
+  const visibility = computeGalleryFactsAndStoriesVisibility({
+    hasFacts: false,
+    stories: [],
+    isLoading: true,
+    reviewsLoading: false,
+    reviewCount: 0,
+  });
+  assert.equal(visibility.showStoriesLoadingShell, true);
+  assert.equal(visibility.showStoriesBlock, false);
+  assert.equal(visibility.shouldRender, false);
 });
 
 test('verified facts + visit stories => unchanged combined visibility', () => {

@@ -39,7 +39,7 @@ export function useVisitStories(location) {
   const placeName = enabled ? (location?.name || location?.name_en || '') : '';
   const { blogs, isLoading: blogsLoading } = useRelatedBlogs(placeName);
   const [reviews, setReviews] = useState([]);
-  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsLoading, setReviewsLoading] = useState(() => enabled);
   const [reviewsRefreshToken, setReviewsRefreshToken] = useState(0);
 
   useEffect(() => {
