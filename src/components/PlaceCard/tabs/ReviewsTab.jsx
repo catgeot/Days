@@ -598,7 +598,6 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
   const routeLocation = useLocation();
   const [searchParams] = useSearchParams();
   const queryFocusId = parsePlaceReviewFocusId(searchParams);
-  const [cancelledFocusId, setCancelledFocusId] = useState(null);
   const scrollContainerRef = useRef(null);
   const focusSessionRef = useRef(null);
   const articleScrollHoldRef = useRef(false);
@@ -628,9 +627,8 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
 
   const historyFocusId = readPlaceReviewFocusIdFromHistory(routeLocation.state, placeSlug)
     || readPlaceReviewFocusIdFromBrowser(placeSlug);
-  const queryBlocked = Boolean(queryFocusId) && cancelledFocusId === queryFocusId;
   // Query wins on the shared-link load. History keeps that review first after replace and Back.
-  const activeFocusId = queryBlocked ? null : (queryFocusId || historyFocusId);
+  const activeFocusId = queryFocusId || historyFocusId;
   const prevFocusReviewIdRef = useRef(activeFocusId);
   usePlaceMediaScrollToTop('REVIEWS', scrollContainerRef, !queryFocusId);
 
@@ -706,8 +704,14 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
     const listeners = [];
     const cancelFromUser = () => {
       userCancelledDeepLinkRef.current = true;
-      setCancelledFocusId(queryFocusId);
-      focusSessionRef.current?.abort();
+      const session = focusSessionRef.current;
+      if (!session) return;
+      const result = session.getResult();
+      if (result?.reason === 'found' && result.ok) {
+        session.release();
+      } else {
+        session.abort();
+      }
     };
 
     const attach = () => {
@@ -737,7 +741,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
       focusSessionRef.current = null;
       return undefined;
     }
-    const blocked = Boolean(queryFocusId) && (userCancelledDeepLinkRef.current || cancelledFocusId === queryFocusId);
+    const blocked = Boolean(queryFocusId) && userCancelledDeepLinkRef.current;
     if (blocked) {
       consumeReviewDeepLink({ pin: false });
       return undefined;
@@ -778,7 +782,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
         focusSessionRef.current = null;
       }
     };
-  }, [isActive, activeFocusId, queryFocusId, cancelledFocusId, isLoading, placeSlug, consumeReviewDeepLink]);
+  }, [isActive, activeFocusId, queryFocusId, isLoading, placeSlug, consumeReviewDeepLink]);
 
   useEffect(() => {
     if (!queryFocusId) consumedReviewDeepLinkRef.current = null;

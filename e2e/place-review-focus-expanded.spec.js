@@ -52,6 +52,12 @@ async function waitForReviewList(page) {
   return card;
 }
 
+async function reviewOrder(page) {
+  return page.locator('[data-place-reviews-scroll-root] [data-review-id]').evaluateAll((nodes) => (
+    nodes.map((node) => node.getAttribute('data-review-id'))
+  ));
+}
+
 test.describe('Place review focus expanded body @mocked', () => {
   test.beforeEach(async ({ context, page }) => {
     await installNormalGateoTraffic(page);
@@ -87,6 +93,44 @@ test.describe('Place review focus expanded body @mocked', () => {
     await captureViewport(page, 'bangkok-review-browse-collapsed-390.png', 390, 844);
     await page.setViewportSize({ width: 1280, height: 800 });
     await captureViewport(page, 'bangkok-review-browse-collapsed-1280.png', 1280, 800);
+  });
+
+  test('?review= — first wheel keeps pinned order; first 접기 click collapses @mocked', async ({ page }) => {
+    await page.goto(`/place/bangkok/reviews?review=${FOCUS_ID}&lang=ko`, {
+      waitUntil: 'domcontentloaded',
+    });
+    const card = await waitForReviewList(page);
+    const root = page.locator('[data-place-reviews-scroll-root]');
+    await expect.poll(async () => (await reviewOrder(page))[0], { timeout: 15_000 }).toBe(FOCUS_ID);
+
+    await root.evaluate((el) => {
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+    });
+    await expect.poll(async () => (await reviewOrder(page))[0]).toBe(FOCUS_ID);
+
+    const toggle = card.locator('[data-review-expand-toggle]');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(async () => (await reviewOrder(page))[0]).toBe(FOCUS_ID);
+
+    await captureViewport(page, 'bangkok-review-first-interaction-order-390.png', 390, 844);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/place/bangkok/reviews?review=${FOCUS_ID}&lang=ko`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await waitForReviewList(page);
+    await expect.poll(async () => (await reviewOrder(page))[0], { timeout: 15_000 }).toBe(FOCUS_ID);
+    const wideCard = page.locator(`[data-review-id="${FOCUS_ID}"]`);
+    const wideRoot = page.locator('[data-place-reviews-scroll-root]');
+    await wideRoot.evaluate((el) => {
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+    });
+    await expect.poll(async () => (await reviewOrder(page))[0]).toBe(FOCUS_ID);
+    const wideToggle = wideCard.locator('[data-review-expand-toggle]');
+    await wideToggle.click();
+    await expect(wideToggle).toHaveAttribute('aria-expanded', 'false');
+    await captureViewport(page, 'bangkok-review-first-interaction-order-1280.png', 1280, 800);
   });
 
   test('focused collapse → scroll → re-expand keeps scrollY within tolerance', async ({ page }) => {
