@@ -249,8 +249,13 @@ test.describe('logbook my records flag on', () => {
       );
     });
     await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+    const myRecordsCta = page.getByTestId('logbook-my-records-cta');
+    await expect(myRecordsCta).toHaveAttribute('aria-pressed', 'true');
+    await expect(myRecordsCta).toHaveClass(/bg-blue-600/);
+    await expect(myRecordsCta).toHaveClass(/text-white/);
     await expect(page.getByRole('heading', { name: '메롱' }).or(page.getByText('메롱'))).toBeVisible();
     await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await shot(page, 'my-records-selected');
     await expect(page.getByTestId('logbook-my-records-write')).toHaveText(/기록 남기기/);
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
@@ -285,11 +290,13 @@ test.describe('logbook my records flag on', () => {
       return route.fallback();
     });
     await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('기록된 여정이 없습니다.')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('아직 남긴 기록이 없어요')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('기록된 여정이 없습니다.')).toHaveCount(0);
     await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
     await expect(page.getByTestId('logbook-my-records-login')).toHaveCount(0);
     await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe('mine');
+    await shot(page, 'empty-my-records');
     await page.waitForTimeout(1000);
     await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
   });
@@ -314,6 +321,9 @@ test.describe('logbook my records flag on', () => {
     });
     await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('logbook-my-records-login')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('로그인하면 내 기록을 볼 수 있어요')).toHaveCount(1);
+    await expect(page.getByText('로그인 후 내가 남긴 기록 목록으로 돌아옵니다.')).toHaveCount(0);
+    await shot(page, 'logged-out-mine-guide');
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
     await expect(page.getByText('메롱')).toHaveCount(0);

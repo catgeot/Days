@@ -2532,6 +2532,7 @@
       "viewColumn": "1 col",
       "viewGroup": "Entry layout",
       "emptyTitle": "No journeys logged yet.",
+      "emptyTitleMyRecords": "You have not posted any records yet.",
       "emptyBody": "Write your first story.",
       "emptyCta": "Create new entry",
       "noResults": "No memories found for \"{{term}}\".",

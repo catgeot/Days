@@ -218,7 +218,7 @@ const Dashboard = () => {
                 {isPublicMode
                   ? publicSubtitle
                   : mineLoginNotice
-                    ? t('logbook.dashboard.mineLoginTitle')
+                    ? null
                     : loading
                       ? t('logbook.dashboard.syncing')
                       : t('logbook.dashboard.countPrivate', { count: reports.length })}
@@ -267,7 +267,12 @@ const Dashboard = () => {
                 type="button"
                 data-testid="logbook-my-records-cta"
                 onClick={handleOpenMyRecords}
-                className="flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
+                aria-pressed={!isPublicMode}
+                className={`flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold transition-colors active:scale-[0.98] ${
+                  !isPublicMode
+                    ? 'bg-blue-600 border border-blue-600 text-white shadow-sm hover:bg-blue-700 hover:border-blue-700'
+                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300'
+                }`}
               >
                 <BookOpen size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
                 <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
@@ -358,7 +363,6 @@ const Dashboard = () => {
             className="rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm"
           >
             <p className="text-lg font-bold text-gray-900">{t('logbook.dashboard.mineLoginTitle')}</p>
-            <p className="mt-2 text-sm text-gray-500">{t('logbook.dashboard.mineLoginBody')}</p>
             <button
               type="button"
               data-testid="logbook-my-records-login-button"
