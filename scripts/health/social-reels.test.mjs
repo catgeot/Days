@@ -10,7 +10,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
-const FLAG_OFF_HTML_SHA256 = '1978da6690b0804d699460bfb7f77e8afa620741b1fdd59de28fd4e67f5290d6';
+const FLAG_OFF_HTML_SHA256 = '32766f362b449503aac584cf2259e62fd583d75ca5b5084aee61968e12f88afa';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -615,6 +615,8 @@ test('player order, credit, place target, poster preload, and one video element'
   assert.equal(document.querySelector('[data-testid="social-reel-place-name"]').textContent, '새 릴스');
   assert.equal(document.querySelector('[data-testid="social-reel-place"]').textContent, '이 여행지 보기');
   assert.doesNotMatch(document.querySelector('[data-testid="social-reel-place"]').className, /\bh-12\b/);
+  assert.match(document.querySelector('[data-testid="social-reel-place"]').className, /min-h-6/);
+  assert.equal(chrome.querySelector('[aria-hidden="true"]'), null);
   assert.equal(document.querySelector('[data-testid="social-reel-place"]').getAttribute('href'), '/place/jeju-new');
   assert.equal(document.querySelector('[data-testid="social-reel-like"]'), null);
   assert.equal(document.querySelector('[data-testid="social-reel-comment"]'), null);
