@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../../shared/api/supabase';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { stashAuthOAuthPostLoginPath } from '../../../shared/Auth/authOAuthPostLoginStorage.js';
+import { isGateoLogbookMyRecordsEnabled } from '../../../shared/gateoFeatureFlags.js';
 
 import HomeButton from './HomeButton';
 import UserProfile from './UserProfile';
@@ -14,6 +16,15 @@ const Sidebar = ({ user }) => {
   const [isSlideOpen, setIsSlideOpen] = useState(false);
 
   const navigate = useNavigate();
+  const myRecordsEnabled = isGateoLogbookMyRecordsEnabled();
+  const myRecordsPath = '/blog?tab=mine';
+
+  const openMyRecords = () => navigate(myRecordsPath);
+
+  const loginToMyRecords = () => {
+    stashAuthOAuthPostLoginPath(myRecordsPath);
+    navigate('/auth/login', { state: { from: myRecordsPath } });
+  };
 
   useEffect(() => {
     const loadSlides = async () => {
@@ -76,12 +87,25 @@ const Sidebar = ({ user }) => {
           ) : (
             <div className="p-4 border-t border-gray-100">
               <div className="bg-gray-50 rounded-2xl border border-gray-200 p-5 text-center flex flex-col items-center">
-                <h4 className="text-[13px] font-bold text-gray-800 mb-2">{t('logbook.sidebar.travelLogTitle')}</h4>
+                {myRecordsEnabled ? (
+                  <button
+                    type="button"
+                    data-testid="logbook-sidebar-my-records"
+                    onClick={openMyRecords}
+                    className="text-[13px] font-bold text-gray-800 mb-2"
+                  >
+                    {t('logbook.sidebar.travelLogTitle')}
+                  </button>
+                ) : (
+                  <h4 className="text-[13px] font-bold text-gray-800 mb-2">{t('logbook.sidebar.travelLogTitle')}</h4>
+                )}
                 <p className="text-[11px] text-gray-600 mb-5 leading-relaxed break-keep">
                   {t('logbook.sidebar.travelLogBody')}
                 </p>
                 <button
-                  onClick={() => navigate('/auth/login')}
+                  type="button"
+                  data-testid={myRecordsEnabled ? 'logbook-sidebar-my-records-login' : undefined}
+                  onClick={myRecordsEnabled ? loginToMyRecords : () => navigate('/auth/login')}
                   className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all shadow-sm active:scale-95"
                 >
                   {t('logbook.common.loginSignup')}

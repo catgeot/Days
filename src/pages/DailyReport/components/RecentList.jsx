@@ -140,7 +140,7 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
   );
 }
 
-const RecentList = ({ reports, loading, isPublicMode }) => {
+const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWrite }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -287,12 +287,23 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
             <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6 text-gray-400 border border-gray-200"><ClipboardList size={40} /></div>
             <p className="text-gray-900 font-bold text-xl mb-2">{t('logbook.recentList.emptyTitle')}</p>
             <p className="text-gray-500 text-sm mb-8 font-medium">{t('logbook.recentList.emptyBody')}</p>
-            <button
-              onClick={() => navigate('/blog/write')}
-              className="flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-100 px-8 py-4 rounded-full font-bold border border-blue-200 transition-all shadow-sm hover:shadow-md"
-            >
-              <PenTool size={18} /> {t('logbook.recentList.emptyCta')}
-            </button>
+            {writeInList ? (
+              <button
+                type="button"
+                data-testid="logbook-my-records-write"
+                onClick={() => (onWrite ? onWrite() : navigate('/blog/write'))}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                <PenTool size={16} aria-hidden /> {t('logbook.dashboard.write')}
+              </button>
+            ) : (
+              <button
+                onClick={() => navigate('/blog/write')}
+                className="flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-100 px-8 py-4 rounded-full font-bold border border-blue-200 transition-all shadow-sm hover:shadow-md"
+              >
+                <PenTool size={18} /> {t('logbook.recentList.emptyCta')}
+              </button>
+            )}
           </div>
         ) : filteredReports.length === 0 ? (
           <div className="text-center py-20 text-gray-500">
@@ -314,6 +325,17 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
             </button>
           </div>
         ) : (
+          <>
+          {writeInList ? (
+            <button
+              type="button"
+              data-testid="logbook-my-records-write"
+              onClick={() => (onWrite ? onWrite() : navigate('/blog/write'))}
+              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              <PenTool size={16} aria-hidden /> {t('logbook.dashboard.write')}
+            </button>
+          ) : null}
           <div
             data-logbook-feed-grid
             data-logbook-feed-view={viewMode}
@@ -517,6 +539,7 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
             );
             })}
           </div>
+          </>
         )}
       </div>
 

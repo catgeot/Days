@@ -8,6 +8,7 @@ import {
   OWNER_ID,
   REPORT_ID,
   installLogbookReportRoutes,
+  mockAuthSession,
   seedAuthSession,
 } from './fixtures/logbook-owner-edit-mocks.js';
 
@@ -163,6 +164,19 @@ test.describe('logbook default explore feed', () => {
     await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute('aria-expanded', 'true');
   });
 
+  test('flag off sidebar login does not return to tab=mine', async ({ page }) => {
+    await installLogbookReportRoutes(page, null);
+    await stubReviewPhotos(page);
+    await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('logbook-write-cta')).toBeVisible({ timeout: 30_000 });
+    if ((page.viewportSize()?.width ?? 0) < 1024) return;
+
+    await page.getByRole('button', { name: '로그인 / 회원가입' }).click();
+    await expect(page).toHaveURL(/\/auth\/login/);
+    const from = await page.evaluate(() => history.state?.usr?.from ?? null);
+    expect(from).not.toBe('/blog?tab=mine');
+  });
+
   test('GA4 logbook_tab_select and logbook_write_click fire once per click, not on load', async ({ page }) => {
     await openLoggedInBlog(page);
     await expect(page.getByTestId('logbook-official-review-hub-toggle')).toBeVisible({ timeout: 30_000 });
@@ -200,5 +214,173 @@ test.describe('logbook default explore feed', () => {
     await expect(page.getByRole('heading', { name: '메롱' })).toBeVisible({ timeout: 30_000 });
     await page.locator('[data-logbook-detail-back]').click();
     await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+  });
+});
+
+test.describe('logbook my records flag on', () => {
+  test.use({ baseURL: 'http://127.0.0.1:5225' });
+
+  test('feed has no tab row, chips stay, and 내 기록 opens the list', async ({ page }) => {
+    await openLoggedInBlog(page);
+
+    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('logbook-write-cta')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-feed-branch-review')).toBeVisible();
+    await expect(page.getByTestId('logbook-feed-branch-travelogue')).toBeVisible();
+    await expect(page.getByRole('button', { name: '추천' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '달력' })).toBeVisible();
+
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-logbook-main-scroll]');
+      const child = el?.firstElementChild;
+      if (child instanceof HTMLElement) child.style.minHeight = '2400px';
+      if (el instanceof HTMLElement) el.scrollTop = 360;
+    });
+    const before = await page.evaluate(() => {
+      const el = document.querySelector('[data-logbook-main-scroll]');
+      return el instanceof HTMLElement ? el.scrollTop : 0;
+    });
+    expect(before).toBeGreaterThan(300);
+
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="logbook-my-records-cta"]')?.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true }),
+      );
+    });
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+    await expect(page.getByRole('heading', { name: '메롱' }).or(page.getByText('메롱'))).toBeVisible();
+    await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await expect(page.getByTestId('logbook-my-records-write')).toHaveText(/기록 남기기/);
+    await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('logbook-view-explore-feed')).toHaveText('탐험 피드 보기');
+    if (before > 0) {
+      await expect.poll(() => page.evaluate(() => {
+        const el = document.querySelector('[data-logbook-main-scroll]');
+        return el instanceof HTMLElement ? el.scrollTop : 0;
+      })).toBeGreaterThan(300);
+    }
+
+    await page.getByTestId('logbook-my-records-write').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/blog/write');
+
+    await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('메롱')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('logbook-view-explore-feed').click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
+    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toBeVisible();
+    await expect(page.getByTestId('logbook-view-explore-feed')).toHaveCount(0);
+  });
+
+  test('zero records stays on the list and does not open write', async ({ page }) => {
+    await installGtagProbe(page);
+    await seedAuthSession(page, OWNER_ID);
+    await installLogbookReportRoutes(page, OWNER_ID);
+    await page.route('**/rest/v1/reports**', (route) => {
+      const url = new URL(route.request().url());
+      if (route.request().method() === 'GET' && !url.searchParams.get('id') && url.searchParams.get('user_id')) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      }
+      return route.fallback();
+    });
+    await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('기록된 여정이 없습니다.')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await expect(page.getByTestId('logbook-my-records-login')).toHaveCount(0);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
+    await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe('mine');
+    await page.waitForTimeout(1000);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
+  });
+
+  test('logged-out tab=mine shows a login notice and returns after mock login', async ({ page }) => {
+    const dialogs = [];
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.message());
+      return dialog.dismiss();
+    });
+    await installLogbookReportRoutes(page, OWNER_ID);
+    await page.route('**/auth/v1/token**', (route) => {
+      const url = route.request().url();
+      if (route.request().method() === 'POST' && url.includes('grant_type=password')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(mockAuthSession(OWNER_ID)),
+        });
+      }
+      return route.fallback();
+    });
+    await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('logbook-my-records-login')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
+    await expect(page.getByText('메롱')).toHaveCount(0);
+
+    await page.getByTestId('logbook-my-records-login-button').click();
+    await expect(page).toHaveURL(/\/auth\/login/);
+    const from = await page.evaluate(() => history.state?.usr?.from ?? null);
+    expect(from).toBe('/blog?tab=mine');
+    const stashed = await page.evaluate(() => sessionStorage.getItem('gateo:auth-oauth-post-login'));
+    expect(JSON.parse(stashed).path).toBe('/blog?tab=mine');
+
+    await page.getByPlaceholder('name@example.com').fill('e2e@example.com');
+    await page.getByPlaceholder('••••••••').fill('e2e-password');
+    await page.getByRole('button', { name: '로그인', exact: true }).click();
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/, { timeout: 30_000 });
+    await expect(page.getByTestId('logbook-my-records-login')).toHaveCount(0);
+    await expect(page.getByText('메롱')).toBeVisible();
+    expect(dialogs).toEqual([]);
+  });
+
+  test('detail back and save land on my records', async ({ page }) => {
+    const dialogs = [];
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.message());
+      return dialog.dismiss();
+    });
+    await seedAuthSession(page, OWNER_ID);
+    await installLogbookReportRoutes(page, OWNER_ID);
+    await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('메롱')).toBeVisible({ timeout: 30_000 });
+    await page.getByText('메롱').click();
+    await expect(page).toHaveURL(new RegExp(`/blog/${REPORT_ID}`));
+    await page.locator('[data-logbook-detail-back]').click();
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+    await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '탐험 피드', exact: true })).toHaveCount(0);
+
+    await page.goto('/blog/write', { waitUntil: 'domcontentloaded' });
+    await page.getByPlaceholder('이번 여정을 한 문장으로 정의한다면?').fill('목업 저장 기록');
+    await page.getByRole('button', { name: 'GATEO에 저장' }).click();
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/, { timeout: 30_000 });
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
+    await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await expect(page.getByTestId('logbook-view-explore-feed')).toBeVisible();
+    expect(dialogs).toEqual([]);
+  });
+
+  test('1280 sidebar entry and login return to my records', async ({ page }) => {
+    await installLogbookReportRoutes(page, null);
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByTestId('logbook-my-records-cta')).toBeVisible({ timeout: 30_000 });
+      return;
+    }
+    await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('logbook-sidebar-my-records')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('logbook-sidebar-my-records').click();
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+    await expect(page.getByTestId('logbook-my-records-login')).toBeVisible();
+
+    await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('logbook-sidebar-my-records-login').click();
+    await expect(page).toHaveURL(/\/auth\/login/);
+    const from = await page.evaluate(() => history.state?.usr?.from ?? null);
+    expect(from).toBe('/blog?tab=mine');
+    const stashed = await page.evaluate(() => sessionStorage.getItem('gateo:auth-oauth-post-login'));
+    expect(JSON.parse(stashed).path).toBe('/blog?tab=mine');
   });
 });

@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { PenTool, Globe, Sparkles, Calendar } from 'lucide-react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PenTool, BookOpen, Globe, Sparkles, Calendar } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { sanitizeAuthPostLoginPath } from '../../shared/Auth/authPostLoginPath.js';
+import { stashAuthOAuthPostLoginPath } from '../../shared/Auth/authOAuthPostLoginStorage.js';
+import { isGateoLogbookMyRecordsEnabled } from '../../shared/gateoFeatureFlags.js';
 
 import SEO from '../../components/SEO';
 import AICurationCard from './components/AICurationCard';
@@ -22,10 +25,31 @@ import {
 } from '../../logbookOfficialReviews/logbookFeedBranch.js';
 import { resolveLogbookPublicDashboardSubtitle } from './logbookPublicDashboardSubtitle.js';
 
+const MY_RECORDS_PATH = '/blog?tab=mine';
+
+function readLogbookMainScrollTop() {
+  const scroller = document.querySelector('[data-logbook-main-scroll]');
+  return scroller instanceof HTMLElement ? scroller.scrollTop : 0;
+}
+
 const Dashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const heldMainScrollRef = useRef(0);
+
+  useLayoutEffect(() => {
+    const top = heldMainScrollRef.current;
+    if (top <= 0) return undefined;
+    const apply = () => {
+      const el = document.querySelector('[data-logbook-main-scroll]');
+      if (el instanceof HTMLElement) el.scrollTop = top;
+    };
+    apply();
+    const raf = requestAnimationFrame(apply);
+    heldMainScrollRef.current = 0;
+    return () => cancelAnimationFrame(raf);
+  });
   const locationFilter = searchParams.get('location');
   const blogPlaceFilterActive = Boolean(logbookPlaceKey(locationFilter));
   const feedType = parseLogbookFeedType(searchParams);
@@ -87,11 +111,51 @@ const Dashboard = () => {
       t,
     });
 
+  const myRecordsEnabled = isGateoLogbookMyRecordsEnabled();
+  const showMyRecords = myRecordsEnabled && !isPublicMode;
+  const mineLoginNotice = showMyRecords && !loading && !user;
+
   const handleWriteClick = () => {
     trackEvent('logbook_write_click', {
       tab: isPublicMode ? 'public' : 'mine',
     });
     navigate('/blog/write');
+  };
+
+  const handleOpenMyRecords = () => {
+    heldMainScrollRef.current = readLogbookMainScrollTop();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('tab', 'mine');
+      return next;
+    });
+    trackEvent('logbook_tab_select', {
+      tab: 'mine',
+      logged_in: Boolean(user),
+    });
+  };
+
+  const handleViewExploreFeed = () => {
+    heldMainScrollRef.current = readLogbookMainScrollTop();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('tab');
+      return next;
+    });
+    trackEvent('logbook_tab_select', {
+      tab: 'public',
+      logged_in: Boolean(user),
+    });
+  };
+
+  const handleMineLogin = () => {
+    const returnTo = sanitizeAuthPostLoginPath(
+      `${window.location.pathname}${window.location.search}`,
+      MY_RECORDS_PATH,
+    );
+    const target = returnTo.includes('tab=mine') ? returnTo : MY_RECORDS_PATH;
+    stashAuthOAuthPostLoginPath(target);
+    navigate('/auth/login', { state: { from: target } });
   };
 
   const handleFeedTypeChange = (nextType) => {
@@ -107,7 +171,12 @@ const Dashboard = () => {
     <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
   ) : null;
   const travelogues = showTravelogues ? (
-    <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
+    <RecentList reports={reports || []}
+      loading={loading}
+      isPublicMode={isPublicMode}
+      writeInList={showMyRecords && Boolean(user)}
+      onWrite={handleWriteClick}
+    />
   ) : null;
   const placeFilterLeads = isPublicMode && blogPlaceFilterActive && feedType === '';
 
@@ -148,13 +217,27 @@ const Dashboard = () => {
               <p className="text-gray-500 mt-1.5 text-sm font-medium flex flex-wrap gap-2 items-center">
                 {isPublicMode
                   ? publicSubtitle
-                  : loading
-                    ? t('logbook.dashboard.syncing')
-                    : t('logbook.dashboard.countPrivate', { count: reports.length })}
+                  : mineLoginNotice
+                    ? t('logbook.dashboard.mineLoginTitle')
+                    : loading
+                      ? t('logbook.dashboard.syncing')
+                      : t('logbook.dashboard.countPrivate', { count: reports.length })}
               </p>
             </div>
 
-            {user && (
+            {showMyRecords ? (
+              <button
+                type="button"
+                data-testid="logbook-view-explore-feed"
+                onClick={handleViewExploreFeed}
+                className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-blue-600 hover:text-blue-700"
+              >
+                <Globe size={16} className="shrink-0" aria-hidden />
+                <span>{t('logbook.dashboard.viewExploreFeed')}</span>
+              </button>
+            ) : null}
+
+            {!myRecordsEnabled && user && (
               <div className="flex bg-gray-100 p-1 rounded-lg ml-0 sm:ml-4">
                 <button
                   onClick={() => handleTabChange('public')}
@@ -179,17 +262,31 @@ const Dashboard = () => {
           </div>
 
           <div className="flex flex-nowrap items-center gap-1.5 sm:gap-3 w-full lg:w-auto min-w-0">
-            <button
-              type="button"
-              data-testid="logbook-write-cta"
-              onClick={handleWriteClick}
-              className="flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
-            >
-              <PenTool size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
-              <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
-                {t('logbook.dashboard.write')}
-              </span>
-            </button>
+            {myRecordsEnabled ? (
+              <button
+                type="button"
+                data-testid="logbook-my-records-cta"
+                onClick={handleOpenMyRecords}
+                className="flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
+              >
+                <BookOpen size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
+                <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
+                  {t('logbook.dashboard.tabMine')}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="logbook-write-cta"
+                onClick={handleWriteClick}
+                className="flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
+              >
+                <PenTool size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
+                <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
+                  {t('logbook.dashboard.write')}
+                </span>
+              </button>
+            )}
 
             <button
               onClick={handleCurationToggle}
@@ -255,7 +352,23 @@ const Dashboard = () => {
           />
         ) : null}
 
-        {placeFilterLeads ? (
+        {mineLoginNotice ? (
+          <div
+            data-testid="logbook-my-records-login"
+            className="rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm"
+          >
+            <p className="text-lg font-bold text-gray-900">{t('logbook.dashboard.mineLoginTitle')}</p>
+            <p className="mt-2 text-sm text-gray-500">{t('logbook.dashboard.mineLoginBody')}</p>
+            <button
+              type="button"
+              data-testid="logbook-my-records-login-button"
+              onClick={handleMineLogin}
+              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              {t('logbook.common.loginSignup')}
+            </button>
+          </div>
+        ) : placeFilterLeads ? (
           <>
             {travelogues}
             {reviewHub}

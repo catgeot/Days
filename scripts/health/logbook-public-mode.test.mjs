@@ -56,6 +56,13 @@ test('tab=mine without a session starts on the explore feed', () => {
   assert.equal(initialLogbookPublicMode('?tab=mine&lang=ko', null), true);
 });
 
+test('my-records flag keeps a logged-out tab=mine off the explore feed', () => {
+  assert.equal(initialLogbookPublicMode('?tab=mine', memoryStorage({}), true), false);
+  assert.equal(initialLogbookPublicMode('?tab=mine&lang=ko', null, true), false);
+  assert.equal(initialLogbookPublicMode('', memoryStorage({}), true), true);
+  assert.equal(initialLogbookPublicMode('?tab=public', memoryStorage({}), true), true);
+});
+
 test('an unknown tab with a session starts on the explore feed', () => {
   const storage = memoryStorage({
     'sb-example-auth-token': JSON.stringify({ access_token: 'a', user: { id: 'u1' } }),
