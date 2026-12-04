@@ -1,28 +1,11 @@
 import React from 'react';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { verifiedFactSlots } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
-import { useVisitStories } from '../hooks/useVisitStories';
+import { useVisitStoriesConsumer } from '../hooks/VisitStoriesContext.jsx';
 import PlaceVerifiedFacts, { PlaceVisitStories } from './PlaceVerifiedFacts';
+import { computeGalleryFactsAndStoriesVisibility } from './placeGalleryFactsAndStoriesVisibility.js';
 
-export function computeGalleryFactsAndStoriesVisibility({
-  hasFacts,
-  stories,
-  isLoading,
-  hasVerifiedFactsCard,
-  storiesLoadingShellInLeftOverview = false,
-}) {
-  const hasStories = Boolean(!isLoading && stories.length > 0);
-  const showStoriesLoadingShell = Boolean(
-    storiesLoadingShellInLeftOverview && hasVerifiedFactsCard && isLoading,
-  );
-  const showStoriesBlock = hasStories || showStoriesLoadingShell;
-  return {
-    hasStories,
-    showStoriesLoadingShell,
-    showStoriesBlock,
-    shouldRender: hasFacts || showStoriesBlock,
-  };
-}
+export { computeGalleryFactsAndStoriesVisibility };
 
 /**
  * Gallery «현지 정보» + «다녀온 이야기» — single mount (no duplicate #facts/#stories).
@@ -33,20 +16,25 @@ export default function PlaceGalleryFactsAndStories({
   className = '',
   sectionClassName = '',
   wrapperClassName = '',
-  /** Flag ON + lg left overview only — gallery/mobile stay main (no row while loading). */
-  storiesLoadingShellInLeftOverview = false,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
   const hasFacts = filled.length > 0;
-  const { stories, isLoading } = useVisitStories(location);
+  const {
+    stories,
+    isLoading,
+    reviewsLoading,
+    reviewCount,
+    reviewsCountHint,
+  } = useVisitStoriesConsumer();
   const { showStoriesBlock, showStoriesLoadingShell, shouldRender } =
     computeGalleryFactsAndStoriesVisibility({
       hasFacts,
       stories,
       isLoading,
-      hasVerifiedFactsCard: Boolean(card),
-      storiesLoadingShellInLeftOverview,
+      reviewsLoading,
+      reviewCount,
+      reviewsCountHint,
     });
 
   if (!shouldRender) return null;
@@ -63,6 +51,9 @@ export default function PlaceGalleryFactsAndStories({
           stories={stories}
           isLoading={isLoading}
           showLoadingShell={showStoriesLoadingShell}
+          reviewsFetchLoading={reviewsLoading}
+          fetchedReviewCount={reviewCount}
+          reviewsCountHint={reviewsCountHint}
         />
       ) : null}
     </>

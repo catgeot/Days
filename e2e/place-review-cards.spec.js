@@ -69,6 +69,15 @@ const SAPPORO = [
 
 const PRAGUE_THREE = PRAGUE.slice(0, 3);
 
+const SUNCHEON_BAY = [
+  review('sun-1', 'suncheon-bay-wetland', '순천만 갈대숲 산책로가 길지만 끝이 평온해요', {
+    editorial: true,
+    persona: '느린산책',
+    at: '2026-08-15T00:00:00.000Z',
+    photo: true,
+  }),
+];
+
 const KHAO_LAK = [
   review('kl-1', 'khao-lak', '완안칸에서 시작하는 남부 태국 한 끼', {
     editorial: true,
@@ -104,7 +113,7 @@ function travelogueReport(placeSlug, slug, title, locationKo) {
 const TRAVELOGUE_REPORTS = [
   travelogueReport('prague', 'prague-travelogue', '새벽 카를교에서 맥주홀까지', '프라하'),
   travelogueReport('taj-mahal', 'taj-mahal-travelogue', '해 뜨기 전의 흰 돔', '타지마할'),
-  travelogueReport('london', 'london-travelogue', '12월 런던, 박물관과 성벽', '런던'),
+  travelogueReport('london', 'london-travelogue', '12월 런던, 박물관과 성벽', '런던 London'),
 ];
 
 const TAJ_REVIEWS = PRAGUE_THREE.map((row, index) => ({
@@ -113,7 +122,7 @@ const TAJ_REVIEWS = PRAGUE_THREE.map((row, index) => ({
   place_slug: 'taj-mahal',
 }));
 
-const ROWS = [...PRAGUE, ...SAPPORO, ...KHAO_LAK, ...TAJ_REVIEWS];
+const ROWS = [...PRAGUE, ...SAPPORO, ...KHAO_LAK, ...TAJ_REVIEWS, ...SUNCHEON_BAY];
 
 function review(id, slug, content, { editorial, persona, name, at, photo }) {
   let images = [];
@@ -183,20 +192,218 @@ function reportsForRequest(url) {
   return TRAVELOGUE_REPORTS;
 }
 
-async function installReviewMocks(page, { emptySlug } = {}) {
+const PRAGUE_GALLERY_ROW = [{
+  place_id: 'prague',
+  gallery_urls: [{
+    id: 'e2e-prague-gallery-1',
+    width: 400,
+    height: 520,
+    urls: {
+      regular: 'https://images.unsplash.com/photo-e2e-prague-gallery?w=800',
+      small: 'https://images.unsplash.com/photo-e2e-prague-gallery?w=400',
+    },
+  }],
+}];
+
+const SUNCHEON_GALLERY_ROW = [{
+  place_id: 'suncheon-bay-wetland',
+  gallery_urls: [{
+    id: 'e2e-suncheon-gallery-1',
+    width: 400,
+    height: 520,
+    urls: {
+      regular: 'https://images.unsplash.com/photo-e2e-suncheon-gallery?w=800',
+      small: 'https://images.unsplash.com/photo-e2e-suncheon-gallery?w=400',
+    },
+  }],
+}];
+
+function maxTopRange(samples, key) {
+  const tops = samples.map((row) => row[key]).filter((v) => v != null && Number.isFinite(v));
+  if (tops.length < 2) return tops.length ? 0 : null;
+  return Math.max(...tops) - Math.min(...tops);
+}
+
+function visitStorySkeletonVariantsDuringLoad(series) {
+  return series
+    .filter((row) => row.visitStorySkeleton || row.storiesLoading)
+    .map((row) => row.visitStorySkeletonVariant)
+    .filter((variant) => variant === 'compact' || variant === 'cards' || variant === 'unknown' || variant === 'pending');
+}
+
+function expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant = false } = {}) {
+  const loadingRows = series.filter((row) => row.visitStorySkeleton || row.storiesLoading);
+  const variants = visitStorySkeletonVariantsDuringLoad(series);
+  if (forbidCardsVariant) {
+    expect(variants).not.toContain('cards');
+  }
+  expect(new Set(variants).size).toBeLessThanOrEqual(1);
+}
+
+async function readGalleryColumnAnchorRow(page) {
+  return page.evaluate(() => {
+    const scroller = document.querySelector('[data-place-gallery-scroll]');
+    if (!scroller) return null;
+    const loader = scroller.querySelector('[data-place-gallery-loading-status]');
+    const tile = scroller.querySelector('img[alt^="place-img"]') || scroller.querySelector('.columns-2 img');
+    const stories = scroller.querySelector('[data-visit-stories]');
+    return {
+      loaderTop: loader ? Math.round(loader.getBoundingClientRect().top) : null,
+      tileTop: tile ? Math.round(tile.getBoundingClientRect().top) : null,
+      storiesInGallery: Boolean(stories && scroller.contains(stories)),
+      storiesLoading: Boolean(scroller.querySelector('[data-visit-stories-loading="true"]')),
+      travelogueLoading: Boolean(scroller.querySelector('[data-place-travelogue-loading="true"]')),
+      visitStorySkeleton: Boolean(scroller.querySelector('[data-visit-story-skeleton]')),
+      visitStorySkeletonVariant:
+        scroller.querySelector('[data-visit-story-skeleton]')?.getAttribute('data-visit-story-skeleton') || null,
+      travelogueSkeleton: Boolean(scroller.querySelector('[data-place-travelogue-skeleton]')),
+      travelogueSkeletonVariant:
+        scroller.querySelector('[data-place-travelogue-skeleton]')?.getAttribute('data-place-travelogue-skeleton') || null,
+      reviewCardCount: scroller.querySelectorAll('[data-visit-story-kind="review"]').length,
+    };
+  });
+}
+
+function expectNoTravelogueSkeletonHeightAlternation(series) {
+  const loadingRows = series.filter((row) => row.travelogueSkeleton || row.travelogueLoading);
+  const variants = loadingRows
+    .map((row) => row.travelogueSkeletonVariant)
+    .filter((variant) => variant === 'compact' || variant === 'card');
+  expect(new Set(variants).size).toBeLessThanOrEqual(1);
+}
+
+function placeReviewRowsForSlug(slug, emptyReviewSlugs = []) {
+  return emptyReviewSlugs.includes(slug)
+    ? []
+    : ROWS.filter((row) => row.place_slug === slug);
+}
+
+function isPlaceReviewCountProbeRequest(request) {
+  const url = request.url();
+  if (!url.includes('/rest/v1/place_reviews')) return false;
+  const parsed = new URL(url);
+  const select = (parsed.searchParams.get('select') || '').replace(/\s/g, '');
+  if (select !== 'id') return false;
+  return parsed.searchParams.get('limit') === '1' && !parsed.searchParams.get('order');
+}
+
+async function clearPlaceCountCaches(page) {
+  await page.addInitScript(() => {
+    try {
+      Object.keys(sessionStorage).forEach((key) => {
+        if (key.startsWith('gateo:place-review-hint:') || key.startsWith('gateo:place-travelogue-hint:')) {
+          sessionStorage.removeItem(key);
+        }
+      });
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+async function captureGalleryLayoutDuringNavigation(page, gotoUrl, { intervalMs, durationMs }) {
+  const series = [];
+  const navigation = page.goto(gotoUrl, { waitUntil: 'domcontentloaded' });
+  const deadline = Date.now() + durationMs;
+  while (Date.now() < deadline) {
+    try {
+      const row = await readGalleryColumnAnchorRow(page);
+      if (row) series.push({ ...row, at: Date.now() });
+    } catch {
+      /* navigation tears down execution context */
+    }
+    await page.waitForTimeout(intervalMs);
+  }
+  await navigation;
+  return series;
+}
+
+async function seedPlaceReviewCountHint(page, slug, hint) {
+  const value = hint >= 1 ? '1' : '0';
+  await page.addInitScript(({ placeSlug, stored }) => {
+    try {
+      sessionStorage.setItem(`gateo:place-review-hint:${placeSlug}`, stored);
+    } catch {
+      /* ignore */
+    }
+  }, { placeSlug: slug, stored: value });
+}
+
+async function seedPlaceTravelogueCountHint(page, slug, hint) {
+  const value = hint >= 1 ? '1' : '0';
+  await page.addInitScript(({ placeSlug, stored }) => {
+    try {
+      sessionStorage.setItem(`gateo:place-travelogue-hint:${placeSlug}`, stored);
+    } catch {
+      /* ignore */
+    }
+  }, { placeSlug: slug, stored: value });
+}
+
+async function installDelayedPlaceMocks(page, {
+  reviewDelayMs,
+  reportDelayMs,
+  countProbeDelayMs = 0,
+  galleryDelayMs = 0,
+  galleryRow = PRAGUE_GALLERY_ROW,
+  emptyReviewSlugs = [],
+  probeCounters = null,
+} = {}) {
+  const counters = probeCounters || { reviewCountGets: 0 };
+  await page.route('**/rest/v1/place_stats**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+    if (galleryDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(galleryRow),
+    });
+  });
+
   await page.route('**/rest/v1/**', async (route) => {
     const url = route.request().url();
     if (url.includes('/rest/v1/place_reviews')) {
+      const request = route.request();
       const slug = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
-      if (emptySlug && slug === emptySlug) {
+      const rows = placeReviewRowsForSlug(slug, emptyReviewSlugs);
+      if (isPlaceReviewCountProbeRequest(request)) {
+        counters.reviewCountGets += 1;
+        if (countProbeDelayMs > 0) {
+          await new Promise((resolve) => { setTimeout(resolve, countProbeDelayMs); });
+        }
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: '[]',
+          body: JSON.stringify(rows.slice(0, 1).map((row) => ({ id: row.id }))),
         });
         return;
       }
-      const body = ROWS.filter((row) => row.place_slug === slug);
+      if (reviewDelayMs > 0) {
+        await new Promise((resolve) => { setTimeout(resolve, reviewDelayMs); });
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(rows),
+      });
+      return;
+    }
+    if (url.includes('/rest/v1/reports')) {
+      if (reportDelayMs > 0) {
+        await new Promise((resolve) => { setTimeout(resolve, reportDelayMs); });
+      }
+      let body = reportsForRequest(url);
+      if (!body.length) {
+        const slugParam = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+        if (slugParam) {
+          body = TRAVELOGUE_REPORTS.filter((row) => row.place_slug === slugParam);
+        }
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -204,8 +411,49 @@ async function installReviewMocks(page, { emptySlug } = {}) {
       });
       return;
     }
+    await route.continue();
+  });
+
+  await page.route('https://invalid.gateo.example/**', (route) => route.abort());
+  await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    body: PNG,
+  }));
+}
+
+async function installReviewMocks(page, { emptySlug } = {}) {
+  await page.route('**/rest/v1/**', async (route) => {
+    const url = route.request().url();
+    if (url.includes('/rest/v1/place_reviews')) {
+      const request = route.request();
+      const slug = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+      const rows = emptySlug && slug === emptySlug
+        ? []
+        : ROWS.filter((row) => row.place_slug === slug);
+      if (isPlaceReviewCountProbeRequest(request)) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(rows.slice(0, 1).map((row) => ({ id: row.id }))),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(rows),
+      });
+      return;
+    }
     if (url.includes('/rest/v1/reports')) {
-      const body = reportsForRequest(url);
+      let body = reportsForRequest(url);
+      if (!body.length) {
+        const slugParam = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+        if (slugParam) {
+          body = TRAVELOGUE_REPORTS.filter((row) => row.place_slug === slugParam);
+        }
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -435,12 +683,13 @@ test.describe('place visit story cards', () => {
 
   test('런던 390 — 리뷰 0건 + 기행문', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await seedPlaceReviewCountHint(page, 'london', 0);
+    await seedPlaceTravelogueCountHint(page, 'london', 1);
     await installReviewMocks(page, { emptySlug: 'london' });
     await page.goto('/place/london?lang=ko');
     await expect(page.locator('[data-visit-stories]')).toHaveCount(0);
-    const travelogue = page.locator('[data-place-travelogue-card]:visible');
+    const travelogue = page.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])');
     await expect(travelogue).toBeVisible({ timeout: 30_000 });
-    await travelogue.scrollIntoViewIfNeeded();
     if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
       await page.screenshot({
         path: '/opt/cursor/artifacts/place-review-travelogue-london-0-390.png',
@@ -469,5 +718,605 @@ test.describe('place visit story cards', () => {
       });
     }
     await assertNoPageScroll(page, section);
+  });
+
+  test('프라하 1280 — 라이브 레이아웃(갤러리 열) 전 구간 로딩 앵커 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_800;
+    const REPORT_DELAY_MS = 3_400;
+    const GALLERY_DELAY_MS = 600;
+    const SAMPLE_TOTAL_MS = 9_500;
+    const MAX_LOADER_SHIFT_PX = 28;
+    const MAX_TILE_SHIFT_PX = 32;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await seedPlaceReviewCountHint(page, 'prague', 1);
+    await seedPlaceTravelogueCountHint(page, 'prague', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      galleryDelayMs: GALLERY_DELAY_MS,
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toBeVisible({ timeout: 15_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 15_000 });
+
+    const layout = await page.evaluate(() => {
+      const overview = document.querySelector('[data-place-overview-scroll]');
+      const scroller = document.querySelector('[data-place-gallery-scroll]');
+      const leftStories = overview?.querySelector('[data-visit-stories]');
+      const galleryStories = scroller?.querySelector('[data-visit-stories]');
+      return {
+        flagOffLiveColumn: Boolean(scroller && galleryStories && !leftStories),
+      };
+    });
+    expect(layout.flagOffLiveColumn).toBe(true);
+
+    const series = await seriesPromise;
+    expect(series.length).toBeGreaterThan(20);
+
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_LOADER_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_TILE_SHIFT_PX);
+    }
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `1280-live loaderTop range=${loaderShift}px tileTop range=${tileShift}px (n=${series.length})`,
+    });
+
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-gallery-live-layout-prague-1280-loaded.png',
+        clip: { x: 0, y: 0, width: 1280, height: 900 },
+      });
+    }
+  });
+
+  test('프라하 390 — 라이브 레이아웃 전 구간 로딩 앵커 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_400;
+    const REPORT_DELAY_MS = 3_000;
+    const GALLERY_DELAY_MS = 600;
+    const SAMPLE_TOTAL_MS = 8_500;
+    const MAX_LOADER_SHIFT_PX = 28;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedPlaceReviewCountHint(page, 'prague', 1);
+    await seedPlaceTravelogueCountHint(page, 'prague', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      galleryDelayMs: GALLERY_DELAY_MS,
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-gallery-live-layout-prague-390-skeleton.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_LOADER_SHIFT_PX);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `390-live loaderTop range=${loaderShift}px`,
+    });
+
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-gallery-live-layout-prague-390-loaded.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+  });
+
+  test('런던 1280 — 리뷰 0건·기행문 1건: 전 구간 로딩·접힘 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_600;
+    const SAMPLE_TOTAL_MS = 8_000;
+    const MAX_WHOLE_LOAD_SHIFT_PX = 80;
+    const MAX_STORY_COLLAPSE_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await seedPlaceTravelogueCountHint(page, 'london', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      emptyReviewSlugs: ['london'],
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/london?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+
+    const series = await seriesPromise;
+    const hadSkeleton = series.some(
+      (row) => row.visitStorySkeleton
+        || row.storiesLoading
+        || row.storiesInGallery
+        || row.travelogueSkeleton
+        || row.travelogueLoading,
+    );
+    expect(hadSkeleton).toBe(true);
+
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    }
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+
+    await expect(galleryScroll.locator('[data-visit-stories]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+
+    const collapseAt = series.findIndex((row, idx) => (
+      idx > 0
+      && row.storiesInGallery === false
+      && series[idx - 1].storiesInGallery === true
+    ));
+    let collapseShift = null;
+    if (collapseAt > 0) {
+      const before = series[collapseAt - 1];
+      const after = series[collapseAt];
+      if (before.loaderTop != null && after.loaderTop != null) {
+        collapseShift = after.loaderTop - before.loaderTop;
+      }
+    }
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `london-1280-0-review loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px collapse delta=${collapseShift ?? 'n/a'}px skeletonVariants=${[...new Set(visitStorySkeletonVariantsDuringLoad(series))].join('|') || 'none'}`,
+    });
+
+    expect(collapseShift).not.toBeNull();
+    expect(Math.abs(collapseShift)).toBeLessThanOrEqual(MAX_STORY_COLLAPSE_SHIFT_PX);
+  });
+
+  test('런던 390 — 리뷰 0건·기행문 1건: 전 구간 첫 사진·로더 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_600;
+    const SAMPLE_TOTAL_MS = 8_500;
+    const MAX_WHOLE_LOAD_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedPlaceReviewCountHint(page, 'london', 0);
+    await seedPlaceTravelogueCountHint(page, 'london', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      emptyReviewSlugs: ['london'],
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/london?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_WHOLE_LOAD_SHIFT_PX);
+    }
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `london-390-0-review loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px skeletonVariants=${[...new Set(visitStorySkeletonVariantsDuringLoad(series))].join('|') || 'none'}`,
+    });
+
+    await expect(galleryScroll.locator('[data-visit-stories]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+  });
+
+  test('순천만 1280 — 1리뷰·0기행문: 첫 사진·기행문 스켈레톤 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_400;
+    const SAMPLE_TOTAL_MS = 8_500;
+    const MAX_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await seedPlaceReviewCountHint(page, 'suncheon-bay-wetland', 1);
+    await seedPlaceTravelogueCountHint(page, 'suncheon-bay-wetland', 0);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      galleryRow: SUNCHEON_GALLERY_ROW,
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/suncheon-bay-wetland?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
+    }
+    expectNoTravelogueSkeletonHeightAlternation(series);
+    expect(series.some((row) => row.travelogueSkeletonVariant === 'card')).toBe(false);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `suncheon-1280 loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px`,
+    });
+
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]')).toHaveCount(0);
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+  });
+
+  test('순천만 390 — 1리뷰·0기행문: 첫 사진 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_400;
+    const GALLERY_DELAY_MS = 600;
+    const SAMPLE_TOTAL_MS = 11_000;
+    const MAX_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedPlaceReviewCountHint(page, 'suncheon-bay-wetland', 1);
+    await seedPlaceTravelogueCountHint(page, 'suncheon-bay-wetland', 0);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      galleryDelayMs: GALLERY_DELAY_MS,
+      galleryRow: SUNCHEON_GALLERY_ROW,
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/suncheon-bay-wetland?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    const tileShift = maxTopRange(series, 'tileTop');
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
+    }
+    expectNoTravelogueSkeletonHeightAlternation(series);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `suncheon-390 tileTop range=${tileShift}px loaderTop range=${loaderShift ?? 'n/a'}px`,
+    });
+  });
+
+  test('암스테르담 1280 — generic 0리뷰(런던 아님): 카드 스켈레톤 없음·로더 안정(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const REVIEW_DELAY_MS = 2_200;
+    const REPORT_DELAY_MS = 3_200;
+    const SAMPLE_TOTAL_MS = 8_000;
+    const MAX_SHIFT_PX = 80;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await seedPlaceReviewCountHint(page, 'amsterdam', 0);
+    await seedPlaceTravelogueCountHint(page, 'amsterdam', 0);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: REVIEW_DELAY_MS,
+      reportDelayMs: REPORT_DELAY_MS,
+      emptyReviewSlugs: ['amsterdam'],
+    });
+
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/amsterdam?lang=ko',
+      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+    );
+
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `amsterdam-1280-0-review loaderTop range=${loaderShift}px variants=${[...new Set(visitStorySkeletonVariantsDuringLoad(series))].join('|') || 'none'}`,
+    });
+
+    await expect(page.locator('[data-visit-stories]')).toHaveCount(0, { timeout: 45_000 });
+  });
+
+  const COLD_COUNT_PROBE_DELAY_MS = 1_500;
+  const COLD_SAMPLE_TOTAL_MS = 9_500;
+
+  test('cold 캐시 — 프라하 1280 loader·첫 사진 안정(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_800,
+      reportDelayMs: 3_400,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      galleryDelayMs: 600,
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: COLD_SAMPLE_TOTAL_MS },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(28);
+    if (tileShift != null) expect(tileShift).toBeLessThanOrEqual(32);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-prague-1280 loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 프라하 390 loader 안정(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_400,
+      reportDelayMs: 3_000,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      galleryDelayMs: 600,
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: 8_500 },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(28);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-prague-390 loaderTop range=${loaderShift}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 런던 1280 0리뷰·기행문(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_200,
+      reportDelayMs: 3_600,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      emptyReviewSlugs: ['london'],
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/london?lang=ko',
+      { intervalMs: 150, durationMs: COLD_SAMPLE_TOTAL_MS },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expect(probeCounters.reviewCountGets).toBe(1);
+    const hadSkeleton = series.some(
+      (row) => row.visitStorySkeleton
+        || row.storiesLoading
+        || row.storiesInGallery
+        || row.travelogueSkeleton
+        || row.travelogueLoading,
+    );
+    expect(hadSkeleton).toBe(true);
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+    expectNoTravelogueSkeletonHeightAlternation(series);
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).toBeLessThanOrEqual(80);
+    if (tileShift != null) expect(tileShift).toBeLessThanOrEqual(80);
+    const collapseAt = series.findIndex((row, idx) => (
+      idx > 0 && row.storiesInGallery === false && series[idx - 1].storiesInGallery === true
+    ));
+    let collapseShift = null;
+    if (collapseAt > 0) {
+      const before = series[collapseAt - 1];
+      const after = series[collapseAt];
+      if (before.loaderTop != null && after.loaderTop != null) {
+        collapseShift = after.loaderTop - before.loaderTop;
+      }
+    }
+    expect(collapseShift).not.toBeNull();
+    expect(Math.abs(collapseShift)).toBeLessThanOrEqual(80);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-london-1280 loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px collapse=${collapseShift}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 런던 390 0리뷰(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_200,
+      reportDelayMs: 3_600,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      emptyReviewSlugs: ['london'],
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/london?lang=ko',
+      { intervalMs: 150, durationMs: 8_500 },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).toBeLessThanOrEqual(80);
+    if (tileShift != null) expect(tileShift).toBeLessThanOrEqual(80);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-london-390 loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 순천만 1280 0기행문(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_200,
+      reportDelayMs: 3_400,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      galleryRow: SUNCHEON_GALLERY_ROW,
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/suncheon-bay-wetland?lang=ko',
+      { intervalMs: 150, durationMs: COLD_SAMPLE_TOTAL_MS },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expectNoTravelogueSkeletonHeightAlternation(series);
+    expect(series.some((row) => row.travelogueSkeletonVariant === 'card')).toBe(false);
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
+    expect(loaderShift).toBeLessThanOrEqual(80);
+    if (tileShift != null) expect(tileShift).toBeLessThanOrEqual(80);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-suncheon-1280 loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 순천만 390 0기행문(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_200,
+      reportDelayMs: 3_400,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      galleryDelayMs: 600,
+      galleryRow: SUNCHEON_GALLERY_ROW,
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/suncheon-bay-wetland?lang=ko',
+      { intervalMs: 150, durationMs: 11_000 },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expectNoTravelogueSkeletonHeightAlternation(series);
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).toBeLessThanOrEqual(80);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-suncheon-390 loaderTop range=${loaderShift}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('cold 캐시 — 암스테르담 1280 generic 0리뷰(프로브 1.5s)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const probeCounters = { reviewCountGets: 0 };
+    await clearPlaceCountCaches(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_200,
+      reportDelayMs: 3_200,
+      countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      emptyReviewSlugs: ['amsterdam'],
+      probeCounters,
+    });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/amsterdam?lang=ko',
+      { intervalMs: 150, durationMs: COLD_SAMPLE_TOTAL_MS },
+    );
+    await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 60_000 });
+    const series = await seriesPromise;
+    expect(probeCounters.reviewCountGets).toBe(1);
+    expectNoVisitStorySkeletonHeightAlternation(series, { forbidCardsVariant: true });
+    const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).toBeLessThanOrEqual(80);
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `cold-amsterdam-1280 loaderTop range=${loaderShift}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
   });
 });

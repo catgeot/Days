@@ -44,6 +44,7 @@ import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
+import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import {
   readPlaceMonthlyPickKey,
@@ -249,6 +250,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 
 const GalleryLoadingChrome = () => (
   <div
+    data-place-gallery-loading-status=""
     className="sticky top-0 z-[40] mb-4 flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
     role="status"
     aria-live="polite"
@@ -1574,11 +1576,6 @@ const PlaceGalleryView = React.memo(({
               </div>
             )}
 
-            {mountInGallery ? (
-              <PlaceGalleryFactsAndStories location={location} />
-            ) : null}
-            <PlaceEditorialTravelogueCard location={location} />
-
             <PlaceScenicGateway
               location={location}
               variant="dark"
@@ -1707,6 +1704,13 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
             </div>
+
+            <VisitStoriesProvider location={location}>
+              {mountInGallery ? (
+                <PlaceGalleryFactsAndStories location={location} />
+              ) : null}
+              <PlaceEditorialTravelogueCard location={location} />
+            </VisitStoriesProvider>
           </div>
         </div>
       {selectedImg && shouldPortalLightbox
