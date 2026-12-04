@@ -2509,6 +2509,11 @@
       "curation": "Picks",
       "calendar": "Calendar"
     },
+    "feedBranch": {
+      "aria": "Record type",
+      "review": "Reviews",
+      "travelogue": "Travelogues"
+    },
     "recentList": {
       "title": "Recent entries",
       "titleCompact": "Travel logs (summary)",
@@ -2572,6 +2577,11 @@
         "majorAria": "Review regions",
         "cityAria": "Review cities",
         "otherCitiesAria": "More cities"
+      },
+      "archive": {
+        "reviewerAria": "Reviewer",
+        "region": "Region",
+        "empty": "No reviews match these filters."
       }
     },
     "curationCard": {

@@ -8,11 +8,17 @@ import AICurationCard from './components/AICurationCard';
 import CalendarCard from './components/CalendarCard';
 import RecentList from './components/RecentList';
 import LogbookOfficialReviewHubCard from './components/LogbookOfficialReviewHubCard';
+import LogbookFeedBranchChips from './components/LogbookFeedBranchChips';
 import { useDashboardData } from './hooks/useDashboardData';
 import { logbookPlaceKey, reportMatchesLogbookPlace } from '../../utils/logbookReadingMeta';
 import { isLogbookOfficialReviewHubActive } from '../../utils/logbookReviewFilterFlag.js';
 import { trackEvent } from '../../shared/analytics/trackEvent.js';
 import { useLogbookOfficialReviewHub } from '../../logbookOfficialReviews/useLogbookOfficialReviewHub.js';
+import {
+  applyLogbookFeedTypeToSearchParams,
+  LOGBOOK_FEED_TYPE,
+  parseLogbookFeedType,
+} from '../../logbookOfficialReviews/logbookFeedBranch.js';
 import { resolveLogbookPublicDashboardSubtitle } from './logbookPublicDashboardSubtitle.js';
 
 const Dashboard = () => {
@@ -21,6 +27,7 @@ const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const locationFilter = searchParams.get('location');
   const blogPlaceFilterActive = Boolean(logbookPlaceKey(locationFilter));
+  const feedType = parseLogbookFeedType(searchParams);
 
   const [showCuration, setShowCuration] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -79,6 +86,23 @@ const Dashboard = () => {
     });
     navigate('/blog/write');
   };
+
+  const handleFeedTypeChange = (nextType) => {
+    setSearchParams((prev) => applyLogbookFeedTypeToSearchParams(prev, nextType), { replace: false });
+  };
+
+  const showReviews =
+    isPublicMode &&
+    isLogbookOfficialReviewHubActive() &&
+    feedType !== LOGBOOK_FEED_TYPE.TRAVELOGUE;
+  const showTravelogues = !isPublicMode || feedType !== LOGBOOK_FEED_TYPE.REVIEW;
+  const reviewHub = showReviews ? (
+    <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
+  ) : null;
+  const travelogues = showTravelogues ? (
+    <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
+  ) : null;
+  const placeFilterLeads = isPublicMode && blogPlaceFilterActive && feedType === '';
 
   const handleTabChange = (tab) => {
     const newParams = new URLSearchParams(searchParams);
@@ -213,19 +237,26 @@ const Dashboard = () => {
           </div>
         )}
 
-        {isPublicMode && blogPlaceFilterActive ? (
+        {isPublicMode ? (
+          <LogbookFeedBranchChips
+            active={feedType}
+            reviewCount={officialReviewCount}
+            travelogueCount={blogPlaceFilterActive ? filteredReports.length : (reports || []).length}
+            reviewsPending={officialReviewHubEnabled && officialReviewsLoading && officialReviewCount === 0}
+            traveloguesPending={Boolean(loading) && (reports || []).length === 0}
+            onChange={handleFeedTypeChange}
+          />
+        ) : null}
+
+        {placeFilterLeads ? (
           <>
-            <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
-            {isLogbookOfficialReviewHubActive() ? (
-              <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
-            ) : null}
+            {travelogues}
+            {reviewHub}
           </>
         ) : (
           <>
-            {isPublicMode && isLogbookOfficialReviewHubActive() ? (
-              <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
-            ) : null}
-            <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
+            {reviewHub}
+            {travelogues}
           </>
         )}
 
