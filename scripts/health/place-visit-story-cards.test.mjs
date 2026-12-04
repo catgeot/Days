@@ -11,10 +11,12 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-test('place review cards flag is off unless preview or an explicit non-production 1', () => {
+test('place review cards default on for Vercel production/preview; local off unless explicit 1', () => {
   assert.equal(placeReviewCardsBuildFlag({}), '');
-  assert.equal(placeReviewCardsBuildFlag({ VITE_GATEO_PLACE_REVIEW_CARDS: '1', VERCEL_ENV: 'production' }), '');
-  assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'production' }), '');
+  assert.equal(placeReviewCardsBuildFlag({ VITE_GATEO_PLACE_REVIEW_CARDS: '1', VERCEL_ENV: 'production' }), '1');
+  assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_REVIEW_CARDS: '0' }), '');
+  assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_REVIEW_CARDS: 'false' }), '');
   assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'preview' }), '1');
   assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'preview', VITE_GATEO_PLACE_REVIEW_CARDS: '0' }), '');
   assert.equal(placeReviewCardsBuildFlag({ VITE_GATEO_PLACE_REVIEW_CARDS: '1' }), '1');
@@ -30,7 +32,7 @@ test('place review cards flag is off unless preview or an explicit non-productio
   else globalThis.__VITE_ENV__[key] = prev;
 });
 
-test('vite bakes the place review cards flag from the preview build gate', () => {
+test('vite bakes the place review cards flag from placeReviewCardsBuildFlag', () => {
   const vite = readFileSync(join(root, 'vite.config.js'), 'utf8');
   assert.match(vite, /placeReviewCardsBuildFlag/);
   assert.match(vite, /import\.meta\.env\.VITE_GATEO_PLACE_REVIEW_CARDS/);

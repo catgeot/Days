@@ -62,8 +62,8 @@ export const GATEO_ENV_FLAG_NAMES = {
   PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
   /**
    * Place card «다녀온 이야기» horizontal review cards.
-   * Default off. Vite bakes `1` only for Vercel Preview (`VERCEL_ENV=preview`)
-   * or a non-production `VITE_GATEO_PLACE_REVIEW_CARDS=1` (local/e2e).
+   * Vite bakes `1` for Vercel production/preview unless `0`/`false`/`off`.
+   * Local/e2e: set `VITE_GATEO_PLACE_REVIEW_CARDS=1` or rely on default off.
    */
   PLACE_REVIEW_CARDS: 'VITE_GATEO_PLACE_REVIEW_CARDS',
 };
