@@ -283,7 +283,7 @@ function ListCard({ card, index, now, photo }) {
             <SocialCardLink card={card} index={index} now={now}>
               {body}
             </SocialCardLink>
-            <TogetherLine card={card} index={index} now={now} className="px-3 pb-3 pt-1" />
+            <TogetherLine card={card} index={index} now={now} className="pr-3 pb-3 pt-1" />
           </div>
         </>
       ) : (
