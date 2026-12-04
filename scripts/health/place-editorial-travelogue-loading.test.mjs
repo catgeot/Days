@@ -22,10 +22,35 @@ test('editorial travelogue card does not wait on visit-stories loading', () => {
     'utf8',
   );
   assert.doesNotMatch(hook, /isLoading:\s*isLoading\s*\|\|\s*storiesLoading/);
+  assert.match(hook, /placeTravelogueCountHintCache/);
   const card = readFileSync(
     join(root, 'src/components/PlaceCard/common/PlaceEditorialTravelogueCard.jsx'),
     'utf8',
   );
   assert.match(card, /data-place-travelogue-loading/);
   assert.match(card, /PlaceEditorialTravelogueCardSkeleton/);
+  assert.match(card, /data-place-travelogue-skeleton/);
+  assert.doesNotMatch(card, /slug\s*===/);
+});
+
+test('travelogue visibility — compact shell while loading, no block when 0 items', async () => {
+  const { computePlaceEditorialTravelogueVisibility } = await import(
+    '../../src/components/PlaceCard/common/placeEditorialTravelogueVisibility.js'
+  );
+  const loadingUnknown = computePlaceEditorialTravelogueVisibility({
+    isLoading: true,
+    itemCount: 0,
+    travelogueCountHint: null,
+  });
+  assert.equal(loadingUnknown.showLoadingShell, true);
+  const loadingZero = computePlaceEditorialTravelogueVisibility({
+    isLoading: true,
+    itemCount: 0,
+    travelogueCountHint: 0,
+  });
+  assert.equal(loadingZero.showLoadingShell, false);
+  assert.equal(loadingUnknown.shouldRender, true);
+  const empty = computePlaceEditorialTravelogueVisibility({ isLoading: false, itemCount: 0 });
+  assert.equal(empty.knowsNoTravelogue, true);
+  assert.equal(empty.shouldRender, false);
 });

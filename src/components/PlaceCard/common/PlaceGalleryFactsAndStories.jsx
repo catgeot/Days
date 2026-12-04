@@ -20,7 +20,13 @@ export default function PlaceGalleryFactsAndStories({
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
   const hasFacts = filled.length > 0;
-  const { stories, isLoading, reviewsLoading, reviewCount } = useVisitStories(location);
+  const {
+    stories,
+    isLoading,
+    reviewsLoading,
+    reviewCount,
+    reviewsCountHint,
+  } = useVisitStories(location);
   const { showStoriesBlock, showStoriesLoadingShell, shouldRender } =
     computeGalleryFactsAndStoriesVisibility({
       hasFacts,
@@ -28,6 +34,7 @@ export default function PlaceGalleryFactsAndStories({
       isLoading,
       reviewsLoading,
       reviewCount,
+      reviewsCountHint,
     });
 
   if (!shouldRender) return null;
@@ -46,6 +53,7 @@ export default function PlaceGalleryFactsAndStories({
           showLoadingShell={showStoriesLoadingShell}
           reviewsFetchLoading={reviewsLoading}
           fetchedReviewCount={reviewCount}
+          reviewsCountHint={reviewsCountHint}
         />
       ) : null}
     </>

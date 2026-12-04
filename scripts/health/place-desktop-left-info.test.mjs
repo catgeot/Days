@@ -76,12 +76,21 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
   assert.doesNotMatch(storiesUi, /useVisitStories/);
   assert.match(overview, /includeLeftLocalInfo/);
   assert.doesNotMatch(gallery, /includeLeftLocalInfo/);
-  assert.match(visibility, /showStoriesLoadingShell = Boolean\(isLoading\)/);
+  assert.match(visibility, /reviewsCountHint !== 0/);
   assert.match(visibility, /showStoriesBlock =[\s\S]*hasStories \|\| showStoriesLoadingShell/);
   assert.match(visibility, /knowsNoReviewCards/);
   assert.match(bundle, /computeGalleryFactsAndStoriesVisibility/);
   assert.match(bundle, /showLoadingShell=\{showStoriesLoadingShell\}/);
   assert.match(storiesUi, /if \(isLoading && !showLoadingShell\) return null/);
-  assert.match(storiesUi, /reviewsFetchLoading && String\(location\?\.slug/);
-  assert.match(visibility, /knowsNoReviewCards/);
+  assert.match(storiesUi, /reviewsCountHint === 0/);
+  assert.match(storiesUi, /hideStoriesHeaderDuringZeroReviewFetch/);
+  assert.match(bundle, /reviewsCountHint/);
+  const visitHook = readFileSync(
+    join(root, 'src/components/PlaceCard/hooks/useVisitStories.js'),
+    'utf8',
+  );
+  assert.match(visitHook, /\.limit\(1\)/);
+  assert.match(visitHook, /placeReviewCountHintCache/);
+  assert.doesNotMatch(storiesUi, /slug\s*===\s*['"]london['"]/);
+  assert.doesNotMatch(storiesUi, /===\s*['"]london['"]/);
 });

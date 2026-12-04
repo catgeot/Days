@@ -53,6 +53,7 @@ test('loading visit stories reserves shell without verified facts card', () => {
     isLoading: true,
     reviewsLoading: true,
     reviewCount: 0,
+    reviewsCountHint: 1,
   });
   assert.equal(visibility.showStoriesLoadingShell, true);
   assert.equal(visibility.showStoriesBlock, true);
@@ -66,8 +67,9 @@ test('review fetch done with zero rows — drop stories block even if blogs stil
     isLoading: true,
     reviewsLoading: false,
     reviewCount: 0,
+    reviewsCountHint: 0,
   });
-  assert.equal(visibility.showStoriesLoadingShell, true);
+  assert.equal(visibility.showStoriesLoadingShell, false);
   assert.equal(visibility.showStoriesBlock, false);
   assert.equal(visibility.shouldRender, false);
 });

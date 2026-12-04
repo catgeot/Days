@@ -7,6 +7,7 @@ import { resolveLogbookDek } from '../../../utils/logbookDek';
 import { logbookHeroImageUrl } from '../../../utils/logbookImageSrc';
 import LogbookResolvedImage from '../../LogbookResolvedImage.jsx';
 import { travelogueRowKey } from '../../../utils/placeEditorialTravelogue';
+import { computePlaceEditorialTravelogueVisibility } from './placeEditorialTravelogueVisibility.js';
 
 function TravelogueCoverFallback() {
   return (
@@ -50,11 +51,26 @@ function TravelogueCover({ report }) {
   );
 }
 
-function PlaceEditorialTravelogueCardSkeleton({ className = '' }) {
+function PlaceEditorialTravelogueCardSkeleton({ variant = 'card', className = '' }) {
+  if (variant === 'compact') {
+    return (
+      <section
+        data-place-travelogue-card=""
+        data-place-travelogue-loading="true"
+        data-place-travelogue-skeleton="compact"
+        aria-busy="true"
+        aria-label="GATEO 기행문"
+        className={`mb-3 px-0.5 pb-1 ${className}`.trim()}
+      >
+        <div className="h-8 w-full max-w-[200px] animate-pulse rounded-lg border border-white/10 bg-white/[0.06]" />
+      </section>
+    );
+  }
   return (
     <section
       data-place-travelogue-card=""
       data-place-travelogue-loading="true"
+      data-place-travelogue-skeleton="card"
       aria-busy="true"
       aria-label="GATEO 기행문"
       className={`mb-4 ${className}`.trim()}
@@ -112,11 +128,22 @@ function TravelogueRow({ report }) {
 export default function PlaceEditorialTravelogueCard({ location, className = '' }) {
   const panelId = useId();
   const [open, setOpen] = useState(true);
-  const { enabled, items, isLoading } = usePlaceEditorialTravelogues(location);
+  const { enabled, items, isLoading, travelogueCountHint } = usePlaceEditorialTravelogues(location);
 
   if (!enabled) return null;
-  if (isLoading) return <PlaceEditorialTravelogueCardSkeleton className={className} />;
-  if (!items.length) return null;
+  const { shouldRender, showLoadingShell, showCard } = computePlaceEditorialTravelogueVisibility({
+    isLoading,
+    itemCount: items.length,
+    travelogueCountHint,
+  });
+  if (!shouldRender) return null;
+  if (showLoadingShell) {
+    const skeletonVariant = travelogueCountHint === 0 ? 'compact' : 'card';
+    return (
+      <PlaceEditorialTravelogueCardSkeleton variant={skeletonVariant} className={className} />
+    );
+  }
+  if (!showCard) return null;
 
   return (
     <section
