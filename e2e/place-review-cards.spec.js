@@ -470,4 +470,142 @@ test.describe('place visit story cards', () => {
     }
     await assertNoPageScroll(page, section);
   });
+
+  test('프라하 1280 — 지연된 리뷰·기행문에도 갤러리 로딩 위치 고정(모킹)', async ({ page }) => {
+    const STORY_DELAY_MS = 3_500;
+    const MAX_SHIFT_PX = 12;
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    const pragueGalleryRow = [{
+      place_id: 'prague',
+      gallery_urls: [{
+        id: 'e2e-prague-gallery-1',
+        width: 400,
+        height: 520,
+        urls: {
+          regular: 'https://images.unsplash.com/photo-e2e-prague-gallery?w=800',
+          small: 'https://images.unsplash.com/photo-e2e-prague-gallery?w=400',
+        },
+      }],
+    }];
+
+    await page.route('**/rest/v1/place_stats**', async (route) => {
+      if (route.request().method() !== 'GET') {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(pragueGalleryRow),
+      });
+    });
+
+    await page.route('**/rest/v1/**', async (route) => {
+      const url = route.request().url();
+      if (url.includes('/rest/v1/place_reviews')) {
+        const slug = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+        const body = ROWS.filter((row) => row.place_slug === slug);
+        await new Promise((resolve) => { setTimeout(resolve, STORY_DELAY_MS); });
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(body),
+        });
+        return;
+      }
+      if (url.includes('/rest/v1/reports')) {
+        const body = reportsForRequest(url);
+        await new Promise((resolve) => { setTimeout(resolve, STORY_DELAY_MS); });
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(body),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.route('https://invalid.gateo.example/**', (route) => route.abort());
+    await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: PNG,
+    }));
+
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-visit-stories-loading="true"]').first()).toBeVisible({ timeout: 15_000 });
+
+    const samples = [];
+    const sampleUntil = Date.now() + STORY_DELAY_MS - 400;
+    while (Date.now() < sampleUntil) {
+      const sample = await page.evaluate(() => {
+        const scroller = document.querySelector('[data-place-gallery-scroll]');
+        const loader = scroller?.querySelector('[data-place-gallery-loading-status]');
+        if (!loader) return null;
+        const top = loader.getBoundingClientRect().top;
+        return Number.isFinite(top) ? Math.round(top) : null;
+      });
+      if (sample != null) samples.push(sample);
+      await page.waitForTimeout(200);
+    }
+
+    expect(samples.length).toBeGreaterThan(5);
+    const minTop = Math.min(...samples);
+    const maxTop = Math.max(...samples);
+    expect(maxTop - minTop).toBeLessThanOrEqual(MAX_SHIFT_PX);
+
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toHaveCount(0, { timeout: 45_000 });
+    await expect(page.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-gallery-layout-shift-prague-1280-after.png',
+        clip: { x: 0, y: 0, width: 1280, height: 900 },
+      });
+    }
+  });
+
+  test('프라하 390 — 지연 로딩 시 스토리·기행문 스켈레톤(모킹)', async ({ page }) => {
+    const STORY_DELAY_MS = 2_500;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/rest/v1/**', async (route) => {
+      const url = route.request().url();
+      if (url.includes('/rest/v1/place_reviews') || url.includes('/rest/v1/reports')) {
+        const body = url.includes('/rest/v1/place_reviews')
+          ? ROWS.filter((row) => row.place_slug === 'prague')
+          : reportsForRequest(url);
+        await new Promise((resolve) => { setTimeout(resolve, STORY_DELAY_MS); });
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(body),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.route('https://invalid.gateo.example/**', (route) => route.abort());
+    await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: PNG,
+    }));
+
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-visit-stories-loading="true"]').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-place-travelogue-loading="true"]').first()).toBeVisible({ timeout: 20_000 });
+
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-gallery-layout-shift-prague-390-skeleton.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+  });
 });

@@ -198,3 +198,27 @@ function navigatePlaceReviewCard(navigate, placePath, reviewId, galleryKey) {
   snapshotGalleryScrollForPlaceBack(galleryKey);
   navigate(buildPlaceReviewsHref(placePath, reviewId));
 }
+
+export function PlaceVisitStoryCardsSkeleton() {
+  return (
+    <div
+      data-visit-story-skeleton=""
+      className="flex gap-2.5 overflow-hidden px-0.5 pb-2"
+      aria-hidden
+    >
+      {[0, 1].map((index) => (
+        <div
+          key={index}
+          className="flex w-[220px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]"
+        >
+          <div className="h-[118px] animate-pulse bg-white/[0.08]" />
+          <div className="flex min-h-[86px] flex-col gap-2 px-2.5 py-2">
+            <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
+            <div className="h-3 w-full animate-pulse rounded bg-white/[0.07]" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-white/[0.07]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

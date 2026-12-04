@@ -48,6 +48,7 @@ import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
 import {
   PlaceVisitStoryCardHeader,
   PlaceVisitStoryCardScroller,
+  PlaceVisitStoryCardsSkeleton,
 } from './PlaceVisitStoryCards.jsx';
 import { getPlaceStableKey } from '../../../utils/travelSpotResolve.js';
 import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
@@ -699,7 +700,7 @@ export function PlaceVisitStories({
   const reviewCount = (stories || []).filter((story) => story.kind === 'review').length;
   const galleryKey = location?.slug || location?.id || location?.name || placeKey;
   const sectionOpen = cardsOn
-    ? !(isLoading && showLoadingShell)
+    ? true
     : open && !(isLoading && showLoadingShell);
   const toggleSection = () => {
     if ((isLoading && showLoadingShell) || cardsOn) return;
@@ -764,11 +765,15 @@ export function PlaceVisitStories({
         <div id={panelId} className="mt-2 space-y-2 px-0.5 pb-1">
           {cardsOn ? (
             <>
-              <PlaceVisitStoryCardScroller
-                stories={stories}
-                location={location}
-                placeKey={placeKey}
-              />
+              {isLoading && showLoadingShell ? (
+                <PlaceVisitStoryCardsSkeleton />
+              ) : (
+                <PlaceVisitStoryCardScroller
+                  stories={stories}
+                  location={location}
+                  placeKey={placeKey}
+                />
+              )}
               {logbookRows}
             </>
           ) : null}

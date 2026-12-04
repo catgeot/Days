@@ -8,13 +8,9 @@ export function computeGalleryFactsAndStoriesVisibility({
   hasFacts,
   stories,
   isLoading,
-  hasVerifiedFactsCard,
-  storiesLoadingShellInLeftOverview = false,
 }) {
   const hasStories = Boolean(!isLoading && stories.length > 0);
-  const showStoriesLoadingShell = Boolean(
-    storiesLoadingShellInLeftOverview && hasVerifiedFactsCard && isLoading,
-  );
+  const showStoriesLoadingShell = Boolean(isLoading);
   const showStoriesBlock = hasStories || showStoriesLoadingShell;
   return {
     hasStories,
@@ -33,8 +29,6 @@ export default function PlaceGalleryFactsAndStories({
   className = '',
   sectionClassName = '',
   wrapperClassName = '',
-  /** Flag ON + lg left overview only — gallery/mobile stay main (no row while loading). */
-  storiesLoadingShellInLeftOverview = false,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
@@ -45,8 +39,6 @@ export default function PlaceGalleryFactsAndStories({
       hasFacts,
       stories,
       isLoading,
-      hasVerifiedFactsCard: Boolean(card),
-      storiesLoadingShellInLeftOverview,
     });
 
   if (!shouldRender) return null;

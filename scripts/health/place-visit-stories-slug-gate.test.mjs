@@ -29,7 +29,6 @@ test('no verified facts + visit stories => gallery block renders stories only', 
     hasFacts: false,
     stories: [{ id: 'r1', kind: 'review', title: '제주 리뷰', date: '2025-01-01' }],
     isLoading: false,
-    hasVerifiedFactsCard: false,
   });
   assert.equal(visibility.hasStories, true);
   assert.equal(visibility.showStoriesBlock, true);
@@ -41,11 +40,21 @@ test('no verified facts + zero stories => gallery block hidden', () => {
     hasFacts: false,
     stories: [],
     isLoading: false,
-    hasVerifiedFactsCard: false,
   });
   assert.equal(visibility.hasStories, false);
   assert.equal(visibility.showStoriesBlock, false);
   assert.equal(visibility.shouldRender, false);
+});
+
+test('loading visit stories reserves shell without verified facts card', () => {
+  const visibility = computeGalleryFactsAndStoriesVisibility({
+    hasFacts: false,
+    stories: [],
+    isLoading: true,
+  });
+  assert.equal(visibility.showStoriesLoadingShell, true);
+  assert.equal(visibility.showStoriesBlock, true);
+  assert.equal(visibility.shouldRender, true);
 });
 
 test('verified facts + visit stories => unchanged combined visibility', () => {
@@ -53,7 +62,6 @@ test('verified facts + visit stories => unchanged combined visibility', () => {
     hasFacts: true,
     stories: [{ id: 'r1', kind: 'review', title: '카오락', date: '2025-01-01' }],
     isLoading: false,
-    hasVerifiedFactsCard: true,
   });
   assert.equal(visibility.hasStories, true);
   assert.equal(visibility.showStoriesBlock, true);

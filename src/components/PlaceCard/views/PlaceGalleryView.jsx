@@ -249,6 +249,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 
 const GalleryLoadingChrome = () => (
   <div
+    data-place-gallery-loading-status=""
     className="sticky top-0 z-[40] mb-4 flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
     role="status"
     aria-live="polite"

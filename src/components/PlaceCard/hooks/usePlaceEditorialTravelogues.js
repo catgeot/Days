@@ -29,7 +29,7 @@ function usePlaceEditorialTraveloguesEnabled(location) {
   const locationName = placeRelatedQueryName(location);
   const [rows, setRows] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const { stories, isLoading: storiesLoading } = useVisitStories(location);
+  const { stories } = useVisitStories(location);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +67,6 @@ function usePlaceEditorialTraveloguesEnabled(location) {
   return {
     enabled: true,
     items,
-    isLoading: isLoading || storiesLoading,
+    isLoading,
   };
 }
