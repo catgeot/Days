@@ -163,6 +163,7 @@ test('regional scenic place cards prefer photos and link to /place', () => {
   assert.ok(pyeongchang);
   assert.equal(pyeongchang.hubId, 'pyeongchang');
   assert.ok(pyeongchang.spots.length >= 1 && pyeongchang.spots.length <= 6);
+  assert.ok(pyeongchang.totalSpots >= pyeongchang.spots.length);
   assert.match(pyeongchang.viewAllHref, /hub=pyeongchang/);
   for (const row of pyeongchang.spots) {
     assert.match(row.href, /^\/place\/[a-z0-9-]+$/);

@@ -2700,7 +2700,7 @@ export default function FestivalDetailSheet({
             ? true
             : undefined
         }
-        className="relative z-10 pointer-events-auto flex w-full max-w-lg md:max-w-6xl xl:max-w-7xl max-h-[100dvh] md:my-0 md:h-full md:max-h-none flex-col md:flex-row overflow-y-auto overscroll-contain [overflow-anchor:none] md:overflow-hidden rounded-t-3xl md:rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl custom-scrollbar"
+        className="relative z-10 pointer-events-auto flex w-full max-w-lg md:max-w-6xl xl:max-w-7xl max-h-[100dvh] md:my-0 md:h-full md:max-h-none flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] rounded-t-3xl md:rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl custom-scrollbar"
         role="dialog"
         aria-modal={lightboxOpen ? undefined : 'true'}
         aria-labelledby="korea-festival-sheet-title"
@@ -2709,7 +2709,7 @@ export default function FestivalDetailSheet({
         {hero ? (
           <div
             ref={heroColRef}
-            className="relative flex shrink-0 flex-col md:w-[46%] lg:w-1/2 md:min-h-0 md:self-stretch bg-stone-100"
+            className="relative flex w-full shrink-0 flex-col bg-stone-100"
             data-festival-photo-strip={photoStripMode}
             data-festival-prior-poster={showPriorEditionPosterLabel ? '1' : '0'}
             style={
@@ -2732,7 +2732,7 @@ export default function FestivalDetailSheet({
               onTouchStart={onHeroTouchStart}
               onTouchEnd={onHeroTouchEnd}
               onTouchCancel={onHeroTouchCancel}
-              className="group relative flex h-[min(40vh,18rem)] w-full shrink-0 items-center justify-center overflow-hidden bg-stone-200/70 text-left touch-pan-y md:h-auto md:min-h-[12rem] md:flex-1 md:overflow-hidden"
+              className="group relative flex h-[min(40vh,18rem)] w-full shrink-0 items-center justify-center overflow-hidden bg-stone-200/70 text-left touch-pan-y md:h-[min(46vh,28rem)] md:max-h-[28rem]"
               aria-label={
                 heroStrip.loadedCount > 1
                   ? t('korea.festival.detail.heroExpandSwipe')
@@ -2814,7 +2814,7 @@ export default function FestivalDetailSheet({
 
         <div
           data-festival-sheet-content=""
-          className="min-w-0 shrink-0 overflow-visible px-5 pt-5 max-md:pb-[max(11.5rem,calc(env(safe-area-inset-bottom)+10.5rem))] md:min-h-0 md:flex-1 md:overflow-y-auto md:[overflow-anchor:none] md:[&_*]:[overflow-anchor:none] md:p-7 lg:p-8 md:pb-8 space-y-4 md:space-y-5 md:custom-scrollbar"
+          className="min-w-0 shrink-0 overflow-visible px-5 pt-5 max-md:pb-[max(11.5rem,calc(env(safe-area-inset-bottom)+10.5rem))] md:p-7 lg:p-8 md:pb-8 space-y-4 md:space-y-5"
         >
           <div className="space-y-1.5 pr-10">
             <div className="flex items-start justify-between gap-2">

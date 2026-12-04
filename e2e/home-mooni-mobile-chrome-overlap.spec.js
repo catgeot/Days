@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from './fixtures.js';
+import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 const VW = 390;
@@ -234,9 +235,7 @@ test.describe('home MOONi mobile chrome overlap (WebKit 390)', () => {
     const card = page.getByTestId('home-watch-card');
     await expect(card).toBeVisible({ timeout: 60_000 });
     await expect(card).toHaveAttribute('data-monthly-placed', '1');
-    const placed = await box(card);
-    expect(placed.height).toBeGreaterThanOrEqual(85);
-    expect(placed.height).toBeLessThan(86);
+    await expectHomeMonthlyPhotoFrame(card);
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
     await page.screenshot({
       path: '/opt/cursor/artifacts/fix-1280.png',

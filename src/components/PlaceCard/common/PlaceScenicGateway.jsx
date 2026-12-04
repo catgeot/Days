@@ -172,9 +172,12 @@ export default function PlaceScenicGateway({
             <span className="truncate">{hubTitle}</span>
           </h4>
 
-          <ul className="grid grid-cols-2 gap-2" aria-label={hubTitle}>
-            {regionalCards.spots.map((spot) => (
-              <li key={spot.id || spot.placeSlug}>
+          <ul className="grid grid-cols-3 gap-2 lg:grid-cols-4" aria-label={hubTitle}>
+            {regionalCards.spots.slice(0, 4).map((spot, index) => (
+              <li
+                key={spot.id || spot.placeSlug}
+                className={index === 3 ? 'hidden lg:block' : undefined}
+              >
                 <Link
                   to={spot.href}
                   className="group flex flex-col gap-1.5 rounded-xl border border-white/10 bg-black/30 p-2 hover:border-amber-400/35 hover:bg-amber-500/10 transition-colors"
@@ -190,6 +193,18 @@ export default function PlaceScenicGateway({
               </li>
             ))}
           </ul>
+          <Link
+            to={regionalCards.viewAllHref}
+            state={returnPath ? { returnTo: returnPath } : undefined}
+            onClick={handleHubListClick}
+            data-testid="place-scenic-view-all-count"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 text-[13px] font-bold text-amber-100 hover:bg-amber-400/20"
+          >
+            {t('place.scenicGateway.viewAllCount', {
+              hub: regionalCards.hubName,
+              count: regionalCards.totalSpots || regionalCards.spots.length,
+            })}
+          </Link>
         </div>
       </div>
     );

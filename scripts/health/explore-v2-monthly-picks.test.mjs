@@ -35,9 +35,8 @@ import {
   EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
 } from '../../src/pages/Home/data/exploreMonthlyPickHeroUrls.js';
 import {
-  EXPLORE_MONTHLY_PICK_DESKTOP_ROWS,
   EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS,
-  resolveExploreMonthlyPickDesktopVariant,
+  EXPLORE_MONTHLY_PICK_UNIFORM_GRID_CLASS,
   resolveExploreMonthlyPickLayoutBGridClass,
   resolveExploreMonthlyPickLayoutBVariant,
 } from '../../src/pages/Home/components/SearchDiscovery/exploreMonthlyGridLayout.js';
@@ -382,29 +381,26 @@ test('monthly row renders mosaic B only (no layout query branch)', () => {
   assert.doesNotMatch(lib, /readExploreV2LayoutParam|readExploreV2QueryParam/);
 });
 
-test('monthly layout: xl desktop 3-row grid + sub-xl layout B (hero, tiles, jeju wide)', () => {
+test('monthly layout: md+ equal columns + sub-md layout B (hero, tiles, jeju wide)', () => {
   const dir = join(root, 'src/pages/Home/components/SearchDiscovery');
   const layoutB = readFileSync(join(dir, 'ExploreMonthlyPicksLayoutB.jsx'), 'utf8');
   const gridLayout = readFileSync(join(dir, 'exploreMonthlyGridLayout.js'), 'utf8');
   assert.match(layoutB, /exploreMonthlyGridLayout/);
   assert.match(layoutB, /EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS/);
-  assert.match(layoutB, /EXPLORE_MONTHLY_PICK_DESKTOP_ROWS/);
+  assert.match(layoutB, /EXPLORE_MONTHLY_PICK_UNIFORM_GRID_CLASS/);
   assert.match(layoutB, /explore-v2-monthly-layout-desktop/);
   assert.match(layoutB, /useExploreMonthlyPickDesktopLayout/);
-  assert.match(gridLayout, /grid-cols-6/);
+  assert.match(gridLayout, /lg:grid-cols-3/);
+  assert.match(gridLayout, /grid-cols-2/);
+  assert.doesNotMatch(gridLayout, /col-span-4|grid-cols-6/);
   assert.match(gridLayout, /EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS/);
   assert.equal(EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS.includes('grid-cols-12'), true);
+  assert.match(EXPLORE_MONTHLY_PICK_UNIFORM_GRID_CLASS, /lg:grid-cols-3/);
   assert.equal(resolveExploreMonthlyPickLayoutBVariant(0, 'kyoto'), 'hero');
   assert.equal(resolveExploreMonthlyPickLayoutBVariant(3, 'jeju'), 'wide');
   assert.equal(resolveExploreMonthlyPickLayoutBGridClass(0, 'kyoto'), 'col-span-12');
   assert.equal(resolveExploreMonthlyPickLayoutBGridClass(3, 'jeju'), 'col-span-12');
   assert.equal(resolveExploreMonthlyPickLayoutBGridClass(1, 'chiang-mai'), 'col-span-6');
-  assert.equal(resolveExploreMonthlyPickDesktopVariant(0), 'wide');
-  assert.equal(resolveExploreMonthlyPickDesktopVariant(1), 'tall');
-  assert.equal(resolveExploreMonthlyPickDesktopVariant(2), 'mid');
-  assert.equal(resolveExploreMonthlyPickDesktopVariant(5), 'wide');
-  const desktopIndices = EXPLORE_MONTHLY_PICK_DESKTOP_ROWS.flat().map((s) => s.index);
-  assert.deepEqual(desktopIndices, [0, 1, 2, 3, 4, 5]);
   assert.doesNotMatch(layoutB, /distributeFestivalHubMasonryColumns|partitionFestivalHubSegments/);
   assert.equal(existsSync(join(dir, 'exploreMonthlyMasonryLayout.js')), false);
 });

@@ -150,45 +150,49 @@ async function expectDesktopThreeRowGrid(section) {
   const desktop = section.getByTestId('explore-v2-monthly-layout-desktop');
   await expect(desktop).toBeVisible();
   const report = await desktop.evaluate((root) => {
-    const row = (n) => root.querySelector(`[data-testid="explore-v2-monthly-desktop-row-${n}"]`);
-    const rowWidths = (el) => {
-      const items = [...el.querySelectorAll('[data-pick-index]')];
-      return items.map((item) => ({
+    const items = [...root.querySelectorAll('[data-pick-index]')];
+    const gridW = root.clientWidth;
+    const cards = items.map((item) => {
+      const photo = item.querySelector('[data-monthly-photo-frame]');
+      const text = item.querySelector('[data-testid="explore-v2-monthly-text-panel"]');
+      const itemBox = item.getBoundingClientRect();
+      const photoBox = photo.getBoundingClientRect();
+      const textBox = text.getBoundingClientRect();
+      return {
         index: Number(item.getAttribute('data-pick-index')),
-        width: item.offsetWidth / el.clientWidth,
-        height: item.getBoundingClientRect().height,
-        variant: item.getAttribute('data-variant'),
-      }));
-    };
-    const row1 = rowWidths(row(1));
-    const row2 = rowWidths(row(2));
-    const row3 = rowWidths(row(3));
-    const tall = root.querySelector('[data-pick-index="1"]');
-    const tallRect = tall?.getBoundingClientRect();
+        width: item.offsetWidth / gridW,
+        photoRatio: photoBox.height > 0 ? photoBox.width / photoBox.height : 0,
+        photoH: photoBox.height,
+        slack: itemBox.height - photoBox.height - textBox.height,
+        top: Math.round(itemBox.top),
+      };
+    });
+    const widths = cards.map((card) => card.width);
+    const photoHs = cards.map((card) => card.photoH);
     return {
-      row1,
-      row2,
-      row3,
-      row1HeightsMatch: Math.abs(row1[0].height - row1[1].height) < 3,
-      row3HeightsMatch: Math.abs(row3[0].height - row3[1].height) < 3,
-      row13HeightsNear:
-        Math.abs(row1[0].height - row3[0].height) < 8 &&
-        Math.abs(row1[1].height - row3[1].height) < 8,
-      row2Shorter:
-        row2[0].height < row1[0].height - 6 && row2[1].height < row1[1].height - 6,
-      tallTallerThanWide: tallRect ? tallRect.height > tallRect.width * 1.02 : false,
+      indices: cards.map((card) => card.index),
+      cards,
+      widthSpread: Math.max(...widths) - Math.min(...widths),
+      photoSpread: Math.max(...photoHs) - Math.min(...photoHs),
     };
   });
-  expect(report.row1.map((x) => x.index)).toEqual([0, 1]);
-  expect(report.row2.map((x) => x.index)).toEqual([2, 3]);
-  expect(report.row3.map((x) => x.index)).toEqual([4, 5]);
-  expect(report.row1[0].width).toBeGreaterThan(0.6);
-  expect(report.row1[1].width).toBeGreaterThan(0.28);
-  expect(report.row1[1].width).toBeLessThan(0.4);
-  expect(report.row1HeightsMatch).toBe(true);
-  expect(report.row3HeightsMatch).toBe(true);
-  expect(report.row2Shorter).toBe(true);
-  expect(report.tallTallerThanWide).toBe(true);
+  expect(report.indices).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(report.cards).toHaveLength(6);
+  for (const card of report.cards) {
+    expect(card.width).toBeGreaterThan(0.3);
+    expect(card.width).toBeLessThan(0.36);
+    expect(card.photoRatio).toBeGreaterThan(1.7);
+    expect(card.photoRatio).toBeLessThan(1.85);
+    expect(card.slack).toBeLessThan(16);
+  }
+  expect(report.widthSpread).toBeLessThan(0.02);
+  expect(report.photoSpread).toBeLessThan(4);
+  const tops = report.cards.map((card) => card.top);
+  expect(Math.abs(tops[0] - tops[1])).toBeLessThan(2);
+  expect(Math.abs(tops[1] - tops[2])).toBeLessThan(2);
+  expect(tops[3]).toBeGreaterThan(tops[0] + 40);
+  expect(Math.abs(tops[3] - tops[4])).toBeLessThan(2);
+  expect(Math.abs(tops[4] - tops[5])).toBeLessThan(2);
 }
 
 async function expectPhotoTallerThanSummary(section) {
@@ -286,22 +290,96 @@ async function expectMonthlySummaryNotSources(section) {
   await expect(chiang).not.toContainText('태국 북부의 문화 수도');
 }
 
+async function expectTrustBarClearsMonthlyText(page) {
+  await page.evaluate(() => {
+    const scroll = document.querySelector('.modal-scroll-area');
+    const panels = [...document.querySelectorAll('[data-testid="explore-v2-monthly-text-panel"]')];
+    const panel = panels[panels.length - 1];
+    const trust = [...document.querySelectorAll('[data-testid="home-about-row"]')].find((el) => {
+      const box = el.getBoundingClientRect();
+      return getComputedStyle(el).position === 'fixed' && box.height > 1 && box.width > 1;
+    });
+    if (!scroll || !panel || !trust) return;
+    const delta = panel.getBoundingClientRect().bottom - (scroll.getBoundingClientRect().bottom - 8);
+    scroll.scrollTop += delta;
+  });
+  const report = await page.evaluate(() => {
+    const trust = [...document.querySelectorAll('[data-testid="home-about-row"]')].find((el) => {
+      const box = el.getBoundingClientRect();
+      return getComputedStyle(el).position === 'fixed' && box.height > 1 && box.width > 1;
+    });
+    if (!trust) return { visible: false, overlap: true, captionClear: false };
+    const trustBox = trust.getBoundingClientRect();
+    const scroll = document.querySelector('.modal-scroll-area');
+    const port = scroll?.getBoundingClientRect();
+    const panels = [...document.querySelectorAll('[data-testid="explore-v2-monthly-text-panel"]')];
+    const overlap = panels.some((panel) => {
+      const box = panel.getBoundingClientRect();
+      if (box.width < 1 || box.height < 1) return false;
+      const overlapX = Math.min(box.right, trustBox.right) - Math.max(box.left, trustBox.left);
+      const overlapY = Math.min(box.bottom, trustBox.bottom) - Math.max(box.top, trustBox.top);
+      return overlapX > 1 && overlapY > 1;
+    });
+    const last = panels[panels.length - 1]?.getBoundingClientRect();
+    const captionClear = Boolean(
+      last &&
+      port &&
+      last.height > 8 &&
+      last.top >= port.top - 1 &&
+      last.bottom <= port.bottom + 1 &&
+      last.bottom <= trustBox.top + 1,
+    );
+    const chat = document.querySelector('[data-testid="home-bottom-chat"]');
+    const chatBox = chat?.getBoundingClientRect();
+    const chatVisible = Boolean(chatBox && chatBox.width > 1 && chatBox.height > 1);
+    const chatClearance = chatVisible && last ? chatBox.top - last.bottom : null;
+    const portClearsChat = chatVisible && port ? chatBox.top - port.bottom : null;
+    return {
+      visible: true,
+      overlap,
+      captionClear,
+      text: trust.innerText,
+      chatVisible,
+      chatClearance,
+      portClearsChat,
+    };
+  });
+  expect(report.visible).toBe(true);
+  expect(report.overlap).toBe(false);
+  expect(report.captionClear).toBe(true);
+  expect(report.text).toContain('이용약관');
+  expect(report.chatVisible).toBe(true);
+  expect(report.chatClearance).toBeGreaterThanOrEqual(12);
+  expect(report.portClearsChat).toBeGreaterThanOrEqual(12);
+}
+
 async function expectIrregularMonthlyCardHeights(section) {
   const report = await section.getByTestId('explore-v2-monthly-layout-b').evaluate((root) => {
     const cards = [...root.querySelectorAll('[data-testid^="explore-v2-monthly-card-"]')];
-    const heights = cards.map((el) => Math.round(el.getBoundingClientRect().height));
-    const photos = [...root.querySelectorAll('[data-testid^="explore-v2-monthly-photo-"]')].map((el) =>
-      Math.round(el.getBoundingClientRect().height),
-    );
+    const frames = [...root.querySelectorAll('[data-monthly-photo-frame]')];
+    const ratios = frames.map((el) => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 ? box.width / box.height : 0;
+    });
+    const textBelow = frames.map((frame) => {
+      const text = frame.parentElement?.querySelector('[data-testid="explore-v2-monthly-text-panel"]');
+      if (!text) return false;
+      return frame.getBoundingClientRect().bottom <= text.getBoundingClientRect().top + 1;
+    });
     const tops = cards.map((el) => Math.round(el.getBoundingClientRect().top));
     return {
-      uniqueCards: new Set(heights).size,
-      uniquePhotos: new Set(photos).size,
+      count: frames.length,
+      ratios,
+      textBelow,
       uniqueTops: new Set(tops).size,
     };
   });
-  expect(report.uniqueCards).toBeGreaterThan(2);
-  expect(report.uniquePhotos).toBeGreaterThan(2);
+  expect(report.count).toBe(MONTHLY_VISIBLE_COUNT);
+  for (const ratio of report.ratios) {
+    expect(ratio).toBeGreaterThan(1.7);
+    expect(ratio).toBeLessThan(1.85);
+  }
+  expect(report.textBelow.every(Boolean)).toBe(true);
   expect(report.uniqueTops).toBeGreaterThan(1);
 }
 
@@ -390,6 +468,8 @@ test.describe('Explore monthly picks @flagOff', () => {
     const section = await expectMonthlyMosaic(page);
     await expectNoMonthlyHorizontalOverflow(section);
     await expectDesktopThreeRowGrid(section);
+    await expectIrregularMonthlyCardHeights(section);
+    await expectTrustBarClearsMonthlyText(page);
     await expectNoFullWidthMonthlyBannerOnDesktop(section);
     await expectPhotoTallerThanSummary(section);
     await expectMonthlyCardsDoNotOverlap(section);
@@ -403,6 +483,8 @@ test.describe('Explore monthly picks @flagOff', () => {
     await openExplore(page, { width: 1440, height: 900 });
     const section = await expectMonthlyMosaic(page);
     await expectDesktopThreeRowGrid(section);
+    await expectIrregularMonthlyCardHeights(section);
+    await expectTrustBarClearsMonthlyText(page);
   });
 });
 

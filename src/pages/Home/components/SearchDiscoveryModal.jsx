@@ -1316,7 +1316,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 z-[200] flex flex-col bg-[#1b1410]/95 backdrop-blur-3xl overflow-hidden ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
+    <div className={`fixed inset-0 z-[200] flex flex-col bg-[#1b1410]/95 backdrop-blur-3xl overflow-hidden md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
       {/* 글로벌 스크롤바 상시 노출을 위한 인라인 스타일 */}
       <style dangerouslySetInnerHTML={{__html: `
         .custom-scrollbar::-webkit-scrollbar { display: none; }

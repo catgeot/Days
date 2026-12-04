@@ -1132,6 +1132,7 @@
       "tagStory": "Overview & Photos",
       "tagSurroundings": "Nearby Stays & Food",
       "viewAll": "View all",
+      "viewAllCount": "See all {{count}} attractions in {{hub}} ›",
       "hubSectionTitle": "Scenic spots in {{hub}}"
     },
     "planner": {

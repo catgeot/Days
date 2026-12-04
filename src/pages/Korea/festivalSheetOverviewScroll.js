@@ -3,8 +3,10 @@ export function getFestivalSheetScrollContainers(sheet) {
   const md =
     typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
   const contentCol = sheet.querySelector('[data-festival-sheet-content]');
-  const primary =
-    md && contentCol instanceof HTMLElement ? contentCol : sheet;
+  const contentScrolls =
+    contentCol instanceof HTMLElement &&
+    ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+  const primary = md && contentScrolls ? contentCol : sheet;
   const set = new Set([sheet]);
   if (contentCol instanceof HTMLElement) set.add(contentCol);
   const rest = [...set].filter((el) => el !== primary);
@@ -31,7 +33,7 @@ function alignOverviewTopBand(sheet, primary) {
     typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
   const hero = sheet.querySelector('[data-festival-photo-strip]');
   const title = document.getElementById('korea-festival-sheet-title');
-  const marker = (md ? title : hero) || title;
+  const marker = hero && primary.contains(hero) ? hero : title || hero;
   if (!marker || !primary.contains(marker)) return;
 
   const portRect = primary.getBoundingClientRect();

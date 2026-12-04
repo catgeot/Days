@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const DESKTOP_MQ = '(min-width: 1280px)';
+const DESKTOP_MQ = '(min-width: 768px)';
 
 function readDesktopLayout() {
   if (typeof window === 'undefined') return false;

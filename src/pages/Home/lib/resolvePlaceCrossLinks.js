@@ -237,6 +237,7 @@ export function listRegionalScenicPlaceCardsForLocation(location, options = {}) 
     hubId,
     hubName: hub?.name || hubId,
     viewAllHref: scenicHomePathForHubId(hubId),
+    totalSpots,
     spots,
   };
 }
