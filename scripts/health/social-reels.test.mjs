@@ -376,6 +376,23 @@ const SHIPPED_REEL_IDS = [
   'reel-01',
 ];
 
+/** Playlist follows latest post day, not the manifest file order. reel-16 has no CDN mp4 yet. */
+const SHIPPED_PLAYLIST_IDS = [
+  'reel-08',
+  'reel-14',
+  'reel-13',
+  'reel-10',
+  'reel-11',
+  'reel-09',
+  'reel-06',
+  'reel-07',
+  'reel-05',
+  'reel-03',
+  'reel-04',
+  'reel-02',
+  'reel-01',
+];
+
 test('shipped manifest is the 13 live reels and resolves the public base', () => {
   const playback = fs.readFileSync(
     fileURLToPath(new URL('../../src/pages/Social/socialReelPlayback.js', import.meta.url)),
@@ -441,9 +458,9 @@ test('shipped manifest is the 13 live reels and resolves the public base', () =>
   const playlist = buildSocialReelPlaylist(generated.cards, catalog.default.reels, NOW);
   assert.deepEqual(
     playlist.map((item) => item.campaignId),
-    SHIPPED_REEL_IDS,
+    SHIPPED_PLAYLIST_IDS,
   );
-  assert.equal(playlist[0].href, '/place/tour-126201');
+  assert.equal(playlist[0].href, '/place/hwaseong-fortress');
   assert.equal(playlist[0].placeLabel, '이 여행지 보기');
   assert.match(playlist[0].creditText, /^출처: 국가유산청/);
 });
@@ -485,7 +502,7 @@ test('playlist follows card order, keeps the first row, and prefixes 출처', ()
   assert.equal(playlist[0].reel.durationSec, 6);
 });
 
-test('playlist keeps live posted cards and drops unposted reels 12, 15, and 16', () => {
+test('playlist drops non-live reels and keeps the published reel-16 card', () => {
   const unposted = [
     placeCard('reel-12', 27, '가야고분군', 'gaya-tombs', 'draft'),
     placeCard('reel-15', 26, '미게시 15', 'unposted-15', 'unconfirmed'),
@@ -522,11 +539,12 @@ test('playlist keeps live posted cards and drops unposted reels 12, 15, and 16',
   );
   assert.deepEqual(
     published.map((item) => item.campaignId),
-    ['reel-14'],
+    ['reel-16', 'reel-14'],
   );
-  for (const id of ['reel-12', 'reel-15', 'reel-16']) {
+  for (const id of ['reel-12', 'reel-15']) {
     assert.equal(generated.cards.some((card) => card.campaignId === id), false);
   }
+  assert.equal(generated.cards.some((card) => card.campaignId === 'reel-16'), true);
 });
 
 test('flag off matches the pre-change /social HTML with reel data present', async () => {

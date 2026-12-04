@@ -10,10 +10,11 @@ import {
   buildSocialLinkCards,
   enrichSocialCards,
   parsePostedLinksMarkdown,
+  postedOnKst,
   resolveSocialLinkCards,
 } from '../social/postedLinksModel.mjs';
 import { loadSocialPlaceCatalog, syncPostedLinks } from '../social/sync-posted-links.mjs';
-import { socialTargetHref } from '../../src/pages/Social/socialLinksView.js';
+import { orderSocialCards, socialTargetHref } from '../../src/pages/Social/socialLinksView.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const samplePath = join(root, 'scripts/social/fixtures/posted-links.sample.md');
@@ -257,11 +258,11 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    'a1028750b927cd6efc436b435beb28cb57e8c4a5004dccaaaa41b8c828fcf8a6',
+    '724a0c81d74c0fd3c1600cd2b1695a932296722a649d95faf6cf8c00833aabde',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.rows.length, 40);
+  assert.equal(parsed.rows.length, 41);
   const built = buildSocialLinkCards(parsed.rows);
   assert.equal(built.ok, true);
   const catalog = loadSocialPlaceCatalog(root);
@@ -271,14 +272,15 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.deepEqual(
     cards.map((card) => card.campaignId),
     [
+      'reel-16',
+      'reel-08',
       'reel-14',
       'reel-13',
       'reel-10',
       'reel-11',
-      'fest-2048902',
       'reel-09',
+      'fest-2048902',
       'reel-06',
-      'reel-08',
       'reel-07',
       'reel-05',
       'reel-03',
@@ -295,6 +297,14 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const reel08 = cards.find((card) => card.campaignId === 'reel-08');
   assert.equal(reel08.targets[0].slug, 'hwaseong-fortress');
   assert.equal(reel08.region, '경기 수원');
+  assert.equal(reel08.firstPostedAt, '2026-11-09');
+  assert.equal(reel08.latestPostedAt, '2026-11-30');
+  const reel16 = cards.find((card) => card.campaignId === 'reel-16');
+  assert.equal(reel16.title, '다대포해수욕장');
+  assert.equal(reel16.latestPostedAt, '2026-12-02');
+  assert.equal(reel16.targets[0].slug, 'saha-dadaepo-beach');
+  assert.equal(reel16.region, '부산 사하');
+  assert.match(reel16.photoUrl, /visitkorea\.or\.kr/);
   const reel14 = cards.find((card) => card.campaignId === 'reel-14');
   assert.equal(reel14?.targets[0]?.slug, 'tour-126201');
   assert.equal(
@@ -307,9 +317,13 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.equal(cards.find((card) => card.campaignId === 'reel-10').region, '전북 고창');
   assert.equal(cards.find((card) => card.campaignId === 'reel-01').region, '');
   assert.equal(cards.every((card) => card.status === 'live'), true);
-  for (const unposted of ['reel-12', 'reel-15', 'reel-16']) {
+  for (const unposted of ['reel-12', 'reel-15']) {
     assert.equal(cards.some((card) => card.campaignId === unposted), false);
   }
+  const ordered = orderSocialCards(cards, new Date('2026-12-03T12:00:00+09:00'));
+  assert.equal(ordered[0].campaignId, 'reel-16');
+  assert.equal(ordered[1].campaignId, 'reel-08');
+  assert.equal(ordered[1].title, '수원 화성');
   const generated = JSON.parse(
     readFileSync(join(root, 'src/pages/Social/data/socialLinks.generated.json'), 'utf8'),
   );
@@ -321,4 +335,155 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const syncSource = readFileSync(scriptPath, 'utf8');
   assert.equal(syncSource.includes('posted-log.md'), true);
   assert.equal(syncSource.includes("readFileSync(join(root, 'posted-log.md')"), false);
+  const homeEntry = readFileSync(
+    join(root, 'src/pages/Home/components/HomeSocialEntryLink.jsx'),
+    'utf8',
+  );
+  const socialPage = readFileSync(join(root, 'src/pages/Social/SocialLinksPage.jsx'), 'utf8');
+  assert.match(homeEntry, /to="\/social"/);
+  assert.equal(homeEntry.includes('socialReels'), false);
+  assert.equal(homeEntry.includes('koglReels'), false);
+  assert.match(socialPage, /socialLinks\.generated\.json/);
+  assert.match(socialPage, /visibleSocialCards/);
+});
+
+test('latest KST post date sorts a repeat ahead of an older first post', () => {
+  assert.equal(postedOnKst('2026-12-02'), '2026-12-02');
+  assert.equal(postedOnKst('2026.12.02'), '2026-12-02');
+  assert.equal(postedOnKst('2026-12-02 00:30'), '2026-12-02');
+  assert.equal(postedOnKst('2026-12-01T15:30:00Z'), '2026-12-02');
+  assert.equal(postedOnKst('2026-12-02T00:30:00+09:00'), '2026-12-02');
+  assert.equal(postedOnKst('2026-02-31'), '');
+
+  const built = buildSocialLinkCards([
+    {
+      line: 2,
+      cells: cells(
+        '2026-11-09',
+        'FB',
+        'https://example.com/hwaseong-fb',
+        'reel-08',
+        'place:hwaseong-fortress',
+        '수원 화성',
+        '경기 수원',
+        'live',
+      ),
+    },
+    {
+      line: 3,
+      cells: cells(
+        '2026-11-27',
+        'IG',
+        'https://example.com/sosu',
+        'reel-14',
+        'place:tour-126201',
+        '영주 소수서원',
+        '경북 영주',
+        'live',
+      ),
+    },
+    {
+      line: 4,
+      cells: cells(
+        '2026-12-01T15:30:00Z',
+        'IG',
+        'https://example.com/hwaseong-ig',
+        'reel-08',
+        'place:hwaseong-fortress',
+        '수원 화성',
+        '경기 수원',
+        'live',
+      ),
+    },
+    {
+      line: 5,
+      cells: cells(
+        '2026-12-02',
+        'YT',
+        'https://example.com/dadaepo',
+        'reel-16',
+        'place:saha-dadaepo-beach',
+        '다대포해수욕장',
+        '부산 사하',
+        'live',
+      ),
+    },
+    {
+      line: 6,
+      cells: cells(
+        '2026-12-02',
+        'IG',
+        'https://example.com/dadaepo',
+        'reel-16',
+        'place:saha-dadaepo-beach',
+        '다대포해수욕장',
+        '부산 사하',
+        'live',
+      ),
+    },
+  ]);
+  assert.equal(built.ok, true);
+  assert.equal(built.skipped.some((row) => row.reason === 'duplicate'), true);
+  assert.deepEqual(
+    built.cards.map((card) => card.campaignId),
+    ['reel-16', 'reel-08', 'reel-14'],
+  );
+  assert.equal(built.cards[1].firstPostedAt, '2026-11-09');
+  assert.equal(built.cards[1].latestPostedAt, '2026-12-02');
+  const ordered = orderSocialCards(built.cards, new Date('2026-12-03T00:00:00+09:00'));
+  assert.deepEqual(
+    ordered.map((card) => card.campaignId),
+    ['reel-16', 'reel-08', 'reel-14'],
+  );
+});
+
+test('YouTube creates a card and an X-only campaign is not dropped', () => {
+  const built = buildSocialLinkCards([
+    {
+      line: 2,
+      cells: cells(
+        '2026-12-02',
+        'YouTube',
+        'https://example.com/yt-only',
+        'reel-20',
+        'place:saha-dadaepo-beach',
+        '다대포해수욕장',
+        '부산 사하',
+        'live',
+      ),
+    },
+    {
+      line: 3,
+      cells: cells(
+        '2026-12-01',
+        'X',
+        'https://example.com/x-only',
+        'reel-21',
+        'place:hwaseong-fortress',
+        '수원 화성',
+        '경기 수원',
+        'live',
+      ),
+    },
+    {
+      line: 4,
+      cells: cells(
+        '2026-11-30',
+        'X',
+        'https://example.com/x-cross',
+        'reel-20',
+        'place:saha-dadaepo-beach',
+        '다대포해수욕장',
+        '부산 사하',
+        'live',
+      ),
+    },
+  ]);
+  assert.equal(built.ok, true);
+  assert.deepEqual(
+    built.cards.map((card) => card.campaignId),
+    ['reel-20', 'reel-21'],
+  );
+  assert.equal(built.excluded.some((row) => row.reason === 'x'), true);
+  assert.equal(built.cards[0].latestPostedAt, '2026-12-02');
 });

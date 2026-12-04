@@ -143,7 +143,7 @@ function SocialCardLink({ card, index, now, hero, children }) {
 
 function DateLine({ card, now, hero }) {
   const state = socialCardState(card, now);
-  const posted = formatSocialPostedDate(card.firstPostedAt);
+  const posted = formatSocialPostedDate(card.latestPostedAt || card.firstPostedAt);
   const startBadge = state === 'upcoming' ? formatSocialStartBadge(card.targets[0]) : '';
   return (
     <p className={`break-keep text-white/65 ${hero ? 'text-[13px]' : 'text-[11px]'}`}>

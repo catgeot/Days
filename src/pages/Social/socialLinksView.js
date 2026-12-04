@@ -35,7 +35,25 @@ export function socialCardState(card, now = new Date()) {
   return socialFestivalCardState(card?.targets?.[0], now);
 }
 
-/** Active cards stay newest-first. Ended festivals move below them. */
+/** Latest KST post day (`YYYY-MM-DD`). Falls back to the first post day. */
+export function socialCardSortKey(card) {
+  const latest = String(card?.latestPostedAt || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(latest)) return latest;
+  const first = String(card?.firstPostedAt || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(first) ? first : '';
+}
+
+function compareSocialCardsByLatestPost(a, b) {
+  const byDate = socialCardSortKey(b).localeCompare(socialCardSortKey(a));
+  if (byDate) return byDate;
+  return String(b?.campaignId || '').localeCompare(String(a?.campaignId || ''));
+}
+
+/**
+ * Active cards, then ended festivals.
+ * Inside each group: latest post date first (a place with several posts uses
+ * its most recent KST day). Same day: campaignId descending.
+ */
 export function orderSocialCards(cards, now = new Date()) {
   const list = Array.isArray(cards) ? cards.filter((card) => card?.targets?.[0]) : [];
   const active = [];
@@ -44,6 +62,8 @@ export function orderSocialCards(cards, now = new Date()) {
     if (socialCardState(card, now) === 'ended') ended.push(card);
     else active.push(card);
   }
+  active.sort(compareSocialCardsByLatestPost);
+  ended.sort(compareSocialCardsByLatestPost);
   return [...active, ...ended];
 }
 
