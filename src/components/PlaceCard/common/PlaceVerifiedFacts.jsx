@@ -707,7 +707,7 @@ export function PlaceVisitStories({
     && isLoading
     && showLoadingShell
     && reviewsFetchLoading
-    && reviewsCountHint === 0;
+    && reviewsCountHint !== 1;
   const zeroReviewLoadingShell =
     cardsOn
     && isLoading
@@ -782,11 +782,7 @@ export function PlaceVisitStories({
             <>
               {isLoading && showLoadingShell ? (
                 <PlaceVisitStoryCardsSkeleton
-                  variant={
-                    reviewsFetchLoading
-                      ? (reviewsCountHint === 0 ? 'compact' : 'cards')
-                      : (fetchedReviewCount === 0 ? 'compact' : 'cards')
-                  }
+                  variant={reviewsCountHint >= 1 ? 'cards' : 'compact'}
                 />
               ) : (
                 <PlaceVisitStoryCardScroller

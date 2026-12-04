@@ -1,7 +1,7 @@
 import React from 'react';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { verifiedFactSlots } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
-import { useVisitStories } from '../hooks/useVisitStories';
+import { useVisitStoriesConsumer } from '../hooks/VisitStoriesContext.jsx';
 import PlaceVerifiedFacts, { PlaceVisitStories } from './PlaceVerifiedFacts';
 import { computeGalleryFactsAndStoriesVisibility } from './placeGalleryFactsAndStoriesVisibility.js';
 
@@ -26,7 +26,7 @@ export default function PlaceGalleryFactsAndStories({
     reviewsLoading,
     reviewCount,
     reviewsCountHint,
-  } = useVisitStories(location);
+  } = useVisitStoriesConsumer();
   const { showStoriesBlock, showStoriesLoadingShell, shouldRender } =
     computeGalleryFactsAndStoriesVisibility({
       hasFacts,

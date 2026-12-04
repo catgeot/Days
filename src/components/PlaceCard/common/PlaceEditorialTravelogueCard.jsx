@@ -138,7 +138,7 @@ export default function PlaceEditorialTravelogueCard({ location, className = '' 
   });
   if (!shouldRender) return null;
   if (showLoadingShell) {
-    const skeletonVariant = travelogueCountHint === 0 ? 'compact' : 'card';
+    const skeletonVariant = travelogueCountHint >= 1 ? 'card' : 'compact';
     return (
       <PlaceEditorialTravelogueCardSkeleton variant={skeletonVariant} className={className} />
     );

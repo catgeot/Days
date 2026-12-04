@@ -13,6 +13,7 @@ import {
   readPlaceReviewCountHintCache,
   writePlaceReviewCountHintCache,
 } from './placeReviewCountHintCache.js';
+import { fetchPlaceReviewCountHint } from './placeReviewCountProbe.js';
 
 export function reviewPlaceSlug(location) {
   const idStr = location?.id != null ? String(location.id) : '';
@@ -64,6 +65,7 @@ export function useVisitStories(location) {
     }
     let cancelled = false;
     setReviewsCountHint(readPlaceReviewCountHintCache(slug));
+    setReviewsLoading(true);
 
     const reviewSelect = isGateoPlaceReviewCardsEnabled()
       ? supabase
@@ -73,45 +75,39 @@ export function useVisitStories(location) {
         .from('place_reviews')
         .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at');
 
-    async function loadReviews() {
-      try {
-        const probe = await supabase
-          .from('place_reviews')
-          .select('id')
-          .eq('place_slug', slug)
-          .eq('is_public', true)
-          .limit(1);
-        if (cancelled) return;
-        if (!probe.error) {
-          const nextHint = Array.isArray(probe.data) ? probe.data.length : 0;
-          setReviewsCountHint(nextHint);
-          writePlaceReviewCountHintCache(slug, nextHint);
-        }
-        if (cancelled) return;
-        setReviewsLoading(true);
-        const { data, error } = await reviewSelect
-          .eq('place_slug', slug)
-          .eq('is_public', true)
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: true });
-        if (cancelled) return;
-        if (error) {
-          if (import.meta.env.DEV) {
-            console.warn(
-              '[useVisitStories] place_reviews fetch failed',
-              error.code || error.message || 'unknown',
-            );
-          }
-          setReviews([]);
-        } else {
-          setReviews((data || []).filter(placeReviewVisibleInVisitStories));
-        }
-      } finally {
-        if (!cancelled) setReviewsLoading(false);
-      }
-    }
+    const reviewsPromise = reviewSelect
+      .eq('place_slug', slug)
+      .eq('is_public', true)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true });
 
-    void loadReviews();
+    const hintPromise = fetchPlaceReviewCountHint(slug);
+
+    void hintPromise.then(({ hint, error }) => {
+      if (cancelled || error) return;
+      setReviewsCountHint(hint);
+      writePlaceReviewCountHintCache(slug, hint);
+    });
+
+    void reviewsPromise.then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            '[useVisitStories] place_reviews fetch failed',
+            error.code || error.message || 'unknown',
+          );
+        }
+        setReviews([]);
+      } else {
+        setReviews((data || []).filter(placeReviewVisibleInVisitStories));
+      }
+    });
+
+    void Promise.allSettled([hintPromise, reviewsPromise]).then(() => {
+      if (!cancelled) setReviewsLoading(false);
+    });
+
     return () => {
       cancelled = true;
     };

@@ -23,6 +23,9 @@ test('editorial travelogue card does not wait on visit-stories loading', () => {
   );
   assert.doesNotMatch(hook, /isLoading:\s*isLoading\s*\|\|\s*storiesLoading/);
   assert.match(hook, /placeTravelogueCountHintCache/);
+  assert.match(hook, /fetchRelatedBlogRows/);
+  assert.doesNotMatch(hook, /\.eq\('place_slug', placeSlug\)/);
+  assert.match(hook, /travelogueCountHintFromRows/);
   const card = readFileSync(
     join(root, 'src/components/PlaceCard/common/PlaceEditorialTravelogueCard.jsx'),
     'utf8',

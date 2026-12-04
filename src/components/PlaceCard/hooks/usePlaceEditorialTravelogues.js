@@ -6,9 +6,8 @@ import {
 } from '../../../utils/placeEditorialTravelogue';
 import { isEditorialLogbookPublished } from '../../../utils/logbookEditorial';
 import { filterPlaceRelatedLogbookRows } from '../../../utils/placeRelatedLogbooks.js';
-import { supabase } from '../../../shared/api/supabase';
 import { fetchRelatedBlogRows } from './relatedBlogsQuery';
-import { useVisitStories } from './useVisitStories';
+import { useVisitStoriesConsumer } from './VisitStoriesContext.jsx';
 import {
   readPlaceTravelogueCountHintCache,
   writePlaceTravelogueCountHintCache,
@@ -24,6 +23,12 @@ function placeRelatedQueryName(location) {
   return String(location?.name || location?.name_ko || location?.name_en || '').trim();
 }
 
+export function travelogueCountHintFromRows(rows, stories) {
+  const cards = selectPlaceEditorialTravelogueCards(rows, stories);
+  if (cards.length >= 1) return 1;
+  return 0;
+}
+
 export function usePlaceEditorialTravelogues(location) {
   if (!isPlaceTravelogueCardEnabled()) return DISABLED_PLACE_TRAVELOGUES;
   return usePlaceEditorialTraveloguesEnabled(location);
@@ -37,7 +42,7 @@ function usePlaceEditorialTraveloguesEnabled(location) {
   const [travelogueCountHint, setTravelogueCountHint] = useState(() => (
     placeSlug ? readPlaceTravelogueCountHintCache(placeSlug) : null
   ));
-  const { stories } = useVisitStories(location);
+  const { stories } = useVisitStoriesConsumer();
 
   useEffect(() => {
     let cancelled = false;
@@ -47,35 +52,26 @@ function usePlaceEditorialTraveloguesEnabled(location) {
     const load = async () => {
       try {
         if (!locationName) {
-          if (!cancelled) setRows([]);
-          return;
-        }
-        if (placeSlug) {
-          const probe = await supabase
-            .from('reports')
-            .select('id')
-            .eq('is_public', true)
-            .eq('is_deleted', false)
-            .eq('is_editorial', true)
-            .eq('status', 'published')
-            .eq('place_slug', placeSlug)
-            .limit(1);
-          if (!cancelled && !probe.error) {
-            const nextHint = Array.isArray(probe.data) ? probe.data.length : 0;
-            setTravelogueCountHint(nextHint);
-            writePlaceTravelogueCountHintCache(placeSlug, nextHint);
+          if (!cancelled) {
+            setRows([]);
+            setTravelogueCountHint(0);
           }
-        } else if (!cancelled) {
-          setTravelogueCountHint(0);
-          writePlaceTravelogueCountHintCache(placeSlug, 0);
+          return;
         }
         const related = await fetchRelatedBlogRows(locationName);
         if (cancelled) return;
-        const matched = filterPlaceRelatedLogbookRows(related, locationName, placeSlug);
-        setRows(matched.filter(isEditorialLogbookPublished));
+        const matched = filterPlaceRelatedLogbookRows(related, locationName, placeSlug)
+          .filter(isEditorialLogbookPublished);
+        setRows(matched);
+        const nextHint = travelogueCountHintFromRows(matched, []);
+        setTravelogueCountHint(nextHint);
+        if (placeSlug) writePlaceTravelogueCountHintCache(placeSlug, nextHint);
       } catch (error) {
         console.error('[place-travelogue] fetch failed', error);
-        if (!cancelled) setRows([]);
+        if (!cancelled) {
+          setRows([]);
+          setTravelogueCountHint(null);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }

@@ -10,6 +10,7 @@ import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.j
 import { isExploreRestaurantItem } from '../../../shared/search/tourRestaurantDetect.js';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
+import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
@@ -160,11 +161,13 @@ export default function GalleryInfoOverviewScrollContent({
       )}
 
       {includeLeftLocalInfo ? (
-        <PlaceGalleryFactsAndStories
-          location={selectedPlace}
-          wrapperClassName="border-t border-white/5 pt-2 mt-2 space-y-2"
-          sectionClassName="!mb-0 scroll-mt-2"
-        />
+        <VisitStoriesProvider location={selectedPlace}>
+          <PlaceGalleryFactsAndStories
+            location={selectedPlace}
+            wrapperClassName="border-t border-white/5 pt-2 mt-2 space-y-2"
+            sectionClassName="!mb-0 scroll-mt-2"
+          />
+        </VisitStoriesProvider>
       ) : null}
     </div>
   );

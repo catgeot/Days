@@ -44,6 +44,7 @@ import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
+import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import {
   readPlaceMonthlyPickKey,
@@ -1575,11 +1576,6 @@ const PlaceGalleryView = React.memo(({
               </div>
             )}
 
-            {mountInGallery ? (
-              <PlaceGalleryFactsAndStories location={location} />
-            ) : null}
-            <PlaceEditorialTravelogueCard location={location} />
-
             <PlaceScenicGateway
               location={location}
               variant="dark"
@@ -1708,6 +1704,13 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
             </div>
+
+            <VisitStoriesProvider location={location}>
+              {mountInGallery ? (
+                <PlaceGalleryFactsAndStories location={location} />
+              ) : null}
+              <PlaceEditorialTravelogueCard location={location} />
+            </VisitStoriesProvider>
           </div>
         </div>
       {selectedImg && shouldPortalLightbox
