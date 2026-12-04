@@ -1,6 +1,12 @@
 import { readStaticViteEnv } from '../../shared/readStaticViteEnv.js';
 import catalog from './data/socialReels.json';
 import { orderSocialCards, socialTargetHref } from './socialLinksView.js';
+import {
+  auditSocialReelsManifestIndex,
+  listLiveReelCampaignIds,
+} from './socialReelsManifestAudit.js';
+
+export { listLiveReelCampaignIds, auditSocialReelsManifestIndex };
 
 const KINDS = new Set(['mp4']);
 
@@ -75,6 +81,12 @@ export function socialReelPlaceName(card) {
 /** posted-links.md 상태 열이 live인 카드만 릴스에 넣어요. */
 export function isLivePostedSocialCard(card) {
   return String(card?.status || '').trim().toLowerCase() === 'live';
+}
+
+/** live 릴스 카드 ↔ manifest (`socialReels.json` rows) 일치 검사. */
+export function auditSocialReelsManifest(cards, entries) {
+  const byId = indexSocialReels(entries);
+  return auditSocialReelsManifestIndex(cards, byId);
 }
 
 export function formatSocialReelCredit(credit) {

@@ -99,10 +99,29 @@ function SocialPhoto({ url, fallback, credit, className, onBroken, alt }) {
   );
 }
 
-function SocialCardLink({ card, index, now, hero, children, onOpenReelFromCard }) {
+function SocialPlaceCta({ card, index, now, className, children }) {
+  const href = socialTargetHref(card.targets[0]);
+  const params = socialCardEventParams(card, index, now, 'primary');
+  return (
+    <Link
+      to={href}
+      data-testid="social-card-place-cta"
+      onClick={(event) => {
+        event.stopPropagation();
+        trackSocial('social_card_click', params);
+      }}
+      className={className}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function SocialCardLink({ card, index, now, hero, children, reelPlaybackIndex, onOpenReelFromCard }) {
   const href = socialTargetHref(card.targets[0]);
   const params = socialCardEventParams(card, index, now, 'primary');
   const ref = React.useRef(null);
+  const reelSurface = reelPlaybackIndex !== undefined && typeof onOpenReelFromCard === 'function';
 
   useEffect(() => {
     const node = ref.current;
@@ -123,6 +142,35 @@ function SocialCardLink({ card, index, now, hero, children, onOpenReelFromCard }
     return () => observer.disconnect();
   }, [card, index, now]);
 
+  if (reelSurface) {
+    return (
+      <div ref={ref}>
+        <div
+          data-testid={hero ? 'social-hero' : 'social-card'}
+          data-campaign={card.campaignId}
+          data-placement={params.placement}
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            trackSocial('social_card_click', params);
+            onOpenReelFromCard(card.campaignId);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            trackSocial('social_card_click', params);
+            onOpenReelFromCard(card.campaignId);
+          }}
+          className={`block cursor-pointer text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+            hero ? '' : 'min-h-[88px]'
+          }`}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={ref}>
       <Link
@@ -130,10 +178,7 @@ function SocialCardLink({ card, index, now, hero, children, onOpenReelFromCard }
         data-testid={hero ? 'social-hero' : 'social-card'}
         data-campaign={card.campaignId}
         data-placement={params.placement}
-        onClick={(event) => {
-          trackSocial('social_card_click', params);
-          if (onOpenReelFromCard?.(card.campaignId)) event.preventDefault();
-        }}
+        onClick={() => trackSocial('social_card_click', params)}
         className={`block text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
           hero ? '' : 'min-h-[88px]'
         }`}
@@ -185,16 +230,25 @@ function TogetherLine({ card, index, now, className = '' }) {
   );
 }
 
-function HeroCard({ card, index, now, photo, onOpenReelFromCard }) {
+function HeroCard({ card, index, now, photo, reelPlaybackIndex, onOpenReelFromCard }) {
   const placeLabel = card.targets[0]?.type === 'festival' ? '이 축제 보기' : '이 여행지 보기';
   const together = togetherTargets(card).length > 0;
+  const placeCtaClass =
+    'mt-4 flex h-12 w-full items-center justify-center rounded-2xl bg-white text-[15px] font-semibold text-black';
   return (
     <div
       data-testid="social-card-shell"
       data-campaign={card.campaignId}
       className={together ? 'overflow-hidden rounded-2xl bg-white/[0.04] p-3 lg:p-4' : ''}
     >
-      <SocialCardLink card={card} index={index} now={now} hero onOpenReelFromCard={onOpenReelFromCard}>
+      <SocialCardLink
+        card={card}
+        index={index}
+        now={now}
+        hero
+        reelPlaybackIndex={reelPlaybackIndex}
+        onOpenReelFromCard={onOpenReelFromCard}
+      >
         <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
           <SocialPhoto
             url={photo.url}
@@ -214,9 +268,13 @@ function HeroCard({ card, index, now, photo, onOpenReelFromCard }) {
                 {card.region}
               </p>
             ) : null}
-            <span className="mt-4 flex h-12 w-full items-center justify-center rounded-2xl bg-white text-[15px] font-semibold text-black">
-              {placeLabel}
-            </span>
+            {reelPlaybackIndex !== undefined ? (
+              <SocialPlaceCta card={card} index={index} now={now} className={placeCtaClass}>
+                {placeLabel}
+              </SocialPlaceCta>
+            ) : (
+              <span className={placeCtaClass}>{placeLabel}</span>
+            )}
           </div>
         </div>
       </SocialCardLink>
@@ -225,18 +283,41 @@ function HeroCard({ card, index, now, photo, onOpenReelFromCard }) {
   );
 }
 
-function SocialThumbLink({ card, index, now, photo, className, children, onOpenReelFromCard }) {
+function SocialThumbLink({
+  card,
+  index,
+  now,
+  photo,
+  className,
+  children,
+  reelPlaybackIndex,
+  onOpenReelFromCard,
+}) {
   const href = socialTargetHref(card.targets[0]);
   const params = socialCardEventParams(card, index, now, 'primary');
+  const reelSurface = reelPlaybackIndex !== undefined && onOpenReelFromCard;
+  if (reelSurface) {
+    return (
+      <button
+        type="button"
+        data-testid="social-card-thumb"
+        data-campaign={card.campaignId}
+        onClick={() => {
+          trackSocial('social_card_click', params);
+          onOpenReelFromCard(card.campaignId);
+        }}
+        className={`block shrink-0 self-stretch border-0 bg-transparent p-0 text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${className || ''}`}
+      >
+        {children}
+      </button>
+    );
+  }
   return (
     <Link
       to={href}
       data-testid="social-card-thumb"
       data-campaign={card.campaignId}
-      onClick={(event) => {
-        trackSocial('social_card_click', params);
-        if (onOpenReelFromCard?.(card.campaignId)) event.preventDefault();
-      }}
+      onClick={() => trackSocial('social_card_click', params)}
       className={`block shrink-0 self-stretch text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${className || ''}`}
     >
       {children}
@@ -244,7 +325,7 @@ function SocialThumbLink({ card, index, now, photo, className, children, onOpenR
   );
 }
 
-function ListCard({ card, index, now, photo, onOpenReelFromCard }) {
+function ListCard({ card, index, now, photo, reelPlaybackIndex, onOpenReelFromCard }) {
   const ended = socialCardState(card, now) === 'ended';
   const together = togetherTargets(card).length > 0;
   const body = (
@@ -256,7 +337,18 @@ function ListCard({ card, index, now, photo, onOpenReelFromCard }) {
           {card.region}
         </p>
       ) : null}
-      <span className="mt-1 text-sm text-white/80">보기 ›</span>
+      {reelPlaybackIndex !== undefined ? (
+        <SocialPlaceCta
+          card={card}
+          index={index}
+          now={now}
+          className="mt-1 inline-block text-sm text-white/80"
+        >
+          보기 ›
+        </SocialPlaceCta>
+      ) : (
+        <span className="mt-1 text-sm text-white/80">보기 ›</span>
+      )}
     </div>
   );
   return (
@@ -275,6 +367,7 @@ function ListCard({ card, index, now, photo, onOpenReelFromCard }) {
             now={now}
             photo={photo}
             className="w-[104px] shrink-0 self-stretch"
+            reelPlaybackIndex={reelPlaybackIndex}
             onOpenReelFromCard={onOpenReelFromCard}
           >
             <SocialPhoto
@@ -287,14 +380,26 @@ function ListCard({ card, index, now, photo, onOpenReelFromCard }) {
             />
           </SocialThumbLink>
           <div className="flex min-w-0 flex-1 flex-col">
-            <SocialCardLink card={card} index={index} now={now} onOpenReelFromCard={onOpenReelFromCard}>
+            <SocialCardLink
+              card={card}
+              index={index}
+              now={now}
+              reelPlaybackIndex={reelPlaybackIndex}
+              onOpenReelFromCard={onOpenReelFromCard}
+            >
               {body}
             </SocialCardLink>
             <TogetherLine card={card} index={index} now={now} className="pr-3 pb-3 pt-1" />
           </div>
         </>
       ) : (
-        <SocialCardLink card={card} index={index} now={now} onOpenReelFromCard={onOpenReelFromCard}>
+        <SocialCardLink
+          card={card}
+          index={index}
+          now={now}
+          reelPlaybackIndex={reelPlaybackIndex}
+          onOpenReelFromCard={onOpenReelFromCard}
+        >
           <div className="flex min-h-[88px] w-full items-stretch gap-3">
             <SocialPhoto
               url={photo.url}
@@ -450,6 +555,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                 index={indexOf(hero)}
                 now={clock}
                 photo={bindPhoto(hero)}
+                reelPlaybackIndex={reelIndexByCampaign.get(hero.campaignId)}
                 onOpenReelFromCard={openReelFromCard}
               />
             ) : null}
@@ -464,6 +570,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                       index={indexOf(card)}
                       now={clock}
                       photo={bindPhoto(card)}
+                      reelPlaybackIndex={reelIndexByCampaign.get(card.campaignId)}
                       onOpenReelFromCard={openReelFromCard}
                     />
                   ))}
@@ -481,6 +588,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                       index={indexOf(card)}
                       now={clock}
                       photo={bindPhoto(card)}
+                      reelPlaybackIndex={reelIndexByCampaign.get(card.campaignId)}
                       onOpenReelFromCard={openReelFromCard}
                     />
                   ))}

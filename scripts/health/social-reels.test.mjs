@@ -23,9 +23,11 @@ globalThis.__VITE_ENV__ = {
 
 const { default: SocialLinksPage } = await import('../../src/pages/Social/SocialLinksPage.jsx');
 const {
+  auditSocialReelsManifest,
   buildSocialReelPlaylist,
   formatSocialReelCredit,
   isLivePostedSocialCard,
+  listLiveReelCampaignIds,
   normalizeSocialReel,
   splitSocialReelCreditLines,
 } = await import('../../src/pages/Social/socialReels.js');
@@ -479,7 +481,21 @@ test('shipped manifest is the 15 live reels and resolves the public base', () =>
   assert.equal(playlist[2].href, '/place/hwaseong-fortress');
 });
 
-test('shipped playlist order matches visible cards that have mp4 (reel-17 present)', () => {
+test('live reel cards and socialReels.json manifest stay in sync', () => {
+  const generated = JSON.parse(
+    fs.readFileSync(
+      fileURLToPath(new URL('../../src/pages/Social/data/socialLinks.generated.json', import.meta.url)),
+      'utf8',
+    ),
+  );
+  const audit = auditSocialReelsManifest(generated.cards, catalog.default.reels);
+  assert.equal(audit.ok, true, JSON.stringify(audit));
+  assert.deepEqual(audit.missingInManifest, []);
+  assert.deepEqual(audit.orphanInManifest, []);
+  assert.ok(listLiveReelCampaignIds(generated.cards).length >= 2);
+});
+
+test('shipped playlist order matches visible cards that have mp4', () => {
   const generated = JSON.parse(
     fs.readFileSync(
       fileURLToPath(new URL('../../src/pages/Social/data/socialLinks.generated.json', import.meta.url)),
@@ -492,8 +508,7 @@ test('shipped playlist order matches visible cards that have mp4 (reel-17 presen
     .map((card) => card.campaignId)
     .filter((id) => playlistIds.includes(id));
   assert.deepEqual(playlistIds.slice(0, visibleWithReels.length), visibleWithReels);
-  assert.equal(playlistIds[0], 'reel-17');
-  assert.equal(orderSocialCards(generated.cards, SHIPPED_NOW)[0].campaignId, 'reel-17');
+  assert.equal(playlistIds[0], orderSocialCards(generated.cards, SHIPPED_NOW)[0].campaignId);
 });
 
 test('playlist follows card order, keeps the first row, and prefixes 출처', () => {
@@ -688,7 +703,7 @@ test('지난 릴스 보기 and card tap open the player at the matching index', 
     reels: orderedReels,
   });
   await act(async () => {
-    document.querySelector('[data-testid="social-hero"]').click();
+    document.querySelector('[data-testid="social-hero"] h2').click();
   });
   assert.equal(player().getAttribute('data-campaign'), 'reel-new');
   await key('Escape');
@@ -697,9 +712,28 @@ test('지난 릴스 보기 and card tap open the player at the matching index', 
   assert.equal(player().getAttribute('data-campaign'), 'reel-new');
   await key('Escape');
   await act(async () => {
-    document.querySelector('[data-testid="social-card"]').click();
+    document.querySelector('[data-testid="social-card"] h3').click();
   });
   assert.equal(player().getAttribute('data-campaign'), 'reel-old');
+  await key('Escape');
+  await act(async () => {
+    document.querySelector('[data-testid="social-card-place-cta"]').click();
+  });
+  assert.equal(document.querySelector('[data-testid="place"]').textContent, 'place');
+});
+
+test('hero place CTA navigates instead of opening the player', async () => {
+  globalThis.__VITE_ENV__.VITE_GATEO_SOCIAL_REELS = '1';
+  await render('/social?social_links=1', {
+    cards: orderedCards,
+    now: NOW,
+    reels: orderedReels,
+  });
+  await act(async () => {
+    document.querySelector('[data-testid="social-hero"] [data-testid="social-card-place-cta"]').click();
+  });
+  assert.equal(player(), null);
+  assert.equal(document.querySelector('[data-testid="place"]').textContent, 'place');
 });
 
 test('swipe and keyboard move between reels and Esc closes', async () => {

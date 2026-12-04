@@ -13,7 +13,11 @@ import {
   postedOnKst,
   resolveSocialLinkCards,
 } from '../social/postedLinksModel.mjs';
-import { loadSocialPlaceCatalog, syncPostedLinks } from '../social/sync-posted-links.mjs';
+import {
+  assertSocialReelsManifestCoversCards,
+  loadSocialPlaceCatalog,
+  syncPostedLinks,
+} from '../social/sync-posted-links.mjs';
 import { orderSocialCards, socialTargetHref } from '../../src/pages/Social/socialLinksView.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -340,6 +344,10 @@ test('posted-links.md matches the published file and builds the live cards', () 
     generated.cards.map((card) => card.campaignId),
     cards.map((card) => card.campaignId),
   );
+  const manifestAudit = assertSocialReelsManifestCoversCards(generated.cards, root);
+  assert.equal(manifestAudit.ok, true, JSON.stringify(manifestAudit));
+  assert.deepEqual(manifestAudit.missingInManifest, []);
+  assert.deepEqual(manifestAudit.orphanInManifest, []);
   const syncSource = readFileSync(scriptPath, 'utf8');
   assert.equal(syncSource.includes('posted-log.md'), true);
   assert.equal(syncSource.includes("readFileSync(join(root, 'posted-log.md')"), false);
