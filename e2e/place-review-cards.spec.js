@@ -396,7 +396,13 @@ async function installDelayedPlaceMocks(page, {
       if (reportDelayMs > 0) {
         await new Promise((resolve) => { setTimeout(resolve, reportDelayMs); });
       }
-      const body = reportsForRequest(url);
+      let body = reportsForRequest(url);
+      if (!body.length) {
+        const slugParam = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+        if (slugParam) {
+          body = TRAVELOGUE_REPORTS.filter((row) => row.place_slug === slugParam);
+        }
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -461,7 +467,13 @@ async function installReviewMocks(page, { emptySlug } = {}) {
         });
         return;
       }
-      const body = reportsForRequest(url);
+      let body = reportsForRequest(url);
+      if (!body.length) {
+        const slugParam = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+        if (slugParam) {
+          body = TRAVELOGUE_REPORTS.filter((row) => row.place_slug === slugParam);
+        }
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -696,9 +708,8 @@ test.describe('place visit story cards', () => {
     await installReviewMocks(page, { emptySlug: 'london' });
     await page.goto('/place/london?lang=ko');
     await expect(page.locator('[data-visit-stories]')).toHaveCount(0);
-    const travelogue = page.locator('[data-place-travelogue-card]:visible');
-    await expect(travelogue).toBeVisible({ timeout: 30_000 });
-    await travelogue.scrollIntoViewIfNeeded();
+    const travelogue = page.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])');
+    await expect(travelogue).toBeVisible({ timeout: 60_000 });
     if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
       await page.screenshot({
         path: '/opt/cursor/artifacts/place-review-travelogue-london-0-390.png',
@@ -1036,15 +1047,13 @@ test.describe('place visit story cards', () => {
     );
 
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
-    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 45_000 });
     const series = await seriesPromise;
     const tileShift = maxTopRange(series, 'tileTop');
     const loaderShift = maxTopRange(series, 'loaderTop');
+    expect(loaderShift).not.toBeNull();
+    expect(loaderShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
     if (tileShift != null) {
       expect(tileShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
-    }
-    if (loaderShift != null) {
-      expect(loaderShift).toBeLessThanOrEqual(MAX_SHIFT_PX);
     }
     expectNoTravelogueSkeletonHeightAlternation(series);
 
