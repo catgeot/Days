@@ -753,6 +753,7 @@
       "logbookLink": "로그북",
       "reviewLink": "리뷰",
       "viewAllStories": "전체 보기",
+      "viewAllReviewsInTab": "리뷰 탭에서 {{count}}건 모두 보기",
       "reviewCardCta": "리뷰 보기",
       "officialReviewerBadge": "GATEO 리뷰어",
       "travelerReviewBadge": "여행자 후기",

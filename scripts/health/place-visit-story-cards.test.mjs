@@ -57,7 +57,11 @@ test('horizontal story cards reuse the warehouse photo fallback and do not scrol
   assert.match(cards, /place\.facts\.travelerReviewBadge/);
   assert.match(cards, /place\.facts\.reviewCardCta/);
   assert.match(cards, /place\.facts\.viewAllStories/);
+  assert.match(cards, /PLACE_VISIT_STORY_CARD_MAX/);
+  assert.match(cards, /data-visit-story-end-card/);
+  assert.match(cards, /place\.facts\.viewAllReviewsInTab/);
   assert.match(cards, /data-visit-story-scroll/);
+  assert.doesNotMatch(cards, /data-section-toggle-label/);
   assert.doesNotMatch(cards, /scrollIntoView/);
   assert.doesNotMatch(cards, /window\.scrollTo/);
   assert.doesNotMatch(cards, /화면은 그대로예요/);
@@ -67,4 +71,16 @@ test('horizontal story cards reuse the warehouse photo fallback and do not scrol
   assert.match(stories, /isGateoPlaceReviewCardsEnabled/);
   assert.match(stories, /data-visit-story-title/);
   assert.match(grid, /buildPlaceReviewKeyLinesByPlace/);
+});
+
+test('GATEO travelogue card matches visit-story card visual weight', () => {
+  const travelogue = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceEditorialTravelogueCard.jsx'),
+    'utf8',
+  );
+  assert.match(travelogue, /data-place-travelogue-title/);
+  assert.match(travelogue, /data-place-travelogue-cta/);
+  assert.match(travelogue, /h-\[110px\].*lg:h-\[118px\]/s);
+  assert.match(travelogue, /rounded-2xl border border-white\/10 bg-white\/\[0\.045\]/);
+  assert.doesNotMatch(travelogue, /h-24 w-24/);
 });

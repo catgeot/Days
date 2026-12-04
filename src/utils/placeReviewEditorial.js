@@ -4,6 +4,8 @@ import { reviewPlainTextForAccessibility } from './reviewInlineMarkdown.js';
 const BADGE_PREFIX = 'GATEO 리뷰어 · ';
 const VISIT_STORY_TITLE_MAX = 40;
 export const PLACE_VISIT_STORY_CARD_LINE_MAX = 36;
+/** Horizontal carousel cap — 390 ≈1.3 cards/screen (~5 swipes); 1280 ≈3.5 (<2 screens). */
+export const PLACE_VISIT_STORY_CARD_MAX = 6;
 export const PLACE_VISIT_STORY_VIEW_ALL_MIN = 7;
 
 /** Longest particle first so `에서` wins over `에`. */
