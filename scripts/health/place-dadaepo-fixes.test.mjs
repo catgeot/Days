@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveHubPlaceFromSlug } from '../../src/pages/Home/lib/cityAttractionHubs.js';
+import {
+  attractionToPlacePin,
+  listCityAttractionHubs,
+  resolveHubPlaceFromSlug,
+} from '../../src/pages/Home/lib/cityAttractionHubs.js';
 import { resolvePlaceHeaderLocality } from '../../src/pages/Home/lib/placeHeaderLocality.js';
-import { listPlaceNearbyChips } from '../../src/pages/Home/lib/placeNearbyChips.js';
+import { listPlaceNearbyChips, roundedCoordKey } from '../../src/pages/Home/lib/placeNearbyChips.js';
 import { getRelatedPlaces } from '../../src/pages/Home/hooks/useSearchEngine.js';
 import { buildHybridSearchSuggestions } from '../../src/pages/Home/lib/searchSuggestions.js';
 import { buildExploreSiteSearchHybridSuggestions } from '../../src/pages/Home/lib/exploreSiteSearchHybrid.js';
@@ -57,6 +61,32 @@ test('다대포 하단 칩은 좌표 근처 명소만, 없으면 비워요', () 
     related.map((chip) => chip.name),
     chips.map((chip) => chip.name),
   );
+  const gamcheon = chips.filter((chip) => /감천/.test(chip.name));
+  assert.equal(gamcheon.length, 1, gamcheon.map((c) => c.name).join(', '));
+  assert.equal(gamcheon[0]?.name, '사하 감천문화마을');
+});
+
+test('주변 칩은 소수 넷째자리 좌표 기준으로 중복되지 않아요', () => {
+  for (const hub of listCityAttractionHubs()) {
+    for (const attraction of hub?.attractions || []) {
+      const pin = attractionToPlacePin(hub, attraction);
+      const lat = Number(pin.lat);
+      const lng = Number(pin.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      const chips = listPlaceNearbyChips(pin);
+      const seen = new Set();
+      for (const chip of chips) {
+        const key = roundedCoordKey(chip.data.lat, chip.data.lng);
+        assert.ok(key, `${pin.name}: chip missing coords ${chip.name}`);
+        assert.equal(
+          seen.has(key),
+          false,
+          `${pin.name}: duplicate chip coords ${key} (${chip.name})`,
+        );
+        seen.add(key);
+      }
+    }
+  }
 });
 
 test('다대포 제안은 한 지역 장소 기준으로 먼 식당을 빼요', async () => {

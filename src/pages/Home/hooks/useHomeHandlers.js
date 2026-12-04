@@ -74,6 +74,7 @@ import {
   buildHybridSearchSuggestions,
   buildLocalSearchSuggestions,
   ensureDisambiguation,
+  ensureDisambiguationForProvinceCityHub,
   locationToChoiceCandidate,
   prependLocalScenicToHubCandidates,
 } from '../lib/searchSuggestions.js';
@@ -869,6 +870,9 @@ export function useHomeHandlers({
       sessionStorage.getItem('gateo-qa-site-search-ai-limit') === '1';
 
     if (requireChoice && !skipEnterDirectForQa) {
+      const provinceChoice = ensureDisambiguationForProvinceCityHub(query);
+      if (provinceChoice) return provinceChoice;
+
       if (resolveExploreAliasTourPlaceParam(query)) {
         const sync = resolveKoreaDestinationFirstPassSync(query);
         if (sync) {

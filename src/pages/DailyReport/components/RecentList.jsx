@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, ChevronRight, Image as ImageIcon, PenTool, ClipboardList, Search, LayoutGrid, List as ListIcon, RectangleVertical, XCircle, User } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,13 +16,15 @@ import { profileAvatarUrl } from '../../../shared/Auth/profileAvatar';
 import { formatLogbookDisplayDate } from '../../../utils/logbookDisplayDate';
 import { readLogbookViewCount } from '../../../utils/logbookViewCount';
 import {
-  countReportsByPlace,
-  listLogbookPlaceChips,
   logbookPlaceKey,
   logbookReadingMinutes,
-  reportMatchesLogbookPlace,
   samePlaceCount,
 } from '../../../utils/logbookReadingMeta';
+import {
+  buildLogbookTravelogueFeed,
+  shouldShowLogbookChipRowFade,
+  travelogueRowsForPlace,
+} from '../../../utils/logbookTravelogueFeed.js';
 import { logbookCommentsHref, readLogbookCommentCount, readLogbookLikeCount } from '../../../utils/logbookReactions';
 import EditorialLogbookBadge from './EditorialLogbookBadge';
 import LogbookReadFacts from './LogbookReadFacts';
@@ -45,6 +47,99 @@ function placeChipClass(active) {
   }`;
 }
 
+function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel }) {
+  const scrollerRef = useRef(null);
+  const [showFade, setShowFade] = useState(false);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return undefined;
+    const update = () => {
+      const style = window.getComputedStyle(el);
+      setShowFade(shouldShowLogbookChipRowFade({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        scrollLeft: el.scrollLeft,
+        flexWrap: style.flexWrap,
+      }));
+    };
+    update();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [chips]);
+
+  return (
+    <div className="flex min-w-0 items-center gap-2 pl-5 pr-3 pb-4 sm:pl-6">
+      <div className="relative min-w-0 flex-1">
+        <div
+          ref={scrollerRef}
+          className="flex gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-x-visible"
+          role="group"
+          aria-label={groupLabel}
+          data-testid="logbook-place-chip-row"
+        >
+          <button
+            type="button"
+            onClick={() => onSelect('')}
+            aria-pressed={!activePlace}
+            className={placeChipClass(!activePlace)}
+          >
+            {allLabel}
+          </button>
+          {chips.map((chip) => {
+            const active = activePlace === chip.name;
+            return (
+              <button
+                key={chip.name}
+                type="button"
+                onClick={() => onSelect(active ? '' : chip.name)}
+                aria-pressed={active}
+                title={chip.name}
+                className={placeChipClass(active)}
+              >
+                <span className="truncate">{chip.name}</span>
+                <span className={`text-[10px] tabular-nums ${active ? 'text-blue-600/80' : 'text-gray-400'}`}>
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {showFade ? (
+          <div
+            aria-hidden="true"
+            data-testid="logbook-place-chip-fade"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent"
+          />
+        ) : null}
+      </div>
+      {showFade ? (
+        <button
+          type="button"
+          data-testid="logbook-place-chip-more"
+          aria-label="더 보기"
+          className="inline-flex h-7 min-h-6 min-w-6 shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-700 shadow-sm"
+          onClick={() => {
+            const el = scrollerRef.current;
+            if (!el) return;
+            el.scrollBy({ left: Math.max(120, Math.round(el.clientWidth * 0.7)), behavior: 'auto' });
+          }}
+        >
+          더 보기
+          <ChevronRight size={14} aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 const RecentList = ({ reports, loading, isPublicMode }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -55,7 +150,8 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
   const placeFilter = searchParams.get('location') || '';
   const activePlace = logbookPlaceKey(placeFilter);
 
-  const placeChips = useMemo(() => listLogbookPlaceChips(reports), [reports]);
+  const travelogueFeed = useMemo(() => buildLogbookTravelogueFeed(reports), [reports]);
+  const placeChips = travelogueFeed.placeChips;
 
   const selectPlace = (name) => {
     const next = new URLSearchParams(searchParams);
@@ -64,19 +160,22 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
     setSearchParams(next, { replace: true });
   };
 
-  const filteredReports = reports.filter((report) => {
-    if (!reportMatchesLogbookPlace(report, placeFilter)) return false;
+  const filteredReports = useMemo(() => {
+    const placed = travelogueRowsForPlace(travelogueFeed.rows, placeFilter);
     const term = searchTerm.toLowerCase();
-    if (!term) return true;
-    return (
-      String(report.title || '').toLowerCase().includes(term) ||
-      String(report.content || '').toLowerCase().includes(term) ||
-      String(report.location || '').toLowerCase().includes(term)
-    );
-  });
+    if (!term) return placed;
+    return placed.filter((report) => (
+      String(report.title || '').toLowerCase().includes(term)
+      || String(report.content || '').toLowerCase().includes(term)
+      || String(report.location || '').toLowerCase().includes(term)
+    ));
+  }, [travelogueFeed.rows, placeFilter, searchTerm]);
 
-  // Search narrows cards; same-place counts stay on the loaded feed.
-  const placeCounts = useMemo(() => countReportsByPlace(reports), [reports]);
+  const placeCounts = useMemo(() => {
+    const counts = new Map();
+    for (const chip of placeChips) counts.set(chip.name, chip.count);
+    return counts;
+  }, [placeChips]);
   const reactionsEnabled = isPublicMode && reports.some((report) => readLogbookLikeCount(report) != null);
   const { resolveLike, toggleLike } = useLogbookLikes(reports, reactionsEnabled);
 
@@ -172,38 +271,13 @@ const RecentList = ({ reports, loading, isPublicMode }) => {
         </div>
       </div>
         {placeChips.length > 0 && (
-          <div
-            className="flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-4 touch-pan-x sm:px-6 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            role="group"
-            aria-label={t('logbook.recentList.placeGroup')}
-          >
-            <button
-              type="button"
-              onClick={() => selectPlace('')}
-              aria-pressed={!activePlace}
-              className={placeChipClass(!activePlace)}
-            >
-              {t('logbook.recentList.placeAll')}
-            </button>
-            {placeChips.map((chip) => {
-              const active = activePlace === chip.name;
-              return (
-                <button
-                  key={chip.name}
-                  type="button"
-                  onClick={() => selectPlace(active ? '' : chip.name)}
-                  aria-pressed={active}
-                  title={chip.name}
-                  className={placeChipClass(active)}
-                >
-                  <span className="truncate">{chip.name}</span>
-                  <span className={`text-[10px] tabular-nums ${active ? 'text-blue-600/80' : 'text-gray-400'}`}>
-                    {chip.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <PlaceChipScroller
+            chips={placeChips}
+            activePlace={activePlace}
+            onSelect={selectPlace}
+            allLabel={t('logbook.recentList.placeAll')}
+            groupLabel={t('logbook.recentList.placeGroup')}
+          />
         )}
       </div>
 

@@ -108,7 +108,7 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.match(safety.value, /\+33-6-8028-5396/);
   assert.equal(/유로|환전|카드|통화|Banque/i.test(safety.value), false);
   assert.equal(/\beuro\b|currency|exchange|\bcard\b/i.test(enSafety.value), false);
-  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1335049/detail2?ntnCd=248');
+  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1335050/detail2?ntnCd=248');
   assert.equal(
     safety.sources.some(
       (source) => source.url === 'https://www.service-public.gouv.fr/particuliers/vosdroits/R51382',
@@ -133,9 +133,12 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
     safety.sources.some((source) => source.url === 'https://www.0404.go.kr/bbs/safetyNtc/1335045/detail2?ntnCd=248'),
     true,
   );
-  assert.equal(safety.checkedAt, '2026-11-30');
+  assert.match(safety.value, /2026-12-02·주프랑스대사관/);
+  assert.match(safety.value, /크리스마스 마켓/);
+  assert.match(safety.value, /112\(통합\)/);
+  assert.equal(safety.checkedAt, '2026-12-03');
   assert.equal(safety.kind, 'event');
-  assert.equal(safety.checkedOn, '2026-11-30');
+  assert.equal(safety.checkedOn, '2026-12-03');
   assert.equal(safety.endsAt, null);
   assert.equal(enSafety.sources[0].name, 'MOFA safety notice (Embassy of Korea in France)');
   assert.match(factValueForLocale('paris', enSafety, 'en'), /took place on 11\.5 \(Thu\)/i);
@@ -190,8 +193,8 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.equal(cairoMoney.checkedAt, '');
   assert.match(cairoMoney.value, /EGP/);
   assert.equal(cairoSafety.kind, 'standing');
-  assert.equal(cairoSafety.checkedOn, '2026-11-30');
-  assert.equal(cairoSafety.checkedAt, '2026-11-30');
+  assert.equal(cairoSafety.checkedOn, '2026-12-03');
+  assert.equal(cairoSafety.checkedAt, '2026-12-03');
   assert.match(cairoSafety.value, /여행유의/);
   assert.match(cairoSafety.value, /공수병\(광견병\)/);
   assert.match(cairoSafety.value, /알아이야트/);

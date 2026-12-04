@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { readStaticViteEnv } from '../shared/readStaticViteEnv.js';
 import { supabase } from '../shared/api/supabase';
 import { isLogbookOfficialReviewHubActive } from '../utils/logbookReviewFilterFlag.js';
 import { fetchEditorialReviewIndex } from './editorialReviewIndex.js';
@@ -16,7 +17,7 @@ const E2E_LIST_DELAY_KEY = 'gateo:e2e-logbook-hub-list-delay-ms';
 
 function isLogbookReviewFilterE2eFixture() {
   const raw =
-    import.meta.env?.VITE_GATEO_LOGBOOK_REVIEW_FILTER_E2E ??
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_LOGBOOK_REVIEW_FILTER_E2E) ??
     globalThis.__VITE_ENV__?.VITE_GATEO_LOGBOOK_REVIEW_FILTER_E2E;
   return String(raw || '') === '1';
 }

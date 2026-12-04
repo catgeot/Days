@@ -8,8 +8,11 @@ import {
   DIRECTIONS_PROVIDER_BY_COUNTRY,
   buildDirectionsUrl,
   buildGoogleDirectionsUrl,
+  buildKakaoMapWebDirectionsUrl,
+  buildNaverMapWebDirectionsUrl,
   directionsInputFromLocation,
   hasDirectionsTarget,
+  isSouthKoreaDirectionsCountry,
   resolveDirectionsProvider,
 } from '../../src/utils/placeDirectionsUrl.js';
 import {
@@ -90,15 +93,14 @@ test('DIRECTIONS_PROVIDER_BY_COUNTRY entry overrides provider resolution', () =>
   try {
     DIRECTIONS_PROVIDER_BY_COUNTRY.KR = 'naver';
     assert.equal(resolveDirectionsProvider('대한민국'), 'naver');
-    assert.equal(
-      buildDirectionsUrl({
-        lat: 35.0475,
-        lng: 128.9655,
-        name: '다대포해수욕장',
-        country: '대한민국',
-      }),
-      '',
-    );
+    const naverUrl = buildDirectionsUrl({
+      lat: 35.0475,
+      lng: 128.9655,
+      name: '다대포해수욕장',
+      country: '대한민국',
+    });
+    assert.match(naverUrl, /^https:\/\/map\.naver\.com\/p\/directions\/-\//);
+    assert.doesNotMatch(naverUrl, /slat|slng|origin/i);
   } finally {
     if (previous === undefined) delete DIRECTIONS_PROVIDER_BY_COUNTRY.KR;
     else DIRECTIONS_PROVIDER_BY_COUNTRY.KR = previous;
@@ -205,6 +207,88 @@ test('PlaceDirectionsLink hidden without coords', async () => {
       );
     });
     assert.equal(container.querySelector('[data-place-directions]'), null);
+    await act(async () => {
+      root.unmount();
+    });
+  });
+});
+
+test('Korea supplemental map URLs are destination-only', () => {
+  const target = {
+    lat: 35.0475,
+    lng: 128.9655,
+    name: '다대포해수욕장',
+    country: '대한민국',
+  };
+  assert.equal(isSouthKoreaDirectionsCountry('대한민국'), true);
+  assert.equal(isSouthKoreaDirectionsCountry('태국'), false);
+  const naver = buildNaverMapWebDirectionsUrl(target);
+  assert.equal(
+    naver,
+    'https://map.naver.com/p/directions/-/128.9655,35.0475,%EB%8B%A4%EB%8C%80%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5,,/car',
+  );
+  assert.match(naver, /\/directions\/-\/128\.9655,35\.0475/);
+  const kakao = buildKakaoMapWebDirectionsUrl(target);
+  assert.equal(
+    kakao,
+    'https://map.kakao.com/link/to/%EB%8B%A4%EB%8C%80%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5,35.0475,128.9655',
+  );
+  const parsedKakao = new URL(kakao);
+  assert.equal(parsedKakao.searchParams.get('sX'), null);
+});
+
+test('PlaceDirectionsLink shows KR naver/kakao only when flag on', async () => {
+  const krTarget = {
+    name: '다대포해수욕장',
+    country: '대한민국',
+    lat: 35.0475,
+    lng: 128.9655,
+  };
+  await withPlaceDirectionsFlag(true, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await i18n.changeLanguage('ko');
+    await act(async () => {
+      root.render(React.createElement(PlaceDirectionsLink, { target: krTarget }));
+    });
+    assert.equal(container.querySelectorAll('[data-naver-map-directions]').length, 1);
+    assert.equal(container.querySelectorAll('[data-kakao-map-directions]').length, 1);
+    const naver = container.querySelector('[data-naver-map-directions]');
+    assert.match(naver.getAttribute('href') || '', /map\.naver\.com\/p\/directions/);
+    assert.equal(naver.getAttribute('href')?.includes('128.9655,35.0475'), true);
+    const kakao = container.querySelector('[data-kakao-map-directions]');
+    assert.match(kakao.getAttribute('href') || '', /map\.kakao\.com\/link\/to\//);
+    await act(async () => {
+      root.unmount();
+    });
+  });
+  await withPlaceDirectionsFlag(false, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(React.createElement(PlaceDirectionsLink, { target: krTarget }));
+    });
+    assert.equal(container.querySelector('[data-naver-map-directions]'), null);
+    assert.equal(container.querySelector('[data-kakao-map-directions]'), null);
+    await act(async () => {
+      root.unmount();
+    });
+  });
+});
+
+test('PlaceDirectionsLink non-KR has no naver/kakao', async () => {
+  await withPlaceDirectionsFlag(true, async () => {
+    const container = window.document.getElementById('root');
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        React.createElement(PlaceDirectionsLink, {
+          target: { name: '카오락', country: '태국', lat: 8.63, lng: 98.24 },
+        }),
+      );
+    });
+    assert.equal(container.querySelector('[data-naver-map-directions]'), null);
+    assert.equal(container.querySelector('[data-kakao-map-directions]'), null);
     await act(async () => {
       root.unmount();
     });

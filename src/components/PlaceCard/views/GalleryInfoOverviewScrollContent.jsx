@@ -12,6 +12,7 @@ import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
+import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 
 export default function GalleryInfoOverviewScrollContent({
   selectedPlace,
@@ -28,6 +29,7 @@ export default function GalleryInfoOverviewScrollContent({
   includeLeftLocalInfo,
 }) {
   const { t } = useTranslation();
+  const { isLg } = usePlaceDesktopLeftInfoLayout();
 
   if (isPhotoMode) {
     return (
@@ -129,7 +131,11 @@ export default function GalleryInfoOverviewScrollContent({
             fallback={t('place.fallback.infoUpdating')}
           />
         )}
-        <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
+        {isLg ? (
+          <div className="pb-0.5" data-place-gallery-desktop-directions="">
+            <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
+          </div>
+        ) : null}
       </div>
 
       {restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}

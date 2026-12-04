@@ -1,9 +1,14 @@
-import { LOGBOOK_REVIEW_FILTER_MAJOR } from './groupLogbookOfficialReviews.js';
+import {
+  LOGBOOK_REVIEW_FILTER_MAJOR,
+  canonicalLogbookReviewCountryKey,
+} from './groupLogbookOfficialReviews.js';
 import { normalizePersonaLabel } from '../utils/placeReviewEditorial.js';
 
 export const LOGBOOK_REVIEW_FILTER_REGION_QUERY = 'region';
 export const LOGBOOK_REVIEW_FILTER_CITY_QUERY = 'city';
 export const LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY = 'reviewer';
+/** Place country for the archive menu. Not `region` (that stays domestic|overseas). */
+export const LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY = 'country';
 
 const MAJOR_VALUES = new Set(Object.values(LOGBOOK_REVIEW_FILTER_MAJOR));
 
@@ -37,7 +42,10 @@ export function parseLogbookReviewFilterFromSearch(search) {
     .trim()
     .toLowerCase();
   const reviewer = normalizePersonaLabel(params.get(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY) || '');
-  return { major, citySlug: city, reviewer };
+  const countryKey = canonicalLogbookReviewCountryKey(
+    params.get(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY),
+  );
+  return { major, citySlug: city, reviewer, countryKey };
 }
 
 /** @param {string} reviewer */
@@ -70,5 +78,21 @@ export function applyLogbookReviewFilterToSearchParams(params, major, citySlug, 
     if (reviewer) next.set(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY, reviewer);
     else next.delete(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY);
   }
+  return next;
+}
+
+/**
+ * Reviewer chip + region menu. Leaves `type`, `region`, and `city` alone.
+ * @param {URLSearchParams} params
+ * @param {{ reviewer?: string, countryKey?: string }} nextFilter
+ */
+export function applyLogbookReviewArchiveFilterToSearchParams(params, nextFilter = {}) {
+  const next = new URLSearchParams(params);
+  const reviewer = normalizePersonaLabel(nextFilter.reviewer);
+  if (reviewer) next.set(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY, reviewer);
+  else next.delete(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY);
+  const countryKey = canonicalLogbookReviewCountryKey(nextFilter.countryKey);
+  if (countryKey) next.set(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY, countryKey);
+  else next.delete(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY);
   return next;
 }

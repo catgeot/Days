@@ -225,3 +225,32 @@ export function exploreV2MonthlyPickPreviewHeadline(monthKey) {
 export function monthlyPickHeadingMonthNumber(monthKey) {
   return Number(String(monthKey || '').split('-')[1]) || 0;
 }
+
+/** @param {{ monthKey: string, month: number, isPreview: boolean }} option */
+export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (option.isPreview) {
+    if (isEn) return `Preview ${option.month}`;
+    return `${option.month}월 미리 보기`;
+  }
+  if (isEn) return String(option.month);
+  return `${option.month}월`;
+}
+
+/** Compact label for the floating month pill (e.g. 12월 / Dec). */
+export function exploreMonthlyPickerPillLabel(option, language = 'ko') {
+  const month = Number(option?.month) || 0;
+  if (!month) return '';
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (isEn) {
+    const d = new Date(2000, month - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'short' });
+  }
+  return `${month}월`;
+}

@@ -4,6 +4,8 @@
  *  Set `0` to disable that step only. Festival lightbox history stays on (#531).
  */
 
+import { readStaticViteEnv } from './readStaticViteEnv.js';
+
 export const GATEO_ENV_FLAG_NAMES = {
   POI_COUNTY_SLUG_SEARCH: 'VITE_GATEO_POI_COUNTY_SLUG_SEARCH',
   PLACE_CROSSLINK: 'VITE_GATEO_PLACE_CROSSLINK',
@@ -50,16 +52,68 @@ export const GATEO_ENV_FLAG_NAMES = {
   SOCIAL_LIKES: 'VITE_GATEO_SOCIAL_LIKES',
   /** Home watch card month title, next-month text switch, and lower placement. Default off. */
   HOME_MONTHLY_SWITCH: 'VITE_GATEO_HOME_MONTHLY_SWITCH',
+  /** Explore monthly row — in-row month text switch (replaces dual sections). Default on; `0`/`false`/`off` disables. */
+  EXPLORE_MONTHLY_PICKER: 'VITE_GATEO_EXPLORE_MONTHLY_PICKER',
   /** Overseas airport → lodging pickup row (MyRealTrip / Trip.com). Default off. */
   AIRPORT_PICKUP_LINKS: 'VITE_GATEO_AIRPORT_PICKUP_LINKS',
+  /** Home globe fly-to intro. Default off. `?globe_intro=1` previews it. */
+  GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
   /** Place card / gallery / review — Google Maps directions CTA. Default off. `?place_directions=1` previews. */
   PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
 };
 
+/**
+ * Static `import.meta.env.NAME` reads. Dynamic key access makes Vite inline the
+ * whole env object (including Vercel `VITE_VERCEL_*`).
+ * `?? globalThis.__VITE_ENV__` stays call-time so node tests can toggle flags.
+ */
+const GATEO_VITE_ENV_READERS = {
+  VITE_GATEO_POI_COUNTY_SLUG_SEARCH: () => import.meta.env.VITE_GATEO_POI_COUNTY_SLUG_SEARCH,
+  VITE_GATEO_PLACE_CROSSLINK: () => import.meta.env.VITE_GATEO_PLACE_CROSSLINK,
+  VITE_GATEO_SITE_SEARCH: () => import.meta.env.VITE_GATEO_SITE_SEARCH,
+  VITE_GATEO_SITE_SEARCH_ALL_ASSETS: () => import.meta.env.VITE_GATEO_SITE_SEARCH_ALL_ASSETS,
+  VITE_GATEO_FESTIVAL_DATE_CHIP: () => import.meta.env.VITE_GATEO_FESTIVAL_DATE_CHIP,
+  VITE_GATEO_LOGBOOK_REVIEW_HUB: () => import.meta.env.VITE_GATEO_LOGBOOK_REVIEW_HUB,
+  VITE_GATEO_LOGBOOK_REVIEW_FILTER: () => import.meta.env.VITE_GATEO_LOGBOOK_REVIEW_FILTER,
+  VITE_GATEO_REVIEW_DEEPLINK: () => import.meta.env.VITE_GATEO_REVIEW_DEEPLINK,
+  VITE_GATEO_PHOTO_CREDIT: () => import.meta.env.VITE_GATEO_PHOTO_CREDIT,
+  VITE_GATEO_LIGHTBOX_HISTORY: () => import.meta.env.VITE_GATEO_LIGHTBOX_HISTORY,
+  VITE_GATEO_LOCAL_INFO_ROLLOUT: () => import.meta.env.VITE_GATEO_LOCAL_INFO_ROLLOUT,
+  VITE_GATEO_FESTIVAL_ROAD: () => import.meta.env.VITE_GATEO_FESTIVAL_ROAD,
+  VITE_GATEO_NEARBY_CARDS: () => import.meta.env.VITE_GATEO_NEARBY_CARDS,
+  VITE_GATEO_KOGL_REELS: () => import.meta.env.VITE_GATEO_KOGL_REELS,
+  VITE_GATEO_SCENIC_PLACE_LINKS: () => import.meta.env.VITE_GATEO_SCENIC_PLACE_LINKS,
+  VITE_GATEO_PLACE_WORLD_EVENTS_TAB: () => import.meta.env.VITE_GATEO_PLACE_WORLD_EVENTS_TAB,
+  VITE_GATEO_EXPLORE_SEARCH_SUBMIT_PARITY: () => import.meta.env.VITE_GATEO_EXPLORE_SEARCH_SUBMIT_PARITY,
+  VITE_GATEO_PLACE_DESKTOP_LEFT_INFO: () => import.meta.env.VITE_GATEO_PLACE_DESKTOP_LEFT_INFO,
+  VITE_GATEO_PLACE_GALLERY_OVERVIEW_FALLBACK: () => import.meta.env.VITE_GATEO_PLACE_GALLERY_OVERVIEW_FALLBACK,
+  VITE_GATEO_MOONI_SCOPED_FESTIVAL: () => import.meta.env.VITE_GATEO_MOONI_SCOPED_FESTIVAL,
+  VITE_GATEO_MOONI_ORIGIN_INPUT: () => import.meta.env.VITE_GATEO_MOONI_ORIGIN_INPUT,
+  VITE_GATEO_EXPLORE_CHOSEONG: () => import.meta.env.VITE_GATEO_EXPLORE_CHOSEONG,
+  VITE_GATEO_EXPLORE_V2: () => import.meta.env.VITE_GATEO_EXPLORE_V2,
+  VITE_GATEO_PLACE_INTRO_OVER_SSOT: () => import.meta.env.VITE_GATEO_PLACE_INTRO_OVER_SSOT,
+  VITE_GATEO_HOME_WATCH_CARD: () => import.meta.env.VITE_GATEO_HOME_WATCH_CARD,
+  VITE_GATEO_SELF_REELS: () => import.meta.env.VITE_GATEO_SELF_REELS,
+  VITE_GATEO_SOCIAL_LINKS: () => import.meta.env.VITE_GATEO_SOCIAL_LINKS,
+  VITE_GATEO_SOCIAL_REELS: () => import.meta.env.VITE_GATEO_SOCIAL_REELS,
+  VITE_GATEO_SOCIAL_LIKES: () => import.meta.env.VITE_GATEO_SOCIAL_LIKES,
+  VITE_GATEO_HOME_MONTHLY_SWITCH: () => import.meta.env.VITE_GATEO_HOME_MONTHLY_SWITCH,
+  VITE_GATEO_EXPLORE_MONTHLY_PICKER: () => import.meta.env.VITE_GATEO_EXPLORE_MONTHLY_PICKER,
+  VITE_GATEO_AIRPORT_PICKUP_LINKS: () => import.meta.env.VITE_GATEO_AIRPORT_PICKUP_LINKS,
+  VITE_GATEO_GLOBE_INTRO: () => import.meta.env.VITE_GATEO_GLOBE_INTRO,
+  VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
+};
+
+/** @param {string} name */
+function readRawGateoEnv(name) {
+  const read = GATEO_VITE_ENV_READERS[name];
+  const fromMeta = read ? readStaticViteEnv(read) : undefined;
+  return fromMeta ?? globalThis.__VITE_ENV__?.[name];
+}
+
 /** @param {string} name */
 export function readGateoEnvFlag(name) {
-  // ESM always has import.meta; Vite supplies import.meta.env. node --test rewrites env → __VITE_ENV__.
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   const normalized = String(raw ?? '').trim().toLowerCase();
   if (!normalized || normalized === '0' || normalized === 'false' || normalized === 'off') {
     return false;
@@ -106,7 +160,7 @@ export function isGateoPhotoCreditEnabled() {
 /** Place gallery. Unset defaults on. `0`, `false`, and `off` disable the step. */
 export function isGateoLightboxHistoryEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.LIGHTBOX_HISTORY;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   return value !== '0' && value !== 'false' && value !== 'off';
@@ -121,7 +175,7 @@ export function resolveLightboxHistoryEnabled(always = false) {
 export function isGateoLocalInfoRolloutEnabled() {
   // Unset defaults on; `0`/`false`/`off` kill switch.
   const name = GATEO_ENV_FLAG_NAMES.LOCAL_INFO_ROLLOUT;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   return value !== '0' && value !== 'false' && value !== 'off';
@@ -136,7 +190,7 @@ export function isGateoFestivalRoadEnabled() {
 export function isGateoNearbyCardsEnabled() {
   // Unset defaults on; `0`/`false`/`off` kill switch.
   const name = GATEO_ENV_FLAG_NAMES.NEARBY_CARDS;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   return value !== '0' && value !== 'false' && value !== 'off';
@@ -150,7 +204,7 @@ export function isGateoKoglReelsEnabled() {
 /** Scenic modal place-card CTA, hub regional grid, SSOT scenic gallery fallback. Unset defaults on; `0`/`false`/`off` disables. */
 export function isGateoScenicPlaceLinksEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.SCENIC_PLACE_LINKS;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   return value !== '0' && value !== 'false' && value !== 'off';
@@ -164,7 +218,7 @@ export function isGateoPlaceWorldEventsTabEnabled() {
 /** Hub-exact Enter + autocomplete normalize. Unset defaults on; `0`/`false`/`off` kill switch. */
 export function isGateoExploreSearchSubmitParityEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.EXPLORE_SEARCH_SUBMIT_PARITY;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   if (value === '0' || value === 'false' || value === 'off') return false;
@@ -179,7 +233,7 @@ export function isGateoPlaceDesktopLeftInfoEnabled() {
 /** Synthetic hub desc → Tour / place_chat_intro for gallery overview. Unset defaults on. */
 export function isGateoPlaceGalleryOverviewFallbackEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.PLACE_GALLERY_OVERVIEW_FALLBACK;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   if (raw == null || String(raw).trim() === '') return true;
   const value = String(raw).trim().toLowerCase();
   return value !== '0' && value !== 'false' && value !== 'off';
@@ -226,7 +280,7 @@ export function isHomeWatchCardQueryDisabled(search) {
 
 function isHomeWatchCardEnvExplicitOff() {
   const name = GATEO_ENV_FLAG_NAMES.HOME_WATCH_CARD;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   const normalized = String(raw ?? '').trim().toLowerCase();
   return normalized === '0' || normalized === 'false' || normalized === 'off';
 }
@@ -367,9 +421,65 @@ export function isGateoHomeMonthlySwitchEnabled(search) {
   return isHomeMonthlySwitchQueryEnabled(source);
 }
 
+export const EXPLORE_MONTHLY_PICKER_QUERY_PARAM = 'monthly_picker';
+
+/** @param {string | null | undefined} search */
+export function isExploreMonthlyPickerQueryEnabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      EXPLORE_MONTHLY_PICKER_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '1' || normalized === 'true' || normalized === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** @param {string | null | undefined} search */
+export function isExploreMonthlyPickerQueryDisabled(search) {
+  try {
+    const value = new URLSearchParams(String(search || '').replace(/^\?/, '')).get(
+      EXPLORE_MONTHLY_PICKER_QUERY_PARAM,
+    );
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized === '0' || normalized === 'false' || normalized === 'off';
+  } catch {
+    return false;
+  }
+}
+
+function isExploreMonthlyPickerEnvExplicitOff() {
+  const name = GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER;
+  const raw = readRawGateoEnv(name);
+  const normalized = String(raw ?? '').trim().toLowerCase();
+  return normalized === '0' || normalized === 'false' || normalized === 'off';
+}
+
+/** Explore /explore monthly text picker. Default on. `?monthly_picker=0` or env `0` disables; env off + `?monthly_picker=1` previews. */
+export function isGateoExploreMonthlyPickerEnabled(search) {
+  const source =
+    search != null
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  if (isExploreMonthlyPickerEnvExplicitOff()) {
+    return isExploreMonthlyPickerQueryEnabled(source);
+  }
+  if (readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.EXPLORE_MONTHLY_PICKER)) return true;
+  if (isExploreMonthlyPickerQueryDisabled(source)) return false;
+  return true;
+}
+
 /** Airport pickup booking row on overseas arrival → lodging legs. Default off. */
 export function isGateoAirportPickupLinksEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.AIRPORT_PICKUP_LINKS);
+}
+
+/** Home globe fly-in intro. Default off. Preview query lives in globeFlytoIntroGate. */
+export function isGateoGlobeIntroEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.GLOBE_INTRO);
 }
 
 export const PLACE_DIRECTIONS_QUERY_PARAM = 'place_directions';
@@ -402,27 +512,32 @@ export function isGateoPlaceDirectionsEnabled(search) {
 /** Festival departure-city field. Unset is on. The string `"0"` is the only off switch. */
 export function isGateoMooniOriginInputEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.MOONI_ORIGIN_INPUT;
-  const raw = import.meta.env?.[name] ?? globalThis.__VITE_ENV__?.[name];
+  const raw = readRawGateoEnv(name);
   return String(raw ?? '').trim() !== '0';
 }
 
 /** Explore choseong search. Unset is on. The string `"0"` is the only off switch. */
 export function isGateoExploreChoseongEnabled() {
-  const raw = import.meta.env?.VITE_GATEO_EXPLORE_CHOSEONG;
+  const raw = readStaticViteEnv(() => import.meta.env.VITE_GATEO_EXPLORE_CHOSEONG);
   return String(raw ?? '').trim() !== '0';
 }
 
 export function isGateoMooniScopedFestivalEnabled() {
   const name = GATEO_ENV_FLAG_NAMES.MOONI_SCOPED_FESTIVAL;
-  const hasMeta =
-    typeof import.meta.env === 'object' &&
-    import.meta.env != null &&
-    Object.prototype.hasOwnProperty.call(import.meta.env, name);
-  const hasGlobal =
-    globalThis.__VITE_ENV__ &&
-    Object.prototype.hasOwnProperty.call(globalThis.__VITE_ENV__, name);
+  let meta;
+  let metaThrew = false;
+  try {
+    meta = import.meta.env.VITE_GATEO_MOONI_SCOPED_FESTIVAL;
+  } catch {
+    metaThrew = true;
+  }
+  const globalEnv = globalThis.__VITE_ENV__;
+  const hasGlobal = !!globalEnv && Object.prototype.hasOwnProperty.call(globalEnv, name);
+  // Vite substitutes a missing static key with `undefined`. A set value is a string, including ''.
+  // The node harness rewrites `import.meta.env` onto `__VITE_ENV__` (throw if that object was deleted).
+  const hasMeta = !metaThrew && meta !== undefined;
   if (!hasMeta && !hasGlobal) return true;
-  const raw = hasMeta ? import.meta.env[name] : globalThis.__VITE_ENV__[name];
+  const raw = hasMeta ? meta : globalEnv[name];
   const value = String(raw ?? '').trim().toLowerCase();
   if (value === '1' || value === 'true' || value === 'on') return true;
   if (value === '' || value === '0' || value === 'false' || value === 'off') return false;

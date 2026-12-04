@@ -184,13 +184,26 @@ test('regional scenic place cards prefer photos and link to /place', () => {
 
 test('overseas slugs attach world events only', () => {
   withCrosslinkFlag(true, () => {
+    const duringChallenge = new Date('2026-11-15T03:00:00.000Z');
     const dubai = pickTitles(
-      resolvePlaceCrossLinks({ slug: 'dubai', name: '두바이', country: 'United Arab Emirates' }),
+      resolvePlaceCrossLinks(
+        { slug: 'dubai', name: '두바이', country: 'United Arab Emirates' },
+        { now: duringChallenge },
+      ),
     );
     assert.equal(dubai.events.length, 1);
     assert.match(dubai.events[0], /두바이 피트니스 챌린지/);
     assert.equal(dubai.festivals.length, 0);
     assert.equal(dubai.collections.length, 0);
+
+    const afterChallenge = new Date('2026-12-03T03:00:00.000Z');
+    const dubaiEnded = pickTitles(
+      resolvePlaceCrossLinks(
+        { slug: 'dubai', name: '두바이', country: 'United Arab Emirates' },
+        { now: afterChallenge },
+      ),
+    );
+    assert.equal(dubaiEnded.events.length, 0);
 
     const vienna = pickTitles(
       resolvePlaceCrossLinks({ slug: 'vienna', name: '비엔나', country: 'Austria' }),

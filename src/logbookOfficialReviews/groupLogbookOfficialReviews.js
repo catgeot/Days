@@ -37,6 +37,59 @@ const spotBySlug = new Map(
 
 const LOGBOOK_DOMESTIC_FESTIVAL_SLUG_RE = /^(?:festival-|korea-festival-)\d+$/i;
 
+function countryKeyFromLabel(label) {
+  return String(label || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Travel-spot spellings that are the same country. Territories stay their own keys. */
+const LOGBOOK_REVIEW_COUNTRY_KEY_ALIASES = {
+  usa: 'united-states',
+  us: 'united-states',
+  'u-s': 'united-states',
+  'u-s-a': 'united-states',
+  'united-states-of-america': 'united-states',
+};
+
+const LOGBOOK_REVIEW_COUNTRY_CANON_LABELS = {
+  'united-states': { labelKo: '미국', labelEn: 'United States' },
+};
+
+export function canonicalLogbookReviewCountryKey(key) {
+  const raw = String(key || '').trim().toLowerCase();
+  if (!raw) return '';
+  return LOGBOOK_REVIEW_COUNTRY_KEY_ALIASES[raw] || raw;
+}
+
+/**
+ * Country for the review-archive region menu.
+ * Domestic slugs share one key so the dropdown is not a city list.
+ * @param {string} placeSlug
+ */
+export function logbookReviewPlaceCountry(placeSlug) {
+  const slug = String(placeSlug || '').trim().toLowerCase();
+  if (!slug) return { key: '', labelKo: '', labelEn: '' };
+  if (isLogbookReviewPlaceDomestic(slug)) {
+    return { key: 'south-korea', labelKo: '한국', labelEn: 'South Korea' };
+  }
+  const spot = spotBySlug.get(slug);
+  const labelEn = String(spot?.country_en || '').trim();
+  const labelKo = String(spot?.country || '').trim();
+  const key = canonicalLogbookReviewCountryKey(countryKeyFromLabel(labelEn || labelKo));
+  if (!key) return { key: 'other', labelKo: '기타', labelEn: 'Other' };
+  const canon = LOGBOOK_REVIEW_COUNTRY_CANON_LABELS[key];
+  return {
+    key,
+    labelKo: canon?.labelKo || labelKo || labelEn,
+    labelEn: canon?.labelEn || labelEn || labelKo,
+  };
+}
+
 export function isLogbookReviewPlaceDomestic(placeSlug) {
   const slug = String(placeSlug || '').trim().toLowerCase();
   if (!slug) return false;
@@ -142,11 +195,13 @@ export const LOGBOOK_REVIEW_FILTER_MAJOR = {
  * @param {'all'|'domestic'|'overseas'} major
  * @param {string|null|undefined} citySlug
  * @param {string|null|undefined} [reviewerLabel]
+ * @param {string|null|undefined} [countryKey] stable country key (`south-korea`, `france`), not `region`
  */
-export function filterLogbookOfficialReviewRows(rows, major, citySlug, reviewerLabel) {
+export function filterLogbookOfficialReviewRows(rows, major, citySlug, reviewerLabel, countryKey) {
   const list = Array.isArray(rows) ? rows : [];
   const slugFilter = String(citySlug || '').trim().toLowerCase();
   const reviewer = normalizePersonaLabel(reviewerLabel);
+  const country = canonicalLogbookReviewCountryKey(countryKey);
 
   return list.filter((row) => {
     const slug = String(row?.place_slug || '').trim().toLowerCase();
@@ -156,6 +211,7 @@ export function filterLogbookOfficialReviewRows(rows, major, citySlug, reviewerL
     if (major === LOGBOOK_REVIEW_FILTER_MAJOR.OVERSEAS && domestic) return false;
     if (slugFilter && slug !== slugFilter) return false;
     if (reviewer && normalizePersonaLabel(row?.persona_label) !== reviewer) return false;
+    if (country && logbookReviewPlaceCountry(slug).key !== country) return false;
     return true;
   });
 }

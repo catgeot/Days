@@ -3,10 +3,13 @@ import {
   isLatinPlaceName,
   mergeSearchBoxEnglishHits,
 } from './uiPlaceAssetQuery.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { searchFetchSignal } from './searchSettle.js';
 
 function readMapboxToken() {
-  const fromVite = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MAPBOX_TOKEN : '';
+  const fromVite = typeof import.meta !== 'undefined'
+    ? readStaticViteEnv(() => import.meta.env.VITE_MAPBOX_TOKEN)
+    : '';
   const fromProcess =
     typeof process !== 'undefined'
       ? process.env?.VITE_MAPBOX_TOKEN || process.env?.MAPBOX_TOKEN

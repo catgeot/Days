@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  formatPlaceHeaderSecondaryLabel,
   getPlaceTitleLines,
   getLocalizedPlaceName,
   resolveEnglishPlaceLabel,
 } from '../../src/components/PlaceCard/common/locationDisplay.js';
+import { TRAVEL_SPOTS } from '../../src/pages/Home/data/travelSpots.js';
+import { citiesData } from '../../src/pages/Home/data/citiesData.js';
 import {
   latinFromVisitedSlug,
 } from '../../src/pages/Home/lib/visitedPlaceSearch.js';
@@ -66,4 +69,56 @@ test('tour place with real English name — subtitle kept', () => {
 test('regression — isTourContentIdEnglishFallback export parity', () => {
   assert.equal(typeof isTourContentIdEnglishFallback, 'function');
   assert.equal(isTourContentIdEnglishFallback('Tour 126444'), true);
+});
+
+const NESTED_HEADER_PAREN_RE = /\([^()]*\([^()]*\)/;
+
+test('formatPlaceHeaderSecondaryLabel — wraps plain English, skips when parens already present', () => {
+  assert.equal(formatPlaceHeaderSecondaryLabel('Tsushima'), '(Tsushima)');
+  assert.equal(
+    formatPlaceHeaderSecondaryLabel('Cocos (Keeling) Islands'),
+    'Cocos (Keeling) Islands',
+  );
+});
+
+test('tsushima — header subtitle is single-paren form', () => {
+  const spot = TRAVEL_SPOTS.find((s) => s.slug === 'tsushima');
+  assert.ok(spot);
+  const { primaryName, secondaryName } = getPlaceTitleLines(spot);
+  assert.equal(primaryName, '대마도');
+  assert.equal(secondaryName, 'Tsushima');
+  const rendered = formatPlaceHeaderSecondaryLabel(secondaryName);
+  assert.equal(rendered, '(Tsushima)');
+  assert.doesNotMatch(rendered, NESTED_HEADER_PAREN_RE);
+});
+
+test('TRAVEL_SPOTS and citiesData — header subtitle never has nested parentheses', () => {
+  for (const spot of TRAVEL_SPOTS) {
+    const { secondaryName } = getPlaceTitleLines(spot);
+    if (!secondaryName) continue;
+    const rendered = formatPlaceHeaderSecondaryLabel(secondaryName);
+    assert.doesNotMatch(
+      rendered,
+      NESTED_HEADER_PAREN_RE,
+      `TRAVEL_SPOTS ${spot.slug}: ${rendered}`,
+    );
+  }
+  for (const city of citiesData || []) {
+    const location = {
+      name: city.name,
+      name_en: city.name_en,
+      name_ko: city.name,
+      country: city.country,
+      country_en: city.country_en,
+      slug: city.slug,
+    };
+    const { secondaryName } = getPlaceTitleLines(location);
+    if (!secondaryName) continue;
+    const rendered = formatPlaceHeaderSecondaryLabel(secondaryName);
+    assert.doesNotMatch(
+      rendered,
+      NESTED_HEADER_PAREN_RE,
+      `citiesData ${city.slug || city.name}: ${rendered}`,
+    );
+  }
 });

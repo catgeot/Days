@@ -3,6 +3,7 @@ import festivalSeedJson from '../data/placeCrosslinkFestivalSeed.json' with { ty
 import hubsJson from '../data/cityAttractionHubs.json' with { type: 'json' };
 import scenicJson from '../data/koreaScenicSpots.json' with { type: 'json' };
 import { getWorldEventsForSlug, getWorldEventTitle, formatWorldEventDateRange } from '../../../utils/worldEvents.js';
+import { todayYmdKst } from '../../../shared/tripWindow.js';
 import { isGateoPlaceCrosslinkEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { resolveCityAttractionHub } from './cityAttractionHubs.js';
 import { resolveRegionalHubIdForPlace } from './resolveRegionalHubForPlace.js';
@@ -111,10 +112,10 @@ function festivalCrosslinkDateLabel(row, locale) {
   return formatFestivalDetailDateRange(start, end, undefined, locale) || '';
 }
 
-function listEventsForSlug(slug, locale) {
+function listEventsForSlug(slug, locale, now = new Date()) {
   const key = String(slug || '').trim().toLowerCase();
   if (!key) return [];
-  return getWorldEventsForSlug(key).map((event) => ({
+  return getWorldEventsForSlug(key, todayYmdKst(now)).map((event) => ({
     id: String(event.id || ''),
     kind: 'event',
     title: getWorldEventTitle(event, locale),
@@ -329,7 +330,7 @@ export function resolvePlaceCrossLinks(location, options = {}) {
   const locale = resolveCrosslinkLocale(options);
   const hubId = resolveHubIdForPlace(location);
   const slug = String(location.slug || location.canonical_slug || hubId || '').toLowerCase();
-  const events = listEventsForSlug(slug, locale);
+  const events = listEventsForSlug(slug, locale, now);
 
   if (!isDomesticKorea(location)) {
     return { festivals: [], events, collections: [] };

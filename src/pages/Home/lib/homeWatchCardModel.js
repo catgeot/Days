@@ -1,4 +1,5 @@
 import { buildLogbookReviewerFilterHref } from '../../../logbookOfficialReviews/logbookReviewFilterUrl.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { normalizePersonaLabel } from '../../../utils/placeReviewEditorial.js';
 import { MONTHLY_PICKS } from '../data/spotTraits.js';
 import {
@@ -89,6 +90,47 @@ export function resolveHomeMonthlyPreviewStartDay(
  * @param {number} [startDay]
  * @param {Record<string, unknown[]>} [picks]
  */
+/**
+ * @typedef {{ monthKey: string, month: number, isPreview: boolean }} ExploreMonthlyPickerOption
+ */
+
+/**
+ * Explore in-row month picker — same keys as {@link homeMonthlySwitchState} + resolved MONTHLY_PICKS.
+ * @param {number} [previewStartDay]
+ * @returns {{ options: ExploreMonthlyPickerOption[], defaultMonthKey: string | null }}
+ */
+export function getExploreMonthlyPickerSchedule(
+  now = new Date(),
+  picks = MONTHLY_PICKS,
+  previewStartDay = HOME_MONTHLY_PREVIEW_START_DAY,
+) {
+  const state = homeMonthlySwitchState(now, previewStartDay, picks);
+  const currentPickKey = resolveExploreV2MonthlyPickKey(state.currentMonthKey, picks);
+  /** @type {ExploreMonthlyPickerOption[]} */
+  const options = [];
+  if (currentPickKey) {
+    options.push({
+      monthKey: currentPickKey,
+      month: state.month,
+      isPreview: false,
+    });
+  }
+  if (state.previewOpen) {
+    const nextKey = resolveExploreV2MonthlyPickKey(state.nextMonthKey, picks);
+    if (nextKey) {
+      options.push({
+        monthKey: nextKey,
+        month: state.nextMonth,
+        isPreview: true,
+      });
+    }
+  }
+  return {
+    options,
+    defaultMonthKey: currentPickKey || options[0]?.monthKey || null,
+  };
+}
+
 export function homeMonthlySwitchState(
   now = new Date(),
   startDay = HOME_MONTHLY_PREVIEW_START_DAY,
@@ -481,7 +523,8 @@ export function buildHomeWatchSlots({
 
 export function resolveHomeWatchReelsPoster() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   const base = String(raw || '').trim().replace(/\/+$/, '');
   if (!base) return '';
   return `${base}/kogl/v1/v5-poster.webp`;

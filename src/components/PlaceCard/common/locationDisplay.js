@@ -250,6 +250,13 @@ export function buildExploreSearchLocationLine(item, locale = 'ko') {
   return exploreLocationParts(item, locale);
 }
 
+export function formatPlaceHeaderSecondaryLabel(secondaryName) {
+  const s = normalizeText(secondaryName);
+  if (!s) return '';
+  if (s.includes('(') && s.includes(')')) return s;
+  return `(${s})`;
+}
+
 export function getPlaceTitleLinesForLocale(location, locale = 'ko') {
   if (locale === 'en') {
     const englishName = resolveEnglishPlaceLabel(location);

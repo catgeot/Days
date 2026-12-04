@@ -24,6 +24,7 @@ import { resolveEnglishPlaceLabel } from '../../../components/PlaceCard/common/l
 import { rankSiteSearchExploreCandidates } from './siteSearchOpen.js';
 import { isHiddenHubScenicAttraction } from './koreaScenicSpotVisibility.js';
 import { resolveExploreCityHubExact } from './exploreHubResolve.js';
+import { buildProvinceCityHubMismatchEnterPin } from './koreaExploreProvincePlace.js';
 import {
   getSettlementsForHub,
   settlementsForHubSuggestions,
@@ -921,6 +922,29 @@ export function ensureDisambiguation(query, candidates, title) {
   return makeDisambiguationResult(query, deduped, {
     title: title || `'${query}' → 원하는 장소를 선택하세요`,
   });
+}
+
+/**
+ * 도 이름인데 허브 표기가 시(제주시)면 Enter 카드를 바로 만든다.
+ * contentId를 지우지 않으면 scenic enrich가 tour 경로로 보낸다.
+ * @param {string} query
+ */
+export function ensureDisambiguationForProvinceCityHub(query) {
+  const pin = buildProvinceCityHubMismatchEnterPin(query);
+  if (!pin) return null;
+  const choice = ensureDisambiguation(
+    query,
+    [pin],
+    `'${query}' → 원하는 장소를 선택하세요`,
+  );
+  if (!choice?.candidates?.length) return null;
+  choice.candidates = choice.candidates.map((item) => {
+    const next = { ...item, source: 'visited' };
+    delete next.contentId;
+    delete next.exploreTourAttached;
+    return next;
+  });
+  return choice;
 }
 
 /**

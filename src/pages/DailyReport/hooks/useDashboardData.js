@@ -31,6 +31,8 @@ export const useDashboardData = () => {
     initialLogbookPublicMode(location.search, browserLocalStorage()),
   );
   const [user, setUser] = useState(null);
+  // type/reviewer/country/region only filter the lists. Reloading on those flashes "동기화".
+  const feedTab = new URLSearchParams(location.search).get('tab');
 
   // 데이터 로드
   const loadData = useCallback(async () => {
@@ -40,8 +42,7 @@ export const useDashboardData = () => {
 
     // Explore feed unless a signed-in user opened ?tab=mine.
     // Do not read a record count before choosing the tab.
-    const searchParams = new URLSearchParams(location.search);
-    const tab = searchParams.get('tab');
+    const tab = feedTab;
     const shouldBePublic = !user || tab !== 'mine';
 
     setIsPublicMode(shouldBePublic);
@@ -72,7 +73,7 @@ export const useDashboardData = () => {
       setAvailableYears([...new Set([...dataYears, ...baseYears])].sort((a, b) => b - a));
     }
     setLoading(false);
-  }, [location.search]);
+  }, [feedTab]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 

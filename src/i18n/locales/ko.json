@@ -643,6 +643,10 @@
       "return2d": "2D로 복귀",
       "closeAria": "닫기"
     },
+    "globeIntro": {
+      "skip": "건너뛸게요",
+      "skipAria": "지구본 둘러보기를 건너뛸게요"
+    },
     "globeTour": {
       "skip": "Skip",
       "reachBoundaryAria": "이동 가능 경계 범례",
@@ -823,11 +827,23 @@
     },
     "directions": {
       "label": "길찾기 · 구글 지도",
-      "ariaLabel": "{{name}} 길찾기 (구글 지도)"
+      "ariaLabel": "{{name}} 길찾기 (구글 지도)",
+      "naver": {
+        "label": "길찾기 · 네이버 지도",
+        "ariaLabel": "{{name}} 길찾기 (네이버 지도)"
+      },
+      "kakao": {
+        "label": "길찾기 · 카카오맵",
+        "ariaLabel": "{{name}} 길찾기 (카카오맵)"
+      }
     },
     "reviewPlaceLink": {
       "suffix": "영업시간·후기",
       "aria": "{{name}} 장소 페이지로 이동해요"
+    },
+    "reviewPlaceChip": {
+      "label": "📍 {{name}}",
+      "aria": "{{name}}"
     },
     "summary": {
       "flightLoading": "조회 중…",
@@ -2257,6 +2273,11 @@
       "curation": "추천",
       "calendar": "달력"
     },
+    "feedBranch": {
+      "aria": "기록 종류",
+      "review": "리뷰",
+      "travelogue": "기행문"
+    },
     "recentList": {
       "title": "최근 여행 기록",
       "titleCompact": "여행 기록 (요약)",
@@ -2320,6 +2341,11 @@
         "majorAria": "리뷰 대분류",
         "cityAria": "리뷰 도시",
         "otherCitiesAria": "그 외 도시"
+      },
+      "archive": {
+        "reviewerAria": "리뷰어",
+        "region": "지역",
+        "empty": "이 조건의 리뷰가 없어요."
       }
     },
     "curationCard": {

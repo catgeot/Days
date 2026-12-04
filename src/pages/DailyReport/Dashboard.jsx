@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PenTool, Globe, Sparkles, Calendar } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,11 +8,18 @@ import AICurationCard from './components/AICurationCard';
 import CalendarCard from './components/CalendarCard';
 import RecentList from './components/RecentList';
 import LogbookOfficialReviewHubCard from './components/LogbookOfficialReviewHubCard';
+import LogbookFeedBranchChips from './components/LogbookFeedBranchChips';
 import { useDashboardData } from './hooks/useDashboardData';
-import { logbookPlaceKey, reportMatchesLogbookPlace } from '../../utils/logbookReadingMeta';
+import { logbookPlaceKey } from '../../utils/logbookReadingMeta';
+import { buildLogbookTravelogueFeed, travelogueRowsForPlace } from '../../utils/logbookTravelogueFeed.js';
 import { isLogbookOfficialReviewHubActive } from '../../utils/logbookReviewFilterFlag.js';
 import { trackEvent } from '../../shared/analytics/trackEvent.js';
 import { useLogbookOfficialReviewHub } from '../../logbookOfficialReviews/useLogbookOfficialReviewHub.js';
+import {
+  applyLogbookFeedTypeToSearchParams,
+  LOGBOOK_FEED_TYPE,
+  parseLogbookFeedType,
+} from '../../logbookOfficialReviews/logbookFeedBranch.js';
 import { resolveLogbookPublicDashboardSubtitle } from './logbookPublicDashboardSubtitle.js';
 
 const Dashboard = () => {
@@ -21,6 +28,7 @@ const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const locationFilter = searchParams.get('location');
   const blogPlaceFilterActive = Boolean(logbookPlaceKey(locationFilter));
+  const feedType = parseLogbookFeedType(searchParams);
 
   const [showCuration, setShowCuration] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -56,14 +64,20 @@ const Dashboard = () => {
     totalCount: officialReviewCount,
   } = useLogbookOfficialReviewHub();
 
-  // URL 파라미터가 있을 경우 리포트 필터링
-  const filteredReports = (reports || []).filter((report) => reportMatchesLogbookPlace(report, locationFilter));
+  const travelogueFeed = useMemo(
+    () => buildLogbookTravelogueFeed(reports || []),
+    [reports],
+  );
+  const filteredReports = useMemo(
+    () => travelogueRowsForPlace(travelogueFeed.rows, locationFilter),
+    [travelogueFeed.rows, locationFilter],
+  );
 
   const publicSubtitle =
     isPublicMode &&
     resolveLogbookPublicDashboardSubtitle({
       reportsLoading: Boolean(loading),
-      travelogueCount: (reports || []).length,
+      travelogueCount: travelogueFeed.count,
       reviewHubEnabled: officialReviewHubEnabled,
       reviewsLoading: officialReviewsLoading,
       reviewsLoadFailed: officialReviewsLoadFailed,
@@ -79,6 +93,23 @@ const Dashboard = () => {
     });
     navigate('/blog/write');
   };
+
+  const handleFeedTypeChange = (nextType) => {
+    setSearchParams((prev) => applyLogbookFeedTypeToSearchParams(prev, nextType), { replace: false });
+  };
+
+  const showReviews =
+    isPublicMode &&
+    isLogbookOfficialReviewHubActive() &&
+    feedType !== LOGBOOK_FEED_TYPE.TRAVELOGUE;
+  const showTravelogues = !isPublicMode || feedType !== LOGBOOK_FEED_TYPE.REVIEW;
+  const reviewHub = showReviews ? (
+    <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
+  ) : null;
+  const travelogues = showTravelogues ? (
+    <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
+  ) : null;
+  const placeFilterLeads = isPublicMode && blogPlaceFilterActive && feedType === '';
 
   const handleTabChange = (tab) => {
     const newParams = new URLSearchParams(searchParams);
@@ -213,19 +244,26 @@ const Dashboard = () => {
           </div>
         )}
 
-        {isPublicMode && blogPlaceFilterActive ? (
+        {isPublicMode ? (
+          <LogbookFeedBranchChips
+            active={feedType}
+            reviewCount={officialReviewCount}
+            travelogueCount={blogPlaceFilterActive ? filteredReports.length : travelogueFeed.count}
+            reviewsPending={officialReviewHubEnabled && officialReviewsLoading && officialReviewCount === 0}
+            traveloguesPending={Boolean(loading) && (reports || []).length === 0}
+            onChange={handleFeedTypeChange}
+          />
+        ) : null}
+
+        {placeFilterLeads ? (
           <>
-            <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
-            {isLogbookOfficialReviewHubActive() ? (
-              <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
-            ) : null}
+            {travelogues}
+            {reviewHub}
           </>
         ) : (
           <>
-            {isPublicMode && isLogbookOfficialReviewHubActive() ? (
-              <LogbookOfficialReviewHubCard blogLocationFilter={locationFilter} />
-            ) : null}
-            <RecentList reports={reports || []} loading={loading} isPublicMode={isPublicMode} />
+            {reviewHub}
+            {travelogues}
           </>
         )}
 
