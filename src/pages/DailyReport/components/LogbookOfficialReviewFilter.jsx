@@ -4,6 +4,7 @@ import {
   LOGBOOK_REVIEW_FILTER_MAJOR,
 } from '../../../logbookOfficialReviews/groupLogbookOfficialReviews.js';
 import { buildLogbookReviewCityChipLayout } from '../../../logbookOfficialReviews/logbookReviewCityChips.js';
+import { logbookReviewScopeChipsToShow } from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import { resolveLogbookReviewCityChipLabel } from '../../../logbookOfficialReviews/logbookReviewPlaceLabel.js';
 
 function reviewFilterChipClass(active) {
@@ -97,7 +98,7 @@ export default function LogbookOfficialReviewFilter({
   return (
     <div className="mb-3 space-y-2" data-testid="logbook-review-filter">
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('logbook.officialReviewHub.filter.majorAria')}>
-        {majorOptions.map((opt) => {
+        {logbookReviewScopeChipsToShow(majorOptions, major).map((opt) => {
           const active = major === opt.id;
           return (
             <button

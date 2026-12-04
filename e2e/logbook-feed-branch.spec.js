@@ -137,6 +137,17 @@ test.describe('LogBook feed branch and review archive @mocked', () => {
       );
       expect(majorCount).toBe(cards);
       await expect(page.getByTestId('logbook-official-review-hub-count')).toContainText(`${cards} /`);
+      await expect(page.getByTestId('logbook-review-filter-major-domestic')).toHaveCount(0);
+      await expect(items.first()).toHaveAttribute('href', /[?&]review=/);
     }
+  });
+
+  test('selected region-scope chip stays when its count is zero', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openBlog(page, `${HUB}&logbook_filter=1&region=domestic&country=france`);
+    const domestic = page.getByTestId('logbook-review-filter-major-domestic');
+    await expect(domestic).toBeVisible();
+    await expect(domestic).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('logbook-review-filter-major-overseas')).toBeVisible();
   });
 });

@@ -102,6 +102,14 @@ export function buildLogbookReviewArchiveFacets(rows, active = {}) {
   return { reviewers, regions, majorCounts };
 }
 
+/** Hide 전체/국내/해외 chips that have no rows. Keep the one that is selected. */
+export function logbookReviewScopeChipsToShow(chips, activeId) {
+  const active = String(activeId || '');
+  return (Array.isArray(chips) ? chips : []).filter(
+    (chip) => Number(chip?.count) > 0 || chip?.id === active,
+  );
+}
+
 /** @param {{ labelKo?: string, labelEn?: string }} region @param {string} lang */
 export function logbookReviewRegionLabel(region, lang) {
   if (!region) return '';
