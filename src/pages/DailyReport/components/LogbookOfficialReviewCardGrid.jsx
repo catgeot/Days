@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { formatLogbookDisplayDate } from '../../../utils/logbookDisplayDate';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import {
+  buildPlaceReviewKeyLinesByPlace,
   formatGateoReviewerBadge,
   normalizePersonaLabel,
-  placeReviewVisitStoryDisplayTitle,
 } from '../../../utils/placeReviewEditorial';
 import { getCollapsedPreviewText } from '../../../utils/placeReviewContentBlocks.js';
 import { stripReviewInlineMarkdown } from '../../../utils/reviewInlineMarkdown.js';
@@ -19,7 +19,11 @@ import { LogbookOfficialReviewPersonaPhotoBadge } from '../../../logbookOfficial
 const CARD_TITLE_MAX = 72;
 
 function editorialReviewCardTitle(review) {
-  const titled = placeReviewVisitStoryDisplayTitle(review, CARD_TITLE_MAX);
+  const [titled] = buildPlaceReviewKeyLinesByPlace([review], {
+    maxLen: CARD_TITLE_MAX,
+    namesFor: (row) => [row?.place_name, row?.place_name_en],
+    placeKey: (row) => String(row?.place_slug || ''),
+  });
   if (titled) return titled;
   const raw = getCollapsedPreviewText(review);
   const plain = stripReviewInlineMarkdown(raw).replace(/\s+/g, ' ').trim();
@@ -36,6 +40,11 @@ export default function LogbookOfficialReviewCardGrid({
   const { t, i18n } = useTranslation();
   const preparingLabel = t('logbook.officialReviewHub.imagePreparing');
   const lang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+  const keyLines = buildPlaceReviewKeyLinesByPlace(reviews, {
+    maxLen: CARD_TITLE_MAX,
+    namesFor: (row) => [row?.place_name, row?.place_name_en],
+    placeKey: (row) => String(row?.place_slug || ''),
+  });
 
   return (
     <ul
@@ -48,7 +57,7 @@ export default function LogbookOfficialReviewCardGrid({
         const href = placePath ? buildPlaceReviewsHref(placePath, review.id) : '#';
         const thumb = pickEditorialReviewHubThumb(review);
         const thumbSrc = thumb?.src ?? null;
-        const title = editorialReviewCardTitle(review);
+        const title = keyLines[index] || editorialReviewCardTitle(review);
         const cityLabel = resolveLogbookReviewPlaceDisplayName(review, lang);
         const dateLabel = formatLogbookDisplayDate(review.created_at, {
           locale: lang === 'en' ? 'en' : 'ko',

@@ -60,6 +60,12 @@ export const GATEO_ENV_FLAG_NAMES = {
   GLOBE_INTRO: 'VITE_GATEO_GLOBE_INTRO',
   /** Place card / gallery / review — Google Maps directions CTA. Default off. `?place_directions=1` previews. */
   PLACE_DIRECTIONS: 'VITE_GATEO_PLACE_DIRECTIONS',
+  /**
+   * Place card «다녀온 이야기» horizontal review cards.
+   * Default off. Vite bakes `1` only for Vercel Preview (`VERCEL_ENV=preview`)
+   * or a non-production `VITE_GATEO_PLACE_REVIEW_CARDS=1` (local/e2e).
+   */
+  PLACE_REVIEW_CARDS: 'VITE_GATEO_PLACE_REVIEW_CARDS',
 };
 
 /**
@@ -102,6 +108,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_AIRPORT_PICKUP_LINKS: () => import.meta.env.VITE_GATEO_AIRPORT_PICKUP_LINKS,
   VITE_GATEO_GLOBE_INTRO: () => import.meta.env.VITE_GATEO_GLOBE_INTRO,
   VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
+  VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
 };
 
 /** @param {string} name */
@@ -495,6 +502,11 @@ export function isPlaceDirectionsQueryEnabled(search) {
   } catch {
     return false;
   }
+}
+
+/** Horizontal «다녀온 이야기» cards. Default off. Preview builds bake the flag on. */
+export function isGateoPlaceReviewCardsEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_REVIEW_CARDS);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

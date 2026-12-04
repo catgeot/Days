@@ -4,8 +4,12 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  buildPlaceReviewKeyLines,
+  buildPlaceReviewKeyLinesByPlace,
   placeReviewVisitStoryDisplayTitle,
   placeReviewVisibleInVisitStories,
+  placeVisitStoriesShowViewAll,
+  stripPlaceNamePrefix,
 } from '../../src/utils/placeReviewEditorial.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -29,6 +33,72 @@ test('placeReviewVisitStoryDisplayTitle trims on word boundary with ellipsis', (
   const titled = placeReviewVisitStoryDisplayTitle({ content: spaced });
   assert.ok(titled.length <= 42);
   assert.match(titled, /…$/);
+});
+
+test('place card key line strips a leading place name and particle', () => {
+  const names = ['프라하', 'Prague', 'prague'];
+  assert.equal(
+    stripPlaceNamePrefix('프라하는 카를교 인파에서 한 걸음만 비켜서도 공기가 달라져요', names),
+    '카를교 인파에서 한 걸음만 비켜서도 공기가 달라져요',
+  );
+  assert.equal(
+    stripPlaceNamePrefix('프라하의 밤 에너지는 맥주홀에서 시작해요.', names),
+    '밤 에너지는 맥주홀에서 시작해요.',
+  );
+  assert.equal(
+    stripPlaceNamePrefix('프라하에 하루를 맡기면 구시가 광장보다 강이 먼저예요', names),
+    '하루를 맡기면 구시가 광장보다 강이 먼저예요',
+  );
+  assert.equal(
+    stripPlaceNamePrefix('삿포로의 맛은 국물 두 그릇으로 나누면 또렷해져요', ['삿포로', 'Sapporo']),
+    '맛은 국물 두 그릇으로 나누면 또렷해져요',
+  );
+  assert.equal(
+    stripPlaceNamePrefix('처음 도착했을 때 무척 인상적인 여행지였어요', names),
+    '처음 도착했을 때 무척 인상적인 여행지였어요',
+  );
+});
+
+test('place card key line drops parenthetical foreign glosses', () => {
+  assert.equal(
+    stripPlaceNamePrefix('바츨라프 광장(Václavské náměstí, 광장 안내) 위쪽, 국립박물관 앞', ['프라하']),
+    '바츨라프 광장 위쪽, 국립박물관 앞',
+  );
+});
+
+test('sibling key lines that share four syllables move to the next clause', () => {
+  const names = ['프라하'];
+  const lines = buildPlaceReviewKeyLines([
+    { content: '프라하는 같은시작 앞부분, 뒤의 문장이에요' },
+    { content: '프라하는 같은시작 뒷부분, 다른 결말이에요' },
+  ], names, 72);
+  assert.equal(lines[0], '같은시작 앞부분, 뒤의 문장이에요');
+  assert.equal(lines[1], '다른 결말이에요');
+});
+
+test('list title helper stays unstripped so the flag-off row is unchanged', () => {
+  assert.equal(
+    placeReviewVisitStoryDisplayTitle({ content: '프라하는 카를교 인파에서 한 걸음만 비켜요' }),
+    '프라하는 카를교 인파에서 한 걸음만 비켜요',
+  );
+});
+
+test('warehouse cards share the same key line helper per place', () => {
+  const lines = buildPlaceReviewKeyLinesByPlace([
+    { place_slug: 'prague', place_name: '프라하', content: '프라하는 카를교에서 시작해요' },
+    { place_slug: 'sapporo', place_name: '삿포로', content: '삿포로의 맛은 국물이에요' },
+  ], {
+    maxLen: 72,
+    namesFor: (review) => [review.place_name],
+    placeKey: (review) => review.place_slug,
+  });
+  assert.deepEqual(lines, ['카를교에서 시작해요', '맛은 국물이에요']);
+});
+
+test('전체 보기 is only for 7 or more reviews', () => {
+  assert.equal(placeVisitStoriesShowViewAll(1), false);
+  assert.equal(placeVisitStoriesShowViewAll(6), false);
+  assert.equal(placeVisitStoriesShowViewAll(7), true);
 });
 
 test('placeReviewVisibleInVisitStories requires is_public and preview text', () => {

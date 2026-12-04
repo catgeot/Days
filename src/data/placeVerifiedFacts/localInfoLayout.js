@@ -86,14 +86,16 @@ export function selectVisitStories(entries, placeNames) {
     const key = normTitle(title);
     if (!key || nameKeys.has(key) || seen.has(key)) continue;
     seen.add(key);
-    rows.push({
+    const row = {
       id: String(entry.id || key),
       kind,
       title,
       editorial: Boolean(entry.editorial || entry.is_editorial),
       date: entry.date || entry.created_at || entry.published_at || '',
       href: entry.href || '',
-    });
+    };
+    if (entry.source) row.source = entry.source;
+    rows.push(row);
   }
   rows.sort((a, b) => {
     if (a.editorial !== b.editorial) return a.editorial ? -1 : 1;

@@ -982,6 +982,10 @@
       "expand": "Show",
       "logbookLink": "Logbook",
       "reviewLink": "Reviews",
+      "viewAllStories": "See all",
+      "reviewCardCta": "View review",
+      "officialReviewerBadge": "GATEO reviewer",
+      "travelerReviewBadge": "Traveler review",
       "confirmed": {
         "entry": "Verified entry info",
         "airport": "Verified airport-to-city info",

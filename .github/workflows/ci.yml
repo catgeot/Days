@@ -1,4 +1,4 @@
-# PR·main — lint(src no-undef) + production build gate + 8 blocking jobs (incl. Festival hero credit)
+# PR·main — lint(src no-undef) + production build gate + 9 blocking jobs (incl. Festival hero credit)
 # Playwright image tag must match package-lock @playwright/test version (currently 1.60.0).
 # Jobs on mcr.microsoft.com/playwright:*-jammy must not run `playwright install --with-deps`
 # (browsers + OS libraries are preinstalled; --with-deps re-runs apt and flakes on mirror sync).
@@ -346,4 +346,34 @@ jobs:
           CI: true
           DEV_SSL: '0'
         run: npm run test:e2e:place-korea-directions
+
+  place-review-cards-e2e:
+    name: Place review cards E2E (Chromium mock · 390 · 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — place review cards
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          VITE_GATEO_PLACE_REVIEW_CARDS: '1'
+          CI: true
+          DEV_SSL: '0'
+        run: npm run test:e2e:place-review-cards
 

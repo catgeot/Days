@@ -5,7 +5,10 @@ import { writeFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { resolve } from 'path';
 
-import { isGateoVercelPreviewBuild } from './scripts/lib/gateo-vercel-build-env.mjs';
+import {
+  isGateoVercelPreviewBuild,
+  placeReviewCardsBuildFlag,
+} from './scripts/lib/gateo-vercel-build-env.mjs';
 
 import { TRAVEL_SPOTS } from './src/pages/Home/data/travelSpots.js';
 
@@ -95,6 +98,7 @@ export default defineConfig({
         ? '1'
         : '',
     ),
+    'import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS': JSON.stringify(placeReviewCardsBuildFlag()),
   },
   plugins: [
     react(),

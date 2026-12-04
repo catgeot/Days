@@ -2,8 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImageIcon } from 'lucide-react';
 import { logbookReviewPersonaFallbackGradient } from './logbookReviewPersonaFallback.js';
 
-function HubReviewCardFallback({ cityLabel, personaLabel, preparingLabel, testId }) {
-  const gradient = logbookReviewPersonaFallbackGradient(personaLabel);
+const TRAVELER_FALLBACK_GRADIENT = 'from-[#2e4a47] to-[#1d3331]';
+
+function HubReviewCardFallback({ cityLabel, personaLabel, preparingLabel, testId, tone }) {
+  const gradient = tone === 'traveler'
+    ? TRAVELER_FALLBACK_GRADIENT
+    : logbookReviewPersonaFallbackGradient(personaLabel);
   return (
     <div
       className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br ${gradient} text-white`}
@@ -20,8 +24,10 @@ function HubReviewCardFallback({ cityLabel, personaLabel, preparingLabel, testId
 
 const CARD_MEDIA_LOAD_TIMEOUT_MS = 8_000;
 
-function HubReviewCardLoadingShell({ personaLabel }) {
-  const gradient = logbookReviewPersonaFallbackGradient(personaLabel);
+function HubReviewCardLoadingShell({ personaLabel, tone }) {
+  const gradient = tone === 'traveler'
+    ? TRAVELER_FALLBACK_GRADIENT
+    : logbookReviewPersonaFallbackGradient(personaLabel);
   return (
     <div
       className={`absolute inset-0 z-0 bg-gradient-to-br ${gradient}`}
@@ -40,6 +46,7 @@ export function LogbookOfficialReviewHubCardMedia({
   preferEager,
   photoTestId = 'logbook-official-review-hub-card-photo',
   fallbackTestId,
+  tone = 'official',
 }) {
   const thumbSrc = thumb?.src;
   const [loadState, setLoadState] = useState(() => (thumbSrc ? 'pending' : 'fail'));
@@ -72,12 +79,13 @@ export function LogbookOfficialReviewHubCardMedia({
         personaLabel={personaLabel}
         preparingLabel={preparingLabel}
         testId={fallbackTestId}
+        tone={tone}
       />
     );
   }
 
   const loadingShell = loadState === 'pending' ? (
-    <HubReviewCardLoadingShell personaLabel={personaLabel} />
+    <HubReviewCardLoadingShell personaLabel={personaLabel} tone={tone} />
   ) : null;
 
   const imgCommon = {
