@@ -1,4 +1,5 @@
 import travelSpotsList from '../pages/Home/data/travelSpots-list.json' with { type: 'json' };
+import { reviewLinkUrlKey } from './placeReviewContentBlocks.js';
 import { parseCoord } from './placeStaticMap.js';
 
 const spotBySlug = new Map(
@@ -9,6 +10,15 @@ const spotBySlug = new Map(
 );
 
 const MAP_CHIP_LABEL_RE = /^(.*?)(?:\s+지도|\s+map)$/i;
+
+const GENERIC_MAP_CHIP_LABELS = new Set([
+  '지도에서 보기',
+  '지도 보기',
+  '지도',
+  '구글 지도에서 보기',
+  'view on map',
+  'map',
+].map((label) => label.replace(/\s+/g, ' ').trim().toLowerCase()));
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -128,7 +138,9 @@ export function extractGoogleMapsSearchTarget(url) {
   const google = host === 'google.com' || host.endsWith('.google.com');
   if (!google || !parsed.pathname.includes('/maps')) return empty;
 
-  let query = parsed.searchParams.get('query') || '';
+  let query = parsed.searchParams.get('query')
+    || parsed.searchParams.get('q')
+    || '';
   const placeId = normalizePlaceId(parsed.searchParams.get('query_place_id'));
   if (!query) {
     const pathQuery = parsed.pathname.match(/\/maps\/search\/([^/]+)/);
@@ -200,24 +212,141 @@ export function reviewDestinationEnglishName(slug) {
 }
 
 /**
- * «힌터도르프 지도» → place name. Generic labels stay unchanged.
  * @param {unknown} label
  */
-export function reviewMapChipPlaceName(label) {
+export function isGenericMapChipLabel(label) {
+  const key = String(label ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return GENERIC_MAP_CHIP_LABELS.has(key);
+}
+
+/**
+ * Place title from a Google Maps URL (search query, q, or /maps/place/ segment).
+ * @param {unknown} url
+ * @returns {string}
+ */
+export function extractGoogleMapsPlaceNameFromUrl(url) {
+  const raw = String(url ?? '').trim();
+  if (!raw) return '';
+
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return '';
+  }
+
+  const extracted = extractGoogleMapsSearchTarget(raw);
+  const queryFromUrl = () => {
+    if (extracted.query && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(extracted.query)) {
+      return extracted.query;
+    }
+    const qParam = parsed.searchParams.get('q');
+    if (!qParam) return '';
+    try {
+      const decoded = decodeURIComponent(qParam.replace(/\+/g, ' ')).replace(/\s+/g, ' ').trim();
+      if (decoded && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(decoded)) return decoded;
+    } catch {
+      const fallback = qParam.replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (fallback && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(fallback)) return fallback;
+    }
+    return '';
+  };
+
+  if (extracted.google) {
+    const query = queryFromUrl();
+    if (query) return query;
+    if (extracted.lat != null || extracted.placeId) return '';
+  }
+
+  const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/@?]+)/);
+  if (placeMatch) {
+    try {
+      return decodeURIComponent(placeMatch[1].replace(/\+/g, ' ')).replace(/\s+/g, ' ').trim();
+    } catch {
+      return placeMatch[1].replace(/\+/g, ' ').trim();
+    }
+  }
+
+  return '';
+}
+
+/**
+ * «힌터도르프 지도» → place name; generic labels use the map URL when present.
+ * @param {unknown} label
+ * @param {unknown} [url]
+ */
+export function reviewMapChipPlaceName(label, url) {
   const trimmed = String(label ?? '').trim();
-  const match = trimmed.match(MAP_CHIP_LABEL_RE);
-  if (!match) return '';
-  return match[1].trim();
+  const suffixName = trimmed.match(MAP_CHIP_LABEL_RE)?.[1]?.trim() || '';
+  if (suffixName) return suffixName;
+  if (isGenericMapChipLabel(trimmed)) {
+    return extractGoogleMapsPlaceNameFromUrl(url);
+  }
+  return '';
+}
+
+/**
+ * @param {{ kind?: string, url?: string, lat?: unknown, lng?: unknown, google_place_id?: string, place_id?: string, placeId?: string }} item
+ * @returns {string[]}
+ */
+function reviewMapChipDedupeKeys(item) {
+  const keys = [];
+  const url = String(item?.url ?? '').trim();
+  if (url) {
+    const urlKey = reviewLinkUrlKey(url);
+    if (urlKey) keys.push(`url:${urlKey}`);
+  }
+  const extracted = extractGoogleMapsSearchTarget(url);
+  if (extracted.query) keys.push(`query:${extracted.query.toLowerCase()}`);
+  const placeId = normalizePlaceId(
+    item?.google_place_id || item?.place_id || item?.placeId,
+  ) || extracted.placeId;
+  if (placeId) keys.push(`pid:${placeId}`);
+  const directCoords = readLatLng(item?.lat, item?.lng);
+  const coords = directCoords || (extracted.lat != null && extracted.lng != null
+    ? { lat: extracted.lat, lng: extracted.lng }
+    : null);
+  if (coords) {
+    keys.push(`coord:${trimCoord(coords.lat)},${trimCoord(coords.lng)}`);
+  }
+  return keys.length > 0 ? keys : (url ? [`url:${url}`] : []);
+}
+
+/**
+ * Within one review: drop duplicate map chips (same URL, query, place id, or coords).
+ * @param {Array<{ kind?: string, url?: string }>} items
+ */
+export function dedupeReviewMapLinkItems(items) {
+  const seen = new Set();
+  const result = [];
+  for (const item of items || []) {
+    if (!item || item.kind !== 'map') {
+      result.push(item);
+      continue;
+    }
+    const keys = reviewMapChipDedupeKeys(item);
+    if (keys.some((key) => seen.has(key))) continue;
+    keys.forEach((key) => seen.add(key));
+    result.push(item);
+  }
+  return result;
 }
 
 /**
  * Visible chip text. Short form: two chips fit one 390px row; the hours suffix does not.
+ * Generic map labels without a derivable place name return '' (chip hidden).
  * @param {unknown} label
  * @param {(key: string, options?: { name?: string }) => string} [translate]
+ * @param {{ url?: string }} [options]
  */
-export function formatReviewPlaceChipLabel(label, translate) {
-  const name = reviewMapChipPlaceName(label);
-  if (!name) return String(label ?? '').trim();
+export function formatReviewPlaceChipLabel(label, translate, options = {}) {
+  const trimmed = String(label ?? '').trim();
+  const url = options.url ?? '';
+  const name = reviewMapChipPlaceName(label, url);
+  if (!name) {
+    if (isGenericMapChipLabel(trimmed)) return '';
+    return trimmed;
+  }
   if (typeof translate === 'function') {
     return translate('place.reviewPlaceChip.label', { name });
   }

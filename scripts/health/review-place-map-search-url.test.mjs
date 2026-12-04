@@ -5,6 +5,8 @@ import en from '../../src/i18n/locales/en.json' with { type: 'json' };
 import { normalizeReviewContentBlocks } from '../../src/utils/placeReviewContentBlocks.js';
 import {
   buildReviewPlaceMapSearchUrl,
+  dedupeReviewMapLinkItems,
+  extractGoogleMapsPlaceNameFromUrl,
   formatReviewPlaceChipLabel,
   isBareMapSearchQuery,
   qualifyReviewMapQuery,
@@ -110,5 +112,40 @@ test('review place chip label is the short place name in ko and en', () => {
   };
   assert.equal(formatReviewPlaceChipLabel('힌터도르프 지도', translate), '📍 힌터도르프');
   assert.equal(formatReviewPlaceChipLabel('Hinterdorf map', translate), '📍 Hinterdorf');
-  assert.equal(formatReviewPlaceChipLabel('지도에서 보기', translate), '지도에서 보기');
+  const aitutakiLagoonUrl =
+    'https://www.google.com/maps/search/?api=1&query=Aitutaki%20Lagoon%20Cook%20Islands';
+  assert.equal(
+    formatReviewPlaceChipLabel('지도에서 보기', translate, { url: aitutakiLagoonUrl }),
+    '📍 Aitutaki Lagoon Cook Islands',
+  );
+  assert.equal(
+    extractGoogleMapsPlaceNameFromUrl(aitutakiLagoonUrl),
+    'Aitutaki Lagoon Cook Islands',
+  );
+  assert.equal(
+    formatReviewPlaceChipLabel('지도에서 보기', translate, {
+      url: 'https://www.google.com/maps/search/?api=1&query=-18.857%2C-159.785',
+    }),
+    '',
+  );
+  const duplicates = dedupeReviewMapLinkItems([
+    {
+      kind: 'map',
+      label: '지도에서 보기',
+      url: aitutakiLagoonUrl,
+    },
+    {
+      kind: 'map',
+      label: '지도에서 보기',
+      url: 'https://www.google.com/maps/search/?api=1&query=Aitutaki+Lagoon+Cook+Islands',
+    },
+    {
+      kind: 'map',
+      label: 'One Foot Island 지도',
+      url: 'https://www.google.com/maps/search/?api=1&query=One+Foot+Island+Aitutaki',
+    },
+  ]);
+  assert.equal(duplicates.length, 2);
+  assert.equal(duplicates[0].url, aitutakiLagoonUrl);
+  assert.equal(formatReviewPlaceChipLabel('마웅가 푸 지도', translate), '📍 마웅가 푸');
 });
