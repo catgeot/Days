@@ -7,6 +7,7 @@ import { resolve } from 'path';
 
 import {
   isGateoVercelPreviewBuild,
+  logbookMyRecordsBuildFlag,
   placeReviewCardsBuildFlag,
 } from './scripts/lib/gateo-vercel-build-env.mjs';
 
@@ -99,6 +100,7 @@ export default defineConfig({
         : '',
     ),
     'import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS': JSON.stringify(placeReviewCardsBuildFlag()),
+    'import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS': JSON.stringify(logbookMyRecordsBuildFlag()),
   },
   plugins: [
     react(),

@@ -2273,6 +2273,9 @@
       "countPublicFiltered": "'{{location}}' 지역의 공개된 기록 {{count}}개",
       "tabMine": "내 기록",
       "tabFeed": "탐험 피드",
+      "viewExploreFeed": "탐험 피드 보기",
+      "mineLoginTitle": "로그인하면 내 기록을 볼 수 있어요",
+      "mineLoginBody": "로그인 후 내가 남긴 기록 목록으로 돌아옵니다.",
       "write": "기록 남기기",
       "curation": "추천",
       "calendar": "달력"

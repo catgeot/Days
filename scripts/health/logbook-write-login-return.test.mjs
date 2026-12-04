@@ -9,6 +9,7 @@ import {
   clearAuthOAuthPostLoginPath,
   consumeAuthOAuthPostLoginPath,
   hasValidAuthOAuthPostLoginPending,
+  isLogbookMineReturnPath,
   stashAuthOAuthPostLoginPath,
 } from '../../src/shared/Auth/authOAuthPostLoginStorage.js';
 
@@ -111,6 +112,22 @@ test('expired or malicious stash is ignored', () => {
     JSON.stringify({ path: 'https://evil.example', savedAt: now + 100 }),
   );
   assert.equal(consumeAuthOAuthPostLoginPath(storage, now + 200), null);
+});
+
+test('mock OAuth: my-records stash lands on /blog then consumes tab=mine', () => {
+  const storage = memorySession();
+  const minePath = '/blog?tab=mine';
+  const now = 2_000_000;
+  assert.equal(isLogbookMineReturnPath(minePath), true);
+  assert.equal(stashAuthOAuthPostLoginPath(minePath, storage, now), true);
+  assert.equal(hasValidAuthOAuthPostLoginPending(storage, now), true);
+  const oauthRedirectTo = `${ORIGIN}${
+    hasValidAuthOAuthPostLoginPending(storage, now) ? LOGBOOK_OAUTH_REDIRECT_PATH : '/'
+  }`;
+  assert.equal(oauthRedirectTo, `${ORIGIN}/blog`);
+  assert.equal(consumeAuthOAuthPostLoginPath(storage, now + 1000), minePath);
+  assert.equal(stashAuthOAuthPostLoginPath('/blog?tab=public', storage, now), false);
+  assert.equal(isLogbookMineReturnPath('/blog/write'), false);
 });
 
 test('dashboard write CTA unchanged on main (no PR diff expected in test)', () => {

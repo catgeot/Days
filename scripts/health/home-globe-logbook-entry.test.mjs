@@ -158,6 +158,7 @@ test('globe pen link still opens the logbook and is not a reels toggle', () => {
   assert.ok(at > 0);
   const slice = globe.slice(Math.max(0, at - 180), at + 220);
   assert.match(slice, /to="\/blog"/);
+  assert.doesNotMatch(slice, /tab=mine/);
   assert.match(slice, /aria-label="로그북"/);
   assert.doesNotMatch(slice, /onClick/);
   assert.doesNotMatch(slice, /social/i);

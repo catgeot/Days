@@ -66,6 +66,12 @@ export const GATEO_ENV_FLAG_NAMES = {
    * or a non-production `VITE_GATEO_PLACE_REVIEW_CARDS=1` (local/e2e).
    */
   PLACE_REVIEW_CARDS: 'VITE_GATEO_PLACE_REVIEW_CARDS',
+  /**
+   * LogBook «내 기록» replaces the feed/mine tab row.
+   * Default off. Vite bakes `1` only for Vercel Preview (`VERCEL_ENV=preview`)
+   * or a non-production `VITE_GATEO_LOGBOOK_MY_RECORDS=1` (local/e2e).
+   */
+  LOGBOOK_MY_RECORDS: 'VITE_GATEO_LOGBOOK_MY_RECORDS',
 };
 
 /**
@@ -109,6 +115,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_GLOBE_INTRO: () => import.meta.env.VITE_GATEO_GLOBE_INTRO,
   VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
   VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
+  VITE_GATEO_LOGBOOK_MY_RECORDS: () => import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS,
 };
 
 /** @param {string} name */
@@ -507,6 +514,11 @@ export function isPlaceDirectionsQueryEnabled(search) {
 /** Horizontal «다녀온 이야기» cards. Default off. Preview builds bake the flag on. */
 export function isGateoPlaceReviewCardsEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_REVIEW_CARDS);
+}
+
+/** LogBook «내 기록» merge. Default off. Preview builds bake the flag on. */
+export function isGateoLogbookMyRecordsEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.LOGBOOK_MY_RECORDS);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

@@ -2510,6 +2510,9 @@
       "countPublicFiltered": "{{count}} public entries in '{{location}}'",
       "tabMine": "My entries",
       "tabFeed": "Explore feed",
+      "viewExploreFeed": "View explore feed",
+      "mineLoginTitle": "Sign in to see your records",
+      "mineLoginBody": "After you sign in, you return to the list of records you wrote.",
       "write": "Write entry",
       "curation": "Picks",
       "calendar": "Calendar"
