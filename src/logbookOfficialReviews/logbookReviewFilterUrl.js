@@ -1,4 +1,7 @@
-import { LOGBOOK_REVIEW_FILTER_MAJOR } from './groupLogbookOfficialReviews.js';
+import {
+  LOGBOOK_REVIEW_FILTER_MAJOR,
+  canonicalLogbookReviewCountryKey,
+} from './groupLogbookOfficialReviews.js';
 import { normalizePersonaLabel } from '../utils/placeReviewEditorial.js';
 
 export const LOGBOOK_REVIEW_FILTER_REGION_QUERY = 'region';
@@ -39,9 +42,9 @@ export function parseLogbookReviewFilterFromSearch(search) {
     .trim()
     .toLowerCase();
   const reviewer = normalizePersonaLabel(params.get(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY) || '');
-  const countryKey = String(params.get(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY) || '')
-    .trim()
-    .toLowerCase();
+  const countryKey = canonicalLogbookReviewCountryKey(
+    params.get(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY),
+  );
   return { major, citySlug: city, reviewer, countryKey };
 }
 
@@ -88,7 +91,7 @@ export function applyLogbookReviewArchiveFilterToSearchParams(params, nextFilter
   const reviewer = normalizePersonaLabel(nextFilter.reviewer);
   if (reviewer) next.set(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY, reviewer);
   else next.delete(LOGBOOK_REVIEW_FILTER_REVIEWER_QUERY);
-  const countryKey = String(nextFilter.countryKey || '').trim().toLowerCase();
+  const countryKey = canonicalLogbookReviewCountryKey(nextFilter.countryKey);
   if (countryKey) next.set(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY, countryKey);
   else next.delete(LOGBOOK_REVIEW_FILTER_COUNTRY_QUERY);
   return next;

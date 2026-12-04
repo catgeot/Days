@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  canonicalLogbookReviewCountryKey,
   filterLogbookOfficialReviewRows,
   LOGBOOK_REVIEW_FILTER_MAJOR,
   logbookReviewPlaceCountry,
@@ -50,6 +51,45 @@ test('review place country comes from travel spots, domestic slugs share 한국'
   assert.equal(logbookReviewPlaceCountry('jeju').key, 'south-korea');
   assert.equal(logbookReviewPlaceCountry('tour-127128').key, 'south-korea');
   assert.equal(logbookReviewPlaceCountry('not-a-real-slug').key, 'other');
+});
+
+test('usa and united-states merge into one 미국 facet', () => {
+  assert.equal(canonicalLogbookReviewCountryKey('usa'), 'united-states');
+  assert.equal(canonicalLogbookReviewCountryKey('united-states'), 'united-states');
+  assert.equal(canonicalLogbookReviewCountryKey('US'), 'united-states');
+  assert.equal(logbookReviewPlaceCountry('new-york').key, 'united-states');
+  assert.equal(logbookReviewPlaceCountry('new-york').labelKo, '미국');
+  assert.equal(logbookReviewPlaceCountry('san-francisco').key, 'united-states');
+  assert.equal(logbookReviewPlaceCountry('hawaii').key, 'hawaii');
+  assert.equal(logbookReviewPlaceCountry('guam').key, 'guam');
+  assert.equal(logbookReviewPlaceCountry('saipan').key, 'northern-mariana-islands');
+
+  const rows = [
+    ...Array.from({ length: 5 }, (_, index) => ({ id: `usa-${index}`, place_slug: 'new-york' })),
+    ...Array.from({ length: 3 }, (_, index) => ({ id: `us-${index}`, place_slug: 'san-francisco' })),
+    { id: 'hi', place_slug: 'hawaii' },
+    { id: 'gu', place_slug: 'guam' },
+    { id: 'sp', place_slug: 'saipan' },
+  ];
+  const facets = buildLogbookReviewArchiveFacets(rows);
+  const united = facets.regions.filter((region) => region.key === 'united-states' || region.key === 'usa');
+  assert.equal(united.length, 1);
+  assert.equal(united[0].key, 'united-states');
+  assert.equal(united[0].labelKo, '미국');
+  assert.equal(united[0].count, 8);
+  assert.equal(facets.regions.find((region) => region.key === 'hawaii').count, 1);
+  assert.equal(facets.regions.find((region) => region.key === 'guam').count, 1);
+  assert.equal(facets.regions.find((region) => region.key === 'northern-mariana-islands').count, 1);
+
+  const selected = filterLogbookOfficialReviewRows(rows, LOGBOOK_REVIEW_FILTER_MAJOR.ALL, null, null, 'united-states');
+  assert.equal(selected.length, 8);
+  const legacy = filterLogbookOfficialReviewRows(rows, LOGBOOK_REVIEW_FILTER_MAJOR.ALL, null, null, 'usa');
+  assert.equal(legacy.length, 8);
+  assert.equal(parseLogbookReviewFilterFromSearch('?type=review&country=usa').countryKey, 'united-states');
+  const written = applyLogbookReviewArchiveFilterToSearchParams(new URLSearchParams('type=review'), {
+    countryKey: 'usa',
+  });
+  assert.equal(written.get('country'), 'united-states');
 });
 
 test('reviewer and country filters compose', () => {
