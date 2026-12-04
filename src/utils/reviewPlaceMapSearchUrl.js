@@ -17,8 +17,16 @@ const GENERIC_MAP_CHIP_LABELS = new Set([
   '지도',
   '구글 지도에서 보기',
   'view on map',
+  'open in google maps',
+  'show on map',
+  'see on map',
+  'google maps',
   'map',
 ].map((label) => label.replace(/\s+/g, ' ').trim().toLowerCase()));
+
+const DECIMAL_COORD_PAIR_RE = /^-?\d+(?:\.\d+)?\s*[,+\s]\s*-?\d+(?:\.\d+)?/;
+const AT_COORD_RE = /@-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?/;
+const DMS_COORD_RE = /\d+\s*°\s*\d*['′]?\s*\d*(?:\.\d+)?\s*["″]?\s*[NS]\s+.*\d+\s*°.*[EW]/i;
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -122,6 +130,66 @@ export function buildReviewPlaceMapSearchUrl(input = {}) {
 }
 
 /**
+ * @param {URL} parsed
+ */
+export function isGoogleMapsReviewUrl(parsed) {
+  const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+  if (host === 'maps.google.com') return true;
+  if (host === 'maps.app.goo.gl') return true;
+  if (host === 'goo.gl' && parsed.pathname.startsWith('/maps')) return true;
+  if (host === 'google.com' || host.endsWith('.google.com')) {
+    return parsed.pathname.includes('/maps');
+  }
+  if (host === 'google.co.kr' || host.endsWith('.google.co.kr')) {
+    return parsed.pathname.includes('/maps');
+  }
+  return false;
+}
+
+/**
+ * @param {unknown} text
+ */
+export function isCoordinateLikeMapPlaceName(text) {
+  let q = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!q) return true;
+  if (AT_COORD_RE.test(q)) {
+    const beforeAt = q.split('@')[0].replace(/\s+$/, '');
+    if (!beforeAt || isCoordinateLikeMapPlaceName(beforeAt)) return true;
+    q = beforeAt;
+  }
+  if (DMS_COORD_RE.test(q)) return true;
+  if (/^-?\d+(?:\.\d+)?\s*°\s*[NS]\b/i.test(q) && /\d+\s*°\s*[EW]\b/i.test(q)) return true;
+  if (DECIMAL_COORD_PAIR_RE.test(q)) return true;
+  if (/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?(?:z|\d+m)?$/i.test(q)) return true;
+  return false;
+}
+
+function decodeMapsUrlSegment(segment) {
+  try {
+    return decodeURIComponent(String(segment).replace(/\+/g, ' ')).replace(/\s+/g, ' ').trim();
+  } catch {
+    return String(segment).replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+}
+
+function readMapsSearchQuery(parsed) {
+  let query = parsed.searchParams.get('query')
+    || parsed.searchParams.get('q')
+    || '';
+  if (!query) {
+    const pathQuery = parsed.pathname.match(/\/maps\/search\/([^/]+)/);
+    if (pathQuery) query = decodeMapsUrlSegment(pathQuery[1]);
+  }
+  return query.replace(/\s+/g, ' ').trim();
+}
+
+function readMapsPlacePathName(parsed) {
+  const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/@?]+)/);
+  if (!placeMatch) return '';
+  return decodeMapsUrlSegment(placeMatch[1]);
+}
+
+/**
  * @param {unknown} url
  */
 export function extractGoogleMapsSearchTarget(url) {
@@ -134,26 +202,12 @@ export function extractGoogleMapsSearchTarget(url) {
   } catch {
     return empty;
   }
-  const host = parsed.hostname.replace(/^www\./, '');
-  const google = host === 'google.com' || host.endsWith('.google.com');
-  if (!google || !parsed.pathname.includes('/maps')) return empty;
+  const google = isGoogleMapsReviewUrl(parsed);
+  if (!google) return empty;
 
-  let query = parsed.searchParams.get('query')
-    || parsed.searchParams.get('q')
-    || '';
+  const query = readMapsSearchQuery(parsed);
   const placeId = normalizePlaceId(parsed.searchParams.get('query_place_id'));
-  if (!query) {
-    const pathQuery = parsed.pathname.match(/\/maps\/search\/([^/]+)/);
-    if (pathQuery) {
-      try {
-        query = decodeURIComponent(pathQuery[1].replace(/\+/g, ' '));
-      } catch {
-        query = pathQuery[1].replace(/\+/g, ' ');
-      }
-    }
-  }
-  query = query.replace(/\s+/g, ' ').trim();
-  const coord = query.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  const coord = query.match(/^(-?\d+(?:\.\d+)?)\s*[,+\s]\s*(-?\d+(?:\.\d+)?)/);
   return {
     query,
     placeId,
@@ -220,6 +274,20 @@ export function isGenericMapChipLabel(label) {
 }
 
 /**
+ * @param {unknown} candidate
+ * @returns {string}
+ */
+export function sanitizeReviewMapPlaceName(candidate) {
+  let name = String(candidate ?? '').replace(/\s+/g, ' ').trim();
+  const atIdx = name.indexOf('@');
+  if (atIdx > 0 && AT_COORD_RE.test(name.slice(atIdx))) {
+    name = name.slice(0, atIdx).trim();
+  }
+  if (!name || isCoordinateLikeMapPlaceName(name)) return '';
+  return name;
+}
+
+/**
  * Place title from a Google Maps URL (search query, q, or /maps/place/ segment).
  * @param {unknown} url
  * @returns {string}
@@ -235,39 +303,16 @@ export function extractGoogleMapsPlaceNameFromUrl(url) {
     return '';
   }
 
-  const extracted = extractGoogleMapsSearchTarget(raw);
-  const queryFromUrl = () => {
-    if (extracted.query && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(extracted.query)) {
-      return extracted.query;
-    }
-    const qParam = parsed.searchParams.get('q');
-    if (!qParam) return '';
-    try {
-      const decoded = decodeURIComponent(qParam.replace(/\+/g, ' ')).replace(/\s+/g, ' ').trim();
-      if (decoded && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(decoded)) return decoded;
-    } catch {
-      const fallback = qParam.replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (fallback && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(fallback)) return fallback;
-    }
-    return '';
-  };
+  if (!isGoogleMapsReviewUrl(parsed)) return '';
 
+  const extracted = extractGoogleMapsSearchTarget(raw);
   if (extracted.google) {
-    const query = queryFromUrl();
-    if (query) return query;
+    const fromQuery = sanitizeReviewMapPlaceName(extracted.query);
+    if (fromQuery) return fromQuery;
     if (extracted.lat != null || extracted.placeId) return '';
   }
 
-  const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/@?]+)/);
-  if (placeMatch) {
-    try {
-      return decodeURIComponent(placeMatch[1].replace(/\+/g, ' ')).replace(/\s+/g, ' ').trim();
-    } catch {
-      return placeMatch[1].replace(/\+/g, ' ').trim();
-    }
-  }
-
-  return '';
+  return sanitizeReviewMapPlaceName(readMapsPlacePathName(parsed));
 }
 
 /**
@@ -277,19 +322,20 @@ export function extractGoogleMapsPlaceNameFromUrl(url) {
  */
 export function reviewMapChipPlaceName(label, url) {
   const trimmed = String(label ?? '').trim();
-  const suffixName = trimmed.match(MAP_CHIP_LABEL_RE)?.[1]?.trim() || '';
-  if (suffixName) return suffixName;
   if (isGenericMapChipLabel(trimmed)) {
     return extractGoogleMapsPlaceNameFromUrl(url);
   }
+  const suffixName = trimmed.match(MAP_CHIP_LABEL_RE)?.[1]?.trim() || '';
+  if (suffixName) return suffixName;
   return '';
 }
 
 /**
- * @param {{ kind?: string, url?: string, lat?: unknown, lng?: unknown, google_place_id?: string, place_id?: string, placeId?: string }} item
+ * @param {{ kind?: string, label?: string, url?: string, google_place_id?: string, place_id?: string, placeId?: string }} item
+ * @param {unknown} destinationName
  * @returns {string[]}
  */
-function reviewMapChipDedupeKeys(item) {
+function reviewMapChipDedupeKeys(item, destinationName) {
   const keys = [];
   const url = String(item?.url ?? '').trim();
   if (url) {
@@ -297,26 +343,28 @@ function reviewMapChipDedupeKeys(item) {
     if (urlKey) keys.push(`url:${urlKey}`);
   }
   const extracted = extractGoogleMapsSearchTarget(url);
-  if (extracted.query) keys.push(`query:${extracted.query.toLowerCase()}`);
+  if (extracted.query && !isCoordinateLikeMapPlaceName(extracted.query)) {
+    keys.push(`query:${extracted.query.toLowerCase()}`);
+  }
   const placeId = normalizePlaceId(
     item?.google_place_id || item?.place_id || item?.placeId,
   ) || extracted.placeId;
   if (placeId) keys.push(`pid:${placeId}`);
-  const directCoords = readLatLng(item?.lat, item?.lng);
-  const coords = directCoords || (extracted.lat != null && extracted.lng != null
-    ? { lat: extracted.lat, lng: extracted.lng }
-    : null);
-  if (coords) {
-    keys.push(`coord:${trimCoord(coords.lat)},${trimCoord(coords.lng)}`);
+  const resolvedName = reviewMapChipPlaceName(item?.label, url);
+  if (resolvedName) {
+    const dest = String(destinationName ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+    keys.push(`name:${resolvedName.toLowerCase()}|dest:${dest}`);
   }
   return keys.length > 0 ? keys : (url ? [`url:${url}`] : []);
 }
 
 /**
- * Within one review: drop duplicate map chips (same URL, query, place id, or coords).
- * @param {Array<{ kind?: string, url?: string }>} items
+ * Visible map chips only — drop duplicates (URL, query, place id, or name+destination).
+ * @param {Array<{ kind?: string, url?: string, label?: string }>} items
+ * @param {{ destinationName?: string }} [options]
  */
-export function dedupeReviewMapLinkItems(items) {
+export function dedupeReviewMapLinkItems(items, options = {}) {
+  const destinationName = options.destinationName ?? '';
   const seen = new Set();
   const result = [];
   for (const item of items || []) {
@@ -324,12 +372,33 @@ export function dedupeReviewMapLinkItems(items) {
       result.push(item);
       continue;
     }
-    const keys = reviewMapChipDedupeKeys(item);
+    const keys = reviewMapChipDedupeKeys(item, destinationName);
     if (keys.some((key) => seen.has(key))) continue;
     keys.forEach((key) => seen.add(key));
     result.push(item);
   }
   return result;
+}
+
+/**
+ * Hide nameless map chips, then dedupe visible chips (hidden rows do not consume dedupe keys).
+ * @param {Array<{ kind?: string, label?: string, url?: string }>} items
+ * @param {{ destinationName?: string, translate?: (key: string, options?: { name?: string }) => string }} [options]
+ */
+export function prepareReviewMapLinkChipItems(items, options = {}) {
+  const { destinationName = '', translate } = options;
+  const visible = [];
+  for (const item of items || []) {
+    if (!item) continue;
+    if (item.kind !== 'map') {
+      visible.push(item);
+      continue;
+    }
+    const chipLabel = formatReviewPlaceChipLabel(item.label, translate, { url: item.url });
+    if (!chipLabel) continue;
+    visible.push(item);
+  }
+  return dedupeReviewMapLinkItems(visible, { destinationName });
 }
 
 /**

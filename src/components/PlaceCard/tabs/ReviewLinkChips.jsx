@@ -6,14 +6,14 @@ import {
   resolveContentAffiliateLink,
 } from '../../../utils/contentAffiliateHref.js';
 import {
-  dedupeReviewMapLinkItems,
   formatReviewPlaceChipLabel,
+  prepareReviewMapLinkChipItems,
   rewriteReviewPlaceMapHref,
 } from '../../../utils/reviewPlaceMapSearchUrl.js';
 
 export function ReviewLinkChips({ items, affiliateSubTag = '', destinationName = '' }) {
   const { t } = useTranslation();
-  const chipItems = dedupeReviewMapLinkItems(Array.isArray(items) ? items : []);
+  const chipItems = prepareReviewMapLinkChipItems(items, { destinationName, translate: t });
   const chips = chipItems.map((item) => {
     const mapHref = item.kind === 'map'
       ? rewriteReviewPlaceMapHref(item, { cityName: destinationName })
