@@ -285,8 +285,16 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
         {reports.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center pb-10 mt-10">
             <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6 text-gray-400 border border-gray-200"><ClipboardList size={40} /></div>
-            <p className="text-gray-900 font-bold text-xl mb-2">{t('logbook.recentList.emptyTitle')}</p>
-            <p className="text-gray-500 text-sm mb-8 font-medium">{t('logbook.recentList.emptyBody')}</p>
+            <p
+              className={`text-gray-900 font-bold text-xl ${writeInList ? 'mb-8' : 'mb-2'}`}
+            >
+              {writeInList
+                ? t('logbook.recentList.emptyTitleMyRecords')
+                : t('logbook.recentList.emptyTitle')}
+            </p>
+            {writeInList ? null : (
+              <p className="text-gray-500 text-sm mb-8 font-medium">{t('logbook.recentList.emptyBody')}</p>
+            )}
             {writeInList ? (
               <button
                 type="button"
