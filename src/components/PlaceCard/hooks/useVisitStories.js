@@ -115,5 +115,7 @@ export function useVisitStories(location) {
   return {
     stories,
     isLoading: enabled && (blogsLoading || reviewsLoading),
+    reviewsLoading: enabled && reviewsLoading,
+    reviewCount: reviews.length,
   };
 }

@@ -3,22 +3,9 @@ import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js'
 import { verifiedFactSlots } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import { useVisitStories } from '../hooks/useVisitStories';
 import PlaceVerifiedFacts, { PlaceVisitStories } from './PlaceVerifiedFacts';
+import { computeGalleryFactsAndStoriesVisibility } from './placeGalleryFactsAndStoriesVisibility.js';
 
-export function computeGalleryFactsAndStoriesVisibility({
-  hasFacts,
-  stories,
-  isLoading,
-}) {
-  const hasStories = Boolean(!isLoading && stories.length > 0);
-  const showStoriesLoadingShell = Boolean(isLoading);
-  const showStoriesBlock = hasStories || showStoriesLoadingShell;
-  return {
-    hasStories,
-    showStoriesLoadingShell,
-    showStoriesBlock,
-    shouldRender: hasFacts || showStoriesBlock,
-  };
-}
+export { computeGalleryFactsAndStoriesVisibility };
 
 /**
  * Gallery «현지 정보» + «다녀온 이야기» — single mount (no duplicate #facts/#stories).
@@ -33,7 +20,7 @@ export default function PlaceGalleryFactsAndStories({
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
   const hasFacts = filled.length > 0;
-  const { stories, isLoading } = useVisitStories(location);
+  const { stories, isLoading, reviewsLoading, reviewCount } = useVisitStories(location);
   const { showStoriesBlock, showStoriesLoadingShell, shouldRender } =
     computeGalleryFactsAndStoriesVisibility({
       hasFacts,
@@ -55,6 +42,8 @@ export default function PlaceGalleryFactsAndStories({
           stories={stories}
           isLoading={isLoading}
           showLoadingShell={showStoriesLoadingShell}
+          reviewsFetchLoading={reviewsLoading}
+          fetchedReviewCount={reviewCount}
         />
       ) : null}
     </>

@@ -70,10 +70,9 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
   );
   assert.match(bundle, /useVisitStories\(location\)/);
   assert.doesNotMatch(storiesUi, /useVisitStories/);
-  assert.match(bundle, /storiesLoadingShellInLeftOverview/);
-  assert.match(overview, /storiesLoadingShellInLeftOverview/);
-  assert.doesNotMatch(gallery, /storiesLoadingShellInLeftOverview/);
-  assert.match(bundle, /showStoriesLoadingShell/);
+  assert.match(overview, /includeLeftLocalInfo/);
+  assert.doesNotMatch(gallery, /includeLeftLocalInfo/);
+  assert.match(bundle, /showStoriesLoadingShell = Boolean\(isLoading\)/);
   assert.match(bundle, /showLoadingShell=\{showStoriesLoadingShell\}/);
   assert.match(storiesUi, /if \(isLoading && !showLoadingShell\) return null/);
 });

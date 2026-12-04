@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { computeGalleryFactsAndStoriesVisibility } from '../../src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx';
+import { computeGalleryFactsAndStoriesVisibility } from '../../src/components/PlaceCard/common/placeGalleryFactsAndStoriesVisibility.js';
 import {
   isVisitStoriesFetchEnabled,
   reviewPlaceSlug,
