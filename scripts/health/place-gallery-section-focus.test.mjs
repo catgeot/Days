@@ -38,12 +38,13 @@ test('review flash is in-memory and consumed once', () => {
   );
 });
 
-test('gallery facts may default open for active event notices; stories stay collapsed', () => {
+test('gallery facts may default open for active event notices; review cards skip stories collapse', () => {
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
+  const cardsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVisitStoryCards.jsx'), 'utf8');
   assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.FACTS/s);
   assert.match(factsUi, /defaultSectionOpen/);
   assert.match(factsUi, /isActiveEventNotice/);
-  assert.match(factsUi, /usePlaceGallerySectionOpen\(PLACE_GALLERY_SECTION\.STORIES/);
+  assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.STORIES[\s\S]*cardsOn/s);
   assert.match(factsUi, /routeLocation\.pathname/);
   assert.match(factsUi, /id=\{PLACE_GALLERY_SECTION\.FACTS\}/);
   assert.match(factsUi, /id=\{PLACE_GALLERY_SECTION\.STORIES\}/);
@@ -51,6 +52,8 @@ test('gallery facts may default open for active event notices; stories stay coll
   assert.match(factsUi, /rounded-full px-2\.5 py-1 text-sm/);
   assert.match(factsUi, /size=\{16\}/);
   assert.equal(factsUi.includes('queuePlaceGallerySectionAfterReview'), false);
+  assert.doesNotMatch(cardsUi, /data-section-toggle-label/);
+  assert.doesNotMatch(cardsUi, /place\.facts\.expand/);
 });
 
 test('reviews tab queues stories expand after new review', () => {

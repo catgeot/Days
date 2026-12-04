@@ -1,12 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { LogbookOfficialReviewHubCardMedia } from '../../../logbookOfficialReviews/LogbookOfficialReviewHubCardMedia.jsx';
 import { pickEditorialReviewHubThumb } from '../../../logbookOfficialReviews/editorialReviewHubThumb.js';
 import { visitStoryPlaceNames } from '../hooks/useVisitStories.js';
 import {
   PLACE_VISIT_STORY_CARD_LINE_MAX,
+  PLACE_VISIT_STORY_CARD_MAX,
   buildPlaceReviewKeyLines,
   formatGateoReviewerBadge,
   placeVisitStoriesShowViewAll,
@@ -28,16 +29,12 @@ function travelerName(source, fallback) {
 export function PlaceVisitStoryCardHeader({
   title,
   countLabel,
-  open,
-  onToggle,
   placePath,
   reviewCount,
   galleryKey,
-  controls,
 }) {
   const { t } = useTranslation();
   const showViewAll = Boolean(placePath) && placeVisitStoriesShowViewAll(reviewCount);
-  const toggleLabel = open ? t('place.facts.collapse') : t('place.facts.expand');
   return (
     <div className="flex items-center gap-2 px-1 py-2" data-visit-stories-header="">
       <PenLine size={18} className="shrink-0 text-amber-200" aria-hidden />
@@ -60,24 +57,6 @@ export function PlaceVisitStoryCardHeader({
           {t('place.facts.viewAllStories')}
         </Link>
       ) : null}
-      <button
-        type="button"
-        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-300/45 bg-amber-500/25 px-2.5 py-1 text-sm font-semibold leading-none text-amber-50"
-        aria-expanded={open}
-        aria-controls={controls}
-        data-section-toggle-label=""
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggle();
-        }}
-      >
-        <span>{toggleLabel}</span>
-        <ChevronDown
-          size={16}
-          className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-          aria-hidden
-        />
-      </button>
     </div>
   );
 }
@@ -92,16 +71,20 @@ export function PlaceVisitStoryCardScroller({
   const placePath = buildPlacePath(location?.slug || location?.id);
   const galleryKey = location?.slug || location?.id || location?.name || placeKey || '';
   const reviewStories = (stories || []).filter((story) => story.kind === 'review');
-  const scrollable = reviewStories.length > 1;
+  const totalReviewCount = reviewStories.length;
+  const cappedStories = reviewStories.slice(0, PLACE_VISIT_STORY_CARD_MAX);
+  const showEndCard = totalReviewCount > PLACE_VISIT_STORY_CARD_MAX;
+  const scrollable = cappedStories.length + (showEndCard ? 1 : 0) > 1;
   const placeNames = visitStoryPlaceNames(location, resolveVerifiedFacts(location));
   const keyLines = buildPlaceReviewKeyLines(
-    reviewStories.map((story) => reviewSource(story) || { content: story.title }),
+    cappedStories.map((story) => reviewSource(story) || { content: story.title }),
     placeNames,
     PLACE_VISIT_STORY_CARD_LINE_MAX,
   );
   const preparingOfficial = t('logbook.officialReviewHub.imagePreparing');
   const travelerBadge = t('place.facts.travelerReviewBadge');
   const officialBadge = t('place.facts.officialReviewerBadge');
+  const cardWidthClass = scrollable ? 'w-[196px] lg:w-[220px]' : 'w-[min(100%,260px)]';
 
   if (!reviewStories.length) return null;
 
@@ -114,7 +97,7 @@ export function PlaceVisitStoryCardScroller({
           ? 'flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-0.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
           : 'flex px-0.5 pb-2'}
       >
-        {reviewStories.map((story, index) => {
+        {cappedStories.map((story, index) => {
           const source = reviewSource(story);
           const editorial = Boolean(story.editorial || source?.is_editorial);
           const reviewer = editorial
@@ -134,9 +117,7 @@ export function PlaceVisitStoryCardScroller({
               type="button"
               data-visit-story-kind="review"
               data-visit-story-id={story.id}
-              className={`flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] text-left text-white ${
-                scrollable ? 'w-[196px] lg:w-[220px]' : 'w-[min(100%,260px)]'
-              }`}
+              className={`flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] text-left text-white ${cardWidthClass}`}
               onClick={(event) => {
                 event.stopPropagation();
                 navigatePlaceReviewCard(navigate, placePath, story.id, galleryKey);
@@ -185,6 +166,21 @@ export function PlaceVisitStoryCardScroller({
             </button>
           );
         })}
+        {showEndCard && placePath ? (
+          <Link
+            to={`${placePath}/reviews`}
+            data-visit-story-end-card=""
+            className={`flex shrink-0 snap-start flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-300/40 bg-amber-500/20 px-3 text-center text-amber-50 ${cardWidthClass} min-h-[196px] lg:min-h-[204px]`}
+            onClick={(event) => {
+              event.stopPropagation();
+              snapshotGalleryScrollForPlaceBack(galleryKey);
+            }}
+          >
+            <span className="text-[13px] font-bold leading-snug">
+              {t('place.facts.viewAllReviewsInTab', { count: totalReviewCount })}
+            </span>
+          </Link>
+        ) : null}
       </div>
       {scrollable ? (
         <span

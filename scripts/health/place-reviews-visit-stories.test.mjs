@@ -131,6 +131,19 @@ test('warehouse cards share the same key line helper per place', () => {
   assert.deepEqual(lines, ['카를교에서 시작해요', '맛은 국물이에요']);
 });
 
+test('horizontal carousel caps at six review cards', () => {
+  const editorial = readFileSync(
+    join(root, 'src/utils/placeReviewEditorial.js'),
+    'utf8',
+  );
+  assert.match(editorial, /export const PLACE_VISIT_STORY_CARD_MAX = 6/);
+  const cards = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceVisitStoryCards.jsx'),
+    'utf8',
+  );
+  assert.match(cards, /slice\(0, PLACE_VISIT_STORY_CARD_MAX\)/);
+});
+
 test('전체 보기 is only for 7 or more reviews', () => {
   assert.equal(placeVisitStoriesShowViewAll(1), false);
   assert.equal(placeVisitStoriesShowViewAll(6), false);

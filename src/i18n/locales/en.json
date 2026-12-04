@@ -983,6 +983,7 @@
       "logbookLink": "Logbook",
       "reviewLink": "Reviews",
       "viewAllStories": "See all",
+      "viewAllReviewsInTab": "See all {{count}} in Reviews tab",
       "reviewCardCta": "View review",
       "officialReviewerBadge": "GATEO reviewer",
       "travelerReviewBadge": "Traveler review",

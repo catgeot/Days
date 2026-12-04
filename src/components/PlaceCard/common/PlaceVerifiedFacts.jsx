@@ -684,19 +684,25 @@ export function PlaceVisitStories({
   const navigate = useNavigate();
   const panelId = useId();
   const placeKey = getPlaceStableKey(location) || location?.slug || location?.id || '';
-  const [open, setOpen] = usePlaceGallerySectionOpen(PLACE_GALLERY_SECTION.STORIES, placeKey);
+  const cardsOn = isGateoPlaceReviewCardsEnabled();
+  const [open, setOpen] = usePlaceGallerySectionOpen(
+    PLACE_GALLERY_SECTION.STORIES,
+    placeKey,
+    cardsOn,
+  );
   if (isLoading && !showLoadingShell) return null;
   if (!isLoading && !stories?.length) return null;
   const placePath = buildPlacePath(location?.slug || location?.id);
   const countLabel = isLoading && showLoadingShell
     ? '…'
     : t('place.facts.storyCount', { count: stories.length });
-  const cardsOn = isGateoPlaceReviewCardsEnabled();
   const reviewCount = (stories || []).filter((story) => story.kind === 'review').length;
   const galleryKey = location?.slug || location?.id || location?.name || placeKey;
-  const sectionOpen = open && !(isLoading && showLoadingShell);
+  const sectionOpen = cardsOn
+    ? !(isLoading && showLoadingShell)
+    : open && !(isLoading && showLoadingShell);
   const toggleSection = () => {
-    if (isLoading && showLoadingShell) return;
+    if ((isLoading && showLoadingShell) || cardsOn) return;
     setOpen((value) => !value);
   };
 
@@ -739,9 +745,6 @@ export function PlaceVisitStories({
         <PlaceVisitStoryCardHeader
           title={t('place.facts.storiesTitle')}
           countLabel={countLabel}
-          open={sectionOpen}
-          controls={panelId}
-          onToggle={toggleSection}
           placePath={placePath}
           reviewCount={reviewCount}
           galleryKey={galleryKey}

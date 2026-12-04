@@ -8,6 +8,11 @@ const assets = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/place-review-cards.json'), 'utf8'),
 );
 
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 const PRAGUE = [
   review('prg-1', 'prague', '프라하는 카를교 인파에서 한 걸음만 비켜서도 공기가 달라져요', {
     editorial: true,
@@ -62,6 +67,8 @@ const SAPPORO = [
   }),
 ];
 
+const PRAGUE_THREE = PRAGUE.slice(0, 3);
+
 const KHAO_LAK = [
   review('kl-1', 'khao-lak', '완안칸에서 시작하는 남부 태국 한 끼', {
     editorial: true,
@@ -77,7 +84,36 @@ const KHAO_LAK = [
   }),
 ];
 
-const ROWS = [...PRAGUE, ...SAPPORO, ...KHAO_LAK];
+function travelogueReport(placeSlug, slug, title, locationKo) {
+  return {
+    id: `tg-${placeSlug}`,
+    title,
+    dek: `${locationKo} GATEO 기행문 — E2E 카드`,
+    date: '2026-10-01',
+    location: locationKo,
+    images: [{ url: `https://images.unsplash.com/photo-e2e-${placeSlug}?w=400` }],
+    created_at: '2026-10-01T00:00:00Z',
+    user_id: null,
+    is_editorial: true,
+    slug,
+    status: 'published',
+    place_slug: placeSlug,
+  };
+}
+
+const TRAVELOGUE_REPORTS = [
+  travelogueReport('prague', 'prague-travelogue', '새벽 카를교에서 맥주홀까지', '프라하'),
+  travelogueReport('taj-mahal', 'taj-mahal-travelogue', '해 뜨기 전의 흰 돔', '타지마할'),
+  travelogueReport('london', 'london-travelogue', '12월 런던, 박물관과 성벽', '런던'),
+];
+
+const TAJ_REVIEWS = PRAGUE_THREE.map((row, index) => ({
+  ...row,
+  id: `taj-${index + 1}`,
+  place_slug: 'taj-mahal',
+}));
+
+const ROWS = [...PRAGUE, ...SAPPORO, ...KHAO_LAK, ...TAJ_REVIEWS];
 
 function review(id, slug, content, { editorial, persona, name, at, photo }) {
   let images = [];
@@ -102,11 +138,64 @@ test.use({
   locale: 'ko-KR',
 });
 
-async function installReviewMocks(page) {
+function decodePostgrestIlikeToken(token) {
+  let raw = String(token || '').trim();
+  if (raw.startsWith('ilike.')) raw = raw.slice(6);
+  else if (raw.startsWith('eq.')) raw = raw.slice(3);
+  if (raw.startsWith('"') && raw.endsWith('"')) raw = raw.slice(1, -1);
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    /* keep raw */
+  }
+  return raw.replace(/\\/g, '').replace(/"/g, '').replace(/%/g, '').trim();
+}
+
+function reportsForRequest(url) {
+  const parsed = new URL(url);
+  const placeSlugParam = parsed.searchParams.get('place_slug');
+  if (placeSlugParam) {
+    const slugValue = placeSlugParam.replace(/^eq\./, '');
+    return TRAVELOGUE_REPORTS.filter((row) => row.place_slug === slugValue);
+  }
+  const locationParam = parsed.searchParams.get('location');
+  if (locationParam) {
+    const needle = decodePostgrestIlikeToken(locationParam);
+    return TRAVELOGUE_REPORTS.filter((row) => String(row.location || '').includes(needle));
+  }
+  const orParam = parsed.searchParams.get('or');
+  if (orParam && orParam.includes('location.ilike')) {
+    const needles = String(orParam || '')
+      .split(',')
+      .filter((part) => part.includes('location.ilike.'))
+      .map((part) => {
+        const marker = 'location.ilike.';
+        const idx = part.indexOf(marker);
+        return decodePostgrestIlikeToken(part.slice(idx + marker.length));
+      })
+      .filter(Boolean);
+    if (!needles.length) return [];
+    return TRAVELOGUE_REPORTS.filter((row) => {
+      const loc = String(row.location || '');
+      return needles.some((needle) => loc.includes(needle));
+    });
+  }
+  return TRAVELOGUE_REPORTS;
+}
+
+async function installReviewMocks(page, { emptySlug } = {}) {
   await page.route('**/rest/v1/**', async (route) => {
     const url = route.request().url();
     if (url.includes('/rest/v1/place_reviews')) {
       const slug = new URL(url).searchParams.get('place_slug')?.replace(/^eq\./, '') || '';
+      if (emptySlug && slug === emptySlug) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: '[]',
+        });
+        return;
+      }
       const body = ROWS.filter((row) => row.place_slug === slug);
       await route.fulfill({
         status: 200,
@@ -116,16 +205,33 @@ async function installReviewMocks(page) {
       return;
     }
     if (url.includes('/rest/v1/reports')) {
+      const body = reportsForRequest(url);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: '[]',
+        body: JSON.stringify(body),
       });
       return;
     }
     await route.continue();
   });
   await page.route('https://invalid.gateo.example/**', (route) => route.abort());
+  await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    body: PNG,
+  }));
+}
+
+async function scrollVisitStoriesAndTravelogueIntoView(page) {
+  const stories = page.locator('[data-visit-stories]').first();
+  await stories.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const visitStories = document.querySelector('[data-visit-stories]');
+    if (!visitStories) return;
+    const top = visitStories.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo(0, Math.max(0, top));
+  });
 }
 
 async function armScrollSpy(page) {
@@ -144,16 +250,15 @@ async function armScrollSpy(page) {
   });
 }
 
-async function openStories(page, slug) {
-  await installReviewMocks(page);
+async function openStories(page, slug, mockOptions) {
+  await installReviewMocks(page, mockOptions);
   await page.goto(`/place/${slug}?lang=ko`);
   const section = page.locator('[data-visit-stories]').first();
   await expect(section).toBeVisible({ timeout: 60_000 });
   await expect(section).toHaveAttribute('data-visit-stories-cards', 'on');
   await armScrollSpy(page);
-  const toggle = section.getByRole('button', { name: '펼치기' });
-  await expect(toggle).toBeVisible();
-  await toggle.click();
+  await expect(section.getByRole('button', { name: '펼치기' })).toHaveCount(0);
+  await expect(section.getByRole('button', { name: '접기' })).toHaveCount(0);
   await expect(section.locator('[data-visit-story-kind="review"]').first()).toBeVisible();
   return section;
 }
@@ -201,30 +306,39 @@ test.describe('place visit story cards', () => {
     { width: 390, height: 844, tag: '390' },
     { width: 1280, height: 900, tag: '1280' },
   ]) {
-    test(`프라하 ${viewport.tag} — 7장, 전체 보기, 두 배지, 칩 3개`, async ({ page }) => {
+    test(`프라하 ${viewport.tag} — 6장+끝카드, 전체 보기, 두 배지, 칩 3개`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const section = await openStories(page, 'prague');
-      await expect(section.locator('[data-visit-story-kind="review"]')).toHaveCount(7);
+      await expect(section.locator('[data-visit-story-kind="review"]')).toHaveCount(6);
+      const endCard = section.locator('[data-visit-story-end-card]');
+      await expect(endCard).toHaveCount(1);
+      await expect(endCard).toHaveText('리뷰 탭에서 7건 모두 보기');
+      await expect(endCard).toHaveAttribute('href', /\/place\/prague\/reviews$/);
       const viewAll = section.locator('[data-visit-stories-view-all]');
       await expect(viewAll).toHaveText('전체 보기');
       await expect(viewAll).toHaveAttribute('href', /\/place\/prague\/reviews$/);
       await expect(section.locator('[data-visit-story-badge="official"]').first()).toHaveText('GATEO 리뷰어');
-      await expect(section.locator('[data-visit-story-badge="traveler"]')).toHaveCount(1);
-      await expect(section.locator('[data-visit-story-badge="traveler"]')).toHaveText('여행자 후기');
-      await expect(section.locator('[data-visit-story-reviewer]', { hasText: 'catgeot' })).toBeVisible();
+      await expect(section.locator('[data-visit-story-badge="traveler"]')).toHaveCount(0);
       await expect(section.locator('[data-visit-story-cta]').first()).toHaveText('리뷰 보기');
       const lines = await section.locator('[data-visit-story-line]').allTextContents();
-      expect(lines).toHaveLength(7);
+      expect(lines).toHaveLength(6);
       for (const line of lines) {
         expect(line.trim().startsWith('프라하')).toBe(false);
       }
       await expect(section.locator('[data-visit-story-scroller]')).toHaveAttribute('data-visit-story-scroll', 'on');
       expect(await headerChips(page)).toEqual(['여행 스케치', '유튜브 영상', '리뷰']);
       await assertNoIconOnlyControls(section);
-      if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1' && viewport.tag === '390') {
         await page.screenshot({
-          path: `/opt/cursor/artifacts/place-review-cards-prague-${viewport.tag}.png`,
-          clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
+          path: '/opt/cursor/artifacts/place-review-cards-prague-390-start.png',
+          clip: { x: 0, y: 0, width: 390, height: 844 },
+        });
+        await section.locator('[data-visit-story-scroller]').evaluate((el) => {
+          el.scrollLeft = el.scrollWidth;
+        });
+        await page.screenshot({
+          path: '/opt/cursor/artifacts/place-review-cards-prague-390-end-card.png',
+          clip: { x: 0, y: 0, width: 390, height: 844 },
         });
       }
       await assertNoPageScroll(page, section);
@@ -234,15 +348,23 @@ test.describe('place visit story cards', () => {
     });
   }
 
+  test('프라하 7건 — 끝카드가 리뷰 탭으로 이동', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const section = await openStories(page, 'prague');
+    await section.locator('[data-visit-story-end-card]').click();
+    await expect(page).toHaveURL(/\/place\/prague\/reviews$/);
+  });
+
   for (const viewport of [
     { width: 390, height: 844, tag: '390' },
     { width: 1280, height: 900, tag: '1280' },
   ]) {
-    test(`삿포로 ${viewport.tag} — 1장, 전체 보기 없음, 가로 스크롤 없음`, async ({ page }) => {
+    test(`삿포로 ${viewport.tag} — 1장, 전체 보기·끝카드 없음, 가로 스크롤 없음`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const section = await openStories(page, 'sapporo');
       await expect(section.locator('[data-visit-story-kind="review"]')).toHaveCount(1);
       await expect(section.locator('[data-visit-stories-view-all]')).toHaveCount(0);
+      await expect(section.locator('[data-visit-story-end-card]')).toHaveCount(0);
       await expect(section.locator('[data-visit-story-scroller]')).toHaveAttribute('data-visit-story-scroll', 'off');
       await expect(section.locator('[data-visit-story-line]')).toHaveText('맛은 국물 두 그릇으로 나누면 또렷해져요');
       await expect(section.locator('[data-visit-story-badge="official"]')).toHaveText('GATEO 리뷰어');
@@ -260,6 +382,72 @@ test.describe('place visit story cards', () => {
       await assertNoPageScroll(page, section);
     });
   }
+
+  test('리뷰 0건이면 섹션 숨김', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installReviewMocks(page, { emptySlug: 'prague' });
+    await page.goto('/place/prague?lang=ko');
+    await expect(page.locator('[data-visit-stories]')).toHaveCount(0);
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-review-cards-prague-0-390.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+  });
+
+  test('GATEO 기행문 카드 — 리뷰 카드와 같은 시각 무게(모킹)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStories(page, 'prague');
+    const travelogue = page.locator('[data-place-travelogue-card]:visible');
+    await expect(travelogue).toBeVisible({ timeout: 30_000 });
+    await expect(travelogue.locator('[data-place-travelogue-title]')).toBeVisible();
+    await expect(travelogue.locator('[data-place-travelogue-cta]')).toHaveText('기행문 읽기 ›');
+    const thumb = travelogue.locator('[data-place-travelogue-thumb="image"]').first();
+    await expect(thumb).toBeVisible({ timeout: 15_000 });
+    const heroBox = await thumb.boundingBox();
+    expect(heroBox?.height || 0).toBeGreaterThanOrEqual(100);
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await scrollVisitStoriesAndTravelogueIntoView(page);
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-review-travelogue-prague-390.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+  });
+
+  test('타지마할 1280 — 리뷰 3건 + 기행문', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installReviewMocks(page);
+    await page.goto('/place/taj-mahal?lang=ko');
+    await expect(page.locator('[data-visit-stories]')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[data-visit-story-kind="review"]')).toHaveCount(3);
+    await expect(page.locator('[data-visit-story-end-card]')).toHaveCount(0);
+    await expect(page.locator('[data-place-travelogue-card]:visible')).toBeVisible({ timeout: 30_000 });
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await scrollVisitStoriesAndTravelogueIntoView(page);
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-review-travelogue-taj-1280.png',
+        clip: { x: 0, y: 0, width: 1280, height: 900 },
+      });
+    }
+  });
+
+  test('런던 390 — 리뷰 0건 + 기행문', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installReviewMocks(page, { emptySlug: 'london' });
+    await page.goto('/place/london?lang=ko');
+    await expect(page.locator('[data-visit-stories]')).toHaveCount(0);
+    const travelogue = page.locator('[data-place-travelogue-card]:visible');
+    await expect(travelogue).toBeVisible({ timeout: 30_000 });
+    await travelogue.scrollIntoViewIfNeeded();
+    if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
+      await page.screenshot({
+        path: '/opt/cursor/artifacts/place-review-travelogue-london-0-390.png',
+        clip: { x: 0, y: 0, width: 390, height: 844 },
+      });
+    }
+  });
 
   test('사진 없음·로드 실패는 빈 칸이 아니라 아이콘', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
