@@ -73,7 +73,7 @@ export function plannerSlotForToolkit(card, toolkitType) {
 
 /**
  * 로그북·리뷰 제목. DB에 있는 제목만. 장소명만인 제목·중복·빈 제목은 제외.
- * 순서: 에디토리얼 우선, 그다음 최신 날짜. 공개 리뷰와 로그북 글을 모두 보여요.
+ * 순서: 에디토리얼 우선, 그다음 최신 날짜, 같은 시각이면 id 오름차순. 공개 리뷰와 로그북 글을 모두 보여요.
  */
 export function selectVisitStories(entries, placeNames) {
   const nameKeys = new Set((placeNames || []).map(normTitle).filter(Boolean));
@@ -101,7 +101,12 @@ export function selectVisitStories(entries, placeNames) {
     if (a.editorial !== b.editorial) return a.editorial ? -1 : 1;
     const ta = Date.parse(a.date) || 0;
     const tb = Date.parse(b.date) || 0;
-    return tb - ta;
+    if (ta !== tb) return tb - ta;
+    const ida = String(a.id || '');
+    const idb = String(b.id || '');
+    if (ida < idb) return -1;
+    if (ida > idb) return 1;
+    return 0;
   });
   return rows;
 }

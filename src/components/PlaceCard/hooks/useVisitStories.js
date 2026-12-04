@@ -66,6 +66,8 @@ export function useVisitStories(location) {
     reviewSelect
       .eq('place_slug', slug)
       .eq('is_public', true)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) {

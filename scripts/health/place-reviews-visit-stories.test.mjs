@@ -14,6 +14,18 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('place review lists tie-break equal created_at with id ascending', () => {
+  const stories = readFileSync(
+    join(root, 'src/components/PlaceCard/hooks/useVisitStories.js'),
+    'utf8',
+  );
+  const reviews = readFileSync(join(root, 'src/hooks/usePlaceReviews.js'), 'utf8');
+  for (const src of [stories, reviews]) {
+    assert.match(src, /\.order\('created_at', \{ ascending: false \}\)/);
+    assert.match(src, /\.order\('id', \{ ascending: true \}\)/);
+  }
+});
+
 test('useVisitStories does not select place_reviews.title', () => {
   const src = readFileSync(
     join(root, 'src/components/PlaceCard/hooks/useVisitStories.js'),
