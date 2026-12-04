@@ -231,17 +231,6 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
     () => resolveLogbookBlogLocationReviewFilter(blogLocationKey),
     [blogLocationKey],
   );
-  const parsedFilter = filterEnabled
-    ? parseLogbookReviewFilterFromSearch(location.search)
-    : { major: LOGBOOK_REVIEW_FILTER_MAJOR.ALL, citySlug: '' };
-  const initialMajor = blogLocationKey
-    ? blogLocationReviewFilter.major
-    : parsedFilter.major;
-  const initialCitySlug = blogLocationKey
-    ? blogLocationReviewFilter.citySlug
-    : parsedFilter.citySlug;
-  const [filterMajor, setFilterMajor] = useState(initialMajor);
-  const [filterCitySlug, setFilterCitySlug] = useState(initialCitySlug);
   const { enabled, rows, isLoading, loadFailed, totalCount, retry } = useLogbookOfficialReviewHub();
   const didRestoreScroll = useRef(false);
   const arrivalScrollDone = useRef(false);
@@ -415,23 +404,8 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
       setSearchParams(next, { replace: true });
       return;
     }
-    if (blogLocationKey) {
-      setFilterMajor(blogLocationReviewFilter.major);
-      setFilterCitySlug(blogLocationReviewFilter.citySlug);
-      setVisibleCount(pageSize);
-      return;
-    }
-    const parsed = parseLogbookReviewFilterFromSearch(location.search);
-    setFilterMajor(parsed.major);
-    setFilterCitySlug(parsed.citySlug);
-  }, [
-    filterEnabled,
-    location.search,
-    setSearchParams,
-    blogLocationKey,
-    blogLocationReviewFilter.major,
-    blogLocationReviewFilter.citySlug,
-  ]);
+    if (blogLocationKey) setVisibleCount(pageSize);
+  }, [filterEnabled, location.search, setSearchParams, blogLocationKey, pageSize]);
 
   const syncFilterToUrl = useCallback(
     (major, citySlug) => {
@@ -452,33 +426,65 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   );
   const reviewerFilter = archiveQuery.reviewer;
   const countryKey = archiveQuery.countryKey;
+  // Region and city come from the URL (or the blog location chip), not from
+  // filter state, so they cannot drift apart from reviewer and country.
+  const effectiveMajor = blogLocationKey
+    ? blogLocationReviewFilter.major
+    : filterEnabled
+      ? archiveQuery.major
+      : LOGBOOK_REVIEW_FILTER_MAJOR.ALL;
+  const effectiveCity = blogLocationKey
+    ? blogLocationReviewFilter.citySlug
+    : filterEnabled
+      ? archiveQuery.citySlug
+      : '';
 
-  const archiveFacets = useMemo(() => {
-    const scoped = filterEnabled
-      ? filterLogbookOfficialReviewRows(
-          rows,
-          filterMajor,
-          filterCitySlug || null,
-          null,
-          null,
-        )
-      : rows;
-    return buildLogbookReviewArchiveFacets(scoped, {
-      countryKey,
-      reviewer: reviewerFilter,
-    });
-  }, [rows, filterEnabled, filterMajor, filterCitySlug, countryKey, reviewerFilter]);
+  const archiveFacets = useMemo(
+    () =>
+      buildLogbookReviewArchiveFacets(rows, {
+        major: effectiveMajor,
+        citySlug: effectiveCity,
+        countryKey,
+        reviewer: reviewerFilter,
+      }),
+    [rows, effectiveMajor, effectiveCity, countryKey, reviewerFilter],
+  );
 
   const filteredRows = useMemo(() => {
-    if (!filterEnabled && !reviewerFilter && !countryKey) return rows;
+    if (
+      effectiveMajor === LOGBOOK_REVIEW_FILTER_MAJOR.ALL &&
+      !effectiveCity &&
+      !reviewerFilter &&
+      !countryKey
+    ) {
+      return rows;
+    }
     return filterLogbookOfficialReviewRows(
       rows,
-      filterEnabled ? filterMajor : LOGBOOK_REVIEW_FILTER_MAJOR.ALL,
-      filterEnabled ? filterCitySlug || null : null,
+      effectiveMajor,
+      effectiveCity || null,
       reviewerFilter || null,
       countryKey || null,
     );
-  }, [rows, filterEnabled, filterMajor, filterCitySlug, reviewerFilter, countryKey]);
+  }, [rows, effectiveMajor, effectiveCity, reviewerFilter, countryKey]);
+
+  const cityChips = useMemo(() => {
+    const counts = new Map();
+    for (const row of filterLogbookOfficialReviewRows(
+      rows,
+      effectiveMajor,
+      null,
+      reviewerFilter || null,
+      countryKey || null,
+    )) {
+      const slug = String(row?.place_slug || '').trim().toLowerCase();
+      if (!slug) continue;
+      counts.set(slug, (counts.get(slug) || 0) + 1);
+    }
+    return grouped.cities
+      .map((city) => ({ ...city, count: counts.get(city.slug) || 0 }))
+      .filter((city) => city.count > 0 || city.slug === effectiveCity);
+  }, [rows, grouped.cities, effectiveMajor, effectiveCity, reviewerFilter, countryKey]);
 
   const filteredTotal = filteredRows.length;
 
@@ -493,8 +499,6 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
 
   const onMajorChange = useCallback(
     (major) => {
-      setFilterMajor(major);
-      setFilterCitySlug('');
       resetPagination();
       syncFilterToUrl(major, '');
     },
@@ -503,11 +507,10 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
 
   const onCityChange = useCallback(
     (slug) => {
-      setFilterCitySlug(slug);
       resetPagination();
-      syncFilterToUrl(filterMajor, slug);
+      syncFilterToUrl(effectiveMajor, slug);
     },
-    [filterMajor, resetPagination, syncFilterToUrl],
+    [effectiveMajor, resetPagination, syncFilterToUrl],
   );
 
   const syncArchiveFilter = useCallback(
@@ -625,12 +628,12 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
           />
           {filterEnabled ? (
             <LogbookOfficialReviewFilter
-              major={filterMajor}
-              citySlug={filterCitySlug}
-              total={grouped.total}
-              domesticCount={grouped.domesticCount}
-              overseasCount={grouped.overseasCount}
-              cityChips={grouped.cities}
+              major={effectiveMajor}
+              citySlug={effectiveCity}
+              total={archiveFacets.majorCounts.all}
+              domesticCount={archiveFacets.majorCounts.domestic}
+              overseasCount={archiveFacets.majorCounts.overseas}
+              cityChips={cityChips}
               cityOverflowOpen={cityOverflowOpen}
               onCityOverflowOpenChange={setCityOverflowOpen}
               onMajorChange={onMajorChange}

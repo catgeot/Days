@@ -38,6 +38,7 @@ export default function LogbookReviewArchiveFilters({
                 type="button"
                 data-testid="logbook-review-archive-reviewer"
                 data-reviewer={item.label}
+                data-count={item.count}
                 aria-pressed={pressed}
                 className={chipClass(pressed)}
                 onClick={() => onReviewerChange?.(pressed ? '' : item.label)}
@@ -56,12 +57,12 @@ export default function LogbookReviewArchiveFilters({
           data-testid="logbook-review-region"
           aria-label={regionIdle}
           value={countryKey || ''}
-          className="max-w-[14rem] cursor-pointer appearance-none bg-transparent py-0 pr-1 text-xs focus:outline-none"
+          className="min-h-[24px] max-w-[14rem] cursor-pointer appearance-none bg-transparent py-0 pr-1 text-xs focus:outline-none"
           onChange={(event) => onCountryChange?.(event.target.value)}
         >
           <option value="">{regionIdle}</option>
           {regions.map((region) => (
-            <option key={region.key} value={region.key}>
+            <option key={region.key} value={region.key} data-count={region.count}>
               {logbookReviewRegionLabel(region, lang)} {region.count}
             </option>
           ))}

@@ -104,6 +104,7 @@ export default function LogbookOfficialReviewFilter({
               key={opt.id}
               type="button"
               data-testid={opt.testId}
+              data-count={opt.count}
               aria-pressed={active}
               className={reviewFilterChipClass(active)}
               onClick={() => {

@@ -89,6 +89,79 @@ test('archive facets are derived from rows, not the persona constant list', () =
   assert.equal(nightOnly.regions[0].count, 2);
 });
 
+test('overseas, reviewer, and country are a strict intersection', () => {
+  const rows = [
+    { id: 'paris-night', place_slug: 'paris', persona_label: '야경렌즈' },
+    { id: 'paris-family', place_slug: 'paris', persona_label: '가족나들이' },
+    { id: 'amsterdam-night', place_slug: 'amsterdam', persona_label: '야경렌즈' },
+    { id: 'jeju-night', place_slug: 'jeju', persona_label: '야경렌즈' },
+  ];
+  const withoutRegion = filterLogbookOfficialReviewRows(
+    rows,
+    LOGBOOK_REVIEW_FILTER_MAJOR.ALL,
+    null,
+    '야경렌즈',
+    'france',
+  );
+  const withOverseas = filterLogbookOfficialReviewRows(
+    rows,
+    LOGBOOK_REVIEW_FILTER_MAJOR.OVERSEAS,
+    null,
+    '야경렌즈',
+    'france',
+  );
+  assert.deepEqual(
+    withOverseas.map((row) => row.id),
+    withoutRegion.map((row) => row.id),
+  );
+  assert.deepEqual(withOverseas.map((row) => row.id), ['paris-night']);
+});
+
+test('facet chip counts equal the filtered row count', () => {
+  const rows = [
+    { place_slug: 'paris', persona_label: '야경렌즈' },
+    { place_slug: 'paris', persona_label: '가족나들이' },
+    { place_slug: 'amsterdam', persona_label: '야경렌즈' },
+    { place_slug: 'jeju', persona_label: '야경렌즈' },
+    { place_slug: 'jeju', persona_label: '로컬하루' },
+  ];
+  const cases = [
+    { major: LOGBOOK_REVIEW_FILTER_MAJOR.ALL, reviewer: '', countryKey: 'france' },
+    { major: LOGBOOK_REVIEW_FILTER_MAJOR.ALL, reviewer: '야경렌즈', countryKey: 'france' },
+    { major: LOGBOOK_REVIEW_FILTER_MAJOR.OVERSEAS, reviewer: '야경렌즈', countryKey: 'france' },
+  ];
+  for (const active of cases) {
+    const visible = filterLogbookOfficialReviewRows(
+      rows,
+      active.major,
+      null,
+      active.reviewer || null,
+      active.countryKey || null,
+    );
+    const facets = buildLogbookReviewArchiveFacets(rows, active);
+    if (active.reviewer) {
+      const chip = facets.reviewers.find((item) => item.label === active.reviewer);
+      assert.equal(chip.count, visible.length);
+    } else {
+      const sum = facets.reviewers.reduce((total, item) => total + item.count, 0);
+      assert.equal(sum, visible.length);
+    }
+    const majorKey = active.major === LOGBOOK_REVIEW_FILTER_MAJOR.ALL ? 'all' : active.major;
+    assert.equal(facets.majorCounts[majorKey], visible.length);
+    const country = facets.regions.find((region) => region.key === active.countryKey);
+    assert.equal(country.count, visible.length);
+  }
+
+  const kept = buildLogbookReviewArchiveFacets(rows, {
+    major: LOGBOOK_REVIEW_FILTER_MAJOR.DOMESTIC,
+    reviewer: '가족나들이',
+    countryKey: 'france',
+  });
+  assert.equal(kept.reviewers.find((item) => item.label === '가족나들이').count, 0);
+  assert.equal(kept.regions.find((region) => region.key === 'france').count, 0);
+  assert.equal(kept.reviewers.some((item) => item.label === '로컬하루'), false);
+});
+
 test('archive url keeps type and domestic region while setting reviewer and country', () => {
   const base = applyLogbookFeedTypeToSearchParams(new URLSearchParams('tab=public&region=overseas'), 'review');
   const next = applyLogbookReviewArchiveFilterToSearchParams(base, {
@@ -136,6 +209,9 @@ test('blog wires branch chips and archive filters without a new write flag', () 
   assert.match(hub, /buildLogbookReviewArchiveFacets/);
   assert.match(archive, /logbook-review-archive-reviewer/);
   assert.match(archive, /logbook-review-region/);
+  assert.match(archive, /min-h-\[24px\]/);
   assert.match(archive, /▾/);
+  assert.match(hub, /majorCounts/);
+  assert.match(hub, /effectiveMajor/);
   assert.doesNotMatch(archive, /LOGBOOK_OFFICIAL_REVIEWER_DROPDOWN_ORDER/);
 });

@@ -1,54 +1,105 @@
 import { countPersonaLabels, sortPersonaLabelsForDropdown } from './editorialReviewIndex.js';
-import { logbookReviewPlaceCountry } from './groupLogbookOfficialReviews.js';
+import {
+  LOGBOOK_REVIEW_FILTER_MAJOR,
+  filterLogbookOfficialReviewRows,
+  logbookReviewPlaceCountry,
+} from './groupLogbookOfficialReviews.js';
 import { normalizePersonaLabel } from '../utils/placeReviewEditorial.js';
 
 /**
- * Reviewer chips and region options from the loaded rows.
- * Each facet ignores its own selection so the other filter still composes.
+ * Facet counts for the archive chips.
+ * Each number omits its own dimension and keeps the other active filters,
+ * so the chip predicts the rows that click will show.
+ * Major chips follow reviewer + country only — choosing 전체/국내/해외 clears the city.
+ * A selected reviewer or country stays visible at 0.
+ *
  * @param {Array<Record<string, unknown>>} rows
- * @param {{ countryKey?: string, reviewer?: string }} [active]
+ * @param {{ major?: string, citySlug?: string, countryKey?: string, reviewer?: string }} [active]
  */
 export function buildLogbookReviewArchiveFacets(rows, active = {}) {
   const list = Array.isArray(rows) ? rows : [];
-  const country = String(active.countryKey || '').trim().toLowerCase();
-  const persona = normalizePersonaLabel(active.reviewer);
+  const major = String(active.major || LOGBOOK_REVIEW_FILTER_MAJOR.ALL);
+  const citySlug = String(active.citySlug || '').trim().toLowerCase();
+  const countryKey = String(active.countryKey || '').trim().toLowerCase();
+  const reviewer = normalizePersonaLabel(active.reviewer);
 
-  const countryScoped = country
-    ? list.filter((row) => logbookReviewPlaceCountry(row?.place_slug).key === country)
-    : list;
-  const reviewerScoped = persona
-    ? list.filter((row) => normalizePersonaLabel(row?.persona_label) === persona)
-    : list;
+  const reviewerRows = filterLogbookOfficialReviewRows(
+    list,
+    major,
+    citySlug || null,
+    null,
+    countryKey || null,
+  );
+  const personaCounts = countPersonaLabels(reviewerRows);
+  const reviewerLabels = new Set(
+    Object.entries(personaCounts)
+      .filter(([label, count]) => label && label !== '(empty)' && count > 0)
+      .map(([label]) => label),
+  );
+  if (reviewer) reviewerLabels.add(reviewer);
+  const reviewers = sortPersonaLabelsForDropdown([...reviewerLabels]).map((label) => ({
+    label,
+    count: personaCounts[label] || 0,
+  }));
 
-  const personaCounts = countPersonaLabels(countryScoped);
-  delete personaCounts['(empty)'];
-  const reviewers = sortPersonaLabelsForDropdown(Object.keys(personaCounts))
-    .map((label) => ({ label, count: personaCounts[label] || 0 }))
-    .filter((item) => item.count > 0);
-
-  const regionMap = new Map();
-  for (const row of reviewerScoped) {
+  const countryMeta = new Map();
+  for (const row of list) {
+    const place = logbookReviewPlaceCountry(row?.place_slug);
+    if (place.key && !countryMeta.has(place.key)) countryMeta.set(place.key, place);
+  }
+  const countryRows = filterLogbookOfficialReviewRows(
+    list,
+    major,
+    citySlug || null,
+    reviewer || null,
+    null,
+  );
+  const countryCounts = new Map();
+  for (const row of countryRows) {
     const place = logbookReviewPlaceCountry(row?.place_slug);
     if (!place.key) continue;
-    const prev = regionMap.get(place.key);
-    if (prev) prev.count += 1;
-    else {
-      regionMap.set(place.key, {
-        key: place.key,
-        labelKo: place.labelKo,
-        labelEn: place.labelEn,
-        count: 1,
-      });
-    }
+    countryCounts.set(place.key, (countryCounts.get(place.key) || 0) + 1);
   }
+  if (countryKey && !countryCounts.has(countryKey)) countryCounts.set(countryKey, 0);
+  const regions = [...countryCounts.entries()]
+    .filter(([key, count]) => count > 0 || key === countryKey)
+    .map(([key, count]) => {
+      const meta = countryMeta.get(key);
+      return {
+        key,
+        labelKo: meta?.labelKo || key,
+        labelEn: meta?.labelEn || key,
+        count,
+      };
+    })
+    .sort((a, b) => b.count - a.count || a.labelKo.localeCompare(b.labelKo, 'ko'));
 
-  const regions = [...regionMap.values()]
-    .filter((region) => region.count > 0)
-    .sort(
-      (a, b) => b.count - a.count || String(a.labelKo || '').localeCompare(String(b.labelKo || ''), 'ko'),
-    );
+  const reviewerAndCountry = filterLogbookOfficialReviewRows(
+    list,
+    LOGBOOK_REVIEW_FILTER_MAJOR.ALL,
+    null,
+    reviewer || null,
+    countryKey || null,
+  );
+  const majorCounts = {
+    all: reviewerAndCountry.length,
+    domestic: filterLogbookOfficialReviewRows(
+      reviewerAndCountry,
+      LOGBOOK_REVIEW_FILTER_MAJOR.DOMESTIC,
+      null,
+      null,
+      null,
+    ).length,
+    overseas: filterLogbookOfficialReviewRows(
+      reviewerAndCountry,
+      LOGBOOK_REVIEW_FILTER_MAJOR.OVERSEAS,
+      null,
+      null,
+      null,
+    ).length,
+  };
 
-  return { reviewers, regions };
+  return { reviewers, regions, majorCounts };
 }
 
 /** @param {{ labelKo?: string, labelEn?: string }} region @param {string} lang */
