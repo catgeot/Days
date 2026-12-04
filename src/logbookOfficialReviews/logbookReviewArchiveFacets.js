@@ -2,6 +2,7 @@ import { countPersonaLabels, sortPersonaLabelsForDropdown } from './editorialRev
 import {
   LOGBOOK_REVIEW_FILTER_MAJOR,
   filterLogbookOfficialReviewRows,
+  canonicalLogbookReviewCountryKey,
   logbookReviewPlaceCountry,
 } from './groupLogbookOfficialReviews.js';
 import { normalizePersonaLabel } from '../utils/placeReviewEditorial.js';
@@ -20,7 +21,7 @@ export function buildLogbookReviewArchiveFacets(rows, active = {}) {
   const list = Array.isArray(rows) ? rows : [];
   const major = String(active.major || LOGBOOK_REVIEW_FILTER_MAJOR.ALL);
   const citySlug = String(active.citySlug || '').trim().toLowerCase();
-  const countryKey = String(active.countryKey || '').trim().toLowerCase();
+  const countryKey = canonicalLogbookReviewCountryKey(active.countryKey);
   const reviewer = normalizePersonaLabel(active.reviewer);
 
   const reviewerRows = filterLogbookOfficialReviewRows(
@@ -100,6 +101,14 @@ export function buildLogbookReviewArchiveFacets(rows, active = {}) {
   };
 
   return { reviewers, regions, majorCounts };
+}
+
+/** Hide 전체/국내/해외 chips that have no rows. Keep the one that is selected. */
+export function logbookReviewScopeChipsToShow(chips, activeId) {
+  const active = String(activeId || '');
+  return (Array.isArray(chips) ? chips : []).filter(
+    (chip) => Number(chip?.count) > 0 || chip?.id === active,
+  );
 }
 
 /** @param {{ labelKo?: string, labelEn?: string }} region @param {string} lang */

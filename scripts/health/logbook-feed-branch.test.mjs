@@ -4,11 +4,15 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  canonicalLogbookReviewCountryKey,
   filterLogbookOfficialReviewRows,
   LOGBOOK_REVIEW_FILTER_MAJOR,
   logbookReviewPlaceCountry,
 } from '../../src/logbookOfficialReviews/groupLogbookOfficialReviews.js';
-import { buildLogbookReviewArchiveFacets } from '../../src/logbookOfficialReviews/logbookReviewArchiveFacets.js';
+import {
+  buildLogbookReviewArchiveFacets,
+  logbookReviewScopeChipsToShow,
+} from '../../src/logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import {
   applyLogbookFeedTypeToSearchParams,
   LOGBOOK_FEED_TYPE,
@@ -18,6 +22,12 @@ import {
   applyLogbookReviewArchiveFilterToSearchParams,
   parseLogbookReviewFilterFromSearch,
 } from '../../src/logbookOfficialReviews/logbookReviewFilterUrl.js';
+import { resolveLogbookPublicDashboardSubtitle } from '../../src/pages/DailyReport/logbookPublicDashboardSubtitle.js';
+import {
+  buildLogbookTravelogueFeed,
+  shouldShowLogbookChipRowFade,
+  travelogueRowsForPlace,
+} from '../../src/utils/logbookTravelogueFeed.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -41,6 +51,45 @@ test('review place country comes from travel spots, domestic slugs share 한국'
   assert.equal(logbookReviewPlaceCountry('jeju').key, 'south-korea');
   assert.equal(logbookReviewPlaceCountry('tour-127128').key, 'south-korea');
   assert.equal(logbookReviewPlaceCountry('not-a-real-slug').key, 'other');
+});
+
+test('usa and united-states merge into one 미국 facet', () => {
+  assert.equal(canonicalLogbookReviewCountryKey('usa'), 'united-states');
+  assert.equal(canonicalLogbookReviewCountryKey('united-states'), 'united-states');
+  assert.equal(canonicalLogbookReviewCountryKey('US'), 'united-states');
+  assert.equal(logbookReviewPlaceCountry('new-york').key, 'united-states');
+  assert.equal(logbookReviewPlaceCountry('new-york').labelKo, '미국');
+  assert.equal(logbookReviewPlaceCountry('san-francisco').key, 'united-states');
+  assert.equal(logbookReviewPlaceCountry('hawaii').key, 'hawaii');
+  assert.equal(logbookReviewPlaceCountry('guam').key, 'guam');
+  assert.equal(logbookReviewPlaceCountry('saipan').key, 'northern-mariana-islands');
+
+  const rows = [
+    ...Array.from({ length: 5 }, (_, index) => ({ id: `usa-${index}`, place_slug: 'new-york' })),
+    ...Array.from({ length: 3 }, (_, index) => ({ id: `us-${index}`, place_slug: 'san-francisco' })),
+    { id: 'hi', place_slug: 'hawaii' },
+    { id: 'gu', place_slug: 'guam' },
+    { id: 'sp', place_slug: 'saipan' },
+  ];
+  const facets = buildLogbookReviewArchiveFacets(rows);
+  const united = facets.regions.filter((region) => region.key === 'united-states' || region.key === 'usa');
+  assert.equal(united.length, 1);
+  assert.equal(united[0].key, 'united-states');
+  assert.equal(united[0].labelKo, '미국');
+  assert.equal(united[0].count, 8);
+  assert.equal(facets.regions.find((region) => region.key === 'hawaii').count, 1);
+  assert.equal(facets.regions.find((region) => region.key === 'guam').count, 1);
+  assert.equal(facets.regions.find((region) => region.key === 'northern-mariana-islands').count, 1);
+
+  const selected = filterLogbookOfficialReviewRows(rows, LOGBOOK_REVIEW_FILTER_MAJOR.ALL, null, null, 'united-states');
+  assert.equal(selected.length, 8);
+  const legacy = filterLogbookOfficialReviewRows(rows, LOGBOOK_REVIEW_FILTER_MAJOR.ALL, null, null, 'usa');
+  assert.equal(legacy.length, 8);
+  assert.equal(parseLogbookReviewFilterFromSearch('?type=review&country=usa').countryKey, 'united-states');
+  const written = applyLogbookReviewArchiveFilterToSearchParams(new URLSearchParams('type=review'), {
+    countryKey: 'usa',
+  });
+  assert.equal(written.get('country'), 'united-states');
 });
 
 test('reviewer and country filters compose', () => {
@@ -214,4 +263,127 @@ test('blog wires branch chips and archive filters without a new write flag', () 
   assert.match(hub, /majorCounts/);
   assert.match(hub, /effectiveMajor/);
   assert.doesNotMatch(archive, /LOGBOOK_OFFICIAL_REVIEWER_DROPDOWN_ORDER/);
+});
+
+test('travelogue header, chip, and list share one published feed', () => {
+  const publishedToday = {
+    id: 'reef-today',
+    title: '그린 섬의 산호 바다',
+    location: '그레이트 배리어 리프',
+    is_editorial: true,
+    is_public: true,
+    status: 'published',
+    date: '2026-12-04',
+    published_at: '2026-12-04T01:40:35.525Z',
+  };
+  const olderSamePlace = {
+    ...publishedToday,
+    id: 'reef-older',
+    title: '그레이트 배리어 리프, 산호가 알을 낳는 밤',
+    date: '2026-11-22',
+    published_at: '2026-11-22T00:00:00.000Z',
+  };
+  const draft = {
+    ...publishedToday,
+    id: 'draft',
+    title: '초고',
+    status: 'draft',
+  };
+  const visitor = {
+    id: 'visitor',
+    title: '파리 골목',
+    location: '파리',
+    is_editorial: false,
+    is_public: true,
+    status: null,
+    date: '2026-10-01',
+  };
+  const feed = buildLogbookTravelogueFeed([publishedToday, olderSamePlace, draft, visitor]);
+  const listed = travelogueRowsForPlace(feed.rows, '');
+  assert.equal(feed.rows.some((row) => row.id === 'draft'), false);
+  assert.equal(feed.rows.some((row) => row.id === 'reef-today'), true);
+  assert.equal(feed.count, listed.length);
+  assert.equal(feed.placeChipSum, listed.length);
+  assert.equal(feed.placeChips.find((chip) => chip.name === '그레이트 배리어 리프')?.count, 2);
+
+  const subtitle = resolveLogbookPublicDashboardSubtitle({
+    reportsLoading: false,
+    travelogueCount: feed.count,
+    reviewHubEnabled: true,
+    reviewsLoading: false,
+    reviewsLoadFailed: false,
+    reviewCount: 143,
+    locationFilter: '',
+    filteredTravelogueCount: listed.length,
+    t: (_key, vars) => `기행문 ${vars.travelogues} / 합계 ${vars.total}`,
+  });
+  assert.equal(subtitle, `기행문 ${feed.count} / 합계 ${feed.count + 143}`);
+
+  const dashboard = readFileSync(join(root, 'src/pages/DailyReport/Dashboard.jsx'), 'utf8');
+  const recent = readFileSync(join(root, 'src/pages/DailyReport/components/RecentList.jsx'), 'utf8');
+  assert.match(dashboard, /buildLogbookTravelogueFeed/);
+  assert.match(dashboard, /travelogueCount: travelogueFeed\.count/);
+  assert.match(recent, /buildLogbookTravelogueFeed/);
+  assert.match(recent, /xl:flex-wrap/);
+  assert.match(recent, /더 보기/);
+});
+
+test('region scope chips hide a zero count unless that chip is selected', () => {
+  const chips = [
+    { id: 'all', count: 7 },
+    { id: 'domestic', count: 0 },
+    { id: 'overseas', count: 7 },
+  ];
+  assert.deepEqual(
+    logbookReviewScopeChipsToShow(chips, 'all').map((chip) => chip.id),
+    ['all', 'overseas'],
+  );
+  assert.deepEqual(
+    logbookReviewScopeChipsToShow(chips, 'domestic').map((chip) => chip.id),
+    ['all', 'domestic', 'overseas'],
+  );
+  const filter = readFileSync(
+    join(root, 'src/pages/DailyReport/components/LogbookOfficialReviewFilter.jsx'),
+    'utf8',
+  );
+  assert.match(filter, /logbookReviewScopeChipsToShow\(majorOptions, major\)/);
+});
+
+test('place chip fade shows only while a single row still hides chips', () => {
+  assert.equal(shouldShowLogbookChipRowFade({
+    scrollWidth: 900,
+    clientWidth: 390,
+    scrollLeft: 0,
+    flexWrap: 'nowrap',
+  }), true);
+  assert.equal(shouldShowLogbookChipRowFade({
+    scrollWidth: 900,
+    clientWidth: 390,
+    scrollLeft: 520,
+    flexWrap: 'nowrap',
+  }), false);
+  assert.equal(shouldShowLogbookChipRowFade({
+    scrollWidth: 900,
+    clientWidth: 1280,
+    scrollLeft: 0,
+    flexWrap: 'wrap',
+  }), false);
+});
+
+test('review card links keep the review query on the list path and after focus', () => {
+  const hub = readFileSync(
+    join(root, 'src/pages/DailyReport/components/LogbookOfficialReviewHubCard.jsx'),
+    'utf8',
+  );
+  const grid = readFileSync(
+    join(root, 'src/pages/DailyReport/components/LogbookOfficialReviewCardGrid.jsx'),
+    'utf8',
+  );
+  const reviewsTab = readFileSync(
+    join(root, 'src/components/PlaceCard/tabs/ReviewsTab.jsx'),
+    'utf8',
+  );
+  assert.match(hub, /buildPlaceReviewsHref\(placePath, review\.id\)/);
+  assert.match(grid, /buildPlaceReviewsHref\(placePath, review\.id\)/);
+  assert.doesNotMatch(reviewsTab, /placeReviewFocusSearchWithoutReview/);
 });

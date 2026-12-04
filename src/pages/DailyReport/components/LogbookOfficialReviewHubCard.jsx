@@ -46,6 +46,7 @@ import {
 import { buildLogbookReviewArchiveFacets } from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import { isGateoLogbookReviewFilterEnabled } from '../../../utils/logbookReviewFilterFlag.js';
 import { logbookPlaceKey } from '../../../utils/logbookReadingMeta.js';
+import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { resolveLogbookBlogLocationReviewFilter } from '../../../logbookOfficialReviews/logbookBlogLocationReviewFilter.js';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import {
@@ -669,7 +670,8 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
             <ul className="divide-y divide-gray-100">
               {visibleRows.map((review) => {
                 const slug = String(review.place_slug || '').trim();
-                const href = slug ? `/place/${slug}/reviews` : '#';
+                const placePath = slug ? `/place/${slug}` : '';
+                const href = placePath ? buildPlaceReviewsHref(placePath, review.id) : '#';
                 const thumbSrc = editorialReviewThumbSrc(review);
                 const preview = editorialReviewListPreview(review);
                 const placeName = String(review.place_name || '').trim();

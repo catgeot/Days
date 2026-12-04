@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PenTool, Globe, Sparkles, Calendar } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,8 @@ import RecentList from './components/RecentList';
 import LogbookOfficialReviewHubCard from './components/LogbookOfficialReviewHubCard';
 import LogbookFeedBranchChips from './components/LogbookFeedBranchChips';
 import { useDashboardData } from './hooks/useDashboardData';
-import { logbookPlaceKey, reportMatchesLogbookPlace } from '../../utils/logbookReadingMeta';
+import { logbookPlaceKey } from '../../utils/logbookReadingMeta';
+import { buildLogbookTravelogueFeed, travelogueRowsForPlace } from '../../utils/logbookTravelogueFeed.js';
 import { isLogbookOfficialReviewHubActive } from '../../utils/logbookReviewFilterFlag.js';
 import { trackEvent } from '../../shared/analytics/trackEvent.js';
 import { useLogbookOfficialReviewHub } from '../../logbookOfficialReviews/useLogbookOfficialReviewHub.js';
@@ -63,14 +64,20 @@ const Dashboard = () => {
     totalCount: officialReviewCount,
   } = useLogbookOfficialReviewHub();
 
-  // URL 파라미터가 있을 경우 리포트 필터링
-  const filteredReports = (reports || []).filter((report) => reportMatchesLogbookPlace(report, locationFilter));
+  const travelogueFeed = useMemo(
+    () => buildLogbookTravelogueFeed(reports || []),
+    [reports],
+  );
+  const filteredReports = useMemo(
+    () => travelogueRowsForPlace(travelogueFeed.rows, locationFilter),
+    [travelogueFeed.rows, locationFilter],
+  );
 
   const publicSubtitle =
     isPublicMode &&
     resolveLogbookPublicDashboardSubtitle({
       reportsLoading: Boolean(loading),
-      travelogueCount: (reports || []).length,
+      travelogueCount: travelogueFeed.count,
       reviewHubEnabled: officialReviewHubEnabled,
       reviewsLoading: officialReviewsLoading,
       reviewsLoadFailed: officialReviewsLoadFailed,
@@ -241,7 +248,7 @@ const Dashboard = () => {
           <LogbookFeedBranchChips
             active={feedType}
             reviewCount={officialReviewCount}
-            travelogueCount={blogPlaceFilterActive ? filteredReports.length : (reports || []).length}
+            travelogueCount={blogPlaceFilterActive ? filteredReports.length : travelogueFeed.count}
             reviewsPending={officialReviewHubEnabled && officialReviewsLoading && officialReviewCount === 0}
             traveloguesPending={Boolean(loading) && (reports || []).length === 0}
             onChange={handleFeedTypeChange}
