@@ -151,6 +151,22 @@ async function expectToastTopmost(page) {
   expect(topmost).toBe(true);
 }
 
+async function expectFestivalToastClearsMooni(page) {
+  const mooni = page.locator('[data-festival-mooni-inline]');
+  await expect(mooni).toBeVisible();
+  const boxes = await page.evaluate(() => {
+    const toast = document.querySelector('[data-share-to-friend-toast]');
+    const button = document.querySelector('[data-festival-mooni-inline]');
+    const a = toast.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    return {
+      ix: Math.min(a.right, b.right) - Math.max(a.left, b.left),
+      iy: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+    };
+  });
+  expect(boxes.ix > 0 && boxes.iy > 0, JSON.stringify(boxes)).toBe(false);
+}
+
 async function shot(page, name, width) {
   fs.mkdirSync(screenshotDir, { recursive: true });
   const filePath = path.join(screenshotDir, `${name}.png`);
@@ -207,7 +223,10 @@ test.describe('share to friend flag on @flagOn', () => {
     });
     await button.click();
     await expect(page.locator('[data-share-to-friend-toast]')).toHaveText(COPIED);
-    if (width === 390) await expectToastTopmost(page);
+    if (width === 390) {
+      await expectToastTopmost(page);
+      await expectFestivalToastClearsMooni(page);
+    }
     await expect
       .poll(() => page.evaluate(() => window.__copiedTexts?.at(-1) || ''))
       .toBe(FESTIVAL_COPY_URL);
