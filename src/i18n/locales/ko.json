@@ -16,6 +16,10 @@
     "affiliatePartner": "제휴 · {{partner}}",
     "partnerMyRealTrip": "마이리얼트립"
   },
+  "shareToFriend": {
+    "label": "같이 갈 사람에게 보내기",
+    "copied": "링크를 복사했어요"
+  },
   "layout": {
     "locale": {
       "switchToEn": "English로 전환",

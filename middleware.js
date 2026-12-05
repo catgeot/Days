@@ -3,6 +3,7 @@ import { injectCrawlerMetaIntoHtml } from './src/edge/injectCrawlerMeta.js';
 import { fetchPublishedEditorialIndex } from './src/edge/editorialSupabase.js';
 import { resolveEditorialCrawlerMetaLive } from './src/edge/resolveEditorialCrawlerMetaLive.js';
 import { buildSitemapBlogXml } from './src/edge/sitemapBlogXml.js';
+import { resolveFestivalCrawlerMeta } from './src/edge/festivalCrawlerMeta.js';
 import { getCrawlerMetaKind, parseCrawlerPath, resolveCrawlerMeta } from './src/edge/resolveCrawlerMeta.js';
 
 const SITEMAP_BLOG_CACHE = 'public, s-maxage=300, stale-while-revalidate=600';
@@ -78,6 +79,22 @@ export default async function middleware(request) {
   let meta = resolveCrawlerMeta(url.pathname, locale);
   let metaSource = meta ? 'bundle' : null;
 
+  // Keep ?festival= on the share URL. Unknown ids stay on the /korea hub meta.
+  if (parsed.kind === 'hub' && parsed.path === '/korea') {
+    const festivalId = url.searchParams.get('festival');
+    if (festivalId) {
+      try {
+        const festivalMeta = await resolveFestivalCrawlerMeta(festivalId, locale);
+        if (festivalMeta) {
+          meta = festivalMeta;
+          metaSource = 'live';
+        }
+      } catch {
+        // Hub meta already resolved above.
+      }
+    }
+  }
+
   if (!meta && parsed.kind === 'editorial-logbook') {
     meta = await resolveEditorialCrawlerMetaLive(parsed.slug, locale);
     metaSource = meta ? 'live' : null;
@@ -97,7 +114,9 @@ export default async function middleware(request) {
   }
 
   const html = injectCrawlerMetaIntoHtml(await indexRes.text(), meta);
-  const kind = getCrawlerMetaKind(url.pathname) || 'tier1-place';
+  const kind = meta?.festivalContentId
+    ? 'korea-festival'
+    : getCrawlerMetaKind(url.pathname) || 'tier1-place';
 
   return new Response(html, {
     status: 200,

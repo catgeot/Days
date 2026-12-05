@@ -38,6 +38,9 @@ import { buildGalleryPhotoCredit } from '../common/buildGalleryPhotoCredit';
 import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import StockPhotoCreditLine from '../common/StockPhotoCreditLine';
 import { isPlaceGalleryPhotoCreditEnabled } from '../../../utils/placeGalleryPhotoCreditFlag';
+import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
+import ShareToFriendButton from '../../../shared/share/ShareToFriendButton.jsx';
+import { isGateoShareToFriendEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceGalleryOverviewHydration } from '../hooks/usePlaceGalleryOverviewHydration';
 import { shouldShowMobileGalleryOverviewSection } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
@@ -1541,6 +1544,18 @@ const PlaceGalleryView = React.memo(({
               selectedImg ? 'invisible pointer-events-none' : ''
             }`}
           >
+
+          {isGateoShareToFriendEnabled() ? (
+            <div className={`px-6 pb-1 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}>
+              <ShareToFriendButton
+                surface="place"
+                itemId={getPlaceUrlParam(location)}
+                title={location?.name || ''}
+                tone="dark"
+                className="max-w-full"
+              />
+            </div>
+          ) : null}
 
           {mobileSecondaryNav && (
             <div className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}>

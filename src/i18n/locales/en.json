@@ -16,6 +16,10 @@
     "affiliatePartner": "Affiliate · {{partner}}",
     "partnerMyRealTrip": "MyRealTrip"
   },
+  "shareToFriend": {
+    "label": "Send to someone going with you",
+    "copied": "Link copied"
+  },
   "layout": {
     "locale": {
       "switchToEn": "Switch to English",
