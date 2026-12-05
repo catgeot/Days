@@ -138,6 +138,19 @@ function dedupeKey(item) {
   return normalizeKey(item?.name) || String(item?.id || '');
 }
 
+function numericContentId(item) {
+  const id = String(item?.contentId || '').trim();
+  return /^\d{1,32}$/.test(id) ? id : '';
+}
+
+function isTourApiSuggestion(item) {
+  if (String(item?.source || '').toLowerCase() === 'tourapi') return true;
+  const slug = String(item?.slug || item?.canonical_slug || '')
+    .trim()
+    .toLowerCase();
+  return slug.startsWith('tour-');
+}
+
 const TOUR_MAPBOX_SHADOW_MAX_M = 300;
 
 function tourShadowCore(name) {
@@ -192,8 +205,37 @@ export function dropMapboxShadowsOfTourSuggestions(items) {
 export function mergeTourSuggestionsFirst(tourItems, rest) {
   const merged = [];
   const seen = new Set();
-  for (const item of tourItems || []) pushUnique(merged, seen, item);
-  for (const item of rest || []) pushUnique(merged, seen, item);
+  const contentAt = new Map();
+  const take = (item) => {
+    if (!item?.name) return;
+    const cid = numericContentId(item);
+    if (cid && contentAt.has(cid)) {
+      const at = contentAt.get(cid);
+      const prev = merged[at];
+      const incomingTour = isTourApiSuggestion(item);
+      const prevTour = isTourApiSuggestion(prev);
+      if (incomingTour && prevTour) return;
+      if (incomingTour !== prevTour) {
+        if (incomingTour) {
+          const prevKey = dedupeKey(prev);
+          if (prevKey) seen.delete(prevKey);
+          const stamped = stampExploreRestaurantSuggestion(item);
+          merged[at] = stamped;
+          const nextKey = dedupeKey(stamped);
+          if (nextKey) seen.add(nextKey);
+        }
+        return;
+      }
+    }
+    const before = merged.length;
+    pushUnique(merged, seen, item);
+    if (merged.length > before) {
+      const added = numericContentId(merged[before]);
+      if (added) contentAt.set(added, before);
+    }
+  };
+  for (const item of tourItems || []) take(item);
+  for (const item of rest || []) take(item);
   return merged;
 }
 
@@ -737,7 +779,12 @@ export async function buildHybridSearchSuggestions(query, opts = {}) {
   };
 
   if (shouldExpandKoreaPoiTypeSearch(q)) {
-    const poi = await collectKoreaPoiTypeSearchCandidates(q);
+    const poi = await collectKoreaPoiTypeSearchCandidates(
+      q,
+      typeof opts.lookupTourAttractions === 'function'
+        ? { lookupTourAttractions: opts.lookupTourAttractions }
+        : {},
+    );
     const seenPoi = new Set();
     const merged = [];
     for (const item of [...poi, ...prependScopeSync(local)]) {

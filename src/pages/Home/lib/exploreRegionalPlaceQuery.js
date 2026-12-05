@@ -96,6 +96,34 @@ function nameMatchKind(item, placeQuery) {
  * @param {string} query
  * @returns {object | null}
  */
+function koreaRegionalSplit(raw, regionQuery, placeQuery) {
+  if (placeQuery.length < 2) return null;
+  const hub = resolveExploreCityHubExact(regionQuery) || resolveCityAttractionHub(regionQuery);
+  const spot = resolveTravelSpotFromSearchQuery(regionQuery);
+  if (!hub && !spot) return null;
+  if (hub && !isKoreaCountry(hub.country)) return null;
+  if (spot && !isKoreaCountry(spot.country)) return null;
+  if (!isRegionalPlaceTail(placeQuery, hub, spot)) return null;
+
+  const lat = Number(hub?.lat ?? spot?.lat);
+  const lng = Number(hub?.lng ?? spot?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+  const hubHints = [hub?.name, regionQuery, ...(hub?.aliases || []), spot?.name]
+    .map((s) => String(s || '').trim())
+    .filter((s) => s.length >= 2);
+
+  return {
+    originalQuery: raw,
+    regionQuery,
+    placeQuery,
+    hub,
+    hubHints: [...new Set(hubHints)],
+    proximity: [lng, lat],
+    anchor: { lat, lng },
+  };
+}
+
 export function parseKoreaRegionalExploreQuery(query) {
   const raw = String(query || '').trim();
   if (!raw || !HAS_HANGUL_RE.test(raw)) return null;
@@ -104,39 +132,21 @@ export function parseKoreaRegionalExploreQuery(query) {
   if (parts.length < 2) return null;
 
   for (let splitAt = 1; splitAt < parts.length; splitAt += 1) {
-    const regionQuery = parts.slice(0, splitAt).join(' ');
-    const placeQuery = parts.slice(splitAt).join(' ');
-    if (placeQuery.length < 2) continue;
-
-    const hub = resolveExploreCityHubExact(regionQuery) || resolveCityAttractionHub(regionQuery);
-    const spot = resolveTravelSpotFromSearchQuery(regionQuery);
-    if (!hub && !spot) continue;
-    if (hub && !isKoreaCountry(hub.country)) continue;
-    if (spot && !isKoreaCountry(spot.country)) continue;
-    if (!isRegionalPlaceTail(placeQuery, hub, spot)) continue;
-
-    const lat = Number(hub?.lat ?? spot?.lat);
-    const lng = Number(hub?.lng ?? spot?.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-
-    const hubHints = [
-      hub?.name,
-      regionQuery,
-      ...(hub?.aliases || []),
-      spot?.name,
-    ]
-      .map((s) => String(s || '').trim())
-      .filter((s) => s.length >= 2);
-
-    return {
-      originalQuery: raw,
-      regionQuery,
-      placeQuery,
-      hub,
-      hubHints: [...new Set(hubHints)],
-      proximity: [lng, lat],
-      anchor: { lat, lng },
-    };
+    const parsed = koreaRegionalSplit(
+      raw,
+      parts.slice(0, splitAt).join(' '),
+      parts.slice(splitAt).join(' '),
+    );
+    if (parsed) return parsed;
+  }
+  // «도산서원 안동» — 장소가 앞, 지역이 뒤.
+  for (let splitAt = parts.length - 1; splitAt >= 1; splitAt -= 1) {
+    const parsed = koreaRegionalSplit(
+      raw,
+      parts.slice(splitAt).join(' '),
+      parts.slice(0, splitAt).join(' '),
+    );
+    if (parsed) return parsed;
   }
   return null;
 }
