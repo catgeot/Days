@@ -284,6 +284,7 @@
     "test:e2e:mooni-destination-pick": "playwright test --config=playwright.config.mooni-destination-pick.js",
     "test:e2e:mooni-gbr-multifix": "playwright test --config=playwright.config.mooni-gbr-multifix.js",
     "test:e2e:mooni-festival-detail-wait": "playwright test --config=playwright.config.mooni-festival-detail-wait.js",
+    "test:e2e:festival-detail-hero-mooni": "playwright test --config=playwright.config.festival-detail-hero-mooni.js",
     "test:e2e:reels-locale": "playwright test --config=playwright.config.reels-locale.js",
     "test:e2e:editorial-blog-head-meta": "playwright test --config=playwright.config.editorial-blog-head-meta.js",
     "test:e2e:planner-related-spots-fold": "DEV_SSL=0 playwright test --config=playwright.config.planner-related-spots-fold.js",
