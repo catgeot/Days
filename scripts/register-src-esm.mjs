@@ -31,6 +31,7 @@ globalThis.__VITE_ENV__ = {
   VITE_GATEO_PLACE_DIRECTIONS: process.env.VITE_GATEO_PLACE_DIRECTIONS || '',
   VITE_GATEO_PLACE_REVIEW_CARDS: process.env.VITE_GATEO_PLACE_REVIEW_CARDS || '',
   VITE_GATEO_LOGBOOK_MY_RECORDS: process.env.VITE_GATEO_LOGBOOK_MY_RECORDS || '',
+  VITE_GATEO_SHARE_TO_FRIEND: process.env.VITE_GATEO_SHARE_TO_FRIEND || '',
 };
 
 register('./src-resolve-loader.mjs', import.meta.url);

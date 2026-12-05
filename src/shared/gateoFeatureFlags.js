@@ -72,6 +72,8 @@ export const GATEO_ENV_FLAG_NAMES = {
    * or a non-production `VITE_GATEO_LOGBOOK_MY_RECORDS=1` (local/e2e).
    */
   LOGBOOK_MY_RECORDS: 'VITE_GATEO_LOGBOOK_MY_RECORDS',
+  /** «같이 갈 사람에게 보내기» on festival detail and place pages. Default off. */
+  SHARE_TO_FRIEND: 'VITE_GATEO_SHARE_TO_FRIEND',
 };
 
 /**
@@ -116,6 +118,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
   VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
   VITE_GATEO_LOGBOOK_MY_RECORDS: () => import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS,
+  VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
 };
 
 /** @param {string} name */
@@ -519,6 +522,11 @@ export function isGateoPlaceReviewCardsEnabled() {
 /** LogBook «내 기록» merge. Default off. Preview builds bake the flag on. */
 export function isGateoLogbookMyRecordsEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.LOGBOOK_MY_RECORDS);
+}
+
+/** Share-to-friend button. Default off. Only `VITE_GATEO_SHARE_TO_FRIEND=1` enables it. */
+export function isGateoShareToFriendEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SHARE_TO_FRIEND);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

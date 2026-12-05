@@ -134,6 +134,7 @@ import { FestivalDetailFirstSummary } from './FestivalDetailFirstSummary.jsx';
 import FestivalAccessCard from './FestivalAccessCard.jsx';
 import FestivalMooniInlineButton from './FestivalMooniInlineButton.jsx';
 import { isGateoNearbyCardsEnabled } from '../../shared/gateoFeatureFlags.js';
+import ShareToFriendButton from '../../shared/share/ShareToFriendButton.jsx';
 import FestivalNearbyCardsSection from './components/FestivalNearbyCardsSection.jsx';
 import { nearbyCardThumbUrls } from './components/FestivalNearbyPhotoCard.jsx';
 import { formatFestivalDistKm } from './lib/formatFestivalDistKm.js';
@@ -2854,6 +2855,13 @@ export default function FestivalDetailSheet({
               {displayTitle}
             </h3>
           </div>
+          <ShareToFriendButton
+            surface="festival"
+            itemId={item?.contentId}
+            title={displayTitle}
+            tone="light"
+            className="self-start"
+          />
 
           <FestivalDetailFirstSummary
             dateLabel={t('korea.festival.detail.labelDates')}

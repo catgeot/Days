@@ -276,6 +276,7 @@
     "test:e2e:place-desktop-left-info": "playwright test --config=playwright.config.place-desktop-left-info.js",
     "test:e2e:place-review-cards": "playwright test --config=playwright.config.place-review-cards.js",
     "test:e2e:social-reels-player-order": "DEV_SSL=0 playwright test --config=playwright.config.social-reels-order.js --reporter=line",
+    "test:e2e:share-to-friend": "DEV_SSL=0 playwright test --config=playwright.config.share-to-friend.js",
     "test:e2e:logbook-default-feed": "playwright test --config=playwright.config.logbook-default-feed.js",
     "test:e2e:place-korea-directions": "DEV_SSL=0 playwright test --config=playwright.config.place-korea-directions.js",
     "test:e2e:place-header-locale": "playwright test --config=playwright.config.place-header-locale.js",
