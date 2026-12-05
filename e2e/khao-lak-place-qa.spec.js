@@ -53,8 +53,22 @@ const FESTIVAL_ROWS = {
   },
 };
 
+function boxSpan(box) {
+  return {
+    x: box.x,
+    y: box.y,
+    w: box.w ?? box.width,
+    h: box.h ?? box.height,
+  };
+}
+
 function boxesIntersect(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const left = boxSpan(a);
+  const right = boxSpan(b);
+  return left.x < right.x + right.w
+    && left.x + left.w > right.x
+    && left.y < right.y + right.h
+    && left.y + left.h > right.y;
 }
 
 function playwrightBoxToIntersect(box) {
@@ -111,9 +125,10 @@ async function hitAt(page, x, y) {
 async function footerCloseBox(page, closeName) {
   const viewport = page.viewportSize();
   const limit = viewport?.height || 844;
-  // #1005 (b06e73cd4) made the sheet one column. The footer Close is the content width,
-  // wider than the old 900px cap. The scrim matches the viewport, so it stays out.
-  const maxWidth = (viewport?.width || 1280) - 40;
+  // The in-sheet Close must sit inside the viewport. The scrim is exactly the viewport
+  // width, so `< viewport` keeps it out. #1005 (b06e73cd4) made that Close nearly the
+  // sheet width (348px on a 390px screen), which a viewport-40 cap only cleared by 2px.
+  const viewportWidth = viewport?.width || 1280;
   const boxes = await page.getByRole('button', { name: closeName, exact: true }).evaluateAll((nodes) =>
     nodes.map((node) => {
       const rect = node.getBoundingClientRect();
@@ -122,7 +137,7 @@ async function footerCloseBox(page, closeName) {
   );
   const visible = boxes.filter((box) => (
     box.w > 80
-    && box.w <= maxWidth
+    && box.w < viewportWidth
     && box.h > 20
     && box.h < 120
     && box.y >= 0
@@ -599,7 +614,7 @@ test.describe('festival ask mooni vs close', () => {
       const visibleCloses = closes.filter((box) => box.w < 900 && box.h < 120 && box.w > 0);
       expect(visibleCloses.length).toBeGreaterThan(0);
       for (const closeBox of visibleCloses) {
-        expect(boxesIntersect(fabBox, closeBox)).toBe(false);
+        expect(boxesIntersect(fabBox, closeBox), JSON.stringify({ fabBox, closeBox })).toBe(false);
       }
     }
   });
@@ -620,7 +635,7 @@ test.describe('festival ask mooni vs close', () => {
       }),
     );
     for (const closeBox of closesKo.filter((box) => box.w < 900 && box.h < 120 && box.w > 0)) {
-      expect(boxesIntersect(fabKoBox, closeBox)).toBe(false);
+      expect(boxesIntersect(fabKoBox, closeBox), JSON.stringify({ fabKoBox, closeBox })).toBe(false);
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -639,7 +654,7 @@ test.describe('festival ask mooni vs close', () => {
       }),
     );
     for (const closeBox of closesEn.filter((box) => box.w < 360 && box.h < 120 && box.w > 0 && box.y < 844)) {
-      expect(boxesIntersect(fabEnBox, closeBox)).toBe(false);
+      expect(boxesIntersect(fabEnBox, closeBox), JSON.stringify({ fabEnBox, closeBox })).toBe(false);
     }
   });
 
