@@ -140,6 +140,17 @@ async function expectClearTarget(button) {
   expect(hit.background).not.toBe('rgba(0, 0, 0, 0)');
 }
 
+async function expectToastTopmost(page) {
+  const toast = page.locator('[data-share-to-friend-toast]');
+  await expect(toast).toBeVisible();
+  const topmost = await toast.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return top === el || el.contains(top);
+  });
+  expect(topmost).toBe(true);
+}
+
 async function shot(page, name, width) {
   fs.mkdirSync(screenshotDir, { recursive: true });
   const filePath = path.join(screenshotDir, `${name}.png`);
@@ -196,6 +207,7 @@ test.describe('share to friend flag on @flagOn', () => {
     });
     await button.click();
     await expect(page.locator('[data-share-to-friend-toast]')).toHaveText(COPIED);
+    if (width === 390) await expectToastTopmost(page);
     await expect
       .poll(() => page.evaluate(() => window.__copiedTexts?.at(-1) || ''))
       .toBe(FESTIVAL_COPY_URL);
@@ -246,6 +258,10 @@ test.describe('share to friend flag on @flagOn', () => {
     });
     await button.click();
     await expect(page.locator('[data-share-to-friend-toast]')).toHaveText(COPIED);
+    if (width === 390) {
+      await expectToastTopmost(page);
+      await shot(page, 'place-toast-390', width);
+    }
     await expect
       .poll(() => page.evaluate(() => window.__copiedTexts?.at(-1) || ''))
       .toBe(PLACE_COPY_URL);

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { isGateoShareToFriendEnabled } from '../gateoFeatureFlags.js';
 import { shareToFriend } from './shareToFriend.js';
@@ -50,15 +51,18 @@ export default function ShareToFriendButton({
       >
         {label}
       </button>
-      {toast ? (
-        <p
-          role="status"
-          data-share-to-friend-toast=""
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-stone-900 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg"
-        >
-          {toast}
-        </p>
-      ) : null}
+      {toast
+        ? createPortal(
+            <p
+              role="status"
+              data-share-to-friend-toast=""
+              className="pointer-events-auto fixed left-1/2 z-[200] max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-stone-900 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg bottom-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] lg:bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))]"
+            >
+              {toast}
+            </p>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
