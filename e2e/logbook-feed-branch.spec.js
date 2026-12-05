@@ -3,20 +3,76 @@ import { test, expect } from '@playwright/test';
 const HUB =
   '/blog?tab=public&lang=ko&logbook_review_hub=1';
 
+const TRAVELOGUE_ROWS = [
+  {
+    id: 'e2e-feed-tr-1',
+    title: '로마 기행',
+    content: '본문',
+    date: '2026-02-01',
+    location: '로마',
+    is_public: true,
+    is_deleted: false,
+    is_editorial: true,
+    status: 'published',
+    slug: 'e2e-feed-tr-1',
+  },
+  {
+    id: 'e2e-feed-tr-2',
+    title: '오사카 기행',
+    content: '본문',
+    date: '2026-02-02',
+    location: '오사카',
+    is_public: true,
+    is_deleted: false,
+    is_editorial: true,
+    status: 'published',
+    slug: 'e2e-feed-tr-2',
+  },
+  {
+    id: 'e2e-feed-tr-3',
+    title: '파리 기행',
+    content: '본문',
+    date: '2026-02-03',
+    location: '파리',
+    is_public: true,
+    is_deleted: false,
+    is_editorial: true,
+    status: 'published',
+    slug: 'e2e-feed-tr-3',
+  },
+];
+
+function fulfillReports(route, rows) {
+  if (route.request().method() !== 'GET') {
+    return route.fulfill({ status: 405, contentType: 'application/json', body: '{}' });
+  }
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(rows),
+  });
+}
+
 async function tap(page, locator) {
   const useTouch = test.info().project.name.includes('webkit');
   if (useTouch) await locator.tap();
   else await locator.click();
 }
 
-async function openBlog(page, path = HUB) {
+async function openBlog(page, path = HUB, travelogueCount = TRAVELOGUE_ROWS.length) {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('logbook-feed-branch').waitFor({ state: 'visible', timeout: 60_000 });
   await expect(page.getByTestId('logbook-feed-branch-review')).toContainText(/\d+/);
-  await expect(page.getByTestId('logbook-feed-branch-travelogue')).toContainText(/\d+/);
+  await expect(page.getByTestId('logbook-feed-branch-travelogue')).toHaveText(
+    new RegExp(`^\\s*기행문\\s*${travelogueCount}\\s*$`),
+  );
 }
 
 test.describe('LogBook feed branch and review archive @mocked', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/rest/v1/reports**', (route) => fulfillReports(route, TRAVELOGUE_ROWS));
+  });
+
   test('type chips keep history and show one branch', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openBlog(page);
@@ -169,19 +225,10 @@ test.describe('LogBook feed branch and review archive @mocked', () => {
       status: 'published',
       slug: `e2e-place-chip-${index}`,
     }));
-    await page.route('**/rest/v1/reports**', (route) => {
-      if (route.request().method() !== 'GET') {
-        return route.fulfill({ status: 405, contentType: 'application/json', body: '{}' });
-      }
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(reports),
-      });
-    });
+    await page.route('**/rest/v1/reports**', (route) => fulfillReports(route, reports));
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await openBlog(page, `${HUB}&type=travelogue`);
+    await openBlog(page, `${HUB}&type=travelogue`, reports.length);
     const row = page.getByTestId('logbook-place-chip-row');
     const more = page.getByTestId('logbook-place-chip-more');
     await expect(more).toBeVisible();
