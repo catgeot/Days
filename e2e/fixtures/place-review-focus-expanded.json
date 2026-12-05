@@ -1,0 +1,61 @@
+[
+  {
+    "id": "e2e-bangkok-family-focus",
+    "place_slug": "bangkok",
+    "place_name": "방콕",
+    "content": "E2E 방콕 가족나들이 리뷰 — 특정 리뷰 딥링크로 들어오면 처음부터 펼쳐져야 합니다. 평소 목록 탐색에서는 더보기로 접혀 있어야 합니다. 본문이 길어야 더보기 토글이 노출되므로 충분한 길이의 문장을 이어 붙입니다. 짜오프라야 야경, 왓 포, 카오산 로드, 플로팅 마켓, 미식 투어, 가족과 함께하는 방콕 일정 E2E.",
+    "content_blocks": null,
+    "persona_label": "GATEO 리뷰어 · 가족나들이",
+    "is_public": true,
+    "is_editorial": true,
+    "created_at": "2026-08-01T10:00:00.000Z",
+    "rating": null,
+    "user_id": "e2e-bkk-family",
+    "user": { "id": "e2e-bkk-family", "display_name": "E2E", "avatar_url": null },
+    "likes": [],
+    "images": [],
+    "views_count": 0
+  },
+  {
+    "id": "e2e-bangkok-pad-review",
+    "place_slug": "bangkok",
+    "content": "E2E filler review for bangkok list — short.",
+    "content_blocks": null,
+    "persona_label": null,
+    "is_public": true,
+    "is_editorial": false,
+    "created_at": "2026-10-01T10:00:00.000Z",
+    "rating": 4,
+    "user_id": "e2e-pad",
+    "user": { "id": "e2e-pad", "display_name": "Pad", "avatar_url": null },
+    "likes": []
+  },
+  {
+    "id": "e2e-bangkok-pad-review-2",
+    "place_slug": "bangkok",
+    "content": "E2E bangkok scroll filler 2 — enough list height to test collapse and re-expand without auto realign.",
+    "content_blocks": null,
+    "persona_label": null,
+    "is_public": true,
+    "is_editorial": false,
+    "created_at": "2026-09-28T10:00:00.000Z",
+    "rating": 4,
+    "user_id": "e2e-pad-2",
+    "user": { "id": "e2e-pad-2", "display_name": "Pad2", "avatar_url": null },
+    "likes": []
+  },
+  {
+    "id": "e2e-bangkok-pad-review-3",
+    "place_slug": "bangkok",
+    "content": "E2E bangkok scroll filler 3 — enough list height to test collapse and re-expand without auto realign.",
+    "content_blocks": null,
+    "persona_label": null,
+    "is_public": true,
+    "is_editorial": false,
+    "created_at": "2026-09-25T10:00:00.000Z",
+    "rating": 4,
+    "user_id": "e2e-pad-3",
+    "user": { "id": "e2e-pad-3", "display_name": "Pad3", "avatar_url": null },
+    "likes": []
+  }
+]

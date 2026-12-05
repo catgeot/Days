@@ -12,6 +12,7 @@ import {
   readPlaceReviewFocusIdFromBrowser,
   readPlaceReviewFocusIdFromHistory,
   startPlaceReviewFocusSession,
+  shouldStartPlaceReviewExpanded,
   withPlaceReviewFocusHistory,
 } from '../../src/utils/placeReviewFocus.js';
 import { EDITORIAL_REVIEW_DEEPLINK_QUERY_PARAM } from '../../src/logbookOfficialReviews/constants.js';
@@ -38,6 +39,25 @@ test('parsePlaceReviewFocusId reads review query param', () => {
 test('buildPlaceReviewsHref encodes review deep link', () => {
   assert.equal(buildPlaceReviewsHref('/place/cairo', '99'), '/place/cairo/reviews?review=99');
   assert.equal(buildPlaceReviewsHref('/place/cairo', ''), '/place/cairo/reviews');
+});
+
+test('shouldStartPlaceReviewExpanded matches focus and nested targets only', () => {
+  assert.equal(
+    shouldStartPlaceReviewExpanded({ reviewId: 'a', activeFocusId: 'a', nestedReviewId: null }),
+    true,
+  );
+  assert.equal(
+    shouldStartPlaceReviewExpanded({ reviewId: 'b', activeFocusId: 'a', nestedReviewId: 'b' }),
+    true,
+  );
+  assert.equal(
+    shouldStartPlaceReviewExpanded({ reviewId: 'c', activeFocusId: 'a', nestedReviewId: 'b' }),
+    false,
+  );
+  assert.equal(
+    shouldStartPlaceReviewExpanded({ reviewId: '', activeFocusId: 'a', nestedReviewId: null }),
+    false,
+  );
 });
 
 test('orderPlaceReviewsForDeepLink puts the linked review first and keeps the rest', () => {

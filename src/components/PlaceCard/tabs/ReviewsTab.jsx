@@ -55,6 +55,7 @@ import {
   readPlaceReviewFocusIdFromBrowser,
   readPlaceReviewFocusIdFromHistory,
   scrollPlaceReviewIntoView,
+  shouldStartPlaceReviewExpanded,
   startPlaceReviewFocusSession,
 } from '../../../utils/placeReviewFocus.js';
 import {
@@ -227,9 +228,21 @@ const ReviewStatsBlock = ({ stats, layout = 'desktop' }) => {
 };
 
 // --- 추가: 긴 글 접기 및 이미지 썸네일 렌더링을 담당하는 단일 리뷰 카드 컴포넌트 ---
-export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onToggleLike, onVisible, onRequireLogin, focused = false, initialExpanded = false }) => {
+export const ReviewItem = ({
+  review,
+  user,
+  onEdit,
+  onDelete,
+  onImageClick,
+  onToggleLike,
+  onVisible,
+  onRequireLogin,
+  focused = false,
+  initialExpanded = false,
+  onFocusedExpandedLayout,
+}) => {
   const { t, i18n } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(initialExpanded);
+  const [isExpanded, setIsExpanded] = useState(initialExpanded || focused);
   const [hasViewed, setHasViewed] = useState(false);
   const hubDetailLayout =
     isGateoOfficialEditorialPlaceReview(review) && isLogbookEditorialReviewDetailLayoutActive();
@@ -244,6 +257,20 @@ export const ReviewItem = ({ review, user, onEdit, onDelete, onImageClick, onTog
     if (!focused) return;
     queueMicrotask(() => recordViewOnce());
   }, [focused, recordViewOnce]);
+
+  useEffect(() => {
+    if (!focused) return;
+    setIsExpanded(true);
+  }, [focused]);
+
+  const didRunInitialFocusExpandAlignRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!focused || !isExpanded) return;
+    if (didRunInitialFocusExpandAlignRef.current) return;
+    didRunInitialFocusExpandAlignRef.current = true;
+    onFocusedExpandedLayout?.();
+  }, [focused, isExpanded, onFocusedExpandedLayout]);
 
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -571,7 +598,6 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
   const routeLocation = useLocation();
   const [searchParams] = useSearchParams();
   const queryFocusId = parsePlaceReviewFocusId(searchParams);
-  const [cancelledFocusId, setCancelledFocusId] = useState(null);
   const scrollContainerRef = useRef(null);
   const focusSessionRef = useRef(null);
   const articleScrollHoldRef = useRef(false);
@@ -601,9 +627,8 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
 
   const historyFocusId = readPlaceReviewFocusIdFromHistory(routeLocation.state, placeSlug)
     || readPlaceReviewFocusIdFromBrowser(placeSlug);
-  const queryBlocked = Boolean(queryFocusId) && cancelledFocusId === queryFocusId;
   // Query wins on the shared-link load. History keeps that review first after replace and Back.
-  const activeFocusId = queryBlocked ? null : (queryFocusId || historyFocusId);
+  const activeFocusId = queryFocusId || historyFocusId;
   const prevFocusReviewIdRef = useRef(activeFocusId);
   usePlaceMediaScrollToTop('REVIEWS', scrollContainerRef, !queryFocusId);
 
@@ -679,8 +704,14 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
     const listeners = [];
     const cancelFromUser = () => {
       userCancelledDeepLinkRef.current = true;
-      setCancelledFocusId(queryFocusId);
-      focusSessionRef.current?.abort();
+      const session = focusSessionRef.current;
+      if (!session) return;
+      const result = session.getResult();
+      if (result?.reason === 'found' && result.ok) {
+        session.release();
+      } else {
+        session.abort();
+      }
     };
 
     const attach = () => {
@@ -710,7 +741,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
       focusSessionRef.current = null;
       return undefined;
     }
-    const blocked = Boolean(queryFocusId) && (userCancelledDeepLinkRef.current || cancelledFocusId === queryFocusId);
+    const blocked = Boolean(queryFocusId) && userCancelledDeepLinkRef.current;
     if (blocked) {
       consumeReviewDeepLink({ pin: false });
       return undefined;
@@ -751,7 +782,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
         focusSessionRef.current = null;
       }
     };
-  }, [isActive, activeFocusId, queryFocusId, cancelledFocusId, isLoading, placeSlug, consumeReviewDeepLink]);
+  }, [isActive, activeFocusId, queryFocusId, isLoading, placeSlug, consumeReviewDeepLink]);
 
   useEffect(() => {
     if (!queryFocusId) consumedReviewDeepLinkRef.current = null;
@@ -769,6 +800,15 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
   );
   const focusRowReady = Boolean(activeFocusId)
     && reviews.some((review) => String(review?.id) === String(activeFocusId));
+
+  const realignFocusedReviewScroll = useCallback(() => {
+    if (!activeFocusId || userCancelledDeepLinkRef.current) return;
+    const root = scrollContainerRef.current;
+    if (!root) return;
+    scrollPlaceReviewIntoView(root, activeFocusId, { behavior: 'auto' });
+  }, [activeFocusId]);
+
+  const nestedFocusReviewId = pendingNestedRef.current?.reviewId ?? null;
 
   useLayoutEffect(() => {
     if (articleScrollHoldRef.current) return undefined;
@@ -1092,8 +1132,13 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
                   key={review.id}
                   review={review}
                   user={user}
-                  initialExpanded={pendingNestedRef.current?.reviewId === String(review.id)}
+                  initialExpanded={shouldStartPlaceReviewExpanded({
+                    reviewId: review.id,
+                    activeFocusId,
+                    nestedReviewId: nestedFocusReviewId,
+                  })}
                   focused={String(review.id) === String(activeFocusId)}
+                  onFocusedExpandedLayout={realignFocusedReviewScroll}
                   onEdit={handleEditClick}
                   onDelete={handleDeleteClick}
                   onImageClick={openLightbox}

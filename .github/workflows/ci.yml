@@ -383,6 +383,35 @@ jobs:
           DEV_SSL: '0'
         run: npm run test:e2e:place-review-cards
 
+  place-review-focus-expanded-e2e:
+    name: Place review focus expanded E2E (Chromium mock · 390)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — place review focus expanded
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          CI: true
+          DEV_SSL: '0'
+        run: npm run test:e2e:place-review-focus-expanded
+
   social-reels-player-order-e2e:
     name: Social reels player order E2E (Chromium mock · 390 · 1280)
     runs-on: ubuntu-24.04
