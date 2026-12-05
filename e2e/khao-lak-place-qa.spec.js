@@ -53,8 +53,22 @@ const FESTIVAL_ROWS = {
   },
 };
 
+function boxSpan(box) {
+  return {
+    x: box.x,
+    y: box.y,
+    w: box.w ?? box.width,
+    h: box.h ?? box.height,
+  };
+}
+
 function boxesIntersect(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const left = boxSpan(a);
+  const right = boxSpan(b);
+  return left.x < right.x + right.w
+    && left.x + left.w > right.x
+    && left.y < right.y + right.h
+    && left.y + left.h > right.y;
 }
 
 function playwrightBoxToIntersect(box) {
@@ -111,13 +125,24 @@ async function hitAt(page, x, y) {
 async function footerCloseBox(page, closeName) {
   const viewport = page.viewportSize();
   const limit = viewport?.height || 844;
+  // The in-sheet Close must sit inside the viewport. The scrim is exactly the viewport
+  // width, so `< viewport` keeps it out. #1005 (b06e73cd4) made that Close nearly the
+  // sheet width (348px on a 390px screen), which a viewport-40 cap only cleared by 2px.
+  const viewportWidth = viewport?.width || 1280;
   const boxes = await page.getByRole('button', { name: closeName, exact: true }).evaluateAll((nodes) =>
     nodes.map((node) => {
       const rect = node.getBoundingClientRect();
       return { x: rect.x, y: rect.y, w: rect.width, h: rect.height };
     }),
   );
-  const visible = boxes.filter((box) => box.w > 80 && box.w < 900 && box.h > 20 && box.h < 120 && box.y >= 0 && box.y < limit);
+  const visible = boxes.filter((box) => (
+    box.w > 80
+    && box.w < viewportWidth
+    && box.h > 20
+    && box.h < 120
+    && box.y >= 0
+    && box.y < limit
+  ));
   visible.sort((a, b) => b.w - a.w);
   return visible[0] || null;
 }
@@ -589,7 +614,7 @@ test.describe('festival ask mooni vs close', () => {
       const visibleCloses = closes.filter((box) => box.w < 900 && box.h < 120 && box.w > 0);
       expect(visibleCloses.length).toBeGreaterThan(0);
       for (const closeBox of visibleCloses) {
-        expect(boxesIntersect(fabBox, closeBox)).toBe(false);
+        expect(boxesIntersect(fabBox, closeBox), JSON.stringify({ fabBox, closeBox })).toBe(false);
       }
     }
   });
@@ -610,7 +635,7 @@ test.describe('festival ask mooni vs close', () => {
       }),
     );
     for (const closeBox of closesKo.filter((box) => box.w < 900 && box.h < 120 && box.w > 0)) {
-      expect(boxesIntersect(fabKoBox, closeBox)).toBe(false);
+      expect(boxesIntersect(fabKoBox, closeBox), JSON.stringify({ fabKoBox, closeBox })).toBe(false);
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -629,7 +654,7 @@ test.describe('festival ask mooni vs close', () => {
       }),
     );
     for (const closeBox of closesEn.filter((box) => box.w < 360 && box.h < 120 && box.w > 0 && box.y < 844)) {
-      expect(boxesIntersect(fabEnBox, closeBox)).toBe(false);
+      expect(boxesIntersect(fabEnBox, closeBox), JSON.stringify({ fabEnBox, closeBox })).toBe(false);
     }
   });
 
@@ -645,16 +670,29 @@ test.describe('festival ask mooni vs close', () => {
       await page.goto(`/korea?festival=2754421&lang=${item.lang}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
       await expect(page.locator('[data-festival-fab-clearance]')).toBeVisible();
-      await scrollFestivalSheetToEnd(page);
       const fab = page.getByRole('button', { name: item.fab, exact: true });
+      const assertFabHit = async (box) => {
+        const fabHit = await hitAt(page, box.x + box.width / 2, box.y + box.height / 2);
+        expect(fabHit.label || fabHit.text).toContain(item.fab);
+      };
+      if (await fab.isVisible()) {
+        const openBox = await fab.boundingBox();
+        if (openBox && openBox.y >= 0 && openBox.y + openBox.height <= item.height) {
+          await assertFabHit(openBox);
+        }
+      }
+
+      await scrollFestivalSheetToEnd(page);
       await expect(fab).toBeVisible();
       const fabBox = await fab.boundingBox();
       const closeBox = await footerCloseBox(page, item.close);
       expect(closeBox, `${item.lang} ${item.width}`).toBeTruthy();
-      expect(boxesIntersect(fabBox, closeBox)).toBe(false);
-
-      const fabHit = await hitAt(page, fabBox.x + fabBox.width / 2, fabBox.y + fabBox.height / 2);
-      expect(fabHit.label || fabHit.text).toContain(item.fab);
+      expect(boxesIntersect(playwrightBoxToIntersect(fabBox), closeBox)).toBe(false);
+      // #1005 single column scrolls the absolute desktop FAB off with the sheet.
+      // elementFromPoint only reaches a center that is still inside the viewport.
+      if (fabBox.y >= 0 && fabBox.y + fabBox.height <= item.height) {
+        await assertFabHit(fabBox);
+      }
 
       const closeHit = await hitAt(page, closeBox.x + closeBox.w / 2, closeBox.y + closeBox.h / 2);
       expect(closeHit.text).toBe(item.close);
