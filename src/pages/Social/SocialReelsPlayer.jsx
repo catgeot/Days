@@ -211,11 +211,15 @@ function ReelVideo({ reel, active, muted, reduced, onEnded, videoRef }) {
   );
 }
 
-export default function SocialReelsPlayer({ playlist, onClose }) {
+export default function SocialReelsPlayer({ playlist, onClose, initialIndex = 0 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const likesEnabled = isGateoSocialLikesEnabled(location.search);
-  const [index, setIndex] = useState(0);
+  const startIndex = Math.min(
+    Math.max(Number(initialIndex) || 0, 0),
+    Math.max(playlist.length - 1, 0),
+  );
+  const [index, setIndex] = useState(startIndex);
   const [muted, setMuted] = useState(readSessionMuted);
   const [reduced, setReduced] = useState(readReducedMotion);
   const [dragPx, setDragPx] = useState(0);
@@ -237,6 +241,10 @@ export default function SocialReelsPlayer({ playlist, onClose }) {
   const item = playlist[safeIndex] || null;
   const nextItem = playlist[safeIndex + 1] || null;
   const idsKey = playlist.map((entry) => entry.campaignId).join('\n');
+
+  useEffect(() => {
+    setIndex(startIndex);
+  }, [startIndex, idsKey]);
 
   useEffect(() => {
     mutedRef.current = muted;

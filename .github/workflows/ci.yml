@@ -1,4 +1,4 @@
-# PR·main — lint(src no-undef) + production build gate + 11 blocking jobs (incl. Festival hero credit)
+# PR·main — lint(src no-undef) + production build gate + 12 blocking Playwright jobs (incl. Festival hero credit)
 # Playwright image tag must match package-lock @playwright/test version (currently 1.60.0).
 # Jobs on mcr.microsoft.com/playwright:*-jammy must not run `playwright install --with-deps`
 # (browsers + OS libraries are preinstalled; --with-deps re-runs apt and flakes on mirror sync).
@@ -40,6 +40,12 @@ jobs:
 
       - name: Health unit tests (test:health)
         run: npm run test:health
+
+      - name: Health — social reel manifest audit (social-reels.test.mjs · social-links-data.test.mjs)
+        run: |
+          node --import ./scripts/register-src-esm.mjs --import ./scripts/register-jsx-hook.mjs \
+            --test --test-name-pattern='live reel cards and socialReels.json manifest stay in sync|manifest media filenames match campaignId on shipped catalog|manifest media filename mismatch fails audit|posted-links.md matches the published file' \
+            scripts/health/social-reels.test.mjs scripts/health/social-links-data.test.mjs
 
       - name: Place chat intro keys (parentCity fallback)
         run: npm run test:place-chat-intro-keys
@@ -405,6 +411,36 @@ jobs:
           CI: true
           DEV_SSL: '0'
         run: npm run test:e2e:place-review-focus-expanded
+
+  social-reels-player-order-e2e:
+    name: Social reels player order E2E (Chromium mock · 390 · 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — social reels player order
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          CI: true
+          DEV_SSL: '0'
+          PLAYWRIGHT_SCREENSHOT_DIR: test-results/social-reels-player-order
+        run: npm run test:e2e:social-reels-player-order
 
   logbook-default-feed-e2e:
     name: LogBook default feed E2E (flag off and my-records flag on)
