@@ -143,11 +143,15 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
   if (!parsed) return null;
 
   if (parsed.kind === 'hub' || parsed.kind === 'explore-category') {
-    return applyCrawlerSearchIntent(toCrawlerMetaRow(crawlerHubMeta?.[parsed.path]?.[locale], locale), {
+    const hubMeta = applyCrawlerSearchIntent(toCrawlerMetaRow(crawlerHubMeta?.[parsed.path]?.[locale], locale), {
       kind: 'hub',
       path: parsed.path,
       locale,
     });
+    if (parsed.path === '/') {
+      return { ...hubMeta, seoTitleBrandFirst: true };
+    }
+    return hubMeta;
   }
 
   if (parsed.kind === 'place-base') {
