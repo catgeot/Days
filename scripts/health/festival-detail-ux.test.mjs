@@ -11,6 +11,7 @@ import {
   truncateFestivalNearbySightBlocks,
   nearbySightsLayoutFromBlocks,
 } from '../../src/pages/Korea/lib/festivalNearbySights.js';
+import { hiddenOrdinaryNearbySightKeys } from '../../src/pages/Korea/lib/festivalNearbySightsCollapse.js';
 import {
   isTrustBarOverlayLocked,
   pushTrustBarOverlayLock,
@@ -228,9 +229,28 @@ test('trust bar hides under modal overlay lock', () => {
   assert.match(firstSummary, /data-festival-lodging-jump/);
   assert.match(sheet, /lodgingJumpLabel/);
   assert.match(sheet, /data-festival-nearby-sights-expand/);
-  assert.match(sheet, /hiddenNearbySightKeys/);
+  assert.match(sheet, /hiddenOrdinaryNearbyKeys/);
   assert.match(sheet, /nearbySightsViewAll/);
   assert.match(sheet, /prefers-reduced-motion/);
+});
+
+test('bundle subheading rows stay visible when ordinary sights are collapsed', () => {
+  const sheet = readFileSync(
+    join(root, 'src/pages/Korea/FestivalDetailSheet.jsx'),
+    'utf8',
+  );
+  assert.match(sheet, /data-nearby-bundle-collapsed/);
+  assert.match(sheet, /aria-expanded/);
+  assert.match(sheet, /nearbyBundleCollapsed/);
+  const section = sheet.slice(
+    sheet.indexOf('data-festival-section="nearAttractions"'),
+    sheet.indexOf('data-festival-section="nearFood"'),
+  );
+  assert.match(section, /representativeNearbyGroups\.map/);
+  assert.match(section, /visibleNearbySightRows\.map/);
+  const rest = Array.from({ length: 8 }, (_, i) => ({ contentId: String(i + 1), name: `n${i}` }));
+  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5, false);
+  assert.equal(hidden.size, 3);
 });
 
 test('festival nearby sights collapse keeps hidden rows in DOM', () => {

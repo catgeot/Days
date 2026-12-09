@@ -98,6 +98,10 @@ import {
 } from './lib/festivalNearbySights.js';
 import { FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE } from './lib/festivalDetailBottomSectionOrder.js';
 import {
+  hiddenOrdinaryNearbySightKeys,
+  ordinaryNearbySightCount,
+} from './lib/festivalNearbySightsCollapse.js';
+import {
   captureNearbyLoadMoreScrollAnchor,
   resolveNearbyLoadMorePinTargetScrollTop,
   startNearbyLoadMoreScrollPin,
@@ -838,6 +842,7 @@ export default function FestivalDetailSheet({
   nearbySpotsRef.current = nearbySpots;
   const [nearbySightsExpanded, setNearbySightsExpanded] = useState(false);
   const [nearbySightsUiExpanded, setNearbySightsUiExpanded] = useState(false);
+  const [expandedNearbyBundleIds, setExpandedNearbyBundleIds] = useState(() => new Set());
   const [nearbySightsVisibleCount, setNearbySightsVisibleCount] = useState(
     NEARBY_SIGHTS_INITIAL_VISIBLE,
   );
@@ -1055,20 +1060,26 @@ export default function FestivalDetailSheet({
       nearbySightsVisibleCount,
     ],
   );
-  const nearbySightTotal = nearbySights.items?.length ?? 0;
-  const hiddenNearbySightKeys = useMemo(() => {
-    if (nearbySightsUiExpanded) return new Set();
-    const hidden = new Set();
-    let shown = 0;
-    for (const block of nearbySights.blocks || []) {
-      if (block?.kind !== 'spot' || !block.spot) continue;
-      const key = nearbySightStableKey(block.spot);
-      if (!key) continue;
-      if (shown >= NEARBY_SIGHTS_INITIAL_VISIBLE) hidden.add(key);
-      else shown += 1;
-    }
-    return hidden;
-  }, [nearbySights.blocks, nearbySightsUiExpanded]);
+  const ordinaryNearbyTotal = ordinaryNearbySightCount(nearbySights.rest);
+  const hiddenOrdinaryNearbyKeys = useMemo(
+    () =>
+      hiddenOrdinaryNearbySightKeys(
+        nearbySights.rest,
+        NEARBY_SIGHTS_INITIAL_VISIBLE,
+        nearbySightsUiExpanded,
+      ),
+    [nearbySights.rest, nearbySightsUiExpanded],
+  );
+  const toggleNearbyBundle = useCallback((listId) => {
+    const id = String(listId || '').trim();
+    if (!id) return;
+    setExpandedNearbyBundleIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
   const nearbyMissingImageKey = useMemo(() => {
     if (nearbyStatus === 'loading' || nearbyStatus === 'idle') return '';
     return missingNearbySightImageIds(nearbySights.items).join(',');
@@ -1227,10 +1238,16 @@ export default function FestivalDetailSheet({
     return notes;
   }, [nearbySights.blocks]);
   const nearbySightListItems = nearbySights.rest || [];
-  const visibleNearbySightListItems = useMemo(
-    () => nearbySightListItems.slice(0, nearbySightsVisibleCount),
-    [nearbySightListItems, nearbySightsVisibleCount],
-  );
+  const visibleNearbySightListItems = useMemo(() => {
+    const items = nearbySightListItems;
+    if (
+      !nearbySightsUiExpanded &&
+      items.length > NEARBY_SIGHTS_INITIAL_VISIBLE
+    ) {
+      return items;
+    }
+    return items.slice(0, nearbySightsVisibleCount);
+  }, [nearbySightListItems, nearbySightsUiExpanded, nearbySightsVisibleCount]);
   const visibleNearbySightRows = useMemo(
     () => nearbyListRowsWithBands(visibleNearbySightListItems),
     [visibleNearbySightListItems],
@@ -1967,6 +1984,7 @@ export default function FestivalDetailSheet({
   useEffect(() => {
     setNearbySightsExpanded(false);
     setNearbySightsUiExpanded(false);
+    setExpandedNearbyBundleIds(new Set());
     setNearbySightsVisibleCount(NEARBY_SIGHTS_INITIAL_VISIBLE);
     setNearbySightsBaseline(null);
     nearbyLoadMoreScrollRestoreRef.current = null;
@@ -3321,7 +3339,10 @@ export default function FestivalDetailSheet({
                         ariaLabel={t('korea.festival.detail.nearbySightsAria')}
                         variant="sights"
                         blocks={nearbySights.blocks}
-                        hiddenSpotKeys={hiddenNearbySightKeys}
+                        hiddenSpotKeys={hiddenOrdinaryNearbyKeys}
+                        expandedBundleIds={expandedNearbyBundleIds}
+                        onToggleBundle={toggleNearbyBundle}
+                        nearbyUiExpanded={nearbySightsUiExpanded}
                         headingAttr
                         spotHasPhoto={(spot) => {
                           const merged = mergeNearbyItemImages([spot], nearbyThumbById)[0];
@@ -3372,60 +3393,6 @@ export default function FestivalDetailSheet({
                       aria-label={t('korea.festival.detail.nearbySightsAria')}
                       data-nearby-list=""
                     >
-                      {representativeNearbyGroups.map((group) => {
-                        const groupHidden =
-                          group.items?.length > 0 &&
-                          group.items.every((rawSpot) =>
-                            hiddenNearbySightKeys.has(nearbySightStableKey(rawSpot)),
-                          );
-                        return (
-                        <li
-                          key={`group-${group.listId}`}
-                          className={`list-none space-y-2 pt-1${groupHidden ? ' hidden' : ''}`}
-                          data-nearby-representative-group=""
-                          aria-hidden={groupHidden || undefined}
-                        >
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <p className="text-base font-bold text-stone-800 break-keep">
-                              {group.title}
-                            </p>
-                            {representativeNearbyVenueNotes.get(group.listId) ? (
-                              <p
-                                data-scenic-venue-note=""
-                                className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
-                              >
-                                {representativeNearbyVenueNotes.get(group.listId)}
-                              </p>
-                            ) : null}
-                          </div>
-                          <ul className="space-y-2">
-                            {group.items.map((rawSpot) => {
-                              const spot = mergeNearbyItemImages([rawSpot], nearbyThumbById)[0];
-                              return (
-                                <NearbyAttractionRow
-                                  key={spot.contentId || spot.id || spot.name}
-                                  spot={spot}
-                                  imagePending={nearbySightImagePending(spot, nearbyImageMiss)}
-                                  extraThumb={nearbyThumbById.get(
-                                    String(spot.contentId || '').trim(),
-                                  )}
-                                  collapseHidden={hiddenNearbySightKeys.has(
-                                    nearbySightStableKey(spot),
-                                  )}
-                                  onSelect={(row) => {
-                                    if (row?.placeSlug && !row?.localScenicListId) {
-                                      setSelectedScenic(row);
-                                    } else {
-                                      setSelectedNearby(row);
-                                    }
-                                  }}
-                                />
-                              );
-                            })}
-                          </ul>
-                        </li>
-                        );
-                      })}
                       {visibleNearbySightRows.map((row) => {
                         if (row.kind === 'band') {
                           return (
@@ -3449,7 +3416,7 @@ export default function FestivalDetailSheet({
                             extraThumb={nearbyThumbById.get(
                               String(spot.contentId || '').trim(),
                             )}
-                            collapseHidden={hiddenNearbySightKeys.has(
+                            collapseHidden={hiddenOrdinaryNearbyKeys.has(
                               nearbySightStableKey(spot),
                             )}
                             onSelect={(row) => {
@@ -3462,19 +3429,102 @@ export default function FestivalDetailSheet({
                           />
                         );
                       })}
+                      {representativeNearbyGroups.map((group) => {
+                        const listId = String(group.listId || '').trim();
+                        const bundleOpen = expandedNearbyBundleIds.has(listId);
+                        const bundleCount = group.items?.length ?? 0;
+                        if (!listId || bundleCount === 0) return null;
+                        return (
+                          <li
+                            key={`group-${listId}`}
+                            className="list-none space-y-2 pt-1"
+                            data-nearby-representative-group=""
+                            data-bundle-list-id={listId}
+                          >
+                            {bundleOpen ? (
+                              <>
+                                <button
+                                  type="button"
+                                  data-nearby-bundle-collapsed=""
+                                  aria-expanded="true"
+                                  onClick={() => toggleNearbyBundle(listId)}
+                                  className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 text-left"
+                                >
+                                  <p className="text-base font-bold text-stone-800 break-keep">
+                                    {group.title}
+                                  </p>
+                                  {representativeNearbyVenueNotes.get(listId) ? (
+                                    <p
+                                      data-scenic-venue-note=""
+                                      className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
+                                    >
+                                      {representativeNearbyVenueNotes.get(listId)}
+                                    </p>
+                                  ) : null}
+                                </button>
+                                <ul className="space-y-2">
+                                  {group.items.map((rawSpot) => {
+                                    const spot = mergeNearbyItemImages([rawSpot], nearbyThumbById)[0];
+                                    return (
+                                      <NearbyAttractionRow
+                                        key={spot.contentId || spot.id || spot.name}
+                                        spot={spot}
+                                        imagePending={nearbySightImagePending(
+                                          spot,
+                                          nearbyImageMiss,
+                                        )}
+                                        extraThumb={nearbyThumbById.get(
+                                          String(spot.contentId || '').trim(),
+                                        )}
+                                        onSelect={(row) => {
+                                          if (row?.placeSlug && !row?.localScenicListId) {
+                                            setSelectedScenic(row);
+                                          } else {
+                                            setSelectedNearby(row);
+                                          }
+                                        }}
+                                      />
+                                    );
+                                  })}
+                                </ul>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                data-nearby-bundle-collapsed=""
+                                aria-expanded="false"
+                                onClick={() => toggleNearbyBundle(listId)}
+                                className="flex w-full text-left"
+                              >
+                                <p className="text-base font-bold text-stone-800 break-keep">
+                                  {t('korea.festival.detail.nearbyBundleCollapsed', {
+                                    title: group.title,
+                                    count: bundleCount,
+                                  })}
+                                </p>
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                   {!nearbyPending &&
-                  nearbySightTotal > NEARBY_SIGHTS_INITIAL_VISIBLE &&
+                  ordinaryNearbyTotal > NEARBY_SIGHTS_INITIAL_VISIBLE &&
                   !nearbySightsUiExpanded ? (
                     <button
                       type="button"
-                      onClick={() => setNearbySightsUiExpanded(true)}
+                      onClick={() => {
+                        setNearbySightsUiExpanded(true);
+                        setNearbySightsVisibleCount((count) =>
+                          Math.max(count, nearbySightListItems.length),
+                        );
+                      }}
                       data-festival-nearby-sights-expand=""
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100"
                     >
                       {t('korea.festival.detail.nearbySightsViewAll', {
-                        count: nearbySightTotal,
+                        count: ordinaryNearbyTotal,
                       })}
                     </button>
                   ) : null}
