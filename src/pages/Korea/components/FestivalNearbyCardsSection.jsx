@@ -11,6 +11,7 @@ import {
   summarizeNearbyListItems,
 } from '../lib/festivalNearbyDistanceGroups.js';
 import FestivalNearbyPhotoCard, { nearbyCardThumbUrls } from './FestivalNearbyPhotoCard.jsx';
+import { nearbySightStableKey } from '../lib/festivalNearbySights.js';
 
 const BAND_KEYS = ['walk', 'drive', 'far'];
 
@@ -26,6 +27,7 @@ const BAND_KEYS = ['walk', 'drive', 'far'];
  *   onSpotActivate?: (spot: object) => void,
  *   headingAttr?: boolean,
  *   spotHasPhoto?: (spot: object) => boolean,
+ *   hiddenSpotKeys?: Set<string>,
  * }} props
  */
 export default function FestivalNearbyCardsSection({
@@ -39,6 +41,7 @@ export default function FestivalNearbyCardsSection({
   onSpotActivate,
   headingAttr = false,
   spotHasPhoto,
+  hiddenSpotKeys,
 }) {
   const { t } = useTranslation();
   const [highlightBand, setHighlightBand] = useState(null);
@@ -226,8 +229,14 @@ export default function FestivalNearbyCardsSection({
                 const compactEntries = entries.filter((entry) => !entry.hasPhoto);
                 const photoSegments = partitionNearbyPhotoMasonrySegments(photoEntries);
 
-                const renderEntryCard = (entry, { thumbAspectClass = 'aspect-[4/3]', wide = false } = {}) => (
-                  <div key={entry.key} className="min-w-0">
+                const renderEntryCard = (entry, { thumbAspectClass = 'aspect-[4/3]', wide = false } = {}) => {
+                  const spotHidden = hiddenSpotKeys?.has(nearbySightStableKey(entry.spot));
+                  return (
+                  <div
+                    key={entry.key}
+                    className={`min-w-0${spotHidden ? ' hidden' : ''}`}
+                    aria-hidden={spotHidden || undefined}
+                  >
                     <FestivalNearbyPhotoCard
                       title={entry.meta.title}
                       distKm={entry.spot.distKm}
@@ -243,10 +252,21 @@ export default function FestivalNearbyCardsSection({
                       onActivate={() => onSpotActivate?.(entry.spot)}
                     />
                   </div>
-                );
+                  );
+                };
+
+                const groupHidden =
+                  entries.length > 0 &&
+                  entries.every((entry) =>
+                    hiddenSpotKeys?.has(nearbySightStableKey(entry.spot)),
+                  );
 
                 return (
-                  <div className="space-y-2" data-nearby-cards-grid="">
+                  <div
+                    className={`space-y-2${groupHidden ? ' hidden' : ''}`}
+                    data-nearby-cards-grid=""
+                    aria-hidden={groupHidden || undefined}
+                  >
                     {photoSegments.map((seg, segIdx) => {
                       if (seg.type === 'wide') {
                         return (

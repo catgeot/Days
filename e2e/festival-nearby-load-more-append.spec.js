@@ -46,6 +46,10 @@ test.describe('Festival nearby load-more append — WebKit 390 mocked', () => {
     });
     await page.waitForSelector('#korea-festival-sheet-title', { timeout: 120_000 });
     await waitFestivalNearbyAttractionsReady(page);
+    const expandAll = page.locator('[data-festival-nearby-sights-expand]').first();
+    if (await expandAll.isVisible().catch(() => false)) {
+      await expandAll.click();
+    }
     await ensureFestivalNearbyMoreButtonVisible(page);
 
     const beforeQa = await readNearbyRestQa(page);

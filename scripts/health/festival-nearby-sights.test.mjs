@@ -988,7 +988,9 @@ test('settled no-photo nearby ids use landmark icon not grey pending', () => {
   assert.match(sheet, /rememberKoreaTourAttractionFirstImageMiss/);
   assert.match(sheet, /nearbySightIdsWithoutDisplayableThumb/);
   assert.match(sheet, /NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50/);
-  assert.match(sheet, /NEARBY_SIGHTS_INITIAL_VISIBLE = 5/);
+  assert.match(sheet, /NEARBY_SIGHTS_INITIAL_VISIBLE = FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE/);
+  assert.match(sheet, /data-festival-nearby-sights-expand/);
+  assert.match(sheet, /nearbySightsViewAll/);
   assert.match(sheet, /NEARBY_SIGHTS_VISIBLE_STEP = 4/);
   assert.match(sheet, /loadMoreNearbySights/);
   assert.match(sheet, /data-nearby-distance-band/);
