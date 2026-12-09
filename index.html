@@ -4,8 +4,9 @@
     <script>
       (function () {
         try {
+          localStorage.removeItem('gateo_qa');
           var params = new URLSearchParams(location.search);
-          if (params.get('qa') === '1') localStorage.setItem('gateo_qa', '1');
+          if (params.get('qa') === '1') sessionStorage.setItem('gateo_qa', '1');
         } catch (e) {}
       })();
     </script>
@@ -13,8 +14,9 @@
       (function () {
         var disabled = false;
         try {
+          localStorage.removeItem('gateo_qa');
           if (navigator.webdriver) disabled = true;
-          if (localStorage.getItem('gateo_qa') === '1') disabled = true;
+          if (sessionStorage.getItem('gateo_qa') === '1') disabled = true;
           if (new URLSearchParams(location.search).get('qa') === '1') disabled = true;
           if (location.hostname !== 'www.gateo.kr') disabled = true;
         } catch (e) {}
