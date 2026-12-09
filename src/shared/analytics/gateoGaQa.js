@@ -14,16 +14,30 @@ function defaultTrafficEnv() {
 }
 
 /**
- * @param {{ window?: Window, navigator?: Navigator, localStorage?: Storage, search?: string, userAgent?: string, webdriver?: boolean }} [env]
+ * @param {{ window?: Window, navigator?: Navigator, sessionStorage?: Storage, localStorage?: Storage, search?: string, userAgent?: string, webdriver?: boolean }} [env]
+ */
+export function removeLegacyGateoQaLocalStorage(env = defaultTrafficEnv()) {
+  const win = env.window;
+  const legacy = env.localStorage ?? win?.localStorage;
+  try {
+    if (legacy?.getItem(QA_STORAGE_KEY) === '1') legacy.removeItem(QA_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * @param {Parameters<typeof removeLegacyGateoQaLocalStorage>[0]} [env]
  */
 export function readGateoTrafficSignals(env = defaultTrafficEnv()) {
   const win = env.window;
   const nav = env.navigator ?? win?.navigator;
-  const storage = env.localStorage ?? win?.localStorage;
+  const session = env.sessionStorage ?? win?.sessionStorage;
   const search = env.search ?? win?.location?.search ?? '';
+  if (win) removeLegacyGateoQaLocalStorage(env);
   let qa = false;
   try {
-    if (storage?.getItem(QA_STORAGE_KEY) === '1') qa = true;
+    if (session?.getItem(QA_STORAGE_KEY) === '1') qa = true;
     const q = new URLSearchParams(String(search || ''));
     if (q.get('qa') === '1') qa = true;
   } catch {
@@ -60,9 +74,10 @@ export function gateoQaStorageKey() {
 export function persistGateoQaMarkerFromUrl(search = '') {
   if (typeof window === 'undefined') return false;
   try {
+    removeLegacyGateoQaLocalStorage();
     const q = new URLSearchParams(String(search || window.location.search || ''));
     if (q.get('qa') === '1') {
-      window.localStorage.setItem(QA_STORAGE_KEY, '1');
+      window.sessionStorage.setItem(QA_STORAGE_KEY, '1');
       return true;
     }
   } catch {
