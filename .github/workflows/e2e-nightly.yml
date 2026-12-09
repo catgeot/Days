@@ -286,6 +286,7 @@ jobs:
         run: |
           npx playwright test -c playwright.config.festival-region-chip-scroll.js --project=webkit --reporter=line
           npx playwright test e2e/korea-festival-region-chip-scroll.spec.js -c playwright.config.festival-region-chip-scroll.js --project=chromium --reporter=line
+          npx playwright test -c playwright.config.festival-region-chip-scroll.js --project=chromium-nearby-cards --reporter=line
 
 
   festival-city-place-e2e:
