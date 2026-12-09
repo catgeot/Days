@@ -77,6 +77,11 @@ export const GATEO_ENV_FLAG_NAMES = {
    * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_TRIP_WINDOW_PERSIST=1`.
    */
   TRIP_WINDOW_PERSIST: 'VITE_GATEO_TRIP_WINDOW_PERSIST',
+  /**
+   * Place card / planner / summary partner `booking_click` GA4 (extends festival event).
+   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_PLACE_BOOKING_CLICK=1`.
+   */
+  PLACE_BOOKING_CLICK: 'VITE_GATEO_PLACE_BOOKING_CLICK',
   /** «같이 갈 사람에게 보내기» on festival detail and place pages. Default off. */
   SHARE_TO_FRIEND: 'VITE_GATEO_SHARE_TO_FRIEND',
 };
@@ -124,6 +129,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
   VITE_GATEO_LOGBOOK_MY_RECORDS: () => import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS,
   VITE_GATEO_TRIP_WINDOW_PERSIST: () => import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST,
+  VITE_GATEO_PLACE_BOOKING_CLICK: () => import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK,
   VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
 };
 
@@ -533,6 +539,11 @@ export function isGateoLogbookMyRecordsEnabled() {
 /** Stay/flight booking condition session store. Default off. Preview builds bake the flag on. */
 export function isGateoTripWindowPersistEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.TRIP_WINDOW_PERSIST);
+}
+
+/** Place partner outbound `booking_click`. Default off. Preview builds bake the flag on. */
+export function isGateoPlaceBookingClickEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_BOOKING_CLICK);
 }
 
 /** Share-to-friend button. Default off. Only `VITE_GATEO_SHARE_TO_FRIEND=1` enables it. */

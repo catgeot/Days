@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { isMobileDevice } from '../../../common/device';
+import {
+    PLACE_BOOKING_PLACEMENTS,
+    trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 import {
     computeKlookBannerLayout,
     KLOOK_BANNER_MOBILE_HEIGHT,
@@ -39,7 +44,10 @@ const KlookTourBannerWidget = ({
     height: heightProp,
     className = 'mt-3',
     targetUrl = 'https://www.klook.com/?aid=118544',
+    location = null,
+    eventTripWindow = null,
 }) => {
+    const { i18n } = useTranslation();
     const responsiveDims = useKlookPlannerBannerDimensions('tour');
     const width = widthProp ?? responsiveDims.width;
     const height = heightProp ?? responsiveDims.height;
@@ -151,6 +159,18 @@ const KlookTourBannerWidget = ({
                     rel="noopener noreferrer"
                     aria-label="Klook 투어 페이지 열기"
                     className="pointer-events-auto absolute inset-0 z-20"
+                    onClick={() => {
+                        trackPlaceBookingClick({
+                            placeSlug: location?.slug,
+                            service: 'tour',
+                            provider: 'klook',
+                            placement: PLACE_BOOKING_PLACEMENTS.place_planner,
+                            hasDates: Boolean(eventTripWindow?.checkIn && eventTripWindow?.checkOut),
+                            priceShown: false,
+                            uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+                            url: targetUrl,
+                        });
+                    }}
                 />
             </div>
         </div>

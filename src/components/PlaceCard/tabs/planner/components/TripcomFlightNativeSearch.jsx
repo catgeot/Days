@@ -22,6 +22,10 @@ import TripcomFlightDateRangeCalendar from './TripcomFlightDateRangeCalendar';
 import { isGateoTripWindowPersistEnabled } from '../../../../../shared/gateoFeatureFlags.js';
 import { readTripWindow, writeTripWindow } from '../../../../../shared/tripWindowStore.js';
 import { trackEvent } from '../../../../../shared/analytics/trackEvent.js';
+import {
+    PLACE_BOOKING_PLACEMENTS,
+    trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 
 function AirportSlot({
     label,
@@ -190,6 +194,16 @@ const TripcomFlightNativeSearch = ({
             tripType,
             departDate: outbound,
             ...(isRoundTrip && inbound ? { returnDate: inbound } : {}),
+        });
+        trackPlaceBookingClick({
+            placeSlug: location?.slug,
+            service: 'flight',
+            provider: 'tripcom',
+            placement: PLACE_BOOKING_PLACEMENTS.place_planner,
+            hasDates: hasCompleteFlightDates({ tripType, ddate, rdate }),
+            priceShown: false,
+            uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+            url,
         });
         openTripcomExternalUrl(url, {
             target: linkTarget,

@@ -20,6 +20,10 @@ import {
 } from 'lucide-react';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
+import {
+  PLACE_BOOKING_PLACEMENTS,
+  trackPlaceBookingClick,
+} from '../../../shared/analytics/placeBookingClick.js';
 import { isGateoTripWindowPersistEnabled } from '../../../shared/gateoFeatureFlags.js';
 import {
   readStaySortMode,
@@ -269,6 +273,7 @@ function StayFlightHotelCta({
   adultCount,
   childCount,
   className = '',
+  onPartnerBookingClick = null,
 }) {
   const { t, i18n } = useTranslation();
   const openingRef = useRef(false);
@@ -316,6 +321,12 @@ function StayFlightHotelCta({
           window.setTimeout(() => {
             openingRef.current = false;
           }, 2000);
+          onPartnerBookingClick?.({
+            provider: 'tripcom',
+            url: packageUrl,
+            service: 'flight',
+            priceShown: false,
+          });
         }}
         className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-sky-300/50 bg-sky-500/25 px-2.5 py-1 text-[11px] font-bold text-sky-50 no-underline transition-colors hover:border-sky-200/55 hover:bg-sky-500/40 active:scale-[0.98]"
       >
@@ -589,6 +600,7 @@ function StayCard({
   size = 'md',
   /** 검색 중심점 거리 — 「종각역 350m」 */
   distanceText = '',
+  onPartnerBookingClick = null,
 }) {
   const { t, i18n } = useTranslation();
   const large = size === 'lg';
@@ -604,7 +616,19 @@ function StayCard({
   } ${className}`;
 
   return (
-    <StayCardBookingLink href={productHref} item={item} className={shellClass}>
+    <StayCardBookingLink
+      href={productHref}
+      item={item}
+      className={shellClass}
+      onPartnerClick={(e, url) => {
+        e.stopPropagation();
+        onPartnerBookingClick?.({
+          provider: 'mrt',
+          url,
+          priceShown: Boolean(price),
+        });
+      }}
+    >
       <div className={`relative w-full shrink-0 bg-white/5 ${imageClassName}`}>
         {item.imageUrl ? (
           <img
@@ -730,6 +754,7 @@ function StayListToolbar({
   flightAdultCount,
   flightChildCount,
   naverMapUrl = null,
+  onPartnerBookingClick = null,
 }) {
   const { t } = useTranslation();
   const href = listUrl || MRT_AFFILIATE_HOME_URL;
@@ -750,6 +775,7 @@ function StayListToolbar({
             checkOut={flightCheckOut}
             adultCount={flightAdultCount}
             childCount={flightChildCount}
+            onPartnerBookingClick={onPartnerBookingClick}
           />
         ) : (
           <>
@@ -762,7 +788,14 @@ function StayListToolbar({
               href={href}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPartnerBookingClick?.({
+                  provider: 'mrt',
+                  url: href,
+                  priceShown: false,
+                });
+              }}
               className={`inline-flex shrink-0 items-center px-2.5 py-1 text-[11px] font-semibold active:scale-[0.98] ${ctrl}`}
             >
               {t('home.stayStrip.viewOnMrt')}
@@ -913,6 +946,7 @@ function StayMrtMoreFooter({
   tripcomTarget,
   tripcomRel,
   compact = false,
+  onPartnerBookingClick = null,
 }) {
   const { t } = useTranslation();
   if (!href && !tripcomHref) return null;
@@ -926,7 +960,14 @@ function StayMrtMoreFooter({
           href={href}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPartnerBookingClick?.({
+              provider: 'mrt',
+              url: href,
+              priceShown: false,
+            });
+          }}
           className={`${linkClass} text-amber-100/75 hover:text-amber-50`}
         >
           <span>{t('home.stayStrip.viewMoreOnMrt')}</span>
@@ -938,7 +979,14 @@ function StayMrtMoreFooter({
           href={tripcomHref}
           target={tripcomTarget}
           rel={tripcomRel}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPartnerBookingClick?.({
+              provider: 'tripcom',
+              url: tripcomHref,
+              priceShown: false,
+            });
+          }}
           className={`${linkClass} text-sky-100/80 hover:text-sky-50`}
         >
           <span>{t('home.stayStrip.searchStaysOnTripcom')}</span>
@@ -973,7 +1021,7 @@ function StaySwitchToTourFooter({ onSwitch, compact = false }) {
 }
 
 /** 숙소 모달 하단 — 패키지 /pkc 검색 (목록 API 없음 · 새 탭) */
-function StayPackageMoreFooter({ location, compact = false }) {
+function StayPackageMoreFooter({ location, compact = false, onPartnerBookingClick = null }) {
   const { i18n } = useTranslation();
   if (!canShowMrtPackageStrip(location)) return null;
   const keyword = resolveMrtPackageSearchKeyword(location);
@@ -987,7 +1035,15 @@ function StayPackageMoreFooter({ location, compact = false }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onPartnerBookingClick?.({
+          provider: 'mrt',
+          url: href,
+          service: 'tour',
+          priceShown: false,
+        });
+      }}
       className={`inline-flex max-w-full items-center justify-center gap-2 rounded-xl border border-teal-300/40 bg-teal-500/15 font-semibold text-teal-50 shadow-[0_2px_12px_rgba(20,184,166,0.12)] backdrop-blur-sm transition-colors hover:border-teal-200/55 hover:bg-teal-500/25 active:scale-[0.98] ${
         compact
           ? 'px-3.5 py-2.5 text-[12px]'
@@ -1008,7 +1064,13 @@ function StayPackageMoreFooter({ location, compact = false }) {
   );
 }
 
-function StayModalExtraFooter({ location, onSwitchToTour, showPeerTourCta, compact = false }) {
+function StayModalExtraFooter({
+  location,
+  onSwitchToTour,
+  showPeerTourCta,
+  compact = false,
+  onPartnerBookingClick = null,
+}) {
   const showPackage = canShowMrtPackageStrip(location);
   if (!showPackage && !showPeerTourCta) return null;
   return (
@@ -1017,7 +1079,13 @@ function StayModalExtraFooter({ location, onSwitchToTour, showPeerTourCta, compa
         compact ? 'mt-5 pt-4' : 'mt-6 pt-5'
       }`}
     >
-      {showPackage ? <StayPackageMoreFooter location={location} compact={compact} /> : null}
+      {showPackage ? (
+        <StayPackageMoreFooter
+          location={location}
+          compact={compact}
+          onPartnerBookingClick={onPartnerBookingClick}
+        />
+      ) : null}
       {showPeerTourCta ? (
         <StaySwitchToTourFooter onSwitch={onSwitchToTour} compact={compact} />
       ) : null}
@@ -1034,6 +1102,7 @@ function StayLowInventoryFooter({
   agencyProfile = null,
   /** API 목록 중 요금 없는 건이 더 있으면 일정 변경 안내 */
   moreWithDateChange = false,
+  onPartnerBookingClick = null,
 }) {
   const { t } = useTranslation();
   if (!href && !agencyProfile?.links?.length) return null;
@@ -1097,7 +1166,14 @@ function StayLowInventoryFooter({
             href={href}
             target={linkTarget}
             rel={linkRel}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPartnerBookingClick?.({
+                provider: 'tripcom',
+                url: href,
+                priceShown: false,
+              });
+            }}
             className={ctaClassName}
           >
             <span>{t('home.stayStrip.searchOnTripcom')}</span>
@@ -1141,6 +1217,7 @@ function StayCardsGrid({
   imageClassName,
   cardClassName = 'w-auto min-w-0',
   cardSize = 'md',
+  onPartnerBookingClick = null,
 }) {
   const { t, i18n } = useTranslation();
   const ordered = orderStayItemsForDisplay(items, sortMode);
@@ -1176,6 +1253,7 @@ function StayCardsGrid({
             imageClassName={imageClassName}
             size={cardSize}
             distanceText={item.distanceLabel || ''}
+            onPartnerBookingClick={onPartnerBookingClick}
           />
         </Fragment>
       ))}
@@ -1601,6 +1679,25 @@ export default function GlobeStayStrip({
     });
   }, [location, name, stayOrigin]);
 
+  const stayBookingPlaceSlug = String(location?.slug || '').trim().toLowerCase();
+  const stayBookingHasDates = Boolean(stayDates.checkIn && stayDates.checkOut);
+  const stayBookingUiLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+  const trackStayPartnerBooking = useCallback(
+    ({ provider, url, priceShown = false, service = 'stay' }) => {
+      trackPlaceBookingClick({
+        placeSlug: stayBookingPlaceSlug,
+        service,
+        provider,
+        placement: PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+        hasDates: stayBookingHasDates,
+        priceShown,
+        uiLang: stayBookingUiLang,
+        url,
+      });
+    },
+    [stayBookingPlaceSlug, stayBookingHasDates, stayBookingUiLang],
+  );
+
   if (!eligible) {
     if (typeof children === 'function') {
       return children({
@@ -1755,7 +1852,14 @@ export default function GlobeStayStrip({
           href={tripcomEmptyUrl}
           target={tripcomLinkTarget}
           rel={tripcomLinkRel}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            trackStayPartnerBooking({
+              provider: 'tripcom',
+              url: tripcomEmptyUrl,
+              priceShown: false,
+            });
+          }}
           className={tripcomEmptyCtaDesktopClass}
         >
           <span>{emptyCtaLabel}</span>
@@ -1796,7 +1900,14 @@ export default function GlobeStayStrip({
           href={tripcomEmptyUrl}
           target={tripcomLinkTarget}
           rel={tripcomLinkRel}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            trackStayPartnerBooking({
+              provider: 'tripcom',
+              url: tripcomEmptyUrl,
+              priceShown: false,
+            });
+          }}
           className={tripcomEmptyCtaMobileClass}
         >
           <span>{emptyCtaLabel}</span>
@@ -1840,6 +1951,7 @@ export default function GlobeStayStrip({
           densityValue={desktopGridDensity}
           onDensityChange={setDesktopGridDensity}
           naverMapUrl={naverNearbyStayUrl}
+          onPartnerBookingClick={trackStayPartnerBooking}
         />
         <StayListPartnerNotice theme="dark" />
         <div
@@ -1853,6 +1965,7 @@ export default function GlobeStayStrip({
             visibleCount={visibleCount}
             cardSize="lg"
             imageClassName={desktopDensity.imageClassName}
+            onPartnerBookingClick={trackStayPartnerBooking}
           />
         </div>
         <StayListLoadMore remaining={listRemaining} onLoadMore={loadMoreStays} />
@@ -1865,6 +1978,7 @@ export default function GlobeStayStrip({
             ctaClassName={tripcomLowCtaDesktopClass}
             agencyProfile={stayAgencyProfile}
             moreWithDateChange={Boolean(mrtListMeta?.moreWithDateChange)}
+            onPartnerBookingClick={trackStayPartnerBooking}
           />
         ) : (
           <StayMrtMoreFooter
@@ -1872,6 +1986,7 @@ export default function GlobeStayStrip({
             tripcomHref={tripcomListMoreUrl}
             tripcomTarget={tripcomLinkTarget}
             tripcomRel={tripcomLinkRel}
+            onPartnerBookingClick={trackStayPartnerBooking}
           />
         )}
         {showAgencyAlwaysFooter ? (
@@ -1931,6 +2046,7 @@ export default function GlobeStayStrip({
         location={location}
         onSwitchToTour={onSwitchToTour}
         showPeerTourCta={showPeerTourCta}
+        onPartnerBookingClick={trackStayPartnerBooking}
       />
     </div>
   );
@@ -2074,6 +2190,7 @@ export default function GlobeStayStrip({
                     flightAdultCount={guests.adultCount}
                     flightChildCount={guests.childCount}
                     naverMapUrl={naverNearbyStayUrl}
+                    onPartnerBookingClick={trackStayPartnerBooking}
                   />
                   <StayListPartnerNotice theme="dark" />
                   <div
@@ -2090,6 +2207,7 @@ export default function GlobeStayStrip({
                       imageClassName={
                         MOBILE_GRID_IMAGE[mobileGridCols] || MOBILE_GRID_IMAGE[2]
                       }
+                      onPartnerBookingClick={trackStayPartnerBooking}
                     />
                   </div>
                   <StayListLoadMore
@@ -2106,6 +2224,7 @@ export default function GlobeStayStrip({
                       ctaClassName={tripcomLowCtaMobileClass}
                       agencyProfile={stayAgencyProfile}
                       moreWithDateChange={Boolean(mrtListMeta?.moreWithDateChange)}
+                      onPartnerBookingClick={trackStayPartnerBooking}
                     />
                   ) : (
                     <StayMrtMoreFooter
@@ -2114,6 +2233,7 @@ export default function GlobeStayStrip({
                       tripcomTarget={tripcomLinkTarget}
                       tripcomRel={tripcomLinkRel}
                       compact
+                      onPartnerBookingClick={trackStayPartnerBooking}
                     />
                   )}
                   {showAgencyAlwaysFooter ? (
@@ -2133,6 +2253,7 @@ export default function GlobeStayStrip({
                 onSwitchToTour={onSwitchToTour}
                 showPeerTourCta={showPeerTourCta}
                 compact
+                onPartnerBookingClick={trackStayPartnerBooking}
               />
             </div>
             <button
