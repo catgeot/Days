@@ -313,6 +313,22 @@ assert.deepEqual(enRootHead.canonicals, ['https://www.gateo.kr/place/paris?lang=
 const blog = await runMiddleware('/blog/e/paris-travelogue', GOOGLEBOT);
 assert.equal(headFields(blog.body).canonicals[0], 'https://www.gateo.kr/blog/e/paris-travelogue', 'blog canonical unchanged');
 
+const homeBot = await runMiddleware('/', GOOGLEBOT);
+assert.equal(homeBot.passThrough, false, 'home crawler injects');
+assert.equal(
+  headFields(homeBot.body).title,
+  'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문',
+  'home KO crawler title is brand-first',
+);
+const homeEnBot = await runMiddleware('/?lang=en', GOOGLEBOT);
+assert.equal(
+  headFields(homeEnBot.body).title,
+  'GATEO | Every destination in the world, the first door to start your trip',
+  'home EN crawler title is brand-first',
+);
+const exploreBot = await runMiddleware('/explore', GOOGLEBOT);
+assert.ok(/ \| GATEO$/.test(headFields(exploreBot.body).title), 'explore hub keeps suffix GATEO title');
+
 const WORLD_EVENT_SAMPLES = [
   '/world-events/vienna-staatsoper-season-2026',
   '/world-events/edinburgh-fringe-2026',
