@@ -84,6 +84,11 @@ export const GATEO_ENV_FLAG_NAMES = {
   PLACE_BOOKING_CLICK: 'VITE_GATEO_PLACE_BOOKING_CLICK',
   /** «같이 갈 사람에게 보내기» on festival detail and place pages. Default off. */
   SHARE_TO_FRIEND: 'VITE_GATEO_SHARE_TO_FRIEND',
+  /**
+   * Place page floating toolbar (share · logbook · distance · home · ⋯). Default off.
+   * Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_FLOATING_TOOLBAR=1`.
+   */
+  FLOATING_TOOLBAR: 'VITE_GATEO_FLOATING_TOOLBAR',
 };
 
 /**
@@ -131,6 +136,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_TRIP_WINDOW_PERSIST: () => import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST,
   VITE_GATEO_PLACE_BOOKING_CLICK: () => import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK,
   VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
+  VITE_GATEO_FLOATING_TOOLBAR: () => import.meta.env.VITE_GATEO_FLOATING_TOOLBAR,
 };
 
 /** @param {string} name */
@@ -549,6 +555,11 @@ export function isGateoPlaceBookingClickEnabled() {
 /** Share-to-friend button. Default off. Only `VITE_GATEO_SHARE_TO_FRIEND=1` enables it. */
 export function isGateoShareToFriendEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SHARE_TO_FRIEND);
+}
+
+/** Place floating toolbar. Default off. Preview builds bake the flag on. */
+export function isGateoFloatingToolbarEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.FLOATING_TOOLBAR);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

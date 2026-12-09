@@ -40,7 +40,10 @@ import StockPhotoCreditLine from '../common/StockPhotoCreditLine';
 import { isPlaceGalleryPhotoCreditEnabled } from '../../../utils/placeGalleryPhotoCreditFlag';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import ShareToFriendButton from '../../../shared/share/ShareToFriendButton.jsx';
-import { isGateoShareToFriendEnabled } from '../../../shared/gateoFeatureFlags.js';
+import {
+  isGateoFloatingToolbarEnabled,
+  isGateoShareToFriendEnabled,
+} from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceGalleryOverviewHydration } from '../hooks/usePlaceGalleryOverviewHydration';
 import { shouldShowMobileGalleryOverviewSection } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
@@ -1545,7 +1548,7 @@ const PlaceGalleryView = React.memo(({
             }`}
           >
 
-          {isGateoShareToFriendEnabled() ? (
+          {isGateoShareToFriendEnabled() && !isGateoFloatingToolbarEnabled() ? (
             <div className={`px-6 pb-1 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}>
               <ShareToFriendButton
                 surface="place"

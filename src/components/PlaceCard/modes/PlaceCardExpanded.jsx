@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PlaceChatPanel from '../panels/PlaceChatPanel';
@@ -21,7 +22,11 @@ import {
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { decodeHtmlEntities } from '../../../utils/decodeHtmlEntities';
 import { placePathSuffixForMediaMode, expandedMediaModesIncludingWorldEvents, mediaModeFromPathname } from '../common/placeMediaTabRoutes';
-import { isGateoPlaceWorldEventsTabEnabled } from '../../../shared/gateoFeatureFlags';
+import {
+  isGateoFloatingToolbarEnabled,
+  isGateoPlaceWorldEventsTabEnabled,
+} from '../../../shared/gateoFeatureFlags';
+import PlaceFloatingToolbar from '../common/PlaceFloatingToolbar';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { usePlaceTabView } from '../../../shared/analytics/placeTabView.js';
 
@@ -245,6 +250,24 @@ const PlaceCardExpanded = React.memo(({ location, isBookmarked, onClose, onOpenM
 
   usePlaceTabView(location, mediaMode);
 
+  const floatingToolbarOn = isGateoFloatingToolbarEnabled();
+  const showFloatingToolbar =
+    floatingToolbarOn &&
+    !galleryData.selectedImg &&
+    !isFullScreen &&
+    !isMooniChatOpen;
+
+  const handleGoHome = useCallback(() => {
+    if (onGoHome) {
+      onGoHome();
+      return;
+    }
+    navigate('/');
+  }, [navigate, onGoHome]);
+
+  const placeId = getPlaceUrlParam(location);
+  const floatingPageType = mediaMode === 'PLANNER' ? 'planner' : 'place';
+
   return (
     <div ref={containerRef} className="fixed inset-0 z-[100] bg-black/95 flex flex-col lg:flex-row p-0 lg:p-6 gap-0 lg:gap-6 animate-fade-in overflow-hidden font-sans overscroll-none">
       <PlaceChatPanel
@@ -318,6 +341,19 @@ const PlaceCardExpanded = React.memo(({ location, isBookmarked, onClose, onOpenM
           onClose={() => setTripLinkModalPkg(null)}
         />
       )}
+
+      {showFloatingToolbar &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <PlaceFloatingToolbar
+            location={location}
+            placeId={placeId}
+            pageType={floatingPageType}
+            onGoHome={handleGoHome}
+            isMooniChatOpen={isMooniChatOpen}
+          />,
+          document.body,
+        )}
     </div>
   );
 });

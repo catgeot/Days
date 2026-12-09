@@ -29,7 +29,7 @@ function boxesOverlap(a, b, tolerance = 1) {
   );
 }
 
-async function collectChromeBoxes(page, locale) {
+async function collectChromeBoxes(page, locale, { includeHome = true } = {}) {
   const bookmark =
     locale === 'mobile'
       ? page.getByTestId('place-header-bookmark').locator('button').first()
@@ -37,11 +37,13 @@ async function collectChromeBoxes(page, locale) {
 
   const targets = {
     back: page.getByRole('button', { name: /뒤로|Back/i }).first(),
-    home: page.getByRole('button', { name: /홈|Home/i }).first(),
     bookmark,
     mooni: page.locator('.place-header-mooni-btn').first(),
     planner: page.getByRole('button', { name: /플래너|Planner|갤러리|Gallery/i }).first(),
   };
+  if (includeHome) {
+    targets.home = page.getByRole('button', { name: /홈|Home/i }).first();
+  }
 
   const boxes = {};
   for (const [key, locator] of Object.entries(targets)) {
@@ -93,3 +95,25 @@ for (const place of PLACES) {
     }
   }
 }
+
+test.describe('@floating-toolbar-on', () => {
+  for (const place of PLACES) {
+    for (const viewport of VIEWPORTS) {
+      test(`${place.path} @${viewport.width} — toolbar does not overlap MOONi`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(`${place.path}?lang=ko`, { waitUntil: 'domcontentloaded' });
+        await expect(page.getByTestId('place-floating-toolbar')).toBeVisible({ timeout: 60_000 });
+        const bookmarkMode = viewport.width < 1024 ? 'mobile' : 'desktop';
+        const boxes = await collectChromeBoxes(page, bookmarkMode, { includeHome: false });
+        const toolbar = await page.getByTestId('place-floating-toolbar').boundingBox();
+        expect(toolbar).toBeTruthy();
+        for (const [key, box] of Object.entries(boxes)) {
+          expect(
+            boxesOverlap(toolbar, box),
+            `toolbar overlaps ${key}`,
+          ).toBe(false);
+        }
+      });
+    }
+  }
+});
