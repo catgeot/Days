@@ -86,7 +86,9 @@ async function runMiddleware(path, ua) {
   return {
     passThrough: false,
     status: res.status,
+    location: res.headers.get('location'),
     xCrawlerMeta: res.headers.get('x-crawler-meta'),
+    xRobots: res.headers.get('x-robots-tag'),
     xSource: res.headers.get('x-crawler-meta-source'),
     robots: html.match(/<meta name="robots" content="([^"]+)"/i)?.[1] || null,
     canonical: html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1] || null,
@@ -97,7 +99,11 @@ async function runMiddleware(path, ua) {
 
 for (const path of PLACE_PATHS) {
   const out = await runMiddleware(path, GOOGLEBOT);
-  if (!out.passThrough) {
+  if (path.includes('this-slug-does-not-exist-zz')) {
+    assert.equal(out.status, 404, `${path} unknown place is 404`);
+    assert.ok(out.robots?.includes('noindex'), `${path} meta noindex`);
+    assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
+  } else if (!out.passThrough) {
     assert.notEqual(out.status, 404, `${path} crawler not 404`);
     assert.ok(!out.robots?.includes('noindex'), `${path} no noindex`);
   }
@@ -117,7 +123,9 @@ for (const path of EDITORIAL_PATHS) {
     assert.equal(out.canonical, `https://www.gateo.kr/blog/e/${LIVE_ONLY_SLUG}`);
     assert.ok(out.body.includes('빌드 후 새 글'), `${path} post title in html`);
   } else {
-    assert.equal(out.passThrough, true, `${path} unknown editorial passes through`);
+    assert.equal(out.status, 404, `${path} unknown editorial is 404`);
+    assert.ok(out.robots?.includes('noindex'), `${path} meta noindex`);
+    assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
   }
 }
 
@@ -285,8 +293,9 @@ for (const suffix of PLACE_TAB_SUFFIXES) {
 for (const suffix of ['/reviews', '/video', '/events']) {
   const path = `/place/this-slug-does-not-exist-zz${suffix}`;
   const out = await runMiddleware(path, GOOGLEBOT);
-  assert.equal(out.passThrough, true, `${path} unknown place passes through`);
-  assert.equal(isCrawlerSoft404Path(path), false, `${path} not a soft 404`);
+  assert.equal(out.status, 404, `${path} unknown place is 404`);
+  assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
+  assert.equal(isCrawlerSoft404Path(path), true, `${path} confirmed missing place`);
 }
 
 for (const suffix of ['', '/reviews', '/video', '/events']) {

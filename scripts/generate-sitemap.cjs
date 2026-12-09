@@ -79,7 +79,7 @@ function shouldIncludeHreflang(path) {
 /** 국내 투톱·테마 허브 (src/i18n/seoUrls.js I18N_HUB_PATHS · vite.config koreaRoutes 레거시와 동기) */
 const koreaHubRoutes = [
   { path: '/korea', changefreq: 'daily', priority: '0.95' },
-  { path: '/korea/theme', changefreq: 'weekly', priority: '0.85' },
+  // /korea/theme is a 308 to /korea/theme/scenic — keep it out of the sitemap.
   { path: '/korea/theme/scenic', changefreq: 'daily', priority: '0.95' },
   { path: '/korea/theme/courses', changefreq: 'weekly', priority: '0.7' },
 ];
@@ -162,7 +162,8 @@ function generateSitemap() {
 
   // 카테고리별 탐색 페이지
   const continents = ['asia', 'europe', 'north_america', 'south_america', 'oceania', 'africa'];
-  const categories = ['paradise', 'culture', 'urban', 'nature', 'adventure'];
+  // adventure/culture/nature/urban 308 to the same continent's paradise.
+  const categories = ['paradise'];
 
   continents.forEach(continent => {
     categories.forEach(category => {

@@ -73,7 +73,7 @@ const hubOutFile = join(root, 'src/edge/crawlerHubMeta.generated.js');
 const TABS = ['gallery', 'planner', 'wiki'];
 const LOCALES = ['ko', 'en'];
 /** Hub crawler paths — sync with resolveCrawlerMeta HUB_PATHS + middleware matcher (#15·#16). */
-const HUB_PATHS = ['/', '/korea', '/korea/theme/scenic', '/explore', '/blog', '/blog/curation', '/world-events'];
+const HUB_PATHS = ['/', '/korea', '/korea/theme/scenic', '/korea/theme/courses', '/explore', '/blog', '/blog/curation', '/world-events'];
 
 const HUB_LOCALE_KEYS = {
   '/': {
@@ -90,6 +90,11 @@ const HUB_LOCALE_KEYS = {
   '/korea/theme/scenic': {
     title: 'korea.theme.scenicTitle',
     description: 'korea.theme.scenicSeoDescription',
+    keywords: 'seo.defaultKeywords',
+  },
+  '/korea/theme/courses': {
+    title: 'korea.theme.courses.seoTitle',
+    description: 'korea.theme.courses.seoDescription',
     keywords: 'seo.defaultKeywords',
   },
   '/explore': {
@@ -118,7 +123,7 @@ const HUB_LOCALE_KEYS = {
 const crawlerSpots = TRAVEL_SPOTS.filter((s) => s?.slug).sort((a, b) =>
   String(a.slug).localeCompare(String(b.slug)),
 );
-const EXPECTED_TRAVEL_SPOT_COUNT = 274;
+const EXPECTED_TRAVEL_SPOT_COUNT = 275;
 
 const t = (key, opts = {}) => {
   if (key === 'place.fallback.destination') return 'Destination';
