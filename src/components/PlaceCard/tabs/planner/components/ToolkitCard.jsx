@@ -211,7 +211,12 @@ const ToolkitCard = ({
                 <FerryBookingWidget location={location} aiFerryData={data} />
             )}
             {type === 'airport_transfer' && (
-                <KlookCarBannerWidget targetUrl={klookCarBannerSearchUrl} />
+                <KlookCarBannerWidget
+                    targetUrl={klookCarBannerSearchUrl}
+                    location={location}
+                    eventTripWindow={eventTripWindow}
+                    bookingService="transfer"
+                />
             )}
             {type === 'map_poi' && (
                 useMrtTna

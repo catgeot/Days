@@ -134,3 +134,21 @@ test('flag wiring in vite config and register-src-esm', () => {
   assert.match(register, /VITE_GATEO_PLACE_BOOKING_CLICK/);
   assert.match(read('src/shared/gateoFeatureFlags.js'), /isGateoPlaceBookingClickEnabled/);
 });
+
+test('QA paths wire TourCardBookingLink and Klook planner transfer tracking', () => {
+  const tourCard = read('src/shared/affiliate/TourCardBookingLink.jsx');
+  assert.match(tourCard, /onPartnerClick/);
+  const mrtWidget = read('src/components/PlaceCard/tabs/planner/components/MrtTnaActivitiesWidget.jsx');
+  assert.match(mrtWidget, /TourCardBookingLink/);
+  assert.match(mrtWidget, /trackPlaceBookingClick\(/);
+  assert.match(mrtWidget, /service: 'tour'/);
+  const globeTour = read('src/pages/Home/components/GlobeTourStrip.jsx');
+  assert.match(globeTour, /partnerBookingPlacement=\{PLACE_BOOKING_PLACEMENTS\.place_summary_modal\}/);
+  const klookCar = read('src/components/PlaceCard/tabs/planner/components/KlookCarBannerWidget.jsx');
+  assert.match(klookCar, /trackPlaceBookingClick\(/);
+  assert.match(klookCar, /provider: 'klook'/);
+  assert.match(klookCar, /bookingPlacement/);
+  const toolkit = read('src/components/PlaceCard/tabs/planner/components/ToolkitCard.jsx');
+  assert.match(toolkit, /type === 'airport_transfer'/);
+  assert.match(toolkit, /bookingService="transfer"/);
+});

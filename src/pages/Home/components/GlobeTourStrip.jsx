@@ -518,6 +518,7 @@ export default function GlobeTourStrip({
             };
           });
         }}
+        partnerBookingPlacement={PLACE_BOOKING_PLACEMENTS.place_summary_modal}
       />
     ) : (
       <GetYourGuideActivitiesWidget

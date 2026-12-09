@@ -10,6 +10,10 @@ import {
     KLOOK_CAR_BANNER_MOBILE_WIDTH,
 } from './klookBannerLayout';
 import { useKlookPlannerBannerDimensions } from './useKlookPlannerBannerDimensions';
+import {
+    PLACE_BOOKING_PLACEMENTS,
+    trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 
 const KLOOK_WIDGET_SCRIPT_SRC = 'https://affiliate.klook.com/widget/fetch-iframe-init.js';
 const KLOOK_IFRAME_INIT_SCRIPT_KEYWORD = '/widget/iframe/iframe-init-';
@@ -42,8 +46,12 @@ const KlookCarBannerWidget = ({
     className = 'mt-3',
     targetUrl = 'https://www.klook.com/?aid=118544',
     footerHint,
+    location = null,
+    eventTripWindow = null,
+    bookingService = 'transfer',
+    bookingPlacement = PLACE_BOOKING_PLACEMENTS.place_planner,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { locale } = useLocale();
     const resolvedFooterHint = footerHint ?? t('place.planner.banners.klookCar.footerHint');
     const responsiveDims = useKlookPlannerBannerDimensions('car');
@@ -156,6 +164,18 @@ const KlookCarBannerWidget = ({
                     rel="noopener noreferrer"
                     aria-label={t('place.planner.banners.klookCar.ariaOpen')}
                     className="pointer-events-auto absolute inset-0 z-20"
+                    onClick={() => {
+                        trackPlaceBookingClick({
+                            placeSlug: location?.slug,
+                            service: bookingService,
+                            provider: 'klook',
+                            placement: bookingPlacement,
+                            hasDates: Boolean(eventTripWindow?.checkIn && eventTripWindow?.checkOut),
+                            priceShown: false,
+                            uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+                            url: targetUrl,
+                        });
+                    }}
                 />
             </div>
             {resolvedFooterHint ? (
