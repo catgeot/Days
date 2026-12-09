@@ -10,18 +10,13 @@ export function getEditorialSupabaseConfig() {
 }
 
 /**
- * Live published-row lookup.
- * `missing` is only a confirmed empty 200. Timeout, non-200, or no config is `unknown`
- * so a new post is not 404'd when the read fails.
- *
  * @param {string} slug
  * @param {{ timeoutMs?: number, fetchImpl?: typeof fetch }} [options]
- * @returns {Promise<{ state: 'found' | 'missing' | 'unknown', row: object | null }>}
  */
-export async function fetchPublishedEditorialLookup(slug, options = {}) {
-  if (!isEditorialSlugSafe(slug)) return { state: 'missing', row: null };
+export async function fetchPublishedEditorialBySlug(slug, options = {}) {
+  if (!isEditorialSlugSafe(slug)) return null;
   const cfg = getEditorialSupabaseConfig();
-  if (!cfg) return { state: 'unknown', row: null };
+  if (!cfg) return null;
 
   const select = 'slug,title,dek,content,images,disclosure_badge,published_at,place_slug,locale';
   const endpoint =
@@ -37,24 +32,13 @@ export async function fetchPublishedEditorialLookup(slug, options = {}) {
       headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` },
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return { state: 'unknown', row: null };
+    if (!res.ok) return null;
     const rows = await res.json();
-    if (!Array.isArray(rows)) return { state: 'unknown', row: null };
-    if (!rows[0]?.slug) return { state: 'missing', row: null };
-    if (!rows[0]?.title) return { state: 'unknown', row: null };
-    return { state: 'found', row: rows[0] };
+    if (!Array.isArray(rows) || !rows[0]?.slug || !rows[0]?.title) return null;
+    return rows[0];
   } catch {
-    return { state: 'unknown', row: null };
+    return null;
   }
-}
-
-/**
- * @param {string} slug
- * @param {{ timeoutMs?: number, fetchImpl?: typeof fetch }} [options]
- */
-export async function fetchPublishedEditorialBySlug(slug, options = {}) {
-  const lookup = await fetchPublishedEditorialLookup(slug, options);
-  return lookup.state === 'found' ? lookup.row : null;
 }
 
 /**

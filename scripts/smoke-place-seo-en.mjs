@@ -213,13 +213,8 @@ assert(
   'sitemap explore has hreflang en',
 );
 assert(
-  !sitemap.includes('<loc>https://www.gateo.kr/korea/theme</loc>') &&
-    !sitemap.includes('href="https://www.gateo.kr/korea/theme?lang=en"'),
-  'sitemap omits /korea/theme (308 to scenic)',
-);
-assert(
-  sitemap.includes('href="https://www.gateo.kr/korea/theme/scenic?lang=en"'),
-  'sitemap korea/theme/scenic has hreflang en',
+  sitemap.includes('href="https://www.gateo.kr/korea/theme?lang=en"'),
+  'sitemap korea/theme has hreflang en',
 );
 assert(
   sitemap.includes('href="https://www.gateo.kr/korea/theme/courses?lang=en"'),

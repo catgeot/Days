@@ -50,10 +50,6 @@ function buildLegacyMishealPin(placeId, row) {
   };
 }
 
-export function listLegacyMishealPlaceSlugs() {
-  return Object.keys(LEGACY_MISHEAL_PLACES);
-}
-
 /** Latin legacy mis-heal slug only (woljeong-ri, seolma-ri, …). */
 export function resolveLegacyMishealPlace(slug) {
   const raw = String(slug ?? '').trim();
