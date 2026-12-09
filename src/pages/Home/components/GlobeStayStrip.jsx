@@ -20,6 +20,13 @@ import {
 } from 'lucide-react';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
+import { isGateoTripWindowPersistEnabled } from '../../../shared/gateoFeatureFlags.js';
+import {
+  readStaySortMode,
+  readTripWindow,
+  writeStaySortMode,
+  writeTripWindow,
+} from '../../../shared/tripWindowStore.js';
 import { buildServiceModalOpenEvent } from '../../../shared/serviceRegion/serviceRegionSearchModel.js';
 import { useServiceModalEscapeClose } from '../../../shared/serviceRegion/useServiceModalEscapeClose.js';
 import { getPlaceStayLodgingGuidance } from '../../../data/placeStayLodgingGuidance.js';
@@ -1257,9 +1264,27 @@ export default function GlobeStayStrip({
   /** Edge 응답 region·usedKeyword — MRT 사이트 목록 딥링크용 */
   const [mrtListMeta, setMrtListMeta] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | loading | ready | empty | error
-  const [stayDates, setStayDates] = useState(() => defaultMrtStayDates());
-  const [guests, setGuests] = useState(() => normalizeMrtGuestCounts(2, 0));
-  const [sortMode, setSortMode] = useState('recommended');
+  const [stayDates, setStayDates] = useState(() => {
+    const stored = readTripWindow();
+    if (stored) {
+      return { checkIn: stored.checkIn, checkOut: stored.checkOut };
+    }
+    return defaultMrtStayDates();
+  });
+  const [guests, setGuests] = useState(() => {
+    const stored = readTripWindow();
+    if (stored) {
+      return normalizeMrtGuestCounts(stored.adults, stored.children);
+    }
+    return normalizeMrtGuestCounts(2, 0);
+  });
+  const initialSlugForSort = location?.slug
+    ? String(location.slug).trim().toLowerCase()
+    : '';
+  const [sortMode, setSortMode] = useState(
+    () => readStaySortMode(initialSlugForSort) || 'recommended',
+  );
+  const bookingRestoreTrackedRef = useRef(false);
   /** 정렬된 전체 중 노출 개수 — 더보기로 PAGE_SIZE씩 증가 */
   const [visibleCount, setVisibleCount] = useState(MRT_STAY_PAGE_SIZE);
   /** 모바일 목록 열 — 2(기본) | 1 */
@@ -1321,13 +1346,31 @@ export default function GlobeStayStrip({
     setItems(null);
     setMrtListMeta(null);
     setStatus('idle');
-    setStayDates(defaultMrtStayDates());
-    setGuests(normalizeMrtGuestCounts(2, 0));
-    setSortMode('recommended');
+    if (isGateoTripWindowPersistEnabled()) {
+      setSortMode(readStaySortMode(slug) || 'recommended');
+    } else {
+      setSortMode('recommended');
+    }
     setVisibleCount(MRT_STAY_PAGE_SIZE);
     fetchedKeyRef.current = '';
     inflightKeyRef.current = '';
-  }, [placeKey]);
+  }, [placeKey, slug]);
+
+  useEffect(() => {
+    if (bookingRestoreTrackedRef.current || !isGateoTripWindowPersistEnabled()) return;
+    const stored = readTripWindow();
+    if (!stored) return;
+    bookingRestoreTrackedRef.current = true;
+    const ageMin = Math.max(
+      0,
+      Math.floor((Date.now() - stored.updatedAt) / 60000),
+    );
+    trackEvent('booking_condition_restore', {
+      service: 'stay',
+      slug: slug || undefined,
+      age_min: ageMin,
+    });
+  }, [slug]);
 
   useEffect(() => {
     if (!expanded) setListFullscreen(false);
@@ -1499,9 +1542,24 @@ export default function GlobeStayStrip({
       }
       return nextGuests;
     });
+    writeTripWindow({
+      checkIn: dates.checkIn,
+      checkOut: dates.checkOut,
+      adults: nextGuests.adultCount,
+      children: nextGuests.childCount,
+    });
     fetchedKeyRef.current = '';
     inflightKeyRef.current = '';
   }, []);
+
+  const handleSortModeChange = useCallback(
+    (mode) => {
+      const next = String(mode || '').trim() || 'recommended';
+      setSortMode(next);
+      writeStaySortMode(slug, next);
+    },
+    [slug],
+  );
 
   const loadMoreStays = useCallback(() => {
     setVisibleCount((prev) => prev + MRT_STAY_PAGE_SIZE);
@@ -1776,7 +1834,7 @@ export default function GlobeStayStrip({
         <StayListToolbar
           count={listTotalCount}
           sortMode={sortMode}
-          onSortChange={setSortMode}
+          onSortChange={handleSortModeChange}
           listUrl={mrtStayListUrl}
           densityVariant="desktop"
           densityValue={desktopGridDensity}
@@ -2005,7 +2063,7 @@ export default function GlobeStayStrip({
                   <StayListToolbar
                     count={listTotalCount}
                     sortMode={sortMode}
-                    onSortChange={setSortMode}
+                    onSortChange={handleSortModeChange}
                     listUrl={mrtStayListUrl}
                     densityVariant="mobile"
                     densityValue={mobileGridCols}

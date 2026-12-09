@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, ArrowRight, Plane, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,6 +19,9 @@ import {
 import { searchFlightOriginHubs } from '../../../../../pages/Home/lib/flightCinemaOriginSearch';
 import { hasCompleteFlightDates } from '../../../../../utils/tripcomFlightDateRange';
 import TripcomFlightDateRangeCalendar from './TripcomFlightDateRangeCalendar';
+import { isGateoTripWindowPersistEnabled } from '../../../../../shared/gateoFeatureFlags.js';
+import { readTripWindow, writeTripWindow } from '../../../../../shared/tripWindowStore.js';
+import { trackEvent } from '../../../../../shared/analytics/trackEvent.js';
 
 function AirportSlot({
     label,
@@ -119,8 +122,20 @@ const TripcomFlightNativeSearch = ({
     );
     const [arrive, setArrive] = useState(() => defaultArrival || '');
     const [tripType, setTripType] = useState('RT');
-    const [ddate, setDdate] = useState(departDate || '');
-    const [rdate, setRdate] = useState(returnDate || '');
+    const [ddate, setDdate] = useState(() => {
+        const propDepart = String(departDate || '').trim();
+        const propReturn = String(returnDate || '').trim();
+        if (propDepart) return propDepart;
+        if (!isGateoTripWindowPersistEnabled()) return '';
+        return readTripWindow()?.checkIn || '';
+    });
+    const [rdate, setRdate] = useState(() => {
+        const propReturn = String(returnDate || '').trim();
+        if (propReturn) return propReturn;
+        if (!isGateoTripWindowPersistEnabled()) return '';
+        return readTripWindow()?.checkOut || '';
+    });
+    const bookingRestoreTrackedRef = useRef(false);
     const [calendarOpenSignal, setCalendarOpenSignal] = useState(0);
     const linkTarget = getPartnerLinkTarget();
     const isRoundTrip = tripType === 'RT';
@@ -131,6 +146,26 @@ const TripcomFlightNativeSearch = ({
             setArrive((current) => current || defaultArrival);
         }
     }, [defaultArrival]);
+
+    useEffect(() => {
+        if (bookingRestoreTrackedRef.current || !isGateoTripWindowPersistEnabled()) return;
+        const propDepart = String(departDate || '').trim();
+        const propReturn = String(returnDate || '').trim();
+        const usedStoredDepart = !propDepart && Boolean(ddate);
+        const usedStoredReturn =
+            tripType === 'RT' && !propReturn && Boolean(rdate);
+        if (!usedStoredDepart && !usedStoredReturn) return;
+        const stored = readTripWindow();
+        if (!stored) return;
+        bookingRestoreTrackedRef.current = true;
+        const slug = location?.slug ? String(location.slug).trim().toLowerCase() : undefined;
+        const ageMin = Math.max(0, Math.floor((Date.now() - stored.updatedAt) / 60000));
+        trackEvent('booking_condition_restore', {
+            service: 'flight',
+            slug,
+            age_min: ageMin,
+        });
+    }, [departDate, returnDate, ddate, rdate, tripType, location?.slug]);
 
     const handleSwap = () => {
         if (!arrive) return;
@@ -254,6 +289,12 @@ const TripcomFlightNativeSearch = ({
                     onChange={({ ddate: nextDepart, rdate: nextReturn }) => {
                         setDdate(nextDepart);
                         setRdate(nextReturn);
+                        if (nextDepart) {
+                            writeTripWindow({
+                                checkIn: nextDepart,
+                                checkOut: nextReturn || nextDepart,
+                            });
+                        }
                     }}
                 />
 
