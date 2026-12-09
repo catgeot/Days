@@ -8,6 +8,7 @@ import {
 import { isPlaceRootAliasTab } from '../shared/seo/placeCanonicalPath.js';
 import { applyCrawlerSearchIntent } from './crawlerSearchIntentOverrides.js';
 import { buildPlaceBaseDescription } from './placeMetaDescription.js';
+import { isConfirmedMissingPlaceSlug } from './publishedPlaceSlugs.js';
 import { resolveWorldEventCrawlerMeta } from './worldEventCrawlerMeta.js';
 
 const SITE_ORIGIN = 'https://www.gateo.kr';
@@ -59,7 +60,16 @@ function placeBaseTitle(placeName, locale) {
 }
 
 const PLACE_TABS = new Set(['gallery', 'planner', 'wiki']);
-const HUB_PATHS = new Set(['/', '/korea', '/korea/theme/scenic', '/explore', '/blog', '/blog/curation', '/world-events']);
+const HUB_PATHS = new Set([
+  '/',
+  '/korea',
+  '/korea/theme/scenic',
+  '/korea/theme/courses',
+  '/explore',
+  '/blog',
+  '/blog/curation',
+  '/world-events',
+]);
 
 function normalizePath(pathname) {
   const raw = String(pathname || '').trim();
@@ -209,9 +219,14 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
   return null;
 }
 
-/** Always false: /place passes through when meta missing; unknown /blog/e passes through (SPA) so new posts are not 404 before SSOT sync. */
-export function isCrawlerSoft404Path() {
-  return false;
+/**
+ * Sync place check only. Blog slugs are decided live in middleware so a post
+ * published after the build is not marked missing here.
+ */
+export function isCrawlerSoft404Path(pathname) {
+  const parsed = parseCrawlerPath(pathname);
+  if (!parsed || (parsed.kind !== 'place-base' && parsed.kind !== 'place-tab')) return false;
+  return isConfirmedMissingPlaceSlug(parsed.slug);
 }
 
 export function buildCrawlerSoft404Meta(pathname, locale = 'ko') {
@@ -247,6 +262,7 @@ export function getCrawlerMetaKind(pathname) {
     if (parsed.path === '/') return 'home';
     if (parsed.path === '/korea') return 'korea';
     if (parsed.path === '/korea/theme/scenic') return 'scenic';
+    if (parsed.path === '/korea/theme/courses') return 'courses';
     if (parsed.path === '/explore') return 'explore';
     if (parsed.path === '/blog') return 'blog';
     if (parsed.path === '/blog/curation') return 'curation';
