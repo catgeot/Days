@@ -9,6 +9,11 @@ import {
   openFestivalNearbyStep,
   scrollNearScenicMoreIntoView,
 } from './festival-nearby-sights-step-helpers.js';
+import {
+  assertNearbyMoreButtonBeforeBundles,
+  assertNoOrphanNearbyDistanceLabels,
+  expandNearbySightsFully,
+} from './festival-nearby-layout-assertions.js';
 
 const OUT = '/opt/cursor/artifacts/festival-nearby-sights-step';
 mkdirSync(OUT, { recursive: true });
@@ -120,6 +125,22 @@ for (const viewport of VIEWPORTS) {
         { timeout: 15_000 },
       );
       await shotSection(page, `hampyeong-near-after-${viewport.suffix}.png`, viewport);
+    });
+  });
+}
+
+for (const variant of ['wonju', 'hwacheon', 'donghae']) {
+  test.describe(`주변 볼거리 레이아웃 — list ${variant}`, () => {
+    test('더보기는 번들 행 위 · 빈 거리 라벨 없음(접기~전체)', async ({ page, context }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const row = await installFestivalNearbySightsStepFixtures(context, variant);
+      await openFestivalNearbyStep(page, row.id);
+      await assertNoOrphanNearbyDistanceLabels(page);
+      await assertNearbyMoreButtonBeforeBundles(page);
+      const expanded = await expandNearbySightsFully(page);
+      if (expanded.total >= 8) {
+        expect(expanded.visible).toBe(expanded.total);
+      }
     });
   });
 }

@@ -16,6 +16,13 @@ import { nearbySightStableKey } from '../lib/festivalNearbySights.js';
 
 const BAND_KEYS = ['walk', 'drive', 'far'];
 
+function nearbyGroupHasVisibleSpot(group, hiddenSpotKeys) {
+  if (group.kind === 'heading') return true;
+  return (group.items || []).some(
+    (spot) => !hiddenSpotKeys?.has(nearbySightStableKey(spot)),
+  );
+}
+
 /**
  * @param {{
  *   sectionId: string,
@@ -31,6 +38,7 @@ const BAND_KEYS = ['walk', 'drive', 'far'];
  *   hiddenSpotKeys?: Set<string>,
  *   expandedBundleIds?: Set<string>,
  *   onToggleBundle?: (listId: string) => void,
+ *   afterGeneralSlot?: React.ReactNode,
  * }} props
  */
 export default function FestivalNearbyCardsSection({
@@ -47,6 +55,7 @@ export default function FestivalNearbyCardsSection({
   hiddenSpotKeys,
   expandedBundleIds,
   onToggleBundle,
+  afterGeneralSlot = null,
 }) {
   const { t } = useTranslation();
   const [highlightBand, setHighlightBand] = useState(null);
@@ -96,6 +105,21 @@ export default function FestivalNearbyCardsSection({
 
   const flatItems = useMemo(() => flattenNearbyDisplayGroups(displayGroups), [displayGroups]);
   const summary = useMemo(() => summarizeNearbyListItems(flatItems), [flatItems]);
+  const headingGroupIndex = useMemo(
+    () => displayGroups.findIndex((group) => group.kind === 'heading'),
+    [displayGroups],
+  );
+  const generalDisplayGroups = useMemo(
+    () =>
+      headingGroupIndex < 0
+        ? displayGroups
+        : displayGroups.slice(0, headingGroupIndex),
+    [displayGroups, headingGroupIndex],
+  );
+  const bundleDisplayGroups = useMemo(
+    () => (headingGroupIndex < 0 ? [] : displayGroups.slice(headingGroupIndex)),
+    [displayGroups, headingGroupIndex],
+  );
 
   if (!flatItems.length) return null;
 
@@ -183,7 +207,20 @@ export default function FestivalNearbyCardsSection({
       </div>
 
       <div className="space-y-4" aria-label={ariaLabel}>
-        {displayGroups.map((group) => {
+        {[...generalDisplayGroups, '__slot__', ...bundleDisplayGroups].map((group) => {
+          if (group === '__slot__') {
+            return afterGeneralSlot ? (
+              <div key="nearby-after-general-slot" className="[overflow-anchor:none]">
+                {afterGeneralSlot}
+              </div>
+            ) : null;
+          }
+          if (
+            group.kind === 'distance' &&
+            !nearbyGroupHasVisibleSpot(group, hiddenSpotKeys)
+          ) {
+            return null;
+          }
           const groupBand = group.kind === 'distance' ? group.band : null;
           const highlighted =
             highlightBand &&

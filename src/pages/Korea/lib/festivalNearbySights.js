@@ -93,6 +93,22 @@ function parseNearbySightBlockSegments(blocks) {
   return { general, groups };
 }
 
+/**
+ * Split blocks into distance-sorted general rows vs named bundle (heading) tail.
+ * @param {Array<{ kind: string, spot?: object, title?: string, listId?: string, venueNote?: string }>} blocks
+ */
+export function splitNearbySightBlocksAtBundles(blocks) {
+  const src = Array.isArray(blocks) ? blocks : [];
+  const idx = src.findIndex((block) => block?.kind === 'heading');
+  if (idx < 0) {
+    return { generalBlocks: src, bundleBlocks: [] };
+  }
+  return {
+    generalBlocks: src.slice(0, idx),
+    bundleBlocks: src.slice(idx),
+  };
+}
+
 function stabilizeNearbySpotList(priorSpots, nextSpots, nextSpotByKey, used, options = {}) {
   const frozen = Math.max(0, Number(options.frozenPrefixCount) || 0);
   if (frozen > 0 && (priorSpots?.length || 0) > 0) {
