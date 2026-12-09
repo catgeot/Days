@@ -483,18 +483,25 @@ function nearbyDistanceBandTitle(limit) {
   return limit === 'unknown' ? '거리 미상' : `${limit}km 이내`;
 }
 
-function nearbyListRowsWithBands(items) {
+function nearbyListRowsWithBandsForVisibility(items, hiddenKeys) {
   const rows = [];
   let lastBand = null;
+  /** @type {{ kind: 'band', key: string, title: string } | null} */
+  let pendingBand = null;
   for (const spot of items || []) {
     const band = nearbyDistanceBandLimit(spot?.distKm);
+    const hidden = hiddenKeys?.has(nearbySightStableKey(spot));
     if (band !== lastBand) {
-      rows.push({
+      pendingBand = {
         kind: 'band',
         key: `band-${band}-${rows.length}`,
         title: nearbyDistanceBandTitle(band),
-      });
+      };
       lastBand = band;
+    }
+    if (!hidden && pendingBand) {
+      rows.push(pendingBand);
+      pendingBand = null;
     }
     rows.push({ kind: 'spot', spot });
   }
@@ -1245,8 +1252,12 @@ export default function FestivalDetailSheet({
     [nearbySightListItems],
   );
   const visibleNearbySightRows = useMemo(
-    () => nearbyListRowsWithBands(visibleNearbySightListItems),
-    [visibleNearbySightListItems],
+    () =>
+      nearbyListRowsWithBandsForVisibility(
+        visibleNearbySightListItems,
+        hiddenOrdinaryNearbyKeys,
+      ),
+    [visibleNearbySightListItems, hiddenOrdinaryNearbyKeys],
   );
   useEffect(() => {
     const sheet = sheetScrollRef.current;
@@ -2420,6 +2431,31 @@ export default function FestivalDetailSheet({
     !videosKnownEmptyFromCache;
   const showTabs = true;
   const nearbyPending = nearbyStatus === 'loading' || nearbyStatus === 'idle';
+  const nearbySightsMoreButtonEl =
+    !nearbyPending &&
+    nearbySights.items.length > 0 &&
+    showNearbySightsMoreButton &&
+    nearbySightsMoreRevealCount > 0 ? (
+      <button
+        type="button"
+        onClick={loadMoreNearbySights}
+        onPointerDown={armNearbyLoadMoreScrollRestore}
+        onMouseDown={armNearbyLoadMoreScrollRestore}
+        onTouchStart={armNearbyLoadMoreScrollRestore}
+        disabled={nearbyPending}
+        data-festival-near-scenic-more=""
+        data-festival-nearby-sights-expand=""
+        data-nearby-more-reveal-count={nearbySightsMoreRevealCount}
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100 [overflow-anchor:none] disabled:opacity-60"
+      >
+        {nearbySightsExpanded && nearbyPending ? (
+          <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
+        ) : null}
+        {t('korea.festival.detail.nearbySightsRemainMore', {
+          count: nearbySightsMoreRevealCount,
+        })}
+      </button>
+    ) : null;
 
   useEffect(() => {
     if (activeTab === TAB_PROGRAM && !hasProgramTab) {
@@ -3406,15 +3442,19 @@ export default function FestivalDetailSheet({
                             clickable,
                           };
                         }}
+                        afterGeneralSlot={nearbySightsMoreButtonEl}
                       />
                     )}
                   {!nearbyPending &&
                     nearbySights.items.length > 0 &&
                     !festivalNearbyCardsEnabled && (
-                    <ul
+                    <div
                       className="space-y-2 [overflow-anchor:none] [&_*]:[overflow-anchor:none]"
-                      aria-label={t('korea.festival.detail.nearbySightsAria')}
                       data-nearby-list=""
+                    >
+                    <ul
+                      className="space-y-2"
+                      aria-label={t('korea.festival.detail.nearbySightsAria')}
                     >
                       {visibleNearbySightRows.map((row) => {
                         if (row.kind === 'band') {
@@ -3452,6 +3492,9 @@ export default function FestivalDetailSheet({
                           />
                         );
                       })}
+                    </ul>
+                    {nearbySightsMoreButtonEl}
+                    <ul className="space-y-2" data-nearby-bundle-list="">
                       {representativeNearbyGroups.map((group) => {
                         const listId = String(group.listId || '').trim();
                         const bundleOpen = expandedNearbyBundleIds.has(listId);
@@ -3541,31 +3584,8 @@ export default function FestivalDetailSheet({
                         );
                       })}
                     </ul>
+                    </div>
                   )}
-                  {!nearbyPending &&
-                  nearbySights.items.length > 0 &&
-                  showNearbySightsMoreButton &&
-                  nearbySightsMoreRevealCount > 0 ? (
-                    <button
-                      type="button"
-                      onClick={loadMoreNearbySights}
-                      onPointerDown={armNearbyLoadMoreScrollRestore}
-                      onMouseDown={armNearbyLoadMoreScrollRestore}
-                      onTouchStart={armNearbyLoadMoreScrollRestore}
-                      disabled={nearbyPending}
-                      data-festival-near-scenic-more=""
-                      data-festival-nearby-sights-expand=""
-                      data-nearby-more-reveal-count={nearbySightsMoreRevealCount}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100 [overflow-anchor:none] disabled:opacity-60"
-                    >
-                      {nearbySightsExpanded && nearbyPending ? (
-                        <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-                      ) : null}
-                      {t('korea.festival.detail.nearbySightsRemainMore', {
-                        count: nearbySightsMoreRevealCount,
-                      })}
-                    </button>
-                  ) : null}
 
 
                               </div>

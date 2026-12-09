@@ -8,11 +8,45 @@ import {
   clickNearScenicMore,
   openFestivalNearbyStep,
 } from './festival-nearby-sights-step-helpers.js';
+import {
+  assertNearbyMoreButtonBeforeBundles,
+  assertNoOrphanNearbyDistanceLabels,
+  expandNearbySightsFully,
+} from './festival-nearby-layout-assertions.js';
 
 const OUT = '/opt/cursor/artifacts/festival-nearby-sights-step';
 mkdirSync(OUT, { recursive: true });
 
 test.describe('주변 볼거리 — 카드 모드 390 @nearbyCardsE2e', () => {
+  test('원주 접기·전체 펼침 스크린샷', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const row = await installFestivalNearbySightsStepFixtures(context, 'wonju');
+    await openFestivalNearbyStep(page, row.id);
+    await assertNoOrphanNearbyDistanceLabels(page);
+    await assertNearbyMoreButtonBeforeBundles(page);
+    const section = page.locator('[data-festival-section="nearAttractions"]');
+    await section.screenshot({ path: join(OUT, 'wonju-card390-collapsed.png') });
+    await expandNearbySightsFully(page);
+    await section.screenshot({ path: join(OUT, 'wonju-card390-expanded.png') });
+    await context.close();
+  });
+
+  for (const variant of ['wonju', 'hwacheon', 'donghae', 'hampyeong']) {
+    test(`${variant} 더보기 레이아웃(번들 위·거리 라벨)`, async ({ browser }) => {
+      const context = await browser.newContext({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 390, height: 844 });
+      const row = await installFestivalNearbySightsStepFixtures(context, variant);
+      await openFestivalNearbyStep(page, row.id);
+      await assertNoOrphanNearbyDistanceLabels(page);
+      await assertNearbyMoreButtonBeforeBundles(page);
+      await expandNearbySightsFully(page);
+      await context.close();
+    });
+  }
+
   for (const variant of ['hwacheon', 'hampyeong']) {
     test(`${variant} 더보기를 끝까지 탭`, async ({ browser }) => {
       const context = await browser.newContext({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
