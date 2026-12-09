@@ -328,7 +328,7 @@ for (const path of WORLD_EVENT_SAMPLES) {
   const head = headFields(bot.body);
   assert.deepEqual(head.canonicals, [`https://www.gateo.kr${path}`], `${path} canonical`);
   assert.deepEqual(head.ogUrls, [`https://www.gateo.kr${path}`], `${path} og:url`);
-  assert.equal(head.title.includes('AI 도슨트와 함께하는 3D'), false, `${path} is not the home title`);
+  assert.equal(head.title.includes('세상의 모든 여행지'), false, `${path} is not the home title`);
 }
 const unknownEvent = await runMiddleware('/world-events/not-a-real-event', GOOGLEBOT);
 assert.equal(unknownEvent.passThrough, true, 'unknown world event passes through');
