@@ -91,11 +91,11 @@ assert(/Angkor Wat/i.test(angkorPlanner.title), 'angkor planner EN title');
 assert(/trip|travel|plan/i.test(angkorPlanner.description), 'angkor planner EN description');
 
 const homeKo = resolveCrawlerMeta('/', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(homeKo.title), 'home KO title');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(homeKo.title), 'home KO title');
 assert(homeKo.description.includes('GATEO'), 'home KO description');
 
 const homeEn = resolveCrawlerMeta('/', 'en');
-assert(/AI docent|3D/i.test(homeEn.title), 'home EN title');
+assert(/Every destination|first door/i.test(homeEn.title), 'home EN title');
 assert(homeEn.canonicalUrl.includes('lang=en'), 'home EN canonical');
 
 const koreaKo = resolveCrawlerMeta('/korea', 'ko');
@@ -116,11 +116,11 @@ assert(/scenic/i.test(scenicEn.title), 'scenic EN title');
 assert(scenicEn.canonicalUrl.includes('/korea/theme/scenic?lang=en'), 'scenic EN canonical');
 
 const exploreKo = resolveCrawlerMeta('/explore', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(exploreKo.title), 'explore KO title matches home default');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(exploreKo.title), 'explore KO title matches home default');
 assert(exploreKo.canonicalUrl.endsWith('/explore'), 'explore KO canonical');
 
 const exploreEn = resolveCrawlerMeta('/explore', 'en');
-assert(/AI docent|3D/i.test(exploreEn.title), 'explore EN title');
+assert(/Every destination|first door/i.test(exploreEn.title), 'explore EN title');
 assert(exploreEn.canonicalUrl.includes('/explore?lang=en'), 'explore EN canonical');
 
 assert(parseCrawlerPlacePath('/place/tokyo/video') === null, 'video is not an indexed place-tab');
@@ -247,7 +247,7 @@ const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
 const injectedHome = injectCrawlerMetaIntoHtml(indexHtml, homeKo);
 assert(injectedHome.includes('<!-- crawler-meta-injected -->'), 'home injection marker present');
 assert(injectedHome.includes(`${homeKo.title} | GATEO`), 'home title injected in head');
-assert(!injectedHome.includes('AI 도슨트와 함께하는 3D 세계 여행</title>'), 'default SPA title removed on home');
+assert(!injectedHome.includes('세상의 모든 여행지, 여행을 시작하는 첫 번째 문</title>'), 'default SPA title removed on home');
 assert(!injectedHome.includes('id="crawler-place-body"'), 'home crawler keeps hub body (no place article)');
 assert(injectedHome.includes('GATEO (게이트오)'), 'home crawler still has home body copy');
 
