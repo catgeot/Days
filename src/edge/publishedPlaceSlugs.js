@@ -12,6 +12,15 @@ function normalizeSlug(slug) {
   return String(slug ?? '').trim().toLowerCase();
 }
 
+/** Percent-encoded path segments must decode before hangul/coord checks. Malformed % → not confirmed missing. */
+function slugForMissingCheck(slug) {
+  try {
+    return decodeURIComponent(String(slug ?? ''));
+  } catch {
+    return null;
+  }
+}
+
 export function isPublishedPlaceSlug(slug) {
   const normalized = normalizeSlug(slug);
   return Boolean(normalized) && PUBLISHED.has(normalized);
@@ -22,7 +31,9 @@ export function isPublishedPlaceSlug(slug) {
  * Unknown tour/hangul/coord slugs stay false: a hard 404 there drops real pages.
  */
 export function isConfirmedMissingPlaceSlug(slug) {
-  const normalized = normalizeSlug(slug);
+  const decoded = slugForMissingCheck(slug);
+  if (decoded === null) return false;
+  const normalized = normalizeSlug(decoded);
   if (!normalized) return true;
   if (PUBLISHED.has(normalized)) return false;
   if (TOUR_SLUG_RE.test(normalized)) return false;

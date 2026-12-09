@@ -217,3 +217,47 @@ test('published place slug list matches the SPA resolver', () => {
   const fresh = collectPublishedPlaceSlugs();
   assert.deepEqual(PUBLISHED_PLACE_SLUG_LIST, fresh);
 });
+
+test('place slug missing-check decodes percent-encoding before hangul and tour rules', () => {
+  const encodedHangul = encodeURIComponent('대성동');
+  const encodedBusan = encodeURIComponent('부산');
+  const encodedTour = encodeURIComponent('tour-127128');
+  const encodedCoord = encodeURIComponent('city-seoul-37.5665-126.9780');
+
+  assert.equal(isConfirmedMissingPlaceSlug(encodedHangul), false);
+  assert.equal(isConfirmedMissingPlaceSlug('대성동'), false);
+  assert.equal(isConfirmedMissingPlaceSlug(encodedBusan), false);
+  assert.equal(isConfirmedMissingPlaceSlug('부산'), false);
+  assert.equal(isConfirmedMissingPlaceSlug(encodedTour), false);
+  assert.equal(isConfirmedMissingPlaceSlug(encodedCoord), false);
+  assert.equal(isConfirmedMissingPlaceSlug('bad%ZZslug'), false);
+  assert.equal(isConfirmedMissingPlaceSlug(encodeURIComponent('zzqx-not-a-place')), true);
+});
+
+test('encoded hangul and runtime slugs pass through; confirmed missing latin slug stays 404', async () => {
+  const encodedHangul = encodeURIComponent('대성동');
+  const paths = [
+    `/place/${encodedHangul}`,
+    '/place/대성동',
+    `/place/${encodeURIComponent('부산')}`,
+    '/place/부산',
+    `/place/${encodeURIComponent('tour-127128')}`,
+    `/place/${encodeURIComponent('city-seoul-37.5665-126.9780')}`,
+    '/place/bad%ZZslug',
+  ];
+  for (const path of paths) {
+    for (const ua of [GOOGLEBOT, CHROME]) {
+      const out = await run(path, ua);
+      assert.equal(out.passThrough, true, `${path} ${ua}`);
+    }
+  }
+
+  const missingLatin = `/place/${encodeURIComponent('zzqx-not-a-place')}`;
+  for (const ua of [GOOGLEBOT, CHROME]) {
+    const out = await run(missingLatin, ua);
+    assert.equal(out.status, 404, `${missingLatin} ${ua}`);
+    assert.ok(out.robots?.includes('noindex'), missingLatin);
+    assert.ok(out.xRobots?.includes('noindex'), missingLatin);
+    assert.equal(out.xCrawler, 'not-found');
+  }
+});
