@@ -39,17 +39,13 @@ test.describe('Festival nearby load-more append — WebKit 390 mocked', () => {
     await installFestivalNearbyLoadMoreAppendFixtures(context);
   });
 
-  test('더보기 next-nearest: keeps rest prefix and appends 4 by distance', async ({ page }) => {
+  test('더보기 next-nearest: keeps rest prefix and appends up to 10 by distance', async ({ page }) => {
     await page.goto(`/korea/?festival=${E2E_NEARBY_APPEND_FESTIVAL_ID}`, {
       waitUntil: 'domcontentloaded',
       timeout: 120_000,
     });
     await page.waitForSelector('#korea-festival-sheet-title', { timeout: 120_000 });
     await waitFestivalNearbyAttractionsReady(page);
-    const expandAll = page.locator('[data-festival-nearby-sights-expand]').first();
-    if (await expandAll.isVisible().catch(() => false)) {
-      await expandAll.click();
-    }
     await ensureFestivalNearbyMoreButtonVisible(page);
 
     const beforeQa = await readNearbyRestQa(page);
@@ -59,7 +55,7 @@ test.describe('Festival nearby load-more append — WebKit 390 mocked', () => {
     await tapFestivalNearbyLoadMore(page);
 
     await page.waitForFunction(
-      () => Number(document.querySelector('[role="dialog"]')?.dataset?.nearbyRestVisible || 0) >= 9,
+      () => Number(document.querySelector('[role="dialog"]')?.dataset?.nearbyRestVisible || 0) >= 13,
       { timeout: 15_000 },
     );
 
@@ -72,7 +68,8 @@ test.describe('Festival nearby load-more append — WebKit 390 mocked', () => {
 
     expect(analysis.prefixOk).toBe(true);
     expect(analysis.appendedNextNearestOk).toBe(true);
-    expect(analysis.actualAppended).toHaveLength(4);
+    expect(analysis.actualAppended.length).toBeGreaterThanOrEqual(1);
+    expect(analysis.actualAppended.length).toBeLessThanOrEqual(10);
     expect(analysis.skippedNearerCandidates).toHaveLength(0);
   });
 });

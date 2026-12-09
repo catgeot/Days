@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatFestivalDistKm } from '../lib/formatFestivalDistKm.js';
 import { scrollFestivalNearbyBandIntoView } from '../lib/festivalNearbyBandScroll.js';
@@ -208,22 +209,38 @@ export default function FestivalNearbyCardsSection({
                   type="button"
                   data-nearby-bundle-collapsed=""
                   aria-expanded="false"
+                  aria-controls={`nearby-bundle-panel-${bundleListId}`}
                   onClick={() => onToggleBundle?.(bundleListId)}
-                  className="flex w-full text-left"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onToggleBundle?.(bundleListId);
+                    }
+                  }}
+                  className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                 >
-                  <p className="text-base font-bold text-stone-800 break-keep">
+                  <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
                     {t('korea.festival.detail.nearbyBundleCollapsed', {
                       title: group.title,
                       count: bundleCount,
                     })}
-                  </p>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-stone-500" aria-hidden="true" />
                 </button>
+                <section
+                  id={`nearby-bundle-panel-${bundleListId}`}
+                  hidden
+                  className="sr-only"
+                  aria-hidden="true"
+                  data-nearby-bundle-panel=""
+                />
               </div>
             );
           }
           return (
             <section
               key={group.id}
+              id={bundleListId ? `nearby-bundle-panel-${bundleListId}` : undefined}
               className={`space-y-2 ${highlighted ? 'rounded-xl ring-2 ring-amber-400/70 ring-offset-2' : ''}`}
               data-nearby-group-highlighted={highlighted ? 'true' : undefined}
               data-nearby-group=""
@@ -236,15 +253,26 @@ export default function FestivalNearbyCardsSection({
                   type="button"
                   data-nearby-bundle-collapsed=""
                   aria-expanded="true"
+                  aria-controls={`nearby-bundle-panel-${bundleListId}`}
                   onClick={() => onToggleBundle?.(bundleListId)}
-                  className="flex w-full flex-wrap items-baseline gap-x-2 text-left"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onToggleBundle?.(bundleListId);
+                    }
+                  }}
+                  className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                 >
-                  <p
-                    className="inline-flex max-w-full scroll-mt-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] rounded-full bg-stone-800 px-3 py-1 text-[11px] font-bold text-white break-keep"
+                  <span
+                    className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep"
                     data-nearby-group-title=""
                   >
-                    {group.title}
-                  </p>
+                    {t('korea.festival.detail.nearbyBundleCollapsed', {
+                      title: group.title,
+                      count: bundleCount,
+                    })}
+                  </span>
+                  <ChevronDown size={18} className="shrink-0 text-stone-500" aria-hidden="true" />
                 </button>
               ) : (
                 <p

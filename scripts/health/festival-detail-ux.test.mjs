@@ -230,7 +230,8 @@ test('trust bar hides under modal overlay lock', () => {
   assert.match(sheet, /lodgingJumpLabel/);
   assert.match(sheet, /data-festival-nearby-sights-expand/);
   assert.match(sheet, /hiddenOrdinaryNearbyKeys/);
-  assert.match(sheet, /nearbySightsViewAll/);
+  assert.match(sheet, /nearbySightsRemainMore/);
+  assert.match(sheet, /aria-controls=\{`nearby-bundle-panel-\$\{listId\}`\}/);
   assert.match(sheet, /prefers-reduced-motion/);
 });
 
@@ -242,6 +243,13 @@ test('bundle subheading rows stay visible when ordinary sights are collapsed', (
   assert.match(sheet, /data-nearby-bundle-collapsed/);
   assert.match(sheet, /aria-expanded/);
   assert.match(sheet, /nearbyBundleCollapsed/);
+  assert.match(sheet, /hidden=\{!bundleOpen\}/);
+  const cards = readFileSync(
+    join(root, 'src/pages/Korea/components/FestivalNearbyCardsSection.jsx'),
+    'utf8',
+  );
+  assert.match(cards, /nearby-bundle-panel-\$\{bundleListId\}/);
+  assert.match(cards, /hidden[\s\S]*data-nearby-bundle-panel/);
   const section = sheet.slice(
     sheet.indexOf('data-festival-section="nearAttractions"'),
     sheet.indexOf('data-festival-section="nearFood"'),
@@ -249,7 +257,7 @@ test('bundle subheading rows stay visible when ordinary sights are collapsed', (
   assert.match(section, /representativeNearbyGroups\.map/);
   assert.match(section, /visibleNearbySightRows\.map/);
   const rest = Array.from({ length: 8 }, (_, i) => ({ contentId: String(i + 1), name: `n${i}` }));
-  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5, false);
+  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5);
   assert.equal(hidden.size, 3);
 });
 
