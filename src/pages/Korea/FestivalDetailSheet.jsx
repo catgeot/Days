@@ -483,24 +483,6 @@ function nearbyDistanceBandTitle(limit) {
   return limit === 'unknown' ? '거리 미상' : `${limit}km 이내`;
 }
 
-function nearbyListRowsWithBands(items) {
-  const rows = [];
-  let lastBand = null;
-  for (const spot of items || []) {
-    const band = nearbyDistanceBandLimit(spot?.distKm);
-    if (band !== lastBand) {
-      rows.push({
-        kind: 'band',
-        key: `band-${band}-${rows.length}`,
-        title: nearbyDistanceBandTitle(band),
-      });
-      lastBand = band;
-    }
-    rows.push({ kind: 'spot', spot });
-  }
-  return rows;
-}
-
 function nearbyListRowsWithBandsForVisibility(items, hiddenKeys) {
   const rows = [];
   let lastBand = null;
