@@ -27,6 +27,12 @@ import { buildGygActivitiesSearchQuery } from '../locationRules';
 import { shouldShowFerryCard } from '../../../../../utils/ferryBookingMatch';
 import { canShowMrtTnaStrip } from '../../../../../utils/mrtTnaQuery';
 import { MRT_TNA_PLANNER_SIZE } from '../../../../../utils/fetchMrtTnas';
+import {
+    PLACE_BOOKING_PLACEMENTS,
+    inferPartnerProviderFromUrl,
+    plannerToolkitBookingService,
+    trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 
 const ToolkitCard = ({
     icon,
@@ -62,6 +68,20 @@ const ToolkitCard = ({
     const klookCarBannerSearchUrl = getKlookRentalUrlByLocation(location, { essentialGuide });
     const mapPoiWidgetKey =
         location?.slug || gygActivitiesQuery || (useMrtTna ? 'mrt-tna' : 'map-poi-tour');
+    const plannerUiLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+    const plannerHasDates = Boolean(eventTripWindow?.checkIn && eventTripWindow?.checkOut);
+    const trackPlannerPartnerClick = (url, { service = plannerToolkitBookingService(type), provider } = {}) => {
+        trackPlaceBookingClick({
+            placeSlug: location?.slug,
+            service,
+            provider: provider || inferPartnerProviderFromUrl(url),
+            placement: PLACE_BOOKING_PLACEMENTS.place_planner,
+            hasDates: plannerHasDates,
+            priceShown: false,
+            uiLang: plannerUiLang,
+            url,
+        });
+    };
 
     return (
         <div className={`${theme.bg} border ${theme.border} rounded-2xl p-5 shadow-sm hover:shadow-md ${theme.hover} transition-all flex flex-col h-full relative group ${className}`.trim()}>
@@ -123,6 +143,7 @@ const ToolkitCard = ({
                                         location?.country === '대한민국' ||
                                         location?.country_en === 'South Korea'
                                     }
+                                    location={location}
                                 />
                             );
                         }
@@ -133,6 +154,7 @@ const ToolkitCard = ({
                                     href={link.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => trackPlannerPartnerClick(link.url)}
                                     className={`w-full overflow-hidden rounded-xl transition-transform hover:scale-[1.02] border border-gray-200 shadow-sm col-span-2`}
                                 >
                                     {link.bannerSrcMobile ? (
@@ -152,6 +174,7 @@ const ToolkitCard = ({
                                 href={link.url}
                                 target={isMobileDevice() ? "_self" : "_blank"}
                                 rel="noopener noreferrer"
+                                onClick={() => trackPlannerPartnerClick(link.url)}
                                 className={`flex ${link.subtext ? 'flex-col gap-0.5 py-2' : 'flex-row items-center gap-1 py-3'} justify-center w-full px-1 min-h-[44px] rounded-xl transition-colors border overflow-hidden ${link.colorClass} ${isColSpan2 ? 'col-span-2' : ''}`}
                                 aria-label={link.subtext ? `${link.text}. ${link.subtext}` : t('place.planner.searchOn', { label: link.text })}
                             >
@@ -213,7 +236,14 @@ const ToolkitCard = ({
                                 linkSponsoredLabel
                             />
                         )
-                        : <KlookTourBannerWidget key={mapPoiWidgetKey} targetUrl={klookTourDeepLink} />
+                        : (
+                            <KlookTourBannerWidget
+                                key={mapPoiWidgetKey}
+                                targetUrl={klookTourDeepLink}
+                                location={location}
+                                eventTripWindow={eventTripWindow}
+                            />
+                        )
             )}
             {verifiedPlannerFirst ? null : (
                 <PlaceLocalInfoInline
