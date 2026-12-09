@@ -1289,7 +1289,9 @@ export default function FestivalDetailSheet({
     const sheet = sheetScrollRef.current;
     if (!sheet) return;
     const anchor = captureNearbyLoadMoreScrollAnchor(sheet);
-    const list = sheet.querySelector('[data-nearby-list]');
+    const list =
+      sheet.querySelector('[data-nearby-list]') ||
+      sheet.querySelector('[data-nearby-cards-section]');
     if (list instanceof HTMLElement) {
       list.style.minHeight = `${list.offsetHeight}px`;
     }
@@ -1367,7 +1369,9 @@ export default function FestivalDetailSheet({
       anchorKey: pin.anchorKey,
       anchorDelta: pin.anchorDelta,
       onEnd: (ok) => {
-        const list = sheet.querySelector('[data-nearby-list]');
+        const list =
+          sheet.querySelector('[data-nearby-list]') ||
+          sheet.querySelector('[data-nearby-cards-section]');
         if (list instanceof HTMLElement) list.style.minHeight = '';
         if (ok) nearbyLoadMoreScrollRestoreRef.current = null;
       },
@@ -3460,47 +3464,55 @@ export default function FestivalDetailSheet({
                             data-nearby-representative-group=""
                             data-bundle-list-id={listId}
                           >
-                            {bundleOpen ? (
-                              <>
-                                <button
-                                  type="button"
-                                  data-nearby-bundle-collapsed=""
-                                  aria-expanded="true"
-                                  aria-controls={`nearby-bundle-panel-${listId}`}
-                                  onClick={() => toggleNearbyBundle(listId)}
-                                  onKeyDown={(event) => {
-                                    if (event.key === 'Enter' || event.key === ' ') {
-                                      event.preventDefault();
-                                      toggleNearbyBundle(listId);
-                                    }
-                                  }}
-                                  className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-                                >
-                                  <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
-                                    {t('korea.festival.detail.nearbyBundleCollapsed', {
-                                      title: group.title,
-                                      count: bundleCount,
-                                    })}
-                                  </span>
-                                  <ChevronDown
-                                    size={18}
-                                    className="shrink-0 text-stone-500"
-                                    aria-hidden="true"
-                                  />
-                                </button>
-                                {representativeNearbyVenueNotes.get(listId) ? (
-                                  <p
-                                    data-scenic-venue-note=""
-                                    className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
-                                  >
-                                    {representativeNearbyVenueNotes.get(listId)}
-                                  </p>
-                                ) : null}
-                                <ul
-                                  id={`nearby-bundle-panel-${listId}`}
-                                  className="space-y-2"
-                                >
-                                  {group.items.map((rawSpot) => {
+                            <button
+                              type="button"
+                              data-nearby-bundle-collapsed=""
+                              aria-expanded={bundleOpen}
+                              aria-controls={`nearby-bundle-panel-${listId}`}
+                              onClick={() => toggleNearbyBundle(listId)}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault();
+                                  toggleNearbyBundle(listId);
+                                }
+                              }}
+                              className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                            >
+                              <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
+                                {t('korea.festival.detail.nearbyBundleCollapsed', {
+                                  title: group.title,
+                                  count: bundleCount,
+                                })}
+                              </span>
+                              {bundleOpen ? (
+                                <ChevronDown
+                                  size={18}
+                                  className="shrink-0 text-stone-500"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  size={18}
+                                  className="shrink-0 text-stone-500"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </button>
+                            {bundleOpen && representativeNearbyVenueNotes.get(listId) ? (
+                              <p
+                                data-scenic-venue-note=""
+                                className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
+                              >
+                                {representativeNearbyVenueNotes.get(listId)}
+                              </p>
+                            ) : null}
+                            <ul
+                              id={`nearby-bundle-panel-${listId}`}
+                              className="space-y-2"
+                              hidden={!bundleOpen}
+                            >
+                              {bundleOpen
+                                ? group.items.map((rawSpot) => {
                                     const spot = mergeNearbyItemImages([rawSpot], nearbyThumbById)[0];
                                     return (
                                       <NearbyAttractionRow
@@ -3522,37 +3534,9 @@ export default function FestivalDetailSheet({
                                         }}
                                       />
                                     );
-                                  })}
-                                </ul>
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                data-nearby-bundle-collapsed=""
-                                aria-expanded="false"
-                                aria-controls={`nearby-bundle-panel-${listId}`}
-                                onClick={() => toggleNearbyBundle(listId)}
-                                onKeyDown={(event) => {
-                                  if (event.key === 'Enter' || event.key === ' ') {
-                                    event.preventDefault();
-                                    toggleNearbyBundle(listId);
-                                  }
-                                }}
-                                className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-                              >
-                                <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
-                                  {t('korea.festival.detail.nearbyBundleCollapsed', {
-                                    title: group.title,
-                                    count: bundleCount,
-                                  })}
-                                </span>
-                                <ChevronRight
-                                  size={18}
-                                  className="shrink-0 text-stone-500"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            )}
+                                  })
+                                : null}
+                            </ul>
                           </li>
                         );
                       })}

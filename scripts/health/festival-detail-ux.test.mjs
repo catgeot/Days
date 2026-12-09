@@ -243,6 +243,13 @@ test('bundle subheading rows stay visible when ordinary sights are collapsed', (
   assert.match(sheet, /data-nearby-bundle-collapsed/);
   assert.match(sheet, /aria-expanded/);
   assert.match(sheet, /nearbyBundleCollapsed/);
+  assert.match(sheet, /hidden=\{!bundleOpen\}/);
+  const cards = readFileSync(
+    join(root, 'src/pages/Korea/components/FestivalNearbyCardsSection.jsx'),
+    'utf8',
+  );
+  assert.match(cards, /nearby-bundle-panel-\$\{bundleListId\}/);
+  assert.match(cards, /hidden[\s\S]*data-nearby-bundle-panel/);
   const section = sheet.slice(
     sheet.indexOf('data-festival-section="nearAttractions"'),
     sheet.indexOf('data-festival-section="nearFood"'),

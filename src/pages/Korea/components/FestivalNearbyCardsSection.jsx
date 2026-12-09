@@ -227,6 +227,13 @@ export default function FestivalNearbyCardsSection({
                   </span>
                   <ChevronRight size={18} className="shrink-0 text-stone-500" aria-hidden="true" />
                 </button>
+                <section
+                  id={`nearby-bundle-panel-${bundleListId}`}
+                  hidden
+                  className="sr-only"
+                  aria-hidden="true"
+                  data-nearby-bundle-panel=""
+                />
               </div>
             );
           }
