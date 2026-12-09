@@ -722,6 +722,18 @@
       "overviewLabel": "여행지 개요",
       "photoLogLabel": "사진 기록"
     },
+    "floatingToolbar": {
+      "ariaLabel": "장소 도구",
+      "sharePlace": "이 장소 공유",
+      "logbook": "로그북",
+      "locate": "여기까지 거리",
+      "distanceKm": "여기까지 약 {{km}} km",
+      "enableLocation": "위치를 켜면 거리를 알려 드려요",
+      "homeSpace": "홈으로 — 우주 보기",
+      "homeHint": "여기를 누르면 홈으로 가요",
+      "more": "더 보기",
+      "closeBubble": "닫기"
+    },
     "nav": {
       "back": "뒤로가기",
       "home": "홈으로 이동",

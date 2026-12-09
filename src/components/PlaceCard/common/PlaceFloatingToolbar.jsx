@@ -1,0 +1,362 @@
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Ellipsis, PenTool, X } from 'lucide-react';
+import PlaceSurfaceLocaleToggle from './PlaceSurfaceLocaleToggle';
+import { shareToFriend } from '../../../shared/share/shareToFriend.js';
+import { trackEvent } from '../../../shared/analytics/trackEvent.js';
+import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
+import {
+  readGrantedUserOriginCoords,
+  readStoredUserOriginCoords,
+} from '../../../pages/Home/lib/knownUserOriginCoords.js';
+import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
+
+const GLOBE_MAP_BTN_BASE =
+  'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+
+const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
+const SCROLL_COLLAPSE_PX = 48;
+const BUBBLE_MS = 3000;
+
+function readPlaceCoords(location) {
+  const lat = Number(location?.lat);
+  const lng = Number(location?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { lat, lng };
+}
+
+function trackToolbarClick(button, pageType) {
+  if (!isGateoFloatingToolbarEnabled()) return;
+  trackEvent('floating_toolbar_click', { button, page_type: pageType });
+}
+
+/**
+ * @param {{
+ *   location: { lat?: number; lng?: number; name?: string };
+ *   placeId: string;
+ *   pageType: 'place' | 'planner';
+ *   onGoHome: () => void;
+ *   isMooniChatOpen?: boolean;
+ * }} props
+ */
+export default function PlaceFloatingToolbar({
+  location,
+  placeId,
+  pageType,
+  onGoHome,
+  isMooniChatOpen = false,
+}) {
+  const { t } = useTranslation();
+  const menuId = useId();
+  const rootRef = useRef(null);
+  const [mobileTopPx, setMobileTopPx] = useState(64);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [scrollCollapsed, setScrollCollapsed] = useState(false);
+  const [userExpanded, setUserExpanded] = useState(true);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [bubble, setBubble] = useState(null);
+  const [homeHint, setHomeHint] = useState(false);
+
+  const placeCoords = readPlaceCoords(location);
+  const showLocate = Boolean(placeCoords);
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const mobileCollapsed = !isDesktop && scrollCollapsed && !userExpanded;
+
+  const measureHeader = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const desktop = window.matchMedia('(min-width: 768px)').matches;
+    setIsDesktop(desktop);
+    if (desktop) return;
+    const chrome = document.querySelector('[data-place-chrome-hit]');
+    if (!chrome) return;
+    const rect = chrome.getBoundingClientRect();
+    if (rect.bottom > 0) setMobileTopPx(Math.ceil(rect.bottom + 4));
+  }, []);
+
+  useEffect(() => {
+    measureHeader();
+    window.addEventListener('resize', measureHeader);
+    const chrome = document.querySelector('[data-place-chrome-hit]');
+    let ro;
+    if (chrome && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => measureHeader());
+      ro.observe(chrome);
+    }
+    return () => {
+      window.removeEventListener('resize', measureHeader);
+      ro?.disconnect();
+    };
+  }, [measureHeader]);
+
+  useEffect(() => {
+    try {
+      if (typeof window === 'undefined') return undefined;
+      if (window.localStorage.getItem(HOME_HINT_STORAGE_KEY)) return undefined;
+      window.localStorage.setItem(HOME_HINT_STORAGE_KEY, '1');
+      setHomeHint(true);
+      const timer = window.setTimeout(() => setHomeHint(false), BUBBLE_MS);
+      return () => window.clearTimeout(timer);
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isDesktop) return undefined;
+    // 390 fold: gallery `[data-place-gallery-scroll]`, planner `PlannerTab` `[data-planner-scroll-root]`.
+    const scrollSelector =
+      pageType === 'planner' ? '[data-planner-scroll-root]' : '[data-place-gallery-scroll]';
+    const onScroll = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const scrollEl = target.matches(scrollSelector)
+        ? target
+        : target.closest(scrollSelector);
+      if (!scrollEl) return;
+      const top = scrollEl.scrollTop;
+      if (top >= SCROLL_COLLAPSE_PX) {
+        setScrollCollapsed(true);
+        setUserExpanded(false);
+        setMoreOpen(false);
+      } else {
+        setScrollCollapsed(false);
+        setUserExpanded(true);
+      }
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, [isDesktop, pageType]);
+
+  useEffect(() => {
+    if (!bubble) return undefined;
+    const timer = window.setTimeout(() => setBubble(null), BUBBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [bubble]);
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onPointer = (event) => {
+      if (!rootRef.current?.contains(event.target)) setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [moreOpen]);
+
+  const showDistanceBubble = useCallback(
+    (km) => {
+      const label = t('place.floatingToolbar.distanceKm', {
+        km: formatPlaceDistanceKm(km),
+      });
+      setBubble({ text: label, kind: 'distance' });
+    },
+    [t],
+  );
+
+  const handleShare = useCallback(async () => {
+    await shareToFriend({
+      surface: 'place',
+      id: placeId,
+      title: location?.name || '',
+    });
+  }, [placeId, location?.name]);
+
+  const handleLocate = useCallback(async () => {
+    trackToolbarClick('locate', pageType);
+    if (!placeCoords) return;
+    const stored = readStoredUserOriginCoords();
+    if (stored) {
+      const km = distanceKmToPlace(stored.lat, stored.lng, placeCoords.lat, placeCoords.lng);
+      if (km != null) {
+        showDistanceBubble(km);
+        return;
+      }
+    }
+    const granted = await readGrantedUserOriginCoords();
+    if (granted) {
+      const km = distanceKmToPlace(granted.lat, granted.lng, placeCoords.lat, placeCoords.lng);
+      if (km != null) {
+        showDistanceBubble(km);
+        return;
+      }
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation?.getCurrentPosition) {
+      setBubble({ text: t('place.floatingToolbar.enableLocation'), kind: 'hint' });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position?.coords?.latitude;
+        const lng = position?.coords?.longitude;
+        const km = distanceKmToPlace(lat, lng, placeCoords.lat, placeCoords.lng);
+        if (km != null) showDistanceBubble(km);
+        else setBubble({ text: t('place.floatingToolbar.enableLocation'), kind: 'hint' });
+      },
+      () => {
+        setBubble({ text: t('place.floatingToolbar.enableLocation'), kind: 'hint' });
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 },
+    );
+  }, [pageType, placeCoords, showDistanceBubble, t]);
+
+  const handleHome = useCallback(() => {
+    trackToolbarClick('home', pageType);
+    onGoHome();
+  }, [onGoHome, pageType]);
+
+  const handleMore = useCallback(() => {
+    if (mobileCollapsed) {
+      setUserExpanded(true);
+      setScrollCollapsed(false);
+      trackToolbarClick('more', pageType);
+      return;
+    }
+    setMoreOpen((open) => !open);
+    trackToolbarClick('more', pageType);
+  }, [mobileCollapsed, pageType]);
+
+  const transitionClass = reducedMotion ? '' : 'transition-all duration-200';
+
+  const bubbleNode = bubble ? (
+    <div
+      className={`absolute right-0 top-full mt-2 z-10 max-w-[min(16rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm flex items-start gap-2 ${transitionClass}`}
+      role="status"
+      data-testid="place-floating-toolbar-bubble"
+    >
+      <span className="flex-1">{bubble.text}</span>
+      <button
+        type="button"
+        className="shrink-0 rounded p-0.5 text-white/80 hover:text-white"
+        aria-label={t('place.floatingToolbar.closeBubble')}
+        onClick={() => setBubble(null)}
+      >
+        <X size={14} aria-hidden />
+      </button>
+    </div>
+  ) : null;
+
+  return (
+    <div
+      ref={rootRef}
+      data-testid="place-floating-toolbar"
+      data-floating-page-type={pageType}
+      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
+      style={isDesktop ? undefined : { top: mobileTopPx }}
+      role="toolbar"
+      aria-label={t('place.floatingToolbar.ariaLabel')}
+    >
+      <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
+      {homeHint ? (
+        <div
+          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
+          role="status"
+          data-testid="place-floating-toolbar-home-hint"
+        >
+          {t('place.floatingToolbar.homeHint')}
+        </div>
+      ) : null}
+      {!mobileCollapsed ? (
+        <>
+          <button
+            type="button"
+            onClick={handleShare}
+            className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`}
+            aria-label={t('place.floatingToolbar.sharePlace')}
+            title={t('place.floatingToolbar.sharePlace')}
+            data-testid="place-floating-share"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 fill-none stroke-current"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M12 3.2v10.1" />
+              <path d="m8.3 7.1 3.7-3.7 3.7 3.7" />
+              <path d="M4.9 10.5v8.4A2.1 2.1 0 0 0 7 21h10a2.1 2.1 0 0 0 2.1-2.1v-8.4" />
+            </svg>
+          </button>
+          <Link
+            to="/blog"
+            data-testid="place-floating-logbook"
+            className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-emerald-300 md:hidden`}
+            aria-label={t('place.floatingToolbar.logbook')}
+            title={t('place.floatingToolbar.logbook')}
+            onClick={() => trackToolbarClick('logbook', pageType)}
+          >
+            <PenTool size={18} aria-hidden="true" />
+          </Link>
+          {showLocate ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleLocate}
+                className={`${GLOBE_MAP_BTN_BASE} border-emerald-400/35 text-emerald-400`}
+                aria-label={t('place.floatingToolbar.locate')}
+                title={t('place.floatingToolbar.locate')}
+                data-testid="place-floating-locate"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
+                  <path d="M21.2 2.8 3.9 10.3c-.8.3-.8 1.4 0 1.7l6.9 2.3 2.3 6.9c.3.8 1.4.8 1.7 0l7.5-17.3c.3-.8-.5-1.6-1.3-1.2Z" />
+                </svg>
+              </button>
+              {bubbleNode}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={handleHome}
+            className={`${GLOBE_MAP_BTN_BASE} border-blue-400/35 text-blue-400`}
+            aria-label={t('place.floatingToolbar.homeSpace')}
+            title={t('place.floatingToolbar.homeSpace')}
+            data-testid="place-floating-home"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[30px] w-[30px] fill-none stroke-current"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <circle cx="12" cy="12" r="6.2" />
+              <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
+            </svg>
+          </button>
+        </>
+      ) : null}
+      <div className="relative">
+        <button
+          type="button"
+          id={`${menuId}-trigger`}
+          aria-haspopup="true"
+          aria-expanded={moreOpen}
+          aria-controls={`${menuId}-menu`}
+          onClick={handleMore}
+          className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`}
+          aria-label={t('place.floatingToolbar.more')}
+          title={t('place.floatingToolbar.more')}
+          data-testid="place-floating-more"
+        >
+          <Ellipsis size={20} aria-hidden />
+        </button>
+        {moreOpen && !mobileCollapsed ? (
+          <div
+            id={`${menuId}-menu`}
+            role="menu"
+            className="absolute right-0 top-full mt-2 z-20 min-w-[8.5rem] rounded-xl border border-white/15 bg-black/90 p-2 shadow-lg backdrop-blur-sm"
+            data-testid="place-floating-more-menu"
+          >
+            <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
+          </div>
+        ) : null}
+      </div>
+      </div>
+    </div>
+  );
+}

@@ -952,6 +952,18 @@
       "overviewLabel": "Overview",
       "photoLogLabel": "Photos"
     },
+    "floatingToolbar": {
+      "ariaLabel": "Place tools",
+      "sharePlace": "Share this place",
+      "logbook": "Logbook",
+      "locate": "Distance to here",
+      "distanceKm": "About {{km}} km from you",
+      "enableLocation": "Turn on location to see distance",
+      "homeSpace": "Home — space view",
+      "homeHint": "Tap here to go home",
+      "more": "More",
+      "closeBubble": "Close"
+    },
     "nav": {
       "back": "Back",
       "home": "Go to home",
