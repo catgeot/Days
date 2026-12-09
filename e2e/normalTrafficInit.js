@@ -13,6 +13,7 @@ export async function installNormalGateoTraffic(page) {
     }
     try {
       localStorage.removeItem('gateo_qa');
+      sessionStorage.removeItem('gateo_qa');
     } catch {
       /* ignore */
     }

@@ -122,6 +122,7 @@ const PreTravelChecklist = ({
                             checkIn={eventTripWindow?.checkIn}
                             checkOut={eventTripWindow?.checkOut}
                             isDomestic={location?.country === '대한민국' || location?.country_en === 'South Korea'}
+                            location={location}
                             customTrigger={
                                 <button type="button" className="bg-white border-2 border-emerald-300 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-all w-full">
                                     <span className="bg-emerald-100 text-emerald-600 p-2 rounded-lg shrink-0 inline-flex">

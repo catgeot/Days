@@ -4,7 +4,7 @@
  *
  *   npm run smoke:crawler-place-meta
  *
- * #3: 274 slugs · santorini/hawaii/cancun in meta · body semantic HTML · kakao/daum/slack bots
+ * #3: TRAVEL_SPOTS slug count · santorini/hawaii/cancun in meta · body semantic HTML · kakao/daum/slack bots
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +24,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const GOOGLEBOT_UA =
   'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
-const EXPECTED_SLUG_COUNT = 274;
+const EXPECTED_SLUG_COUNT = 275;
 
 let failed = 0;
 function assert(cond, msg) {
@@ -90,12 +90,17 @@ const angkorPlanner = resolveCrawlerMeta('/place/angkor-wat/planner', 'en');
 assert(/Angkor Wat/i.test(angkorPlanner.title), 'angkor planner EN title');
 assert(/trip|travel|plan/i.test(angkorPlanner.description), 'angkor planner EN description');
 
+const HOME_KO_INJECTED_TITLE = 'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문';
+const HOME_EN_INJECTED_TITLE = 'GATEO | Every destination in the world, the first door to start your trip';
+
 const homeKo = resolveCrawlerMeta('/', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(homeKo.title), 'home KO title');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(homeKo.title), 'home KO title');
+assert(homeKo.seoTitleBrandFirst === true, 'home KO uses brand-first crawler title');
 assert(homeKo.description.includes('GATEO'), 'home KO description');
 
 const homeEn = resolveCrawlerMeta('/', 'en');
-assert(/AI docent|3D/i.test(homeEn.title), 'home EN title');
+assert(/Every destination|first door/i.test(homeEn.title), 'home EN title');
+assert(homeEn.seoTitleBrandFirst === true, 'home EN uses brand-first crawler title');
 assert(homeEn.canonicalUrl.includes('lang=en'), 'home EN canonical');
 
 const koreaKo = resolveCrawlerMeta('/korea', 'ko');
@@ -116,11 +121,11 @@ assert(/scenic/i.test(scenicEn.title), 'scenic EN title');
 assert(scenicEn.canonicalUrl.includes('/korea/theme/scenic?lang=en'), 'scenic EN canonical');
 
 const exploreKo = resolveCrawlerMeta('/explore', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(exploreKo.title), 'explore KO title matches home default');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(exploreKo.title), 'explore KO title matches home default');
 assert(exploreKo.canonicalUrl.endsWith('/explore'), 'explore KO canonical');
 
 const exploreEn = resolveCrawlerMeta('/explore', 'en');
-assert(/AI docent|3D/i.test(exploreEn.title), 'explore EN title');
+assert(/Every destination|first door/i.test(exploreEn.title), 'explore EN title');
 assert(exploreEn.canonicalUrl.includes('/explore?lang=en'), 'explore EN canonical');
 
 assert(parseCrawlerPlacePath('/place/tokyo/video') === null, 'video is not an indexed place-tab');
@@ -196,6 +201,12 @@ assert(getCrawlerMetaKind('/place/tokyo') === 'tier1-place-base', 'base path kin
 assert(getCrawlerMetaKind('/') === 'home', 'home kind tag');
 assert(getCrawlerMetaKind('/korea') === 'korea', 'korea kind tag');
 assert(getCrawlerMetaKind('/korea/theme/scenic') === 'scenic', 'scenic kind tag');
+assert(getCrawlerMetaKind('/korea/theme/courses') === 'courses', 'courses kind tag');
+const coursesKo = resolveCrawlerMeta('/korea/theme/courses', 'ko');
+assert(coursesKo?.canonicalUrl === 'https://www.gateo.kr/korea/theme/courses', 'courses KO canonical');
+assert(coursesKo.title.includes('여행코스'), 'courses KO title');
+const coursesEn = resolveCrawlerMeta('/korea/theme/courses', 'en');
+assert(coursesEn?.canonicalUrl.includes('/korea/theme/courses?lang=en'), 'courses EN canonical');
 assert(getCrawlerMetaKind('/explore') === 'explore', 'explore kind tag');
 assert(getCrawlerMetaKind('/blog') === 'blog', 'blog kind tag');
 assert(getCrawlerMetaKind('/blog/curation') === 'curation', 'curation kind tag');
@@ -246,13 +257,20 @@ for (const path of ['/', '/korea', '/korea/theme/scenic', '/explore', '/explore/
 const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
 const injectedHome = injectCrawlerMetaIntoHtml(indexHtml, homeKo);
 assert(injectedHome.includes('<!-- crawler-meta-injected -->'), 'home injection marker present');
-assert(injectedHome.includes(`${homeKo.title} | GATEO`), 'home title injected in head');
-assert(!injectedHome.includes('AI 도슨트와 함께하는 3D 세계 여행</title>'), 'default SPA title removed on home');
+assert(injectedHome.includes(`<title>${HOME_KO_INJECTED_TITLE}</title>`), 'home KO crawler title is brand-first');
+assert(!injectedHome.includes(`${homeKo.title} | GATEO`), 'home KO does not use suffix title pattern');
+const injectedHomeEn = injectCrawlerMetaIntoHtml(indexHtml, homeEn);
+assert(injectedHomeEn.includes(`<title>${HOME_EN_INJECTED_TITLE}</title>`), 'home EN crawler title is brand-first');
 assert(!injectedHome.includes('id="crawler-place-body"'), 'home crawler keeps hub body (no place article)');
 assert(injectedHome.includes('GATEO (게이트오)'), 'home crawler still has home body copy');
 
 const injectedTokyo = injectCrawlerMetaIntoHtml(indexHtml, tokyoGalleryKo);
-assert(injectedTokyo.includes(`${tokyoGalleryKo.title} | GATEO`), 'tokyo title injected in head');
+const tokyoInjectedTitle = `${tokyoGalleryKo.title} | GATEO`;
+assert(injectedTokyo.includes(tokyoInjectedTitle), 'tokyo title injected in head');
+assert(
+  /<title>[^<]+ \| GATEO<\/title>/.test(injectedTokyo),
+  'place crawler title keeps suffix GATEO pattern',
+);
 assert(
   injectedTokyo.includes(`content="${tokyoGalleryKo.description.replace(/"/g, '&quot;')}"`) ||
     injectedTokyo.includes(tokyoGalleryKo.description.slice(0, 40)),
@@ -312,6 +330,8 @@ assert(middlewareSrc.includes('injectCrawlerMetaIntoHtml'), 'middleware wires HT
 assert(middlewareSrc.includes('isCrawlerRequest'), 'middleware gates on crawler UA');
 assert(middlewareSrc.includes('/korea'), 'middleware matcher includes /korea');
 assert(middlewareSrc.includes('/korea/theme/scenic'), 'middleware matcher includes scenic hub');
+assert(middlewareSrc.includes('/korea/theme/courses'), 'middleware matcher includes courses hub');
+assert(middlewareSrc.includes("'/korea/theme'"), 'middleware matcher includes korea theme redirect');
 assert(middlewareSrc.includes('/explore/:continent/:category'), 'middleware matcher includes explore category');
 assert(middlewareSrc.includes('/blog/curation'), 'middleware matcher includes curation hub');
 assert(middlewareSrc.includes('/blog'), 'middleware matcher includes blog hub');
@@ -338,4 +358,4 @@ if (failed > 0) {
   process.exit(1);
 }
 
-console.log('\nAll crawler meta smoke checks passed (hub + 274 places + Googlebot + portal bots).');
+console.log(`\nAll crawler meta smoke checks passed (hub + ${EXPECTED_SLUG_COUNT} places + Googlebot + portal bots).`);

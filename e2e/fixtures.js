@@ -6,7 +6,7 @@ export const test = base.extend({
     const blocked = [];
     await context.addInitScript(() => {
       try {
-        window.localStorage.setItem('gateo_qa', '1');
+        window.sessionStorage.setItem('gateo_qa', '1');
       } catch {
         /* ignore */
       }

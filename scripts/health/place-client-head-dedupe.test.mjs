@@ -20,7 +20,7 @@ import { placeCanonicalPath } from '../../src/shared/seo/placeCanonicalPath.js';
 const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const i18n = ensureI18n('ko');
 const placeImage = getPlaceOgImageUrl({ slug: 'bora-bora', name: '보라보라', name_en: 'Bora Bora' });
-const HOME_TITLE = 'GATEO | AI 도슨트와 함께하는 3D 세계 여행';
+const HOME_TITLE = 'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문';
 const PLACE_TITLE = '보라보라 | GATEO';
 const PLACE_BASE_CANONICAL = 'https://www.gateo.kr/place/bora-bora';
 const PLACE_GALLERY_CANONICAL = 'https://www.gateo.kr/place/bora-bora/gallery';

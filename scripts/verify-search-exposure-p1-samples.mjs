@@ -35,8 +35,8 @@ const SAMPLES = [
   { path: '/blog/e/paris-travelogue', expectStatus: 200, kind: 'editorial-logbook' },
   { path: '/blog/e/kyoto-travelogue', expectStatus: 200, kind: 'editorial-logbook' },
   { path: '/blog/e/sydney-travelogue', expectStatus: 200, kind: 'editorial-logbook' },
-  { path: '/blog/e/this-slug-does-not-exist-zz', expectStatus: 200, allowNoInject: true, passThrough: true },
-  { path: '/place/this-slug-does-not-exist-zz', expectStatus: 200, allowNoInject: true, passThrough: true },
+  { path: '/blog/e/this-slug-does-not-exist-zz', expectStatus: 404, expectNoindex: true, allowNoInject: true },
+  { path: '/place/this-slug-does-not-exist-zz', expectStatus: 404, expectNoindex: true, allowNoInject: true },
 ];
 
 async function fetchCrawler(path, ua) {
@@ -57,6 +57,7 @@ async function fetchCrawler(path, ua) {
     title,
     canonical,
     robots,
+    xRobots: res.headers.get('x-robots-tag'),
     hasCrawlerInject: html.includes('<!-- crawler-meta-injected -->'),
   };
 }
@@ -106,8 +107,13 @@ for (const row of remote) {
     continue;
   }
   if (row.status !== row.expectStatus) failed += 1;
-  if (row.robots?.includes('noindex')) failed += 1;
-  if (row.status === 404) failed += 1;
+  if (row.expectNoindex) {
+    const noindex = row.robots?.includes('noindex') || row.xRobots?.includes('noindex');
+    if (!noindex) failed += 1;
+  } else if (row.robots?.includes('noindex')) {
+    failed += 1;
+  }
+  if (row.status === 404 && !row.expectNoindex) failed += 1;
   if (!row.allowNoInject) {
     if (!row.hasCrawlerInject) failed += 1;
     if (!row.canonical) failed += 1;

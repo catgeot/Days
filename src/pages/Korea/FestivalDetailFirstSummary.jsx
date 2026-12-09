@@ -56,6 +56,8 @@ const officialLinkClass =
  *   footnote?: React.ReactNode,
  *   afterPlace?: React.ReactNode,
  *   hideEventHours?: boolean,
+ *   lodgingJumpLabel?: string,
+ *   onLodgingJump?: () => void,
  * }} props
  */
 export function FestivalDetailFirstSummary({
@@ -78,6 +80,8 @@ export function FestivalDetailFirstSummary({
   afterPlace = null,
   reserveDetail = false,
   hideEventHours = false,
+  lodgingJumpLabel,
+  onLodgingJump,
 }) {
   const showOfficial = Boolean(homepage) && !hideOfficialHomepage;
   const reserveTime = reserveDetail && !timeText && !hideEventHours;
@@ -160,6 +164,16 @@ export function FestivalDetailFirstSummary({
                 >
                   {officialHttpNotice}
                 </p>
+              ) : null}
+              {lodgingJumpLabel && onLodgingJump ? (
+                <button
+                  type="button"
+                  onClick={onLodgingJump}
+                  data-festival-lodging-jump=""
+                  className="self-center text-xs font-medium text-amber-800 underline underline-offset-2 hover:text-amber-950"
+                >
+                  {lodgingJumpLabel}
+                </button>
               ) : null}
             </div>
           ) : reserveOfficial ? (

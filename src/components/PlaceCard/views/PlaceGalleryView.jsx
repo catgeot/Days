@@ -38,12 +38,19 @@ import { buildGalleryPhotoCredit } from '../common/buildGalleryPhotoCredit';
 import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import StockPhotoCreditLine from '../common/StockPhotoCreditLine';
 import { isPlaceGalleryPhotoCreditEnabled } from '../../../utils/placeGalleryPhotoCreditFlag';
+import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
+import ShareToFriendButton from '../../../shared/share/ShareToFriendButton.jsx';
+import {
+  isGateoFloatingToolbarEnabled,
+  isGateoShareToFriendEnabled,
+} from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceGalleryOverviewHydration } from '../hooks/usePlaceGalleryOverviewHydration';
 import { shouldShowMobileGalleryOverviewSection } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
+import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import {
   readPlaceMonthlyPickKey,
@@ -249,6 +256,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 
 const GalleryLoadingChrome = () => (
   <div
+    data-place-gallery-loading-status=""
     className="sticky top-0 z-[40] mb-4 flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
     role="status"
     aria-live="polite"
@@ -1542,6 +1550,18 @@ const PlaceGalleryView = React.memo(({
             }`}
           >
 
+          {isGateoShareToFriendEnabled() && !isGateoFloatingToolbarEnabled() ? (
+            <div className={`px-6 pb-1 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}>
+              <ShareToFriendButton
+                surface="place"
+                itemId={getPlaceUrlParam(location)}
+                title={location?.name || ''}
+                tone="dark"
+                className="max-w-full"
+              />
+            </div>
+          ) : null}
+
           {mobileSecondaryNav && (
             <div className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}>
               {mobileSecondaryNav}
@@ -1573,11 +1593,6 @@ const PlaceGalleryView = React.memo(({
                 />
               </div>
             )}
-
-            {mountInGallery ? (
-              <PlaceGalleryFactsAndStories location={location} />
-            ) : null}
-            <PlaceEditorialTravelogueCard location={location} />
 
             <PlaceScenicGateway
               location={location}
@@ -1707,6 +1722,13 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
             </div>
+
+            <VisitStoriesProvider location={location}>
+              {mountInGallery ? (
+                <PlaceGalleryFactsAndStories location={location} />
+              ) : null}
+              <PlaceEditorialTravelogueCard location={location} />
+            </VisitStoriesProvider>
           </div>
         </div>
       {selectedImg && shouldPortalLightbox

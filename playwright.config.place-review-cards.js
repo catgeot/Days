@@ -16,7 +16,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: `BROWSER=none DEV_SSL=0 VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=e2e-anon-placeholder VITE_GATEO_PLACE_REVIEW_CARDS=1 VITE_GATEO_PLACE_TRAVELOGUE_CARD=1 npx vite --host 127.0.0.1 --port ${port} --strictPort`,
+          command: `BROWSER=none DEV_SSL=0 VERCEL_ENV=production VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=e2e-anon-placeholder VITE_GATEO_PLACE_REVIEW_CARDS=1 VITE_GATEO_PLACE_TRAVELOGUE_CARD=1 npx vite --host 127.0.0.1 --port ${port} --strictPort`,
           url: `${localBase}/`,
           reuseExistingServer: !process.env.CI,
           timeout: 240_000,

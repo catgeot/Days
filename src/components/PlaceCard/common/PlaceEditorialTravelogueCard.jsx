@@ -7,6 +7,7 @@ import { resolveLogbookDek } from '../../../utils/logbookDek';
 import { logbookHeroImageUrl } from '../../../utils/logbookImageSrc';
 import LogbookResolvedImage from '../../LogbookResolvedImage.jsx';
 import { travelogueRowKey } from '../../../utils/placeEditorialTravelogue';
+import { computePlaceEditorialTravelogueVisibility } from './placeEditorialTravelogueVisibility.js';
 
 function TravelogueCoverFallback() {
   return (
@@ -50,6 +51,47 @@ function TravelogueCover({ report }) {
   );
 }
 
+function PlaceEditorialTravelogueCardSkeleton({ variant = 'card', className = '' }) {
+  if (variant === 'compact') {
+    return (
+      <section
+        data-place-travelogue-card=""
+        data-place-travelogue-loading="true"
+        data-place-travelogue-skeleton="compact"
+        aria-busy="true"
+        aria-label="GATEO 기행문"
+        className={`mb-3 px-0.5 pb-1 ${className}`.trim()}
+      >
+        <div className="h-8 w-full max-w-[200px] animate-pulse rounded-lg border border-white/10 bg-white/[0.06]" />
+      </section>
+    );
+  }
+  return (
+    <section
+      data-place-travelogue-card=""
+      data-place-travelogue-loading="true"
+      data-place-travelogue-skeleton="card"
+      aria-busy="true"
+      aria-label="GATEO 기행문"
+      className={`mb-4 ${className}`.trim()}
+    >
+      <div className="flex items-center gap-2 px-1 py-2">
+        <div className="h-[18px] w-[18px] animate-pulse rounded bg-white/10" />
+        <div className="h-4 w-28 animate-pulse rounded bg-white/10" />
+      </div>
+      <div className="space-y-2.5 px-0.5 pb-1">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+          <div className="h-[118px] animate-pulse bg-white/[0.08]" />
+          <div className="flex min-h-[72px] flex-col gap-2 px-3 py-2.5">
+            <div className="h-3.5 w-4/5 animate-pulse rounded bg-white/10" />
+            <div className="h-3 w-full animate-pulse rounded bg-white/[0.07]" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function TravelogueRow({ report }) {
   const dek = resolveLogbookDek(report, { maxLeadLen: 120 });
   const href = publicLogbookDetailPath(report);
@@ -86,9 +128,22 @@ function TravelogueRow({ report }) {
 export default function PlaceEditorialTravelogueCard({ location, className = '' }) {
   const panelId = useId();
   const [open, setOpen] = useState(true);
-  const { enabled, items, isLoading } = usePlaceEditorialTravelogues(location);
+  const { enabled, items, isLoading, travelogueCountHint } = usePlaceEditorialTravelogues(location);
 
-  if (!enabled || isLoading || !items.length) return null;
+  if (!enabled) return null;
+  const { shouldRender, showLoadingShell, showCard } = computePlaceEditorialTravelogueVisibility({
+    isLoading,
+    itemCount: items.length,
+    travelogueCountHint,
+  });
+  if (!shouldRender) return null;
+  if (showLoadingShell) {
+    const skeletonVariant = travelogueCountHint >= 1 ? 'card' : 'compact';
+    return (
+      <PlaceEditorialTravelogueCardSkeleton variant={skeletonVariant} className={className} />
+    );
+  }
+  if (!showCard) return null;
 
   return (
     <section

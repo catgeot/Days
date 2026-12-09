@@ -9,6 +9,9 @@ import {
   isGateoVercelPreviewBuild,
   logbookMyRecordsBuildFlag,
   placeReviewCardsBuildFlag,
+  tripWindowPersistBuildFlag,
+  placeBookingClickBuildFlag,
+  floatingToolbarBuildFlag,
 } from './scripts/lib/gateo-vercel-build-env.mjs';
 
 import { TRAVEL_SPOTS } from './src/pages/Home/data/travelSpots.js';
@@ -101,6 +104,9 @@ export default defineConfig({
     ),
     'import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS': JSON.stringify(placeReviewCardsBuildFlag()),
     'import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS': JSON.stringify(logbookMyRecordsBuildFlag()),
+    'import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST': JSON.stringify(tripWindowPersistBuildFlag()),
+    'import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK': JSON.stringify(placeBookingClickBuildFlag()),
+    'import.meta.env.VITE_GATEO_FLOATING_TOOLBAR': JSON.stringify(floatingToolbarBuildFlag()),
   },
   plugins: [
     react(),

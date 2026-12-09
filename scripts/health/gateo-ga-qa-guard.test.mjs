@@ -7,7 +7,11 @@ import { JSDOM } from 'jsdom';
 import {
   GATEO_GA_PRODUCTION_HOST,
   gateoGaMeasurementId,
+  gateoQaStorageKey,
   isGateoGaProductionHost,
+  persistGateoQaMarkerFromUrl,
+  readGateoTrafficSignals,
+  removeLegacyGateoQaLocalStorage,
   shouldSkipGateoGaLoad,
   withGateoQaQuery,
 } from '../../src/shared/analytics/gateoGaQa.js';
@@ -75,6 +79,82 @@ test('index.html — www.gateo.kr: gtag.js injected when not QA/webdriver', () =
   assert.equal(typeof window.gtag, 'function');
 });
 
+test('index.html — ?qa=1 sets sessionStorage and skips gtag network load', () => {
+  const dom = domWithIndexHtml('https://www.gateo.kr/?qa=1');
+  const { window } = dom;
+  assert.equal(window.sessionStorage.getItem(gateoQaStorageKey()), '1');
+  assert.equal(window.__GATEO_GA_DISABLED__, true);
+  assert.equal(gtmScriptCount(window), 0);
+});
+
+test('index.html — legacy localStorage gateo_qa alone loads gtag and removes key', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  let legacyPresent = true;
+  const dom = new JSDOM(html, {
+    url: 'https://www.gateo.kr/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    beforeParse(window) {
+      window.localStorage.setItem('gateo_qa', '1');
+    },
+  });
+  const { window } = dom;
+  assert.equal(window.localStorage.getItem('gateo_qa'), null);
+  assert.notEqual(window.__GATEO_GA_DISABLED__, true);
+  assert.equal(gtmScriptCount(window), 1);
+  legacyPresent = window.localStorage.getItem('gateo_qa') === null;
+  assert.equal(legacyPresent, true);
+});
+
+test('persistGateoQaMarkerFromUrl — writes sessionStorage only', () => {
+  const sessionStore = new Map();
+  const legacyStore = new Map([['gateo_qa', '1']]);
+  const session = {
+    getItem: (k) => sessionStore.get(k) ?? null,
+    setItem: (k, v) => sessionStore.set(k, v),
+  };
+  const legacy = {
+    getItem: (k) => legacyStore.get(k) ?? null,
+    removeItem: (k) => legacyStore.delete(k),
+  };
+  const prev = globalThis.window;
+  globalThis.window = {
+    location: { search: '?qa=1' },
+    sessionStorage: session,
+    localStorage: legacy,
+  };
+  try {
+    assert.equal(persistGateoQaMarkerFromUrl('?qa=1'), true);
+    assert.equal(sessionStore.get(gateoQaStorageKey()), '1');
+    assert.equal(legacyStore.has(gateoQaStorageKey()), false);
+  } finally {
+    globalThis.window = prev;
+  }
+});
+
+test('readGateoTrafficSignals — sessionStorage qa, not legacy localStorage', () => {
+  const session = { getItem: (k) => (k === 'gateo_qa' ? '1' : null), setItem: () => {} };
+  const legacyOnly = { getItem: (k) => (k === 'gateo_qa' ? '1' : null), removeItem: () => {} };
+  assert.equal(readGateoTrafficSignals({ sessionStorage: session, userAgent: 'x' }).qa, true);
+  assert.equal(
+    readGateoTrafficSignals({ localStorage: legacyOnly, sessionStorage: { getItem: () => null }, userAgent: 'x' })
+      .qa,
+    false,
+  );
+});
+
+test('removeLegacyGateoQaLocalStorage — drops gateo_qa from localStorage', () => {
+  let removed = false;
+  const legacy = {
+    getItem: (k) => (k === 'gateo_qa' ? '1' : null),
+    removeItem: (k) => {
+      if (k === 'gateo_qa') removed = true;
+    },
+  };
+  removeLegacyGateoQaLocalStorage({ localStorage: legacy });
+  assert.equal(removed, true);
+});
+
 test('index.html — QA/webdriver guard before gtag network load', () => {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(html, /navigator\.webdriver/);
@@ -89,9 +169,10 @@ test('index.html — QA/webdriver guard before gtag network load', () => {
   assert.ok(guardIdx < gtagNetIdx, 'guard runs before gtag.js fetch');
 });
 
-test('e2e fixtures persist gateo_qa init script', () => {
+test('e2e fixtures persist gateo_qa via sessionStorage init script', () => {
   const fixtures = readFileSync(join(root, 'e2e/fixtures.js'), 'utf8');
   assert.match(fixtures, /gateo_qa/);
+  assert.match(fixtures, /sessionStorage\.setItem\('gateo_qa'/);
 });
 
 test('e2e-health workflow uses qa-marked site URL', () => {

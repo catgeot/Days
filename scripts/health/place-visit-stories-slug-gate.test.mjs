@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { computeGalleryFactsAndStoriesVisibility } from '../../src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx';
+import { computeGalleryFactsAndStoriesVisibility } from '../../src/components/PlaceCard/common/placeGalleryFactsAndStoriesVisibility.js';
 import {
   isVisitStoriesFetchEnabled,
   reviewPlaceSlug,
@@ -29,7 +29,6 @@ test('no verified facts + visit stories => gallery block renders stories only', 
     hasFacts: false,
     stories: [{ id: 'r1', kind: 'review', title: '제주 리뷰', date: '2025-01-01' }],
     isLoading: false,
-    hasVerifiedFactsCard: false,
   });
   assert.equal(visibility.hasStories, true);
   assert.equal(visibility.showStoriesBlock, true);
@@ -41,9 +40,36 @@ test('no verified facts + zero stories => gallery block hidden', () => {
     hasFacts: false,
     stories: [],
     isLoading: false,
-    hasVerifiedFactsCard: false,
   });
   assert.equal(visibility.hasStories, false);
+  assert.equal(visibility.showStoriesBlock, false);
+  assert.equal(visibility.shouldRender, false);
+});
+
+test('loading visit stories reserves shell without verified facts card', () => {
+  const visibility = computeGalleryFactsAndStoriesVisibility({
+    hasFacts: false,
+    stories: [],
+    isLoading: true,
+    reviewsLoading: true,
+    reviewCount: 0,
+    reviewsCountHint: 1,
+  });
+  assert.equal(visibility.showStoriesLoadingShell, true);
+  assert.equal(visibility.showStoriesBlock, true);
+  assert.equal(visibility.shouldRender, true);
+});
+
+test('review fetch done with zero rows — drop stories block even if blogs still loading', () => {
+  const visibility = computeGalleryFactsAndStoriesVisibility({
+    hasFacts: false,
+    stories: [],
+    isLoading: true,
+    reviewsLoading: false,
+    reviewCount: 0,
+    reviewsCountHint: 0,
+  });
+  assert.equal(visibility.showStoriesLoadingShell, false);
   assert.equal(visibility.showStoriesBlock, false);
   assert.equal(visibility.shouldRender, false);
 });
@@ -53,7 +79,6 @@ test('verified facts + visit stories => unchanged combined visibility', () => {
     hasFacts: true,
     stories: [{ id: 'r1', kind: 'review', title: '카오락', date: '2025-01-01' }],
     isLoading: false,
-    hasVerifiedFactsCard: true,
   });
   assert.equal(visibility.hasStories, true);
   assert.equal(visibility.showStoriesBlock, true);

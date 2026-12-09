@@ -471,3 +471,53 @@ jobs:
           DEV_SSL: '0'
         run: npm run test:e2e:logbook-default-feed
 
+  share-to-friend-e2e:
+    name: Share to friend E2E (Chromium mock · 390 · 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — share to friend flag off
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          VITE_GATEO_SHARE_TO_FRIEND: ''
+          CI: true
+          DEV_SSL: '0'
+          PLAYWRIGHT_SCREENSHOT_DIR: test-results/share-to-friend
+        run: npx playwright test -c playwright.config.share-to-friend.js --grep @flagOff --reporter=line
+
+      - name: Playwright — share to friend flag on
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          VITE_GATEO_SHARE_TO_FRIEND: '1'
+          CI: true
+          DEV_SSL: '0'
+          PLAYWRIGHT_SCREENSHOT_DIR: test-results/share-to-friend
+        run: npx playwright test -c playwright.config.share-to-friend.js --grep @flagOn --reporter=line
+
+      - name: Upload share-to-friend screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: share-to-friend-screenshots
+          path: test-results/share-to-friend/
+          if-no-files-found: error
+          retention-days: 14
+
