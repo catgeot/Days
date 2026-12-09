@@ -126,6 +126,48 @@ export default {
       ]
     }
   },
+  "/korea/theme/courses": {
+    "ko": {
+      "title": "여행코스 · 한국의 테마여행",
+      "description": "한국관광공사 TourAPI 여행코스(지역별). 드라이브·당일·1박2일 코스 개요와 구간을 이어갑니다.",
+      "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
+      "canonicalUrl": "https://www.gateo.kr/korea/theme/courses",
+      "hreflangAlternates": [
+        {
+          "hreflang": "ko",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://www.gateo.kr/korea/theme/courses?lang=en"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        }
+      ]
+    },
+    "en": {
+      "title": "Travel courses · Korea themes",
+      "description": "Korea Tourism Organization TourAPI travel courses by region. Drive, day-trip, and overnight itineraries with segment details.",
+      "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
+      "canonicalUrl": "https://www.gateo.kr/korea/theme/courses?lang=en",
+      "hreflangAlternates": [
+        {
+          "hreflang": "ko",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://www.gateo.kr/korea/theme/courses?lang=en"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        }
+      ]
+    }
+  },
   "/explore": {
     "ko": {
       "title": "AI 도슨트와 함께하는 3D 세계 여행",

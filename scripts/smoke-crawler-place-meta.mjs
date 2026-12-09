@@ -4,7 +4,7 @@
  *
  *   npm run smoke:crawler-place-meta
  *
- * #3: 274 slugs · santorini/hawaii/cancun in meta · body semantic HTML · kakao/daum/slack bots
+ * #3: TRAVEL_SPOTS slug count · santorini/hawaii/cancun in meta · body semantic HTML · kakao/daum/slack bots
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +24,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const GOOGLEBOT_UA =
   'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
-const EXPECTED_SLUG_COUNT = 274;
+const EXPECTED_SLUG_COUNT = 275;
 
 let failed = 0;
 function assert(cond, msg) {
@@ -196,6 +196,12 @@ assert(getCrawlerMetaKind('/place/tokyo') === 'tier1-place-base', 'base path kin
 assert(getCrawlerMetaKind('/') === 'home', 'home kind tag');
 assert(getCrawlerMetaKind('/korea') === 'korea', 'korea kind tag');
 assert(getCrawlerMetaKind('/korea/theme/scenic') === 'scenic', 'scenic kind tag');
+assert(getCrawlerMetaKind('/korea/theme/courses') === 'courses', 'courses kind tag');
+const coursesKo = resolveCrawlerMeta('/korea/theme/courses', 'ko');
+assert(coursesKo?.canonicalUrl === 'https://www.gateo.kr/korea/theme/courses', 'courses KO canonical');
+assert(coursesKo.title.includes('여행코스'), 'courses KO title');
+const coursesEn = resolveCrawlerMeta('/korea/theme/courses', 'en');
+assert(coursesEn?.canonicalUrl.includes('/korea/theme/courses?lang=en'), 'courses EN canonical');
 assert(getCrawlerMetaKind('/explore') === 'explore', 'explore kind tag');
 assert(getCrawlerMetaKind('/blog') === 'blog', 'blog kind tag');
 assert(getCrawlerMetaKind('/blog/curation') === 'curation', 'curation kind tag');
@@ -312,6 +318,8 @@ assert(middlewareSrc.includes('injectCrawlerMetaIntoHtml'), 'middleware wires HT
 assert(middlewareSrc.includes('isCrawlerRequest'), 'middleware gates on crawler UA');
 assert(middlewareSrc.includes('/korea'), 'middleware matcher includes /korea');
 assert(middlewareSrc.includes('/korea/theme/scenic'), 'middleware matcher includes scenic hub');
+assert(middlewareSrc.includes('/korea/theme/courses'), 'middleware matcher includes courses hub');
+assert(middlewareSrc.includes("'/korea/theme'"), 'middleware matcher includes korea theme redirect');
 assert(middlewareSrc.includes('/explore/:continent/:category'), 'middleware matcher includes explore category');
 assert(middlewareSrc.includes('/blog/curation'), 'middleware matcher includes curation hub');
 assert(middlewareSrc.includes('/blog'), 'middleware matcher includes blog hub');
@@ -338,4 +346,4 @@ if (failed > 0) {
   process.exit(1);
 }
 
-console.log('\nAll crawler meta smoke checks passed (hub + 274 places + Googlebot + portal bots).');
+console.log(`\nAll crawler meta smoke checks passed (hub + ${EXPECTED_SLUG_COUNT} places + Googlebot + portal bots).`);
