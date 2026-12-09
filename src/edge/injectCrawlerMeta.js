@@ -158,7 +158,9 @@ export function buildCrawlerHeadTags(meta) {
     ogImage,
     robotsNoIndex,
   } = meta;
-  const seoTitle = `${title} | ${SITE_NAME}`;
+  const seoTitle = meta.seoTitleBrandFirst
+    ? `${SITE_NAME} | ${title}`
+    : `${title} | ${SITE_NAME}`;
   const socialTitle = String(meta.ogTitle || '').trim() || seoTitle;
   const ogLocale = locale === 'en' ? 'en_US' : 'ko_KR';
   const ogLocaleAlt = locale === 'en' ? 'ko_KR' : 'en_US';

@@ -48,7 +48,7 @@ function stripMonthlyQueryOnPlace() {
 async function openMonthlyHome(page, { at = NOVEMBER_AT, decemberView = false } = {}) {
   await page.clock.install({ time: new Date(at) });
   await page.addInitScript(() => {
-    localStorage.setItem('gateo_qa', '1');
+    sessionStorage.setItem('gateo_qa', '1');
     localStorage.setItem('gateo_mooni_intro_seen', '1');
   });
   await page.addInitScript(keepMonthlyFlagOnHome);

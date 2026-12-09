@@ -87,7 +87,7 @@ test.describe('Planner stage tabs — related region fold @mocked', () => {
     await stubPartnerNoise(page);
     await page.addInitScript(() => {
       try {
-        window.localStorage.setItem('gateo_qa', '1');
+        window.sessionStorage.setItem('gateo_qa', '1');
       } catch {
         /* ignore */
       }

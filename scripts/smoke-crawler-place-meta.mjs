@@ -90,12 +90,17 @@ const angkorPlanner = resolveCrawlerMeta('/place/angkor-wat/planner', 'en');
 assert(/Angkor Wat/i.test(angkorPlanner.title), 'angkor planner EN title');
 assert(/trip|travel|plan/i.test(angkorPlanner.description), 'angkor planner EN description');
 
+const HOME_KO_INJECTED_TITLE = 'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문';
+const HOME_EN_INJECTED_TITLE = 'GATEO | Every destination in the world, the first door to start your trip';
+
 const homeKo = resolveCrawlerMeta('/', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(homeKo.title), 'home KO title');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(homeKo.title), 'home KO title');
+assert(homeKo.seoTitleBrandFirst === true, 'home KO uses brand-first crawler title');
 assert(homeKo.description.includes('GATEO'), 'home KO description');
 
 const homeEn = resolveCrawlerMeta('/', 'en');
-assert(/AI docent|3D/i.test(homeEn.title), 'home EN title');
+assert(/Every destination|first door/i.test(homeEn.title), 'home EN title');
+assert(homeEn.seoTitleBrandFirst === true, 'home EN uses brand-first crawler title');
 assert(homeEn.canonicalUrl.includes('lang=en'), 'home EN canonical');
 
 const koreaKo = resolveCrawlerMeta('/korea', 'ko');
@@ -116,11 +121,11 @@ assert(/scenic/i.test(scenicEn.title), 'scenic EN title');
 assert(scenicEn.canonicalUrl.includes('/korea/theme/scenic?lang=en'), 'scenic EN canonical');
 
 const exploreKo = resolveCrawlerMeta('/explore', 'ko');
-assert(/3D|도슨트|세계 여행/i.test(exploreKo.title), 'explore KO title matches home default');
+assert(/세상의 모든 여행지|첫 번째 문/i.test(exploreKo.title), 'explore KO title matches home default');
 assert(exploreKo.canonicalUrl.endsWith('/explore'), 'explore KO canonical');
 
 const exploreEn = resolveCrawlerMeta('/explore', 'en');
-assert(/AI docent|3D/i.test(exploreEn.title), 'explore EN title');
+assert(/Every destination|first door/i.test(exploreEn.title), 'explore EN title');
 assert(exploreEn.canonicalUrl.includes('/explore?lang=en'), 'explore EN canonical');
 
 assert(parseCrawlerPlacePath('/place/tokyo/video') === null, 'video is not an indexed place-tab');
@@ -252,13 +257,20 @@ for (const path of ['/', '/korea', '/korea/theme/scenic', '/explore', '/explore/
 const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
 const injectedHome = injectCrawlerMetaIntoHtml(indexHtml, homeKo);
 assert(injectedHome.includes('<!-- crawler-meta-injected -->'), 'home injection marker present');
-assert(injectedHome.includes(`${homeKo.title} | GATEO`), 'home title injected in head');
-assert(!injectedHome.includes('AI 도슨트와 함께하는 3D 세계 여행</title>'), 'default SPA title removed on home');
+assert(injectedHome.includes(`<title>${HOME_KO_INJECTED_TITLE}</title>`), 'home KO crawler title is brand-first');
+assert(!injectedHome.includes(`${homeKo.title} | GATEO`), 'home KO does not use suffix title pattern');
+const injectedHomeEn = injectCrawlerMetaIntoHtml(indexHtml, homeEn);
+assert(injectedHomeEn.includes(`<title>${HOME_EN_INJECTED_TITLE}</title>`), 'home EN crawler title is brand-first');
 assert(!injectedHome.includes('id="crawler-place-body"'), 'home crawler keeps hub body (no place article)');
 assert(injectedHome.includes('GATEO (게이트오)'), 'home crawler still has home body copy');
 
 const injectedTokyo = injectCrawlerMetaIntoHtml(indexHtml, tokyoGalleryKo);
-assert(injectedTokyo.includes(`${tokyoGalleryKo.title} | GATEO`), 'tokyo title injected in head');
+const tokyoInjectedTitle = `${tokyoGalleryKo.title} | GATEO`;
+assert(injectedTokyo.includes(tokyoInjectedTitle), 'tokyo title injected in head');
+assert(
+  /<title>[^<]+ \| GATEO<\/title>/.test(injectedTokyo),
+  'place crawler title keeps suffix GATEO pattern',
+);
 assert(
   injectedTokyo.includes(`content="${tokyoGalleryKo.description.replace(/"/g, '&quot;')}"`) ||
     injectedTokyo.includes(tokyoGalleryKo.description.slice(0, 40)),
