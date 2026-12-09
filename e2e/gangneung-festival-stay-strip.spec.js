@@ -93,18 +93,20 @@ async function screenshotLodgingViewport(page, dialog, path) {
       const cr = card.getBoundingClientRect();
       const nearLabel = near.querySelector('p');
       const labelTop = nearLabel ? nearLabel.getBoundingClientRect().top : nr.top;
+      const lr = lodge.getBoundingClientRect();
+      const lodgeTop = lr.top;
       const ok =
-        labelTop >= r.top - 2 &&
-        labelTop <= r.top + 72 &&
-        cr.top >= nr.top &&
+        lodgeTop >= r.top - 2 &&
+        lodgeTop <= r.top + 96 &&
+        cr.top >= lr.bottom - 8 &&
         cr.bottom <= r.bottom + 2;
       if (ok) break;
       if (cr.bottom > r.bottom - 12) {
         root.scrollTop += cr.bottom - r.bottom + 16;
-      } else if (labelTop < r.top + 8) {
-        root.scrollTop += labelTop - r.top - 12;
-      } else if (cr.top < nr.bottom + 8) {
-        root.scrollTop += cr.top - nr.bottom - 12;
+      } else if (lodgeTop < r.top + 8) {
+        root.scrollTop += lodgeTop - r.top - 12;
+      } else if (cr.top < lr.bottom + 8) {
+        root.scrollTop += cr.top - lr.bottom - 12;
       } else {
         root.scrollTop -= 24;
       }
@@ -118,7 +120,7 @@ async function screenshotLodgingViewport(page, dialog, path) {
 }
 
 test.describe('Gangneung festival stay strip', () => {
-  test('mobile 390 — traveler route, 주변 볼거리 then 강릉 숙소', async ({ page }) => {
+  test('mobile 390 — traveler route, 강릉 숙소 then 주변 볼거리', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const dialog = await openFestivalDetailTraveler(page);
 
@@ -128,7 +130,7 @@ test.describe('Gangneung festival stay strip', () => {
     const lodgeBox = await lodging.boundingBox();
     expect(nearBox).toBeTruthy();
     expect(lodgeBox).toBeTruthy();
-    expect(lodgeBox.y).toBeGreaterThan(nearBox.y);
+    expect(nearBox.y).toBeGreaterThan(lodgeBox.y);
 
     await screenshotLodgingViewport(
       page,
@@ -139,6 +141,20 @@ test.describe('Gangneung festival stay strip', () => {
       path: '/workspace/artifacts/gangneung-festival-stay/gangneung-festival-stay-390.png',
       fullPage: false,
     });
+  });
+
+  test('mobile 390 — 숙소·투어 보기 jump scrolls to lodging', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dialog = await openFestivalDetailTraveler(page);
+    const jump = dialog.locator('[data-festival-lodging-jump]');
+    await expect(jump).toBeVisible({ timeout: 120_000 });
+    const lodging = dialog.locator(`#festival-lodging`);
+    await expect(lodging).toBeVisible({ timeout: 120_000 });
+    await dialog.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await jump.click();
+    await expect(lodging).toBeInViewport({ timeout: 20_000 });
   });
 
   test('desktop 1280 sanity', async ({ page }) => {

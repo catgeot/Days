@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER } from '../../src/pages/Korea/lib/festivalDetailBottomSectionOrder.js';
+import { hiddenOrdinaryNearbySightKeys } from '../../src/pages/Korea/lib/festivalNearbySightsCollapse.js';
 import {
   isFestivalOrEventSight,
   isFestivalVenueSight,
@@ -884,15 +886,29 @@ test('nearby sights render without waiting for festival detail', () => {
   assert.match(sheet, /data-festival-photo-reserve/);
   assert.match(sheet, /prev.length > urls.length && urls.length <= 1/);
   const infoAt = sheet.indexOf('{activeTab === TAB_INFO && (');
-  const nearbyAt = sheet.indexOf('data-festival-section="nearAttractions"');
   const lodgingAt = sheet.indexOf('data-festival-section="lodging"');
-  assert.ok(infoAt >= 0 && nearbyAt > infoAt && lodgingAt > nearbyAt);
-  const nearbyBlock = sheet.slice(infoAt, nearbyAt);
-  assert.match(nearbyBlock, /detailLoading \?/);
-  assert.equal(nearbyBlock.includes('heroReady'), false);
-  const section = sheet.slice(nearbyAt, lodgingAt);
+  const nearbyAt = sheet.indexOf('data-festival-section="nearAttractions"');
+  const nearFoodAt = sheet.indexOf('data-festival-section="nearFood"');
+  assert.ok(infoAt >= 0 && lodgingAt > infoAt && nearbyAt > lodgingAt);
+  for (let i = 1; i < FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER.length; i += 1) {
+    const prev = sheet.indexOf(
+      `data-festival-section="${FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER[i - 1]}"`,
+    );
+    const next = sheet.indexOf(
+      `data-festival-section="${FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER[i]}"`,
+    );
+    assert.ok(prev > 0 && next > prev, `12/7 section order: ${FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER[i - 1]} before ${FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER[i]}`);
+  }
+  const tabInfoBeforeLodging = sheet.slice(infoAt, lodgingAt);
+  assert.match(tabInfoBeforeLodging, /detailLoading \?/);
+  assert.equal(tabInfoBeforeLodging.includes('heroReady'), false);
+  const sectionEnd = nearFoodAt > nearbyAt ? nearFoodAt : sheet.length;
+  const section = sheet.slice(nearbyAt, sectionEnd);
   assert.match(section, /nearbyPending &&/);
   assert.match(section, /!nearbyPending[\s\S]*?nearbySights\.items\.length > 0/);
+  assert.match(section, /data-nearby-bundle-collapsed/);
+  assert.match(section, /nearbyBundleCollapsed/);
+  assert.match(section, /hiddenOrdinaryNearbyKeys/);
   assert.match(sheet, /fetchNearbyTourAttractions\(/);
   assert.match(sheet, /readNearbyAttractionCache\(/);
   const cachedBlock = sheet.slice(sheet.indexOf('const cachedSpots = readNearbyAttractionCache'));
@@ -916,8 +932,8 @@ test('nearby sights render without waiting for festival detail', () => {
     coursesAt,
   );
   assert.ok(coursesGate >= 0 && coursesGate < coursesAt);
-  const afterNearby = sheet.slice(nearbyAt, lodgingAt);
-  assert.match(afterNearby, /!detailLoading && \(/);
+  const lodgingBlock = sheet.slice(lodgingAt, nearbyAt);
+  assert.match(lodgingBlock, /data-festival-section="lodging"/);
   assert.match(sheet, /data-festival-lodging-reserve/);
   assert.match(sheet, /mergeNearbyItemImages\(/);
   assert.match(sheet, /missingNearbySightImageIds\(nearbySights\.items\)/);
@@ -955,9 +971,10 @@ test('nearby sights render without waiting for festival detail', () => {
     sheet.indexOf('function NearbyRowThumb'),
   );
   assert.equal(skeletonFn.includes('Landmark'), false);
-  const stayAt = sheet.indexOf('<FestivalStayStrip');
-  const stayGate = sheet.lastIndexOf('!nearbyPending', stayAt);
-  assert.ok(stayGate > nearbyAt && stayGate < stayAt);
+  const lodgingGate = sheet.slice(Math.max(0, lodgingAt - 420), lodgingAt);
+  assert.match(lodgingGate, /showFestivalStayStrip && !nearbyPending/);
+  const lodgingToStay = sheet.slice(lodgingAt, nearbyAt);
+  assert.match(lodgingToStay, /<FestivalStayStrip/);
 });
 
 test('empty detailImage is confirmed only when the gallery response has no photo', () => {
@@ -988,7 +1005,10 @@ test('settled no-photo nearby ids use landmark icon not grey pending', () => {
   assert.match(sheet, /rememberKoreaTourAttractionFirstImageMiss/);
   assert.match(sheet, /nearbySightIdsWithoutDisplayableThumb/);
   assert.match(sheet, /NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50/);
-  assert.match(sheet, /NEARBY_SIGHTS_INITIAL_VISIBLE = 5/);
+  assert.match(sheet, /NEARBY_SIGHTS_INITIAL_VISIBLE = FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE/);
+  assert.match(sheet, /data-festival-nearby-sights-expand/);
+  assert.match(sheet, /nearbySightsViewAll/);
+  assert.match(sheet, /expandedNearbyBundleIds/);
   assert.match(sheet, /NEARBY_SIGHTS_VISIBLE_STEP = 4/);
   assert.match(sheet, /loadMoreNearbySights/);
   assert.match(sheet, /data-nearby-distance-band/);
