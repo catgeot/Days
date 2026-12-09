@@ -93,10 +93,30 @@ export default function PlaceFloatingToolbar({
   }, [measureHeader]);
 
   useEffect(() => {
+    try {
+      if (typeof window === 'undefined') return undefined;
+      if (window.localStorage.getItem(HOME_HINT_STORAGE_KEY)) return undefined;
+      window.localStorage.setItem(HOME_HINT_STORAGE_KEY, '1');
+      setHomeHint(true);
+      const timer = window.setTimeout(() => setHomeHint(false), BUBBLE_MS);
+      return () => window.clearTimeout(timer);
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  useEffect(() => {
     if (isDesktop) return undefined;
-    const scrollEl = document.querySelector('[data-place-gallery-scroll]');
-    if (!scrollEl) return undefined;
-    const onScroll = () => {
+    // 390 fold: gallery `[data-place-gallery-scroll]`, planner `PlannerTab` `[data-planner-scroll-root]`.
+    const scrollSelector =
+      pageType === 'planner' ? '[data-planner-scroll-root]' : '[data-place-gallery-scroll]';
+    const onScroll = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const scrollEl = target.matches(scrollSelector)
+        ? target
+        : target.closest(scrollSelector);
+      if (!scrollEl) return;
       const top = scrollEl.scrollTop;
       if (top >= SCROLL_COLLAPSE_PX) {
         setScrollCollapsed(true);
@@ -107,9 +127,9 @@ export default function PlaceFloatingToolbar({
         setUserExpanded(true);
       }
     };
-    scrollEl.addEventListener('scroll', onScroll, { passive: true });
-    return () => scrollEl.removeEventListener('scroll', onScroll);
-  }, [isDesktop]);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, [isDesktop, pageType]);
 
   useEffect(() => {
     if (!bubble) return undefined;
@@ -182,23 +202,8 @@ export default function PlaceFloatingToolbar({
     );
   }, [pageType, placeCoords, showDistanceBubble, t]);
 
-  useEffect(() => {
-    if (!homeHint) return undefined;
-    const timer = window.setTimeout(() => setHomeHint(false), BUBBLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [homeHint]);
-
   const handleHome = useCallback(() => {
     trackToolbarClick('home', pageType);
-    try {
-      if (typeof window !== 'undefined' && !window.localStorage.getItem(HOME_HINT_STORAGE_KEY)) {
-        window.localStorage.setItem(HOME_HINT_STORAGE_KEY, '1');
-        setHomeHint(true);
-        return;
-      }
-    } catch {
-      /* ignore */
-    }
     onGoHome();
   }, [onGoHome, pageType]);
 
@@ -233,25 +238,26 @@ export default function PlaceFloatingToolbar({
     </div>
   ) : null;
 
-  const homeHintNode = homeHint ? (
-    <div
-      className="absolute right-0 top-full mt-2 z-10 max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
-      role="status"
-      data-testid="place-floating-toolbar-home-hint"
-    >
-      {t('place.floatingToolbar.homeHint')}
-    </div>
-  ) : null;
-
   return (
     <div
       ref={rootRef}
       data-testid="place-floating-toolbar"
-      className={`fixed z-[170] pointer-events-auto flex flex-col gap-1 right-3 md:top-8 md:right-[24.8%] md:gap-2 md:flex-row md:flex-wrap md:items-center ${transitionClass}`}
+      data-floating-page-type={pageType}
+      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
       style={isDesktop ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >
+      <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
+      {homeHint ? (
+        <div
+          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
+          role="status"
+          data-testid="place-floating-toolbar-home-hint"
+        >
+          {t('place.floatingToolbar.homeHint')}
+        </div>
+      ) : null}
       {!mobileCollapsed ? (
         <>
           <button
@@ -302,29 +308,26 @@ export default function PlaceFloatingToolbar({
               {bubbleNode}
             </div>
           ) : null}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={handleHome}
-              className={`${GLOBE_MAP_BTN_BASE} border-blue-400/35 text-blue-400`}
-              aria-label={t('place.floatingToolbar.homeSpace')}
-              title={t('place.floatingToolbar.homeSpace')}
-              data-testid="place-floating-home"
+          <button
+            type="button"
+            onClick={handleHome}
+            className={`${GLOBE_MAP_BTN_BASE} border-blue-400/35 text-blue-400`}
+            aria-label={t('place.floatingToolbar.homeSpace')}
+            title={t('place.floatingToolbar.homeSpace')}
+            data-testid="place-floating-home"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[30px] w-[30px] fill-none stroke-current"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-[30px] w-[30px] fill-none stroke-current"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <circle cx="12" cy="12" r="6.2" />
-                <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
-              </svg>
-            </button>
-            {homeHintNode}
-          </div>
+              <circle cx="12" cy="12" r="6.2" />
+              <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
+            </svg>
+          </button>
         </>
       ) : null}
       <div className="relative">
@@ -352,6 +355,7 @@ export default function PlaceFloatingToolbar({
             <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
           </div>
         ) : null}
+      </div>
       </div>
     </div>
   );
