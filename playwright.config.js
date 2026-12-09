@@ -133,6 +133,7 @@ export default defineConfig({
         /patrol-blog-bottom\.spec\.js/,
         /logbook-article-body-center\.spec\.js/,
         /explore-seowon-search\.spec\.js/,
+        /explore-dosan-region-search\.spec\.js/,
         /explore-suggest-rank\.spec\.js/,
         /agency-home-link\.spec\.js/,
         /tour-modal-region-search\.spec\.js/,
@@ -140,6 +141,7 @@ export default defineConfig({
         /mooni-chat-modal-header-chrome\.spec\.js/,
         /home-globe-rotate-reset\.spec\.js/,
         /place-review-cards\.spec\.js/,
+        /social-reels-player-order\.spec\.js/,
       ],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },
@@ -506,7 +508,7 @@ export default defineConfig({
     },
     {
       name: 'chromium-explore-bare-ko-390',
-      testMatch: /explore-search-bare-ko\.spec\.js|explore-place-screen-back\.spec\.js|explore-ganghwa-dolmen-search\.spec\.js|explore-seowon-search\.spec\.js|patrol-explore-empty\.spec\.js|patrol-festival-tours\.spec\.js/,
+      testMatch: /explore-search-bare-ko\.spec\.js|explore-place-screen-back\.spec\.js|explore-ganghwa-dolmen-search\.spec\.js|explore-seowon-search\.spec\.js|explore-dosan-region-search\.spec\.js|patrol-explore-empty\.spec\.js|patrol-festival-tours\.spec\.js/,
       timeout: 180_000,
       use: {
         ...devices['Desktop Chrome'],

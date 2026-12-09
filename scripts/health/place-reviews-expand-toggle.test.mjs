@@ -80,4 +80,6 @@ test('ReviewsTab wires body tap, aria-expanded, and accessible expand control', 
   assert.match(src, /min-h-11/);
   assert.match(src, /▾/);
   assert.match(src, /▴/);
+  assert.match(src, /shouldStartPlaceReviewExpanded/);
+  assert.match(src, /onFocusedExpandedLayout/);
 });

@@ -21,6 +21,10 @@ import { canShowMrtTnaStrip } from '../../../utils/mrtTnaQuery';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import Logo from './Logo';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
+import {
+  PLACE_BOOKING_PLACEMENTS,
+  trackPlaceBookingClick,
+} from '../../../shared/analytics/placeBookingClick.js';
 import { buildServiceModalOpenEvent } from '../../../shared/serviceRegion/serviceRegionSearchModel.js';
 import { useServiceModalEscapeClose } from '../../../shared/serviceRegion/useServiceModalEscapeClose.js';
 
@@ -127,7 +131,7 @@ function TourSwitchToStayFooter({ onSwitch }) {
 }
 
 /** 투어 모달 하단 — 패키지 /pkc 검색 (목록 API 없음 · 새 탭) */
-function TourPackageMoreFooter({ href, label }) {
+function TourPackageMoreFooter({ href, label, onPartnerBookingClick = null }) {
   if (!href || !label) return null;
   return (
     <a
@@ -135,7 +139,15 @@ function TourPackageMoreFooter({ href, label }) {
       target="_blank"
       rel="noopener noreferrer sponsored"
       data-tour-package-more=""
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onPartnerBookingClick?.({
+          provider: 'mrt',
+          url: href,
+          service: 'tour',
+          priceShown: false,
+        });
+      }}
       className="inline-flex max-w-full items-center justify-center gap-2 rounded-xl border border-teal-300/40 bg-teal-500/15 px-4 py-3 text-[13px] font-semibold text-teal-50 shadow-[0_2px_12px_rgba(20,184,166,0.12)] backdrop-blur-sm transition-colors hover:border-teal-200/55 hover:bg-teal-500/25 active:scale-[0.98]"
     >
       <Luggage size={16} className="shrink-0 text-teal-200/90" strokeWidth={2.25} aria-hidden />
@@ -335,6 +347,23 @@ export default function GlobeTourStrip({
 
   useServiceModalEscapeClose(Boolean(eligible && (expanded || listFullscreen)), close);
 
+  const tourBookingUiLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+  const trackTourPartnerBooking = useCallback(
+    ({ provider, url, priceShown = false, service = 'tour' }) => {
+      trackPlaceBookingClick({
+        placeSlug,
+        service,
+        provider,
+        placement: PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+        hasDates: false,
+        priceShown,
+        uiLang: tourBookingUiLang,
+        url,
+      });
+    },
+    [placeSlug, tourBookingUiLang],
+  );
+
   if (!eligible) {
     if (typeof children === 'function') {
       return children({
@@ -489,6 +518,7 @@ export default function GlobeTourStrip({
             };
           });
         }}
+        partnerBookingPlacement={PLACE_BOOKING_PLACEMENTS.place_summary_modal}
       />
     ) : (
       <GetYourGuideActivitiesWidget
@@ -499,6 +529,7 @@ export default function GlobeTourStrip({
         showMoreLink
         linkSponsoredLabel
         omitQueryChip
+        partnerBookingPlacement={PLACE_BOOKING_PLACEMENTS.place_summary_modal}
       />
     );
 
@@ -543,7 +574,11 @@ export default function GlobeTourStrip({
               {showTourFooter ? (
                 <div className="mt-6 flex w-full flex-col items-center gap-3 border-t border-white/10 pt-5">
                   {showPackageMore ? (
-                    <TourPackageMoreFooter href={packageLink.href} label={packageLink.label} />
+                    <TourPackageMoreFooter
+                      href={packageLink.href}
+                      label={packageLink.label}
+                      onPartnerBookingClick={trackTourPartnerBooking}
+                    />
                   ) : null}
                   {showPeerStayCta ? (
                     <TourSwitchToStayFooter onSwitch={onSwitchToStay} />
@@ -595,7 +630,11 @@ export default function GlobeTourStrip({
               {showTourFooter ? (
                 <div className="mt-6 flex w-full flex-col items-center gap-3 border-t border-white/10 pt-5">
                   {showPackageMore ? (
-                    <TourPackageMoreFooter href={packageLink.href} label={packageLink.label} />
+                    <TourPackageMoreFooter
+                      href={packageLink.href}
+                      label={packageLink.label}
+                      onPartnerBookingClick={trackTourPartnerBooking}
+                    />
                   ) : null}
                   {showPeerStayCta ? (
                     <TourSwitchToStayFooter onSwitch={onSwitchToStay} />

@@ -1,7 +1,9 @@
 import { compareNearbyRestSpots, sortNearbyRestSpots } from '../../src/pages/Korea/lib/festivalNearbySights.js';
 
+import { FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP } from '../../src/pages/Korea/lib/festivalDetailBottomSectionOrder.js';
+
 const INITIAL_VISIBLE = 5;
-const VISIBLE_STEP = 4;
+const VISIBLE_STEP = FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP;
 
 /**
  * @param {Array<{ id: string, title?: string, distanceKm?: number | null, localScenicListId?: string }>} restRows
@@ -32,21 +34,22 @@ export function analyzeNearbyRestAppend(beforeRest, afterRest, visibleCountBefor
 
   const shownBefore = new Set(before.slice(0, visible).map((row) => row.id));
   const remainingSorted = sortNearbyRestSpots(after.filter((row) => row.id && !shownBefore.has(row.id)));
-  const expectedAppended = remainingSorted.slice(0, step).map((row) => ({
+  const revealCount = Math.min(step, remainingSorted.length);
+  const expectedAppended = remainingSorted.slice(0, revealCount).map((row) => ({
     id: row.id,
     title: row.title,
     distanceKm: row.distanceKm,
   }));
 
-  const actualAppended = after.slice(visible, visible + step).map((row) => ({
+  const actualAppended = after.slice(visible, visible + revealCount).map((row) => ({
     id: row.id,
     title: row.title,
     distanceKm: row.distanceKm,
   }));
 
   const appendedNextNearestOk =
-    expectedAppended.length === step &&
-    actualAppended.length === step &&
+    expectedAppended.length === revealCount &&
+    actualAppended.length === revealCount &&
     expectedAppended.every((row, i) => row.id === actualAppended[i]?.id);
 
   const expectedIds = new Set(expectedAppended.map((row) => row.id));
@@ -72,7 +75,7 @@ export function analyzeNearbyRestAppend(beforeRest, afterRest, visibleCountBefor
       skippedNearerCandidates.push({
         ...row,
         reason:
-          'closer than an appended row but not in the next-4 slice — rest tail order or expand merge',
+          'closer than an appended row but not in the next reveal slice — rest tail order or expand merge',
       });
       if (skippedNearerCandidates.length >= 12) break;
     }

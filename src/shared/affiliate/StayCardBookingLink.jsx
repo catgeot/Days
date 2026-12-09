@@ -9,6 +9,7 @@ export default function StayCardBookingLink({
   href,
   item,
   className = '',
+  onPartnerClick,
   children,
 }) {
   const { t } = useTranslation();
@@ -24,6 +25,9 @@ export default function StayCardBookingLink({
       rel="noopener noreferrer sponsored"
       data-partner-booking-handoff="cta"
       aria-label={ariaLabel}
+      onClick={(e) => {
+        onPartnerClick?.(e, url);
+      }}
       className={`block no-underline outline-none focus-visible:ring-2 focus-visible:ring-amber-300/90 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${className}`.trim()}
     >
       {children}

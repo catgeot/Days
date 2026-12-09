@@ -14,6 +14,10 @@ import { buildGygActivitiesSearchQuery } from '../locationRules';
 import { selectTourListing } from '../../../../../shared/serviceRegion/tourHomonymGuard.js';
 import activitiesFrameMap from '../../../../../shared/serviceRegion/gygActivitiesFrameMap.json' with { type: 'json' };
 import { getLocalizedPlaceName } from '../../../common/locationDisplay';
+import {
+  PLACE_BOOKING_PLACEMENTS,
+  trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 
 /** 파트너 프리뷰 공식 폭 — 740에서 Activities 2열 (560은 패딩 후 1열로 남는 경우 많음) */
 export const GYG_ACTIVITIES_FRAME_WIDTH = 740;
@@ -33,6 +37,8 @@ export function GygHomeMoreLink({
   compact = false,
   tone = 'dark',
   className = '',
+  partnerBookingPlacement = PLACE_BOOKING_PLACEMENTS.place_planner,
+  hasDates = false,
 }) {
   const { t, i18n } = useTranslation();
   const cmp = cmpProp || buildGygPlannerCmp(location);
@@ -56,6 +62,16 @@ export function GygHomeMoreLink({
       onClick={(e) => {
         e.stopPropagation();
         recordTravelAgencyVisit({ href, placeLabel, kind: 'tour' });
+        trackPlaceBookingClick({
+          placeSlug: location?.slug,
+          service: 'tour',
+          provider: 'getyourguide',
+          placement: partnerBookingPlacement,
+          hasDates: Boolean(hasDates),
+          priceShown: false,
+          uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+          url: href,
+        });
       }}
       className={className || toneClass}
     >
@@ -89,6 +105,7 @@ const GetYourGuideActivitiesWidget = ({
   className = '',
   /** Mock or fetched titles. Unrelated homonym hits are not rendered. */
   products = undefined,
+  partnerBookingPlacement = PLACE_BOOKING_PLACEMENTS.place_planner,
 }) => {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -334,6 +351,16 @@ const GetYourGuideActivitiesWidget = ({
       onClick={(e) => {
         e.stopPropagation();
         recordTravelAgencyVisit({ href: homeHref, placeLabel: query, kind: 'tour' });
+        trackPlaceBookingClick({
+          placeSlug: location?.slug,
+          service: 'tour',
+          provider: 'getyourguide',
+          placement: partnerBookingPlacement,
+          hasDates: false,
+          priceShown: false,
+          uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+          url: homeHref,
+        });
       }}
       className={`inline-flex items-center gap-1 underline-offset-2 hover:underline ${
         isBoxed ? 'hover:opacity-90' : 'hover:opacity-95'
@@ -461,7 +488,12 @@ const GetYourGuideActivitiesWidget = ({
             : 'mt-6 flex w-full flex-col items-center pb-10 pt-2'
         }
       >
-        <GygHomeMoreLink location={location} cmp={cmp} tone={isBoxed ? 'light' : 'dark'} />
+        <GygHomeMoreLink
+          location={location}
+          cmp={cmp}
+          tone={isBoxed ? 'light' : 'dark'}
+          partnerBookingPlacement={partnerBookingPlacement}
+        />
       </div>
     ) : null;
 

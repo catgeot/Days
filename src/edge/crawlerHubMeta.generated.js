@@ -2,8 +2,8 @@
 export default {
   "/": {
     "ko": {
-      "title": "AI 도슨트와 함께하는 3D 세계 여행",
-      "description": "당신의 여행을 계획하고 기록하는 가장 스마트한 방법, AI 도슨트와 함께하는 3D 세계 여행 GATEO(게이트오)",
+      "title": "세상의 모든 여행지, 여행을 시작하는 첫 번째 문",
+      "description": "세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)",
       "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
       "canonicalUrl": "https://www.gateo.kr/",
       "hreflangAlternates": [
@@ -22,8 +22,8 @@ export default {
       ]
     },
     "en": {
-      "title": "AI docent for 3D world travel",
-      "description": "Plan and record trips with an AI docent on a 3D globe — GATEO, your smart travel toolkit.",
+      "title": "Every destination in the world, the first door to start your trip",
+      "description": "Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO, your smart travel toolkit.",
       "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
       "canonicalUrl": "https://www.gateo.kr/?lang=en",
       "hreflangAlternates": [
@@ -126,10 +126,52 @@ export default {
       ]
     }
   },
+  "/korea/theme/courses": {
+    "ko": {
+      "title": "여행코스 · 한국의 테마여행",
+      "description": "한국관광공사 TourAPI 여행코스(지역별). 드라이브·당일·1박2일 코스 개요와 구간을 이어갑니다.",
+      "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
+      "canonicalUrl": "https://www.gateo.kr/korea/theme/courses",
+      "hreflangAlternates": [
+        {
+          "hreflang": "ko",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://www.gateo.kr/korea/theme/courses?lang=en"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        }
+      ]
+    },
+    "en": {
+      "title": "Travel courses · Korea themes",
+      "description": "Korea Tourism Organization TourAPI travel courses by region. Drive, day-trip, and overnight itineraries with segment details.",
+      "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
+      "canonicalUrl": "https://www.gateo.kr/korea/theme/courses?lang=en",
+      "hreflangAlternates": [
+        {
+          "hreflang": "ko",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        },
+        {
+          "hreflang": "en",
+          "href": "https://www.gateo.kr/korea/theme/courses?lang=en"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://www.gateo.kr/korea/theme/courses"
+        }
+      ]
+    }
+  },
   "/explore": {
     "ko": {
-      "title": "AI 도슨트와 함께하는 3D 세계 여행",
-      "description": "당신의 여행을 계획하고 기록하는 가장 스마트한 방법, AI 도슨트와 함께하는 3D 세계 여행 GATEO(게이트오)",
+      "title": "세상의 모든 여행지, 여행을 시작하는 첫 번째 문",
+      "description": "세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)",
       "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
       "canonicalUrl": "https://www.gateo.kr/explore",
       "hreflangAlternates": [
@@ -148,8 +190,8 @@ export default {
       ]
     },
     "en": {
-      "title": "AI docent for 3D world travel",
-      "description": "Plan and record trips with an AI docent on a 3D globe — GATEO, your smart travel toolkit.",
+      "title": "Every destination in the world, the first door to start your trip",
+      "description": "Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO, your smart travel toolkit.",
       "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
       "canonicalUrl": "https://www.gateo.kr/explore?lang=en",
       "hreflangAlternates": [

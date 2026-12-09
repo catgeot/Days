@@ -72,6 +72,23 @@ export const GATEO_ENV_FLAG_NAMES = {
    * or a non-production `VITE_GATEO_LOGBOOK_MY_RECORDS=1` (local/e2e).
    */
   LOGBOOK_MY_RECORDS: 'VITE_GATEO_LOGBOOK_MY_RECORDS',
+  /**
+   * Session trip window (stay dates/guests) across reload and place navigation.
+   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_TRIP_WINDOW_PERSIST=1`.
+   */
+  TRIP_WINDOW_PERSIST: 'VITE_GATEO_TRIP_WINDOW_PERSIST',
+  /**
+   * Place card / planner / summary partner `booking_click` GA4 (extends festival event).
+   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_PLACE_BOOKING_CLICK=1`.
+   */
+  PLACE_BOOKING_CLICK: 'VITE_GATEO_PLACE_BOOKING_CLICK',
+  /** «같이 갈 사람에게 보내기» on festival detail and place pages. Default off. */
+  SHARE_TO_FRIEND: 'VITE_GATEO_SHARE_TO_FRIEND',
+  /**
+   * Place page floating toolbar (share · logbook · distance · home · ⋯). Default off.
+   * Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_FLOATING_TOOLBAR=1`.
+   */
+  FLOATING_TOOLBAR: 'VITE_GATEO_FLOATING_TOOLBAR',
 };
 
 /**
@@ -116,6 +133,10 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
   VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
   VITE_GATEO_LOGBOOK_MY_RECORDS: () => import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS,
+  VITE_GATEO_TRIP_WINDOW_PERSIST: () => import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST,
+  VITE_GATEO_PLACE_BOOKING_CLICK: () => import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK,
+  VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
+  VITE_GATEO_FLOATING_TOOLBAR: () => import.meta.env.VITE_GATEO_FLOATING_TOOLBAR,
 };
 
 /** @param {string} name */
@@ -519,6 +540,26 @@ export function isGateoPlaceReviewCardsEnabled() {
 /** LogBook «내 기록» merge. Default off. Preview builds bake the flag on. */
 export function isGateoLogbookMyRecordsEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.LOGBOOK_MY_RECORDS);
+}
+
+/** Stay/flight booking condition session store. Default off. Preview builds bake the flag on. */
+export function isGateoTripWindowPersistEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.TRIP_WINDOW_PERSIST);
+}
+
+/** Place partner outbound `booking_click`. Default off. Preview builds bake the flag on. */
+export function isGateoPlaceBookingClickEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_BOOKING_CLICK);
+}
+
+/** Share-to-friend button. Default off. Only `VITE_GATEO_SHARE_TO_FRIEND=1` enables it. */
+export function isGateoShareToFriendEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SHARE_TO_FRIEND);
+}
+
+/** Place floating toolbar. Default off. Preview builds bake the flag on. */
+export function isGateoFloatingToolbarEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.FLOATING_TOOLBAR);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

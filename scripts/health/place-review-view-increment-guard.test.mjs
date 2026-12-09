@@ -24,10 +24,21 @@ test('shouldSkipGateoAutomatedTraffic — qa query or storage skips', () => {
     shouldSkipGateoAutomatedTraffic({ search: '?qa=1', userAgent: CHROME_UA }),
     true,
   );
-  const storage = { getItem: (k) => (k === 'gateo_qa' ? '1' : null), setItem: () => {} };
+  const session = { getItem: (k) => (k === 'gateo_qa' ? '1' : null), setItem: () => {} };
   assert.equal(
-    shouldSkipGateoAutomatedTraffic({ localStorage: storage, userAgent: CHROME_UA }),
+    shouldSkipGateoAutomatedTraffic({ sessionStorage: session, userAgent: CHROME_UA }),
     true,
+  );
+});
+
+test('shouldSkipGateoAutomatedTraffic — legacy localStorage gateo_qa alone does not skip', () => {
+  const legacy = {
+    getItem: (k) => (k === 'gateo_qa' ? '1' : null),
+    removeItem: () => {},
+  };
+  assert.equal(
+    shouldSkipGateoAutomatedTraffic({ localStorage: legacy, userAgent: CHROME_UA }),
+    false,
   );
 });
 

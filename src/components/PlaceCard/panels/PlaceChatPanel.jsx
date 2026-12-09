@@ -49,7 +49,10 @@ import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceWorldEventsChatPreview from '../common/PlaceWorldEventsChatPreview';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceSurfaceLocaleToggle from '../common/PlaceSurfaceLocaleToggle';
-import { isGateoPlaceWorldEventsTabEnabled } from '../../../shared/gateoFeatureFlags';
+import {
+  isGateoFloatingToolbarEnabled,
+  isGateoPlaceWorldEventsTabEnabled,
+} from '../../../shared/gateoFeatureFlags';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
 import { getWorldEventsForSlug } from '../../../utils/worldEvents';
@@ -109,6 +112,7 @@ const PlaceChatPanel = React.memo(({
   const placeSlugKey = String(getPlaceUrlParam(location) || location?.slug || '')
     .trim()
     .toLowerCase();
+  const floatingToolbarOn = isGateoFloatingToolbarEnabled();
   const showWorldEventsTab =
     isGateoPlaceWorldEventsTabEnabled() &&
     placeSlugKey &&
@@ -286,6 +290,7 @@ const PlaceChatPanel = React.memo(({
              >
                  <ArrowLeft className="w-4 h-4 md:w-4 md:h-4 pointer-events-none" />
              </button>
+             {!floatingToolbarOn ? (
              <button
                 type="button"
                 onClick={(event) => {
@@ -298,6 +303,7 @@ const PlaceChatPanel = React.memo(({
              >
                 <Globe className="w-4 h-4 md:w-4 md:h-4 pointer-events-none" />
              </button>
+             ) : null}
              <div
                 className={`flex flex-col flex-1 min-w-0 max-w-full justify-center overflow-hidden max-lg:basis-0 lg:min-w-[8rem] lg:basis-[45%] ${supportsHeaderScrollTop ? 'max-lg:cursor-pointer' : ''}`}
                 onClick={handleHeaderScrollTap}
@@ -494,7 +500,7 @@ const PlaceChatPanel = React.memo(({
           </div>
       )}
 
-      {!isMooniChatOpen &&
+      {!floatingToolbarOn && !isMooniChatOpen &&
         createPortal(
           <PlaceSurfaceLocaleToggle
             isMooniChatOpen={isMooniChatOpen}

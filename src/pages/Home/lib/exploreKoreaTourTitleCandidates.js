@@ -9,6 +9,7 @@ import { parseKoreaRegionalExploreQuery } from './exploreRegionalPlaceQuery.js';
 import { makeDisambiguationResult } from './cityAttractionHubs.js';
 import { enrichSearchCandidateScenicMedia } from './koreaLocalScenicLists.js';
 import { tourAttractionToPoiSuggestion } from './koreaPoiTypeSearch.js';
+import { extractTourAttractionSigungu } from './koreaTourAttractionLocality.js';
 import {
   tourRowTitleMatchesCompactQuery,
   tourTitleHeritageLeadRank,
@@ -93,6 +94,41 @@ function tourRowInRegion(row, region, hubId) {
   return [hubName, bare].some((h) => h.length >= 2 && hay.includes(h));
 }
 
+function compactAddr(value) {
+  return String(value || '').replace(/\s+/g, '');
+}
+
+function regionAddressHints(regional) {
+  const hints = [];
+  const push = (value) => {
+    const text = compactAddr(value);
+    if (text.length < 2 || hints.includes(text)) return;
+    hints.push(text);
+  };
+  push(regional?.regionQuery);
+  for (const hint of regional?.hubHints || []) push(hint);
+  const place = compactAddr(regional?.placeQuery);
+  return place ? hints.filter((hint) => hint !== place) : hints;
+}
+
+/**
+ * 지역+장소 질의의 지역 토큰은 주소로 확인한다.
+ * 제목에 지역이 없어도 addr1/addr2/시군구가 맞으면 남기고, 주소가 다른 지역이면 제외한다.
+ */
+function tourRowAddressConfirmsRegion(row, regional) {
+  const hints = regionAddressHints(regional);
+  if (!hints.length) return true;
+  const namedSigungu = [row?.sigungu, row?.sigunguName, extractTourAttractionSigungu(row?.addr1, row?.addr2)]
+    .map((value) => String(value || '').trim())
+    .find((value) => value && !/^\d+$/u.test(value));
+  const addrHay = compactAddr(
+    [row?.addr1, row?.addr2, row?.address, row?.locality, namedSigungu].filter(Boolean).join(' '),
+  );
+  if (addrHay) return hints.some((hint) => addrHay.includes(hint));
+  const titleHay = compactAddr([row?.title, row?.name].filter(Boolean).join(' '));
+  return hints.some((hint) => titleHay.includes(hint));
+}
+
 /**
  * @param {string} query
  * @param {{ lookupRows?: (title: string) => Promise<object[]> }} [opts]
@@ -108,9 +144,10 @@ export async function collectKoreaTourTitleSearchCandidates(query, opts = {}) {
   let hubId = hubIdFromParentheticalTitle(title);
   const listedContentId = exploreAliasListedContentId(q);
   let skipBroad = false;
+  let regional = null;
 
   if (/\s/.test(q)) {
-    const regional = parseKoreaRegionalExploreQuery(q);
+    regional = parseKoreaRegionalExploreQuery(q);
     if (!regional?.placeQuery) {
       if (!listedContentId) return [];
       skipBroad = true;
@@ -130,12 +167,14 @@ export async function collectKoreaTourTitleSearchCandidates(query, opts = {}) {
   const paren = /\s/.test(q) || skipBroad ? null : splitParentheticalRegionTitle(title);
   const lookupTitle = paren ? paren.base : title;
 
-  const matchTitle = /\s/.test(q) && !skipBroad ? q : title;
   const selectExact = (candidates) =>
     skipBroad
       ? []
       : (candidates || []).filter((row) => {
-          if (tourRowTitleMatchesCompactQuery(row, matchTitle)) return true;
+          if (tourRowTitleMatchesCompactQuery(row, title)) {
+            if (regional?.placeQuery) return tourRowAddressConfirmsRegion(row, regional);
+            return true;
+          }
           if (!paren) return false;
           const baseKey = compactKey(paren.base);
           const titleMatchesBase = [row?.title, row?.name]
@@ -176,7 +215,11 @@ export async function collectKoreaTourTitleSearchCandidates(query, opts = {}) {
     if (extra && rowContentId(extra) === listedContentId) exact.unshift(extra);
   }
 
-  exact.sort((a, b) => tourTitleHeritageLeadRank(a, q) - tourTitleHeritageLeadRank(b, q));
+  const rankOf = (row) => {
+    if (!regional?.placeQuery) return tourTitleHeritageLeadRank(row, q);
+    return Math.min(tourTitleHeritageLeadRank(row, title), tourTitleHeritageLeadRank(row, q));
+  };
+  exact.sort((a, b) => rankOf(a) - rankOf(b));
   if (listedContentId) exact = pinContentRowFirst(exact, listedContentId);
   return suggestionsFromTourRows(exact);
 }

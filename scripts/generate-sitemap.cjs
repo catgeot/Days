@@ -79,7 +79,7 @@ function shouldIncludeHreflang(path) {
 /** 국내 투톱·테마 허브 (src/i18n/seoUrls.js I18N_HUB_PATHS · vite.config koreaRoutes 레거시와 동기) */
 const koreaHubRoutes = [
   { path: '/korea', changefreq: 'daily', priority: '0.95' },
-  { path: '/korea/theme', changefreq: 'weekly', priority: '0.85' },
+  // /korea/theme is a 308 to /korea/theme/scenic — keep it out of the sitemap.
   { path: '/korea/theme/scenic', changefreq: 'daily', priority: '0.95' },
   { path: '/korea/theme/courses', changefreq: 'weekly', priority: '0.7' },
 ];
@@ -162,7 +162,8 @@ function generateSitemap() {
 
   // 카테고리별 탐색 페이지
   const continents = ['asia', 'europe', 'north_america', 'south_america', 'oceania', 'africa'];
-  const categories = ['paradise', 'culture', 'urban', 'nature', 'adventure'];
+  // adventure/culture/nature/urban 308 to the same continent's paradise.
+  const categories = ['paradise'];
 
   continents.forEach(continent => {
     categories.forEach(category => {
@@ -229,11 +230,11 @@ function generateRSS(locale = 'ko', overrides = {}) {
   const alternateLang = isEn ? 'ko' : 'en';
 
   const channelTitle = isEn
-    ? 'GATEO | AI Docent 3D World Travel'
-    : 'GATEO | AI 도슨트와 함께하는 3D 세계 여행';
+    ? 'GATEO | Every destination in the world, the first door to start your trip'
+    : 'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문';
   const channelDescription = isEn
-    ? 'Plan and record your travels with GATEO — AI docent and 3D globe travel guides for destinations worldwide.'
-    : '당신의 여행을 계획하고 기록하는 가장 스마트한 방법, AI 도슨트와 함께하는 3D 세계 여행 GATEO(게이트오)';
+    ? 'Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO.'
+    : '세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)';
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

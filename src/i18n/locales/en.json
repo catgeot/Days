@@ -1,7 +1,7 @@
 {
   "seo": {
-    "defaultTitle": "GATEO | AI docent for 3D world travel",
-    "defaultDescription": "Plan and record trips with an AI docent on a 3D globe — GATEO, your smart travel toolkit.",
+    "defaultTitle": "GATEO | Every destination in the world, the first door to start your trip",
+    "defaultDescription": "Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO, your smart travel toolkit.",
     "defaultKeywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations"
   },
   "partnerBookingHandoff": {
@@ -15,6 +15,10 @@
     "ctaTourProductNamed": "{{name}} — view product & start booking",
     "affiliatePartner": "Affiliate · {{partner}}",
     "partnerMyRealTrip": "MyRealTrip"
+  },
+  "shareToFriend": {
+    "label": "Send to someone going with you",
+    "copied": "Link copied"
   },
   "layout": {
     "locale": {
@@ -947,6 +951,18 @@
     "info": {
       "overviewLabel": "Overview",
       "photoLogLabel": "Photos"
+    },
+    "floatingToolbar": {
+      "ariaLabel": "Place tools",
+      "sharePlace": "Share this place",
+      "logbook": "Logbook",
+      "locate": "Distance to here",
+      "distanceKm": "About {{km}} km from you",
+      "enableLocation": "Turn on location to see distance",
+      "homeSpace": "Home — space view",
+      "homeHint": "Tap here to go home",
+      "more": "More",
+      "closeBubble": "Close"
     },
     "nav": {
       "back": "Back",
@@ -1899,6 +1915,9 @@
         "nearbySights": "Things to see nearby",
         "nearbySightsAria": "Things to see near this festival",
         "nearbySightsMore": "More",
+        "nearbySightsRemainMore": "Show {{count}} more places",
+        "nearbyBundleCollapsed": "{{title}} · {{count}} places",
+        "lodgingJump": "Stays & tours ↓",
         "nearbySightsLoading": "Loading things to see nearby…",
         "nearSectionsLoading": "Loading nearby info…",
         "nearbySightsError": "Could not load things to see nearby.",

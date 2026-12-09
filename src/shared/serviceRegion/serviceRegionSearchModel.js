@@ -702,16 +702,17 @@ export function buildServiceModalRegionResetEvent({ service = 'tour', to = '' } 
   };
 }
 
-const SERVICE_MODAL_OPEN_FROM = new Set(['button', 'switch', 'deeplink']);
+const SERVICE_MODAL_OPEN_FROM = new Set(['button', 'switch', 'deeplink', 'section', 'local_info']);
 
 /**
- * @param {{ service?: 'tour' | 'stay', from?: string, ref?: string | null, slug?: string }} [opts]
+ * @param {{ service?: 'tour' | 'stay', from?: string, ref?: string | null, slug?: string, price_shown?: boolean }} [opts]
  */
 export function buildServiceModalOpenEvent({
   service = 'tour',
   from = 'button',
   ref = null,
   slug = '',
+  price_shown,
 } = {}) {
   const svc = service === 'stay' ? 'stay' : 'tour';
   const source = SERVICE_MODAL_OPEN_FROM.has(from) ? from : 'button';
@@ -722,6 +723,9 @@ export function buildServiceModalOpenEvent({
   };
   if (source === 'deeplink' && typeof ref === 'string' && ref) {
     params.ref = ref;
+  }
+  if (price_shown === true || price_shown === false) {
+    params.price_shown = price_shown;
   }
   return { name: 'service_modal_open', params };
 }

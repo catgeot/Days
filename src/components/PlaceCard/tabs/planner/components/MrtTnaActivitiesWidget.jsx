@@ -17,6 +17,10 @@ import {
 
 import StayListPartnerNotice from '../../../../../shared/affiliate/StayListPartnerNotice.jsx';
 import TourCardBookingLink from '../../../../../shared/affiliate/TourCardBookingLink.jsx';
+import {
+  PLACE_BOOKING_PLACEMENTS,
+  trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 import { resolveTourActivityListing } from '../../../../../shared/serviceRegion/tourActivityListing.js';
 
 const LG_MQ = '(min-width: 1024px)';
@@ -97,7 +101,16 @@ function formatPrice(item, locale = 'ko') {
   return `${n.toLocaleString('ko-KR')}원`;
 }
 
-function TnaCard({ item, size = 'md', theme = 'dark', imageClassName, locale = 'ko' }) {
+function TnaCard({
+  item,
+  size = 'md',
+  theme = 'dark',
+  imageClassName,
+  locale = 'ko',
+  placeSlug = '',
+  bookingPlacement = PLACE_BOOKING_PLACEMENTS.place_planner,
+  bookingUiLang = 'ko',
+}) {
   const large = size === 'lg';
   const light = theme === 'light';
   const href = buildMrtTnaProductUrl(item);
@@ -116,8 +129,27 @@ function TnaCard({ item, size = 'md', theme = 'dark', imageClassName, locale = '
 
   const showImage = Boolean(imageUrl) && !imageBroken;
 
+  const priceShown = Boolean(price);
+
   return (
-    <TourCardBookingLink href={href} item={item} className={shellClass}>
+    <TourCardBookingLink
+      href={href}
+      item={item}
+      className={shellClass}
+      onPartnerClick={(e) => {
+        e.stopPropagation();
+        trackPlaceBookingClick({
+          placeSlug,
+          service: 'tour',
+          provider: 'mrt',
+          placement: bookingPlacement,
+          hasDates: false,
+          priceShown,
+          uiLang: bookingUiLang,
+          url: href,
+        });
+      }}
+    >
       <div
         className={`relative w-full shrink-0 overflow-hidden ${
           light ? 'bg-gray-50' : 'bg-zinc-900'
@@ -279,8 +311,16 @@ export default function MrtTnaActivitiesWidget({
   regionSearch = null,
   activityKeyword = '',
   onActivityListingResolved = null,
+  partnerBookingPlacement,
 }) {
   const { t, i18n } = useTranslation();
+  const bookingPlacement =
+    partnerBookingPlacement ||
+    (variant === 'open'
+      ? PLACE_BOOKING_PLACEMENTS.place_summary_modal
+      : PLACE_BOOKING_PLACEMENTS.place_planner);
+  const bookingUiLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+  const bookingPlaceSlug = String(location?.slug || '').trim().toLowerCase();
   const planner = variant === 'planner';
   const theme = planner ? 'light' : 'dark';
   const isLg = useIsLg();
@@ -711,6 +751,9 @@ export default function MrtTnaActivitiesWidget({
                     theme={theme}
                     imageClassName={planner ? undefined : openImageClass}
                     locale={i18n.language}
+                    placeSlug={bookingPlaceSlug}
+                    bookingPlacement={bookingPlacement}
+                    bookingUiLang={bookingUiLang}
                   />
                 ))}
               </div>

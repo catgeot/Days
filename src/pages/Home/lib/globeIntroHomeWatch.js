@@ -85,7 +85,7 @@ function shouldExposeGlobeIntroWatchQa() {
   if (!isGlobeIntroQueryOn(window.location.search)) return false;
   if (import.meta.env.DEV) return true;
   try {
-    return window.localStorage?.getItem('gateo_qa') === '1';
+    return window.sessionStorage?.getItem('gateo_qa') === '1';
   } catch {
     return false;
   }

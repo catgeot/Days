@@ -9,6 +9,7 @@ import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLo
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import PlaceSurfaceLocaleToggle from '../common/PlaceSurfaceLocaleToggle';
+import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags';
 import GalleryInfoOverviewScrollContent from './GalleryInfoOverviewScrollContent';
 
 const GalleryInfoView = React.memo(({
@@ -173,10 +174,12 @@ const GalleryInfoView = React.memo(({
                         </>
                     )}
                  </span>
+                 {!isGateoFloatingToolbarEnabled() ? (
                  <PlaceSurfaceLocaleToggle
                     isMooniChatOpen={isMooniChatOpen}
                     className="hidden lg:block"
                  />
+                 ) : null}
              </div>
 
              {mountInLeftOverview ? (
