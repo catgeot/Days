@@ -1009,7 +1009,8 @@ test('settled no-photo nearby ids use landmark icon not grey pending', () => {
   assert.match(sheet, /data-festival-nearby-sights-expand/);
   assert.match(sheet, /nearbySightsViewAll/);
   assert.match(sheet, /expandedNearbyBundleIds/);
-  assert.match(sheet, /NEARBY_SIGHTS_VISIBLE_STEP = 4/);
+  assert.match(sheet, /NEARBY_SIGHTS_VISIBLE_STEP = FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP/);
+  assert.match(sheet, /nearbySightsRemainMore/);
   assert.match(sheet, /loadMoreNearbySights/);
   assert.match(sheet, /data-nearby-distance-band/);
   assert.match(sheet, /nearbyAttractionTypeLabel/);

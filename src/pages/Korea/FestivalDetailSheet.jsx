@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUp,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -96,7 +97,14 @@ import {
   resolveFestivalNearbySightsPresentation,
   stripTrailingHubName,
 } from './lib/festivalNearbySights.js';
-import { FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE } from './lib/festivalDetailBottomSectionOrder.js';
+import {
+  FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE,
+  FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP,
+} from './lib/festivalDetailBottomSectionOrder.js';
+import {
+  nearbySightsMoreButtonRevealCount,
+  shouldShowFestivalNearbySightsMoreButton,
+} from './lib/festivalNearbySightsExpand.js';
 import {
   hiddenOrdinaryNearbySightKeys,
   ordinaryNearbySightCount,
@@ -233,7 +241,7 @@ const NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50;
 const NEARBY_SIGHTS_LIMIT = 8;
 const NEARBY_SIGHTS_LIMIT_EXPANDED = 40;
 const NEARBY_SIGHTS_INITIAL_VISIBLE = FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE;
-const NEARBY_SIGHTS_VISIBLE_STEP = 4;
+const NEARBY_SIGHTS_VISIBLE_STEP = FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP;
 
 function nearbySightsFetchOpts(expanded) {
   return expanded
@@ -841,7 +849,6 @@ export default function FestivalDetailSheet({
   const nearbySpotsRef = useRef(nearbySpots);
   nearbySpotsRef.current = nearbySpots;
   const [nearbySightsExpanded, setNearbySightsExpanded] = useState(false);
-  const [nearbySightsUiExpanded, setNearbySightsUiExpanded] = useState(false);
   const [expandedNearbyBundleIds, setExpandedNearbyBundleIds] = useState(() => new Set());
   const [nearbySightsVisibleCount, setNearbySightsVisibleCount] = useState(
     NEARBY_SIGHTS_INITIAL_VISIBLE,
@@ -1062,13 +1069,8 @@ export default function FestivalDetailSheet({
   );
   const ordinaryNearbyTotal = ordinaryNearbySightCount(nearbySights.rest);
   const hiddenOrdinaryNearbyKeys = useMemo(
-    () =>
-      hiddenOrdinaryNearbySightKeys(
-        nearbySights.rest,
-        NEARBY_SIGHTS_INITIAL_VISIBLE,
-        nearbySightsUiExpanded,
-      ),
-    [nearbySights.rest, nearbySightsUiExpanded],
+    () => hiddenOrdinaryNearbySightKeys(nearbySights.rest, nearbySightsVisibleCount),
+    [nearbySights.rest, nearbySightsVisibleCount],
   );
   const toggleNearbyBundle = useCallback((listId) => {
     const id = String(listId || '').trim();
@@ -1238,16 +1240,10 @@ export default function FestivalDetailSheet({
     return notes;
   }, [nearbySights.blocks]);
   const nearbySightListItems = nearbySights.rest || [];
-  const visibleNearbySightListItems = useMemo(() => {
-    const items = nearbySightListItems;
-    if (
-      !nearbySightsUiExpanded &&
-      items.length > NEARBY_SIGHTS_INITIAL_VISIBLE
-    ) {
-      return items;
-    }
-    return items.slice(0, nearbySightsVisibleCount);
-  }, [nearbySightListItems, nearbySightsUiExpanded, nearbySightsVisibleCount]);
+  const visibleNearbySightListItems = useMemo(
+    () => nearbySightListItems,
+    [nearbySightListItems],
+  );
   const visibleNearbySightRows = useMemo(
     () => nearbyListRowsWithBands(visibleNearbySightListItems),
     [visibleNearbySightListItems],
@@ -1270,9 +1266,21 @@ export default function FestivalDetailSheet({
     }
   }, [nearbySightListItems, nearbySightsVisibleCount]);
 
-  const canLoadMoreNearbySights =
-    nearbySightListItems.length > nearbySightsVisibleCount ||
-    (!nearbySightsExpanded && Boolean(festivalLngLat(item?.mapx, item?.mapy)));
+  const festivalCoordsForNearby = festivalLngLat(item?.mapx, item?.mapy);
+  const nearbySightsMoreRevealCount = nearbySightsMoreButtonRevealCount(
+    nearbySightsVisibleCount,
+    ordinaryNearbyTotal,
+    nearbySightsExpanded,
+    NEARBY_SIGHTS_VISIBLE_STEP,
+  );
+  const showNearbySightsMoreButton = shouldShowFestivalNearbySightsMoreButton({
+    visibleCount: nearbySightsVisibleCount,
+    totalOrdinary: ordinaryNearbyTotal,
+    nearbySightsExpanded,
+    hasFestivalCoords: Boolean(festivalCoordsForNearby),
+    initialFetchLimit: NEARBY_SIGHTS_LIMIT,
+    step: NEARBY_SIGHTS_VISIBLE_STEP,
+  });
   const expandNearbySights = useCallback(() => {
     if (nearbySightsExpanded) return;
     setNearbySightsExpanded(true);
@@ -1314,8 +1322,16 @@ export default function FestivalDetailSheet({
         btn.blur();
       }
       const sheet = sheetScrollRef.current;
+      const revealStep = nearbySightsMoreButtonRevealCount(
+        nearbySightsVisibleCount,
+        ordinaryNearbyTotal,
+        nearbySightsExpanded,
+        NEARBY_SIGHTS_VISIBLE_STEP,
+      );
       flushSync(() => {
-        setNearbySightsVisibleCount((count) => count + NEARBY_SIGHTS_VISIBLE_STEP);
+        if (revealStep > 0) {
+          setNearbySightsVisibleCount((count) => count + revealStep);
+        }
         if (!nearbySightsExpanded) setNearbySightsExpanded(true);
       });
       const pin = nearbyLoadMoreScrollRestoreRef.current;
@@ -1327,7 +1343,12 @@ export default function FestivalDetailSheet({
         });
       }
     },
-    [nearbySightsExpanded, queueNearbyLoadMoreScrollRestore],
+    [
+      nearbySightsExpanded,
+      nearbySightsVisibleCount,
+      ordinaryNearbyTotal,
+      queueNearbyLoadMoreScrollRestore,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -1983,7 +2004,6 @@ export default function FestivalDetailSheet({
 
   useEffect(() => {
     setNearbySightsExpanded(false);
-    setNearbySightsUiExpanded(false);
     setExpandedNearbyBundleIds(new Set());
     setNearbySightsVisibleCount(NEARBY_SIGHTS_INITIAL_VISIBLE);
     setNearbySightsBaseline(null);
@@ -3342,7 +3362,6 @@ export default function FestivalDetailSheet({
                         hiddenSpotKeys={hiddenOrdinaryNearbyKeys}
                         expandedBundleIds={expandedNearbyBundleIds}
                         onToggleBundle={toggleNearbyBundle}
-                        nearbyUiExpanded={nearbySightsUiExpanded}
                         headingAttr
                         spotHasPhoto={(spot) => {
                           const merged = mergeNearbyItemImages([spot], nearbyThumbById)[0];
@@ -3447,22 +3466,40 @@ export default function FestivalDetailSheet({
                                   type="button"
                                   data-nearby-bundle-collapsed=""
                                   aria-expanded="true"
+                                  aria-controls={`nearby-bundle-panel-${listId}`}
                                   onClick={() => toggleNearbyBundle(listId)}
-                                  className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 text-left"
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter' || event.key === ' ') {
+                                      event.preventDefault();
+                                      toggleNearbyBundle(listId);
+                                    }
+                                  }}
+                                  className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                                 >
-                                  <p className="text-base font-bold text-stone-800 break-keep">
-                                    {group.title}
-                                  </p>
-                                  {representativeNearbyVenueNotes.get(listId) ? (
-                                    <p
-                                      data-scenic-venue-note=""
-                                      className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
-                                    >
-                                      {representativeNearbyVenueNotes.get(listId)}
-                                    </p>
-                                  ) : null}
+                                  <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
+                                    {t('korea.festival.detail.nearbyBundleCollapsed', {
+                                      title: group.title,
+                                      count: bundleCount,
+                                    })}
+                                  </span>
+                                  <ChevronDown
+                                    size={18}
+                                    className="shrink-0 text-stone-500"
+                                    aria-hidden="true"
+                                  />
                                 </button>
-                                <ul className="space-y-2">
+                                {representativeNearbyVenueNotes.get(listId) ? (
+                                  <p
+                                    data-scenic-venue-note=""
+                                    className="min-w-0 text-[11px] leading-snug text-stone-500 break-keep whitespace-pre-line"
+                                  >
+                                    {representativeNearbyVenueNotes.get(listId)}
+                                  </p>
+                                ) : null}
+                                <ul
+                                  id={`nearby-bundle-panel-${listId}`}
+                                  className="space-y-2"
+                                >
                                   {group.items.map((rawSpot) => {
                                     const spot = mergeNearbyItemImages([rawSpot], nearbyThumbById)[0];
                                     return (
@@ -3493,15 +3530,27 @@ export default function FestivalDetailSheet({
                                 type="button"
                                 data-nearby-bundle-collapsed=""
                                 aria-expanded="false"
+                                aria-controls={`nearby-bundle-panel-${listId}`}
                                 onClick={() => toggleNearbyBundle(listId)}
-                                className="flex w-full text-left"
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    toggleNearbyBundle(listId);
+                                  }
+                                }}
+                                className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                               >
-                                <p className="text-base font-bold text-stone-800 break-keep">
+                                <span className="min-w-0 flex-1 text-base font-bold text-stone-800 break-keep">
                                   {t('korea.festival.detail.nearbyBundleCollapsed', {
                                     title: group.title,
                                     count: bundleCount,
                                   })}
-                                </p>
+                                </span>
+                                <ChevronRight
+                                  size={18}
+                                  className="shrink-0 text-stone-500"
+                                  aria-hidden="true"
+                                />
                               </button>
                             )}
                           </li>
@@ -3510,27 +3559,9 @@ export default function FestivalDetailSheet({
                     </ul>
                   )}
                   {!nearbyPending &&
-                  ordinaryNearbyTotal > NEARBY_SIGHTS_INITIAL_VISIBLE &&
-                  !nearbySightsUiExpanded ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNearbySightsUiExpanded(true);
-                        setNearbySightsVisibleCount((count) =>
-                          Math.max(count, nearbySightListItems.length),
-                        );
-                      }}
-                      data-festival-nearby-sights-expand=""
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100"
-                    >
-                      {t('korea.festival.detail.nearbySightsViewAll', {
-                        count: ordinaryNearbyTotal,
-                      })}
-                    </button>
-                  ) : null}
-                  {nearbySightsUiExpanded &&
                   nearbySights.items.length > 0 &&
-                  canLoadMoreNearbySights ? (
+                  showNearbySightsMoreButton &&
+                  nearbySightsMoreRevealCount > 0 ? (
                     <button
                       type="button"
                       onClick={loadMoreNearbySights}
@@ -3539,12 +3570,16 @@ export default function FestivalDetailSheet({
                       onTouchStart={armNearbyLoadMoreScrollRestore}
                       disabled={nearbyPending}
                       data-festival-near-scenic-more=""
+                      data-festival-nearby-sights-expand=""
+                      data-nearby-more-reveal-count={nearbySightsMoreRevealCount}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/90 bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100 [overflow-anchor:none] disabled:opacity-60"
                     >
                       {nearbySightsExpanded && nearbyPending ? (
                         <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
                       ) : null}
-                      {t('korea.festival.detail.nearbySightsMore')}
+                      {t('korea.festival.detail.nearbySightsRemainMore', {
+                        count: nearbySightsMoreRevealCount,
+                      })}
                     </button>
                   ) : null}
 

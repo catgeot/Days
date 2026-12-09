@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   testMatch:
-    /korea-festival-region-chip-scroll\.spec\.js|festival-nearby-load-more-append\.spec\.js|festival-detail-section-layout\.spec\.js/,
+    /korea-festival-region-chip-scroll\.spec\.js|festival-nearby-load-more-append\.spec\.js|festival-detail-section-layout\.spec\.js|festival-nearby-sights-step\.spec\.js/,
   fullyParallel: false,
   workers: 1,
   timeout: 120_000,

@@ -57,8 +57,9 @@ for (const viewport of [
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await openLayoutFestival(page);
 
-      const expandBtn = page.locator('[data-festival-nearby-sights-expand]').first();
-      await expect(expandBtn).toBeVisible({ timeout: 30_000 });
+      const moreBtn = page.locator('[data-festival-near-scenic-more]').first();
+      await expect(moreBtn).toBeVisible({ timeout: 30_000 });
+      await expect(moreBtn).toHaveText(/남은 \d+곳 더보기/);
 
       const bundleRow = page.locator('[data-nearby-bundle-collapsed][aria-expanded="false"]').first();
       await expect(bundleRow).toBeVisible();
@@ -94,8 +95,8 @@ for (const viewport of [
         expect(matches.length).toBeLessThanOrEqual(1);
       }
 
-      await expandBtn.click();
-      await expect(expandBtn).toBeHidden({ timeout: 10_000 });
+      await moreBtn.click();
+      await expect(moreBtn).toBeHidden({ timeout: 10_000 });
       const expanded = await ordinaryRowCounts(page);
       expect(expanded.hidden).toBe(0);
       expect(expanded.visible).toBeGreaterThanOrEqual(7);

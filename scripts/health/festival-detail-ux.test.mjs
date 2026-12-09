@@ -230,7 +230,8 @@ test('trust bar hides under modal overlay lock', () => {
   assert.match(sheet, /lodgingJumpLabel/);
   assert.match(sheet, /data-festival-nearby-sights-expand/);
   assert.match(sheet, /hiddenOrdinaryNearbyKeys/);
-  assert.match(sheet, /nearbySightsViewAll/);
+  assert.match(sheet, /nearbySightsRemainMore/);
+  assert.match(sheet, /aria-controls=\{`nearby-bundle-panel-\$\{listId\}`\}/);
   assert.match(sheet, /prefers-reduced-motion/);
 });
 
@@ -249,7 +250,7 @@ test('bundle subheading rows stay visible when ordinary sights are collapsed', (
   assert.match(section, /representativeNearbyGroups\.map/);
   assert.match(section, /visibleNearbySightRows\.map/);
   const rest = Array.from({ length: 8 }, (_, i) => ({ contentId: String(i + 1), name: `n${i}` }));
-  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5, false);
+  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5);
   assert.equal(hidden.size, 3);
 });
 

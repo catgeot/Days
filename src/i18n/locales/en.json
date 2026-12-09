@@ -1903,6 +1903,7 @@
         "nearbySights": "Things to see nearby",
         "nearbySightsAria": "Things to see near this festival",
         "nearbySightsMore": "More",
+        "nearbySightsRemainMore": "Show {{count}} more places",
         "nearbySightsViewAll": "View all {{count}} places",
         "nearbyBundleCollapsed": "{{title}} · {{count}} places",
         "lodgingJump": "Stays & tours ↓",
