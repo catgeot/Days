@@ -48,6 +48,7 @@ import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
 import {
   PlaceVisitStoryCardHeader,
   PlaceVisitStoryCardScroller,
+  PlaceVisitStoryCardsSkeleton,
 } from './PlaceVisitStoryCards.jsx';
 import { getPlaceStableKey } from '../../../utils/travelSpotResolve.js';
 import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
@@ -679,6 +680,9 @@ export function PlaceVisitStories({
   stories,
   isLoading,
   showLoadingShell = false,
+  reviewsFetchLoading = true,
+  fetchedReviewCount = 0,
+  reviewsCountHint = null,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -698,8 +702,20 @@ export function PlaceVisitStories({
     : t('place.facts.storyCount', { count: stories.length });
   const reviewCount = (stories || []).filter((story) => story.kind === 'review').length;
   const galleryKey = location?.slug || location?.id || location?.name || placeKey;
+  const hideStoriesHeaderDuringZeroReviewFetch =
+    cardsOn
+    && isLoading
+    && showLoadingShell
+    && reviewsFetchLoading
+    && reviewsCountHint !== 1;
+  const zeroReviewLoadingShell =
+    cardsOn
+    && isLoading
+    && showLoadingShell
+    && !reviewsFetchLoading
+    && fetchedReviewCount === 0;
   const sectionOpen = cardsOn
-    ? !(isLoading && showLoadingShell)
+    ? true
     : open && !(isLoading && showLoadingShell);
   const toggleSection = () => {
     if ((isLoading && showLoadingShell) || cardsOn) return;
@@ -741,7 +757,7 @@ export function PlaceVisitStories({
       aria-busy={isLoading && showLoadingShell ? true : undefined}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}
     >
-      {cardsOn ? (
+      {cardsOn && !zeroReviewLoadingShell && !hideStoriesHeaderDuringZeroReviewFetch ? (
         <PlaceVisitStoryCardHeader
           title={t('place.facts.storiesTitle')}
           countLabel={countLabel}
@@ -749,7 +765,7 @@ export function PlaceVisitStories({
           reviewCount={reviewCount}
           galleryKey={galleryKey}
         />
-      ) : (
+      ) : cardsOn ? null : (
         <PlaceSectionToggleHeader
           title={t('place.facts.storiesTitle')}
           count={countLabel}
@@ -764,11 +780,17 @@ export function PlaceVisitStories({
         <div id={panelId} className="mt-2 space-y-2 px-0.5 pb-1">
           {cardsOn ? (
             <>
-              <PlaceVisitStoryCardScroller
-                stories={stories}
-                location={location}
-                placeKey={placeKey}
-              />
+              {isLoading && showLoadingShell ? (
+                <PlaceVisitStoryCardsSkeleton
+                  variant={reviewsCountHint >= 1 ? 'cards' : 'compact'}
+                />
+              ) : (
+                <PlaceVisitStoryCardScroller
+                  stories={stories}
+                  location={location}
+                  placeKey={placeKey}
+                />
+              )}
               {logbookRows}
             </>
           ) : null}

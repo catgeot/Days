@@ -59,6 +59,10 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
     join(root, 'src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx'),
     'utf8',
   );
+  const visibility = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeGalleryFactsAndStoriesVisibility.js'),
+    'utf8',
+  );
   const overview = readFileSync(
     join(root, 'src/components/PlaceCard/views/GalleryInfoOverviewScrollContent.jsx'),
     'utf8',
@@ -68,12 +72,27 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
     join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'),
     'utf8',
   );
-  assert.match(bundle, /useVisitStories\(location\)/);
+  assert.match(bundle, /useVisitStoriesConsumer/);
   assert.doesNotMatch(storiesUi, /useVisitStories/);
-  assert.match(bundle, /storiesLoadingShellInLeftOverview/);
-  assert.match(overview, /storiesLoadingShellInLeftOverview/);
-  assert.doesNotMatch(gallery, /storiesLoadingShellInLeftOverview/);
-  assert.match(bundle, /showStoriesLoadingShell/);
+  assert.match(gallery, /VisitStoriesProvider/);
+  assert.match(overview, /includeLeftLocalInfo/);
+  assert.doesNotMatch(gallery, /includeLeftLocalInfo/);
+  assert.match(visibility, /reviewsCountHint !== 0/);
+  assert.match(visibility, /showStoriesBlock =[\s\S]*hasStories \|\| showStoriesLoadingShell/);
+  assert.match(visibility, /knowsNoReviewCards/);
+  assert.match(bundle, /computeGalleryFactsAndStoriesVisibility/);
   assert.match(bundle, /showLoadingShell=\{showStoriesLoadingShell\}/);
   assert.match(storiesUi, /if \(isLoading && !showLoadingShell\) return null/);
+  assert.match(storiesUi, /reviewsCountHint >= 1/);
+  assert.match(storiesUi, /hideStoriesHeaderDuringZeroReviewFetch/);
+  assert.match(storiesUi, /reviewsCountHint !== 1/);
+  assert.match(bundle, /reviewsCountHint/);
+  const visitHook = readFileSync(
+    join(root, 'src/components/PlaceCard/hooks/useVisitStories.js'),
+    'utf8',
+  );
+  assert.match(visitHook, /fetchPlaceReviewCountHint/);
+  assert.match(visitHook, /placeReviewCountHintCache/);
+  assert.doesNotMatch(storiesUi, /slug\s*===\s*['"]london['"]/);
+  assert.doesNotMatch(storiesUi, /===\s*['"]london['"]/);
 });
