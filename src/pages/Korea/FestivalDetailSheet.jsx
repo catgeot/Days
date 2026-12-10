@@ -202,7 +202,8 @@ import {
   shouldMarkPriorEditionPosterMeta,
 } from './lib/festivalPosterEdition.js';
 import { resolveFestivalPublicHomepage, preferHttpsFestivalHomepage } from './lib/festivalPublicHomepage.js';
-import { useFestivalHeroPhotoDecoded } from './useFestivalHeroPhotoDecoded.js';
+import { queryFestivalHeroImg, useFestivalHeroPhotoDecoded } from './useFestivalHeroPhotoDecoded.js';
+import { isFestivalPhotoDecoded } from './festivalPhotoFrame.js';
 import { loadNearbyParkingFacts } from './lib/festivalNearbyParking.js';
 import {
   FestivalHeroThumbStrip,
@@ -837,6 +838,21 @@ export default function FestivalDetailSheet({
   const [activeImage, setActiveImage] = useState(0);
   const heroUrlForDecodeProbe = imageUrls[activeImage] || imageUrls[0] || '';
   const heroPhotoDecoded = useFestivalHeroPhotoDecoded(heroUrlForDecodeProbe, locale);
+  const [heroNaturalAspect, setHeroNaturalAspect] = useState(null);
+
+  useLayoutEffect(() => {
+    if (!heroPhotoDecoded) {
+      setHeroNaturalAspect(null);
+      return undefined;
+    }
+    const img = queryFestivalHeroImg();
+    if (!isFestivalPhotoDecoded(img)) {
+      setHeroNaturalAspect(null);
+      return undefined;
+    }
+    setHeroNaturalAspect(img.naturalWidth / img.naturalHeight);
+    return undefined;
+  }, [heroPhotoDecoded, heroUrlForDecodeProbe, activeImage]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(TAB_INFO);
   const [videos, setVideos] = useState([]);
@@ -2805,22 +2821,26 @@ export default function FestivalDetailSheet({
         }}
       />
       <div
-        ref={sheetScrollRef}
         inert={
           lightboxOpen || selectedNearby || selectedScenic || selectedCourse
             ? true
             : undefined
         }
-        className="relative z-10 pointer-events-auto flex w-full max-w-lg md:max-w-6xl xl:max-w-7xl max-h-[100dvh] md:my-0 md:h-full md:max-h-none flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] rounded-t-3xl md:rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl custom-scrollbar"
+        className="relative z-10 pointer-events-auto flex w-full max-w-lg md:max-w-6xl xl:max-w-7xl max-h-[100dvh] md:my-0 md:h-full md:max-h-none flex-col overflow-hidden rounded-t-3xl md:rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl"
         role="dialog"
         aria-modal={lightboxOpen ? undefined : 'true'}
         aria-labelledby="korea-festival-sheet-title"
         data-nearby-parking={nearbyParkingReady ? 'ready' : 'loading'}
       >
+        <div
+          ref={sheetScrollRef}
+          data-festival-sheet-scroll=""
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] custom-scrollbar"
+        >
         {hero ? (
           <div
             ref={heroColRef}
-            className="relative flex w-full shrink-0 flex-col bg-stone-100"
+            className="relative flex w-full shrink-0 flex-col bg-stone-100 md:items-center"
             data-festival-photo-strip={photoStripMode}
             data-festival-prior-poster={showPriorEditionPosterLabel ? '1' : '0'}
             style={
@@ -2843,7 +2863,14 @@ export default function FestivalDetailSheet({
               onTouchStart={onHeroTouchStart}
               onTouchEnd={onHeroTouchEnd}
               onTouchCancel={onHeroTouchCancel}
-              className="group relative flex h-[min(40vh,18rem)] w-full shrink-0 items-center justify-center overflow-hidden bg-stone-200/70 text-left touch-pan-y md:h-[min(46vh,28rem)] md:max-h-[28rem]"
+              data-festival-hero-frame=""
+              style={
+                heroNaturalAspect
+                  ? { '--festival-hero-ar': String(heroNaturalAspect) }
+                  : undefined
+              }
+              data-festival-hero-sized={heroNaturalAspect ? '1' : undefined}
+              className="group relative flex h-[min(40vh,18rem)] w-full shrink-0 items-center justify-center overflow-hidden bg-stone-200/70 text-left touch-pan-y md:mx-auto md:h-auto md:w-auto md:max-h-[min(46vh,28rem)] md:max-w-full md:data-[festival-hero-sized]:[aspect-ratio:var(--festival-hero-ar)]"
               aria-label={
                 heroStrip.loadedCount > 1
                   ? t('korea.festival.detail.heroExpandSwipe')
@@ -4027,6 +4054,7 @@ export default function FestivalDetailSheet({
               : t('korea.festival.detail.backToOverview')}
           </button>
           <div className="h-28 shrink-0 md:h-24" data-festival-fab-clearance="" aria-hidden="true" />
+        </div>
         </div>
 
         {!nestedSpotModalOpen ? festivalMooni.fabNode : null}

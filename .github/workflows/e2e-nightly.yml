@@ -881,6 +881,53 @@ jobs:
           CI: true
         run: npm run test:e2e:mooni-festival-detail-wait -- --reporter=line --repeat-each=3
 
+  festival-detail-hero-mooni-e2e:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.label.name == 'e2e-full'
+    name: Festival detail hero + MOONi layout E2E (Chromium mock)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Playwright — festival detail hero + MOONi layout
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          DEV_SSL: '0'
+        run: |
+          npx vite preview --host 127.0.0.1 --port 5196 --strictPort > /tmp/vite-festival-hero-mooni.log 2>&1 &
+          ready=0
+          for _ in $(seq 1 90); do
+            if curl -sf -o /dev/null http://127.0.0.1:5196/; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            cat /tmp/vite-festival-hero-mooni.log
+            exit 1
+          fi
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:5196 npm run test:e2e:festival-detail-hero-mooni -- --grep "festival detail hero aspect" --reporter=line
 
   place-header-locale-e2e:
     if: >-
@@ -1645,6 +1692,7 @@ jobs:
       - explore-v2-monthly-e2e
       - mooni-destination-pick-e2e
       - mooni-festival-detail-wait-e2e
+      - festival-detail-hero-mooni-e2e
       - place-header-locale-e2e
       - e2e-youtube-session
       - reels-locale-en-first-visit-e2e
