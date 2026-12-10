@@ -125,10 +125,15 @@ function TravelogueRow({ report }) {
   );
 }
 
-export default function PlaceEditorialTravelogueCard({ location, className = '' }) {
+export function PlaceEditorialTravelogueCardView({
+  enabled,
+  items,
+  isLoading,
+  travelogueCountHint,
+  className = '',
+}) {
   const panelId = useId();
   const [open, setOpen] = useState(true);
-  const { enabled, items, isLoading, travelogueCountHint } = usePlaceEditorialTravelogues(location);
 
   if (!enabled) return null;
   const { shouldRender, showLoadingShell, showCard } = computePlaceEditorialTravelogueVisibility({
@@ -178,5 +183,18 @@ export default function PlaceEditorialTravelogueCard({ location, className = '' 
         </div>
       ) : null}
     </section>
+  );
+}
+
+export default function PlaceEditorialTravelogueCard({ location, className = '' }) {
+  const travelogue = usePlaceEditorialTravelogues(location);
+  return (
+    <PlaceEditorialTravelogueCardView
+      enabled={travelogue.enabled}
+      items={travelogue.items}
+      isLoading={travelogue.isLoading}
+      travelogueCountHint={travelogue.travelogueCountHint}
+      className={className}
+    />
   );
 }
