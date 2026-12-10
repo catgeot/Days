@@ -548,20 +548,6 @@ async function installDelayedPlaceMocks(page, {
   probeCounters = null,
 } = {}) {
   const counters = probeCounters || { reviewCountGets: 0 };
-  await page.route('**/rest/v1/place_stats**', async (route) => {
-    if (route.request().method() !== 'GET') {
-      await route.continue();
-      return;
-    }
-    if (galleryDelayMs > 0) {
-      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(galleryRow),
-    });
-  });
 
   await page.route('**/rest/v1/**', async (route) => {
     const url = route.request().url();
@@ -610,6 +596,28 @@ async function installDelayedPlaceMocks(page, {
       return;
     }
     await route.continue();
+  });
+
+  // LIFO: register after `**/rest/v1/**` so place_stats mock is not shadowed.
+  await page.route('**/rest/v1/place_stats**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+    const url = decodeURIComponent(route.request().url());
+    const rows = Array.isArray(galleryRow) ? galleryRow : [galleryRow];
+    const matched = rows.filter((row) => {
+      const id = String(row?.place_id || '').trim();
+      return id && url.includes(id);
+    });
+    if (galleryDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(matched),
+    });
   });
 
   await page.route('https://invalid.gateo.example/**', (route) => route.abort());
