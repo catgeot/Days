@@ -66,3 +66,23 @@ test('reviews tab queues stories expand after new review', () => {
   );
   assert.match(visitStoriesHook, /place-visit-stories-refresh/);
 });
+
+test('gallery column order and tile aspect reserve (12/5 owner: stories above photo grid)', () => {
+  const gallery = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
+    'utf8',
+  );
+  const scrollMem = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeScrollMemory.js'),
+    'utf8',
+  );
+  assert.match(gallery, /GALLERY_TILE_FALLBACK_ASPECT/);
+  assert.match(gallery, /aspectRatio: tileAspectRatio/);
+  assert.match(gallery, /columns-2 gap-4 space-y-4/);
+  assert.doesNotMatch(gallery, /attachGalleryStoriesScrollCompensation/);
+  assert.doesNotMatch(scrollMem, /attachGalleryStoriesScrollCompensation/);
+  const scrollColumn = gallery.slice(gallery.indexOf('data-place-gallery-scroll'));
+  assert.match(scrollColumn, /computePlaceGalleryPhotoGridReady|PlaceGalleryScrollEditorialColumn/);
+  assert.match(scrollColumn, /data-place-gallery-photo-grid/);
+  assert.match(scrollColumn, /\{showLoadingChrome && <GalleryLoadingChrome \/>/);
+});
