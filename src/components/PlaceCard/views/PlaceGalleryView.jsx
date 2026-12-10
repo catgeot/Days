@@ -43,7 +43,6 @@ import { buildGalleryPhotoCredit } from '../common/buildGalleryPhotoCredit';
 import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import StockPhotoCreditLine from '../common/StockPhotoCreditLine';
 import { isPlaceGalleryPhotoCreditEnabled } from '../../../utils/placeGalleryPhotoCreditFlag';
-import { resolveListImageUrl } from '../../../utils/listImageUrl.js';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import ShareToFriendButton from '../../../shared/share/ShareToFriendButton.jsx';
 import {
@@ -93,56 +92,8 @@ const MOBILE_LANDSCAPE_IMMERSIVE_QUERY = '(max-width: 767px) and (orientation: l
 const MOBILE_SWIPE_THRESHOLD_PX = 48;
 const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 
-/** 가시 타일 decode hang — 만료 시 드롭(빈 슬롯 금지). 타이머는 타일 마운트 시각 고정(URL 폴백 시 연장 없음). */
+/** 타일 decode hang/캐시 onLoad 누락 시 스켈레톤 고착 방지 */
 const TILE_LOAD_HANG_MS = 6_000;
-
-/** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
-const GALLERY_GRID_EAGER_TILE_COUNT = 24;
-
-function tileVisibleInGalleryScroller(tileEl) {
-  if (!tileEl) return false;
-  const rect = tileEl.getBoundingClientRect();
-  if (!rect.width || rect.height < 8) return false;
-  const scroller = tileEl.closest('[data-place-gallery-scroll]');
-  const margin = 64;
-  if (!scroller) {
-    return rect.bottom > -margin && rect.top < window.innerHeight + margin;
-  }
-  const rootRect = scroller.getBoundingClientRect();
-  return (
-    rect.bottom > rootRect.top - margin && rect.top < rootRect.bottom + margin
-  );
-}
-
-/** Gallery src fallbacks — no invented VisitKorea paths; optional list remap then raw alternates. */
-function galleryTileSrcCandidates(img) {
-  const out = [];
-  const seen = new Set();
-  const add = (u) => {
-    let s = String(u || '').trim();
-    if (!s) return;
-    if (s.startsWith('//')) s = `https:${s}`;
-    else if (/^http:\/\//i.test(s)) s = s.replace(/^http:\/\//i, 'https://');
-    if (!s || seen.has(s)) return;
-    seen.add(s);
-    out.push(s);
-  };
-  const small = img?.urls?.small;
-  const regular = img?.urls?.regular;
-  const primary = String(small || regular || '').trim();
-  if (!primary) return out;
-  add(resolveListImageUrl(primary, { role: 'list', width: 480 }));
-  add(primary);
-  if (regular && regular !== primary) add(regular);
-  if (small && small !== primary) add(small);
-  return out;
-}
-
-function logGalleryTileTimeline(event, detail) {
-  if (typeof console !== 'undefined' && console.warn) {
-    console.warn(`⚠️ gallery tile ${event}`, detail);
-  }
-}
 
 /** 초기 스켈레톤·무치수 타일 — masonry decode 전 높이 예약(3:4) */
 const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
@@ -170,15 +121,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   photoCreditLocale,
 }) {
   const [loaded, setLoaded] = useState(false);
-  const [dropped, setDropped] = useState(false);
-  const [urlIndex, setUrlIndex] = useState(0);
-  const urlIndexRef = useRef(0);
-  urlIndexRef.current = urlIndex;
-  const droppedRef = useRef(false);
   const paintedRef = useRef(false);
-  const deadlineAnchorRef = useRef(0);
-  const hangTimerRef = useRef(null);
-  const tileRef = useRef(null);
   const imgElRef = useRef(null);
   const imgPropRef = useRef(img);
   const onBrokenRef = useRef(onBroken);
@@ -187,32 +130,12 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   onBrokenRef.current = onBroken;
   onPaintedRef.current = onPainted;
 
-  const rawSrc = img?.urls?.small || img?.urls?.regular;
-  const srcCandidates = useMemo(
-    () => (rawSrc ? galleryTileSrcCandidates(img) : []),
-    [img, rawSrc],
-  );
-  const tileImageKey = img?.id ? String(img.id) : String(rawSrc || index);
-  const src =
-    urlIndex < srcCandidates.length ? srcCandidates[urlIndex] : '';
+  const src = img?.urls?.small || img?.urls?.regular;
   const tileAspectRatio =
     img?.width && img?.height
       ? `${img.width} / ${img.height}`
       : GALLERY_TILE_FALLBACK_ASPECT;
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
-
-  const clearHangTimer = useCallback(() => {
-    if (hangTimerRef.current != null) {
-      window.clearTimeout(hangTimerRef.current);
-      logGalleryTileTimeline('timer_clear', {
-        index,
-        tileImageKey,
-        src,
-        mountAt: deadlineAnchorRef.current,
-      });
-      hangTimerRef.current = null;
-    }
-  }, [index, src, tileImageKey]);
 
   const markPainted = useCallback(() => {
     if (paintedRef.current) return;
@@ -220,194 +143,58 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
     onPaintedRef.current?.(imgPropRef.current);
   }, []);
 
-  const settleLoaded = useCallback(
-    (via = 'onLoad') => {
-      clearHangTimer();
-      logGalleryTileTimeline('decode_ok', { index, tileImageKey, src, via });
-      setLoaded(true);
-      markPainted();
-    },
-    [clearHangTimer, index, markPainted, src, tileImageKey],
-  );
+  const settleLoaded = useCallback(() => {
+    setLoaded(true);
+    markPainted();
+  }, [markPainted]);
 
-  const settleBroken = useCallback(
-    (reason = 'error') => {
-      if (droppedRef.current) return;
-      clearHangTimer();
-      logGalleryTileTimeline('dropped', {
-        index,
-        tileImageKey,
-        src,
-        reason,
-        msSinceMount: Date.now() - deadlineAnchorRef.current,
-      });
-      droppedRef.current = true;
-      setDropped(true);
-      markPainted();
-      onBrokenRef.current?.(imgPropRef.current);
-    },
-    [clearHangTimer, index, markPainted, src, tileImageKey],
-  );
+  const settleBroken = useCallback(() => {
+    markPainted();
+    onBrokenRef.current?.(imgPropRef.current);
+  }, [markPainted]);
 
-  const tryNextSrc = useCallback(() => {
-    if (droppedRef.current) return false;
-    const next = urlIndexRef.current + 1;
-    if (next < srcCandidates.length) {
-      clearHangTimer();
-      logGalleryTileTimeline('src_change', {
-        index,
-        tileImageKey,
-        from: srcCandidates[urlIndexRef.current],
-        to: srcCandidates[next],
-        urlIndex: next,
-      });
-      urlIndexRef.current = next;
-      setLoaded(false);
-      setUrlIndex(next);
-      return true;
-    }
-    return false;
-  }, [clearHangTimer, index, srcCandidates, tileImageKey]);
-
-  const handleImgError = useCallback(() => {
-    logGalleryTileTimeline('error', { index, tileImageKey, src });
-    if (tryNextSrc()) return;
-    settleBroken('error');
-  }, [index, settleBroken, src, tileImageKey, tryNextSrc]);
-
-  const handleImgLoad = useCallback(() => {
-    const el = imgElRef.current;
-    if (el?.naturalWidth > 0) {
-      settleLoaded('onLoad');
-      return;
-    }
-    logGalleryTileTimeline('error', { index, tileImageKey, src, via: 'empty_load' });
-    if (tryNextSrc()) return;
-    settleBroken('empty_response');
-  }, [index, settleBroken, settleLoaded, src, tileImageKey, tryNextSrc]);
-
-  const hangFnsRef = useRef({
-    settleLoaded,
-    settleBroken,
-    tryNextSrc,
-    index,
-    tileImageKey,
-    src,
-  });
-  hangFnsRef.current = {
-    settleLoaded,
-    settleBroken,
-    tryNextSrc,
-    index,
-    tileImageKey,
-    src,
-  };
-
+  // 모바일·캐시: complete면 onLoad가 안 올 수 있음 → rAF로 동기화. hang은 타임아웃.
+  // 목록 드롭은 onError·(hang 후)확정 깨짐만 — lazy 미시작 complete/0폭 오탐 금지.
   useEffect(() => {
-    deadlineAnchorRef.current = 0;
-    urlIndexRef.current = 0;
-    setUrlIndex(0);
     setLoaded(false);
-    droppedRef.current = false;
-    setDropped(false);
     paintedRef.current = false;
-    logGalleryTileTimeline('mount', { index, tileImageKey, rawSrc });
-    return () => clearHangTimer();
-  }, [tileImageKey, clearHangTimer, index, rawSrc]);
-
-  useEffect(() => {
-    if (!srcCandidates.length) {
-      settleBroken('missing_src');
+    if (!src) {
+      settleBroken();
+      return undefined;
     }
-  }, [tileImageKey, settleBroken, srcCandidates.length]);
 
-  const startDeadlineTimer = useCallback(() => {
-    clearHangTimer();
-    if (!src || droppedRef.current) return;
-    if (!deadlineAnchorRef.current) deadlineAnchorRef.current = Date.now();
-    const elapsed = Date.now() - deadlineAnchorRef.current;
-    const remaining = Math.max(0, TILE_LOAD_HANG_MS - elapsed);
-    logGalleryTileTimeline('timer_start', {
-      index,
-      tileImageKey,
-      src,
-      mountAt: deadlineAnchorRef.current,
-      remainingMs: remaining,
-    });
-    hangTimerRef.current = window.setTimeout(() => {
-      hangTimerRef.current = null;
-      if (paintedRef.current || droppedRef.current) return;
-      const el = imgElRef.current;
-      const fns = hangFnsRef.current;
-      if (el?.complete && el.naturalWidth > 0) {
-        fns.settleLoaded('timer_decode');
-        return;
-      }
-      const inView = tileVisibleInGalleryScroller(tileRef.current);
-      logGalleryTileTimeline('deadline_fired', {
-        index: fns.index,
-        tileImageKey: fns.tileImageKey,
-        src: fns.src,
-        inView,
-        complete: el?.complete,
-        naturalWidth: el?.naturalWidth ?? 0,
-        msSinceMount: Date.now() - deadlineAnchorRef.current,
-      });
-      if (el?.complete && el.naturalWidth === 0 && fns.tryNextSrc()) return;
-      if (!el?.complete && fns.tryNextSrc()) return;
-      const reason =
-        el?.complete && el.naturalWidth === 0 ? 'empty_response' : 'decode_stall';
-      fns.settleBroken(reason);
-    }, remaining);
-  }, [clearHangTimer, index, src, tileImageKey]);
-
-  useEffect(() => {
-    if (!src || droppedRef.current) return undefined;
-    const tileEl = tileRef.current;
     const syncFromElement = () => {
       const el = imgElRef.current;
-      if (!el || paintedRef.current || droppedRef.current) return;
-      if (el.complete && el.naturalWidth > 0) settleLoaded('sync');
+      if (!el || paintedRef.current) return;
+      // 성공 decode만 즉시 반영. complete+0폭은 lazy/미시작일 수 있어 드롭하지 않음.
+      if (el.complete && el.naturalWidth > 0) settleLoaded();
     };
+
     const raf = window.requestAnimationFrame(syncFromElement);
-
-    const armDeadline = () => {
-      if (!src || droppedRef.current) return;
-      startDeadlineTimer();
-    };
-
-    const scroller = tileEl?.closest('[data-place-gallery-scroll]');
-    let observer;
-    if (scroller && tileEl) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) armDeadline();
-        },
-        {
-          root: scroller,
-          rootMargin: '64px',
-          threshold: 0.01,
-        },
+    const hangTimer = window.setTimeout(() => {
+      if (paintedRef.current) return;
+      const el = imgElRef.current;
+      if (el?.complete && el.naturalWidth > 0) {
+        settleLoaded();
+        return;
+      }
+      // 화면에 있는데 6초 뒤에도 decode가 없으면 빈 칸으로 남기지 않고 빼서 재배치한다.
+      const rect = el?.getBoundingClientRect();
+      const inView = Boolean(
+        rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
       );
-      observer.observe(tileEl);
-      if (tileVisibleInGalleryScroller(tileEl)) armDeadline();
-    } else if (tileVisibleInGalleryScroller(tileEl)) {
-      armDeadline();
-    }
-    return () => {
-      observer?.disconnect();
-      window.cancelAnimationFrame(raf);
-      clearHangTimer();
-    };
-  }, [clearHangTimer, settleLoaded, src, startDeadlineTimer, tileImageKey]);
+      if (inView) settleBroken();
+      else markPainted();
+    }, TILE_LOAD_HANG_MS);
 
-  if (!src || dropped) return null;
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(hangTimer);
+    };
+  }, [src, settleLoaded, settleBroken, markPainted]);
 
   return (
     <div
-      ref={tileRef}
-      data-place-gallery-grid-tile=""
-      data-gallery-tile-loaded={loaded ? 'true' : 'false'}
       onClick={(e) => {
         if (longPress.consumeClickSuppression()) {
           e.preventDefault();
@@ -430,11 +217,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
       onTouchEnd={longPress.onTouchEnd}
       onTouchCancel={longPress.onTouchCancel}
       onContextMenu={longPress.onContextMenu}
-      className={`break-inside-avoid rounded-2xl border transition-all duration-300 group relative overflow-hidden touch-manipulation select-none cursor-pointer hover:border-blue-500/50 ${
-        loaded
-          ? 'border-white/10 bg-white/[0.06]'
-          : 'border-white/5 bg-black/20'
-      }`}
+      className="break-inside-avoid bg-white/[0.06] rounded-2xl border border-white/10 hover:border-blue-500/50 cursor-pointer transition-all duration-300 group relative overflow-hidden touch-manipulation select-none"
       style={{
         aspectRatio: tileAspectRatio,
         WebkitTouchCallout: enableLongPress ? 'none' : undefined,
@@ -447,13 +230,11 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         />
       )}
       <img
-        key={`${tileImageKey}-${urlIndex}`}
         ref={imgElRef}
         src={src}
         className="absolute inset-0 h-full w-full object-cover"
         alt={`place-img-${index}`}
         loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager && index < 12 ? 'high' : 'auto'}
         decoding="async"
         referrerPolicy="no-referrer"
         draggable={false}
@@ -463,8 +244,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         }}
         width={img.width || undefined}
         height={img.height || undefined}
-        onLoad={handleImgLoad}
-        onError={handleImgError}
+        onLoad={settleLoaded}
+        onError={settleBroken}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <Maximize2
@@ -1880,7 +1661,7 @@ const PlaceGalleryView = React.memo(({
                       key={img.id || i}
                       img={img}
                       index={i}
-                      eager={i < GALLERY_GRID_EAGER_TILE_COUNT}
+                      eager={i < 4}
                       showPhotoCredit={galleryPhotoCreditFlagOn}
                       photoCreditLocation={location}
                       photoCreditLocale={locale}

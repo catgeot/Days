@@ -4,9 +4,6 @@
  * replace 는 숨김을 빼지 않은 storage. merge_keep_hero 는 fresh 만.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   buildPersistPlaceGalleryArgs,
   droppedGalleryIds,
@@ -298,16 +295,5 @@ assert.equal(
   null,
   'prefix with only URL changed -> persist happens',
 );
-
-const galleryViewPath = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'src/components/PlaceCard/views/PlaceGalleryView.jsx',
-);
-const galleryView = readFileSync(galleryViewPath, 'utf8');
-assert.match(galleryView, /GALLERY_GRID_EAGER_TILE_COUNT = 24/);
-assert.match(galleryView, /TILE_LOAD_HANG_MS = 6_000/);
-assert.match(galleryView, /deadlineAnchorRef/);
-assert.match(galleryView, /galleryTileSrcCandidates/);
 
 console.log('smoke:place-gallery-persist PASS');

@@ -1078,29 +1078,6 @@ export const usePlaceGallery = (locationSource, options = {}) => {
       startSwr();
     };
 
-    if (!forceRefresh && typeof sessionStorage !== 'undefined') {
-      const patrolRaw =
-        sessionStorage.getItem('gateo_qa') === '1'
-          ? sessionStorage.getItem('gateo_patrol_sokcho_gallery')
-          : '';
-      if (patrolRaw) {
-        try {
-          const patrolGallery = JSON.parse(patrolRaw);
-          if (Array.isArray(patrolGallery) && patrolGallery.length > 0) {
-            currentPlaceKeyRef.current = spotSlugForDb || stablePlaceKey;
-            processAndSetImages(patrolGallery);
-            saveToSmartCache(CACHE_KEY, allImagesRef.current);
-            markFetchDone();
-            finishLoading();
-            afterInstantGallery();
-            return;
-          }
-        } catch {
-          /* patrol JSON */
-        }
-      }
-    }
-
     let tourSeed = [];
     /** sparse/thin DB Tour — live refetch 실패 시 최소 1장 복구(흥정계곡 등) */
     let dbGallerySliceFallback = null;
@@ -1857,18 +1834,9 @@ export const usePlaceGallery = (locationSource, options = {}) => {
 
   /** 깨진 이미지 — 세션 캐시만 갱신 (DB 영구삭제 아님) */
   const handleDropBrokenImage = useCallback((imageToDrop) => {
-    if (!imageToDrop) return;
-    const dropUrl = imageToDrop.urls?.small || imageToDrop.urls?.regular || '';
-    const newStorage = allImagesRef.current.filter((img) => {
-      if (imageToDrop.id && img.id === imageToDrop.id) return false;
-      if (!imageToDrop.id && dropUrl) {
-        const imgUrl = img.urls?.small || img.urls?.regular || '';
-        return imgUrl !== dropUrl;
-      }
-      return true;
-    });
+    if (!imageToDrop?.id) return;
+    const newStorage = allImagesRef.current.filter((img) => img.id !== imageToDrop.id);
     if (newStorage.length === allImagesRef.current.length) return;
-    console.warn('⚠️ gallery image dropped from session view', imageToDrop.id || dropUrl);
     allImagesRef.current = newStorage;
     const view = syncGalleryViewFromStorage();
     if (selectedImg?.id === imageToDrop.id) {

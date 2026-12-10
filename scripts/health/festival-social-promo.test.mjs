@@ -169,7 +169,7 @@ test('festivalItemThumbSrc normalizes protocol-relative VisitKorea URLs', () => 
   });
   assert.equal(
     src,
-    'https://tong.visitkorea.or.kr/cms/resource/06/4114406_image1_1.JPG',
+    'https://tong.visitkorea.or.kr/cms/resource/06/4114406_image2_1.JPG',
   );
 });
 

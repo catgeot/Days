@@ -39,12 +39,7 @@ export function resolveListImageUrl(url, opts = {}) {
 
   try {
     const parsed = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
-    if (role === 'list' && isVisitKoreaHost(parsed.hostname)) {
-      if (/_image2_1\./i.test(parsed.pathname)) {
-        parsed.pathname = parsed.pathname.replace(/_image2_1\./gi, '_image1_1.');
-      }
-      return parsed.toString();
-    }
+    // VisitKorea CMS: keep _image2_1 for list — _image1_1 is not consistently smaller on the wire.
     if (parsed.hostname === 'images.unsplash.com') {
       parsed.searchParams.set('auto', 'format');
       parsed.searchParams.set('fit', 'crop');
