@@ -58,6 +58,15 @@ const PRAGUE = [
   }),
 ];
 
+const MARRAKECH = [
+  review('mrk-1', 'marrakech', '마라케시 메디나 골목에서 향과 색이 겹쳐요', {
+    editorial: true,
+    persona: '로컬하루',
+    at: '2026-11-10T00:00:00.000Z',
+    photo: true,
+  }),
+];
+
 const SAPPORO = [
   review('spr-1', 'sapporo', '삿포로의 맛은 국물 두 그릇으로 나누면 또렷해져요', {
     editorial: true,
@@ -122,7 +131,7 @@ const TAJ_REVIEWS = PRAGUE_THREE.map((row, index) => ({
   place_slug: 'taj-mahal',
 }));
 
-const ROWS = [...PRAGUE, ...SAPPORO, ...KHAO_LAK, ...TAJ_REVIEWS, ...SUNCHEON_BAY];
+const ROWS = [...PRAGUE, ...MARRAKECH, ...SAPPORO, ...KHAO_LAK, ...TAJ_REVIEWS, ...SUNCHEON_BAY];
 
 function review(id, slug, content, { editorial, persona, name, at, photo }) {
   let images = [];
@@ -219,6 +228,20 @@ function galleryPhotoMock(id, width, height, slug, { omitDimensions = false } = 
   }
   return item;
 }
+
+const MARRAKECH_GALLERY_ROW = [{
+  place_id: 'marrakech',
+  gallery_urls: [
+    galleryPhotoMock('e2e-marrakech-g-1', 400, 520, 'marrakech-gallery-1'),
+    galleryPhotoMock('e2e-marrakech-g-2', 400, 300, 'marrakech-gallery-2'),
+    galleryPhotoMock('e2e-marrakech-g-3', 400, 600, 'marrakech-gallery-3'),
+    galleryPhotoMock('e2e-marrakech-g-4', 400, 400, 'marrakech-gallery-4', { omitDimensions: true }),
+    galleryPhotoMock('e2e-marrakech-g-5', 400, 520, 'marrakech-gallery-5'),
+    galleryPhotoMock('e2e-marrakech-g-6', 400, 480, 'marrakech-gallery-6', { omitDimensions: true }),
+    galleryPhotoMock('e2e-marrakech-g-7', 400, 360, 'marrakech-gallery-7'),
+    galleryPhotoMock('e2e-marrakech-g-8', 400, 440, 'marrakech-gallery-8'),
+  ],
+}];
 
 const PRAGUE_GALLERY_MANY_ROW = [{
   place_id: 'prague',
@@ -498,6 +521,22 @@ async function expectGalleryColumnEditorialOrder(page) {
   return order;
 }
 
+async function expectStoriesReviewAbovePhotoGrid(page) {
+  await expectGalleryPhotoGridMounted(page);
+  const order = await page.evaluate(() => {
+    const scroller = document.querySelector('[data-place-gallery-scroll]');
+    const stories = scroller?.querySelector('[data-visit-stories]');
+    const grid = scroller?.querySelector('[data-place-gallery-photo-grid]');
+    if (!scroller || !stories || !grid) {
+      return { ok: false, reason: 'missing-node' };
+    }
+    return {
+      ok: stories.getBoundingClientRect().top < grid.getBoundingClientRect().top,
+    };
+  });
+  expect(order.ok, JSON.stringify(order)).toBe(true);
+}
+
 async function installDelayedPlaceMocks(page, {
   reviewDelayMs,
   reportDelayMs,
@@ -582,6 +621,25 @@ async function installDelayedPlaceMocks(page, {
       status: 200,
       contentType: 'image/png',
       body: PNG,
+    });
+  });
+}
+
+/** Playwright LIFO — `installDelayedPlaceMocks` 뒤에 호출해 place_stats mock이 실제로 적용되게 한다. */
+async function registerPlaceStatsGalleryMock(page, galleryRow, galleryDelayMs = 0) {
+  await page.route('**/rest/v1/place_stats**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+    if (galleryDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
+    }
+    const rows = Array.isArray(galleryRow) ? galleryRow : [galleryRow];
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(rows),
     });
   });
 }
@@ -1558,6 +1616,94 @@ test.describe('place visit story cards', () => {
       type: 'layout-metrics',
       description: `prague-1280-column-order gridAfterAppear shift=${gridShiftAfterAppear ?? 'n/a'}px cls=${cls.toFixed(4)}`,
     });
+  });
+
+  test('마라케시 1280 — 갤러리 순서·로컬하루 1건·사진 로드 후(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const shotsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'qa', 'place-summary-review-regression');
+    const IMAGE_DELAY_MS = 2_000;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await clearPlaceCountCaches(page);
+    await seedPlaceReviewCountHint(page, 'marrakech', 1);
+    await seedPlaceTravelogueCountHint(page, 'marrakech', 0);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 1_800,
+      reportDelayMs: 2_400,
+      galleryDelayMs: 400,
+      imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: MARRAKECH_GALLERY_ROW,
+    });
+    await registerPlaceStatsGalleryMock(page, MARRAKECH_GALLERY_ROW, 400);
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    await page.goto('/place/marrakech?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expect(galleryScroll.getByText(/로컬하루/).first()).toBeVisible({ timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({
+      timeout: 45_000,
+    });
+    await expectStoriesReviewAbovePhotoGrid(page);
+    await expect(galleryScroll.locator('[data-place-gallery-loading-status]')).toHaveCount(0, {
+      timeout: 60_000,
+    });
+    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 60_000 });
+
+    await page.screenshot({
+      path: join(shotsDir, 'marrakech-gallery-1280-loaded.png'),
+      clip: { x: 0, y: 0, width: 1280, height: 900 },
+    });
+
+    testInfo.annotations.push({ type: 'qa-shot', description: 'marrakech-gallery-1280-loaded.png' });
+  });
+
+  test('마라케시 390 — 갤러리 순서·로컬하루 1건·사진 로드 후(모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const shotsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'qa', 'place-summary-review-regression');
+    const IMAGE_DELAY_MS = 2_000;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await clearPlaceCountCaches(page);
+    await seedPlaceReviewCountHint(page, 'marrakech', 1);
+    await seedPlaceTravelogueCountHint(page, 'marrakech', 0);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 1_800,
+      reportDelayMs: 2_400,
+      galleryDelayMs: 400,
+      imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: MARRAKECH_GALLERY_ROW,
+    });
+    await registerPlaceStatsGalleryMock(page, MARRAKECH_GALLERY_ROW, 400);
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    await page.goto('/place/marrakech?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[data-place-gallery-mobile-overview]')).toBeVisible({ timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expect(galleryScroll.getByText(/로컬하루/).first()).toBeVisible({ timeout: 45_000 });
+    const sectionOrder = await page.evaluate(() => {
+      const scroller = document.querySelector('[data-place-gallery-scroll]');
+      const overview = document.querySelector('[data-place-gallery-mobile-overview]');
+      const stories = scroller?.querySelector('[data-visit-stories]');
+      const grid = scroller?.querySelector('[data-place-gallery-photo-grid]');
+      if (!overview || !stories || !grid) return { ok: false };
+      const top = (el) => el.getBoundingClientRect().top;
+      return { ok: top(overview) < top(stories) && top(stories) < top(grid) };
+    });
+    expect(sectionOrder.ok).toBe(true);
+    await expectStoriesReviewAbovePhotoGrid(page);
+    await expect(galleryScroll.locator('[data-place-gallery-loading-status]')).toHaveCount(0, {
+      timeout: 60_000,
+    });
+    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 60_000 });
+
+    await page.screenshot({
+      path: join(shotsDir, 'marrakech-gallery-390-loaded.png'),
+      clip: { x: 0, y: 0, width: 390, height: 844 },
+    });
+
+    testInfo.annotations.push({ type: 'qa-shot', description: 'marrakech-gallery-390-loaded.png' });
   });
 
   test('cold 캐시 — 암스테르담 1280 generic 0리뷰(프로브 1.5s)', async ({ page }, testInfo) => {
