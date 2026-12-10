@@ -147,8 +147,14 @@ export function planFestivalHubGridRender(segments, columnCount = 2) {
   return plan;
 }
 
-/** Flat nationwide grid: eager-load thumbs for first screen (2× mobile · up to 4× desktop). */
+/** Flat nationwide grid: minimum eager band (chip view can show more tiles per row). */
 export const FESTIVAL_HUB_GRID_EAGER_THUMB_COUNT = 12;
+
+/** First-screen eager thumbs scale with masonry columns (cold visit — avoid lazy under scrollport). */
+export function festivalHubGridEagerThumbCount(columnCount = 2) {
+  const cols = Math.max(1, Number(columnCount) || 2);
+  return Math.max(FESTIVAL_HUB_GRID_EAGER_THUMB_COUNT, cols * 6);
+}
 
 /** Extra list bottom pad on mobile so fixed 「위로」 does not cover grid meta lines. */
 export const FESTIVAL_HUB_GRID_MOBILE_SCROLL_PAD_CLASS =

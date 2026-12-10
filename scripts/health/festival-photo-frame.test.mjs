@@ -8,6 +8,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   FESTIVAL_PHOTO_LOAD_TIMEOUT_MS,
+  FESTIVAL_PHOTO_MOUNT_DEADLINE_MS,
   FestivalPhotoFrame,
   festivalPhotoImgHiddenStyle,
   festivalPhotoWrapClassName,
@@ -22,6 +23,13 @@ import {
   festivalLightboxSlides,
   stepFestivalLightbox,
 } from '../../src/pages/Korea/festivalHeroThumbs.js';
+
+/** Mount-relative remaining ms — allow a few ms of render/layout skew. */
+function findFestivalPhotoLoadTimeoutTimer(timers, loading = 'lazy') {
+  const target =
+    loading === 'eager' ? FESTIVAL_PHOTO_MOUNT_DEADLINE_MS : FESTIVAL_PHOTO_LOAD_TIMEOUT_MS;
+  return timers.find((t) => t.ms > 0 && t.ms <= target && t.ms >= target - 64);
+}
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const sheet = readFileSync(join(rootDir, 'src/pages/Korea/FestivalDetailSheet.jsx'), 'utf8');
@@ -150,7 +158,7 @@ test('load then load-timeout does not swap to fallback', async () => {
     });
     assert.ok(container.querySelector('img[data-festival-photo]'));
 
-    const timeoutTimer = timers.find((t) => t.ms === FESTIVAL_PHOTO_LOAD_TIMEOUT_MS);
+    const timeoutTimer = findFestivalPhotoLoadTimeoutTimer(timers, 'lazy');
     assert.ok(timeoutTimer, 'expected festival photo load timeout to be scheduled');
     await act(async () => {
       timeoutTimer.fn();
@@ -208,7 +216,7 @@ test('late load after timeout restores the photo', async () => {
       fallback: React.createElement('div', { 'data-festival-photo-fallback': '' }),
     });
 
-    const timeoutTimer = timers.find((t) => t.ms === FESTIVAL_PHOTO_LOAD_TIMEOUT_MS);
+    const timeoutTimer = findFestivalPhotoLoadTimeoutTimer(timers, 'lazy');
     assert.ok(timeoutTimer);
     await act(async () => {
       timeoutTimer.fn();
@@ -305,7 +313,7 @@ test('pending shimmer covers the thumb until decode, then the timeout fallback r
     assert.equal(img.getAttribute('data-festival-photo-hidden'), 'true');
     assert.equal(container.querySelector('[data-festival-photo-fallback]'), null);
 
-    const timeoutTimer = timers.find((t) => t.ms === FESTIVAL_PHOTO_LOAD_TIMEOUT_MS);
+    const timeoutTimer = findFestivalPhotoLoadTimeoutTimer(timers, 'lazy');
     assert.ok(timeoutTimer);
     await act(async () => {
       timeoutTimer.fn();

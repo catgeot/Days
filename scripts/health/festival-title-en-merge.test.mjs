@@ -89,9 +89,9 @@ test('festival grid card uses festivalListDisplayTitleLines for EN titles', () =
   assert.doesNotMatch(grid, /festivalHubMasonryIsWide|thumbAspectClass/);
   assert.doesNotMatch(grid, /data-festival-grid-thumb-bg/);
   assert.doesNotMatch(grid, /blur-\[16px\]/);
-  assert.match(grid, /function FestivalGridThumbLoadingShimmer/);
-  assert.match(grid, /data-festival-grid-thumb-loading/);
-  assert.match(grid, /pendingShimmer=\{!thumbDecoded\}/);
+  assert.match(grid, /data-festival-grid-thumb-fallback/);
+  assert.match(grid, /pendingShimmer=\{false\}/);
+  assert.doesNotMatch(grid, /data-festival-grid-thumb-loading/);
 
   const lines = festivalListDisplayTitleLines(
     {

@@ -11,6 +11,7 @@ import {
   FESTIVAL_HUB_PHOTO_WIDE_MIN_RATIO,
   distributeFestivalHubMasonryColumns,
   festivalHubPhotoLayout,
+  festivalHubGridEagerThumbCount,
   partitionFestivalHubSegments,
   planFestivalHubGridRender,
 } from '../../src/pages/Korea/festivalHubGridLayout.js';
@@ -23,6 +24,11 @@ import {
   readFestivalHubLegacyListFromSession,
   writeFestivalHubLegacyListToSession,
 } from '../../src/pages/Korea/festivalListViewSession.js';
+
+test('festivalHubGridEagerThumbCount scales with column count', () => {
+  assert.equal(festivalHubGridEagerThumbCount(2), 12);
+  assert.equal(festivalHubGridEagerThumbCount(4), 24);
+});
 
 test('festival hub grid class — 2 col mobile, 3 md, 4 lg, items-start masonry wrapper', () => {
   assert.match(FESTIVAL_HUB_GRID_CLASS, /grid-cols-2/);

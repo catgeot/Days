@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Eye, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -14,23 +14,6 @@ import { festivalListDisplayTitleLines } from '../festivalDisplayTitle.js';
 import { festivalGridPlaceLabel } from '../festivalGridPlaceLabel.js';
 import { hasFestivalThumbnail } from '../socialPromoFestivalsLogic.js';
 import { festivalHubPhotoLayout } from '../festivalHubGridLayout.js';
-
-function FestivalGridThumbLoadingShimmer() {
-  return (
-    <span
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-      data-festival-grid-thumb-loading=""
-      aria-hidden="true"
-    >
-      <span
-        className="absolute inset-[-12%] bg-gradient-to-br from-amber-50 via-stone-200/80 to-orange-100 blur-md"
-      />
-      <span
-        className="absolute inset-0 animate-pulse bg-gradient-to-r from-white/0 via-white/80 to-white/0"
-      />
-    </span>
-  );
-}
 
 /**
  * @param {{
@@ -68,6 +51,29 @@ export default function FestivalGridPhotoCard({
   const koText = koreanApiTextProps(isEnglish);
   const [urlIndex, setUrlIndex] = useState(0);
   const [loadedPhoto, setLoadedPhoto] = useState(null);
+  const [scrollportEager, setScrollportEager] = useState(() => priorityThumb);
+  const cardRef = useRef(null);
+
+  const syncScrollportEager = React.useCallback(() => {
+    if (priorityThumb) {
+      setScrollportEager(true);
+      return;
+    }
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root) return;
+    const nodeRect = node.getBoundingClientRect();
+    if (!nodeRect.width) return;
+    const rootRect = root.getBoundingClientRect();
+    const margin = 200;
+    const intersects =
+      nodeRect.bottom > rootRect.top - margin && nodeRect.top < rootRect.bottom + margin;
+    if (intersects) setScrollportEager(true);
+  }, [priorityThumb]);
+
+  useEffect(() => {
+    setScrollportEager(priorityThumb);
+  }, [priorityThumb]);
 
   const thumbCandidates = React.useMemo(
     () => festivalItemThumbCandidateUrls(item),
@@ -81,9 +87,39 @@ export default function FestivalGridPhotoCard({
       : '';
   const showStaticFallback = !canTryImage || !activeUrl;
 
+  useLayoutEffect(() => {
+    syncScrollportEager();
+  }, [syncScrollportEager, activeUrl]);
+
+  useEffect(() => {
+    if (priorityThumb || scrollportEager) return undefined;
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setScrollportEager(true);
+        }
+      },
+      { root, rootMargin: '200px 0px', threshold: 0.01 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [priorityThumb, scrollportEager, activeUrl]);
+
+  useEffect(() => {
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root || priorityThumb || scrollportEager) return undefined;
+    const onScroll = () => syncScrollportEager();
+    root.addEventListener('scroll', onScroll, { passive: true });
+    return () => root.removeEventListener('scroll', onScroll);
+  }, [priorityThumb, scrollportEager, syncScrollportEager, activeUrl]);
+
   const currentLoaded =
     loadedPhoto && loadedPhoto.url === activeUrl ? loadedPhoto : null;
-  const thumbDecoded = Boolean(currentLoaded?.decoded || initialPhotoSize);
+  const thumbDecoded = Boolean(currentLoaded?.decoded);
   const photoSize = currentLoaded?.size ?? initialPhotoSize;
 
   const photoLayout = festivalHubPhotoLayout(photoSize?.width, photoSize?.height, {
@@ -110,6 +146,7 @@ export default function FestivalGridPhotoCard({
 
   return (
     <article
+      ref={cardRef}
       className={`relative mb-1.5 flex w-full min-w-0 break-inside-avoid flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition-colors md:mb-2 lg:mb-2.5 ${
         active
           ? 'border-amber-400 ring-1 ring-amber-200'
@@ -139,16 +176,20 @@ export default function FestivalGridPhotoCard({
             </span>
           ) : (
             <>
-              {!thumbDecoded ? <FestivalGridThumbLoadingShimmer /> : null}
+              {!thumbDecoded ? (
+                <span className="absolute inset-0 z-0" data-festival-grid-thumb-fallback="">
+                  <FestivalListThumbFallback size="lg" />
+                </span>
+              ) : null}
               <FestivalPhotoFrame
                 src={activeUrl}
                 alt=""
-                loading={priorityThumb ? 'eager' : 'lazy'}
-                fetchPriority={priorityThumb ? 'high' : undefined}
-                decoding="async"
+                loading={priorityThumb || scrollportEager ? 'eager' : 'lazy'}
+                fetchPriority={priorityThumb || scrollportEager ? 'high' : 'low'}
+                decoding={priorityThumb || scrollportEager ? 'sync' : 'async'}
                 referrerPolicy="no-referrer"
                 className={`absolute inset-0 z-[1] h-full w-full ${photoFitClass}`}
-                pendingShimmer={!thumbDecoded}
+                pendingShimmer={false}
                 fallback={
                   <span className="absolute inset-0" data-festival-grid-thumb-fallback="">
                     <FestivalListThumbFallback size="lg" />
@@ -171,6 +212,14 @@ export default function FestivalGridPhotoCard({
                 onFailed={() => {
                   if (urlIndex + 1 < thumbCandidates.length) {
                     setUrlIndex((i) => i + 1);
+                    return;
+                  }
+                  if (typeof console !== 'undefined' && console.warn) {
+                    console.warn('⚠️ festival grid thumb exhausted candidates', {
+                      contentId: item?.contentId,
+                      title: item?.title,
+                      urls: thumbCandidates,
+                    });
                   }
                 }}
               />

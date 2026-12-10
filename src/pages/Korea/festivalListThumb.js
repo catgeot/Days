@@ -1,6 +1,19 @@
 import { resolveListImageUrl } from '../../utils/listImageUrl.js';
 import { normalizeFestivalItemImages } from './socialPromoFestivalsLogic.js';
 
+/** When list thumb _image1_1 is missing or stalls, try the detail-sized variant next. */
+function visitKoreaListThumbAlternateUrl(resolved) {
+  const raw = String(resolved || '').trim();
+  if (!raw || !/_image1_1\./i.test(raw)) return '';
+  try {
+    const parsed = new URL(raw);
+    parsed.pathname = parsed.pathname.replace(/_image1_1\./gi, '_image2_1.');
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
 /**
  * List/promo thumbnail src — normalizes TourAPI fields and http(s) for <img>.
  * @param {Record<string, unknown> | null | undefined} item
@@ -30,6 +43,11 @@ export function festivalItemThumbCandidateUrls(item) {
     if (!resolved || seen.has(resolved)) continue;
     seen.add(resolved);
     out.push(resolved);
+    const alt = visitKoreaListThumbAlternateUrl(resolved);
+    if (alt && !seen.has(alt)) {
+      seen.add(alt);
+      out.push(alt);
+    }
   }
   return out;
 }
