@@ -548,6 +548,20 @@ async function installDelayedPlaceMocks(page, {
   probeCounters = null,
 } = {}) {
   const counters = probeCounters || { reviewCountGets: 0 };
+  await page.route('**/rest/v1/place_stats**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+    if (galleryDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(galleryRow),
+    });
+  });
 
   await page.route('**/rest/v1/**', async (route) => {
     const url = route.request().url();
@@ -598,28 +612,6 @@ async function installDelayedPlaceMocks(page, {
     await route.continue();
   });
 
-  // LIFO: register after `**/rest/v1/**` so place_stats mock is not shadowed.
-  await page.route('**/rest/v1/place_stats**', async (route) => {
-    if (route.request().method() !== 'GET') {
-      await route.continue();
-      return;
-    }
-    const url = decodeURIComponent(route.request().url());
-    const rows = Array.isArray(galleryRow) ? galleryRow : [galleryRow];
-    const matched = rows.filter((row) => {
-      const id = String(row?.place_id || '').trim();
-      return id && url.includes(id);
-    });
-    if (galleryDelayMs > 0) {
-      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(matched),
-    });
-  });
-
   await page.route('https://invalid.gateo.example/**', (route) => route.abort());
   await page.route('https://images.unsplash.com/**', async (route) => {
     if (imageDelayMs > 0) {
@@ -629,6 +621,25 @@ async function installDelayedPlaceMocks(page, {
       status: 200,
       contentType: 'image/png',
       body: PNG,
+    });
+  });
+}
+
+/** Playwright LIFO — `installDelayedPlaceMocks` 뒤에 호출해 place_stats mock이 실제로 적용되게 한다. */
+async function registerPlaceStatsGalleryMock(page, galleryRow, galleryDelayMs = 0) {
+  await page.route('**/rest/v1/place_stats**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+    if (galleryDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, galleryDelayMs); });
+    }
+    const rows = Array.isArray(galleryRow) ? galleryRow : [galleryRow];
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(rows),
     });
   });
 }
@@ -1623,6 +1634,7 @@ test.describe('place visit story cards', () => {
       imageDelayMs: IMAGE_DELAY_MS,
       galleryRow: MARRAKECH_GALLERY_ROW,
     });
+    await registerPlaceStatsGalleryMock(page, MARRAKECH_GALLERY_ROW, 400);
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
     await page.goto('/place/marrakech?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
@@ -1662,6 +1674,7 @@ test.describe('place visit story cards', () => {
       imageDelayMs: IMAGE_DELAY_MS,
       galleryRow: MARRAKECH_GALLERY_ROW,
     });
+    await registerPlaceStatsGalleryMock(page, MARRAKECH_GALLERY_ROW, 400);
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
     await page.goto('/place/marrakech?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
