@@ -1,7 +1,7 @@
 {
   "seo": {
-    "defaultTitle": "GATEO | AI 도슨트와 함께하는 3D 세계 여행",
-    "defaultDescription": "당신의 여행을 계획하고 기록하는 가장 스마트한 방법, AI 도슨트와 함께하는 3D 세계 여행 GATEO(게이트오)",
+    "defaultTitle": "GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문",
+    "defaultDescription": "세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)",
     "defaultKeywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트"
   },
   "partnerBookingHandoff": {
@@ -15,6 +15,10 @@
     "ctaTourProductNamed": "{{name}} — 상품 보고 예약 시작",
     "affiliatePartner": "제휴 · {{partner}}",
     "partnerMyRealTrip": "마이리얼트립"
+  },
+  "shareToFriend": {
+    "label": "같이 갈 사람에게 보내기",
+    "copied": "링크를 복사했어요"
   },
   "layout": {
     "locale": {
@@ -643,6 +647,10 @@
       "return2d": "2D로 복귀",
       "closeAria": "닫기"
     },
+    "globeIntro": {
+      "skip": "건너뛸게요",
+      "skipAria": "지구본 둘러보기를 건너뛸게요"
+    },
     "globeTour": {
       "skip": "Skip",
       "reachBoundaryAria": "이동 가능 경계 범례",
@@ -714,6 +722,18 @@
       "overviewLabel": "여행지 개요",
       "photoLogLabel": "사진 기록"
     },
+    "floatingToolbar": {
+      "ariaLabel": "장소 도구",
+      "sharePlace": "이 장소 공유",
+      "logbook": "로그북",
+      "locate": "여기까지 거리",
+      "distanceKm": "여기까지 약 {{km}} km",
+      "enableLocation": "위치를 켜면 거리를 알려 드려요",
+      "homeSpace": "홈으로 — 우주 보기",
+      "homeHint": "여기를 누르면 홈으로 가요",
+      "more": "더 보기",
+      "closeBubble": "닫기"
+    },
     "nav": {
       "back": "뒤로가기",
       "home": "홈으로 이동",
@@ -748,6 +768,11 @@
       "expand": "펼치기",
       "logbookLink": "로그북",
       "reviewLink": "리뷰",
+      "viewAllStories": "전체 보기",
+      "viewAllReviewsInTab": "리뷰 탭에서 {{count}}건 모두 보기",
+      "reviewCardCta": "리뷰 보기",
+      "officialReviewerBadge": "GATEO 리뷰어",
+      "travelerReviewBadge": "여행자 후기",
       "confirmed": {
         "entry": "확인된 입국 정보",
         "airport": "확인된 공항→시내 정보",
@@ -821,6 +846,26 @@
       "kicker": "{{month}}월에 고른 이유예요",
       "source": "출처"
     },
+    "directions": {
+      "label": "길찾기 · 구글 지도",
+      "ariaLabel": "{{name}} 길찾기 (구글 지도)",
+      "naver": {
+        "label": "길찾기 · 네이버 지도",
+        "ariaLabel": "{{name}} 길찾기 (네이버 지도)"
+      },
+      "kakao": {
+        "label": "길찾기 · 카카오맵",
+        "ariaLabel": "{{name}} 길찾기 (카카오맵)"
+      }
+    },
+    "reviewPlaceLink": {
+      "suffix": "영업시간·후기",
+      "aria": "{{name}} 장소 페이지로 이동해요"
+    },
+    "reviewPlaceChip": {
+      "label": "📍 {{name}}",
+      "aria": "{{name}}"
+    },
     "summary": {
       "flightLoading": "조회 중…",
       "flightRefreshing": "갱신 중…",
@@ -878,6 +923,7 @@
       "tagStory": "개요 & 사진",
       "tagSurroundings": "주변 맛집·숙소",
       "viewAll": "전체 보기",
+      "viewAllCount": "{{hub}} 관광지 {{count}}곳 모두 보기 ›",
       "hubSectionTitle": "{{hub}} 지역 명소"
     },
     "planner": {
@@ -1194,6 +1240,8 @@
       "exitFullscreen": "전체화면 종료",
       "scrollTop": "갤러리 맨 위로",
       "scrollTopShort": "맨 위",
+      "overviewExpand": "더 보기",
+      "overviewCollapse": "접기",
       "photoNote": "사진 노트",
       "refreshLoading": "추가 사진을 불러오는 중...",
       "refreshLoadingTitle": "추가 사진을 불러오는 중",
@@ -1631,6 +1679,9 @@
         "nearbySights": "주변 볼거리",
         "nearbySightsAria": "축제 주변 볼거리",
         "nearbySightsMore": "더보기",
+        "nearbySightsRemainMore": "남은 {{count}}곳 더보기",
+        "nearbyBundleCollapsed": "{{title}} {{count}}곳",
+        "lodgingJump": "숙소·투어 보기 ↓",
         "nearbySightsLoading": "주변 볼거리 불러오는 중…",
         "nearSectionsLoading": "주변 정보를 불러오는 중…",
         "nearbySightsError": "주변 볼거리를 불러오지 못했습니다.",
@@ -2247,9 +2298,17 @@
       "countPublicFiltered": "'{{location}}' 지역의 공개된 기록 {{count}}개",
       "tabMine": "내 기록",
       "tabFeed": "탐험 피드",
+      "viewExploreFeed": "탐험 피드 보기",
+      "mineLoginTitle": "로그인하면 내 기록을 볼 수 있어요",
+      "mineLoginBody": "로그인 후 내가 남긴 기록 목록으로 돌아옵니다.",
       "write": "기록 남기기",
       "curation": "추천",
       "calendar": "달력"
+    },
+    "feedBranch": {
+      "aria": "기록 종류",
+      "review": "리뷰",
+      "travelogue": "기행문"
     },
     "recentList": {
       "title": "최근 여행 기록",
@@ -2261,6 +2320,7 @@
       "viewColumn": "1열",
       "viewGroup": "기록 배치",
       "emptyTitle": "기록된 여정이 없습니다.",
+      "emptyTitleMyRecords": "아직 남긴 기록이 없어요",
       "emptyBody": "당신만의 첫 번째 이야기를 남겨보세요.",
       "emptyCta": "새 기록 작성하기",
       "noResults": "\"{{term}}\"에 대한 기억을 찾을 수 없습니다.",
@@ -2314,6 +2374,11 @@
         "majorAria": "리뷰 대분류",
         "cityAria": "리뷰 도시",
         "otherCitiesAria": "그 외 도시"
+      },
+      "archive": {
+        "reviewerAria": "리뷰어",
+        "region": "지역",
+        "empty": "이 조건의 리뷰가 없어요."
       }
     },
     "curationCard": {
@@ -2538,6 +2603,7 @@
     },
     "public": {
       "notFound": "비공개되었거나 존재하지 않는 기록입니다.",
+      "notFoundPageTitle": "글을 찾을 수 없어요",
       "backTitle": "이전 화면으로 돌아가기",
       "goHome": "처음으로 가기",
       "ctaBody": "GATEO에서 나만의 여행 기록을 남겨보세요.",

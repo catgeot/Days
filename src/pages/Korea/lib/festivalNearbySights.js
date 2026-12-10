@@ -93,6 +93,22 @@ function parseNearbySightBlockSegments(blocks) {
   return { general, groups };
 }
 
+/**
+ * Split blocks into distance-sorted general rows vs named bundle (heading) tail.
+ * @param {Array<{ kind: string, spot?: object, title?: string, listId?: string, venueNote?: string }>} blocks
+ */
+export function splitNearbySightBlocksAtBundles(blocks) {
+  const src = Array.isArray(blocks) ? blocks : [];
+  const idx = src.findIndex((block) => block?.kind === 'heading');
+  if (idx < 0) {
+    return { generalBlocks: src, bundleBlocks: [] };
+  }
+  return {
+    generalBlocks: src.slice(0, idx),
+    bundleBlocks: src.slice(idx),
+  };
+}
+
 function stabilizeNearbySpotList(priorSpots, nextSpots, nextSpotByKey, used, options = {}) {
   const frozen = Math.max(0, Number(options.frozenPrefixCount) || 0);
   if (frozen > 0 && (priorSpots?.length || 0) > 0) {
@@ -285,6 +301,90 @@ export function resolveFestivalNearbySightsPresentation(
     });
   }
   return merged;
+}
+
+/**
+ * @param {Array<{ kind: string, spot?: object, title?: string, listId?: string, venueNote?: string }>} blocks
+ * @param {number} maxSpots
+ * @param {boolean} uiExpanded
+ */
+export function truncateFestivalNearbySightBlocks(blocks, maxSpots, uiExpanded) {
+  const src = Array.isArray(blocks) ? blocks : [];
+  const totalSpots = src.filter((block) => block?.kind === 'spot' && block.spot).length;
+  if (uiExpanded || maxSpots <= 0 || totalSpots <= maxSpots) {
+    return { blocks: src, truncated: false, totalSpots };
+  }
+  let spots = 0;
+  /** @type {typeof src} */
+  const out = [];
+  let pendingHeading = null;
+  for (const block of src) {
+    if (block?.kind === 'heading') {
+      pendingHeading = block;
+      continue;
+    }
+    if (block?.kind === 'spot' && block.spot) {
+      if (spots >= maxSpots) break;
+      if (pendingHeading) {
+        out.push(pendingHeading);
+        pendingHeading = null;
+      }
+      out.push(block);
+      spots += 1;
+    }
+  }
+  return { blocks: out, truncated: true, totalSpots };
+}
+
+/**
+ * @param {Array<{ kind: string, spot?: object, title?: string, listId?: string, venueNote?: string }>} blocks
+ */
+export function nearbySightsLayoutFromBlocks(blocks) {
+  /** @type {Array<{ title: string, listId: string, items: object[] }>} */
+  const groups = [];
+  /** @type {object[]} */
+  const rest = [];
+  /** @type {{ title: string, listId: string, items: object[] } | null} */
+  let currentGroup = null;
+  for (const block of blocks || []) {
+    if (block?.kind === 'heading') {
+      if (currentGroup?.items?.length) groups.push(currentGroup);
+      currentGroup = {
+        title: String(block.title || '').trim(),
+        listId: String(block.listId || '').trim(),
+        items: [],
+      };
+      continue;
+    }
+    if (block?.kind === 'spot' && block.spot) {
+      if (currentGroup) currentGroup.items.push(block.spot);
+      else rest.push(block.spot);
+    }
+  }
+  if (currentGroup?.items?.length) groups.push(currentGroup);
+  return { groups, rest };
+}
+
+/**
+ * @param {ReturnType<typeof mergeFestivalNearbySights>} nearbySights
+ * @param {number} maxSpots
+ * @param {boolean} uiExpanded
+ */
+export function collapseFestivalNearbySightsForDisplay(nearbySights, maxSpots, uiExpanded) {
+  const { blocks, truncated, totalSpots } = truncateFestivalNearbySightBlocks(
+    nearbySights?.blocks,
+    maxSpots,
+    uiExpanded,
+  );
+  if (!truncated) return { sights: nearbySights, totalSpots };
+  const { groups, rest } = nearbySightsLayoutFromBlocks(blocks);
+  const items = blocks
+    .filter((block) => block?.kind === 'spot' && block.spot)
+    .map((block) => block.spot);
+  return {
+    sights: { ...nearbySights, blocks, groups, rest, items },
+    totalSpots,
+  };
 }
 
 /**

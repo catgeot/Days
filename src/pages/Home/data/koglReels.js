@@ -1,4 +1,5 @@
 import { isGateoKoglReelsEnabled } from '../../../shared/gateoFeatureFlags.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 
 // TODO: confirm KOGL recommend sourceUrl for each reel (only v5 is provisional).
 
@@ -11,7 +12,8 @@ const HERITAGE_CREDIT = '출처: 국가유산청(공공누리 제1유형)';
 
 function readReelsBase() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   return String(raw || '').trim().replace(/\/+$/, '');
 }
 

@@ -38,7 +38,8 @@ export function resolveExploreCurrentMonthPickKey(now = new Date()) {
 }
 
 /**
- * KST 기준 미리보기 시작일(월 중 day, inclusive). 일반 15일. 2026-11→12만 20일.
+ * KST 기준 미리보기 시작일(월 중 day, inclusive). 기본 1일(전달 1일 00:00).
+ * 2026-11→12만 20일. 현재 월 전환은 매월 1일 00:00 KST.
  * @param {Date} [now]
  * @param {Record<string, unknown>} [picks]
  */
@@ -52,7 +53,7 @@ export function exploreNextMonthPreviewMinDay(now = new Date(), picks = MONTHLY_
   ) {
     return 20;
   }
-  return 15;
+  return 1;
 }
 
 /** KST minDay 00:00 ~ 말일 23:59:59 */
@@ -223,4 +224,33 @@ export function exploreV2MonthlyPickPreviewHeadline(monthKey) {
 
 export function monthlyPickHeadingMonthNumber(monthKey) {
   return Number(String(monthKey || '').split('-')[1]) || 0;
+}
+
+/** @param {{ monthKey: string, month: number, isPreview: boolean }} option */
+export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (option.isPreview) {
+    if (isEn) return `Preview ${option.month}`;
+    return `${option.month}월 미리 보기`;
+  }
+  if (isEn) return String(option.month);
+  return `${option.month}월`;
+}
+
+/** Compact label for the floating month pill (e.g. 12월 / Dec). */
+export function exploreMonthlyPickerPillLabel(option, language = 'ko') {
+  const month = Number(option?.month) || 0;
+  if (!month) return '';
+  const isEn = String(language || '')
+    .trim()
+    .toLowerCase()
+    .startsWith('en');
+  if (isEn) {
+    const d = new Date(2000, month - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'short' });
+  }
+  return `${month}월`;
 }

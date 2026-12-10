@@ -24,6 +24,7 @@ import { resolveEnglishPlaceLabel } from '../../../components/PlaceCard/common/l
 import { rankSiteSearchExploreCandidates } from './siteSearchOpen.js';
 import { isHiddenHubScenicAttraction } from './koreaScenicSpotVisibility.js';
 import { resolveExploreCityHubExact } from './exploreHubResolve.js';
+import { buildProvinceCityHubMismatchEnterPin } from './koreaExploreProvincePlace.js';
 import {
   getSettlementsForHub,
   settlementsForHubSuggestions,
@@ -47,7 +48,10 @@ import {
 import { searchBoxForward, searchBoxTypesForQuery } from './mapboxSearchBox';
 import { dropUnrelatedMapboxSuggestions } from './exploreRemoteHitMatch.js';
 import { lookupVisitedPlacesForSearch } from './visitedPlaceSearchLookup.js';
-import { dropFarHomonymBusinessHits } from './searchHomonymRegion.js';
+import {
+  dropFarHomonymBusinessHits,
+  keepRegionMatchedRestaurantHits,
+} from './searchHomonymRegion.js';
 import { overlayGeoFieldsOnVisitedSpots } from './visitedPlaceSearch.js';
 import {
   buildMapboxSearchQueries,
@@ -134,6 +138,19 @@ function dedupeKey(item) {
   return normalizeKey(item?.name) || String(item?.id || '');
 }
 
+function numericContentId(item) {
+  const id = String(item?.contentId || '').trim();
+  return /^\d{1,32}$/.test(id) ? id : '';
+}
+
+function isTourApiSuggestion(item) {
+  if (String(item?.source || '').toLowerCase() === 'tourapi') return true;
+  const slug = String(item?.slug || item?.canonical_slug || '')
+    .trim()
+    .toLowerCase();
+  return slug.startsWith('tour-');
+}
+
 const TOUR_MAPBOX_SHADOW_MAX_M = 300;
 
 function tourShadowCore(name) {
@@ -188,8 +205,37 @@ export function dropMapboxShadowsOfTourSuggestions(items) {
 export function mergeTourSuggestionsFirst(tourItems, rest) {
   const merged = [];
   const seen = new Set();
-  for (const item of tourItems || []) pushUnique(merged, seen, item);
-  for (const item of rest || []) pushUnique(merged, seen, item);
+  const contentAt = new Map();
+  const take = (item) => {
+    if (!item?.name) return;
+    const cid = numericContentId(item);
+    if (cid && contentAt.has(cid)) {
+      const at = contentAt.get(cid);
+      const prev = merged[at];
+      const incomingTour = isTourApiSuggestion(item);
+      const prevTour = isTourApiSuggestion(prev);
+      if (incomingTour && prevTour) return;
+      if (incomingTour !== prevTour) {
+        if (incomingTour) {
+          const prevKey = dedupeKey(prev);
+          if (prevKey) seen.delete(prevKey);
+          const stamped = stampExploreRestaurantSuggestion(item);
+          merged[at] = stamped;
+          const nextKey = dedupeKey(stamped);
+          if (nextKey) seen.add(nextKey);
+        }
+        return;
+      }
+    }
+    const before = merged.length;
+    pushUnique(merged, seen, item);
+    if (merged.length > before) {
+      const added = numericContentId(merged[before]);
+      if (added) contentAt.set(added, before);
+    }
+  };
+  for (const item of tourItems || []) take(item);
+  for (const item of rest || []) take(item);
   return merged;
 }
 
@@ -306,7 +352,8 @@ async function finalizeHybridSuggestions(query, regional, list, max = 24, matchO
     query,
     dropMapboxShadowsOfTourSuggestions(withTour),
   );
-  const enriched = policy
+  const regioned = keepRegionMatchedRestaurantHits(query, policy);
+  const enriched = regioned
     .slice(0, max)
     .map(stampExploreRestaurantSuggestion)
     .map(enrichSearchCandidateScenicMedia);
@@ -732,7 +779,12 @@ export async function buildHybridSearchSuggestions(query, opts = {}) {
   };
 
   if (shouldExpandKoreaPoiTypeSearch(q)) {
-    const poi = await collectKoreaPoiTypeSearchCandidates(q);
+    const poi = await collectKoreaPoiTypeSearchCandidates(
+      q,
+      typeof opts.lookupTourAttractions === 'function'
+        ? { lookupTourAttractions: opts.lookupTourAttractions }
+        : {},
+    );
     const seenPoi = new Set();
     const merged = [];
     for (const item of [...poi, ...prependScopeSync(local)]) {
@@ -917,6 +969,29 @@ export function ensureDisambiguation(query, candidates, title) {
   return makeDisambiguationResult(query, deduped, {
     title: title || `'${query}' → 원하는 장소를 선택하세요`,
   });
+}
+
+/**
+ * 도 이름인데 허브 표기가 시(제주시)면 Enter 카드를 바로 만든다.
+ * contentId를 지우지 않으면 scenic enrich가 tour 경로로 보낸다.
+ * @param {string} query
+ */
+export function ensureDisambiguationForProvinceCityHub(query) {
+  const pin = buildProvinceCityHubMismatchEnterPin(query);
+  if (!pin) return null;
+  const choice = ensureDisambiguation(
+    query,
+    [pin],
+    `'${query}' → 원하는 장소를 선택하세요`,
+  );
+  if (!choice?.candidates?.length) return null;
+  choice.candidates = choice.candidates.map((item) => {
+    const next = { ...item, source: 'visited' };
+    delete next.contentId;
+    delete next.exploreTourAttached;
+    return next;
+  });
+  return choice;
 }
 
 /**

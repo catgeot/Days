@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from './fixtures.js';
+import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 
@@ -96,14 +97,7 @@ test.describe('home monthly destinations', () => {
     await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(link).toHaveCSS('border-radius', '0px');
     await expect(link).toHaveCSS('border-top-width', '0px');
-    const cardBox = await box(card);
-    if (width >= 1280) {
-      expect(cardBox.height).toBeGreaterThanOrEqual(85);
-      expect(cardBox.height).toBeLessThan(86);
-    } else {
-      expect(cardBox.height).toBeGreaterThanOrEqual(96);
-      expect(cardBox.height).toBeLessThan(97);
-    }
+    await expectHomeMonthlyPhotoFrame(card);
 
     const hint = page.getByText('여행을 찾아봐요');
     if (await hint.count()) {

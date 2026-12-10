@@ -6,6 +6,7 @@ import { readSessionUser } from '../../../shared/Auth/sessionUser.js';
 import { attachAuthorLabels } from '../utils/reportAuthor';
 import { sortLogbookFeedRows } from '../../../utils/logbookEditorial';
 import { filterPublicLogbookFeedRows } from '../../../utils/logbookPublicFeed';
+import { isGateoLogbookMyRecordsEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { initialLogbookPublicMode } from './logbookPublicMode.js';
 
 function browserLocalStorage() {
@@ -28,9 +29,15 @@ export const useDashboardData = () => {
   const [graphYear, setGraphYear] = useState(today.getFullYear());
   const [availableYears, setAvailableYears] = useState([today.getFullYear()]);
   const [isPublicMode, setIsPublicMode] = useState(() =>
-    initialLogbookPublicMode(location.search, browserLocalStorage()),
+    initialLogbookPublicMode(
+      location.search,
+      browserLocalStorage(),
+      isGateoLogbookMyRecordsEnabled(),
+    ),
   );
   const [user, setUser] = useState(null);
+  // type/reviewer/country/region only filter the lists. Reloading on those flashes "동기화".
+  const feedTab = new URLSearchParams(location.search).get('tab');
 
   // 데이터 로드
   const loadData = useCallback(async () => {
@@ -40,8 +47,14 @@ export const useDashboardData = () => {
 
     // Explore feed unless a signed-in user opened ?tab=mine.
     // Do not read a record count before choosing the tab.
-    const searchParams = new URLSearchParams(location.search);
-    const tab = searchParams.get('tab');
+    // My-records flag: a logged-out ?tab=mine stays off the public feed.
+    const tab = feedTab;
+    if (isGateoLogbookMyRecordsEnabled() && tab === 'mine' && !user) {
+      setIsPublicMode(false);
+      setReports([]);
+      setLoading(false);
+      return;
+    }
     const shouldBePublic = !user || tab !== 'mine';
 
     setIsPublicMode(shouldBePublic);
@@ -72,7 +85,7 @@ export const useDashboardData = () => {
       setAvailableYears([...new Set([...dataYears, ...baseYears])].sort((a, b) => b - a));
     }
     setLoading(false);
-  }, [location.search]);
+  }, [feedTab]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 

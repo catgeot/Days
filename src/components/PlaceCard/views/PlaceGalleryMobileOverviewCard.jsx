@@ -2,13 +2,13 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
+import PlaceGalleryOverviewClamp from '../common/PlaceGalleryOverviewClamp';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import {
   hasGalleryOverviewBody,
   resolveGalleryOverviewLocaleNotices,
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
-
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
  */
@@ -59,7 +59,9 @@ export default function PlaceGalleryMobileOverviewCard({
           {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
         </div>
       )}
-      {fixedOverview ? <PlaceOverviewProse text={fixedOverview} variant="mobile" /> : null}
+      {fixedOverview ? (
+        <PlaceGalleryOverviewClamp text={fixedOverview} variant="mobile" />
+      ) : null}
     </div>
   );
 }

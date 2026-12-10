@@ -3,11 +3,17 @@ import { supabase } from '../../../shared/api/supabase';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { selectVisitStories } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import { publicLogbookDetailPath } from '../../../utils/logbookEditorial';
+import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlags.js';
 import {
   placeReviewVisitStoryDisplayTitle,
   placeReviewVisibleInVisitStories,
 } from '../../../utils/placeReviewEditorial.js';
 import { useRelatedBlogs } from './useRelatedBlogs';
+import {
+  readPlaceReviewCountHintCache,
+  writePlaceReviewCountHintCache,
+} from './placeReviewCountHintCache.js';
+import { fetchPlaceReviewCountHint } from './placeReviewCountProbe.js';
 
 export function reviewPlaceSlug(location) {
   const idStr = location?.id != null ? String(location.id) : '';
@@ -19,6 +25,18 @@ export function isVisitStoriesFetchEnabled(location) {
   return Boolean(reviewPlaceSlug(location));
 }
 
+export function visitStoryPlaceNames(location, card) {
+  return [
+    location?.name,
+    location?.name_en,
+    location?.name_ko,
+    location?.slug,
+    card?.name,
+    card?.nameEn,
+    ...(card?.aliases || []),
+  ];
+}
+
 export function useVisitStories(location) {
   const card = resolveVerifiedFacts(location);
   const slug = reviewPlaceSlug(location);
@@ -26,7 +44,10 @@ export function useVisitStories(location) {
   const placeName = enabled ? (location?.name || location?.name_en || '') : '';
   const { blogs, isLoading: blogsLoading } = useRelatedBlogs(placeName);
   const [reviews, setReviews] = useState([]);
-  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsLoading, setReviewsLoading] = useState(() => enabled);
+  const [reviewsCountHint, setReviewsCountHint] = useState(() => (
+    enabled ? readPlaceReviewCountHintCache(slug) : null
+  ));
   const [reviewsRefreshToken, setReviewsRefreshToken] = useState(0);
 
   useEffect(() => {
@@ -38,31 +59,55 @@ export function useVisitStories(location) {
   useEffect(() => {
     if (!enabled || !slug) {
       setReviews([]);
+      setReviewsCountHint(null);
       setReviewsLoading(false);
       return undefined;
     }
     let cancelled = false;
+    setReviewsCountHint(readPlaceReviewCountHintCache(slug));
     setReviewsLoading(true);
-    supabase
-      .from('place_reviews')
-      .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at')
+
+    const reviewSelect = isGateoPlaceReviewCardsEnabled()
+      ? supabase
+        .from('place_reviews')
+        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles(display_name)')
+      : supabase
+        .from('place_reviews')
+        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at');
+
+    const reviewsPromise = reviewSelect
       .eq('place_slug', slug)
       .eq('is_public', true)
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error) {
-          if (import.meta.env.DEV) {
-            console.warn(
-              '[useVisitStories] place_reviews fetch failed',
-              error.code || error.message || 'unknown',
-            );
-          }
-          setReviews([]);
-        } else {
-          setReviews((data || []).filter(placeReviewVisibleInVisitStories));
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true });
+
+    const hintPromise = fetchPlaceReviewCountHint(slug);
+
+    void hintPromise.then(({ hint, error }) => {
+      if (cancelled || error) return;
+      setReviewsCountHint(hint);
+      writePlaceReviewCountHintCache(slug, hint);
+    });
+
+    void reviewsPromise.then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            '[useVisitStories] place_reviews fetch failed',
+            error.code || error.message || 'unknown',
+          );
         }
-        setReviewsLoading(false);
-      });
+        setReviews([]);
+      } else {
+        setReviews((data || []).filter(placeReviewVisibleInVisitStories));
+      }
+    });
+
+    void Promise.allSettled([hintPromise, reviewsPromise]).then(() => {
+      if (!cancelled) setReviewsLoading(false);
+    });
+
     return () => {
       cancelled = true;
     };
@@ -70,15 +115,7 @@ export function useVisitStories(location) {
 
   const stories = useMemo(() => {
     if (!slug) return [];
-    const names = [
-      location?.name,
-      location?.name_en,
-      location?.name_ko,
-      location?.slug,
-      card?.name,
-      card?.nameEn,
-      ...(card?.aliases || []),
-    ];
+    const names = visitStoryPlaceNames(location, card);
     const entries = [
       ...(blogs || []).filter((blog) => !blog.is_editorial).map((blog) => ({
         id: blog.id,
@@ -94,6 +131,7 @@ export function useVisitStories(location) {
         title: placeReviewVisitStoryDisplayTitle(review),
         editorial: review.is_editorial,
         date: review.created_at,
+        source: review,
       })),
     ];
     return selectVisitStories(entries, names);
@@ -102,5 +140,8 @@ export function useVisitStories(location) {
   return {
     stories,
     isLoading: enabled && (blogsLoading || reviewsLoading),
+    reviewsLoading: enabled && reviewsLoading,
+    reviewCount: reviews.length,
+    reviewsCountHint,
   };
 }

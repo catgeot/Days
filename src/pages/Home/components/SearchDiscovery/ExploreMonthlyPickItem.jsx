@@ -14,6 +14,7 @@ import {
 } from '../../data/exploreMonthlyPickHeroUrls.js';
 import { resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
 import ExploreMonthlyPickMedia from './ExploreMonthlyPickMedia';
+import MonthlyPhotoFrame from '../MonthlyPhotoFrame';
 
 const ExploreMonthlyPickItem = ({
   spot,
@@ -77,18 +78,6 @@ const ExploreMonthlyPickItem = ({
 
   const clampClass = desktop ? 'line-clamp-2' : '';
 
-  const photoFrameClass = desktop
-    ? isMid
-      ? 'h-[9.5rem] sm:h-[10.5rem]'
-      : isTall
-        ? 'min-h-[16rem] flex-1 sm:min-h-[18rem]'
-        : 'min-h-[12rem] flex-1 sm:min-h-[13.5rem]'
-    : isHero
-      ? 'h-[208px] sm:h-[280px]'
-      : isWide
-        ? 'h-[164px] sm:h-[224px]'
-        : 'h-[132px] sm:h-[192px]';
-
   const textPanelClass = desktop
     ? isWide
       ? 'px-3 py-2.5 sm:px-3.5 sm:py-3'
@@ -99,15 +88,13 @@ const ExploreMonthlyPickItem = ({
         ? 'px-3 py-2.5 sm:px-3.5 sm:py-3'
         : 'px-2.5 py-2 sm:px-3 sm:py-2.5';
 
-  const articleRowClass = desktop ? 'h-full min-h-0' : '';
-
-  const photoWrapClass = desktop && !isMid ? 'flex min-h-0 flex-1 flex-col' : '';
+  const articleRowClass = '';
 
   if (!imageUrl) return null;
 
   return (
     <div
-      className={`flex min-w-0 flex-col ${desktop ? 'h-full' : ''} ${className}`}
+      className={`flex min-w-0 flex-col ${className}`}
       data-testid={`explore-v2-monthly-item-${slug}`}
       data-pick-index={pickIndex}
       data-variant={variant}
@@ -128,29 +115,27 @@ const ExploreMonthlyPickItem = ({
         }}
         className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-black/40 text-left no-underline transition hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/80 ${articleRowClass}`}
       >
-        <div className={photoWrapClass || undefined}>
-          <div
-            data-testid={`explore-v2-monthly-photo-${slug}`}
-            className={`relative w-full shrink-0 overflow-hidden bg-black/30 ${photoFrameClass}`}
-          >
-            <ExploreMonthlyPickMedia
-              imageUrl={imageUrl}
-              alt={photoAlt}
-              title={creditTitle || undefined}
-              objectPosition={objectPosition}
-              onError={() => onImageError?.(slug)}
-              className="transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            {entry.estimate ? (
-              <span
-                data-testid="explore-v2-monthly-estimate"
-                className="absolute right-2.5 top-2.5 z-10 shrink-0 rounded-md border border-amber-500/40 bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-amber-100 backdrop-blur-[2px]"
-              >
-                추정
-              </span>
-            ) : null}
-          </div>
-        </div>
+        <MonthlyPhotoFrame
+          data-testid={`explore-v2-monthly-photo-${slug}`}
+          className="bg-black/30"
+        >
+          <ExploreMonthlyPickMedia
+            imageUrl={imageUrl}
+            alt={photoAlt}
+            title={creditTitle || undefined}
+            objectPosition={objectPosition}
+            onError={() => onImageError?.(slug)}
+            className="transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          {entry.estimate ? (
+            <span
+              data-testid="explore-v2-monthly-estimate"
+              className="absolute right-2.5 top-2.5 z-10 shrink-0 rounded-md border border-amber-500/40 bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-amber-100 backdrop-blur-[2px]"
+            >
+              추정
+            </span>
+          ) : null}
+        </MonthlyPhotoFrame>
         <div
           data-testid="explore-v2-monthly-text-panel"
           className={`flex min-w-0 shrink-0 flex-col border-t border-white/[0.08] bg-black/75 ${textPanelClass}`}

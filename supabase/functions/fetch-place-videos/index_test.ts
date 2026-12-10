@@ -31,7 +31,7 @@ const state: {
   rpcError: boolean;
   forceLimited: boolean;
   festivalError: boolean;
-  yt: "three" | "empty" | "quota" | "boom" | "blocklist" | "festival-thin" | "festival-thick";
+  yt: "three" | "empty" | "quota" | "boom" | "blocklist" | "festival-thin" | "festival-thick" | "aconcagua-noise";
   proxyBody: { ok?: boolean; items: unknown };
   proxyStatus: number;
 } = {
@@ -48,11 +48,11 @@ let ytUrlLog: string[] = [];
 let listScans = 0;
 let proxyCalls = 0;
 
-function ytItem(id: string) {
+function ytItem(id: string, title?: string) {
   return {
     id: { videoId: id },
     snippet: {
-      title: `Title ${id}`,
+      title: title ?? `Title ${id}`,
       description: "desc",
       channelTitle: "ch",
       publishedAt: "2020-01-01T00:00:00Z",
@@ -100,24 +100,60 @@ globalThis.fetch = (input: Request | URL | string, init?: RequestInit) => {
       ],
     }), { status: 200 }));
   }
+  if (state.yt === "aconcagua-noise") {
+    return Promise.resolve(new Response(JSON.stringify({
+      items: [
+        {
+          id: { videoId: "noise1" },
+          snippet: {
+            title: "미녀경찰 소개팅 라틴아메리카",
+            description: "아르헨티나 여행",
+            channelTitle: "ch",
+            publishedAt: "2020-01-01T00:00:00Z",
+          },
+        },
+        {
+          id: { videoId: "good1" },
+          snippet: {
+            title: "Aconcagua summit climb Argentina",
+            description: "Mendoza trekking",
+            channelTitle: "ch",
+            publishedAt: "2020-01-01T00:00:00Z",
+          },
+        },
+      ],
+    }), { status: 200 }));
+  }
   if (state.yt === "blocklist") {
     return Promise.resolve(new Response(JSON.stringify({
       items: [
         {
           id: { videoId: "BATsLpppQms" },
           snippet: {
-            title: "발리 사망사고 #shorts",
+            title: "Paris night — 발리 사망사고 #shorts",
             description: "심약자주의",
             channelTitle: "ch",
             publishedAt: "2020-01-01T00:00:00Z",
           },
         },
-        ytItem("good-vid"),
+        ytItem("good-vid", "Paris travel vlog ep 1"),
       ],
     }), { status: 200 }));
   }
+  const qParam = (() => {
+    try {
+      return new URL(url).searchParams.get("q") ?? "";
+    } catch {
+      return "";
+    }
+  })();
+  const hint = qParam.split(/\s+/).filter(Boolean)[0] || "travel";
   return Promise.resolve(new Response(JSON.stringify({
-    items: [ytItem("v1"), ytItem("v2"), ytItem("v3")],
+    items: [
+      ytItem("v1", `${hint} travel vlog 1`),
+      ytItem("v2", `${hint} travel vlog 2`),
+      ytItem("v3", `${hint} travel vlog 3`),
+    ],
     nextPageToken: "NEXT",
   }), { status: 200 }));
 };
@@ -575,7 +611,7 @@ Deno.test("an expired row still serves its videos when the global quota is exhau
   reset();
   store.set("paris", {
     place_id: "paris",
-    videos: [{ id: "keep-me", title: "old" }],
+    videos: [{ id: "keep-me", title: "Paris travel vlog" }],
     fail_count: 0,
     last_error: null,
     next_retry_at: new Date(Date.now() - DAY).toISOString(),
@@ -587,10 +623,10 @@ Deno.test("an expired row still serves its videos when the global quota is exhau
   const body = await res.json();
   assertEquals(body.success, true);
   assertEquals(body.stale, true);
-  assertEquals(body.videos, [{ id: "keep-me", title: "old" }]);
+  assertEquals(body.videos, [{ id: "keep-me", title: "Paris travel vlog" }]);
   assertEquals(ytCalls, 0);
   const kept = store.get("paris")!;
-  assertEquals(kept.videos, [{ id: "keep-me", title: "old" }]);
+  assertEquals(kept.videos, [{ id: "keep-me", title: "Paris travel vlog" }]);
   assertEquals(kept.fail_count, 0);
   assert(Date.parse(kept.next_retry_at!) < Date.now(), "quota must not push next_retry_at forward");
 
@@ -1067,7 +1103,7 @@ Deno.test("expired metadata with future next_retry_at serves stripped cache with
   const future = new Date(Date.now() + 2 * DAY).toISOString();
   store.set("paris", {
     place_id: "paris",
-    videos: [{ id: "keep-me", title: "old", channelTitle: "ch", publishedAt: "2019-01-01T00:00:00Z" }],
+    videos: [{ id: "keep-me", title: "Paris old", channelTitle: "ch", publishedAt: "2019-01-01T00:00:00Z" }],
     fail_count: 2,
     last_error: "quotaExceeded",
     next_retry_at: future,
@@ -1087,7 +1123,7 @@ Deno.test("fresh last_updated serves title metadata on cache hit", async () => {
   const recent = new Date().toISOString();
   store.set("paris", {
     place_id: "paris",
-    videos: [{ id: "v1", title: "Recent title", channelTitle: "ch" }],
+    videos: [{ id: "v1", title: "Paris recent title", channelTitle: "ch" }],
     fail_count: 0,
     last_error: null,
     next_retry_at: null,
@@ -1096,7 +1132,7 @@ Deno.test("fresh last_updated serves title metadata on cache hit", async () => {
   const res = await post({ query: "파리", placeId: "paris" });
   assertEquals(res.status, 200);
   const body = await res.json();
-  assertEquals(body.videos[0]?.title, "Recent title");
+  assertEquals(body.videos[0]?.title, "Paris recent title");
   assertEquals(ytCalls, 0);
 });
 
@@ -1149,7 +1185,7 @@ Deno.test("cached row serves videos without blocklisted IDs", async () => {
     place_id: "paris",
     videos: [
       { id: "BATsLpppQms", title: "bad" },
-      { id: "keep-me", title: "nice trip" },
+      { id: "keep-me", title: "Paris nice trip" },
     ],
     fail_count: 0,
     last_error: null,
@@ -1240,4 +1276,38 @@ Deno.test("an entity-wrapped word is kept when tags are stripped", async () => {
   assert(q.includes("탈춤"), q);
   assert(!q.includes("lt;"), q);
   assert(!q.includes("&"), q);
+});
+
+Deno.test("cached Aconcagua row drops Argentina-only vlogs at serve time", async () => {
+  reset();
+  const now = new Date().toISOString();
+  store.set("aconcagua", {
+    place_id: "aconcagua",
+    videos: [
+      { id: "noise", title: "미녀경찰 소개팅 라틴아메리카" },
+      { id: "keep", title: "Aconcagua base camp trek" },
+    ],
+    fail_count: 0,
+    last_error: null,
+    next_retry_at: null,
+    last_updated: now,
+  });
+  const res = await post({ placeId: "aconcagua" });
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.videos.map((v: { id?: string }) => v.id), ["keep"]);
+  assertEquals(ytCalls, 0);
+});
+
+Deno.test("Aconcagua YouTube search uses AR locale and filters unrelated items", async () => {
+  reset();
+  state.yt = "aconcagua-noise";
+  const res = await post({ placeId: "aconcagua" });
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.videos.map((v: { id?: string }) => v.id), ["good1"]);
+  const firstUrl = ytUrlLog[0] ?? "";
+  assert(firstUrl.includes("regionCode=AR"), firstUrl);
+  assert(firstUrl.includes("relevanceLanguage=en"), firstUrl);
+  assert(firstUrl.includes("hiking"), firstUrl);
 });

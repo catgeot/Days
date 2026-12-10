@@ -11,7 +11,13 @@ import BookmarkButton from '../common/BookmarkButton';
 import { getRelatedPlaces } from '../../../pages/Home/hooks/useSearchEngine';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { mergeCanonicalTravelSpot, isPlaceholderCountry } from '../../../utils/travelSpotResolve';
-import { getPlaceTitleLinesForLocale, getLocalizedCountryName, getLocalizedPlaceName } from '../common/locationDisplay';
+import {
+  formatPlaceHeaderSecondaryLabel,
+  getPlaceTitleLinesForLocale,
+  getLocalizedCountryName,
+  getLocalizedPlaceName,
+} from '../common/locationDisplay';
+import { resolvePlaceHeaderLocality } from '../../../pages/Home/lib/placeHeaderLocality.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
@@ -43,7 +49,10 @@ import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import PlaceWorldEventsChatPreview from '../common/PlaceWorldEventsChatPreview';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceSurfaceLocaleToggle from '../common/PlaceSurfaceLocaleToggle';
-import { isGateoPlaceWorldEventsTabEnabled } from '../../../shared/gateoFeatureFlags';
+import {
+  isGateoFloatingToolbarEnabled,
+  isGateoPlaceWorldEventsTabEnabled,
+} from '../../../shared/gateoFeatureFlags';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
 import { getWorldEventsForSlug } from '../../../utils/worldEvents';
@@ -97,10 +106,13 @@ const PlaceChatPanel = React.memo(({
   const plannerNavEligible = isPlacePlannerEligible(location);
   const rawCountry = getLocalizedCountryName(location, locale);
   const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
+  const localityLabel = resolvePlaceHeaderLocality(location, locale);
+  const headerEyebrow = localityLabel || countryLabel;
 
   const placeSlugKey = String(getPlaceUrlParam(location) || location?.slug || '')
     .trim()
     .toLowerCase();
+  const floatingToolbarOn = isGateoFloatingToolbarEnabled();
   const showWorldEventsTab =
     isGateoPlaceWorldEventsTabEnabled() &&
     placeSlugKey &&
@@ -278,6 +290,7 @@ const PlaceChatPanel = React.memo(({
              >
                  <ArrowLeft className="w-4 h-4 md:w-4 md:h-4 pointer-events-none" />
              </button>
+             {!floatingToolbarOn ? (
              <button
                 type="button"
                 onClick={(event) => {
@@ -290,6 +303,7 @@ const PlaceChatPanel = React.memo(({
              >
                 <Globe className="w-4 h-4 md:w-4 md:h-4 pointer-events-none" />
              </button>
+             ) : null}
              <div
                 className={`flex flex-col flex-1 min-w-0 max-w-full justify-center overflow-hidden max-lg:basis-0 lg:min-w-[8rem] lg:basis-[45%] ${supportsHeaderScrollTop ? 'max-lg:cursor-pointer' : ''}`}
                 onClick={handleHeaderScrollTap}
@@ -303,7 +317,12 @@ const PlaceChatPanel = React.memo(({
                 tabIndex={supportsHeaderScrollTop ? 0 : undefined}
                 title={supportsHeaderScrollTop ? t(HEADER_SCROLL_TOP_TITLE_KEYS[mediaMode]) : undefined}
              >
-                 <span className="text-[10px] text-blue-300 font-bold tracking-widest uppercase truncate drop-shadow-md">{countryLabel}</span>
+                 {headerEyebrow ? (
+                 <span
+                    data-testid={localityLabel ? 'place-header-locality' : undefined}
+                    className="text-[10px] text-blue-300 font-bold tracking-widest uppercase truncate drop-shadow-md"
+                 >{headerEyebrow}</span>
+                 ) : null}
                  <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
                      <button
                         type="button"
@@ -324,7 +343,7 @@ const PlaceChatPanel = React.memo(({
                         className="mt-1 block w-full min-w-0 max-w-full text-left text-xs leading-snug text-gray-200/90 font-semibold tracking-normal truncate whitespace-nowrap hover:text-white"
                         title={t('place.nav.copySecondary')}
                      >
-                        ({secondaryName})
+                        {formatPlaceHeaderSecondaryLabel(secondaryName)}
                      </button>
                  )}
                  {copiedType && (
@@ -454,6 +473,7 @@ const PlaceChatPanel = React.memo(({
                         isAiMode={isAiMode}
                         relatedPlaces={relatedPlaces}
                         onRelatedClick={handleRelatedClick}
+                        isMooniChatOpen={isMooniChatOpen}
                     />
                 )}
             </div>
@@ -462,25 +482,25 @@ const PlaceChatPanel = React.memo(({
 
       {/* Footer — 데스크톱 MOONi 진입 */}
       {mediaMode !== 'WIKI' && (
-          <div className="hidden lg:flex flex-col gap-3 p-6 pt-4 bg-gradient-to-t from-[#05070a] via-[#05070a] to-transparent shrink-0 z-20">
-              <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
+          <div className="hidden lg:flex shrink-0 z-20 bg-gradient-to-t from-[#05070a] via-[#05070a] to-transparent px-4 py-2">
               <button
                 type="button"
+                data-testid="place-mooni-ask-line"
                 onClick={openMooni}
-                className="w-full h-12 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-cyan-400/30 rounded-full px-1 pl-2 flex items-center gap-3 transition-all group shadow-lg"
+                className="flex h-10 w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 text-left transition-all hover:border-cyan-400/30 hover:bg-white/10"
               >
-                  <div className="w-9 h-9 rounded-full bg-cyan-500/15 flex items-center justify-center shrink-0 overflow-hidden">
-                      <img src={mooniChar} alt="" className="h-8 w-8 object-contain" draggable={false} />
-                  </div>
-                  <span className="text-sm text-gray-400 group-hover:text-gray-200 font-medium truncate">{t('place.nav.askMooni')}</span>
-                  <div className="ml-auto mr-2 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-cyan-600 group-hover:text-white transition-all">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-500/15">
+                      <img src={mooniChar} alt="" className="h-6 w-6 object-contain" draggable={false} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-none text-gray-400">{t('place.nav.askMooni')}</span>
+                  <span className="mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/5">
                       <Send size={12} />
-                  </div>
+                  </span>
               </button>
           </div>
       )}
 
-      {!isMooniChatOpen &&
+      {!floatingToolbarOn && !isMooniChatOpen &&
         createPortal(
           <PlaceSurfaceLocaleToggle
             isMooniChatOpen={isMooniChatOpen}

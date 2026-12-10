@@ -8,10 +8,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeEditorialPlaceSlugs } from './logbookEditorialPlaceSlugs.mjs';
 
 const TIMEOUT_MS = 10_000;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = join(root, 'src/data/logbookEditorialPublished.json');
+const slugFile = join(root, 'src/data/logbookEditorialPlaceSlugs.json');
 
 const url = String(process.env.VITE_SUPABASE_URL || '').trim();
 const key = String(process.env.VITE_SUPABASE_ANON_KEY || '').trim();
@@ -22,6 +24,7 @@ if (!url || !key) {
 }
 
 const priorBytes = existsSync(outFile) ? readFileSync(outFile) : null;
+const priorSlugBytes = existsSync(slugFile) ? readFileSync(slugFile) : null;
 
 const select =
   'slug,title,dek,content,images,disclosure_badge,published_at,place_slug,locale';
@@ -52,12 +55,16 @@ try {
   }
 
   writeFileSync(outFile, `${JSON.stringify(rows, null, 2)}\n`, 'utf8');
+  writeEditorialPlaceSlugs(slugFile, rows);
   console.log(`prebuild-sync-logbook-editorial: synced ${rows.length} row(s) → ${outFile}`);
 } catch (err) {
   const reason = err instanceof Error ? err.message : String(err);
   console.warn(`prebuild-sync-logbook-editorial: WARN sync skipped (${reason}) — keeping committed SSOT`);
   if (priorBytes) {
     writeFileSync(outFile, priorBytes);
+  }
+  if (priorSlugBytes) {
+    writeFileSync(slugFile, priorSlugBytes);
   }
 }
 

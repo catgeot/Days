@@ -3,9 +3,13 @@ import {
   isLatinPlaceName,
   mergeSearchBoxEnglishHits,
 } from './uiPlaceAssetQuery.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
+import { searchFetchSignal } from './searchSettle.js';
 
 function readMapboxToken() {
-  const fromVite = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MAPBOX_TOKEN : '';
+  const fromVite = typeof import.meta !== 'undefined'
+    ? readStaticViteEnv(() => import.meta.env.VITE_MAPBOX_TOKEN)
+    : '';
   const fromProcess =
     typeof process !== 'undefined'
       ? process.env?.VITE_MAPBOX_TOKEN || process.env?.MAPBOX_TOKEN
@@ -24,7 +28,9 @@ async function fetchReverseFeatures(lng, lat, language, types = 'place,region,co
     limit: '1',
     types,
   });
-  const response = await fetch(`${GEOCODE_BASE}/${lng},${lat}.json?${params}`);
+  const response = await fetch(`${GEOCODE_BASE}/${lng},${lat}.json?${params}`, {
+    signal: searchFetchSignal(8000),
+  });
   if (!response.ok) return [];
   const data = await response.json();
   return Array.isArray(data?.features) ? data.features : [];
@@ -112,7 +118,9 @@ async function fetchGeocodeFeatures(query, language) {
     autocomplete: 'true',
     types: 'place,region,locality',
   });
-  const response = await fetch(`${GEOCODE_BASE}/${encodeURIComponent(query)}.json?${params}`);
+  const response = await fetch(`${GEOCODE_BASE}/${encodeURIComponent(query)}.json?${params}`, {
+    signal: searchFetchSignal(8000),
+  });
   if (!response.ok) return [];
   const data = await response.json();
   return Array.isArray(data?.features) ? data.features : [];

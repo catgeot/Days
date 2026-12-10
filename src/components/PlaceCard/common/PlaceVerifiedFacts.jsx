@@ -43,7 +43,13 @@ import {
   scrollPlaceGallerySectionIntoView,
 } from '../../../utils/placeGallerySectionFocus.js';
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
+import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
+import {
+  PlaceVisitStoryCardHeader,
+  PlaceVisitStoryCardScroller,
+  PlaceVisitStoryCardsSkeleton,
+} from './PlaceVisitStoryCards.jsx';
 import { getPlaceStableKey } from '../../../utils/travelSpotResolve.js';
 import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
@@ -674,44 +680,121 @@ export function PlaceVisitStories({
   stories,
   isLoading,
   showLoadingShell = false,
+  reviewsFetchLoading = true,
+  fetchedReviewCount = 0,
+  reviewsCountHint = null,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const panelId = useId();
   const placeKey = getPlaceStableKey(location) || location?.slug || location?.id || '';
-  const [open, setOpen] = usePlaceGallerySectionOpen(PLACE_GALLERY_SECTION.STORIES, placeKey);
+  const cardsOn = isGateoPlaceReviewCardsEnabled();
+  const [open, setOpen] = usePlaceGallerySectionOpen(
+    PLACE_GALLERY_SECTION.STORIES,
+    placeKey,
+    cardsOn,
+  );
   if (isLoading && !showLoadingShell) return null;
   if (!isLoading && !stories?.length) return null;
   const placePath = buildPlacePath(location?.slug || location?.id);
   const countLabel = isLoading && showLoadingShell
     ? '…'
     : t('place.facts.storyCount', { count: stories.length });
+  const reviewCount = (stories || []).filter((story) => story.kind === 'review').length;
+  const galleryKey = location?.slug || location?.id || location?.name || placeKey;
+  const hideStoriesHeaderDuringZeroReviewFetch =
+    cardsOn
+    && isLoading
+    && showLoadingShell
+    && reviewsFetchLoading
+    && reviewsCountHint !== 1;
+  const zeroReviewLoadingShell =
+    cardsOn
+    && isLoading
+    && showLoadingShell
+    && !reviewsFetchLoading
+    && fetchedReviewCount === 0;
+  const sectionOpen = cardsOn
+    ? true
+    : open && !(isLoading && showLoadingShell);
+  const toggleSection = () => {
+    if ((isLoading && showLoadingShell) || cardsOn) return;
+    setOpen((value) => !value);
+  };
+
+  const logbookRows = (stories || []).filter((story) => story.kind !== 'review').map((story) => {
+    const kindLabel = t('place.facts.logbookLink');
+    const rowClass = 'flex w-full min-h-11 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-left transition-colors hover:bg-white/[0.07] active:bg-white/[0.1]';
+    return (
+      <Link
+        key={`${story.kind}-${story.id}`}
+        to={story.href || '#'}
+        data-visit-story-kind="logbook"
+        className={rowClass}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (story.href) rememberLogbookDetailReturn(story.href);
+        }}
+      >
+        <span data-visit-story-title="" className="min-w-0 flex-1 truncate text-sm font-medium text-white">
+          {story.title}
+        </span>
+        <span className="shrink-0 text-[11px] font-medium text-white/50">
+          {kindLabel} ›
+        </span>
+      </Link>
+    );
+  });
 
   return (
     <section
       id={PLACE_GALLERY_SECTION.STORIES}
       data-visit-stories=""
+      data-visit-stories-cards={cardsOn ? 'on' : 'off'}
       data-local-info="stories"
       data-visit-stories-loading={isLoading && showLoadingShell ? 'true' : undefined}
       aria-label={t('place.facts.storiesTitle')}
       aria-busy={isLoading && showLoadingShell ? true : undefined}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}
     >
-      <PlaceSectionToggleHeader
-        title={t('place.facts.storiesTitle')}
-        count={countLabel}
-        open={open && !(isLoading && showLoadingShell)}
-        controls={panelId}
-        onClick={() => {
-          if (isLoading && showLoadingShell) return;
-          setOpen((value) => !value);
-        }}
-        light={false}
-        icon={PenLine}
-      />
-      {open && !(isLoading && showLoadingShell) ? (
+      {cardsOn && !zeroReviewLoadingShell && !hideStoriesHeaderDuringZeroReviewFetch ? (
+        <PlaceVisitStoryCardHeader
+          title={t('place.facts.storiesTitle')}
+          countLabel={countLabel}
+          placePath={placePath}
+          reviewCount={reviewCount}
+          galleryKey={galleryKey}
+        />
+      ) : cardsOn ? null : (
+        <PlaceSectionToggleHeader
+          title={t('place.facts.storiesTitle')}
+          count={countLabel}
+          open={sectionOpen}
+          controls={panelId}
+          onClick={toggleSection}
+          light={false}
+          icon={PenLine}
+        />
+      )}
+      {sectionOpen ? (
         <div id={panelId} className="mt-2 space-y-2 px-0.5 pb-1">
-          {stories.map((story) => {
+          {cardsOn ? (
+            <>
+              {isLoading && showLoadingShell ? (
+                <PlaceVisitStoryCardsSkeleton
+                  variant={reviewsCountHint >= 1 ? 'cards' : 'compact'}
+                />
+              ) : (
+                <PlaceVisitStoryCardScroller
+                  stories={stories}
+                  location={location}
+                  placeKey={placeKey}
+                />
+              )}
+              {logbookRows}
+            </>
+          ) : null}
+          {cardsOn ? null : stories.map((story) => {
             const kindLabel = story.kind === 'review'
               ? t('place.facts.reviewLink')
               : t('place.facts.logbookLink');

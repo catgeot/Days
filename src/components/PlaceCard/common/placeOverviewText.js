@@ -9,6 +9,33 @@ import {
 } from '../../../pages/Home/lib/placeSeoText.js';
 import { isGateoPlaceGalleryOverviewFallbackEnabled } from '../../../shared/gateoFeatureFlags.js';
 
+const HANGUL_IN_TEXT = /[\u3131-\u318e\uac00-\ud7a3]/;
+const EN_MOONI_LABEL_PREFIX =
+  /^(?:Summary|Overview|Intro(?:duction)?|Description|TL;DR)\s*:/i;
+const KO_MOONI_LABEL_PREFIX = /^(?:요약|개요|소개)\s*:/;
+const EN_MOONI_DRAFT_MARKERS =
+  /\b(Draft|TODO)\b|Note:|As an AI|Here is|\[|^#+\s/m;
+
+/** 갤러리 KO — place_chat_intro hydrate가 SSOT보다 우선할 때 유효성 검사 */
+export function isGalleryMooniKoIntroValid(text) {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  if (KO_MOONI_LABEL_PREFIX.test(s)) return false;
+  return overviewTextIsKoreanOnly(s);
+}
+
+/** 갤러리 EN — place_chat_intro @en hydrate가 SSOT 영문 fallback보다 우선할 때 유효성 검사 */
+export function isGalleryMooniEnIntroValid(text) {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  if (EN_MOONI_LABEL_PREFIX.test(s)) return false;
+  if (HANGUL_IN_TEXT.test(s)) return false;
+  if (EN_MOONI_DRAFT_MARKERS.test(s)) return false;
+  if (/\.{3}\s*$/.test(s) || /…\s*$/.test(s)) return false;
+  if (!/[.!?]\s*$/.test(s)) return false;
+  return true;
+}
+
 /**
  * 갤러리 PLACE_OVERVIEW — 큐레이션 연결 문구와 고정/intro desc를 분리.
  * /place/ URL sync가 desc만 SSOT로 바꿔도 curationSummary가 있으면 큐레이션이 남는다.
@@ -48,12 +75,15 @@ export function resolveGalleryOverviewFixed({ baseFixed, hydratedFixed, locale, 
   const base = String(baseFixed || '').trim();
   const hydrated = flagOn ? String(hydratedFixed || '').trim() : '';
   if (locale === 'en') {
-    if (hydrated && !overviewTextIsKoreanOnly(hydrated)) {
+    if (hydrated && isGalleryMooniEnIntroValid(hydrated)) {
       return hydrated;
     }
     return base;
   }
-  return base || hydrated;
+  if (hydrated && isGalleryMooniKoIntroValid(hydrated)) {
+    return hydrated;
+  }
+  return base;
 }
 
 export function shouldFetchGalleryOverviewHydration({
@@ -63,13 +93,9 @@ export function shouldFetchGalleryOverviewHydration({
   location,
   flagOn,
 }) {
-  if (!flagOn || !location || !shouldUsePlaceGalleryReadonlyOverview(location)) {
-    const enKoreanBody = locale === 'en' && overviewTextIsKoreanOnly(baseFixed);
-    if (enKoreanBody) return true;
-    if (baseFixed || curation) return false;
-    return false;
-  }
-  if (baseFixed || curation) return false;
+  void baseFixed;
+  void curation;
+  if (!flagOn || !location) return false;
   return true;
 }
 

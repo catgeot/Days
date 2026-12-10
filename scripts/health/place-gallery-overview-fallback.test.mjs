@@ -354,9 +354,31 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*leavePlaceCard/,
     // #976 monthly-card browser Back must not restore the home summary.
     /^\+import \{$/,
+    /^\+  consumeHomeMonthlyPlaceNavigation,$/,
+    /^\+  markHomeMonthlyPlaceNavigation,$/,
+    /^\+  peekHomeMonthlyPlaceNavigation,$/,
     /^\+  placeSearchOpenedMonthlyCard,$/,
     /^\+  shouldRestoreHomeSummaryAfterPlaceBack,$/,
     /^\+\} from '\.\/lib\/homeSummaryRestore\.js';$/,
+    /^\+import \{ readPlaceMonthlyPickKey \} from '\.\/lib\/placeMonthlyReason\.js';$/,
+    /^\+      placeRouteSyncRef\.current \+= 1;$/,
+    /^\+      const monthKey = readPlaceMonthlyPickKey\(currentSearch\);$/,
+    /^\+      if \(monthKey\) \{$/,
+    /^\+        markHomeMonthlyPlaceNavigation\(monthKey\);$/,
+    /^\+      \} else if \(!peekHomeMonthlyPlaceNavigation\(\)\) \{$/,
+    /^\+        placeOpenedFromMonthlyCardRef\.current = false;$/,
+    /^\+    const openedFromMonthlyCard =$/,
+    /^\+      placeOpenedFromMonthlyCardRef\.current$/,
+    /^\+      \|\| placeSearchOpenedMonthlyCard\(prevSearch\)$/,
+    /^\+      \|\| peekHomeMonthlyPlaceNavigation\(\);$/,
+    /^\+        consumeHomeMonthlyPlaceNavigation\(\);$/,
+    /^\+        placeRouteSyncRef\.current \+= 1;$/,
+    /^-    if \(currentPath\.startsWith\('\/place\/'\) && placeSearchOpenedMonthlyCard\(currentSearch\)\) \{$/,
+    /^-      placeOpenedFromMonthlyCardRef\.current = true;$/,
+    /^-    const openedFromMonthlyCard = placeOpenedFromMonthlyCardRef\.current$/,
+    /^-      \|\| placeSearchOpenedMonthlyCard\(prevSearch\);$/,
+    /^\+    if \(currentPath\.startsWith\('\/place\/'\)\) \{$/,
+    /^\+        placeOpenedFromMonthlyCardRef\.current = true;$/,
     /^\+  const prevSearchRef = useRef\(routeLocation\.search\);$/,
     /^\+  \/\*\* Survives a canonical \/place redirect that strips `\?monthly=`\. \*\/$/,
     /^\+  const placeOpenedFromMonthlyCardRef = useRef\(false\);$/,
@@ -649,6 +671,30 @@ test('mobile gallery overview uses hydration hook + koreanGuide notice', () => {
     ),
     /isPlaceDescKoreanOnly/,
   );
+});
+
+test('mobile MOONi overview — 4-line clamp + toggle (390 first screen); desktop overview unchanged', () => {
+  const mobile = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx'),
+    'utf8',
+  );
+  const clamp = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryOverviewClamp.jsx'),
+    'utf8',
+  );
+  const desktopScroll = readFileSync(
+    join(root, 'src/components/PlaceCard/views/GalleryInfoOverviewScrollContent.jsx'),
+    'utf8',
+  );
+  assert.match(mobile, /PlaceGalleryOverviewClamp/);
+  assert.doesNotMatch(mobile, /fixedOverview[\s\S]*PlaceOverviewProse text=\{fixedOverview\}/);
+  assert.match(clamp, /line-clamp-4/);
+  assert.match(clamp, /scrollHeight > el\.clientHeight/);
+  assert.match(clamp, /data-place-gallery-overview-toggle/);
+  assert.match(clamp, /aria-expanded=\{expanded\}/);
+  assert.match(clamp, /place\.gallery\.overviewExpand/);
+  assert.match(clamp, /place\.gallery\.overviewCollapse/);
+  assert.doesNotMatch(desktopScroll, /PlaceGalleryOverviewClamp/);
 });
 
 test('fetchDomesticTourOverview (main) uses searchKeyword path not ForLocation shortcut', () => {

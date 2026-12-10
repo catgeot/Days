@@ -1,5 +1,17 @@
+import { readStaticViteEnv } from '../../shared/readStaticViteEnv.js';
 import catalog from './data/socialReels.json';
 import { orderSocialCards, socialTargetHref } from './socialLinksView.js';
+import {
+  auditSocialReelsManifestCombined,
+  auditSocialReelsManifestMediaFilenames,
+  listLiveReelCampaignIds,
+} from './socialReelsManifestAudit.js';
+
+export {
+  listLiveReelCampaignIds,
+  auditSocialReelsManifestMediaFilenames,
+  formatSocialReelsMediaFilenameErrors,
+} from './socialReelsManifestAudit.js';
 
 const KINDS = new Set(['mp4']);
 
@@ -8,7 +20,8 @@ export const DEFAULT_SOCIAL_REELS_BASE_URL = 'https://reels.findable.kr';
 
 export function readSocialReelsBaseUrl() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   const trimmed = String(raw ?? '').trim().replace(/\/+$/, '');
   return trimmed || DEFAULT_SOCIAL_REELS_BASE_URL;
 }
@@ -73,6 +86,12 @@ export function socialReelPlaceName(card) {
 /** posted-links.md 상태 열이 live인 카드만 릴스에 넣어요. */
 export function isLivePostedSocialCard(card) {
   return String(card?.status || '').trim().toLowerCase() === 'live';
+}
+
+/** live 릴스 카드 ↔ manifest (`socialReels.json` rows) 일치 + 미디어 파일명 검사. */
+export function auditSocialReelsManifest(cards, entries) {
+  const byId = indexSocialReels(entries);
+  return auditSocialReelsManifestCombined(cards, entries, byId);
 }
 
 export function formatSocialReelCredit(credit) {

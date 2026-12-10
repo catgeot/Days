@@ -38,12 +38,13 @@ test('review flash is in-memory and consumed once', () => {
   );
 });
 
-test('gallery facts may default open for active event notices; stories stay collapsed', () => {
+test('gallery facts may default open for active event notices; review cards skip stories collapse', () => {
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
+  const cardsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVisitStoryCards.jsx'), 'utf8');
   assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.FACTS/s);
   assert.match(factsUi, /defaultSectionOpen/);
   assert.match(factsUi, /isActiveEventNotice/);
-  assert.match(factsUi, /usePlaceGallerySectionOpen\(PLACE_GALLERY_SECTION\.STORIES/);
+  assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.STORIES[\s\S]*cardsOn/s);
   assert.match(factsUi, /routeLocation\.pathname/);
   assert.match(factsUi, /id=\{PLACE_GALLERY_SECTION\.FACTS\}/);
   assert.match(factsUi, /id=\{PLACE_GALLERY_SECTION\.STORIES\}/);
@@ -51,6 +52,8 @@ test('gallery facts may default open for active event notices; stories stay coll
   assert.match(factsUi, /rounded-full px-2\.5 py-1 text-sm/);
   assert.match(factsUi, /size=\{16\}/);
   assert.equal(factsUi.includes('queuePlaceGallerySectionAfterReview'), false);
+  assert.doesNotMatch(cardsUi, /data-section-toggle-label/);
+  assert.doesNotMatch(cardsUi, /place\.facts\.expand/);
 });
 
 test('reviews tab queues stories expand after new review', () => {
@@ -62,4 +65,25 @@ test('reviews tab queues stories expand after new review', () => {
     'utf8',
   );
   assert.match(visitStoriesHook, /place-visit-stories-refresh/);
+});
+
+test('gallery column order and tile aspect reserve (12/5 owner: stories above photo grid)', () => {
+  const gallery = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
+    'utf8',
+  );
+  const scrollMem = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeScrollMemory.js'),
+    'utf8',
+  );
+  assert.match(gallery, /GALLERY_TILE_FALLBACK_ASPECT/);
+  assert.match(gallery, /aspectRatio: tileAspectRatio/);
+  assert.match(gallery, /columns-2 gap-4 space-y-4/);
+  assert.doesNotMatch(gallery, /attachGalleryStoriesScrollCompensation/);
+  assert.doesNotMatch(scrollMem, /attachGalleryStoriesScrollCompensation/);
+  const scrollColumn = gallery.slice(gallery.indexOf('data-place-gallery-scroll'));
+  assert.match(scrollColumn, /computePlaceGalleryPhotoGridReady|PlaceGalleryScrollEditorialColumn/);
+  assert.match(scrollColumn, /data-place-gallery-photo-grid/);
+  assert.match(scrollColumn, /data-place-gallery-photo-grid-scroll-reserve/);
+  assert.match(scrollColumn, /photoGridReady && showLoadingChrome/);
 });

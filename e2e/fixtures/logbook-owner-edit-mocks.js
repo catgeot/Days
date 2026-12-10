@@ -80,12 +80,35 @@ export async function seedAuthSession(page, userId) {
   }, { key: storageKey, session: buildSession(userId) });
 }
 
+export function mockAuthSession(userId) {
+  return buildSession(userId);
+}
+
 function fulfillOwnedReport(route, sessionUserId) {
   const url = new URL(route.request().url());
+  if (route.request().method() === 'POST') {
+    return route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: '[]',
+    });
+  }
   if (route.request().method() !== 'GET') {
     return route.fulfill({ status: 405, body: '{}' });
   }
   const idParam = url.searchParams.get('id');
+  if (!idParam) {
+    const userIdParam = url.searchParams.get('user_id') || '';
+    const wanted = userIdParam.replace(/^eq\./, '');
+    if (sessionUserId && wanted === sessionUserId) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([MOCK_REPORT]),
+      });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  }
   if (idParam !== `eq.${REPORT_ID}`) {
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   }

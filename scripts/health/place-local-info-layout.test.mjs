@@ -42,10 +42,13 @@ test('no verified facts leaves the place card unchanged', () => {
 
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
   assert.match(factsUi, /if \(!card\) return null/);
-  const gallery = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'), 'utf8');
+  const column = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryScrollEditorialColumn.jsx'),
+    'utf8',
+  );
   const wiki = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceWikiDetailsView.jsx'), 'utf8');
   const planner = readFileSync(join(root, 'src/components/PlaceCard/tabs/PlannerTab.jsx'), 'utf8');
-  assert.match(gallery, /PlaceGalleryFactsAndStories/);
+  assert.match(column, /PlaceGalleryFactsAndStories/);
   assert.equal(wiki.includes('<PlaceVerifiedFacts'), false);
   assert.equal(planner.includes('<PlaceVerifiedFacts'), false);
   assert.match(wiki, /PlaceLocalInfoInline/);
@@ -123,6 +126,25 @@ test('selectVisitStories excludes editorial logbooks (GATEO 기행문 stays on d
   ], names);
   assert.equal(stories.some((row) => row.href === '/blog/e/paris-travelogue'), false);
   assert.deepEqual(stories.map((row) => row.title), ['몽마르트 골목', '루브르 한 바퀴']);
+});
+
+test('selectVisitStories orders equal created_at by id ascending', () => {
+  const names = ['프라하', 'Prague'];
+  const tied = '2026-10-05T01:12:36.055518Z';
+  const entries = [
+    { id: 'ee0b90a8-f394-4ed1-9c5b-cd39b1875b5b', kind: 'review', title: '한 끼는 체코 가정식', date: tied, editorial: true },
+    { id: 'b764795c-a1c9-45ff-985e-5f2fc3b1db81', kind: 'review', title: '밤 에너지는 맥주홀에서 시작해요', date: tied, editorial: true },
+    { id: '2f5b5725-00d1-45a0-a9d3-01cd73716656', kind: 'review', title: '카를교 인파에서', date: tied, editorial: true },
+  ];
+  const forward = selectVisitStories(entries, names);
+  const backward = selectVisitStories([...entries].reverse(), names);
+  const titles = [
+    '카를교 인파에서',
+    '밤 에너지는 맥주홀에서 시작해요',
+    '한 끼는 체코 가정식',
+  ];
+  assert.deepEqual(forward.map((row) => row.title), titles);
+  assert.deepEqual(backward.map((row) => row.title), titles);
 });
 
 test('visit story titles come from stored titles only', () => {

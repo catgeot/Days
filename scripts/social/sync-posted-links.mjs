@@ -1,6 +1,14 @@
 /**
- * data/social/posted-links.md → src/pages/Social/data/socialLinks.generated.json
+ * SSOT: data/social/posted-links.md → src/pages/Social/data/socialLinks.generated.json
+ *
+ * `npm run build` runs this first. No network and no secrets.
  * Missing input writes an empty card list. Does not read posted-log.md.
+ * Every table row is read, duplicate URLs collapse, and dates are KST calendar days.
+ * Hub attractions (for example saha-dadaepo-beach) resolve from cityAttractionHubs.json.
+ *
+ * 릴스 게시 후 `posted-links.md`만 고치면 안 됩니다. live `reel-*` 카드마다
+ * `src/pages/Social/data/socialReels.json`에 mp4/poster 행을 같은 PR에 넣어야 하고,
+ * 이 스크립트는 두 파일이 어긋나면 **exit 1**로 빌드를 막습니다(다음 게시 reel도 동일).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,6 +21,34 @@ import {
 } from './postedLinksModel.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import {
+  auditSocialReelsManifestCombined,
+  formatSocialReelsMediaFilenameErrors,
+  listLiveReelCampaignIds,
+} from '../../src/pages/Social/socialReelsManifestAudit.js';
+
+function loadSocialReelsManifest(root = repoRoot) {
+  const path = join(root, 'src/pages/Social/data/socialReels.json');
+  const raw = JSON.parse(readFileSync(path, 'utf8'));
+  return Array.isArray(raw?.reels) ? raw.reels : [];
+}
+
+function indexManifestEntries(entries) {
+  const map = new Map();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const id = String(entry?.campaignId || '').trim();
+    if (!id || map.has(id)) continue;
+    map.set(id, entry);
+  }
+  return map;
+}
+
+export function assertSocialReelsManifestCoversCards(cards, root = repoRoot) {
+  const entries = loadSocialReelsManifest(root);
+  return auditSocialReelsManifestCombined(cards, entries, indexManifestEntries(entries));
+}
+
+export { listLiveReelCampaignIds };
 export const DEFAULT_POSTED_LINKS_INPUT = join(repoRoot, 'data/social/posted-links.md');
 export const DEFAULT_SOCIAL_LINKS_OUTPUT = join(
   repoRoot,
@@ -37,6 +73,37 @@ function writeJsonIfChanged(outputPath, payload) {
   return true;
 }
 
+function placeUrlSlug(nameEn, name) {
+  const source = String(nameEn || name || '');
+  const kebab = source
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  if (kebab) return kebab;
+  return String(nameEn || name || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '');
+}
+
+function compactKey(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '');
+}
+
+function hubRegionLabel(hub) {
+  const aliases = (hub?.aliases || []).map((alias) => String(alias || '').trim()).filter(Boolean);
+  const korean = aliases.filter((alias) => /[가-힣]/.test(alias) && alias.includes(' '));
+  const short = korean.find((alias) => !/(구|시|도)$/.test(alias.split(' ').at(-1) || ''));
+  return short || korean.find((alias) => /구$/.test(alias)) || '';
+}
+
 export function loadSocialPlaceCatalog(root = repoRoot) {
   const scenic = JSON.parse(
     readFileSync(join(root, 'src/pages/Home/data/koreaScenicSpots.json'), 'utf8'),
@@ -47,6 +114,7 @@ export function loadSocialPlaceCatalog(root = repoRoot) {
     if (!id || places.has(id)) return;
     places.set(id, record);
   };
+  const hiddenHubAttr = new Set();
   for (const spot of scenic.spots || []) {
     const record = {
       name: String(spot.name || spot.attractionName || '').trim(),
@@ -57,6 +125,10 @@ export function loadSocialPlaceCatalog(root = repoRoot) {
     remember(spot.placeSlug, record);
     remember(spot.id, record);
     if (spot.contentId) remember(`tour-${spot.contentId}`, record);
+    if (spot.hidden) {
+      hiddenHubAttr.add(`${compactKey(spot.hubId)}:${compactKey(spot.attractionName)}`);
+      hiddenHubAttr.add(`${compactKey(spot.hubId)}:${compactKey(spot.name)}`);
+    }
   }
 
   const listPath = join(root, 'src/pages/Home/data/travelSpots-list.json');
@@ -68,6 +140,26 @@ export function loadSocialPlaceCatalog(root = repoRoot) {
         imageUrl: null,
         region: '',
       });
+    }
+  }
+
+  const hubsPath = join(root, 'src/pages/Home/data/cityAttractionHubs.json');
+  if (existsSync(hubsPath)) {
+    const hubs = JSON.parse(readFileSync(hubsPath, 'utf8'));
+    for (const hub of Array.isArray(hubs) ? hubs : []) {
+      const region = hubRegionLabel(hub);
+      for (const attraction of hub.attractions || []) {
+        if (hiddenHubAttr.has(`${compactKey(hub.hubId)}:${compactKey(attraction.name)}`)) continue;
+        const slug = placeUrlSlug(attraction.name_en, attraction.name);
+        const record = {
+          name: String(attraction.name || '').trim(),
+          imageUrl: String(attraction.thumbnail || '').trim() || null,
+          imageCredit: String(attraction.thumbnailCredit || '').trim() || null,
+          region,
+        };
+        remember(slug, record);
+        if (attraction.contentId) remember(`tour-${attraction.contentId}`, record);
+      }
     }
   }
 
@@ -135,6 +227,36 @@ export function syncPostedLinks({
     };
   }
   const cards = enrichSocialCards(resolved.cards, usableCatalog);
+  const manifestAudit = assertSocialReelsManifestCoversCards(cards);
+  if (!manifestAudit.ok) {
+    const parts = [];
+    if (manifestAudit.missingInManifest.length) {
+      parts.push(
+        `socialReels.json에 없는 live 릴스: ${manifestAudit.missingInManifest.join(', ')}`,
+      );
+    }
+    if (manifestAudit.orphanInManifest.length) {
+      parts.push(
+        `posted-links에 없는 manifest reel: ${manifestAudit.orphanInManifest.join(', ')}`,
+      );
+    }
+    if (manifestAudit.mediaFilenameMismatches?.length) {
+      parts.push(
+        `socialReels.json 미디어 파일명 불일치: ${formatSocialReelsMediaFilenameErrors(
+          manifestAudit.mediaFilenameMismatches,
+        )}`,
+      );
+    }
+    return {
+      ok: false,
+      error: parts.join(' · '),
+      missingSource: false,
+      cards: [],
+      skipped: built.skipped,
+      excluded: built.excluded,
+      manifestAudit,
+    };
+  }
   writeJsonIfChanged(outputPath, {
     source: 'data/social/posted-links.md',
     missingSource: false,
@@ -146,6 +268,7 @@ export function syncPostedLinks({
     cards,
     skipped: built.skipped,
     excluded: built.excluded,
+    manifestAudit,
   };
 }
 

@@ -39,3 +39,10 @@ export const mobilePlaceReviewsFooterScrollPadding =
 /** 갤러리 그리드 — 하단 고정 연관 도시 칩바 + MOONi 여유 */
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
+
+/**
+ * 갤러리 «맨 위로» FAB — 스크롤 맨 끝 여유(본문 padding 변경 없음).
+ * 높이 = FAB bottom offset + 버튼 높이(3rem) + 16px · 세로: bottom-24 · lg: bottom-8
+ */
+export const placeGalleryScrollToTopBottomSpacerClass =
+  'h-[calc(6rem+3rem+1rem)] lg:h-[calc(2rem+3rem+1rem)] landscape-phone:h-0 shrink-0 pointer-events-none';

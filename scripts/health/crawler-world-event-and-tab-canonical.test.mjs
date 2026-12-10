@@ -51,7 +51,7 @@ test('world event samples and an unknown id', () => {
     assert.equal(metaContent(html, /<meta property="og:url" content="([^"]+)"/i), meta.canonicalUrl);
     assert.equal(metaContent(html, /<meta property="og:title" content="([^"]+)"/i), `${title} | GATEO`);
     assert.match(metaContent(html, /<meta property="og:image" content="([^"]+)"/i), /^https:\/\//);
-    assert.equal(html.includes('GATEO | AI 도슨트와 함께하는 3D'), false);
+    assert.equal(html.includes('GATEO | 세상의 모든 여행지'), false);
   }
 
   const vienna = resolveCrawlerMeta('/world-events/vienna-staatsoper-season-2026', 'ko');

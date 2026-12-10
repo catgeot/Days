@@ -4,6 +4,24 @@ export const AUTH_OAUTH_POST_LOGIN_KEY = 'gateo:auth-oauth-post-login';
 export const LOGBOOK_OAUTH_REDIRECT_PATH = '/blog';
 const TTL_MS = 15 * 60 * 1000;
 
+/** `/blog?tab=mine` (extra query allowed). Write paths stay on the `/blog/write` prefix. */
+export function isLogbookMineReturnPath(path) {
+  const normalized = sanitizeAuthPostLoginPath(path, '/');
+  if (!normalized || normalized !== path) return false;
+  let url;
+  try {
+    url = new URL(normalized, 'https://www.gateo.kr');
+  } catch {
+    return false;
+  }
+  if (url.pathname !== '/blog') return false;
+  return url.searchParams.get('tab') === 'mine';
+}
+
+function isStashablePostLoginPath(path) {
+  return path.startsWith('/blog/write') || isLogbookMineReturnPath(path);
+}
+
 function storageApi(storage = typeof sessionStorage !== 'undefined' ? sessionStorage : null) {
   return storage;
 }
@@ -48,7 +66,7 @@ export function stashAuthOAuthPostLoginPath(path, storage = storageApi(), now = 
   const storageRef = storageApi(storage);
   if (!storageRef) return false;
   const normalized = sanitizeAuthPostLoginPath(path, '/blog/write');
-  if (!normalized.startsWith('/blog/write')) return false;
+  if (!isStashablePostLoginPath(normalized)) return false;
   try {
     storageRef.setItem(
       AUTH_OAUTH_POST_LOGIN_KEY,
@@ -73,7 +91,7 @@ export function hasValidAuthOAuthPostLoginPending(storage = storageApi(), now = 
     return false;
   }
   const path = sanitizeAuthPostLoginPath(record.path, '/');
-  if (path !== record.path || !path.startsWith('/blog/write')) {
+  if (path !== record.path || !isStashablePostLoginPath(path)) {
     clearAuthOAuthPostLoginPath(storage);
     return false;
   }
@@ -91,6 +109,6 @@ export function consumeAuthOAuthPostLoginPath(storage = storageApi(), now = Date
   if (!record) return null;
   if (now - record.savedAt > TTL_MS) return null;
   const path = sanitizeAuthPostLoginPath(record.path, '/');
-  if (path !== record.path || !path.startsWith('/blog/write')) return null;
+  if (path !== record.path || !isStashablePostLoginPath(path)) return null;
   return path;
 }

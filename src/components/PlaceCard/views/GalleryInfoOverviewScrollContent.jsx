@@ -5,11 +5,15 @@ import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceRestaurantMapOutbound from '../common/PlaceRestaurantMapOutbound';
+import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
+import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.js';
 import { isExploreRestaurantItem } from '../../../shared/search/tourRestaurantDetect.js';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
+import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
+import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 
 export default function GalleryInfoOverviewScrollContent({
   selectedPlace,
@@ -26,6 +30,7 @@ export default function GalleryInfoOverviewScrollContent({
   includeLeftLocalInfo,
 }) {
   const { t } = useTranslation();
+  const { isLg } = usePlaceDesktopLeftInfoLayout();
 
   if (isPhotoMode) {
     return (
@@ -127,6 +132,11 @@ export default function GalleryInfoOverviewScrollContent({
             fallback={t('place.fallback.infoUpdating')}
           />
         )}
+        {isLg ? (
+          <div className="pb-0.5" data-place-gallery-desktop-directions="">
+            <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
+          </div>
+        ) : null}
       </div>
 
       {restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}
@@ -151,12 +161,13 @@ export default function GalleryInfoOverviewScrollContent({
       )}
 
       {includeLeftLocalInfo ? (
-        <PlaceGalleryFactsAndStories
-          location={selectedPlace}
-          wrapperClassName="border-t border-white/5 pt-2 mt-2 space-y-2"
-          sectionClassName="!mb-0 scroll-mt-2"
-          storiesLoadingShellInLeftOverview
-        />
+        <VisitStoriesProvider location={selectedPlace}>
+          <PlaceGalleryFactsAndStories
+            location={selectedPlace}
+            wrapperClassName="border-t border-white/5 pt-2 mt-2 space-y-2"
+            sectionClassName="!mb-0 scroll-mt-2"
+          />
+        </VisitStoriesProvider>
       ) : null}
     </div>
   );

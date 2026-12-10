@@ -120,8 +120,57 @@ async function pageLooksBlank(page) {
   });
 }
 
+async function tourSurfaceCounts(page) {
+  return {
+    url: page.url(),
+    dialogCount: await page.getByRole('dialog', { name: '투어 전체 목록' }).count(),
+    regionCount: await page.getByRole('region', { name: '투어 목록' }).count(),
+  };
+}
+
+async function waitForLinkedReviewFocusSettled(page, linked) {
+  await expect(linked).toHaveClass(/place-review-focus-current/);
+  await expect.poll(() => new URL(page.url()).searchParams.get('review')).toBe(ROME_LINKED_ID);
+  let previousTop = null;
+  await expect.poll(async () => {
+    const top = await linked.evaluate((el) => {
+      const root = el.closest('[data-place-reviews-scroll-root]');
+      if (!root) return null;
+      const rootRect = root.getBoundingClientRect();
+      const cardRect = el.getBoundingClientRect();
+      const inView = cardRect.bottom > rootRect.top + 8 && cardRect.top < rootRect.bottom - 8;
+      if (!inView) return null;
+      return Math.round(root.scrollTop);
+    });
+    const settled = top != null && previousTop === top;
+    previousTop = top;
+    return settled;
+  }).toBe(true);
+}
+
 test.describe('review → tour link → close → back', () => {
   test.describe.configure({ retries: 0 });
+
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status === testInfo.expectedStatus) return;
+    let snapshot = { url: '', dialogCount: null, regionCount: null };
+    try {
+      snapshot = await tourSurfaceCounts(page);
+    } catch (error) {
+      snapshot = { ...snapshot, url: String(error?.message || error) };
+    }
+    const body = JSON.stringify({ project: testInfo.project.name, ...snapshot }, null, 2);
+    await testInfo.attach('tour-back-url-dialog-count.json', {
+      body,
+      contentType: 'application/json',
+    });
+    if (existsSync('/opt/cursor/artifacts')) {
+      writeFileSync(
+        join('/opt/cursor/artifacts', `tour-back-failure-${testInfo.project.name}.json`),
+        body,
+      );
+    }
+  });
 
   test.beforeEach(async ({ page }) => {
     await installGygMock(page);
@@ -163,6 +212,8 @@ test.describe('review → tour link → close → back', () => {
     for (let round = 0; round < STRESS_ROUNDS; round += 1) {
       const tourLink = linked.getByRole('link', { name: TOUR_LINK_NAME });
       await expect(tourLink).toBeVisible();
+      // #953: WebKit drops click while the review focus scroll is still running.
+      await waitForLinkedReviewFocusSettled(page, linked);
       await tourLink.click();
 
       await expect(page.getByTestId('place-card-route-loading')).toBeHidden({ timeout: 60_000 });

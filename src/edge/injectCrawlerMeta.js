@@ -158,7 +158,10 @@ export function buildCrawlerHeadTags(meta) {
     ogImage,
     robotsNoIndex,
   } = meta;
-  const seoTitle = `${title} | ${SITE_NAME}`;
+  const seoTitle = meta.seoTitleBrandFirst
+    ? `${SITE_NAME} | ${title}`
+    : `${title} | ${SITE_NAME}`;
+  const socialTitle = String(meta.ogTitle || '').trim() || seoTitle;
   const ogLocale = locale === 'en' ? 'en_US' : 'ko_KR';
   const ogLocaleAlt = locale === 'en' ? 'ko_KR' : 'en_US';
   const desc = escapeAttr(description);
@@ -193,7 +196,7 @@ export function buildCrawlerHeadTags(meta) {
 ${robotsTag}${canonicalTag}${hreflang ? `${hreflang}\n` : ''}
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${escapeAttr(canonicalUrl || '')}" />
-    <meta property="og:title" content="${escapeAttr(seoTitle)}" />
+    <meta property="og:title" content="${escapeAttr(socialTitle)}" />
     <meta property="og:description" content="${desc}" />
     <meta property="og:image" content="${imageUrl}" />
     <meta property="og:site_name" content="${SITE_NAME}" />
@@ -201,7 +204,7 @@ ${robotsTag}${canonicalTag}${hreflang ? `${hreflang}\n` : ''}
     <meta property="og:locale:alternate" content="${ogLocaleAlt}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="${escapeAttr(canonicalUrl || '')}" />
-    <meta name="twitter:title" content="${escapeAttr(seoTitle)}" />
+    <meta name="twitter:title" content="${escapeAttr(socialTitle)}" />
     <meta name="twitter:description" content="${desc}" />
     <meta name="twitter:image" content="${imageUrl}" />${jsonLdBlock}`;
 }

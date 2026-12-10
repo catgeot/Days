@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
@@ -29,7 +37,19 @@ import {
   shouldHideHomeWatchCard,
   syncHomeWatchGlobeLift,
 } from '../lib/homeWatchCardModel.js';
+import MonthlyPhotoFrame from './MonthlyPhotoFrame.jsx';
+import { markHomeMonthlyPlaceNavigation } from '../lib/homeSummaryRestore.js';
+import { readPlaceMonthlyPickKey } from '../lib/placeMonthlyReason.js';
 import { readHomeWatchContinueItems } from '../lib/homeWatchContinue.js';
+import { readGlobeIntroEnvOn } from '../lib/globeFlytoIntroGate.js';
+import {
+  exposeGlobeIntroWatchQaHooks,
+  getGlobeIntroWatchArrivalSnapshot,
+  reorderHomeWatchDestinationsForGlobeIntro,
+  resetHomeWatchRowScrollLeft,
+  resolveGlobeIntroWatchArrivalSlug,
+  subscribeGlobeIntroWatchArrival,
+} from '../lib/globeIntroHomeWatch.js';
 import {
   HOME_WATCH_CONTINUE_FALLBACK_CLASS,
   continuePlaceSlugFromHref,
@@ -317,6 +337,11 @@ const HomeWatchCard = ({
     .toLowerCase()
     .startsWith('en');
   const { pathname, search } = useLocation();
+  const globeIntroArrivalSlug = useSyncExternalStore(
+    subscribeGlobeIntroWatchArrival,
+    getGlobeIntroWatchArrivalSnapshot,
+    () => null,
+  );
   const { siteNotice, mooniChat } = useHomeWatchChromeFlags();
   const slotCount = useHomeWatchSlotCount();
   const cardRef = useRef(null);
@@ -339,6 +364,15 @@ const HomeWatchCard = ({
   const monthKey = viewingNext ? schedule.nextMonthKey : schedule.currentMonthKey;
   useMonthlyTileDrag(scrollerEl, monthly);
 
+  const introArrivalSlug = useMemo(
+    () => resolveGlobeIntroWatchArrivalSlug({
+      envOn: readGlobeIntroEnvOn(),
+      search,
+      arrivalSlug: globeIntroArrivalSlug,
+    }),
+    [search, globeIntroArrivalSlug],
+  );
+
   const slots = useMemo(() => {
     if (!enabled) return [];
     const rows = readReviewRows();
@@ -346,20 +380,24 @@ const HomeWatchCard = ({
       ...item,
       reviewerHref: item.reviewer ? buildLogbookReviewerFilterHref(item.reviewer) : '',
     }));
+    let destinations = buildHomeWatchMonthlyDestinations(
+      new Date(),
+      rows,
+      monthly ? monthKey : undefined,
+      i18n.language,
+    );
+    if (introArrivalSlug) {
+      destinations = reorderHomeWatchDestinationsForGlobeIntro(destinations, introArrivalSlug);
+    }
     return buildHomeWatchSlots({
       continueItems,
-      destinations: buildHomeWatchMonthlyDestinations(
-        new Date(),
-        rows,
-        monthly ? monthKey : undefined,
-        i18n.language,
-      ),
+      destinations,
       reelsEnabled: isGateoSelfReelsEnabled(),
       slotCount,
       reelsPoster: isGateoSelfReelsEnabled() ? resolveHomeWatchReelsPoster() : '',
       limitDestinations: !monthly,
     });
-  }, [enabled, monthly, monthKey, slotCount, i18n.language]);
+  }, [enabled, monthly, monthKey, slotCount, i18n.language, introArrivalSlug]);
 
   const [cardHeightPx, setCardHeightPx] = useState(() =>
     homeWatchCardHeightForWidth(typeof window === 'undefined' ? 390 : window.innerWidth),
@@ -380,6 +418,16 @@ const HomeWatchCard = ({
     mobileGlobeRegionsMenu: yieldToMobileGlobeMenu,
   });
   const shown = enabled && !hidden && !dismissed && slots.length > 0;
+
+  useLayoutEffect(() => {
+    if (!introArrivalSlug || !shown) return undefined;
+    const scroller = scrollerEl;
+    if (!scroller) return undefined;
+    const reduced = typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resetHomeWatchRowScrollLeft(scroller, reduced);
+    return undefined;
+  }, [introArrivalSlug, shown, slots, scrollerEl]);
 
   useLayoutEffect(() => {
     const apply = () => syncHomeWatchGlobeLift({ shown, viewportWidth: window.innerWidth });
@@ -475,6 +523,10 @@ const HomeWatchCard = ({
   }, [shown, slots.length]);
 
   useEffect(() => {
+    exposeGlobeIntroWatchQaHooks();
+  }, []);
+
+  useEffect(() => {
     if (!enabled) return undefined;
     const onDown = (event) => {
       const card = cardRef.current;
@@ -536,7 +588,7 @@ const HomeWatchCard = ({
           ? 'home-monthly-card left-3 right-3 min-[1280px]:left-[300px]'
           : 'left-3 right-3 bottom-[14.25rem] min-[1280px]:left-[300px] min-[1280px]:right-[300px] min-[1280px]:bottom-[110px]'
       }`}
-      style={{ height: `${cardHeightPx}px` }}
+      style={monthly ? undefined : { height: `${cardHeightPx}px` }}
     >
       {monthly ? (
         <div
@@ -579,11 +631,11 @@ const HomeWatchCard = ({
           </div>
         </div>
         <ul
-          ref={monthly ? setScrollerNode : undefined}
-          data-testid={monthly ? 'home-monthly-scroller' : undefined}
+          ref={setScrollerNode}
+          data-testid={monthly ? 'home-monthly-scroller' : 'home-watch-row-scroller'}
           className={
             monthly
-              ? 'home-monthly-scroller pointer-events-auto flex min-h-0 min-w-0 flex-1 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+              ? 'home-monthly-scroller pointer-events-auto flex min-w-0 gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
               : 'flex min-h-0 flex-1 gap-1'
           }
         >
@@ -607,38 +659,83 @@ const HomeWatchCard = ({
                 data-slug={slot.slug || undefined}
                 className={
                   monthly
-                    ? 'relative h-full w-[7.25rem] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-black/40 min-[1280px]:w-[12rem] min-[1280px]:h-full'
+                    ? 'relative w-[7.25rem] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-black/40 min-[1280px]:w-[12rem]'
                     : 'relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/10 bg-black/40'
                 }
               >
                 <WatchSlotLink
                   slot={slot}
                   ariaLabel={ariaLabel}
-                  onActivate={() => trackSlot(slot.type)}
+                  onActivate={() => {
+                    trackSlot(slot.type);
+                    if (
+                      monthly &&
+                      slot.type === 'destination' &&
+                      slot.href &&
+                      typeof window !== 'undefined'
+                    ) {
+                      try {
+                        const monthKey = readPlaceMonthlyPickKey(
+                          new URL(slot.href, window.location.origin).search,
+                        );
+                        if (monthKey) markHomeMonthlyPlaceNavigation(monthKey);
+                      } catch {
+                        /* invalid href */
+                      }
+                    }
+                  }}
                   className="pointer-events-auto absolute inset-0 z-[1] rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                 />
-                <div className="pointer-events-none relative z-0 flex h-full min-w-0 flex-col justify-end">
-                  {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                <div className={`pointer-events-none relative z-0 flex min-w-0 flex-col ${monthly ? '' : 'h-full justify-end'}`}>
+                  {monthly ? (
+                    <MonthlyPhotoFrame data-home-watch-photo="">
+                      {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                          <HomeWatchContinuePhoto href={slot.href} />
+                        </>
+                      ) : null}
+                      {slot.type === 'destination' || slot.type === 'reels' ? (
+                        slot.poster || slot.imageUrl ? (
+                          <img
+                            src={slot.poster || slot.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full object-cover"
+                            draggable={false}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                        )
+                      ) : null}
+                    </MonthlyPhotoFrame>
+                  ) : (
                     <>
-                      <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
-                      <HomeWatchContinuePhoto href={slot.href} />
+                      {slot.type === 'continue' && continuePlaceSlugFromHref(slot.href) ? (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                          <HomeWatchContinuePhoto href={slot.href} />
+                        </>
+                      ) : null}
+                      {slot.type === 'destination' || slot.type === 'reels' ? (
+                        slot.poster || slot.imageUrl ? (
+                          <img
+                            src={slot.poster || slot.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full object-cover"
+                            draggable={false}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                        )
+                      ) : null}
                     </>
-                  ) : null}
-                  {slot.type === 'destination' || slot.type === 'reels' ? (
-                    slot.poster || slot.imageUrl ? (
-                      <img
-                        src={slot.poster || slot.imageUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full object-cover"
-                        draggable={false}
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
-                    )
-                  ) : null}
+                  )}
                   <div
-                    className="relative z-[1] flex w-fit max-w-full flex-col items-start px-0.5"
+                    className={`relative z-[1] flex max-w-full flex-col items-start px-0.5 ${
+                      monthly ? 'h-9 shrink-0 justify-end overflow-hidden' : 'w-fit'
+                    }`}
                     data-testid="home-watch-caption-band"
                   >
                     {slot.type === 'continue' ? (

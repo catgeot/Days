@@ -14,6 +14,7 @@ import {
 } from './cityAttractionHubs.js';
 import {
   resolveExploreSearchCardThumbUrl,
+  resolveExploreSearchPlaceDetailParityThumbUrl,
   resolveExploreSearchRepresentativeThumbUrl,
 } from './placeSeoOg.js';
 import {
@@ -819,6 +820,17 @@ export function enrichSearchCandidateScenicMedia(item, locale = 'ko') {
     const repCard = resolveExploreSearchCardThumbUrl({ thumbnail: representative });
     if (repCard) {
       next = { ...next, imageUrl: repCard, thumbUrl: repCard };
+    }
+  }
+  const afterRepresentativeThumb = Boolean(
+    String(
+      next.imageUrl || next.thumbUrl || next.firstImage || next.image_url || '',
+    ).trim(),
+  );
+  if (!afterRepresentativeThumb) {
+    const parity = resolveExploreSearchPlaceDetailParityThumbUrl(next);
+    if (parity) {
+      next = { ...next, imageUrl: parity, thumbUrl: parity };
     }
   }
   if (

@@ -1,3 +1,5 @@
+import { searchFetchSignal } from './searchSettle.js';
+
 const HAS_HANGUL_RE = /[\uAC00-\uD7A3]/;
 /** #36: 읍·면·리 · Phase 0 확장: 동(NEED_DISAMBIG) */
 const KO_HOMONYM_PLACE_RE = /[읍면리동]$/u;
@@ -196,6 +198,7 @@ async function fetchNominatimKoRiRows(searchQuery, attempt = 1) {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/search?${params}`,
       {
+        signal: searchFetchSignal(8000),
         headers: {
           'User-Agent': NOMINATIM_UA,
           'Accept-Language': 'ko,en',

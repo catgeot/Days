@@ -1,4 +1,5 @@
 import { buildLogbookReviewerFilterHref } from '../../../logbookOfficialReviews/logbookReviewFilterUrl.js';
+import { readStaticViteEnv } from '../../../shared/readStaticViteEnv.js';
 import { normalizePersonaLabel } from '../../../utils/placeReviewEditorial.js';
 import { MONTHLY_PICKS } from '../data/spotTraits.js';
 import {
@@ -55,9 +56,8 @@ export const HOME_WATCH_CAPTION_BAND = 'rgba(0,0,0,0.86)';
 
 /**
  * KST day-of-month when next month's home card opens (inclusive).
- * 1 = the 1st, so the preview of next month is available all month
- * (December from Nov 1; January from Dec 1). Retune with the January data PR.
- * /explore keeps its own 15/20-day rule.
+ * 1 = the 1st (December from Nov 1; January from Dec 1). The switch flag stays off by default.
+ * Explore uses the same 1st, except the 2026-11→12 preview still opens on the 20th.
  */
 export const HOME_MONTHLY_PREVIEW_START_DAY = 1;
 export const HOME_MONTHLY_PREVIEW_START_QUERY = 'home_monthly_preview_start';
@@ -90,6 +90,47 @@ export function resolveHomeMonthlyPreviewStartDay(
  * @param {number} [startDay]
  * @param {Record<string, unknown[]>} [picks]
  */
+/**
+ * @typedef {{ monthKey: string, month: number, isPreview: boolean }} ExploreMonthlyPickerOption
+ */
+
+/**
+ * Explore in-row month picker — same keys as {@link homeMonthlySwitchState} + resolved MONTHLY_PICKS.
+ * @param {number} [previewStartDay]
+ * @returns {{ options: ExploreMonthlyPickerOption[], defaultMonthKey: string | null }}
+ */
+export function getExploreMonthlyPickerSchedule(
+  now = new Date(),
+  picks = MONTHLY_PICKS,
+  previewStartDay = HOME_MONTHLY_PREVIEW_START_DAY,
+) {
+  const state = homeMonthlySwitchState(now, previewStartDay, picks);
+  const currentPickKey = resolveExploreV2MonthlyPickKey(state.currentMonthKey, picks);
+  /** @type {ExploreMonthlyPickerOption[]} */
+  const options = [];
+  if (currentPickKey) {
+    options.push({
+      monthKey: currentPickKey,
+      month: state.month,
+      isPreview: false,
+    });
+  }
+  if (state.previewOpen) {
+    const nextKey = resolveExploreV2MonthlyPickKey(state.nextMonthKey, picks);
+    if (nextKey) {
+      options.push({
+        monthKey: nextKey,
+        month: state.nextMonth,
+        isPreview: true,
+      });
+    }
+  }
+  return {
+    options,
+    defaultMonthKey: currentPickKey || options[0]?.monthKey || null,
+  };
+}
+
 export function homeMonthlySwitchState(
   now = new Date(),
   startDay = HOME_MONTHLY_PREVIEW_START_DAY,
@@ -482,7 +523,8 @@ export function buildHomeWatchSlots({
 
 export function resolveHomeWatchReelsPoster() {
   const raw =
-    import.meta.env?.VITE_GATEO_REELS_BASE_URL ?? globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
+    readStaticViteEnv(() => import.meta.env.VITE_GATEO_REELS_BASE_URL) ??
+    globalThis.__VITE_ENV__?.VITE_GATEO_REELS_BASE_URL;
   const base = String(raw || '').trim().replace(/\/+$/, '');
   if (!base) return '';
   return `${base}/kogl/v1/v5-poster.webp`;

@@ -8,7 +8,7 @@ import { toCrawlerMetaRow } from './resolveCrawlerMeta.js';
  *
  * @param {string} slug
  * @param {'ko'|'en'} [locale]
- * @param {{ timeoutMs?: number, fetchImpl?: typeof fetch }} [options]
+ * @param {{ timeoutMs?: number, fetchImpl?: typeof fetch, row?: object }} [options]
  */
 export async function resolveEditorialCrawlerMetaLive(slug, locale = 'ko', options = {}) {
   const loc = locale === 'en' ? 'en' : 'ko';
@@ -17,7 +17,7 @@ export async function resolveEditorialCrawlerMetaLive(slug, locale = 'ko', optio
     return toCrawlerMetaRow(bundled, loc);
   }
 
-  const row = await fetchPublishedEditorialBySlug(slug, options);
+  const row = options.row || (await fetchPublishedEditorialBySlug(slug, options));
   if (!row) return null;
 
   const bundle = buildEditorialCrawlerMetaLiveBundle(row);

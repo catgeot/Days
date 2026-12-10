@@ -1,3 +1,5 @@
+import { readStaticViteEnv } from '../../shared/readStaticViteEnv.js';
+
 /** 현지정보 확인일 신선도 — KST 달력일 기준. */
 
 export const MOFA_OVERSEAS_SAFETY_URL = 'https://www.0404.go.kr/';
@@ -31,7 +33,7 @@ export function getFreshnessToday() {
     : undefined;
   if (injected && isIsoDateString(injected)) return String(injected).trim();
   const envToday = typeof import.meta !== 'undefined'
-    ? import.meta.env?.VITE_GATEO_FRESHNESS_TODAY
+    ? readStaticViteEnv(() => import.meta.env.VITE_GATEO_FRESHNESS_TODAY)
     : '';
   if (envToday && isIsoDateString(envToday)) return String(envToday).trim();
   return seoulTodayYmd();

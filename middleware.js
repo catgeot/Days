@@ -1,9 +1,17 @@
 import { isCrawlerRequest } from './src/edge/botDetect.js';
 import { injectCrawlerMetaIntoHtml } from './src/edge/injectCrawlerMeta.js';
-import { fetchPublishedEditorialIndex } from './src/edge/editorialSupabase.js';
+import { fetchPublishedEditorialIndex, fetchPublishedEditorialLookup } from './src/edge/editorialSupabase.js';
 import { resolveEditorialCrawlerMetaLive } from './src/edge/resolveEditorialCrawlerMetaLive.js';
 import { buildSitemapBlogXml } from './src/edge/sitemapBlogXml.js';
-import { getCrawlerMetaKind, parseCrawlerPath, resolveCrawlerMeta } from './src/edge/resolveCrawlerMeta.js';
+import { resolveFestivalCrawlerMeta } from './src/edge/festivalCrawlerMeta.js';
+import { resolvePermanentRedirectPath } from './src/edge/permanentRedirects.js';
+import { isConfirmedMissingPlaceSlug } from './src/edge/publishedPlaceSlugs.js';
+import {
+  buildCrawlerSoft404Meta,
+  getCrawlerMetaKind,
+  parseCrawlerPath,
+  resolveCrawlerMeta,
+} from './src/edge/resolveCrawlerMeta.js';
 
 const SITEMAP_BLOG_CACHE = 'public, s-maxage=300, stale-while-revalidate=600';
 const CRAWLER_LIVE_CACHE = 'public, s-maxage=300, stale-while-revalidate=600, max-age=0';
@@ -13,7 +21,9 @@ export const config = {
     '/sitemap-blog.xml',
     '/',
     '/korea',
+    '/korea/theme',
     '/korea/theme/scenic',
+    '/korea/theme/courses',
     '/explore',
     '/explore/:continent/:category',
     '/blog',
@@ -46,6 +56,66 @@ async function serveSitemapBlog() {
   });
 }
 
+function redirectPermanent(requestUrl, targetPath) {
+  const dest = new URL(targetPath, requestUrl.origin);
+  dest.search = requestUrl.search;
+  return new Response(null, {
+    status: 308,
+    headers: {
+      Location: dest.toString(),
+      'cache-control': 'public, max-age=3600',
+    },
+  });
+}
+
+async function serveConfirmedMissing(request, pathname, locale) {
+  const meta = buildCrawlerSoft404Meta(pathname, locale);
+  let html = `<!doctype html><html lang="${locale === 'en' ? 'en' : 'ko'}"><head><meta name="robots" content="noindex"><title>${meta.title}</title></head><body></body></html>`;
+  try {
+    const indexUrl = new URL('/index.html', request.url);
+    const indexRes = await fetch(indexUrl.toString(), {
+      headers: { 'x-middleware-subrequest': '1' },
+    });
+    if (indexRes.ok) {
+      html = injectCrawlerMetaIntoHtml(await indexRes.text(), meta);
+    }
+  } catch {
+    // Keep the 404. Falling through would be HTTP 200 for a page that does not exist.
+  }
+  return new Response(html, {
+    status: 404,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex',
+      'x-crawler-meta': 'not-found',
+    },
+  });
+}
+
+async function serveCrawlerHtml(request, pathname, meta, metaSource) {
+  const indexUrl = new URL('/index.html', request.url);
+  const indexRes = await fetch(indexUrl.toString(), {
+    headers: { 'x-middleware-subrequest': '1' },
+  });
+  if (!indexRes.ok) return;
+
+  const html = injectCrawlerMetaIntoHtml(await indexRes.text(), meta);
+  const kind = meta?.festivalContentId
+    ? 'korea-festival'
+    : getCrawlerMetaKind(pathname) || 'tier1-place';
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': metaSource === 'live' ? CRAWLER_LIVE_CACHE : 'public, max-age=0, must-revalidate',
+      'x-crawler-meta': kind,
+      ...(metaSource === 'live' ? { 'x-crawler-meta-source': 'live' } : {}),
+    },
+  });
+}
+
 export default async function middleware(request) {
   const url = new URL(request.url);
 
@@ -64,9 +134,34 @@ export default async function middleware(request) {
     }
   }
 
+  const redirectPath = resolvePermanentRedirectPath(url.pathname);
+  if (redirectPath) {
+    return redirectPermanent(url, redirectPath);
+  }
+
   const parsed = parseCrawlerPath(url.pathname);
   if (!parsed) {
     return;
+  }
+
+  const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'ko';
+
+  if (
+    (parsed.kind === 'place-base' || parsed.kind === 'place-tab') &&
+    isConfirmedMissingPlaceSlug(parsed.slug)
+  ) {
+    return serveConfirmedMissing(request, url.pathname, locale);
+  }
+
+  // Build bundle first. Live read only when the slug is absent from the bundle.
+  // `unknown` (timeout, 5xx, no config) does not 404 — a new post must stay reachable.
+  let liveEditorialRow = null;
+  if (parsed.kind === 'editorial-logbook' && !resolveCrawlerMeta(url.pathname, locale)) {
+    const lookup = await fetchPublishedEditorialLookup(parsed.slug);
+    if (lookup.state === 'missing') {
+      return serveConfirmedMissing(request, url.pathname, locale);
+    }
+    if (lookup.state === 'found') liveEditorialRow = lookup.row;
   }
 
   const injectEditorialShellForBrowsers = parsed.kind === 'editorial-logbook';
@@ -74,12 +169,27 @@ export default async function middleware(request) {
     return;
   }
 
-  const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'ko';
   let meta = resolveCrawlerMeta(url.pathname, locale);
   let metaSource = meta ? 'bundle' : null;
 
-  if (!meta && parsed.kind === 'editorial-logbook') {
-    meta = await resolveEditorialCrawlerMetaLive(parsed.slug, locale);
+  // Keep ?festival= on the share URL. Unknown ids stay on the /korea hub meta.
+  if (parsed.kind === 'hub' && parsed.path === '/korea') {
+    const festivalId = url.searchParams.get('festival');
+    if (festivalId) {
+      try {
+        const festivalMeta = await resolveFestivalCrawlerMeta(festivalId, locale);
+        if (festivalMeta) {
+          meta = festivalMeta;
+          metaSource = 'live';
+        }
+      } catch {
+        // Hub meta already resolved above.
+      }
+    }
+  }
+
+  if (!meta && liveEditorialRow) {
+    meta = await resolveEditorialCrawlerMetaLive(parsed.slug, locale, { row: liveEditorialRow });
     metaSource = meta ? 'live' : null;
   }
 
@@ -87,25 +197,5 @@ export default async function middleware(request) {
     return;
   }
 
-  const indexUrl = new URL('/index.html', request.url);
-  const indexRes = await fetch(indexUrl.toString(), {
-    headers: { 'x-middleware-subrequest': '1' },
-  });
-
-  if (!indexRes.ok) {
-    return;
-  }
-
-  const html = injectCrawlerMetaIntoHtml(await indexRes.text(), meta);
-  const kind = getCrawlerMetaKind(url.pathname) || 'tier1-place';
-
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': metaSource === 'live' ? CRAWLER_LIVE_CACHE : 'public, max-age=0, must-revalidate',
-      'x-crawler-meta': kind,
-      ...(metaSource === 'live' ? { 'x-crawler-meta-source': 'live' } : {}),
-    },
-  });
+  return serveCrawlerHtml(request, url.pathname, meta, metaSource);
 }

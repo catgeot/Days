@@ -79,6 +79,7 @@ import {
   festivalHubPhotoLayout,
   partitionFestivalHubSegments,
   planFestivalHubGridRender,
+  festivalHubGridEagerThumbCount,
 } from './festivalHubGridLayout.js';
 import {
   festivalHubGridThumbLoadKey,
@@ -1085,9 +1086,10 @@ function FestivalEntries({
       },
       columnCount,
     );
+    const eagerThumbCount = festivalHubGridEagerThumbCount(columnCount);
     const renderGridCard = (item, index, layoutOpts = {}, thumbOpts = {}) => {
       const priorityThumb =
-        thumbOpts.forceEager === true || isFestivalHubGridEagerThumb(index);
+        thumbOpts.forceEager === true || isFestivalHubGridEagerThumb(index, eagerThumbCount);
       const cardKey = festivalHubGridThumbLoadKey({
         listEpoch: thumbListEpoch,
         index,

@@ -286,6 +286,7 @@ jobs:
         run: |
           npx playwright test -c playwright.config.festival-region-chip-scroll.js --project=webkit --reporter=line
           npx playwright test e2e/korea-festival-region-chip-scroll.spec.js -c playwright.config.festival-region-chip-scroll.js --project=chromium --reporter=line
+          npx playwright test -c playwright.config.festival-region-chip-scroll.js --project=chromium-nearby-cards --reporter=line
 
 
   festival-city-place-e2e:
@@ -647,7 +648,7 @@ jobs:
             cat /tmp/vite-explore-bare-ko.log
             exit 1
           fi
-          PLAYWRIGHT_BASE_URL=http://127.0.0.1:5201 npx playwright test e2e/explore-search-bare-ko.spec.js e2e/explore-ganghwa-dolmen-search.spec.js e2e/explore-seowon-search.spec.js e2e/explore-restaurant-search-select.spec.js e2e/explore-search-bichchorong-tap.spec.js --project=chromium-explore-bare-ko-390 --project=chromium-explore-restaurant-search-select --project=webkit-explore-bichchorong-tap --reporter=line
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:5201 npx playwright test e2e/explore-search-bare-ko.spec.js e2e/explore-ganghwa-dolmen-search.spec.js e2e/explore-seowon-search.spec.js e2e/explore-dosan-region-search.spec.js e2e/explore-restaurant-search-select.spec.js e2e/explore-search-bichchorong-tap.spec.js --project=chromium-explore-bare-ko-390 --project=chromium-explore-restaurant-search-select --project=webkit-explore-bichchorong-tap --reporter=line
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:5201 npx playwright test e2e/explore-place-screen-back.spec.js e2e/patrol-explore-empty.spec.js e2e/patrol-festival-tours.spec.js --project=chromium-explore-bare-ko-390 --reporter=line
 
 

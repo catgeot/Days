@@ -3,9 +3,67 @@
   "missingSource": false,
   "cards": [
     {
+      "campaignId": "reel-17",
+      "status": "live",
+      "firstPostedAt": "2026-12-04",
+      "latestPostedAt": "2026-12-04",
+      "title": "순천만습지",
+      "region": "전남 순천",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/14/4088614_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "suncheon-bay-wetland"
+        }
+      ]
+    },
+    {
+      "campaignId": "reel-16",
+      "status": "live",
+      "firstPostedAt": "2026-12-02",
+      "latestPostedAt": "2026-12-02",
+      "title": "부산 다대포",
+      "region": "부산 사하구",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/08/3497108_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "saha-dadaepo-beach"
+        }
+      ]
+    },
+    {
+      "campaignId": "reel-08",
+      "status": "live",
+      "firstPostedAt": "2026-11-09",
+      "latestPostedAt": "2026-11-30",
+      "title": "수원 화성",
+      "region": "경기 수원",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/97/3478597_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "hwaseong-fortress"
+        }
+      ]
+    },
+    {
       "campaignId": "reel-14",
       "status": "live",
       "firstPostedAt": "2026-11-27",
+      "latestPostedAt": "2026-11-27",
       "title": "영주 소수서원",
       "region": "경북 영주",
       "photoUrl": "/site/scenic/sosu-seowon-ganghakdang-kogl-1280.webp",
@@ -24,6 +82,7 @@
       "campaignId": "reel-13",
       "status": "live",
       "firstPostedAt": "2026-11-23",
+      "latestPostedAt": "2026-11-23",
       "title": "순천 선암사",
       "region": "전남 순천",
       "photoUrl": null,
@@ -39,6 +98,7 @@
       "campaignId": "reel-10",
       "status": "live",
       "firstPostedAt": "2026-11-20",
+      "latestPostedAt": "2026-11-20",
       "title": "고창·화순·강화 고인돌 유적",
       "region": "전북 고창",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/22/3018322_image2_1.jpg",
@@ -65,6 +125,7 @@
       "campaignId": "reel-11",
       "status": "live",
       "firstPostedAt": "2026-11-18",
+      "latestPostedAt": "2026-11-18",
       "title": "한국의 갯벌",
       "region": "전라",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/23/3083123_image2_1.jpg",
@@ -80,24 +141,10 @@
       ]
     },
     {
-      "campaignId": "fest-2048902",
-      "status": "live",
-      "firstPostedAt": "2026-11-17",
-      "title": "해운대 빛축제",
-      "region": "부산 해운대구",
-      "photoUrl": null,
-      "photoCredit": null,
-      "targets": [
-        {
-          "type": "festival",
-          "id": "2048902"
-        }
-      ]
-    },
-    {
       "campaignId": "reel-09",
       "status": "live",
       "firstPostedAt": "2026-11-16",
+      "latestPostedAt": "2026-11-18",
       "title": "조선왕릉",
       "region": "수도권",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/04/4066104_image2_1.jpg",
@@ -113,9 +160,26 @@
       ]
     },
     {
+      "campaignId": "fest-2048902",
+      "status": "live",
+      "firstPostedAt": "2026-11-17",
+      "latestPostedAt": "2026-11-17",
+      "title": "해운대 빛축제",
+      "region": "부산 해운대구",
+      "photoUrl": null,
+      "photoCredit": null,
+      "targets": [
+        {
+          "type": "festival",
+          "id": "2048902"
+        }
+      ]
+    },
+    {
       "campaignId": "reel-06",
       "status": "live",
       "firstPostedAt": "2026-11-11",
+      "latestPostedAt": "2026-11-11",
       "title": "공주 황새바위 순교탑",
       "region": "",
       "photoUrl": null,
@@ -136,27 +200,10 @@
       ]
     },
     {
-      "campaignId": "reel-08",
-      "status": "live",
-      "firstPostedAt": "2026-11-09",
-      "title": "수원 화성",
-      "region": "수도권",
-      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/97/3478597_image2_1.jpg",
-      "photoCredit": {
-        "kind": "kto",
-        "label": "한국관광공사"
-      },
-      "targets": [
-        {
-          "type": "place",
-          "slug": "hwaseong-fortress"
-        }
-      ]
-    },
-    {
       "campaignId": "reel-07",
       "status": "live",
       "firstPostedAt": "2026-11-04",
+      "latestPostedAt": "2026-11-05",
       "title": "국립백두대간수목원",
       "region": "경상",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3073134_image2_1.jpg",
@@ -180,6 +227,7 @@
       "campaignId": "reel-05",
       "status": "live",
       "firstPostedAt": "2026-11-03",
+      "latestPostedAt": "2026-11-04",
       "title": "한라산 백록담",
       "region": "제주",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/41/3460441_image2_1.jpg",
@@ -198,6 +246,7 @@
       "campaignId": "reel-03",
       "status": "live",
       "firstPostedAt": "2026-11-02",
+      "latestPostedAt": "2026-11-03",
       "title": "해미순교성지",
       "region": "",
       "photoUrl": null,
@@ -217,6 +266,7 @@
       "campaignId": "reel-04",
       "status": "live",
       "firstPostedAt": "2026-10-31",
+      "latestPostedAt": "2026-11-02",
       "title": "성산일출봉",
       "region": "제주",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/82/2944282_image2_1.bmp",
@@ -243,6 +293,7 @@
       "campaignId": "reel-02",
       "status": "live",
       "firstPostedAt": "2026-10-30",
+      "latestPostedAt": "2026-10-31",
       "title": "무창포 해수욕장 바닷길",
       "region": "충청",
       "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/13/3513913_image2_1.jpg",
@@ -261,6 +312,7 @@
       "campaignId": "reel-01",
       "status": "live",
       "firstPostedAt": "2026-10-29",
+      "latestPostedAt": "2026-10-30",
       "title": "제주 추자도",
       "region": "",
       "photoUrl": null,

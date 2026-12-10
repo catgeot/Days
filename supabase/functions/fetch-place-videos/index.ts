@@ -12,6 +12,13 @@ import {
   filterBlockedPlaceVideos,
   snippetLooksLikeShorts,
 } from "../_shared/videoBlocklist.mjs";
+import {
+  buildAnchoredFallbackQuery,
+  buildAnchoredPrimaryQuery,
+  buildPlaceVideoRelevanceAnchor,
+  filterRelevantPlaceVideos,
+  placeVideoSearchLocale,
+} from "../_shared/placeVideoRelevance.mjs";
 
 const corsBase = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -95,6 +102,7 @@ type ResolvedPlace = {
   query: string;
   mode: "place" | "festival";
   fallback: string;
+  viewerLang?: string;
 };
 type TitleHit = { title: string; year: string };
 
@@ -249,12 +257,31 @@ function preservedVideos(row: PlaceVideoRow | null): unknown[] {
   return Array.isArray(row?.videos) ? row.videos : [];
 }
 
-function serveCachedVideos(row: PlaceVideoRow | null): unknown[] {
+function relevanceAnchorForQuery(query: string, extraAliases: string[] = []) {
+  const q = sanitizeQuery(query);
+  if (!q) return null;
+  return buildPlaceVideoRelevanceAnchor(q, { extraAliases });
+}
+
+function applyPlaceVideoGuards(
+  videos: unknown[],
+  anchor: ReturnType<typeof buildPlaceVideoRelevanceAnchor> | null,
+  mode: "place" | "festival",
+): unknown[] {
+  const base = filterBlockedPlaceVideos(videos as Array<{ id?: string; title?: string }>);
+  if (mode === "festival" || !anchor) return base;
+  return filterRelevantPlaceVideos(base, anchor);
+}
+
+function serveCachedVideos(
+  row: PlaceVideoRow | null,
+  opts?: { anchor?: ReturnType<typeof buildPlaceVideoRelevanceAnchor> | null; mode?: "place" | "festival" },
+): unknown[] {
   const videos = preservedVideos(row);
   const base = !row || !isMetadataExpired(row.last_updated)
     ? videos
     : stripVideosYoutubeMetadata(videos).videos;
-  return filterBlockedPlaceVideos(base as Array<{ id?: string; title?: string }>);
+  return applyPlaceVideoGuards(base, opts?.anchor ?? null, opts?.mode ?? "place");
 }
 
 function videosForFailureWrite(row: PlaceVideoRow | null): unknown[] {
@@ -267,14 +294,15 @@ function logFail(placeId: string, reason: string, ytStatus: number | null): void
   console.error(JSON.stringify({ placeId, reason, yt_status: ytStatus }));
 }
 
-function placeMode(query: string): ResolvedPlace | null {
+function placeMode(query: string, viewerLang = "ko"): ResolvedPlace | null {
   const q = sanitizeQuery(query);
   if (queryRejected(q)) return null;
   return {
     placeId: "",
     query: q,
     mode: "place",
-    fallback: sanitizeQuery(`${q} travel vlog`),
+    fallback: sanitizeQuery(buildAnchoredFallbackQuery(q)),
+    viewerLang,
   };
 }
 
@@ -291,19 +319,19 @@ function resolvedFromTitle(placeId: string, hit: TitleHit, mode: "place" | "fest
       fallback: sanitizeQuery(`${sanitizeQuery(hit.title)} festival`),
     };
   }
-  const resolved = placeMode(query);
+  const resolved = placeMode(query, "ko");
   if (!resolved) return null;
   resolved.placeId = placeId;
   return resolved;
 }
 
-function resolveStaticPlace(raw: string): ResolvedPlace | null {
+function resolveStaticPlace(raw: string, viewerLang = "ko"): ResolvedPlace | null {
   const id = raw.trim();
   const scenicKey = id.startsWith("scenic:") ? id.slice("scenic:".length) : "";
   if (scenicKey && !/^\d{1,32}$/.test(scenicKey)) {
     const q = SCENIC[scenicKey] ?? SCENIC[scenicKey.toLowerCase()];
     if (!q) return null;
-    const resolved = placeMode(q);
+    const resolved = placeMode(q, viewerLang);
     if (!resolved) return null;
     resolved.placeId = `scenic:${scenicKey.toLowerCase()}`;
     return resolved;
@@ -311,7 +339,7 @@ function resolveStaticPlace(raw: string): ResolvedPlace | null {
   if (scenicKey) {
     const q = SCENIC[scenicKey];
     if (!q) return null;
-    const resolved = placeMode(q);
+    const resolved = placeMode(q, viewerLang);
     if (!resolved) return null;
     resolved.placeId = `scenic:${scenicKey}`;
     return resolved;
@@ -335,9 +363,10 @@ function resolveStaticPlace(raw: string): ResolvedPlace | null {
   const slug = id.toLowerCase();
   const q = PLACES[slug];
   if (!q) return null;
-  const resolved = placeMode(q);
+  const resolved = placeMode(q, viewerLang);
   if (!resolved) return null;
   resolved.placeId = slug;
+  resolved.viewerLang = viewerLang;
   return resolved;
 }
 
@@ -446,7 +475,8 @@ function primaryQuery(resolved: ResolvedPlace, relevanceLanguage: string): strin
     if (/\btravel\b/i.test(base) || base.includes("여행")) return sanitizeQuery(base);
     return sanitizeQuery(`${base} ${travel}`);
   }
-  return sanitizeQuery(`${resolved.query} 여행 브이로그`);
+  const viewerLang = resolved.viewerLang === "en" ? "en" : relevanceLanguage;
+  return sanitizeQuery(buildAnchoredPrimaryQuery(resolved.query, viewerLang));
 }
 
 /** label-/loc-/search-/city- pins. body.query is never read. */
@@ -457,7 +487,7 @@ function resolveFreeSearchPlace(body: Record<string, unknown>): ResolvedPlace | 
     country: typeof body.country === "string" ? body.country : "",
   });
   if (!built) return null;
-  const resolved = placeMode(built.query);
+  const resolved = placeMode(built.query, "ko");
   if (!resolved || resolved.query !== built.query) return null;
   resolved.placeId = built.cacheId;
   return resolved;
@@ -482,6 +512,9 @@ serve(async (req) => {
     return json(req, { success: false, error: "invalid json" }, 400);
   }
 
+  const langRaw = typeof body.relevanceLanguage === "string" ? body.relevanceLanguage.trim().toLowerCase() : "";
+  const viewerLang = langRaw === "en" || langRaw === "ko" ? langRaw : "ko";
+
   const rawPlaceId = String(body.placeId ?? "").trim();
   if (PLACEHOLDER_PLACE_NAME.test(rawPlaceId)) {
     return json(req, { success: false, error: "bad_place_id" }, 400);
@@ -499,7 +532,7 @@ serve(async (req) => {
 
   let resolved: ResolvedPlace | null = freeSearchPin
     ? resolveFreeSearchPlace(body)
-    : festivalId || scenicId ? null : resolveStaticPlace(rawPlaceId);
+    : festivalId || scenicId ? null : resolveStaticPlace(rawPlaceId, viewerLang);
   if (freeSearchPin && !resolved) {
     return json(req, { success: false, error: "bad_place_id" }, 400);
   }
@@ -526,14 +559,30 @@ serve(async (req) => {
     : "";
   const skipUpsert = Boolean(pageToken) || body.skipUpsert === true;
   const maxResults = clampMaxResults(body.maxResults, { raiseCap: skipUpsert && !pageToken });
-  const langRaw = typeof body.relevanceLanguage === "string" ? body.relevanceLanguage.trim().toLowerCase() : "";
-  const relevanceLanguage = langRaw === "en" || langRaw === "ko" ? langRaw : "ko";
   const regionRaw = typeof body.regionCode === "string" ? body.regionCode.trim().toUpperCase() : "";
-  const regionCode = /^[A-Z]{2}$/.test(regionRaw)
+  const catalogSlug = placeId.includes(":") ? "" : placeId.toLowerCase();
+  const catalogQuery = resolved?.query || PLACES[catalogSlug] || "";
+  const anchoredLocale = resolved?.mode === "place" && catalogQuery
+    ? placeVideoSearchLocale(catalogQuery, viewerLang)
+    : null;
+  let relevanceLanguage = anchoredLocale?.relevanceLanguage ?? viewerLang;
+  let regionCode = /^[A-Z]{2}$/.test(regionRaw)
     ? regionRaw
-    : relevanceLanguage === "en"
-      ? "US"
-      : "KR";
+    : anchoredLocale?.regionCode
+      ?? (relevanceLanguage === "en" ? "US" : "KR");
+
+  const extraAliases: string[] = [];
+  for (const key of ["label", "labelEn"] as const) {
+    const v = typeof body[key] === "string" ? body[key].trim() : "";
+    if (v) extraAliases.push(v);
+  }
+  const relevanceAnchor = resolved?.mode === "place" && resolved.query
+    ? relevanceAnchorForQuery(resolved.query, extraAliases)
+    : null;
+  const cacheServeOpts = {
+    anchor: relevanceAnchor,
+    mode: (resolved?.mode ?? (festivalId ? "festival" : "place")) as "place" | "festival",
+  };
 
   const loaded = await supabaseAdmin
     .from("place_videos")
@@ -552,7 +601,7 @@ serve(async (req) => {
       : null;
     return json(req, {
       success: true,
-      videos: serveCachedVideos(row),
+      videos: serveCachedVideos(row, cacheServeOpts),
       nextPageToken: null,
       paginationSource: null,
       retry_after: retryAt,
@@ -599,7 +648,7 @@ serve(async (req) => {
     if (!denied) continue;
     // Per-minute rejection still shows videos already stored for this place.
     if (key.endsWith(":m")) {
-        const videos = serveCachedVideos(row);
+        const videos = serveCachedVideos(row, cacheServeOpts);
         if (!skipUpsert && videos.length > 0) {
           return json(req, {
             success: true,
@@ -654,7 +703,7 @@ serve(async (req) => {
   };
 
   const staleVideos = () => {
-    const videos = serveCachedVideos(row);
+    const videos = serveCachedVideos(row, cacheServeOpts);
     if (skipUpsert || videos.length === 0) return null;
     return json(req, {
       success: true,
@@ -790,8 +839,12 @@ serve(async (req) => {
       }))
       .filter((v) => Boolean(v.id));
 
-  const usableVideoCount = (items: YtItem[]) =>
-    filterBlockedPlaceVideos(mapSnippetItems(items)).length;
+  const finalizeSearchItems = (items: YtItem[]) => {
+    const mapped = mapSnippetItems(items);
+    return applyPlaceVideoGuards(mapped, relevanceAnchor, mode);
+  };
+
+  const usableVideoCount = (items: YtItem[]) => finalizeSearchItems(items).length;
 
   let data: YtSearch;
   let searchItems: YtItem[] = [];
@@ -832,6 +885,18 @@ serve(async (req) => {
         paginationSource = "fallback";
         searchItems = data.items || [];
       }
+
+      if (
+        mode === "place"
+        && relevanceAnchor
+        && searchItems.length > 0
+        && usableVideoCount(searchItems) === 0
+      ) {
+        const fallbackData = await fetchSearch(fallbackQ, { videoDurationMedium: false });
+        data = fallbackData;
+        paginationSource = "fallback";
+        searchItems = fallbackData.items || [];
+      }
     }
   } catch (error) {
     if (error instanceof LimitError) {
@@ -860,9 +925,12 @@ serve(async (req) => {
     }
   }
 
-  let collected = filterBlockedPlaceVideos(mapSnippetItems(searchItems));
+  let collected = finalizeSearchItems(searchItems);
   if (excludeSet.size > 0) {
-    collected = collected.filter((v) => v.id && !excludeSet.has(v.id));
+    collected = collected.filter((v) => {
+      const id = (v as { id?: string }).id;
+      return typeof id === "string" && id.length > 0 && !excludeSet.has(id);
+    });
   }
 
   const nextPageToken = typeof data.nextPageToken === "string" && data.nextPageToken
@@ -876,7 +944,7 @@ serve(async (req) => {
     await writeFailure("empty", placeTabEmpty);
     return json(req, {
       success: true,
-      videos: serveCachedVideos(row),
+      videos: serveCachedVideos(row, cacheServeOpts),
       nextPageToken: null,
       paginationSource: null,
       retry_after: null,

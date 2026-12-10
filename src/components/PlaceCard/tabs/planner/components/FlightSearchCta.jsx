@@ -7,6 +7,10 @@ import {
 } from '../../../../../utils/affiliate';
 import { getFlightTripDisclaimer } from '../../../../../utils/flightBookingMatch';
 import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirportMatch.js';
+import {
+    PLACE_BOOKING_PLACEMENTS,
+    trackPlaceBookingClick,
+} from '../../../../../shared/analytics/placeBookingClick.js';
 
 /**
  * 플래너 항공권 검색 CTA — 고대비·클릭 유도형 배너.
@@ -17,9 +21,10 @@ const FlightSearchCta = ({
     essentialGuide,
     className = '',
     scrollToSearchForm = false,
+    partnerOutboundUrl = '',
     ...buttonProps
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const arrivalIata = useMemo(
         () => getPlannerFlightArrivalIata(location, { essentialGuide }),
         [location, essentialGuide],
@@ -37,6 +42,8 @@ const FlightSearchCta = ({
         }
         return getFlightDestinationSearchHint(location, { essentialGuide });
     }, [location, essentialGuide, arrivalIata, scrollToSearchForm, t]);
+
+    const { onClick: buttonOnClick, ...restButtonProps } = buttonProps;
 
     return (
         <button
@@ -57,7 +64,22 @@ const FlightSearchCta = ({
                           })
                         : t('place.planner.banners.flightSearchCta.ariaGeneric')
             }
-            {...buttonProps}
+            onClick={(event) => {
+                if (!scrollToSearchForm && partnerOutboundUrl) {
+                    trackPlaceBookingClick({
+                        placeSlug: location?.slug,
+                        service: 'flight',
+                        provider: 'tripcom',
+                        placement: PLACE_BOOKING_PLACEMENTS.place_planner,
+                        hasDates: false,
+                        priceShown: false,
+                        uiLang: i18n.language?.startsWith('en') ? 'en' : 'ko',
+                        url: partnerOutboundUrl,
+                    });
+                }
+                buttonOnClick?.(event);
+            }}
+            {...restButtonProps}
         >
             <div className="absolute inset-0 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700" aria-hidden="true" />
             <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />

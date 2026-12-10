@@ -98,6 +98,7 @@ test('duplicate source links get distinct display labels from url ids', () => {
   assert.deepEqual(
     parisKo.map((label) => label.split(' · ').pop()),
     [
+      '1335050',
       '1335049',
       '프랑스 국토지리원 Géoportail 드론 제한구역',
       '프랑스 민간항공청(DGAC) 드론 등록',
@@ -110,6 +111,7 @@ test('duplicate source links get distinct display labels from url ids', () => {
   assert.deepEqual(
     parisEn.map((label) => label.split(' · ').pop()),
     [
+      '1335050',
       '1335049',
       '프랑스 국토지리원 Géoportail 드론 제한구역',
       '프랑스 민간항공청(DGAC) 드론 등록',
@@ -221,11 +223,14 @@ test('AI generated label is present on verified-fact cards', () => {
   assert.equal(renderAiGeneratedLabel('2026-10-11'), 'AI 생성 · 출처 없음 · 2026-10-11');
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
   const wiki = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceWikiDetailsView.jsx'), 'utf8');
-  const gallery = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'), 'utf8');
+  const column = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryScrollEditorialColumn.jsx'),
+    'utf8',
+  );
   assert.match(factsUi, /data-ai-generated-label/);
   assert.match(factsUi, /data-verified-facts/);
   assert.match(wiki, /AiGeneratedBanner/);
-  assert.match(gallery, /PlaceGalleryFactsAndStories/);
+  assert.match(column, /PlaceGalleryFactsAndStories/);
 });
 
 test('GEM and Sultan Hassan hub cards exist', () => {

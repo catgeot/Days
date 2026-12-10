@@ -10,7 +10,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
-const FLAG_OFF_HTML_SHA256 = '1978da6690b0804d699460bfb7f77e8afa620741b1fdd59de28fd4e67f5290d6';
+const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
+const FLAG_OFF_HTML_SHA256 = '32766f362b449503aac584cf2259e62fd583d75ca5b5084aee61968e12f88afa';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -22,12 +23,17 @@ globalThis.__VITE_ENV__ = {
 
 const { default: SocialLinksPage } = await import('../../src/pages/Social/SocialLinksPage.jsx');
 const {
+  auditSocialReelsManifest,
+  auditSocialReelsManifestMediaFilenames,
   buildSocialReelPlaylist,
   formatSocialReelCredit,
+  formatSocialReelsMediaFilenameErrors,
   isLivePostedSocialCard,
+  listLiveReelCampaignIds,
   normalizeSocialReel,
   splitSocialReelCreditLines,
 } = await import('../../src/pages/Social/socialReels.js');
+const { orderSocialCards, visibleSocialCards } = await import('../../src/pages/Social/socialLinksView.js');
 const { isGateoSocialLikesEnabled } = await import('../../src/shared/gateoFeatureFlags.js');
 const {
   SOCIAL_REEL_LIKE_FAIL_TOAST,
@@ -361,6 +367,8 @@ after(async () => {
 });
 
 const SHIPPED_REEL_IDS = [
+  'reel-17',
+  'reel-16',
   'reel-14',
   'reel-13',
   'reel-10',
@@ -376,7 +384,26 @@ const SHIPPED_REEL_IDS = [
   'reel-01',
 ];
 
-test('shipped manifest is the 13 live reels and resolves the public base', () => {
+/** Playlist follows latest post day (card order), not the manifest file order. */
+const SHIPPED_PLAYLIST_IDS = [
+  'reel-17',
+  'reel-16',
+  'reel-08',
+  'reel-14',
+  'reel-13',
+  'reel-10',
+  'reel-11',
+  'reel-09',
+  'reel-06',
+  'reel-07',
+  'reel-05',
+  'reel-03',
+  'reel-04',
+  'reel-02',
+  'reel-01',
+];
+
+test('shipped manifest is the 15 live reels and resolves the public base', () => {
   const playback = fs.readFileSync(
     fileURLToPath(new URL('../../src/pages/Social/socialReelPlayback.js', import.meta.url)),
     'utf8',
@@ -402,9 +429,11 @@ test('shipped manifest is the 13 live reels and resolves the public base', () =>
     catalog.default.reels.map((reel) => reel.campaignId),
     SHIPPED_REEL_IDS,
   );
-  for (const id of ['reel-12', 'reel-15', 'reel-16']) {
+  for (const id of ['reel-12', 'reel-15']) {
     assert.equal(catalog.default.reels.some((reel) => reel.campaignId === id), false);
   }
+  assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-16'), true);
+  assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-17'), true);
   for (const reel of catalog.default.reels) {
     assert.equal(reel.kind, 'mp4');
     assert.match(reel.src, /^site\/reels\/reel-\d+\.mp4$/);
@@ -414,7 +443,8 @@ test('shipped manifest is the 13 live reels and resolves the public base', () =>
   const previousBase = globalThis.__VITE_ENV__.VITE_GATEO_REELS_BASE_URL;
   try {
     globalThis.__VITE_ENV__.VITE_GATEO_REELS_BASE_URL = '';
-    const resolved = normalizeSocialReel(catalog.default.reels[0]);
+    const sampleReel = catalog.default.reels.find((reel) => reel.campaignId === 'reel-14');
+    const resolved = normalizeSocialReel(sampleReel);
     assert.equal(
       resolved.src,
       'https://reels.findable.kr/site/reels/reel-14.mp4',
@@ -425,7 +455,7 @@ test('shipped manifest is the 13 live reels and resolves the public base', () =>
     );
     globalThis.__VITE_ENV__.VITE_GATEO_REELS_BASE_URL = 'https://media.gateo.kr/';
     assert.equal(
-      normalizeSocialReel(catalog.default.reels[0]).src,
+      normalizeSocialReel(sampleReel).src,
       'https://media.gateo.kr/site/reels/reel-14.mp4',
     );
   } finally {
@@ -438,14 +468,76 @@ test('shipped manifest is the 13 live reels and resolves the public base', () =>
       'utf8',
     ),
   );
-  const playlist = buildSocialReelPlaylist(generated.cards, catalog.default.reels, NOW);
+  const playlist = buildSocialReelPlaylist(generated.cards, catalog.default.reels, SHIPPED_NOW);
   assert.deepEqual(
     playlist.map((item) => item.campaignId),
-    SHIPPED_REEL_IDS,
+    SHIPPED_PLAYLIST_IDS,
   );
-  assert.equal(playlist[0].href, '/place/tour-126201');
+  assert.equal(playlist[0].campaignId, 'reel-17');
+  assert.equal(playlist[0].href, '/place/suncheon-bay-wetland');
+  assert.equal(playlist[0].placeName, '순천만습지');
   assert.equal(playlist[0].placeLabel, '이 여행지 보기');
   assert.match(playlist[0].creditText, /^출처: 국가유산청/);
+  assert.equal(playlist[1].campaignId, 'reel-16');
+  assert.equal(playlist[2].campaignId, 'reel-08');
+  assert.equal(playlist[2].href, '/place/hwaseong-fortress');
+});
+
+test('live reel cards and socialReels.json manifest stay in sync', () => {
+  const generated = JSON.parse(
+    fs.readFileSync(
+      fileURLToPath(new URL('../../src/pages/Social/data/socialLinks.generated.json', import.meta.url)),
+      'utf8',
+    ),
+  );
+  const audit = auditSocialReelsManifest(generated.cards, catalog.default.reels);
+  assert.equal(audit.ok, true, JSON.stringify(audit));
+  assert.deepEqual(audit.missingInManifest, []);
+  assert.deepEqual(audit.orphanInManifest, []);
+  assert.deepEqual(audit.mediaFilenameMismatches, []);
+  assert.ok(listLiveReelCampaignIds(generated.cards).length >= 2);
+});
+
+test('manifest media filenames match campaignId on shipped catalog', () => {
+  const media = auditSocialReelsManifestMediaFilenames(catalog.default.reels);
+  assert.equal(media.ok, true, formatSocialReelsMediaFilenameErrors(media.mediaFilenameMismatches));
+  assert.deepEqual(media.mediaFilenameMismatches, []);
+});
+
+test('manifest media filename mismatch fails audit', () => {
+  const media = auditSocialReelsManifestMediaFilenames([
+    {
+      campaignId: 'reel-17',
+      kind: 'mp4',
+      src: 'site/reels/reel-16.mp4',
+      poster: 'site/reels/reel-17.jpg',
+    },
+  ]);
+  assert.equal(media.ok, false);
+  assert.deepEqual(media.mediaFilenameMismatches, [
+    {
+      campaignId: 'reel-17',
+      field: 'src',
+      expected: 'reel-17.mp4',
+      actual: 'reel-16.mp4',
+    },
+  ]);
+});
+
+test('shipped playlist order matches visible cards that have mp4', () => {
+  const generated = JSON.parse(
+    fs.readFileSync(
+      fileURLToPath(new URL('../../src/pages/Social/data/socialLinks.generated.json', import.meta.url)),
+      'utf8',
+    ),
+  );
+  const playlist = buildSocialReelPlaylist(generated.cards, catalog.default.reels, SHIPPED_NOW);
+  const playlistIds = playlist.map((item) => item.campaignId);
+  const visibleWithReels = visibleSocialCards(generated.cards, false, SHIPPED_NOW).visible
+    .map((card) => card.campaignId)
+    .filter((id) => playlistIds.includes(id));
+  assert.deepEqual(playlistIds.slice(0, visibleWithReels.length), visibleWithReels);
+  assert.equal(playlistIds[0], orderSocialCards(generated.cards, SHIPPED_NOW)[0].campaignId);
 });
 
 test('playlist follows card order, keeps the first row, and prefixes 출처', () => {
@@ -485,7 +577,7 @@ test('playlist follows card order, keeps the first row, and prefixes 출처', ()
   assert.equal(playlist[0].reel.durationSec, 6);
 });
 
-test('playlist keeps live posted cards and drops unposted reels 12, 15, and 16', () => {
+test('playlist drops non-live reels and keeps the published reel-16 card', () => {
   const unposted = [
     placeCard('reel-12', 27, '가야고분군', 'gaya-tombs', 'draft'),
     placeCard('reel-15', 26, '미게시 15', 'unposted-15', 'unconfirmed'),
@@ -522,11 +614,12 @@ test('playlist keeps live posted cards and drops unposted reels 12, 15, and 16',
   );
   assert.deepEqual(
     published.map((item) => item.campaignId),
-    ['reel-14'],
+    ['reel-16', 'reel-14'],
   );
-  for (const id of ['reel-12', 'reel-15', 'reel-16']) {
+  for (const id of ['reel-12', 'reel-15']) {
     assert.equal(generated.cards.some((card) => card.campaignId === id), false);
   }
+  assert.equal(generated.cards.some((card) => card.campaignId === 'reel-16'), true);
 });
 
 test('flag off matches the pre-change /social HTML with reel data present', async () => {
@@ -597,6 +690,8 @@ test('player order, credit, place target, poster preload, and one video element'
   assert.equal(document.querySelector('[data-testid="social-reel-place-name"]').textContent, '새 릴스');
   assert.equal(document.querySelector('[data-testid="social-reel-place"]').textContent, '이 여행지 보기');
   assert.doesNotMatch(document.querySelector('[data-testid="social-reel-place"]').className, /\bh-12\b/);
+  assert.match(document.querySelector('[data-testid="social-reel-place"]').className, /min-h-6/);
+  assert.equal(chrome.querySelector('[aria-hidden="true"]'), null);
   assert.equal(document.querySelector('[data-testid="social-reel-place"]').getAttribute('href'), '/place/jeju-new');
   assert.equal(document.querySelector('[data-testid="social-reel-like"]'), null);
   assert.equal(document.querySelector('[data-testid="social-reel-comment"]'), null);
@@ -627,6 +722,47 @@ test('player order, credit, place target, poster preload, and one video element'
   assert.equal(document.querySelector('[data-testid="social-reel-mute"]').textContent, '소리 끄기');
   assert.equal(document.querySelector('[data-testid="social-reel-mute"]').getAttribute('data-muted'), 'false');
   assert.equal(video().muted, false);
+});
+
+test('지난 릴스 보기 and card tap open the player at the matching index', async () => {
+  globalThis.__VITE_ENV__.VITE_GATEO_SOCIAL_REELS = '1';
+  await render('/social?social_links=1', {
+    cards: orderedCards,
+    now: NOW,
+    reels: orderedReels,
+  });
+  await act(async () => {
+    document.querySelector('[data-testid="social-hero"] h2').click();
+  });
+  assert.equal(player().getAttribute('data-campaign'), 'reel-new');
+  await key('Escape');
+  assert.equal(player(), null);
+  await openPlayer();
+  assert.equal(player().getAttribute('data-campaign'), 'reel-new');
+  await key('Escape');
+  await act(async () => {
+    document.querySelector('[data-testid="social-card"] h3').click();
+  });
+  assert.equal(player().getAttribute('data-campaign'), 'reel-old');
+  await key('Escape');
+  await act(async () => {
+    document.querySelector('[data-testid="social-card-place-cta"]').click();
+  });
+  assert.equal(document.querySelector('[data-testid="place"]').textContent, 'place');
+});
+
+test('hero place CTA navigates instead of opening the player', async () => {
+  globalThis.__VITE_ENV__.VITE_GATEO_SOCIAL_REELS = '1';
+  await render('/social?social_links=1', {
+    cards: orderedCards,
+    now: NOW,
+    reels: orderedReels,
+  });
+  await act(async () => {
+    document.querySelector('[data-testid="social-hero"] [data-testid="social-card-place-cta"]').click();
+  });
+  assert.equal(player(), null);
+  assert.equal(document.querySelector('[data-testid="place"]').textContent, 'place');
 });
 
 test('swipe and keyboard move between reels and Esc closes', async () => {
@@ -852,7 +988,9 @@ test('reel like flag defaults off and the query param turns it on', () => {
   assert.equal(isGateoSocialLikesEnabled(''), false);
   assert.equal(isGateoSocialLikesEnabled('?social_reels=1'), false);
   assert.equal(isGateoSocialLikesEnabled('?social_likes=1'), true);
-  const catalogCredit = splitSocialReelCreditLines(catalog.default.reels[0].credit);
+  const catalogCredit = splitSocialReelCreditLines(
+    catalog.default.reels.find((reel) => reel.campaignId === 'reel-14').credit,
+  );
   assert.deepEqual(
     catalogCredit.map((line) => line.text),
   [

@@ -11,6 +11,7 @@ import { isGateoSiteSearchEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { EXPLORE_BADGE_REVIEW } from '../../../i18n/exploreUi.js';
 import { getPlaceUrlParam } from './formatUrlName.js';
 import { explorePlaceBlockInsertIndex } from './exploreFestivalSearchSuggestions.js';
+import { settleWithin } from './searchSettle.js';
 
 const MAX_REVIEW_HITS = 5;
 
@@ -116,11 +117,24 @@ export function buildExploreReviewSuggestionsFromPool(pool, query, opts = {}) {
   return hits.map((row) => reviewRowToExploreSuggestion(row, locale));
 }
 
+const REVIEW_POOL_TIMEOUT = Object.freeze({ reviewPoolTimedOut: true });
+
 async function loadExploreReviewSearchPool() {
   if (!reviewSearchPoolPromise) {
     reviewSearchPoolPromise = fetchEditorialReviewIndex(supabase, { limit: 500 }).catch(() => []);
   }
-  return reviewSearchPoolPromise;
+  const pool = await settleWithin(reviewSearchPoolPromise, 4000, REVIEW_POOL_TIMEOUT);
+  if (pool === REVIEW_POOL_TIMEOUT) {
+    const pending = reviewSearchPoolPromise;
+    reviewSearchPoolPromise = Promise.resolve([]);
+    pending
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length) reviewSearchPoolPromise = Promise.resolve(rows);
+      })
+      .catch(() => {});
+    return [];
+  }
+  return pool || [];
 }
 
 /**

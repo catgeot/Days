@@ -86,7 +86,9 @@ async function runMiddleware(path, ua) {
   return {
     passThrough: false,
     status: res.status,
+    location: res.headers.get('location'),
     xCrawlerMeta: res.headers.get('x-crawler-meta'),
+    xRobots: res.headers.get('x-robots-tag'),
     xSource: res.headers.get('x-crawler-meta-source'),
     robots: html.match(/<meta name="robots" content="([^"]+)"/i)?.[1] || null,
     canonical: html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1] || null,
@@ -97,7 +99,11 @@ async function runMiddleware(path, ua) {
 
 for (const path of PLACE_PATHS) {
   const out = await runMiddleware(path, GOOGLEBOT);
-  if (!out.passThrough) {
+  if (path.includes('this-slug-does-not-exist-zz')) {
+    assert.equal(out.status, 404, `${path} unknown place is 404`);
+    assert.ok(out.robots?.includes('noindex'), `${path} meta noindex`);
+    assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
+  } else if (!out.passThrough) {
     assert.notEqual(out.status, 404, `${path} crawler not 404`);
     assert.ok(!out.robots?.includes('noindex'), `${path} no noindex`);
   }
@@ -117,7 +123,9 @@ for (const path of EDITORIAL_PATHS) {
     assert.equal(out.canonical, `https://www.gateo.kr/blog/e/${LIVE_ONLY_SLUG}`);
     assert.ok(out.body.includes('빌드 후 새 글'), `${path} post title in html`);
   } else {
-    assert.equal(out.passThrough, true, `${path} unknown editorial passes through`);
+    assert.equal(out.status, 404, `${path} unknown editorial is 404`);
+    assert.ok(out.robots?.includes('noindex'), `${path} meta noindex`);
+    assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
   }
 }
 
@@ -285,8 +293,9 @@ for (const suffix of PLACE_TAB_SUFFIXES) {
 for (const suffix of ['/reviews', '/video', '/events']) {
   const path = `/place/this-slug-does-not-exist-zz${suffix}`;
   const out = await runMiddleware(path, GOOGLEBOT);
-  assert.equal(out.passThrough, true, `${path} unknown place passes through`);
-  assert.equal(isCrawlerSoft404Path(path), false, `${path} not a soft 404`);
+  assert.equal(out.status, 404, `${path} unknown place is 404`);
+  assert.ok(out.xRobots?.includes('noindex'), `${path} x-robots noindex`);
+  assert.equal(isCrawlerSoft404Path(path), true, `${path} confirmed missing place`);
 }
 
 for (const suffix of ['', '/reviews', '/video', '/events']) {
@@ -313,6 +322,22 @@ assert.deepEqual(enRootHead.canonicals, ['https://www.gateo.kr/place/paris?lang=
 const blog = await runMiddleware('/blog/e/paris-travelogue', GOOGLEBOT);
 assert.equal(headFields(blog.body).canonicals[0], 'https://www.gateo.kr/blog/e/paris-travelogue', 'blog canonical unchanged');
 
+const homeBot = await runMiddleware('/', GOOGLEBOT);
+assert.equal(homeBot.passThrough, false, 'home crawler injects');
+assert.equal(
+  headFields(homeBot.body).title,
+  'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문',
+  'home KO crawler title is brand-first',
+);
+const homeEnBot = await runMiddleware('/?lang=en', GOOGLEBOT);
+assert.equal(
+  headFields(homeEnBot.body).title,
+  'GATEO | Every destination in the world, the first door to start your trip',
+  'home EN crawler title is brand-first',
+);
+const exploreBot = await runMiddleware('/explore', GOOGLEBOT);
+assert.ok(/ \| GATEO$/.test(headFields(exploreBot.body).title), 'explore hub keeps suffix GATEO title');
+
 const WORLD_EVENT_SAMPLES = [
   '/world-events/vienna-staatsoper-season-2026',
   '/world-events/edinburgh-fringe-2026',
@@ -328,7 +353,7 @@ for (const path of WORLD_EVENT_SAMPLES) {
   const head = headFields(bot.body);
   assert.deepEqual(head.canonicals, [`https://www.gateo.kr${path}`], `${path} canonical`);
   assert.deepEqual(head.ogUrls, [`https://www.gateo.kr${path}`], `${path} og:url`);
-  assert.equal(head.title.includes('AI 도슨트와 함께하는 3D'), false, `${path} is not the home title`);
+  assert.equal(head.title.includes('세상의 모든 여행지'), false, `${path} is not the home title`);
 }
 const unknownEvent = await runMiddleware('/world-events/not-a-real-event', GOOGLEBOT);
 assert.equal(unknownEvent.passThrough, true, 'unknown world event passes through');

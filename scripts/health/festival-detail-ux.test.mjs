@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER } from '../../src/pages/Korea/lib/festivalDetailBottomSectionOrder.js';
+import {
+  FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER,
+  FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE,
+} from '../../src/pages/Korea/lib/festivalDetailBottomSectionOrder.js';
+import {
+  truncateFestivalNearbySightBlocks,
+  nearbySightsLayoutFromBlocks,
+} from '../../src/pages/Korea/lib/festivalNearbySights.js';
+import { hiddenOrdinaryNearbySightKeys } from '../../src/pages/Korea/lib/festivalNearbySightsCollapse.js';
 import {
   isTrustBarOverlayLocked,
   pushTrustBarOverlayLock,
@@ -30,14 +38,15 @@ function contrastRatio(rgbA, rgbB) {
 
 test('festival detail bottom section order SSOT', () => {
   assert.deepEqual(FESTIVAL_DETAIL_BOTTOM_SECTION_ORDER, [
-    'nearAttractions',
     'lodging',
     'packages',
+    'nearAttractions',
     'nearFood',
     'nearLeports',
     'nearCulture',
     'nearCourses',
   ]);
+  assert.equal(FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE, 5);
   const sheet = readFileSync(
     join(root, 'src/pages/Korea/FestivalDetailSheet.jsx'),
     'utf8',
@@ -213,4 +222,64 @@ test('trust bar hides under modal overlay lock', () => {
   assert.match(sheet, /FestivalHeroThumbStrip/);
   assert.match(sheet, /shouldShowFestivalNearbyListSection/);
   assert.match(sheet, /FestivalDetailPhotoFallback/);
+  const firstSummary = readFileSync(
+    join(root, 'src/pages/Korea/FestivalDetailFirstSummary.jsx'),
+    'utf8',
+  );
+  assert.match(firstSummary, /data-festival-lodging-jump/);
+  assert.match(sheet, /lodgingJumpLabel/);
+  assert.match(sheet, /data-festival-nearby-sights-expand/);
+  assert.match(sheet, /hiddenOrdinaryNearbyKeys/);
+  assert.match(sheet, /nearbySightsRemainMore/);
+  assert.match(sheet, /aria-controls=\{`nearby-bundle-panel-\$\{listId\}`\}/);
+  assert.match(sheet, /prefers-reduced-motion/);
+});
+
+test('bundle subheading rows stay visible when ordinary sights are collapsed', () => {
+  const sheet = readFileSync(
+    join(root, 'src/pages/Korea/FestivalDetailSheet.jsx'),
+    'utf8',
+  );
+  assert.match(sheet, /data-nearby-bundle-collapsed/);
+  assert.match(sheet, /aria-expanded/);
+  assert.match(sheet, /nearbyBundleCollapsed/);
+  assert.match(sheet, /hidden=\{!bundleOpen\}/);
+  const cards = readFileSync(
+    join(root, 'src/pages/Korea/components/FestivalNearbyCardsSection.jsx'),
+    'utf8',
+  );
+  assert.match(cards, /nearby-bundle-panel-\$\{bundleListId\}/);
+  assert.match(cards, /hidden[\s\S]*data-nearby-bundle-panel/);
+  const section = sheet.slice(
+    sheet.indexOf('data-festival-section="nearAttractions"'),
+    sheet.indexOf('data-festival-section="nearFood"'),
+  );
+  assert.match(section, /representativeNearbyGroups\.map/);
+  assert.match(section, /visibleNearbySightRows\.map/);
+  const rest = Array.from({ length: 8 }, (_, i) => ({ contentId: String(i + 1), name: `n${i}` }));
+  const hidden = hiddenOrdinaryNearbySightKeys(rest, 5);
+  assert.equal(hidden.size, 3);
+});
+
+test('festival nearby sights collapse keeps hidden rows in DOM', () => {
+  const blocks = [
+    { kind: 'spot', spot: { contentId: '1', name: 'A' } },
+    { kind: 'spot', spot: { contentId: '2', name: 'B' } },
+    { kind: 'heading', title: '팔경', listId: 'pal' },
+    { kind: 'spot', spot: { contentId: '3', name: 'C' } },
+    { kind: 'spot', spot: { contentId: '4', name: 'D' } },
+    { kind: 'spot', spot: { contentId: '5', name: 'E' } },
+    { kind: 'spot', spot: { contentId: '6', name: 'F' } },
+  ];
+  const { blocks: truncated, truncated: did, totalSpots } = truncateFestivalNearbySightBlocks(
+    blocks,
+    FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE,
+    false,
+  );
+  assert.equal(totalSpots, 6);
+  assert.equal(did, true);
+  assert.equal(truncated.filter((b) => b.kind === 'spot').length, 5);
+  const { groups, rest } = nearbySightsLayoutFromBlocks(blocks);
+  assert.ok(groups.some((g) => g.title === '팔경'));
+  assert.ok(rest.length >= 1);
 });

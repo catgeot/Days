@@ -1,4 +1,13 @@
-/** posted-links.md → social card rows. Does not read posted-log.md. */
+/**
+ * SSOT: `data/social/posted-links.md` (the markdown table only).
+ * `npm run build` runs sync-posted-links and rewrites socialLinks.generated.json.
+ * No network and no secrets. posted-log.md is not an input.
+ * New live rows belong inside the table (above the memo). The next production
+ * build picks up every table row: deduped by URL, dated on the KST calendar day.
+ * Card order is the latest KST post date of that 홍보번호.
+ * IG, FB, and YouTube each create or refresh a card. An X row is a cross-post
+ * unless that 홍보번호 has no IG, FB, or YouTube row — then the X row is the card.
+ */
 
 export const POSTED_LINKS_COLUMNS = [
   '게시일',
@@ -16,7 +25,7 @@ export const SOCIAL_LINKS_CARD_CAP = 30;
 const CAMPAIGN_ID_RE = /^(?:reel-\d+|fest-\d+)$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const PLACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
-const LIVE_CHANNELS = new Set(['IG', 'FB']);
+const LIVE_CHANNELS = new Set(['IG', 'FB', 'YT', 'YOUTUBE']);
 
 function splitTableRow(line) {
   const trimmed = String(line ?? '').trim();
@@ -42,6 +51,52 @@ function isRealDate(value) {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   );
+}
+
+const DATE_ONLY_RE = /^(\d{4})[-./](\d{2})[-./](\d{2})$/;
+const DATE_TIME_RE =
+  /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+
+function kstCalendarDay(date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value || '';
+  const month = parts.find((part) => part.type === 'month')?.value || '';
+  const day = parts.find((part) => part.type === 'day')?.value || '';
+  const iso = `${year}-${month}-${day}`;
+  return isRealDate(iso) ? iso : '';
+}
+
+/**
+ * Calendar day in Asia/Seoul.
+ * `YYYY-MM-DD` (also `.` or `/`) is already that day.
+ * A clock time with no zone is KST. `Z` or an explicit offset is converted to KST.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function postedOnKst(value) {
+  const raw = String(value ?? '').trim();
+  const dateOnly = DATE_ONLY_RE.exec(raw);
+  if (dateOnly) {
+    const iso = `${dateOnly[1]}-${dateOnly[2]}-${dateOnly[3]}`;
+    return isRealDate(iso) ? iso : '';
+  }
+  const timed = DATE_TIME_RE.exec(raw);
+  if (!timed) return '';
+  const [, year, month, day, hour, minute, second = '00', zone] = timed;
+  let offset = '+09:00';
+  if (zone === 'Z') offset = 'Z';
+  else if (zone) {
+    offset = zone.includes(':') ? zone : `${zone.slice(0, 3)}:${zone.slice(3)}`;
+  }
+  const iso = `${year}-${month}-${day}T${hour}:${minute}:${second}${offset === 'Z' ? 'Z' : offset}`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return kstCalendarDay(date);
 }
 
 /**
@@ -117,39 +172,43 @@ function classifyRow(row) {
   if (!cells || cells.length !== POSTED_LINKS_COLUMNS.length) {
     return { kind: 'skipped', line, reason: 'malformed' };
   }
-  const [postedOn, channelRaw, url, campaignId, targetRaw, title, region, statusRaw] = cells;
+  const [postedRaw, channelRaw, urlRaw, campaignRaw, targetRaw, title, region, statusRaw] = cells;
   const channel = String(channelRaw || '').trim().toUpperCase();
   const status = String(statusRaw || '').trim().toLowerCase();
-  if (channel === 'X') return { kind: 'excluded', line, reason: 'x' };
-  if (status === 'deleted') return { kind: 'excluded', line, reason: 'deleted' };
-  if (status === 'unconfirmed') return { kind: 'excluded', line, reason: 'unconfirmed' };
-  if (!LIVE_CHANNELS.has(channel)) return { kind: 'skipped', line, reason: 'bad-channel' };
-  if (status !== 'live') return { kind: 'skipped', line, reason: 'bad-status' };
-  if (!CAMPAIGN_ID_RE.test(String(campaignId || '').trim())) {
-    return { kind: 'skipped', line, reason: 'bad-campaign' };
+  const url = String(urlRaw || '').trim();
+  if (status === 'deleted') return { kind: 'excluded', line, reason: 'deleted', url };
+  if (status === 'unconfirmed') return { kind: 'excluded', line, reason: 'unconfirmed', url };
+  if (channel !== 'X' && !LIVE_CHANNELS.has(channel)) {
+    return { kind: 'skipped', line, reason: 'bad-channel' };
   }
-  if (!isRealDate(postedOn)) return { kind: 'skipped', line, reason: 'bad-date' };
+  if (status !== 'live') return { kind: 'skipped', line, reason: 'bad-status' };
+  const campaignId = String(campaignRaw || '').trim();
+  if (!CAMPAIGN_ID_RE.test(campaignId)) return { kind: 'skipped', line, reason: 'bad-campaign' };
+  const postedOn = postedOnKst(postedRaw);
+  if (!postedOn) return { kind: 'skipped', line, reason: 'bad-date' };
   if (!/^https?:\/\/\S+$/.test(url) || /[()\s]/.test(url)) {
     return { kind: 'skipped', line, reason: 'bad-url' };
   }
   const parsedTargets = parseSocialTargets(targetRaw);
   if (!parsedTargets.ok) return { kind: 'skipped', line, reason: 'bad-targets' };
   if (!String(title || '').trim()) return { kind: 'skipped', line, reason: 'missing-title' };
-  return {
-    kind: 'live',
+  const payload = {
     line,
+    url,
     postedOn,
     channel,
-    campaignId: String(campaignId).trim(),
+    campaignId,
     title: String(title).trim(),
     region: String(region || '').trim(),
     targets: parsedTargets.targets,
     targetKey: socialTargetKey(parsedTargets.targets),
   };
+  if (channel === 'X') return { kind: 'excluded', reason: 'x', ...payload };
+  return { kind: 'live', ...payload };
 }
 
 /**
- * Merge live IG/FB rows into one card per 홍보번호. Newest first, cap 30.
+ * One card per 홍보번호. Sort key is the latest KST post date, then campaignId.
  * @param {{ line: number, cells: string[] }[]} rows
  */
 export function buildSocialLinkCards(rows) {
@@ -157,20 +216,36 @@ export function buildSocialLinkCards(rows) {
   const excluded = [];
   /** @type {Map<string, ReturnType<typeof classifyRow>[]>} */
   const groups = new Map();
+  /** @type {ReturnType<typeof classifyRow>[]} */
+  const crossPosts = [];
+  const seenUrls = new Set();
 
   for (const row of rows) {
     const classified = classifyRow(row);
+    if (classified.url && seenUrls.has(classified.url)) {
+      skipped.push({ line: classified.line, reason: 'duplicate' });
+      continue;
+    }
+    if (classified.url) seenUrls.add(classified.url);
     if (classified.kind === 'skipped') {
       skipped.push({ line: classified.line, reason: classified.reason });
       continue;
     }
     if (classified.kind === 'excluded') {
       excluded.push({ line: classified.line, reason: classified.reason });
+      if (classified.reason === 'x' && classified.campaignId) crossPosts.push(classified);
       continue;
     }
     const list = groups.get(classified.campaignId) || [];
     list.push(classified);
     groups.set(classified.campaignId, list);
+  }
+
+  for (const cross of crossPosts) {
+    if (groups.has(cross.campaignId)) continue;
+    const list = groups.get(cross.campaignId) || [];
+    list.push(cross);
+    groups.set(cross.campaignId, list);
   }
 
   /** @type {object[]} */
@@ -197,6 +272,7 @@ export function buildSocialLinkCards(rows) {
       campaignId,
       status: 'live',
       firstPostedAt: byDate[0].postedOn,
+      latestPostedAt: latest.postedOn,
       title: latest.title,
       region,
       targets: latest.targets.map((target) => ({ ...target })),
@@ -205,7 +281,8 @@ export function buildSocialLinkCards(rows) {
 
   cards.sort(
     (a, b) =>
-      b.firstPostedAt.localeCompare(a.firstPostedAt) || b.campaignId.localeCompare(a.campaignId),
+      b.latestPostedAt.localeCompare(a.latestPostedAt) ||
+      b.campaignId.localeCompare(a.campaignId),
   );
 
   return {
@@ -320,6 +397,7 @@ export function enrichSocialCards(cards, catalog = {}) {
       campaignId: card.campaignId,
       ...(status ? { status } : {}),
       firstPostedAt: card.firstPostedAt,
+      latestPostedAt: card.latestPostedAt || card.firstPostedAt,
       title: card.title,
       region,
       photoUrl,

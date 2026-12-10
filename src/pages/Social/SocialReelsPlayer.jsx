@@ -211,11 +211,15 @@ function ReelVideo({ reel, active, muted, reduced, onEnded, videoRef }) {
   );
 }
 
-export default function SocialReelsPlayer({ playlist, onClose }) {
+export default function SocialReelsPlayer({ playlist, onClose, initialIndex = 0 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const likesEnabled = isGateoSocialLikesEnabled(location.search);
-  const [index, setIndex] = useState(0);
+  const startIndex = Math.min(
+    Math.max(Number(initialIndex) || 0, 0),
+    Math.max(playlist.length - 1, 0),
+  );
+  const [index, setIndex] = useState(startIndex);
   const [muted, setMuted] = useState(readSessionMuted);
   const [reduced, setReduced] = useState(readReducedMotion);
   const [dragPx, setDragPx] = useState(0);
@@ -237,6 +241,10 @@ export default function SocialReelsPlayer({ playlist, onClose }) {
   const item = playlist[safeIndex] || null;
   const nextItem = playlist[safeIndex + 1] || null;
   const idsKey = playlist.map((entry) => entry.campaignId).join('\n');
+
+  useEffect(() => {
+    setIndex(startIndex);
+  }, [startIndex, idsKey]);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -485,12 +493,13 @@ export default function SocialReelsPlayer({ playlist, onClose }) {
       data-campaign={item.campaignId}
       data-index={safeIndex}
       data-reduced-motion={reduced ? '1' : '0'}
-      className="fixed inset-0 z-[10050] bg-black text-white"
+      className="fixed inset-0 z-[10050] flex flex-col bg-black text-white xl:block"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
+      <div className="relative min-h-0 flex-1 xl:absolute xl:inset-0">
       <div
         ref={viewportRef}
         data-testid="social-reel-viewport"
@@ -592,45 +601,6 @@ export default function SocialReelsPlayer({ playlist, onClose }) {
         ) : null}
       </div>
 
-      {/* 1280: half of a full-height 9:16 frame is 28.125dvh, so this block stays in the left gutter. */}
-      <div
-        data-testid="social-reel-chrome"
-        className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 xl:inset-x-auto xl:bottom-4 xl:left-[max(1rem,calc(50%-min(50vw,28.125dvh)-22rem-0.75rem))] xl:w-[min(22rem,calc(50%-min(50vw,28.125dvh)-1.5rem))] xl:px-0 xl:pb-0 xl:pt-0"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[min(52%,14rem)] bg-gradient-to-t from-black/90 via-black/55 to-transparent xl:hidden"
-        />
-        <div className="relative max-w-[calc(100%-3.5rem)] xl:max-w-none">
-          {item.placeName ? (
-            <p
-              data-testid="social-reel-place-name"
-              className="inline-flex max-w-full break-keep rounded-full bg-black/45 px-2.5 py-1 text-sm font-semibold text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
-            >
-              {item.placeName}
-            </p>
-          ) : null}
-          <Link
-            to={item.href}
-            data-testid="social-reel-place"
-            className="mt-2 block w-fit text-[13px] font-medium text-white underline decoration-white/50 underline-offset-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-          >{item.placeLabel}</Link>
-          {creditLines.length ? (
-            <div
-              data-testid="social-reel-credit"
-              className="mt-2 space-y-0.5 break-keep text-[11px] leading-snug text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
-            >
-              {creditLines.map((line) => (
-                <span key={`${line.testId}:${line.text}`} data-testid={line.testId} className="block">
-                  {line.text}
-                </span>
-              ))}
-            </div>
-          ) : null}
-          <p className="mt-2 hidden text-xs text-white/70 xl:block">위아래 키로 옮겨요 · Esc로 닫아요</p>
-        </div>
-      </div>
-
       {toast ? (
         <p
           data-testid="social-reel-toast"
@@ -649,6 +619,42 @@ export default function SocialReelsPlayer({ playlist, onClose }) {
           className="pointer-events-none absolute h-px w-px opacity-0"
         />
       ) : null}
+      </div>
+
+      {/* 1280: half of a full-height 9:16 frame is 28.125dvh, so this block stays in the left gutter. */}
+      <div
+        data-testid="social-reel-chrome"
+        className="relative z-20 shrink-0 border-t border-white/10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 xl:absolute xl:inset-x-auto xl:bottom-4 xl:left-[max(1rem,calc(50%-min(50vw,28.125dvh)-22rem-0.75rem))] xl:w-[min(22rem,calc(50%-min(50vw,28.125dvh)-1.5rem))] xl:shrink xl:border-t-0 xl:px-0 xl:pb-0 xl:pt-0"
+      >
+        <div className="relative max-w-[calc(100%-3.5rem)] xl:max-w-none">
+          {item.placeName ? (
+            <p
+              data-testid="social-reel-place-name"
+              className="inline-flex max-w-full break-keep rounded-full bg-black/45 px-2.5 py-1 text-sm font-semibold text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+            >
+              {item.placeName}
+            </p>
+          ) : null}
+          <Link
+            to={item.href}
+            data-testid="social-reel-place"
+            className="mt-2 inline-flex min-h-6 items-center justify-center rounded-xl border border-white/30 bg-white/15 px-3.5 py-1.5 text-[13px] font-semibold text-white no-underline xl:mt-2 xl:inline-flex"
+          >{item.placeLabel}</Link>
+          {creditLines.length ? (
+            <div
+              data-testid="social-reel-credit"
+              className="mt-3 space-y-0.5 break-keep text-[11px] leading-snug text-white/85 xl:drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+            >
+              {creditLines.map((line) => (
+                <span key={`${line.testId}:${line.text}`} data-testid={line.testId} className="block">
+                  {line.text}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <p className="mt-2 hidden text-xs text-white/70 xl:block">위아래 키로 옮겨요 · Esc로 닫아요</p>
+        </div>
+      </div>
     </div>
   );
 }

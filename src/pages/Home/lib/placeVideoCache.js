@@ -1,4 +1,8 @@
 import { filterBlockedPlaceVideos } from '../../../../supabase/functions/_shared/videoBlocklist.mjs';
+import {
+  buildPlaceVideoRelevanceAnchor,
+  filterRelevantPlaceVideos,
+} from '../../../../supabase/functions/_shared/placeVideoRelevance.mjs';
 
 const METADATA_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** Empty `videos:[]` older than this is treated as cache miss (client may search again). */
@@ -41,13 +45,45 @@ export function stripYoutubeDisplayMetadata(videos) {
   });
 }
 
-/** Serve cached row videos with >30d metadata stripped (ToS), ids + GATEO fields kept. */
-export function placeVideosForClient(row) {
+/**
+ * Blocklist + optional place-anchor relevance on full video rows (Edge or cache).
+ * @param {unknown[]} videos
+ * @param {{
+ *   query?: string,
+ *   name?: string,
+ *   name_en?: string,
+ *   slug?: string,
+ *   searchKeys?: string[],
+ *   skipPlaceRelevance?: boolean,
+ * }} [relevance]
+ */
+export function filterPlaceVideoList(videos, relevance = {}) {
+  let list = filterBlockedPlaceVideos(Array.isArray(videos) ? videos : []);
+  if (relevance.skipPlaceRelevance) return list;
+  const query = String(relevance.query || '').trim();
+  if (query) {
+    const anchor = buildPlaceVideoRelevanceAnchor(query, {
+      slug: relevance.slug,
+      searchKeys: relevance.searchKeys,
+      extraAliases: [relevance.name, relevance.name_en].filter(Boolean),
+    });
+    list = filterRelevantPlaceVideos(list, anchor);
+  }
+  return list;
+}
+
+/**
+ * Serve cached row videos with >30d metadata stripped (ToS), ids + GATEO fields kept.
+ * @param {{ videos?: unknown, last_updated?: string | null }} row
+ * @param {{ query?: string, name?: string, name_en?: string }} [relevance]
+ */
+export function placeVideosForClient(row, relevance = {}) {
   const videos = Array.isArray(row?.videos) ? row.videos : [];
-  const base = !isMetadataExpired(row?.last_updated)
-    ? videos
-    : stripYoutubeDisplayMetadata(videos);
-  return filterBlockedPlaceVideos(base);
+  let list = filterPlaceVideoList(videos, relevance);
+  if (isMetadataExpired(row?.last_updated)) {
+    list = stripYoutubeDisplayMetadata(list);
+  }
+  return list;
 }
 
 export function shouldRefreshPlaceVideoCache(row, now = Date.now()) {

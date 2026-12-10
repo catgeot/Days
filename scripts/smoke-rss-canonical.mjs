@@ -83,8 +83,8 @@ assert(koLinks.includes(tokyoGalleryKo), 'rss.xml tokyo gallery KO canonical URL
 assert(enLinks.includes(tokyoGalleryEn), 'rss-en.xml tokyo gallery EN canonical URL');
 
 assert(
-  rssEn.includes('AI Docent 3D World Travel') &&
-    rssEn.includes('<description>Plan and record your travels'),
+  rssEn.includes('Every destination in the world, the first door to start your trip') &&
+    rssEn.includes('<description>Discover festivals and sights worldwide'),
   'rss-en.xml channel title and description are English',
 );
 assert(rssKo.includes('English</a>'), 'rss.xml bilingual item links to EN gallery');

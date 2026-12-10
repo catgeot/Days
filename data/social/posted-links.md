@@ -1,6 +1,6 @@
 # 소셜 연결 페이지(`/social`)용 게시 링크 기록
 
-2026-11-27 사이트 기획 확정. 설계안은 `planning/site/2026-11-27-social-link-page.md`예요. `posted-log.md`는 그대로 두고, 정기 IG·FB 루틴이 게시 뒤에 이 파일에 한 줄씩 덧붙여요.
+2026-11-27 사이트 기획 확정. 설계안은 `planning/site/2026-11-27-social-link-page.md`예요. `posted-log.md`는 그대로 두고, 이 표가 `/social` 카드의 원본이에요. 새 게시는 표 안에 한 줄로 넣어요(표 아래 메모 뒤에 쓰면 빌드가 읽지 않아요). `npm run build`가 `scripts/social/sync-posted-links.mjs`로 카드를 다시 만들어요. 외부 API는 쓰지 않아요. 카드 순서는 홍보번호의 가장 최근 게시일(한국 시간 달력)이에요. IG·FB·YouTube가 카드를 만들고, 그 채널이 없는 홍보번호만 X 행으로 만들어요.
 
 | 게시일 | 채널 | 게시 URL | 홍보번호 | 대상 | 표시 이름 | 지역 | 상태 |
 |---|---|---|---|---|---|---|---|
@@ -43,6 +43,12 @@
 | 2026-11-23 | FB | https://www.facebook.com/reel/2134426237214130 | reel-13 | place:tour-126369 | 순천 선암사 | 전남 순천 | live |
 | 2026-11-27 | IG | https://www.instagram.com/gateo_travel/reel/DgOtqxEO6l8/ | reel-14 | place:tour-126201 | 영주 소수서원 | 경북 영주 | live |
 | 2026-11-27 | FB | https://www.facebook.com/reel/2233533067581218 | reel-14 | place:tour-126201 | 영주 소수서원 | 경북 영주 | live |
+| 2026-11-30 | IG | https://www.instagram.com/gateo_travel/reel/DgWbkO6p2D2/ | reel-08 | place:hwaseong-fortress | 수원 화성 | 경기 수원 | live |
+| 2026-12-02 | IG | https://www.gateo.kr/?utm_source=instagram&utm_medium=social&utm_campaign=reel-16 | reel-16 | place:saha-dadaepo-beach | 다대포해수욕장 | 부산 사하 | live |
+| 2026-12-02 | IG | https://www.instagram.com/gateo_travel/reel/DgbmYmIB1WQ/ | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
+| 2026-12-02 | FB | https://www.facebook.com/reel/1827672411852831 | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
+| 2026-12-04 | IG | https://www.instagram.com/gateo_travel/reel/DgguVB9CJ6L/ | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
+| 2026-12-04 | FB | https://www.facebook.com/reel/1819886912606549 | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 
@@ -50,3 +56,4 @@
 - 2026-11-11 07:21 릴스 06 예전 글 삭제(새 글 유지): X `https://x.com/gateo_travel/status/2118537708033470652`(페이지 없음·API Not Found) · IG `https://www.instagram.com/gateo_travel/reel/DfWDytnEosZ/`(프로필로 이동) · FB `https://www.facebook.com/reel/1532475883273715`(콘텐츠 이용 불가).
 - 2026-11-18 16:1x 09 조선왕릉 FB 원글 `https://www.facebook.com/reel/1687163589704145/` 삭제(새 글 `https://www.facebook.com/reel/1175946778195543/` 유지). `posted-log.md` 줄 39는 이 삭제 기록이라 표 행으로 넣지 않았어요.
 - 2026-11-18 16:1x 11 한국의 갯벌 FB 첫 댓글 `https://www.facebook.com/reel/1682361926726421/?comment_id=1479616057451055`. `posted-log.md` 줄 40은 댓글 기록이라 표 행으로 넣지 않았어요.
+- 2026-12-02 reel-16 부산 다대포. 채널 글의 퍼머링크는 이 저장소에 없어서, 표의 게시 URL은 그 편 캠페인 링크예요. 장소는 `place:saha-dadaepo-beach`.
