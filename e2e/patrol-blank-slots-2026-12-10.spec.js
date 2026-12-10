@@ -141,6 +141,8 @@ const SOKCHO_GALLERY = [{
     { id: 'g6', width: 400, height: 480, urls: { regular: 'https://images.unsplash.com/sokcho-6', small: 'https://images.unsplash.com/sokcho-6?s' } },
     { id: 'g7', width: 400, height: 360, urls: { regular: 'https://images.unsplash.com/sokcho-7', small: 'https://images.unsplash.com/sokcho-7?s' } },
     { id: 'g8', width: 400, height: 440, urls: { regular: 'https://images.unsplash.com/sokcho-8', small: 'https://images.unsplash.com/sokcho-8?s' } },
+    { id: 'g-fail-404', width: 400, height: 400, urls: { regular: 'https://images.unsplash.com/sokcho-fail-404', small: 'https://images.unsplash.com/sokcho-fail-404?s' } },
+    { id: 'g-fail-stall', width: 400, height: 520, urls: { regular: 'https://images.unsplash.com/sokcho-fail-stall', small: 'https://images.unsplash.com/sokcho-fail-stall?s' } },
   ],
 }];
 
@@ -159,6 +161,15 @@ async function installSokchoGalleryMocks(page) {
   });
   await page.route('**/*', async (route) => {
     if (route.request().resourceType() === 'image') {
+      const url = route.request().url();
+      if (url.includes('sokcho-fail-404')) {
+        await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing' });
+        return;
+      }
+      if (url.includes('sokcho-fail-stall')) {
+        await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+        return;
+      }
       await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
       return;
     }
@@ -194,6 +205,51 @@ async function installSokchoGalleryMocks(page) {
     }
     await route.continue();
   });
+}
+
+async function scrollGalleryToBottom(page) {
+  const scroller = page.locator('[data-place-gallery-scroll]');
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await page.waitForTimeout(150);
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+}
+
+async function assertGalleryNoEmptyTilesAboveRefresh(page) {
+  await page.waitForFunction(() => {
+    const tileIsEmpty = (tile) => {
+      const rect = tile.getBoundingClientRect();
+      if (rect.height < 8 || rect.width < 8) return false;
+      const img = tile.querySelector('img[alt^="place-img"]');
+      if (!img) return true;
+      const decoded = img.complete && img.naturalWidth > 0;
+      const opacity = parseFloat(getComputedStyle(img).opacity || '1');
+      return !(decoded && opacity > 0.5);
+    };
+    const grid = document.querySelector('[data-place-gallery-photo-grid]');
+    if (!grid) return false;
+    const refresh = [...grid.querySelectorAll('button')].find((btn) =>
+      /더 많은 사진/.test(btn.textContent || ''),
+    );
+    const tiles = [...grid.querySelectorAll('[data-place-gallery-grid-tile]')];
+    const paintedTiles = tiles.filter((tile) => {
+      const rect = tile.getBoundingClientRect();
+      return rect.height >= 8 && rect.width >= 8;
+    });
+    if (paintedTiles.some((tile) => tileIsEmpty(tile))) return false;
+    if (refresh) {
+      const refreshRect = refresh.getBoundingClientRect();
+      const aboveRefresh = paintedTiles.filter((tile) => {
+        const rect = tile.getBoundingClientRect();
+        return rect.bottom <= refreshRect.top + 2 && rect.height >= 8;
+      });
+      if (aboveRefresh.some((tile) => tileIsEmpty(tile))) return false;
+    }
+    return true;
+  }, null, { timeout: 2_000 });
 }
 
 async function assertGalleryOnScreenTilesDecoded(page) {
@@ -260,4 +316,24 @@ test.describe('patrol blank slots 2026-12-10', () => {
     await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
     await assertGalleryOnScreenTilesDecoded(page);
   });
+
+  for (const viewport of [
+    { width: 390, height: 844, label: '390' },
+    { width: 1280, height: 900, label: '1280' },
+  ]) {
+    test(`place sokcho mock — bottom scroll +6s no empty tiles (incl. fail image) @${viewport.label}`, async ({
+      page,
+    }) => {
+      await installSokchoGalleryMocks(page);
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
+      await expect(
+        page.locator('[data-place-gallery-scroll] img[alt^="place-img"]').first(),
+      ).toBeVisible({ timeout: 90_000 });
+      await scrollGalleryToBottom(page);
+      await page.waitForTimeout(6_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
+    });
+  }
 });

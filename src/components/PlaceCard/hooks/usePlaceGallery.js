@@ -1834,9 +1834,18 @@ export const usePlaceGallery = (locationSource, options = {}) => {
 
   /** 깨진 이미지 — 세션 캐시만 갱신 (DB 영구삭제 아님) */
   const handleDropBrokenImage = useCallback((imageToDrop) => {
-    if (!imageToDrop?.id) return;
-    const newStorage = allImagesRef.current.filter((img) => img.id !== imageToDrop.id);
+    if (!imageToDrop) return;
+    const dropUrl = imageToDrop.urls?.small || imageToDrop.urls?.regular || '';
+    const newStorage = allImagesRef.current.filter((img) => {
+      if (imageToDrop.id && img.id === imageToDrop.id) return false;
+      if (!imageToDrop.id && dropUrl) {
+        const imgUrl = img.urls?.small || img.urls?.regular || '';
+        return imgUrl !== dropUrl;
+      }
+      return true;
+    });
     if (newStorage.length === allImagesRef.current.length) return;
+    console.warn('⚠️ gallery image dropped from session view', imageToDrop.id || dropUrl);
     allImagesRef.current = newStorage;
     const view = syncGalleryViewFromStorage();
     if (selectedImg?.id === imageToDrop.id) {

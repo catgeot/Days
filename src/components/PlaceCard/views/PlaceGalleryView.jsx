@@ -134,7 +134,11 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   photoCreditLocale,
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [dropped, setDropped] = useState(false);
+  const droppedRef = useRef(false);
   const [loadForced, setLoadForced] = useState(() => eager);
+  const loadForcedRef = useRef(loadForced);
+  loadForcedRef.current = loadForced;
   const paintedRef = useRef(false);
   const tileRef = useRef(null);
   const imgElRef = useRef(null);
@@ -168,6 +172,9 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   }, [markPainted]);
 
   const settleBroken = useCallback(() => {
+    if (droppedRef.current) return;
+    droppedRef.current = true;
+    setDropped(true);
     markPainted();
     onBrokenRef.current?.(imgPropRef.current);
   }, [markPainted]);
@@ -176,6 +183,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   // 목록 드롭은 onError·(hang 후)확정 깨짐만 — lazy 미시작 complete/0폭 오탐 금지.
   useEffect(() => {
     setLoaded(false);
+    droppedRef.current = false;
+    setDropped(false);
     setLoadForced(eager);
     paintedRef.current = false;
     if (!src) {
@@ -186,8 +195,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
     const syncFromElement = () => {
       const el = imgElRef.current;
       if (!el || paintedRef.current) return;
-      // 성공 decode만 즉시 반영. complete+0폭은 lazy/미시작일 수 있어 드롭하지 않음.
       if (el.complete && el.naturalWidth > 0) settleLoaded();
+      else if (loadForcedRef.current && el.complete && el.naturalWidth === 0) settleBroken();
     };
 
     const raf = window.requestAnimationFrame(syncFromElement);
@@ -198,7 +207,12 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         settleLoaded();
         return;
       }
-      if (tileVisibleInGalleryScroller(tileRef.current)) settleBroken();
+      const forced = loadForcedRef.current;
+      if (forced && el?.complete && el.naturalWidth === 0) {
+        settleBroken();
+        return;
+      }
+      if (forced && tileVisibleInGalleryScroller(tileRef.current)) settleBroken();
     }, TILE_LOAD_HANG_MS);
 
     return () => {
@@ -238,7 +252,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
     }
   }, [eager, src]);
 
-  if (!src) return null;
+  if (!src || dropped) return null;
 
   if (!loadForced) {
     return (
@@ -253,6 +267,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   return (
     <div
       ref={tileRef}
+      data-place-gallery-grid-tile=""
+      data-gallery-tile-loaded={loaded ? 'true' : 'false'}
       onClick={(e) => {
         if (longPress.consumeClickSuppression()) {
           e.preventDefault();

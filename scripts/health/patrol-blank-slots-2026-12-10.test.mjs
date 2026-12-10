@@ -31,4 +31,7 @@ test('place gallery grid — scrollport visibility + eager band for masonry lazy
   assert.match(gallery, /resolveListImageUrl/);
   assert.match(gallery, /data-place-gallery-scroll/);
   assert.match(gallery, /IntersectionObserver/);
+  assert.match(gallery, /data-place-gallery-grid-tile/);
+  assert.match(gallery, /droppedRef/);
+  assert.match(gallery, /loadForcedRef\.current && el\.complete && el\.naturalWidth === 0/);
 });
