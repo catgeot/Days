@@ -11,6 +11,7 @@ export default function PlaceGalleryScrollEditorialColumn({
   location,
   mountInGallery,
   photoGrid,
+  photoGridPending = null,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
@@ -48,7 +49,7 @@ export default function PlaceGalleryScrollEditorialColumn({
         isLoading={travelogue.isLoading}
         travelogueCountHint={travelogue.travelogueCountHint}
       />
-      {photoGridReady ? photoGrid : null}
+      {photoGridReady ? photoGrid : photoGridPending}
     </>
   );
 }

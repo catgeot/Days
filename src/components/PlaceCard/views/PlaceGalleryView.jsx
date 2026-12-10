@@ -1083,6 +1083,23 @@ const PlaceGalleryView = React.memo(({
     [hasMonthlyReason, curationOverview, fixedOverview, overviewQuery, localeNotices],
   );
   const hasPlaceOverview = Boolean(curationOverview || fixedOverview);
+  const photoGridPendingReserve = (
+    <div
+      className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
+      data-place-gallery-photo-grid=""
+      aria-hidden="true"
+    >
+      <div className="columns-2 gap-4 space-y-4">
+        {[...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
+          <div
+            key={i}
+            className={GALLERY_SKELETON_TILE_CLASS}
+            style={{ animationDelay: `${i * 90}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
   const { mountInGallery, isLg } = usePlaceDesktopLeftInfoLayout();
 
   const photoCaption = useMemo(
@@ -1629,6 +1646,7 @@ const PlaceGalleryView = React.memo(({
               <PlaceGalleryScrollEditorialColumn
                 location={location}
                 mountInGallery={mountInGallery}
+                photoGridPending={photoGridPendingReserve}
                 photoGrid={(
                   <div
                     className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
