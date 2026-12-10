@@ -84,5 +84,6 @@ test('gallery column order and tile aspect reserve (12/5 owner: stories above ph
   const scrollColumn = gallery.slice(gallery.indexOf('data-place-gallery-scroll'));
   assert.match(scrollColumn, /computePlaceGalleryPhotoGridReady|PlaceGalleryScrollEditorialColumn/);
   assert.match(scrollColumn, /data-place-gallery-photo-grid/);
-  assert.match(scrollColumn, /\{showLoadingChrome && <GalleryLoadingChrome \/>/);
+  assert.match(scrollColumn, /data-place-gallery-photo-grid-scroll-reserve/);
+  assert.match(scrollColumn, /photoGridReady && showLoadingChrome/);
 });
