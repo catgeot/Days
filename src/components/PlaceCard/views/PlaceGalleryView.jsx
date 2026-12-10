@@ -21,7 +21,6 @@ import {
   placeGalleryScrollToRestore,
   rememberPlaceGalleryScroll,
   scheduleOneGalleryScrollRealignAfterImages,
-  attachGalleryStoriesScrollCompensation,
   snapshotScrollBeforeOverlay,
 } from '../common/placeScrollMemory';
 import { usePlaceMediaScrollToTop } from '../common/usePlaceMediaScrollToTop';
@@ -408,7 +407,6 @@ const PlaceGalleryView = React.memo(({
   const crosslinkWorldEventsRail = isPlaceCrosslinkWorldEventsRailEnabled();
   const fullScreenContainerRef = useRef(null);
   const scrollContainerRef = useRef(null);
-  const galleryTilesRegionRef = useRef(null);
   const lightboxRootRef = useRef(null);
   const mobileSwipeStartRef = useRef(null);
   const suppressMobileTapRef = useRef(false);
@@ -751,14 +749,6 @@ const PlaceGalleryView = React.memo(({
       setGalleryVisuallyReady(true);
     }
   }, [paintedCount, paintTarget]);
-
-  useLayoutEffect(() => {
-    if (!isPaintPending && !showInitialSkeleton) return undefined;
-    return attachGalleryStoriesScrollCompensation(
-      scrollContainerRef.current,
-      galleryTilesRegionRef.current,
-    );
-  }, [isPaintPending, showInitialSkeleton, galleryPlaceKey, images.length]);
 
   /** decode/onLoad 누락 시 스피너·버튼 숨김이 고착되지 않게 (타일 hang 6s보다 짧게) */
   useEffect(() => {
@@ -1631,8 +1621,14 @@ const PlaceGalleryView = React.memo(({
               />
             ) : null}
 
+            <VisitStoriesProvider location={location}>
+              {mountInGallery ? (
+                <PlaceGalleryFactsAndStories location={location} />
+              ) : null}
+              <PlaceEditorialTravelogueCard location={location} />
+            </VisitStoriesProvider>
+
             <div
-              ref={galleryTilesRegionRef}
               className={`${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
             >
               {showLoadingChrome && <GalleryLoadingChrome />}
@@ -1742,13 +1738,6 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
             </div>
-
-            <VisitStoriesProvider location={location}>
-              {mountInGallery ? (
-                <PlaceGalleryFactsAndStories location={location} />
-              ) : null}
-              <PlaceEditorialTravelogueCard location={location} />
-            </VisitStoriesProvider>
           </div>
         </div>
       {selectedImg && shouldPortalLightbox

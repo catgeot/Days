@@ -401,51 +401,59 @@ async function installLayoutShiftObserver(page) {
   });
 }
 
-async function readGalleryStoriesAnchor(page) {
+async function readGalleryColumnEditorialOrder(page) {
   return page.evaluate(() => {
     const scroller = document.querySelector('[data-place-gallery-scroll]');
-    if (!scroller) return null;
-    const stories =
-      scroller.querySelector('[data-visit-stories]')
-      || scroller.querySelector('[data-visit-stories-loading="true"]');
-    if (!stories) return null;
-    const scRect = scroller.getBoundingClientRect();
-    const stRect = stories.getBoundingClientRect();
+    if (!scroller) return { ok: false, reason: 'no-scroller' };
+
+    const pick = (...selectors) => {
+      for (const selector of selectors) {
+        const node = scroller.querySelector(selector);
+        if (node) return node;
+      }
+      return null;
+    };
+
+    const stories = pick('[data-visit-stories]', '[data-visit-stories-loading="true"]');
+    const travelogue = pick(
+      '[data-place-travelogue-card]',
+      '[data-place-travelogue-loading="true"]',
+      '[data-place-travelogue-skeleton]',
+    );
+    const galleryAnchor = pick(
+      '[data-place-gallery-loading-status]',
+      'img[alt^="place-img"]',
+      '.columns-2',
+    );
+
+    if (!stories || !travelogue || !galleryAnchor) {
+      return {
+        ok: false,
+        reason: 'missing-section',
+        hasStories: Boolean(stories),
+        hasTravelogue: Boolean(travelogue),
+        hasGalleryAnchor: Boolean(galleryAnchor),
+      };
+    }
+
+    const top = (el) => el.getBoundingClientRect().top;
+    const storiesTop = top(stories);
+    const travelogueTop = top(travelogue);
+    const galleryTop = top(galleryAnchor);
+
     return {
-      storiesTop: Math.round(stRect.top),
-      inViewport: stRect.top >= scRect.top && stRect.top <= scRect.bottom - 48,
+      ok: storiesTop < travelogueTop && travelogueTop < galleryTop,
+      storiesTop: Math.round(storiesTop),
+      travelogueTop: Math.round(travelogueTop),
+      galleryTop: Math.round(galleryTop),
     };
   });
 }
 
-async function scrollGalleryStoriesIntoView(page) {
-  await page.evaluate(() => {
-    const scroller = document.querySelector('[data-place-gallery-scroll]');
-    if (!scroller) return;
-    const stories =
-      scroller.querySelector('[data-visit-stories]')
-      || scroller.querySelector('[data-visit-stories-loading="true"]');
-    if (!stories) return;
-    const scRect = scroller.getBoundingClientRect();
-    const stRect = stories.getBoundingClientRect();
-    const delta = stRect.top - scRect.top - 80;
-    scroller.scrollTop += Math.max(0, delta);
-  });
-}
-
-async function waitForGalleryGridImagesDecoded(page, minCount = 2) {
-  await page.waitForFunction(
-    (needed) => {
-      const imgs = [
-        ...document.querySelectorAll('[data-place-gallery-scroll] img[alt^="place-img"]'),
-      ];
-      if (imgs.length < needed) return false;
-      const painted = imgs.filter((img) => img.complete && img.naturalWidth > 0);
-      return painted.length >= needed;
-    },
-    minCount,
-    { timeout: 70_000 },
-  );
+async function expectGalleryColumnEditorialOrder(page) {
+  const order = await readGalleryColumnEditorialOrder(page);
+  expect(order.ok, JSON.stringify(order)).toBe(true);
+  return order;
 }
 
 async function installDelayedPlaceMocks(page, {
@@ -839,9 +847,10 @@ test.describe('place visit story cards', () => {
     const REVIEW_DELAY_MS = 2_800;
     const REPORT_DELAY_MS = 3_400;
     const GALLERY_DELAY_MS = 600;
-    const SAMPLE_TOTAL_MS = 9_500;
+    const SAMPLE_TOTAL_MS = 12_500;
+    const SAMPLE_INTERVAL_MS = 120;
     const MAX_LOADER_SHIFT_PX = 28;
-    const MAX_TILE_SHIFT_PX = 32;
+    const MAX_TILE_SHIFT_PX = 0;
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await seedPlaceReviewCountHint(page, 'prague', 1);
@@ -856,13 +865,15 @@ test.describe('place visit story cards', () => {
     const seriesPromise = captureGalleryLayoutDuringNavigation(
       page,
       '/place/prague?lang=ko',
-      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+      { intervalMs: SAMPLE_INTERVAL_MS, durationMs: SAMPLE_TOTAL_MS },
     );
 
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
-
     await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toBeVisible({ timeout: 15_000 });
     await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 15_000 });
+
+    const series = await seriesPromise;
+    expect(series.length).toBeGreaterThan(20);
 
     const layout = await page.evaluate(() => {
       const overview = document.querySelector('[data-place-overview-scroll]');
@@ -874,9 +885,6 @@ test.describe('place visit story cards', () => {
       };
     });
     expect(layout.flagOffLiveColumn).toBe(true);
-
-    const series = await seriesPromise;
-    expect(series.length).toBeGreaterThan(20);
 
     const loaderShift = maxTopRange(series, 'loaderTop');
     const tileShift = maxTopRange(series, 'tileTop');
@@ -894,6 +902,7 @@ test.describe('place visit story cards', () => {
     await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toHaveCount(0, { timeout: 45_000 });
     await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
     await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
     if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
       await page.screenshot({
@@ -910,6 +919,7 @@ test.describe('place visit story cards', () => {
     const GALLERY_DELAY_MS = 600;
     const SAMPLE_TOTAL_MS = 8_500;
     const MAX_LOADER_SHIFT_PX = 28;
+    const MAX_TILE_SHIFT_PX = 0;
 
     await page.setViewportSize({ width: 390, height: 844 });
     await seedPlaceReviewCountHint(page, 'prague', 1);
@@ -929,6 +939,7 @@ test.describe('place visit story cards', () => {
 
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
     await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
     if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
       await page.screenshot({
@@ -939,15 +950,20 @@ test.describe('place visit story cards', () => {
 
     const series = await seriesPromise;
     const loaderShift = maxTopRange(series, 'loaderTop');
+    const tileShift = maxTopRange(series, 'tileTop');
     expect(loaderShift).not.toBeNull();
     expect(loaderShift).toBeLessThanOrEqual(MAX_LOADER_SHIFT_PX);
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_TILE_SHIFT_PX);
+    }
 
     testInfo.annotations.push({
       type: 'layout-metrics',
-      description: `390-live loaderTop range=${loaderShift}px`,
+      description: `390-live loaderTop range=${loaderShift}px tileTop range=${tileShift ?? 'n/a'}px`,
     });
 
     await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
     if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1') {
       await page.screenshot({
@@ -1405,10 +1421,10 @@ test.describe('place visit story cards', () => {
     });
   });
 
-  test('프라하 390 — 갤러리 decode 전 다녀온 이야기 고정(지연 이미지·모킹)', async ({ page }, testInfo) => {
+  test('프라하 390 — 갤러리 열 순서: 다녀온 이야기 → 기행문 → 사진(모킹)', async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     const IMAGE_DELAY_MS = 4_500;
-    const MAX_STORIES_TOP_SHIFT_PX = 30;
+    const MAX_TILE_SHIFT_PX = 0;
     const MAX_SCENARIO_CLS = 0.1;
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1425,76 +1441,83 @@ test.describe('place visit story cards', () => {
     });
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
-    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: 9_000 },
+    );
+
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
     await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
-    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
-    await scrollGalleryStoriesIntoView(page);
-    const beforeAnchor = await readGalleryStoriesAnchor(page);
-    expect(beforeAnchor?.inViewport).toBe(true);
+    const series = await seriesPromise;
+    const tileShift = maxTopRange(series, 'tileTop');
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_TILE_SHIFT_PX);
+    }
 
-    await waitForGalleryGridImagesDecoded(page, 2);
-    await page.waitForTimeout(350);
-
-    const afterAnchor = await readGalleryStoriesAnchor(page);
-    expect(afterAnchor?.inViewport).toBe(true);
-    expect(Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0)))
-      .toBeLessThanOrEqual(MAX_STORIES_TOP_SHIFT_PX);
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
     const cls = await page.evaluate(() => Number(window.__gateoCls) || 0);
     expect(cls).toBeLessThan(MAX_SCENARIO_CLS);
 
     testInfo.annotations.push({
       type: 'layout-metrics',
-      description: `prague-390-stories-before-decode topShift=${Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0))}px cls=${cls.toFixed(4)}`,
+      description: `prague-390-column-order tileTop range=${tileShift ?? 'n/a'}px cls=${cls.toFixed(4)}`,
     });
   });
 
-  test('타지마할 1280 — 갤러리 decode 전 다녀온 이야기 고정(지연 이미지·모킹)', async ({ page }, testInfo) => {
+  test('프라하 1280 — 갤러리 열 순서: 다녀온 이야기 → 기행문 → 사진(모킹)', async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     const IMAGE_DELAY_MS = 4_500;
-    const MAX_STORIES_TOP_SHIFT_PX = 30;
+    const MAX_TILE_SHIFT_PX = 0;
     const MAX_SCENARIO_CLS = 0.1;
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await clearPlaceCountCaches(page);
     await installLayoutShiftObserver(page);
-    await seedPlaceReviewCountHint(page, 'taj-mahal', 1);
-    await seedPlaceTravelogueCountHint(page, 'taj-mahal', 1);
+    await seedPlaceReviewCountHint(page, 'prague', 1);
+    await seedPlaceTravelogueCountHint(page, 'prague', 1);
     await installDelayedPlaceMocks(page, {
       reviewDelayMs: 2_600,
       reportDelayMs: 3_200,
       galleryDelayMs: 500,
       imageDelayMs: IMAGE_DELAY_MS,
-      galleryRow: TAJ_GALLERY_MANY_ROW,
-      emptyReviewSlugs: [],
+      galleryRow: PRAGUE_GALLERY_MANY_ROW,
     });
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
-    await page.goto('/place/taj-mahal?lang=ko', { waitUntil: 'domcontentloaded' });
+    const seriesPromise = captureGalleryLayoutDuringNavigation(
+      page,
+      '/place/prague?lang=ko',
+      { intervalMs: 150, durationMs: 9_500 },
+    );
+
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
     await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
-    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
-    await scrollGalleryStoriesIntoView(page);
-    const beforeAnchor = await readGalleryStoriesAnchor(page);
-    expect(beforeAnchor?.inViewport).toBe(true);
+    const series = await seriesPromise;
+    const tileShift = maxTopRange(series, 'tileTop');
+    if (tileShift != null) {
+      expect(tileShift).toBeLessThanOrEqual(MAX_TILE_SHIFT_PX);
+    }
 
-    await waitForGalleryGridImagesDecoded(page, 2);
-    await page.waitForTimeout(350);
-
-    const afterAnchor = await readGalleryStoriesAnchor(page);
-    expect(afterAnchor?.inViewport).toBe(true);
-    expect(Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0)))
-      .toBeLessThanOrEqual(MAX_STORIES_TOP_SHIFT_PX);
+    await expect(galleryScroll.locator('[data-visit-story-kind="review"]').first()).toBeVisible({ timeout: 45_000 });
+    await expect(galleryScroll.locator('[data-place-travelogue-card]:not([data-place-travelogue-loading])')).toBeVisible({ timeout: 45_000 });
+    await expectGalleryColumnEditorialOrder(page);
 
     const cls = await page.evaluate(() => Number(window.__gateoCls) || 0);
     expect(cls).toBeLessThan(MAX_SCENARIO_CLS);
 
     testInfo.annotations.push({
       type: 'layout-metrics',
-      description: `taj-mahal-1280-stories-before-decode topShift=${Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0))}px cls=${cls.toFixed(4)}`,
+      description: `prague-1280-column-order tileTop range=${tileShift ?? 'n/a'}px cls=${cls.toFixed(4)}`,
     });
   });
 

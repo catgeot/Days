@@ -67,7 +67,7 @@ test('reviews tab queues stories expand after new review', () => {
   assert.match(visitStoriesHook, /place-visit-stories-refresh/);
 });
 
-test('gallery masonry reserves tile height and compensates stories scroll while decoding', () => {
+test('gallery column order and tile aspect reserve (12/5 owner: stories above photo grid)', () => {
   const gallery = readFileSync(
     join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
     'utf8',
@@ -79,7 +79,11 @@ test('gallery masonry reserves tile height and compensates stories scroll while 
   assert.match(gallery, /GALLERY_TILE_FALLBACK_ASPECT/);
   assert.match(gallery, /aspectRatio: tileAspectRatio/);
   assert.match(gallery, /columns-2 gap-4 space-y-4/);
-  assert.match(gallery, /attachGalleryStoriesScrollCompensation/);
-  assert.match(scrollMem, /export function attachGalleryStoriesScrollCompensation/);
-  assert.match(scrollMem, /data-visit-stories-loading/);
+  assert.doesNotMatch(gallery, /attachGalleryStoriesScrollCompensation/);
+  assert.doesNotMatch(scrollMem, /attachGalleryStoriesScrollCompensation/);
+  const scrollColumn = gallery.slice(gallery.indexOf('data-place-gallery-scroll'));
+  assert.match(
+    scrollColumn,
+    /<VisitStoriesProvider location=\{location\}>[\s\S]*PlaceEditorialTravelogueCard location=\{location\}[\s\S]*\{showLoadingChrome && <GalleryLoadingChrome \/>/,
+  );
 });
