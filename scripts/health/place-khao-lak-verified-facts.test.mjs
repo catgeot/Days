@@ -49,12 +49,16 @@ test('khao-lak city has seven slots with itinerary place names', () => {
   assert.equal(airport.checkedAt, '2026-11-11');
 
   const safety = KHAO_LAK_CITY_FACTS.slots.find((slot) => slot.id === 'safety');
-  assert.equal(safety.checkedOn, '2026-12-07');
-  assert.equal(safety.checkedAt, '2026-12-07');
+  assert.equal(safety.checkedOn, '2026-12-10');
+  assert.equal(safety.checkedAt, '2026-12-10');
   assert.match(safety.value, /팡아주·푸켓은 1단계\(여행유의\)/);
+  assert.match(safety.value, /2026-12-09·주태국대사관/);
+  assert.match(safety.value, /연말 음악 페스티벌·콘서트·카운트다운/);
   assert.match(safety.value, /2026-11-30·주태국대사관/);
   assert.match(safety.value, /여행 성수기/);
-  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1280574/detail2?ntnCd=260');
+  assert.match(safety.value, /관광경찰은 1155예요\(한국어·영어 가능\)/);
+  assert.equal(safety.sources[0].url, 'https://www.0404.go.kr/bbs/safetyNtc/1280576/detail2?ntnCd=260');
+  assert.equal(safety.sources[1].url, 'https://www.0404.go.kr/bbs/safetyNtc/1280574/detail2?ntnCd=260');
   assert.equal(safety.sources.some((source) => source.url === 'https://www.0404.go.kr/ntnSafetyInfo/260/detail'), true);
 
   assert.equal(resolveKhaoLakVerifiedFacts('khao-lak').slug, 'khao-lak');
