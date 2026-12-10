@@ -83,7 +83,7 @@ test('reviews footer reuses the gallery chip-bar clearance without changing gall
   assert.match(inset, new RegExp(clearance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
-test('gallery scroll-to-top FAB clearance applies to local-info text blocks only', () => {
+test('gallery scroll-to-top uses end-of-scroll spacer not text-block horizontal inset', () => {
   const inset = readFileSync(
     join(root, 'src/components/PlaceCard/common/mobilePlaceHeaderInset.js'),
     'utf8',
@@ -92,14 +92,10 @@ test('gallery scroll-to-top FAB clearance applies to local-info text blocks only
     join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
     'utf8',
   );
-  const overview = readFileSync(
-    join(root, 'src/components/PlaceCard/views/GalleryInfoOverviewScrollContent.jsx'),
-    'utf8',
-  );
-  assert.match(inset, /placeGalleryScrollToTopTextClearance/);
-  assert.match(inset, /lg:pr-\[calc\(2rem\+5\.25rem\+0\.75rem\)\]/);
-  assert.match(gallery, /placeGalleryScrollToTopTextClearance/);
-  assert.match(gallery, /wrapperClassName=\{placeGalleryScrollToTopTextClearance\}/);
-  assert.doesNotMatch(gallery, /data-place-gallery-scroll[^`]*placeGalleryScrollToTopTextClearance/);
-  assert.match(overview, /placeGalleryScrollToTopTextClearance/);
+  assert.match(inset, /placeGalleryScrollToTopBottomSpacerClass/);
+  assert.match(inset, /h-\[calc\(6rem\+3rem\+1rem\)\]/);
+  assert.match(inset, /lg:h-\[calc\(2rem\+3rem\+1rem\)\]/);
+  assert.match(gallery, /data-place-gallery-scroll-top-spacer/);
+  assert.match(gallery, /placeGalleryScrollToTopBottomSpacerClass/);
+  assert.doesNotMatch(gallery, /placeGalleryScrollToTopTextClearance/);
 });

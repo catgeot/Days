@@ -14,7 +14,6 @@ import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
-import { placeGalleryScrollToTopTextClearance } from '../common/mobilePlaceHeaderInset';
 
 export default function GalleryInfoOverviewScrollContent({
   selectedPlace,
@@ -165,7 +164,7 @@ export default function GalleryInfoOverviewScrollContent({
         <VisitStoriesProvider location={selectedPlace}>
           <PlaceGalleryFactsAndStories
             location={selectedPlace}
-            wrapperClassName={`border-t border-white/5 pt-2 mt-2 space-y-2 ${placeGalleryScrollToTopTextClearance}`}
+            wrapperClassName="border-t border-white/5 pt-2 mt-2 space-y-2"
             sectionClassName="!mb-0 scroll-mt-2"
           />
         </VisitStoriesProvider>

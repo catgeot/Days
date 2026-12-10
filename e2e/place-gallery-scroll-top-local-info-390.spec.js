@@ -1,14 +1,15 @@
 /**
- * Place gallery scroll-to-top FAB must not cover local-info text/links; photo grid width unchanged at 390.
+ * Place gallery scroll-to-top FAB — end-of-scroll clearance, main card padding, grid width.
  * Local Vite + mocked REST (no prod writes).
  */
 import { test, expect } from './fixtures.js';
 
+const MAIN_FACT_TOPIC_PAD_PX = 14;
+const SCROLL_TOP_BTN = /맨 위로|scroll gallery to top|^top$/i;
+
 function boxesIntersect(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
-
-const SCROLL_TOP_BTN = /맨 위로|scroll gallery to top|^top$/i;
 
 async function blockLiveApis(page) {
   await page.route(/supabase\.co|\/rest\/v1\//i, (route) =>
@@ -43,20 +44,18 @@ async function openKhaoLakSafetyExpanded(page, lang) {
   return safety;
 }
 
-async function showGalleryScrollToTop(page) {
+async function scrollGalleryToEnd(page) {
   const scroll = page.locator('[data-place-gallery-scroll]').first();
   await expect(scroll).toBeVisible({ timeout: 60_000 });
   await scroll.evaluate((el) => {
-    el.scrollTop = Math.max(320, el.scrollHeight - el.clientHeight);
+    el.scrollTop = el.scrollHeight - el.clientHeight;
   });
   const scrollTopBtn = page.getByRole('button', { name: SCROLL_TOP_BTN }).first();
   await expect(scrollTopBtn).toBeVisible({ timeout: 15_000 });
   return { scroll, scrollTopBtn };
 }
 
-/** Body, source links, checked-at lines inside the safety row. */
 async function lineBoxesInSafetySection(safety) {
-  await expect(safety).toBeVisible();
   return safety.evaluate((root) => {
     const boxes = [];
     const selectors = '[data-fact-value], [data-fact-source], [data-fact-checked-at], a';
@@ -78,15 +77,70 @@ function fabMetrics(box) {
   return fab;
 }
 
-async function expectSafetyClearOfFab(page, safety) {
-  const { scrollTopBtn } = await showGalleryScrollToTop(page);
-  await safety.scrollIntoViewIfNeeded();
-  await expect(scrollTopBtn).toBeVisible();
+async function expectMainSafetyCardPadding(safety) {
+  const pads = await safety.evaluate((root) => {
+    const panel = root.querySelector(':scope > div[id]');
+    const header = root.querySelector('button');
+    if (!panel || !header) return null;
+    return {
+      panelLeft: parseFloat(getComputedStyle(panel).paddingLeft),
+      panelRight: parseFloat(getComputedStyle(panel).paddingRight),
+      headerLeft: parseFloat(getComputedStyle(header).paddingLeft),
+      headerRight: parseFloat(getComputedStyle(header).paddingRight),
+      rowPr: parseFloat(getComputedStyle(root).paddingRight),
+    };
+  });
+  expect(pads).toBeTruthy();
+  expect(pads.panelLeft).toBe(MAIN_FACT_TOPIC_PAD_PX);
+  expect(pads.panelRight).toBe(MAIN_FACT_TOPIC_PAD_PX);
+  expect(pads.headerLeft).toBe(MAIN_FACT_TOPIC_PAD_PX);
+  expect(pads.headerRight).toBe(MAIN_FACT_TOPIC_PAD_PX);
+  expect(pads.rowPr).toBe(0);
+}
+
+async function expectSafetyCardWidthMatchesMain(safety) {
+  const layout = await safety.evaluate((row) => {
+    const facts = row.closest('[data-local-info="gallery"]');
+    const topicPanel = row.parentElement;
+    if (!facts || !topicPanel) return null;
+    const rowRect = row.getBoundingClientRect();
+    const topicRect = topicPanel.getBoundingClientRect();
+    return {
+      topicWidth: topicRect.width,
+      rowWidth: rowRect.width,
+      rowPr: parseFloat(getComputedStyle(row).paddingRight),
+      rowPl: parseFloat(getComputedStyle(row).paddingLeft),
+      factsPr: parseFloat(getComputedStyle(facts).paddingRight),
+    };
+  });
+  expect(layout).toBeTruthy();
+  expect(layout.rowPr).toBe(0);
+  expect(layout.rowPl).toBe(0);
+  expect(layout.factsPr).toBe(0);
+  expect(Math.abs(layout.rowWidth - layout.topicWidth)).toBeLessThanOrEqual(4);
+}
+
+async function expectPhotoGridWidthUnchanged(scroll) {
+  await expect.poll(async () => scroll.locator('[data-place-gallery-photo-grid]').count()).toBeGreaterThan(0);
+  const metrics = await scroll.evaluate((scrollEl) => {
+    const gridEl = document.querySelector('[data-place-gallery-photo-grid]');
+    if (!gridEl) return null;
+    return {
+      gridWidth: gridEl.getBoundingClientRect().width,
+      expectedWidth: scrollEl.clientWidth - 48,
+    };
+  });
+  expect(metrics).toBeTruthy();
+  expect(Math.abs(metrics.gridWidth - metrics.expectedWidth)).toBeLessThan(2);
+}
+
+async function expectEndOfScrollSafetyClearOfFab(page, safety) {
+  const { scrollTopBtn } = await scrollGalleryToEnd(page);
   const fab = fabMetrics(await scrollTopBtn.boundingBox());
   const lineBoxes = await lineBoxesInSafetySection(safety);
   expect(lineBoxes.length).toBeGreaterThan(0);
   const overlaps = lineBoxes.filter((line) => boxesIntersect(line, fab));
-  expect(overlaps, `FAB overlaps ${overlaps.length} text/link line(s)`).toEqual([]);
+  expect(overlaps, `FAB overlaps ${overlaps.length} line(s) at scroll end`).toEqual([]);
 }
 
 test.describe('place gallery scroll-to-top vs local-info safety', () => {
@@ -94,42 +148,36 @@ test.describe('place gallery scroll-to-top vs local-info safety', () => {
     await blockLiveApis(page);
   });
 
-  test('390 — ko safety text and source lines clear of FAB; photo grid full width', async ({ page }, testInfo) => {
+  test('390 — ko end-of-scroll source lines clear; main card padding; grid width', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-place-gallery-scroll-top-390', '390 webkit project');
 
     const safety = await openKhaoLakSafetyExpanded(page, 'ko');
-    await expectSafetyClearOfFab(page, safety);
-
-    const scroll = page.locator('[data-place-gallery-scroll]').first();
-    const scrollPaddingRight = await scroll.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
-    expect(scrollPaddingRight).toBeLessThan(8);
-
-    await expect.poll(async () => page.locator('[data-place-gallery-photo-grid]').count()).toBeGreaterThan(0);
-    const metrics = await page.evaluate(() => {
-      const scrollEl = document.querySelector('[data-place-gallery-scroll]');
-      const gridEl = document.querySelector('[data-place-gallery-photo-grid]');
-      if (!scrollEl || !gridEl) return null;
-      const gridRect = gridEl.getBoundingClientRect();
-      const expected = scrollEl.clientWidth - 48;
-      return {
-        gridWidth: gridRect.width,
-        expectedWidth: expected,
-        scrollPaddingRight: parseFloat(getComputedStyle(scrollEl).paddingRight),
-      };
-    });
-    expect(metrics).toBeTruthy();
-    expect(metrics.scrollPaddingRight).toBeLessThan(8);
-    expect(Math.abs(metrics.gridWidth - metrics.expectedWidth)).toBeLessThan(2);
+    await expectMainSafetyCardPadding(safety);
+    await expectSafetyCardWidthMatchesMain(safety);
+    const { scroll } = await scrollGalleryToEnd(page);
+    await expectEndOfScrollSafetyClearOfFab(page, safety);
+    await expectPhotoGridWidthUnchanged(scroll);
+    await expect(page.locator('[data-place-gallery-scroll-top-spacer]')).toBeAttached();
   });
 
-  test('1280 — en safety text and 0404 source line clear of FAB', async ({ page }, testInfo) => {
+  test('1280 — en end-of-scroll source (1280574) clear; main card padding; grid width', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-place-gallery-scroll-top-1280', '1280 chromium project');
 
     await page.setViewportSize({ width: 1280, height: 800 });
     const safety = await openKhaoLakSafetyExpanded(page, 'en');
-    await expectSafetyClearOfFab(page, safety);
+    await expectMainSafetyCardPadding(safety);
+    await expectSafetyCardWidthMatchesMain(safety);
 
-    await expect(safety.locator('[data-fact-source]').first()).toBeVisible();
-    await expect(safety.locator('[data-fact-source] a').first()).toBeVisible();
+    const sourceLink = safety.locator('[data-fact-source] a[href*="1280574"]').first();
+    await expect(sourceLink).toBeVisible({ timeout: 15_000 });
+
+    const { scroll } = await scrollGalleryToEnd(page);
+    await expectEndOfScrollSafetyClearOfFab(page, safety);
+    await expectPhotoGridWidthUnchanged(scroll);
+
+    const spacerHeight = await page.locator('[data-place-gallery-scroll-top-spacer]').evaluate((el) => (
+      parseFloat(getComputedStyle(el).height)
+    ));
+    expect(spacerHeight).toBeCloseTo(96, 0);
   });
 });

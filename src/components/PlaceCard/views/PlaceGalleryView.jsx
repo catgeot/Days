@@ -7,7 +7,7 @@ import { i18n } from '../../../i18n/config';
 import {
   mobilePlaceHeaderSpacerClass,
   mobilePlaceGalleryFooterScrollPadding,
-  placeGalleryScrollToTopTextClearance,
+  placeGalleryScrollToTopBottomSpacerClass,
   mobileLandscapeChromeHidden,
 } from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
@@ -1730,17 +1730,16 @@ const PlaceGalleryView = React.memo(({
 
             <VisitStoriesProvider location={location}>
               {mountInGallery ? (
-                <PlaceGalleryFactsAndStories
-                  location={location}
-                  wrapperClassName={placeGalleryScrollToTopTextClearance}
-                />
+                <PlaceGalleryFactsAndStories location={location} />
               ) : null}
-              <PlaceEditorialTravelogueCard
-                location={location}
-                className={placeGalleryScrollToTopTextClearance}
-              />
+              <PlaceEditorialTravelogueCard location={location} />
             </VisitStoriesProvider>
           </div>
+          <div
+            aria-hidden
+            data-place-gallery-scroll-top-spacer=""
+            className={placeGalleryScrollToTopBottomSpacerClass}
+          />
         </div>
       {selectedImg && shouldPortalLightbox
         ? createPortal(

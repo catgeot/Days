@@ -41,8 +41,8 @@ export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
 
 /**
- * 갤러리 «맨 위로» FAB 여유 — 현지 정보·이야기 등 텍스트 블록에만 적용(사진 그리드 제외).
- * 모바일 세로: right-3 + 48px + gap · lg: right-8 + pill(Top) + gap
+ * 갤러리 «맨 위로» FAB — 스크롤 맨 끝 여유(본문 padding 변경 없음).
+ * 높이 = FAB bottom offset + 버튼 높이(3rem) + 16px · 세로: bottom-24 · lg: bottom-8
  */
-export const placeGalleryScrollToTopTextClearance =
-  'max-lg:pr-[calc(0.75rem+3rem+0.5rem)] lg:pr-[calc(2rem+5.25rem+0.75rem)] landscape-phone:pr-0';
+export const placeGalleryScrollToTopBottomSpacerClass =
+  'h-[calc(6rem+3rem+1rem)] lg:h-[calc(2rem+3rem+1rem)] landscape-phone:h-0 shrink-0 pointer-events-none';
