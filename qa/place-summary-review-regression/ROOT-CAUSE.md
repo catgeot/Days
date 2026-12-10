@@ -1,4 +1,4 @@
-# 장소 카드 MOONi 요약 · 인카드 리뷰 회귀 — 루트코ause 조사
+# 장소 카드 MOONi 요약 · 인카드 리뷰 회귀 — 루트 원인 조사
 
 **HEAD (조사 시점)**: `origin/main` @ `4e8e5e08b` (2026-12-10, PR #1047 머지 이후)  
 **가설**: 오래된 `main`에서 갈라진 에이전트 브랜치가 머지 시 충돌을 자기 쪽으로 풀거나 파일 전체를 덮어써서, 최신 `main` 코드가 조용히 빠졌다.
@@ -93,6 +93,10 @@ PR 본문 r5: «갤러리 열은 **사진 그리드 위·에디토리얼 아래*
 **#1000** (`76e93b327`, 2026-12-02): 해외 **hub** readonly 개요에 `citiesData` 폴백 **추가** (intro miss 시). 마라케시 slug 직행(`cities`)과는 다른 경로이나, «하드코딩 desc가 overview에 남는» 방향성과 정합.
 
 **«삭제된 줄»로 보기 어려운 이유**: PROD에서 MOONi 문장이 요약 칸에 보이던 경우는 대개 `ensurePlaceChatIntroForLocation`이 `location.desc`를 패치했거나 `overlaySessionCuration`이 캐시 intro를 덮었을 때이며, 그 wiring은 #1042에서 제거되지 않음 (`useHomeHandlers.js` 등).
+
+**마라케시 SSOT·hydrate 스킵 시점 (소유자 «예전엔 됐다» 정합)**  
+- **데이터**: 마라케시 2줄 고정 소개문(`천일야화` 문구)은 **`travelSpots.js` SSOT**에 **2026-03-16** 커밋 `c0eed7552` («지구본 분포도 조정,기본여행지 추가」)부터 존재 — **코드 변경이 아니라 데이터 추가**.  
+- **코드**: 갤러리에서 SSOT·큐레이션이 있으면 `place_chat_intro` **읽기 조회를 하지 않게 된 것**은 **2026-11-14** #793 (`d286bd585`) — `shouldFetchGalleryOverviewHydration`의 `baseFixed || curation` 스킵과 `hydratePlaceGalleryOverview`의 `!readonly && locale !== 'en'` 조기 return. 큐레이션 박스(「…에서 이 여행지로」)는 별도 필드이며, SSOT 본문이 `fixedOverview`를 채우면 hydrate가 막혀 MOONi DB 문장이 요약 칸에 안 붙는 구조가 **11월부터** 프로덕션에 있었음.
 
 **추가 조사 권장 (코드 복구 PR 범위 밖)**: intro가 DB에 있는데도 overview가 SSOT만 쓰는 경우 — `shouldFetchGalleryOverviewHydration` / `resolveGalleryOverviewFixed`에서 **캐시 intro 우선** 여부 (데이터/API read-only vs 코드).
 

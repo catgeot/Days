@@ -60,7 +60,7 @@ test('mobile section — EN koreanGuide when body empty', () => {
   );
 });
 
-test('KO overview uses SSOT Korean desc without EN hydrate', () => {
+test('KO overview — MOONi hydrate wins over SSOT body when present', () => {
   const { fixed } = splitPlaceOverview(yapLikePin, 'ko');
   assert.match(fixed, /야프/);
   assert.equal(
@@ -71,15 +71,48 @@ test('KO overview uses SSOT Korean desc without EN hydrate', () => {
       location: yapLikePin,
       flagOn: true,
     }),
-    false,
+    true,
   );
+  const mooniKo = '야프는 돌돈 통화로 이름난 미크로네시아의 섬입니다.';
   const merged = resolveGalleryOverviewFixed({
     baseFixed: fixed,
-    hydratedFixed: '',
+    hydratedFixed: mooniKo,
     locale: 'ko',
     flagOn: true,
   });
-  assert.equal(merged, fixed);
+  assert.equal(merged, mooniKo);
+});
+
+test('KO marrakech-like — readonly hydrate fetches place_chat_intro', async () => {
+  resetPlaceGalleryOverviewCacheForTests();
+  const marrakech = {
+    slug: 'marrakech',
+    name: '마라케시',
+    country: '모로코',
+    desc: '붉은 성벽으로 둘러싸인 모로코의 천일야화 도시입니다. 제마 엘 프나 광장의 혼돈과 아름다운 리아드(전통 가옥)가 강렬하게 대비됩니다.',
+  };
+  const mooni = '붉은 성벽으로 둘러싸인 모로코 마라케시는 천년의 역사가 살아 숨 쉬는 곳입니다.';
+  let introCalls = 0;
+  const hydrated = await hydratePlaceGalleryOverview(marrakech, {
+    lng: 'ko',
+    readIntro: async () => {
+      introCalls += 1;
+      return mooni;
+    },
+    readTour: async () => '',
+  });
+  assert.equal(introCalls, 1);
+  assert.equal(hydrated, mooni);
+  const { fixed: base } = splitPlaceOverview(marrakech, 'ko');
+  assert.match(base, /천일야화/);
+  const merged = resolveGalleryOverviewFixed({
+    baseFixed: base,
+    hydratedFixed: hydrated,
+    locale: 'ko',
+    flagOn: true,
+  });
+  assert.equal(merged, mooni);
+  resetPlaceGalleryOverviewCacheForTests();
 });
 
 test('EN in-page — fetch hydrate when base is Korean-only', () => {

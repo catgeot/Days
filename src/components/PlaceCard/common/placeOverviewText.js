@@ -53,7 +53,10 @@ export function resolveGalleryOverviewFixed({ baseFixed, hydratedFixed, locale, 
     }
     return base;
   }
-  return base || hydrated;
+  if (hydrated && overviewTextIsKoreanOnly(hydrated)) {
+    return hydrated;
+  }
+  return base;
 }
 
 export function shouldFetchGalleryOverviewHydration({
@@ -63,13 +66,9 @@ export function shouldFetchGalleryOverviewHydration({
   location,
   flagOn,
 }) {
-  if (!flagOn || !location || !shouldUsePlaceGalleryReadonlyOverview(location)) {
-    const enKoreanBody = locale === 'en' && overviewTextIsKoreanOnly(baseFixed);
-    if (enKoreanBody) return true;
-    if (baseFixed || curation) return false;
-    return false;
-  }
-  if (baseFixed || curation) return false;
+  void baseFixed;
+  void curation;
+  if (!flagOn || !location) return false;
   return true;
 }
 
