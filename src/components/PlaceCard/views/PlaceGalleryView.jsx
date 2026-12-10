@@ -93,8 +93,8 @@ const MOBILE_LANDSCAPE_IMMERSIVE_QUERY = '(max-width: 767px) and (orientation: l
 const MOBILE_SWIPE_THRESHOLD_PX = 48;
 const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 
-/** 타일 decode hang/캐시 onLoad 누락 시 스켈레톤 고착 방지 */
-const TILE_LOAD_HANG_MS = 6_000;
+/** 타일 마운트 기준 — intersection/loadForced와 무관하게 decode 또는 드롭 */
+const TILE_MOUNT_DEADLINE_MS = 6_000;
 
 /** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
 const GALLERY_GRID_EAGER_TILE_COUNT = 24;
@@ -104,21 +104,6 @@ const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
 const GALLERY_INITIAL_SKELETON_COUNT = 6;
 const GALLERY_SKELETON_TILE_CLASS =
   'break-inside-avoid aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]';
-
-function tileVisibleInGalleryScroller(tileEl) {
-  if (!tileEl) return false;
-  const rect = tileEl.getBoundingClientRect();
-  if (!rect.width) return false;
-  const scroller = tileEl.closest('[data-place-gallery-scroll]');
-  const margin = 80;
-  if (!scroller) {
-    return rect.bottom > -margin && rect.top < window.innerHeight + margin;
-  }
-  const rootRect = scroller.getBoundingClientRect();
-  return (
-    rect.bottom > rootRect.top - margin && rect.top < rootRect.bottom + margin
-  );
-}
 
 /** 그리드 셀 — URL decode 전 검은 빈칸 방지 */
 const galleryPhotoCreditFlagOn = isPlaceGalleryPhotoCreditEnabled();
@@ -139,10 +124,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   const [loaded, setLoaded] = useState(false);
   const [dropped, setDropped] = useState(false);
   const droppedRef = useRef(false);
-  const [loadForced, setLoadForced] = useState(() => eager);
-  const loadForcedRef = useRef(loadForced);
-  loadForcedRef.current = loadForced;
   const paintedRef = useRef(false);
+  const mountGenRef = useRef(0);
   const tileRef = useRef(null);
   const imgElRef = useRef(null);
   const imgPropRef = useRef(img);
@@ -156,11 +139,12 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   const src = rawSrc
     ? resolveListImageUrl(String(rawSrc), { role: 'list', width: 480 })
     : '';
+  const tileImageKey = img?.id ? String(img.id) : src;
   const tileAspectRatio =
     img?.width && img?.height
       ? `${img.width} / ${img.height}`
       : GALLERY_TILE_FALLBACK_ASPECT;
-  const useHighPriority = eager || (loadForced && index < 12);
+  const useHighPriority = eager || index < GALLERY_GRID_EAGER_TILE_COUNT;
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
 
   const markPainted = useCallback(() => {
@@ -193,105 +177,45 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   );
 
   useEffect(() => {
+    mountGenRef.current += 1;
+    const gen = mountGenRef.current;
     setLoaded(false);
     droppedRef.current = false;
     setDropped(false);
-    setLoadForced(eager);
     paintedRef.current = false;
     if (!src) {
       settleBroken('missing_src');
       return undefined;
     }
-    return undefined;
-  }, [src, eager, settleBroken]);
-
-  useEffect(() => {
-    if (!src || !loadForced) return undefined;
 
     const syncFromElement = () => {
       const el = imgElRef.current;
-      if (!el || paintedRef.current) return;
+      if (!el || paintedRef.current || gen !== mountGenRef.current) return;
       if (el.complete && el.naturalWidth > 0) settleLoaded();
       else if (el.complete && el.naturalWidth === 0) settleBroken('empty_response');
     };
 
     const raf = window.requestAnimationFrame(syncFromElement);
-    const hangTimer = window.setTimeout(() => {
+    const deadlineTimer = window.setTimeout(() => {
+      if (gen !== mountGenRef.current) return;
       if (paintedRef.current || droppedRef.current) return;
       const el = imgElRef.current;
       if (el?.complete && el.naturalWidth > 0) {
         settleLoaded();
         return;
       }
-      if (!tileVisibleInGalleryScroller(tileRef.current)) return;
       const reason =
         el?.complete && el.naturalWidth === 0 ? 'empty_response' : 'decode_stall';
       settleBroken(reason);
-    }, TILE_LOAD_HANG_MS);
+    }, TILE_MOUNT_DEADLINE_MS);
 
     return () => {
       window.cancelAnimationFrame(raf);
-      window.clearTimeout(hangTimer);
+      window.clearTimeout(deadlineTimer);
     };
-  }, [src, loadForced, settleLoaded, settleBroken]);
-
-  useEffect(() => {
-    if (!src || loadForced) return undefined;
-    const tile = tileRef.current;
-    const root = tile?.closest('[data-place-gallery-scroll]');
-    if (!tile || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setLoadForced(true);
-          window.requestAnimationFrame(() => {
-            const el = imgElRef.current;
-            if (el?.complete && el.naturalWidth > 0) settleLoaded();
-          });
-        }
-      },
-      { root, rootMargin: '120px 0px', threshold: 0.01 },
-    );
-    io.observe(tile);
-    return () => io.disconnect();
-  }, [src, loadForced, settleLoaded]);
-
-  useEffect(() => {
-    if (!src || loadForced) return undefined;
-    const tile = tileRef.current;
-    const root = tile?.closest('[data-place-gallery-scroll]');
-    if (!tile || !root) return undefined;
-    const bump = () => {
-      if (tileVisibleInGalleryScroller(tile)) setLoadForced(true);
-    };
-    root.addEventListener('scroll', bump, { passive: true });
-    bump();
-    return () => root.removeEventListener('scroll', bump);
-  }, [src, loadForced]);
-
-  useLayoutEffect(() => {
-    if (eager) {
-      setLoadForced(true);
-      return;
-    }
-    if (tileVisibleInGalleryScroller(tileRef.current)) {
-      setLoadForced(true);
-    }
-  }, [eager, src]);
+  }, [tileImageKey, settleLoaded, settleBroken, src]);
 
   if (!src || dropped) return null;
-
-  if (!loadForced) {
-    return (
-      <div
-        ref={tileRef}
-        className="break-inside-avoid w-full overflow-hidden"
-        style={{ aspectRatio: tileAspectRatio }}
-        aria-hidden
-        data-place-gallery-grid-tile-sentinel=""
-      />
-    );
-  }
 
   return (
     <div
@@ -341,9 +265,9 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         src={src}
         className="absolute inset-0 h-full w-full object-cover"
         alt={`place-img-${index}`}
-        loading={loadForced ? 'eager' : 'lazy'}
+        loading="eager"
         fetchPriority={useHighPriority ? 'high' : 'auto'}
-        decoding={loadForced ? 'sync' : 'async'}
+        decoding="sync"
         referrerPolicy="no-referrer"
         draggable={false}
         style={{

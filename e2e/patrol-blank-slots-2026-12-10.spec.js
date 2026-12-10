@@ -132,6 +132,53 @@ async function installSeoulFestivalMocks(page, { scrollBottom = false } = {}) {
   });
 }
 
+async function installSeoulHangForeverMocks(page) {
+  const payload = buildSeoulScrollBottomMock();
+  payload.items[22] = {
+    ...payload.items[22],
+    contentId: '990023',
+    title: 'E2E 서울 hang-forever 포스터',
+    firstimage: '/e2e/seoul-thumb-hang-forever.png',
+  };
+  await page.addInitScript(() => {
+    sessionStorage.removeItem('gateo:korea-festivals:v2:rolling12:ko');
+    localStorage.removeItem('gateo:korea-festivals:v2:rolling12:ko');
+    try {
+      sessionStorage.setItem('gateo:festival-hub-list-view:v1', 'grid');
+    } catch {
+      /* */
+    }
+  });
+  await page.route('**/functions/v1/tourapi-proxy**', async (route) => {
+    let action = '';
+    try {
+      action = String(route.request().postDataJSON()?.action || '');
+    } catch {
+      action = '';
+    }
+    if (action === 'festivalWindow') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(payload),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, items: [] }),
+    });
+  });
+  await page.route('**/e2e/seoul-thumb-ok.png', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
+  );
+  await page.route('**/e2e/seoul-thumb-2.png', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
+  );
+  await page.route('**/e2e/seoul-thumb-hang-forever.png', () => {});
+}
+
 async function assertKoreaOnScreenCardsMeetTarget(page) {
   await page.waitForFunction(() => {
     const root = document.querySelector('[data-festival-list-scroll]');
@@ -172,10 +219,11 @@ const SOKCHO_GALLERY = [{
     { id: 'g8', width: 400, height: 440, urls: { regular: 'https://images.unsplash.com/sokcho-8', small: 'https://images.unsplash.com/sokcho-8?s' } },
     { id: 'g-fail-404', width: 400, height: 400, urls: { regular: 'https://images.unsplash.com/sokcho-fail-404', small: 'https://images.unsplash.com/sokcho-fail-404?s' } },
     { id: 'g-fail-stall', width: 400, height: 520, urls: { regular: 'https://images.unsplash.com/sokcho-fail-stall', small: 'https://images.unsplash.com/sokcho-fail-stall?s' } },
+    { id: 'g-hang-forever', width: 400, height: 520, urls: { regular: 'https://images.unsplash.com/sokcho-hang-forever', small: 'https://images.unsplash.com/sokcho-hang-forever?s' } },
   ],
 }];
 
-async function installSokchoGalleryMocks(page) {
+async function installSokchoGalleryMocks(page, { hangForever = false } = {}) {
   await page.addInitScript(() => {
     try {
       const keys = [];
@@ -196,6 +244,11 @@ async function installSokchoGalleryMocks(page) {
         return;
       }
       if (url.includes('sokcho-fail-stall')) {
+        await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+        return;
+      }
+      if (url.includes('sokcho-hang-forever')) {
+        if (hangForever) return;
         await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
         return;
       }
@@ -413,6 +466,31 @@ test.describe('patrol blank slots 2026-12-10', () => {
   ]) {
     test(`korea 서울 mock — bottom scroll +6s no blank cards @${viewport.label}`, async ({ page }) => {
       await installSeoulFestivalMocks(page, { scrollBottom: true });
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/korea/?area=1&city=all');
+      await expect(page.locator('[data-festival-grid]')).toBeVisible({ timeout: 60_000 });
+      await scrollFestivalListToBottom(page);
+      await page.waitForTimeout(6_000);
+      await assertFestivalListNoBlankCards(page);
+    });
+  }
+
+  for (const viewport of [
+    { width: 390, height: 844, label: '390' },
+    { width: 1280, height: 900, label: '1280' },
+  ]) {
+    test(`place sokcho mock — hang-forever image mount deadline @${viewport.label}`, async ({ page }) => {
+      await installSokchoGalleryMocks(page, { hangForever: true });
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
+      await scrollGalleryToBottom(page);
+      await page.waitForTimeout(6_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
+    });
+
+    test(`korea 서울 mock — hang-forever thumb mount deadline @${viewport.label}`, async ({ page }) => {
+      await installSeoulHangForeverMocks(page);
       await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
       await page.goto('/korea/?area=1&city=all');
       await expect(page.locator('[data-festival-grid]')).toBeVisible({ timeout: 60_000 });

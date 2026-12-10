@@ -2,8 +2,8 @@ import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'rea
 
 /** Lazy thumbs — slow mobile Safari + VisitKorea CDN. */
 export const FESTIVAL_PHOTO_LOAD_TIMEOUT_MS = 8_000;
-/** Scrollport-eager thumbs must settle (decode or fallback) within patrol QA window. */
-export const FESTIVAL_PHOTO_EAGER_LOAD_TIMEOUT_MS = 6_000;
+/** Grid card mount — decode or fallback slot within patrol window (not per-URL reset). */
+export const FESTIVAL_PHOTO_MOUNT_DEADLINE_MS = 6_000;
 
 /**
  * @param {HTMLImageElement | null | undefined} img
@@ -103,6 +103,8 @@ export function FestivalPhotoFrame({
   const brokenRef = useRef(false);
   const imgRef = useRef(null);
   const timeoutRef = useRef(null);
+  const mountAtRef = useRef(0);
+  if (!mountAtRef.current) mountAtRef.current = Date.now();
   const onLoadedRef = useRef(onLoaded);
   const onFailedRef = useRef(onFailed);
   onLoadedRef.current = onLoaded;
@@ -154,18 +156,24 @@ export function FestivalPhotoFrame({
     setLoaded(false);
     clearLoadTimeout();
     if (!src) return undefined;
-    const timeoutMs =
+    const elapsed = Date.now() - mountAtRef.current;
+    const deadlineMs =
       loading === 'eager'
-        ? FESTIVAL_PHOTO_EAGER_LOAD_TIMEOUT_MS
+        ? FESTIVAL_PHOTO_MOUNT_DEADLINE_MS
         : FESTIVAL_PHOTO_LOAD_TIMEOUT_MS;
+    const remaining = Math.max(0, deadlineMs - elapsed);
     timeoutRef.current = setTimeout(() => {
       if (!loadedRef.current && !brokenRef.current) {
         if (typeof console !== 'undefined' && console.warn) {
-          console.warn('⚠️ festival photo timed out', { src, loading });
+          console.warn('⚠️ festival photo timed out', {
+            src,
+            loading,
+            elapsedMs: Date.now() - mountAtRef.current,
+          });
         }
         setTimedOut(true);
       }
-    }, timeoutMs);
+    }, remaining);
     return () => clearLoadTimeout();
   }, [src, loading]);
 
