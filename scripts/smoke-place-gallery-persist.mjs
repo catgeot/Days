@@ -305,7 +305,7 @@ const galleryViewPath = join(
   'src/components/PlaceCard/views/PlaceGalleryView.jsx',
 );
 const galleryView = readFileSync(galleryViewPath, 'utf8');
-assert.match(galleryView, /GALLERY_GRID_EAGER_TILE_COUNT = 8/);
+assert.match(galleryView, /GALLERY_GRID_EAGER_TILE_COUNT = 24/);
 assert.match(galleryView, /tileVisibleInGalleryScroller/);
 
 console.log('smoke:place-gallery-persist PASS');

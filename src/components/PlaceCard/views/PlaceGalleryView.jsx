@@ -38,6 +38,7 @@ import { buildGalleryPhotoCredit } from '../common/buildGalleryPhotoCredit';
 import GalleryAttributionLink from '../common/GalleryAttributionLink';
 import StockPhotoCreditLine from '../common/StockPhotoCreditLine';
 import { isPlaceGalleryPhotoCreditEnabled } from '../../../utils/placeGalleryPhotoCreditFlag';
+import { resolveListImageUrl } from '../../../utils/listImageUrl.js';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import ShareToFriendButton from '../../../shared/share/ShareToFriendButton.jsx';
 import {
@@ -91,8 +92,8 @@ const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 /** 타일 decode hang/캐시 onLoad 누락 시 스켈레톤 고착 방지 */
 const TILE_LOAD_HANG_MS = 6_000;
 
-/** 초기 화면(2열 masonry) — gallery scrollport 안에서 lazy가 안 뜨는 WebKit 회피 */
-const GALLERY_GRID_EAGER_TILE_COUNT = 8;
+/** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
+const GALLERY_GRID_EAGER_TILE_COUNT = 24;
 
 function tileVisibleInGalleryScroller(tileEl) {
   if (!tileEl) return false;
@@ -134,8 +135,12 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   onBrokenRef.current = onBroken;
   onPaintedRef.current = onPainted;
 
-  const src = img?.urls?.small || img?.urls?.regular;
+  const rawSrc = img?.urls?.small || img?.urls?.regular;
+  const src = rawSrc
+    ? resolveListImageUrl(String(rawSrc), { role: 'list', width: 480 })
+    : '';
   const hasAspect = Boolean(img?.width && img?.height);
+  const useHighPriority = eager || (loadForced && index < 12);
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
 
   const markPainted = useCallback(() => {
@@ -210,6 +215,28 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
     return () => io.disconnect();
   }, [src, loadForced, settleLoaded]);
 
+  useLayoutEffect(() => {
+    if (eager) {
+      setLoadForced(true);
+      return;
+    }
+    if (tileVisibleInGalleryScroller(tileRef.current)) {
+      setLoadForced(true);
+    }
+  }, [eager, src]);
+
+  if (!src) return null;
+
+  if (!loadForced) {
+    return (
+      <div
+        ref={tileRef}
+        className="break-inside-avoid h-0 w-full overflow-hidden"
+        aria-hidden
+      />
+    );
+  }
+
   return (
     <div
       ref={tileRef}
@@ -235,18 +262,16 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
       onTouchEnd={longPress.onTouchEnd}
       onTouchCancel={longPress.onTouchCancel}
       onContextMenu={longPress.onContextMenu}
-      className="break-inside-avoid bg-white/[0.06] rounded-2xl border border-white/10 hover:border-blue-500/50 cursor-pointer transition-all duration-300 group relative overflow-hidden touch-manipulation select-none"
+      className={`break-inside-avoid rounded-2xl border transition-all duration-300 group relative overflow-hidden touch-manipulation select-none cursor-pointer hover:border-blue-500/50 ${
+        loaded
+          ? 'border-white/10 bg-white/[0.06]'
+          : 'h-0 overflow-hidden border-0 p-0 opacity-0 pointer-events-none'
+      }`}
       style={{
-        ...(hasAspect ? { aspectRatio: `${img.width} / ${img.height}` } : {}),
+        ...(hasAspect && loaded ? { aspectRatio: `${img.width} / ${img.height}` } : {}),
         WebkitTouchCallout: enableLongPress ? 'none' : undefined,
       }}
     >
-      {!loaded && (
-        <div
-          className={`absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-transparent ${hasAspect ? '' : 'min-h-[140px]'}`}
-          aria-hidden
-        />
-      )}
       <img
         ref={imgElRef}
         src={src}
@@ -255,7 +280,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         }`}
         alt={`place-img-${index}`}
         loading={loadForced ? 'eager' : 'lazy'}
-        decoding="async"
+        fetchPriority={useHighPriority ? 'high' : 'auto'}
+        decoding={loadForced ? 'sync' : 'async'}
         referrerPolicy="no-referrer"
         draggable={false}
         style={{

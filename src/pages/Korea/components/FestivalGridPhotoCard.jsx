@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Eye, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -14,23 +14,6 @@ import { festivalListDisplayTitleLines } from '../festivalDisplayTitle.js';
 import { festivalGridPlaceLabel } from '../festivalGridPlaceLabel.js';
 import { hasFestivalThumbnail } from '../socialPromoFestivalsLogic.js';
 import { festivalHubPhotoLayout } from '../festivalHubGridLayout.js';
-
-function FestivalGridThumbLoadingShimmer() {
-  return (
-    <span
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-      data-festival-grid-thumb-loading=""
-      aria-hidden="true"
-    >
-      <span
-        className="absolute inset-[-12%] bg-gradient-to-br from-amber-50 via-stone-200/80 to-orange-100 blur-md"
-      />
-      <span
-        className="absolute inset-0 animate-pulse bg-gradient-to-r from-white/0 via-white/80 to-white/0"
-      />
-    </span>
-  );
-}
 
 /**
  * @param {{
@@ -71,26 +54,26 @@ export default function FestivalGridPhotoCard({
   const [scrollportEager, setScrollportEager] = useState(() => priorityThumb);
   const cardRef = useRef(null);
 
-  useEffect(() => {
-    setScrollportEager(priorityThumb);
+  const syncScrollportEager = React.useCallback(() => {
+    if (priorityThumb) {
+      setScrollportEager(true);
+      return;
+    }
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root) return;
+    const nodeRect = node.getBoundingClientRect();
+    if (!nodeRect.width) return;
+    const rootRect = root.getBoundingClientRect();
+    const margin = 200;
+    const intersects =
+      nodeRect.bottom > rootRect.top - margin && nodeRect.top < rootRect.bottom + margin;
+    if (intersects) setScrollportEager(true);
   }, [priorityThumb]);
 
   useEffect(() => {
-    if (priorityThumb || scrollportEager) return undefined;
-    const node = cardRef.current;
-    const root = node?.closest('[data-festival-list-scroll]');
-    if (!node || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setScrollportEager(true);
-        }
-      },
-      { root, rootMargin: '160px 0px', threshold: 0.01 },
-    );
-    io.observe(node);
-    return () => io.disconnect();
-  }, [priorityThumb, scrollportEager]);
+    setScrollportEager(priorityThumb);
+  }, [priorityThumb]);
 
   const thumbCandidates = React.useMemo(
     () => festivalItemThumbCandidateUrls(item),
@@ -103,6 +86,27 @@ export default function FestivalGridPhotoCard({
       ? thumbCandidates[urlIndex]
       : '';
   const showStaticFallback = !canTryImage || !activeUrl;
+
+  useLayoutEffect(() => {
+    syncScrollportEager();
+  }, [syncScrollportEager, activeUrl]);
+
+  useEffect(() => {
+    if (priorityThumb || scrollportEager) return undefined;
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setScrollportEager(true);
+        }
+      },
+      { root, rootMargin: '200px 0px', threshold: 0.01 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [priorityThumb, scrollportEager, activeUrl]);
 
   const currentLoaded =
     loadedPhoto && loadedPhoto.url === activeUrl ? loadedPhoto : null;
@@ -163,16 +167,20 @@ export default function FestivalGridPhotoCard({
             </span>
           ) : (
             <>
-              {!thumbDecoded ? <FestivalGridThumbLoadingShimmer /> : null}
+              {!thumbDecoded ? (
+                <span className="absolute inset-0 z-0" data-festival-grid-thumb-fallback="">
+                  <FestivalListThumbFallback size="lg" />
+                </span>
+              ) : null}
               <FestivalPhotoFrame
                 src={activeUrl}
                 alt=""
                 loading={priorityThumb || scrollportEager ? 'eager' : 'lazy'}
-                fetchPriority={priorityThumb || scrollportEager ? 'high' : undefined}
-                decoding="async"
+                fetchPriority={priorityThumb || scrollportEager ? 'high' : 'low'}
+                decoding={priorityThumb || scrollportEager ? 'sync' : 'async'}
                 referrerPolicy="no-referrer"
                 className={`absolute inset-0 z-[1] h-full w-full ${photoFitClass}`}
-                pendingShimmer={!thumbDecoded}
+                pendingShimmer={false}
                 fallback={
                   <span className="absolute inset-0" data-festival-grid-thumb-fallback="">
                     <FestivalListThumbFallback size="lg" />

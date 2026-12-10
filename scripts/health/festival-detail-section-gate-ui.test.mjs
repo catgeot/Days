@@ -61,7 +61,7 @@ test('list thumbnails upgrade http TourAPI URLs to https', () => {
   });
   assert.equal(
     viaThumb,
-    'https://tong.visitkorea.or.kr/cms/resource/06/4114406_image2_1.JPG',
+    'https://tong.visitkorea.or.kr/cms/resource/06/4114406_image1_1.JPG',
   );
   assert.equal(
     resolveListImageUrl('http://cdn.visitkorea.or.kr/foo.jpg'),

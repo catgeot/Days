@@ -17,6 +17,8 @@ test('festival grid thumbDecoded — layout size cache must not skip shimmer/dec
     /const thumbDecoded = Boolean\(currentLoaded\?\.decoded \|\| initialPhotoSize\)/,
   );
   assert.match(card, /closest\('\[data-festival-list-scroll\]'\)/);
+  assert.match(card, /pendingShimmer=\{false\}/);
+  assert.doesNotMatch(card, /FestivalGridThumbLoadingShimmer/);
 });
 
 test('place gallery grid — scrollport visibility + eager band for masonry lazy', () => {
@@ -25,7 +27,8 @@ test('place gallery grid — scrollport visibility + eager band for masonry lazy
     'utf8',
   );
   assert.match(gallery, /tileVisibleInGalleryScroller/);
-  assert.match(gallery, /GALLERY_GRID_EAGER_TILE_COUNT/);
+  assert.match(gallery, /GALLERY_GRID_EAGER_TILE_COUNT = 24/);
+  assert.match(gallery, /resolveListImageUrl/);
   assert.match(gallery, /data-place-gallery-scroll/);
   assert.match(gallery, /IntersectionObserver/);
 });

@@ -103,29 +103,31 @@ async function installSeoulFestivalMocks(page) {
   });
 }
 
-async function assertKoreaCardsHaveTitleAndVisual(page) {
-  const cards = page.locator('[data-festival-grid-card]');
-  const count = await cards.count();
-  expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i += 1) {
-    const card = cards.nth(i);
-    await expect(card.locator('p').first()).not.toBeEmpty();
-    const metrics = await card.evaluate((el) => {
-      const frame = el.querySelector('[data-festival-grid-thumb-frame]');
-      const fallback = el.querySelector('[data-festival-grid-thumb-fallback]');
-      const loading = el.querySelector('[data-festival-grid-thumb-loading]');
-      const img = el.querySelector('[data-festival-photo-loaded="true"]');
-      return {
-        hasFallback: Boolean(fallback),
-        hasLoading: Boolean(loading),
-        hasDecodedImg: Boolean(img),
-      };
+async function assertKoreaOnScreenCardsMeetTarget(page) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-festival-list-scroll]');
+    const grid = document.querySelector('[data-festival-grid]');
+    if (!root || !grid) return false;
+    const rootRect = root.getBoundingClientRect();
+    const cards = [...grid.querySelectorAll('[data-festival-grid-card]')];
+    const visible = cards.filter((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.bottom > rootRect.top && rect.top < rootRect.bottom && rect.width > 0;
     });
-    expect(
-      metrics.hasFallback || metrics.hasLoading || metrics.hasDecodedImg,
-      `card ${i} must show fallback, shimmer, or decoded image`,
-    ).toBe(true);
-  }
+    if (!visible.length) return false;
+    return visible.every((card) => {
+      if (card.querySelector('[data-festival-grid-thumb-loading]')) return false;
+      const title = card.querySelector('p');
+      if (!title || !String(title.textContent || '').trim()) return false;
+      const photo = card.querySelector('[data-festival-photo]');
+      const decoded =
+        photo?.getAttribute('data-festival-photo-loaded') === 'true' &&
+        photo.naturalWidth > 0;
+      const fallback = card.querySelector('[data-festival-grid-thumb-fallback]');
+      const noImage = !photo;
+      return decoded || (noImage && Boolean(fallback)) || Boolean(fallback);
+    });
+  }, null, { timeout: 3_000 });
 }
 
 const SOKCHO_GALLERY = [{
@@ -145,16 +147,30 @@ const SOKCHO_GALLERY = [{
 async function installSokchoGalleryMocks(page) {
   await page.addInitScript(() => {
     try {
-      for (const key of Object.keys(sessionStorage)) {
-        if (key.startsWith('days_gallery_')) sessionStorage.removeItem(key);
+      const keys = [];
+      for (let i = 0; i < sessionStorage.length; i += 1) {
+        const key = sessionStorage.key(i);
+        if (key?.startsWith('days_gallery_')) keys.push(key);
       }
+      keys.forEach((key) => sessionStorage.removeItem(key));
     } catch {
       /* */
     }
   });
-  await page.route('https://images.unsplash.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
-  );
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'image') {
+      await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+      return;
+    }
+    await route.continue();
+  });
+  await page.route('**/functions/v1/tourapi-proxy**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, images: [] }),
+    });
+  });
   await page.route('**/rest/v1/place_stats**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
@@ -180,7 +196,7 @@ async function installSokchoGalleryMocks(page) {
   });
 }
 
-async function waitForGalleryTilesDecoded(page) {
+async function assertGalleryOnScreenTilesDecoded(page) {
   await page.waitForFunction(() => {
     const scroller = document.querySelector('[data-place-gallery-scroll]');
     if (!scroller) return false;
@@ -190,30 +206,13 @@ async function waitForGalleryTilesDecoded(page) {
       const rect = img.getBoundingClientRect();
       return rect.bottom > rootRect.top && rect.top < rootRect.bottom && rect.width > 0;
     });
-    return visible.length > 0 && visible.every((img) => img.complete && img.naturalWidth > 0);
-  }, null, { timeout: 90_000 });
-}
-
-async function countVisibleEmptyGalleryTiles(page) {
-  return page.evaluate(() => {
-    const scroller = document.querySelector('[data-place-gallery-scroll]');
-    if (!scroller) return { empty: -1, total: 0 };
-    const rootRect = scroller.getBoundingClientRect();
-    const imgs = [...scroller.querySelectorAll('img[alt^="place-img"]')];
-    let empty = 0;
-    let total = 0;
-    for (const img of imgs) {
-      const rect = img.getBoundingClientRect();
-      if (rect.bottom <= rootRect.top || rect.top >= rootRect.bottom) continue;
-      total += 1;
-      const tile = img.closest('.break-inside-avoid');
-      const skeleton = tile?.querySelector('[aria-hidden="true"].animate-pulse');
-      const decoded = Boolean(img.complete && img.naturalWidth > 0);
-      const visiblePaint = decoded && parseFloat(getComputedStyle(img).opacity || '1') > 0.5;
-      if (!visiblePaint || skeleton) empty += 1;
-    }
-    return { empty, total };
-  });
+    if (!visible.length) return false;
+    return visible.every((img) => {
+      const decoded = img.complete && img.naturalWidth > 0;
+      const opacity = parseFloat(getComputedStyle(img).opacity || '1');
+      return decoded && opacity > 0.5;
+    });
+  }, null, { timeout: 3_000 });
 }
 
 test.describe('patrol blank slots 2026-12-10', () => {
@@ -236,8 +235,7 @@ test.describe('patrol blank slots 2026-12-10', () => {
       await page.goto('/korea/?area=1&city=all');
       await expect(page.locator('[data-festival-grid]')).toBeVisible({ timeout: 60_000 });
       await expect(page.locator('[data-festival-id="990001"]')).toBeVisible({ timeout: 60_000 });
-      await page.waitForTimeout(800);
-      await assertKoreaCardsHaveTitleAndVisual(page);
+      await assertKoreaOnScreenCardsMeetTarget(page);
       const noImgCard = page.locator('[data-festival-id="990001"]');
       await expect(noImgCard.locator('[data-festival-grid-thumb-fallback]')).toBeVisible();
       await expect(noImgCard.getByText('E2E 서울 포스터 없음')).toBeVisible();
@@ -252,10 +250,7 @@ test.describe('patrol blank slots 2026-12-10', () => {
     await expect(
       page.locator('[data-place-gallery-scroll] img[alt^="place-img"]').first(),
     ).toBeVisible({ timeout: 90_000 });
-    await waitForGalleryTilesDecoded(page);
-    const { empty, total } = await countVisibleEmptyGalleryTiles(page);
-    expect(total).toBeGreaterThan(0);
-    expect(empty).toBe(0);
+    await assertGalleryOnScreenTilesDecoded(page);
   });
 
   test('place sokcho mock — no empty gallery placeholder in scrollport @390', async ({ page }) => {
@@ -263,9 +258,6 @@ test.describe('patrol blank slots 2026-12-10', () => {
     await page.setViewportSize({ width: 390, height: 844, deviceScaleFactor: 1 });
     await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
-    await waitForGalleryTilesDecoded(page);
-    const { empty, total } = await countVisibleEmptyGalleryTiles(page);
-    expect(total).toBeGreaterThan(0);
-    expect(empty).toBe(0);
+    await assertGalleryOnScreenTilesDecoded(page);
   });
 });
