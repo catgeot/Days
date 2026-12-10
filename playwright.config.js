@@ -42,6 +42,15 @@ const khaoLakPlaceQaExternalPreview = Boolean(
   process.env.PLAYWRIGHT_BASE_URL?.includes(`127.0.0.1:${khaoLakPlaceQaPort}`),
 );
 
+const placeGalleryScrollTopE2e =
+  process.env.PLACE_GALLERY_SCROLL_TOP_E2E === '1'
+  || /place-gallery-scroll-top-local-info/.test(playwrightArgv);
+const placeGalleryScrollTopPort = 5198;
+const placeGalleryScrollTopLocalBase = `http://127.0.0.1:${placeGalleryScrollTopPort}`;
+const placeGalleryScrollTopExternalPreview = Boolean(
+  process.env.PLAYWRIGHT_BASE_URL?.includes(`127.0.0.1:${placeGalleryScrollTopPort}`),
+);
+
 
 export default defineConfig({
   testDir: './e2e',
@@ -52,7 +61,17 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 45_000 },
   reporter: process.env.CI ? [['line']] : [['list']],
-  ...(khaoLakPlaceQaE2e && !khaoLakPlaceQaExternalPreview
+  ...(placeGalleryScrollTopE2e && !placeGalleryScrollTopExternalPreview
+    ? {
+        webServer: {
+          command: `BROWSER=none DEV_SSL=0 npx vite --host 127.0.0.1 --port ${placeGalleryScrollTopPort}`,
+          url: `${placeGalleryScrollTopLocalBase}/`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+        use: { baseURL: placeGalleryScrollTopLocalBase },
+      }
+    : khaoLakPlaceQaE2e && !khaoLakPlaceQaExternalPreview
     ? {
         webServer: {
           command: `BROWSER=none DEV_SSL=0 npx vite --host 127.0.0.1 --port ${khaoLakPlaceQaPort}`,
@@ -92,7 +111,9 @@ export default defineConfig({
         }
       : {}),
   use: {
-    baseURL: khaoLakPlaceQaE2e
+    baseURL: placeGalleryScrollTopE2e
+      ? placeGalleryScrollTopLocalBase
+      : khaoLakPlaceQaE2e
       ? khaoLakPlaceQaLocalBase
       : placeGalleryOverviewLocaleE2e
         ? placeGalleryOverviewLocaleLocalBase
@@ -138,6 +159,7 @@ export default defineConfig({
         /agency-home-link\.spec\.js/,
         /tour-modal-region-search\.spec\.js/,
         /khao-lak-place-qa\.spec\.js/,
+        /place-gallery-scroll-top-local-info-390\.spec\.js/,
         /mooni-chat-modal-header-chrome\.spec\.js/,
         /home-globe-rotate-reset\.spec\.js/,
         /place-review-cards\.spec\.js/,
@@ -604,6 +626,31 @@ export default defineConfig({
         ...devices['Desktop Safari'],
         viewport: { width: 1280, height: 900 },
         ignoreHTTPSErrors: true,
+      },
+    },
+    {
+      name: 'webkit-place-gallery-scroll-top-390',
+      testMatch: /place-gallery-scroll-top-local-info-390\.spec\.js/,
+      timeout: 180_000,
+      use: {
+        ...devices['iPhone 13'],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        locale: 'ko-KR',
+        ignoreHTTPSErrors: true,
+        ...(placeGalleryScrollTopE2e ? { baseURL: placeGalleryScrollTopLocalBase } : {}),
+      },
+    },
+    {
+      name: 'chromium-place-gallery-scroll-top-1280',
+      testMatch: /place-gallery-scroll-top-local-info-390\.spec\.js/,
+      timeout: 180_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+        ignoreHTTPSErrors: true,
+        ...(placeGalleryScrollTopE2e ? { baseURL: placeGalleryScrollTopLocalBase } : {}),
       },
     },
   ],

@@ -82,3 +82,17 @@ test('reviews footer reuses the gallery chip-bar clearance without changing gall
   assert.match(inset, /scroll-pb-\[max\(10rem,/);
   assert.match(inset, new RegExp(clearance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
+
+test('gallery scroll surface reserves mobile portrait inset for scroll-to-top FAB', () => {
+  const inset = readFileSync(
+    join(root, 'src/components/PlaceCard/common/mobilePlaceHeaderInset.js'),
+    'utf8',
+  );
+  const gallery = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
+    'utf8',
+  );
+  assert.match(inset, /mobilePlaceGalleryScrollToTopRightInset/);
+  assert.match(inset, /max-lg:pr-\[calc\(0\.75rem\+3rem\+0\.5rem\)\]/);
+  assert.match(gallery, /mobilePlaceGalleryScrollToTopRightInset/);
+});

@@ -4,7 +4,12 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, ChevronLeft, ChevronRight, X, ImageIcon, Download, RefreshCw, ArrowUp, Trash2, EyeOff, Flag } from 'lucide-react';
 import { i18n } from '../../../i18n/config';
-import { mobilePlaceHeaderSpacerClass, mobilePlaceGalleryFooterScrollPadding, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceGalleryFooterScrollPadding,
+  mobilePlaceGalleryScrollToTopRightInset,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
 import {
   consumeGalleryAttributionReturnState,
@@ -1545,7 +1550,7 @@ const PlaceGalleryView = React.memo(({
             ref={scrollContainerRef}
             data-place-gallery-scroll=""
             aria-hidden={selectedImg ? true : undefined}
-            className={`flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden custom-scrollbar-blue relative ${placeScrollSurfaceClass} lg:pt-10 ${mobilePlaceGalleryFooterScrollPadding} lg:pb-6 ${
+            className={`flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden custom-scrollbar-blue relative ${placeScrollSurfaceClass} lg:pt-10 ${mobilePlaceGalleryFooterScrollPadding} ${mobilePlaceGalleryScrollToTopRightInset} lg:pb-6 ${
               selectedImg ? 'invisible pointer-events-none' : ''
             }`}
           >

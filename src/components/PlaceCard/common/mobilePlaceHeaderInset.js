@@ -39,3 +39,7 @@ export const mobilePlaceReviewsFooterScrollPadding =
 /** 갤러리 그리드 — 하단 고정 연관 도시 칩바 + MOONi 여유 */
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
+
+/** 갤러리 맨 위로 FAB(right-3 · h/w-12) — 본문 우측 가장자리 겹침 방지 (portrait ≤lg) */
+export const mobilePlaceGalleryScrollToTopRightInset =
+  'max-lg:pr-[calc(0.75rem+3rem+0.5rem)] landscape-phone:pr-0';
