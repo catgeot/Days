@@ -121,7 +121,54 @@ async function assertFabElementFromPoint(page, fabBox, needle) {
   expect(last).toContain(needle);
 }
 
-async function scrollSheetForFestivalFabPhase(page, { lang, viewportHeight }) {
+function isDesktopProjectViewport(viewportWidth) {
+  return viewportWidth >= 1024;
+}
+
+async function isFabInViewportForProject(locator, viewportHeight, viewportWidth) {
+  return isDesktopProjectViewport(viewportWidth)
+    ? isLocatorCenterInViewport(locator, viewportHeight)
+    : isLocatorWhollyInViewport(locator, viewportHeight);
+}
+
+async function assertFabCenterHit(page, fabBox, needle) {
+  const hit = await hitAt(page, fabBox.x + fabBox.width / 2, fabBox.y + fabBox.height / 2);
+  expect(hit.label || hit.text).toContain(needle);
+}
+
+async function assertFabViewportAndHit(page, fabBox, needle, { viewportWidth, viewportHeight }) {
+  if (isDesktopProjectViewport(viewportWidth)) {
+    assertBoxCenterInViewport(fabBox, viewportHeight, viewportWidth);
+    await assertFabElementFromPoint(page, fabBox, needle);
+    return;
+  }
+  assertBoxWithinViewport(fabBox, viewportHeight);
+  await assertFabCenterHit(page, fabBox, needle);
+}
+
+async function assertFestivalFabAtSheetEnd(page, {
+  ask,
+  closeBox,
+  hitNeedleAfter,
+  viewportWidth,
+  viewportHeight,
+}) {
+  if (!(await ask.isVisible())) {
+    await expect(ask).toBeHidden();
+    return;
+  }
+  const inViewport = await isFabInViewportForProject(ask, viewportHeight, viewportWidth);
+  if (!inViewport) {
+    await expect(ask).not.toBeInViewport();
+    return;
+  }
+  const fabBoxAtClose = await locatorClientBox(ask);
+  expect(fabBoxAtClose, 'FAB on-screen at sheet end').toBeTruthy();
+  expect(boxesIntersect(playwrightBoxToIntersect(fabBoxAtClose), closeBox)).toBe(false);
+  await assertFabViewportAndHit(page, fabBoxAtClose, hitNeedleAfter, { viewportWidth, viewportHeight });
+}
+
+async function scrollSheetForFestivalFabPhase(page, { lang, viewportHeight, viewportWidth }) {
   const dialog = festivalSheetDialog(page);
   const { fab, inline } = festivalAskMooniLocators(page, { lang });
   const maxTop = await dialog.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight));
@@ -133,7 +180,7 @@ async function scrollSheetForFestivalFabPhase(page, { lang, viewportHeight }) {
     await page.waitForTimeout(40);
     if (!(await fab.isVisible())) continue;
     if (await isLocatorWhollyInViewport(inline, viewportHeight)) continue;
-    if (!(await isLocatorCenterInViewport(fab, viewportHeight))) continue;
+    if (!(await isFabInViewportForProject(fab, viewportHeight, viewportWidth))) continue;
     chosen = top;
     break;
   }
@@ -247,21 +294,23 @@ async function waitForFestivalInlineAskMooni(page, { lang, viewportHeight }) {
   return { button: inline, needle };
 }
 
-async function waitForFestivalFabAskMooni(page, { lang, viewportHeight }) {
+async function waitForFestivalFabAskMooni(page, { lang, viewportHeight, viewportWidth }) {
   const { inline, fab } = festivalAskMooniLocators(page, { lang });
   let needle = '';
   await expect
     .poll(async () => {
       if (!(await fab.isVisible())) return '';
       if (await isLocatorWhollyInViewport(inline, viewportHeight)) return '';
-      if (!(await isLocatorCenterInViewport(fab, viewportHeight))) return '';
+      if (!(await isFabInViewportForProject(fab, viewportHeight, viewportWidth))) return '';
       needle = await readAskMooniHitNeedle(fab);
       return needle;
     }, { timeout: FESTIVAL_MOONI_ATTACH_MS })
     .not.toBe('');
   await expect(fab).toBeVisible();
   expect(await isLocatorWhollyInViewport(inline, viewportHeight)).toBe(false);
-  await expect.poll(async () => isLocatorCenterInViewport(fab, viewportHeight)).toBe(true);
+  await expect
+    .poll(async () => isFabInViewportForProject(fab, viewportHeight, viewportWidth))
+    .toBe(true);
   return { button: fab, needle };
 }
 
@@ -787,8 +836,12 @@ test.describe('festival ask mooni vs close', () => {
       });
       await clickFestivalAskMooniExpectPanel(page, inlineOpen);
       await scrollFestivalSheetToEnd(page);
-      await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 800 });
-      const { button: fab } = await waitForFestivalFabAskMooni(page, { lang: 'en', viewportHeight: 800 });
+      await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 800, viewportWidth: 1280 });
+      const { button: fab } = await waitForFestivalFabAskMooni(page, {
+        lang: 'en',
+        viewportHeight: 800,
+        viewportWidth: 1280,
+      });
       const fabBox = await fab.boundingBox();
       const closes = await page.getByRole('button', { name: 'Close', exact: true }).evaluateAll((nodes) =>
         nodes.map((node) => {
@@ -815,8 +868,12 @@ test.describe('festival ask mooni vs close', () => {
     });
     await clickFestivalAskMooniExpectPanel(page, inlineKo);
     await scrollFestivalSheetToEnd(page);
-    await scrollSheetForFestivalFabPhase(page, { lang: 'ko', viewportHeight: 800 });
-    const { button: fabKo } = await waitForFestivalFabAskMooni(page, { lang: 'ko', viewportHeight: 800 });
+    await scrollSheetForFestivalFabPhase(page, { lang: 'ko', viewportHeight: 800, viewportWidth: 1280 });
+    const { button: fabKo } = await waitForFestivalFabAskMooni(page, {
+      lang: 'ko',
+      viewportHeight: 800,
+      viewportWidth: 1280,
+    });
     const fabKoBox = await fabKo.boundingBox();
     const closesKo = await page.getByRole('button', { name: '닫기', exact: true }).evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -837,8 +894,12 @@ test.describe('festival ask mooni vs close', () => {
     });
     await clickFestivalAskMooniExpectPanel(page, inlineEn);
     await scrollFestivalSheetToEnd(page);
-    await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 844 });
-    const { button: fabEn } = await waitForFestivalFabAskMooni(page, { lang: 'en', viewportHeight: 844 });
+    await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 844, viewportWidth: 390 });
+    const { button: fabEn } = await waitForFestivalFabAskMooni(page, {
+      lang: 'en',
+      viewportHeight: 844,
+      viewportWidth: 390,
+    });
     const fabEnBox = await fabEn.boundingBox();
     const closesEn = await page.getByRole('button', { name: 'Close', exact: true }).evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -871,39 +932,43 @@ test.describe('festival ask mooni vs close', () => {
         const hit = await hitAt(page, box.x + box.width / 2, box.y + box.height / 2);
         expect(hit.label || hit.text).toContain(needle);
       };
-      const assertFabHit = async (box, needle) => assertFabElementFromPoint(page, box, needle);
-
       const openBox = await askOpen.boundingBox();
       expect(openBox).toBeTruthy();
       assertBoxWithinViewport(openBox, item.height);
       await assertInlineHit(openBox, hitNeedle);
       await clickFestivalAskMooniExpectPanel(page, askOpen);
 
-      await scrollSheetForFestivalFabPhase(page, { lang: item.lang, viewportHeight: item.height });
+      await scrollSheetForFestivalFabPhase(page, {
+        lang: item.lang,
+        viewportHeight: item.height,
+        viewportWidth: item.width,
+      });
       const { button: ask, needle: hitNeedleAfter } = await waitForFestivalFabAskMooni(page, {
         lang: item.lang,
         viewportHeight: item.height,
+        viewportWidth: item.width,
       });
       const { inline } = festivalAskMooniLocators(page, { lang: item.lang });
       const fabBox = await locatorClientBox(ask);
       expect(fabBox).toBeTruthy();
       expect(await isLocatorWhollyInViewport(inline, item.height)).toBe(false);
-      assertBoxCenterInViewport(fabBox, item.height, item.width);
-      await assertFabHit(fabBox, hitNeedleAfter);
+      await assertFabViewportAndHit(page, fabBox, hitNeedleAfter, {
+        viewportWidth: item.width,
+        viewportHeight: item.height,
+      });
       await clickFestivalAskMooniExpectPanel(page, ask);
 
       await scrollFestivalSheetToEnd(page);
       await ensureFestivalFooterCloseVisible(page, item.close);
       const closeBox = await footerCloseBox(page, item.close);
       expect(closeBox, `${item.lang} ${item.width}`).toBeTruthy();
-      const fabBoxAtClose = await locatorClientBox(ask);
-      if (fabBoxAtClose) {
-        expect(boxesIntersect(playwrightBoxToIntersect(fabBoxAtClose), closeBox)).toBe(false);
-      }
-      if (fabBoxAtClose && (await isLocatorCenterInViewport(ask, item.height))) {
-        assertBoxCenterInViewport(fabBoxAtClose, item.height, item.width);
-        await assertFabHit(fabBoxAtClose, hitNeedleAfter);
-      }
+      await assertFestivalFabAtSheetEnd(page, {
+        ask,
+        closeBox,
+        hitNeedleAfter,
+        viewportWidth: item.width,
+        viewportHeight: item.height,
+      });
 
       const closeHit = await hitAt(page, closeBox.x + closeBox.w / 2, closeBox.y + closeBox.h / 2);
       expect(closeHit.text).toBe(item.close);
