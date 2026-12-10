@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
+import PlaceGalleryOverviewClamp from '../common/PlaceGalleryOverviewClamp';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import {
   hasGalleryOverviewBody,
@@ -58,7 +59,9 @@ export default function PlaceGalleryMobileOverviewCard({
           {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
         </div>
       )}
-      {fixedOverview ? <PlaceOverviewProse text={fixedOverview} variant="mobile" /> : null}
+      {fixedOverview ? (
+        <PlaceGalleryOverviewClamp text={fixedOverview} variant="mobile" />
+      ) : null}
     </div>
   );
 }
