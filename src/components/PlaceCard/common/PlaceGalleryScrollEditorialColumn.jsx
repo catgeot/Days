@@ -48,7 +48,7 @@ export default function PlaceGalleryScrollEditorialColumn({
         isLoading={travelogue.isLoading}
         travelogueCountHint={travelogue.travelogueCountHint}
       />
-      {photoGridReady ? photoGrid : null}
+      {typeof photoGrid === 'function' ? photoGrid(photoGridReady) : photoGridReady ? photoGrid : null}
     </>
   );
 }

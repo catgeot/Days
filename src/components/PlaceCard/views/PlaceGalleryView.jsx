@@ -152,6 +152,9 @@ const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
 const GALLERY_INITIAL_SKELETON_COUNT = 6;
 const GALLERY_SKELETON_TILE_CLASS =
   'break-inside-avoid aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]';
+/** photoGridReady 게이트 중 갤러리 스크롤 여유 — `.columns-2` 없이(E2E 앵커 선행 방지) */
+const PHOTO_GRID_PRE_READY_SCROLL_RESERVE_CLASS =
+  'min-h-[34rem] landscape-phone:min-h-[28rem] lg:min-h-0';
 
 /** 그리드 셀 — URL decode 전 검은 빈칸 방지 */
 const galleryPhotoCreditFlagOn = isPlaceGalleryPhotoCreditEnabled();
@@ -1831,26 +1834,31 @@ const PlaceGalleryView = React.memo(({
               <PlaceGalleryScrollEditorialColumn
                 location={location}
                 mountInGallery={mountInGallery}
-                photoGrid={(
+                photoGrid={(photoGridReady) => (
                   <div
                     className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
                     data-place-gallery-photo-grid=""
                   >
-                    {showLoadingChrome && <GalleryLoadingChrome />}
+                    {photoGridReady && showLoadingChrome ? <GalleryLoadingChrome /> : null}
 
-                    {showInitialSkeleton ? (
-                <div className="columns-2 gap-4 space-y-4" aria-hidden>
-                  {[...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={GALLERY_SKELETON_TILE_CLASS}
-                      style={{ animationDelay: `${i * 90}ms` }}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="columns-2 gap-4 space-y-4" data-place-gallery-photo-grid="">
-                  {images.map((img, i) => (
+                    {!photoGridReady ? (
+                      <div
+                        aria-hidden
+                        data-place-gallery-photo-grid-scroll-reserve=""
+                        className={PHOTO_GRID_PRE_READY_SCROLL_RESERVE_CLASS}
+                      />
+                    ) : (
+                <div className="columns-2 gap-4 space-y-4">
+                  {showInitialSkeleton ? (
+                    [...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
+                      <div
+                        key={i}
+                        className={GALLERY_SKELETON_TILE_CLASS}
+                        style={{ animationDelay: `${i * 90}ms` }}
+                      />
+                    ))
+                  ) : (
+                    images.map((img, i) => (
                     <GalleryGridTile
                       key={img.id || i}
                       img={img}
@@ -1879,11 +1887,12 @@ const PlaceGalleryView = React.memo(({
                       enableLongPress={Boolean(isTouchDevice && galleryManageEnabled)}
                       onBroken={handleDropBrokenImage}
                     />
-                  ))}
+                    ))
+                  )}
                 </div>
-              )}
+                    )}
 
-              {(showRefreshButton || gallerySourcesAttribution) && (
+              {photoGridReady && (showRefreshButton || gallerySourcesAttribution) && (
                 <div className="mt-8 mb-2 flex flex-col items-center gap-1.5">
                   {showRefreshButton ? (
                     <button
@@ -1924,7 +1933,7 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
 
-                    {!showInitialSkeleton && !isPaintPending && images.length === 0 && (
+                    {photoGridReady && !showInitialSkeleton && !isPaintPending && images.length === 0 && (
                       <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
                         <ImageIcon size={48} />
                         <p className="text-sm text-center px-6">
