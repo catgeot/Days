@@ -67,4 +67,4 @@ Prague frames the Vltava River with Gothic spires, Charles Bridge, and one of Eu
 
 ## HEAD
 
-*(push 후 갱신)*
+`3d077541d` (`cursor/place-summary-review-regression-0061`)
