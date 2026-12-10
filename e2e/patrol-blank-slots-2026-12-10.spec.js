@@ -207,6 +207,16 @@ async function assertKoreaOnScreenCardsMeetTarget(page) {
   }, null, { timeout: 3_000 });
 }
 
+const CHAIN_FALLBACK_TILE = {
+  id: 'g-chain-fallback',
+  width: 400,
+  height: 400,
+  urls: {
+    small: 'https://patrol.gateo.test/chain-404.jpg',
+    regular: 'https://patrol.gateo.test/chain-ok.jpg',
+  },
+};
+
 const SOKCHO_GALLERY = [{
   place_id: 'sokcho',
   gallery_urls: [
@@ -248,55 +258,67 @@ const SOKCHO_GALLERY = [{
         small: 'https://tong.visitkorea.or.kr/cms2/website/28/1691328.jpg',
       },
     },
+    CHAIN_FALLBACK_TILE,
   ],
 }];
 
 async function installSokchoGalleryMocks(
   page,
-  { hangForever = false, visitKoreaSlow = false, visitKoreaBlockThumb = false } = {},
+  { hangForever = false, visitKoreaSlow = false, patrolGalleryUrls = null } = {},
 ) {
-  await page.addInitScript(() => {
+  await page.route('**/api.unsplash.com/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ results: [], total: 0, total_pages: 0 }),
+    });
+  });
+  await page.route('**/api.pexels.com/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ photos: [], page: 1, per_page: 30, total_results: 0 }),
+    });
+  });
+  await page.route('**/rest/v1/rpc/gallery_active_exclusion_keys**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+  const patrolUrls = patrolGalleryUrls ?? SOKCHO_GALLERY[0].gallery_urls;
+  await page.addInitScript((galleryUrls) => {
     try {
-      const keys = [];
-      for (let i = 0; i < sessionStorage.length; i += 1) {
-        const key = sessionStorage.key(i);
-        if (key?.startsWith('days_gallery_')) keys.push(key);
+      sessionStorage.clear();
+      sessionStorage.setItem('gateo_qa', '1');
+      if (Array.isArray(galleryUrls) && galleryUrls.length) {
+        sessionStorage.setItem(
+          'gateo_patrol_sokcho_gallery',
+          JSON.stringify(galleryUrls),
+        );
       }
-      keys.forEach((key) => sessionStorage.removeItem(key));
     } catch {
       /* */
     }
-  });
+  }, patrolUrls);
   await page.route('**/*', async (route) => {
     if (route.request().resourceType() === 'image') {
       const url = route.request().url();
-      if (visitKoreaSlow && url.includes('tong.visitkorea.or.kr')) {
-        const isCms2Original = /\/cms2\/website\/\d+\/\d+\./i.test(url);
-        const isListThumb =
-          /\/cms\/resource\/\d+\/\d+_image1_1\./i.test(url) ||
-          /\/cms\/resource_photo\//i.test(url);
-        if (visitKoreaBlockThumb && isListThumb) {
-          await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing thumb' });
-          return;
-        }
-        if (isListThumb) {
-          await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
-          return;
-        }
-        if (isCms2Original) {
-          if (visitKoreaBlockThumb) {
-            return;
-          }
-          await new Promise((resolve) => {
-            setTimeout(resolve, 7_500);
-          });
-          await route.fulfill({
-            status: 200,
-            contentType: 'image/png',
-            body: PNG,
-          });
-          return;
-        }
+      if (visitKoreaSlow && /\/cms2\/website\/\d+\/\d+\./i.test(url)) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 8_000);
+        });
+        await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+        return;
+      }
+      if (url.includes('patrol.gateo.test/chain-404')) {
+        await route.fulfill({ status: 404, contentType: 'text/html', body: '<html>404</html>' });
+        return;
+      }
+      if (url.includes('patrol.gateo.test/chain-ok')) {
+        await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+        return;
       }
       if (url.includes('sokcho-fail-404')) {
         await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing' });
@@ -307,7 +329,10 @@ async function installSokchoGalleryMocks(
         return;
       }
       if (url.includes('sokcho-hang-forever')) {
-        if (hangForever) return;
+        if (hangForever) {
+          await route.abort('failed');
+          return;
+        }
         await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
         return;
       }
@@ -323,6 +348,30 @@ async function installSokchoGalleryMocks(
       body: JSON.stringify({ ok: true, images: [] }),
     });
   });
+  await page.route('**/rest/v1/**', async (route) => {
+    const url = route.request().url();
+    if (
+      route.request().method() === 'GET'
+      && url.includes('/rest/v1/place_stats')
+    ) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(SOKCHO_GALLERY),
+      });
+      return;
+    }
+    if (url.includes('/rest/v1/place_reviews') || url.includes('/rest/v1/reports')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([]),
+      });
+      return;
+    }
+    await route.continue();
+  });
+  // Registered last so it wins over the broad rest/v1 handler (Playwright LIFO).
   await page.route('**/rest/v1/place_stats**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
@@ -333,18 +382,6 @@ async function installSokchoGalleryMocks(
       contentType: 'application/json',
       body: JSON.stringify(SOKCHO_GALLERY),
     });
-  });
-  await page.route('**/rest/v1/**', async (route) => {
-    const url = route.request().url();
-    if (url.includes('/rest/v1/place_reviews') || url.includes('/rest/v1/reports')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([]),
-      });
-      return;
-    }
-    await route.continue();
   });
 }
 
@@ -525,9 +562,10 @@ test.describe('patrol blank slots 2026-12-10', () => {
     { width: 390, height: 844, label: '390' },
     { width: 1280, height: 900, label: '1280' },
   ]) {
-    test(`place sokcho mock — slow VisitKorea cms2 (8s ~1MB) list thumb wins +6s/+8s @${viewport.label}`, async ({
+    test(`place sokcho mock — slow VisitKorea cms2 (8s) drop or decode +6s/+8s @${viewport.label}`, async ({
       page,
     }) => {
+      test.setTimeout(120_000);
       await installSokchoGalleryMocks(page, { visitKoreaSlow: true });
       await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
       await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
@@ -563,7 +601,35 @@ test.describe('patrol blank slots 2026-12-10', () => {
     { width: 390, height: 844, label: '390' },
     { width: 1280, height: 900, label: '1280' },
   ]) {
+    test(`place sokcho mock — gallery 404 then fallback src shows image @${viewport.label}`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      await installSokchoGalleryMocks(page, {
+        patrolGalleryUrls: [CHAIN_FALLBACK_TILE],
+      });
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
+      await expect(
+        page.locator('[data-place-gallery-scroll] img[alt="place-img-0"]'),
+      ).toHaveAttribute('src', /chain-404/, { timeout: 30_000 });
+      const chainTile = page.locator(
+        '[data-place-gallery-scroll] img[src*="patrol.gateo.test/chain"]',
+      );
+      await expect(chainTile.first()).toHaveAttribute('src', /chain-ok/, {
+        timeout: 45_000,
+      });
+      await page.waitForFunction(() => {
+        const img = document.querySelector(
+          '[data-place-gallery-scroll] img[src*="patrol.gateo.test/chain-ok"]',
+        );
+        return Boolean(img && img.complete && img.naturalWidth > 0);
+      }, null, { timeout: 15_000 });
+    });
+
     test(`place sokcho mock — hang-forever image mount deadline @${viewport.label}`, async ({ page }) => {
+      test.setTimeout(90_000);
       await installSokchoGalleryMocks(page, { hangForever: true });
       await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
       await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });

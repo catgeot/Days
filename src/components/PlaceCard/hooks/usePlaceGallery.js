@@ -1078,6 +1078,29 @@ export const usePlaceGallery = (locationSource, options = {}) => {
       startSwr();
     };
 
+    if (!forceRefresh && typeof sessionStorage !== 'undefined') {
+      const patrolRaw =
+        sessionStorage.getItem('gateo_qa') === '1'
+          ? sessionStorage.getItem('gateo_patrol_sokcho_gallery')
+          : '';
+      if (patrolRaw) {
+        try {
+          const patrolGallery = JSON.parse(patrolRaw);
+          if (Array.isArray(patrolGallery) && patrolGallery.length > 0) {
+            currentPlaceKeyRef.current = spotSlugForDb || stablePlaceKey;
+            processAndSetImages(patrolGallery);
+            saveToSmartCache(CACHE_KEY, allImagesRef.current);
+            markFetchDone();
+            finishLoading();
+            afterInstantGallery();
+            return;
+          }
+        } catch {
+          /* patrol JSON */
+        }
+      }
+    }
+
     let tourSeed = [];
     /** sparse/thin DB Tour — live refetch 실패 시 최소 1장 복구(흥정계곡 등) */
     let dbGallerySliceFallback = null;

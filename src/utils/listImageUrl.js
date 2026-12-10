@@ -40,13 +40,6 @@ export function resolveListImageUrl(url, opts = {}) {
   try {
     const parsed = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
     if (role === 'list' && isVisitKoreaHost(parsed.hostname)) {
-      const cms2 = parsed.pathname.match(
-        /\/cms2\/website\/(\d+)\/(\d+)\.(\w+)$/i,
-      );
-      if (cms2) {
-        parsed.pathname = `/cms/resource/${cms2[1]}/${cms2[2]}_image1_1.${cms2[3]}`;
-        return parsed.toString();
-      }
       if (/_image2_1\./i.test(parsed.pathname)) {
         parsed.pathname = parsed.pathname.replace(/_image2_1\./gi, '_image1_1.');
       }

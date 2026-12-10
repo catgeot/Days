@@ -99,8 +99,6 @@ const TILE_LOAD_HANG_MS = 6_000;
 /** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
 const GALLERY_GRID_EAGER_TILE_COUNT = 24;
 
-const VISIT_KOREA_HOST_RE = /^(?:tong|cdn)\.visitkorea\.or\.kr$/i;
-
 function tileVisibleInGalleryScroller(tileEl) {
   if (!tileEl) return false;
   const rect = tileEl.getBoundingClientRect();
@@ -116,28 +114,27 @@ function tileVisibleInGalleryScroller(tileEl) {
   );
 }
 
-/** VisitKorea gallery — list thumb + resource_photo 폴백(무거운 cms2/원본 회피). */
-function galleryTileSrcCandidates(raw) {
+/** Gallery src fallbacks — no invented VisitKorea paths; optional list remap then raw alternates. */
+function galleryTileSrcCandidates(img) {
   const out = [];
   const seen = new Set();
   const add = (u) => {
-    const s = String(u || '').trim();
+    let s = String(u || '').trim();
+    if (!s) return;
+    if (s.startsWith('//')) s = `https:${s}`;
+    else if (/^http:\/\//i.test(s)) s = s.replace(/^http:\/\//i, 'https://');
     if (!s || seen.has(s)) return;
     seen.add(s);
     out.push(s);
   };
-  const primary = resolveListImageUrl(raw, { role: 'list', width: 480 });
+  const small = img?.urls?.small;
+  const regular = img?.urls?.regular;
+  const primary = String(small || regular || '').trim();
+  if (!primary) return out;
+  add(resolveListImageUrl(primary, { role: 'list', width: 480 }));
   add(primary);
-  try {
-    const parsed = new URL(primary);
-    if (VISIT_KOREA_HOST_RE.test(parsed.hostname) && parsed.pathname.includes('/cms/resource/')) {
-      const photoPath = parsed.pathname.replace('/cms/resource/', '/cms/resource_photo/');
-      add(`${parsed.origin}${photoPath}`);
-    }
-  } catch {
-    /* */
-  }
-  add(raw);
+  if (regular && regular !== primary) add(regular);
+  if (small && small !== primary) add(small);
   return out;
 }
 
@@ -192,8 +189,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 
   const rawSrc = img?.urls?.small || img?.urls?.regular;
   const srcCandidates = useMemo(
-    () => (rawSrc ? galleryTileSrcCandidates(String(rawSrc)) : []),
-    [rawSrc],
+    () => (rawSrc ? galleryTileSrcCandidates(img) : []),
+    [img, rawSrc],
   );
   const tileImageKey = img?.id ? String(img.id) : String(rawSrc || index);
   const src =
@@ -253,8 +250,10 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   );
 
   const tryNextSrc = useCallback(() => {
+    if (droppedRef.current) return false;
     const next = urlIndexRef.current + 1;
     if (next < srcCandidates.length) {
+      clearHangTimer();
       logGalleryTileTimeline('src_change', {
         index,
         tileImageKey,
@@ -263,11 +262,29 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         urlIndex: next,
       });
       urlIndexRef.current = next;
+      setLoaded(false);
       setUrlIndex(next);
       return true;
     }
     return false;
-  }, [index, srcCandidates, tileImageKey, src]);
+  }, [clearHangTimer, index, srcCandidates, tileImageKey]);
+
+  const handleImgError = useCallback(() => {
+    logGalleryTileTimeline('error', { index, tileImageKey, src });
+    if (tryNextSrc()) return;
+    settleBroken('error');
+  }, [index, settleBroken, src, tileImageKey, tryNextSrc]);
+
+  const handleImgLoad = useCallback(() => {
+    const el = imgElRef.current;
+    if (el?.naturalWidth > 0) {
+      settleLoaded('onLoad');
+      return;
+    }
+    logGalleryTileTimeline('error', { index, tileImageKey, src, via: 'empty_load' });
+    if (tryNextSrc()) return;
+    settleBroken('empty_response');
+  }, [index, settleBroken, settleLoaded, src, tileImageKey, tryNextSrc]);
 
   const hangFnsRef = useRef({
     settleLoaded,
@@ -337,6 +354,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         msSinceMount: Date.now() - deadlineAnchorRef.current,
       });
       if (el?.complete && el.naturalWidth === 0 && fns.tryNextSrc()) return;
+      if (!el?.complete && fns.tryNextSrc()) return;
       const reason =
         el?.complete && el.naturalWidth === 0 ? 'empty_response' : 'decode_stall';
       fns.settleBroken(reason);
@@ -358,7 +376,6 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
       startDeadlineTimer();
     };
 
-    if (eager) armDeadline();
     const scroller = tileEl?.closest('[data-place-gallery-scroll]');
     let observer;
     if (scroller && tileEl) {
@@ -373,6 +390,9 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         },
       );
       observer.observe(tileEl);
+      if (tileVisibleInGalleryScroller(tileEl)) armDeadline();
+    } else if (tileVisibleInGalleryScroller(tileEl)) {
+      armDeadline();
     }
     return () => {
       observer?.disconnect();
@@ -427,6 +447,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         />
       )}
       <img
+        key={`${tileImageKey}-${urlIndex}`}
         ref={imgElRef}
         src={src}
         className="absolute inset-0 h-full w-full object-cover"
@@ -442,12 +463,8 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         }}
         width={img.width || undefined}
         height={img.height || undefined}
-        onLoad={() => settleLoaded('onLoad')}
-        onError={() => {
-          logGalleryTileTimeline('error', { index, tileImageKey, src });
-          if (tryNextSrc()) return;
-          settleBroken('error');
-        }}
+        onLoad={handleImgLoad}
+        onError={handleImgError}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <Maximize2

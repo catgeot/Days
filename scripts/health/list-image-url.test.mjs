@@ -12,15 +12,9 @@ test('resolveListImageUrl — VisitKorea list uses _image1_1 thumb variant', () 
   assert.doesNotMatch(url, /_image2_1\./);
 });
 
-test('resolveListImageUrl — VisitKorea cms2 website originals map to resource thumbs', () => {
-  const url = resolveListImageUrl(
-    'https://tong.visitkorea.or.kr/cms2/website/27/1691327.jpg',
-    { role: 'list' },
-  );
-  assert.equal(
-    url,
-    'https://tong.visitkorea.or.kr/cms/resource/27/1691327_image1_1.jpg',
-  );
+test('resolveListImageUrl — VisitKorea cms2 website originals stay unchanged', () => {
+  const raw = 'https://tong.visitkorea.or.kr/cms2/website/27/1691327.jpg';
+  assert.equal(resolveListImageUrl(raw, { role: 'list' }), raw);
 });
 
 test('resolveListImageUrl — VisitKorea hero keeps _image2_1', () => {
