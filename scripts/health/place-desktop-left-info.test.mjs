@@ -25,6 +25,10 @@ test('single mount — PlaceGalleryFactsAndStories gates empty wrapper', () => {
 
 test('desktop left panel wiring — single mount via viewport hook', () => {
   const gallery = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'), 'utf8');
+  const column = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryScrollEditorialColumn.jsx'),
+    'utf8',
+  );
   const info = readFileSync(join(root, 'src/components/PlaceCard/views/GalleryInfoView.jsx'), 'utf8');
   const hook = readFileSync(
     join(root, 'src/components/PlaceCard/common/usePlaceDesktopLeftInfoLayout.js'),
@@ -32,15 +36,16 @@ test('desktop left panel wiring — single mount via viewport hook', () => {
   );
   assert.match(hook, /useSyncExternalStore/);
   assert.match(hook, /mountInGallery/);
-  assert.match(gallery, /mountInGallery/);
+  assert.match(gallery, /mountInGallery=\{mountInGallery\}/);
+  assert.match(gallery, /PlaceGalleryScrollEditorialColumn/);
   assert.match(info, /mountInLeftOverview/);
   assert.match(
-    gallery,
-    /\{mountInGallery \? \(\s*\n\s*<PlaceGalleryFactsAndStories location=\{location\} \/>/,
+    column,
+    /mountInGallery \? \(\s*\n\s*<PlaceGalleryFactsAndStories location=\{location\} \/>/,
     'desktop-left-info bundle must stay visible at lg when flag on (no lg:hidden on mount)',
   );
   assert.doesNotMatch(
-    gallery,
+    column,
     /mountInGallery[\s\S]{0,120}lg:hidden[\s\S]{0,120}PlaceGalleryFactsAndStories/,
   );
 });
