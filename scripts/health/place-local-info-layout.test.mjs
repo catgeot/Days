@@ -42,10 +42,13 @@ test('no verified facts leaves the place card unchanged', () => {
 
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
   assert.match(factsUi, /if \(!card\) return null/);
-  const gallery = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'), 'utf8');
+  const column = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryScrollEditorialColumn.jsx'),
+    'utf8',
+  );
   const wiki = readFileSync(join(root, 'src/components/PlaceCard/views/PlaceWikiDetailsView.jsx'), 'utf8');
   const planner = readFileSync(join(root, 'src/components/PlaceCard/tabs/PlannerTab.jsx'), 'utf8');
-  assert.match(gallery, /PlaceGalleryFactsAndStories/);
+  assert.match(column, /PlaceGalleryFactsAndStories/);
   assert.equal(wiki.includes('<PlaceVerifiedFacts'), false);
   assert.equal(planner.includes('<PlaceVerifiedFacts'), false);
   assert.match(wiki, /PlaceLocalInfoInline/);

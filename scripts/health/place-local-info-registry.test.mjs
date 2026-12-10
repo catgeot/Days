@@ -269,9 +269,9 @@ test('PlaceVerifiedFacts resolves through the registry and keeps unverified item
   assert.equal(factsUi.includes('placeVerifiedFacts/cairo.js'), false);
   assert.equal(factsUi.includes('placeVerifiedFacts/cairoEn.js'), false);
   assert.match(factsUi, /data-unverified-items/);
-  const gallery = readFileSync(
-    join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
+  const column = readFileSync(
+    join(root, 'src/components/PlaceCard/common/PlaceGalleryScrollEditorialColumn.jsx'),
     'utf8',
   );
-  assert.match(gallery, /PlaceGalleryFactsAndStories/);
+  assert.match(column, /PlaceGalleryFactsAndStories/);
 });
