@@ -306,6 +306,7 @@ const galleryViewPath = join(
 );
 const galleryView = readFileSync(galleryViewPath, 'utf8');
 assert.match(galleryView, /GALLERY_GRID_EAGER_TILE_COUNT = 24/);
-assert.match(galleryView, /tileVisibleInGalleryScroller/);
+assert.match(galleryView, /TILE_MOUNT_DEADLINE_MS = 6_000/);
+assert.match(galleryView, /tileImageKey/);
 
 console.log('smoke:place-gallery-persist PASS');
