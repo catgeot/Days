@@ -6,14 +6,16 @@
 ## 코드 변경 요약
 
 - `shouldFetchGalleryOverviewHydration`: SSOT·큐레이션 여부와 무관하게 `place_chat_intro` 읽기 hydrate 시도.
-- `resolveGalleryOverviewFixed` (KO): MOONi hydrate 본문이 있으면 SSOT `fixed`보다 우선.
+- `resolveGalleryOverviewFixed` (KO·EN): 유효한 MOONi hydrate(`place_chat_intro` / `@en`)가 있으면 SSOT `fixed`보다 우선.
+- `isGalleryMooniEnIntroValid`: EN @en — 한글·초안 마커·잘림 문장이면 SSOT 영문 fallback.
 - `hydratePlaceGalleryOverview`: KO non-readonly에서도 `readIntro` 경로 실행.
+- `origin/main` #1066 (`5204361e`) 머지: 충돌 없음.
 
 ## 자동 검증
 
 | 명령 | 결과 |
 |------|------|
-| `node --import ./scripts/register-src-esm.mjs --test scripts/health/place-gallery-overview-locale-switch.test.mjs scripts/health/place-gallery-overview-fallback.test.mjs` | **27/27 PASS** |
+| `node --import ./scripts/register-src-esm.mjs --test scripts/health/place-gallery-overview-locale-switch.test.mjs scripts/health/place-gallery-overview-fallback.test.mjs` | **31/31 PASS** |
 | `npm run build` | **PASS** |
 | `npx playwright test -c playwright.config.place-mooni-summary-priority.js` | **6/6 PASS** |
 
@@ -26,6 +28,28 @@ MOONi `place_chat_intro` REST mock + `?lang=ko` · 프로덕션 DB 미사용.
 | 마라케시 | `qa/place-summary-review-regression/screenshots/marrakech-390.png` | `qa/place-summary-review-regression/screenshots/marrakech-1280.png` |
 | 런던 | `qa/place-summary-review-regression/screenshots/london-390.png` | `qa/place-summary-review-regression/screenshots/london-1280.png` |
 | 프라하 | `qa/place-summary-review-regression/screenshots/prague-390.png` | `qa/place-summary-review-regression/screenshots/prague-1280.png` |
+
+## EN 요약 본문 @390 (mock — `resolveGalleryOverviewFixed` + 유효 @en intro)
+
+프로덕션 DB 미사용. 아래 문자열은 E2E와 동일한 `@en` mock·`?lang=en` 조건에서 요약 칸에 표시되는 본문입니다.
+
+**Marrakech**
+
+```
+Marrakech is a Moroccan imperial city known for its red walls, souks, and centuries of living history.
+```
+
+**London**
+
+```
+London pairs royal landmarks, free national museums, and West End theatre along the River Thames.
+```
+
+**Prague**
+
+```
+Prague frames the Vltava River with Gothic spires, Charles Bridge, and one of Europe's best-preserved old towns.
+```
 
 ## 사람 Preview (PROD 반영 전)
 
