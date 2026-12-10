@@ -4,7 +4,12 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, ChevronLeft, ChevronRight, X, ImageIcon, Download, RefreshCw, ArrowUp, Trash2, EyeOff, Flag } from 'lucide-react';
 import { i18n } from '../../../i18n/config';
-import { mobilePlaceHeaderSpacerClass, mobilePlaceGalleryFooterScrollPadding, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceGalleryFooterScrollPadding,
+  placeGalleryScrollToTopBottomSpacerClass,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
 import {
   consumeGalleryAttributionReturnState,
@@ -50,14 +55,13 @@ import { shouldShowMobileGalleryOverviewSection } from '../common/galleryOvervie
 import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
-import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
+import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import {
   readPlaceMonthlyPickKey,
   resolvePlaceMonthlyPick,
 } from '../../../pages/Home/lib/placeMonthlyReason.js';
-import PlaceEditorialTravelogueCard from '../common/PlaceEditorialTravelogueCard';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
@@ -94,6 +98,12 @@ const TILE_LOAD_HANG_MS = 6_000;
 
 /** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
 const GALLERY_GRID_EAGER_TILE_COUNT = 24;
+
+/** 초기 스켈레톤·무치수 타일 — masonry decode 전 높이 예약(3:4) */
+const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
+const GALLERY_INITIAL_SKELETON_COUNT = 6;
+const GALLERY_SKELETON_TILE_CLASS =
+  'break-inside-avoid aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]';
 
 function tileVisibleInGalleryScroller(tileEl) {
   if (!tileEl) return false;
@@ -139,7 +149,10 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   const src = rawSrc
     ? resolveListImageUrl(String(rawSrc), { role: 'list', width: 480 })
     : '';
-  const hasAspect = Boolean(img?.width && img?.height);
+  const tileAspectRatio =
+    img?.width && img?.height
+      ? `${img.width} / ${img.height}`
+      : GALLERY_TILE_FALLBACK_ASPECT;
   const useHighPriority = eager || (loadForced && index < 12);
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
 
@@ -265,19 +278,23 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
       className={`break-inside-avoid rounded-2xl border transition-all duration-300 group relative overflow-hidden touch-manipulation select-none cursor-pointer hover:border-blue-500/50 ${
         loaded
           ? 'border-white/10 bg-white/[0.06]'
-          : 'h-0 overflow-hidden border-0 p-0 opacity-0 pointer-events-none'
+          : 'border-white/5 bg-black/20'
       }`}
       style={{
-        ...(hasAspect && loaded ? { aspectRatio: `${img.width} / ${img.height}` } : {}),
+        aspectRatio: tileAspectRatio,
         WebkitTouchCallout: enableLongPress ? 'none' : undefined,
       }}
     >
+      {!loaded && (
+        <div
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-transparent"
+          aria-hidden
+        />
+      )}
       <img
         ref={imgElRef}
         src={src}
-        className={`w-full object-cover ${
-          hasAspect ? 'h-full absolute inset-0' : 'h-auto relative'
-        }`}
+        className="absolute inset-0 h-full w-full object-cover"
         alt={`place-img-${index}`}
         loading={loadForced ? 'eager' : 'lazy'}
         fetchPriority={useHighPriority ? 'high' : 'auto'}
@@ -317,7 +334,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 const GalleryLoadingChrome = () => (
   <div
     data-place-gallery-loading-status=""
-    className="sticky top-0 z-[40] mb-4 flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
+    className="pointer-events-none absolute inset-x-0 top-0 z-[40] flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
     role="status"
     aria-live="polite"
     aria-busy="true"
@@ -1674,21 +1691,29 @@ const PlaceGalleryView = React.memo(({
               />
             ) : null}
 
-            <div className={`${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}>
-              {showLoadingChrome && <GalleryLoadingChrome />}
+            <VisitStoriesProvider location={location}>
+              <PlaceGalleryScrollEditorialColumn
+                location={location}
+                mountInGallery={mountInGallery}
+                photoGrid={(
+                  <div
+                    className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
+                    data-place-gallery-photo-grid=""
+                  >
+                    {showLoadingChrome && <GalleryLoadingChrome />}
 
-              {showInitialSkeleton ? (
-                <div className="grid grid-cols-2 gap-4" aria-hidden>
-                  {[...Array(6)].map((_, i) => (
+                    {showInitialSkeleton ? (
+                <div className="columns-2 gap-4 space-y-4" aria-hidden>
+                  {[...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
                     <div
                       key={i}
-                      className="aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]"
+                      className={GALLERY_SKELETON_TILE_CLASS}
                       style={{ animationDelay: `${i * 90}ms` }}
                     />
                   ))}
                 </div>
               ) : (
-                <div className="columns-2 gap-4 space-y-4">
+                <div className="columns-2 gap-4 space-y-4" data-place-gallery-photo-grid="">
                   {images.map((img, i) => (
                     <GalleryGridTile
                       key={img.id || i}
@@ -1763,34 +1788,35 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
 
-              {!showInitialSkeleton && !isPaintPending && images.length === 0 && (
-                <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
-                  <ImageIcon size={48} />
-                  <p className="text-sm text-center px-6">
-                    {loadFailed ? t('place.gallery.networkError') : t('place.gallery.empty')}
-                  </p>
-                  {loadFailed && handleRetryLoad ? (
-                    <button
-                      type="button"
-                      onClick={handleRetryLoad}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/70 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 text-xs font-medium"
-                    >
-                      <RefreshCw size={14} />
-                      {t('place.gallery.retry')}
-                    </button>
-                  ) : null}
-                </div>
-              )}
-            </div>
-
-            <VisitStoriesProvider location={location}>
-              {mountInGallery ? (
-                <PlaceGalleryFactsAndStories location={location} />
-              ) : null}
-              <PlaceEditorialTravelogueCard location={location} />
+                    {!showInitialSkeleton && !isPaintPending && images.length === 0 && (
+                      <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
+                        <ImageIcon size={48} />
+                        <p className="text-sm text-center px-6">
+                          {loadFailed ? t('place.gallery.networkError') : t('place.gallery.empty')}
+                        </p>
+                        {loadFailed && handleRetryLoad ? (
+                          <button
+                            type="button"
+                            onClick={handleRetryLoad}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/70 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 text-xs font-medium"
+                          >
+                            <RefreshCw size={14} />
+                            {t('place.gallery.retry')}
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                )}
+              />
             </VisitStoriesProvider>
+            </div>
+          <div
+            aria-hidden
+            data-place-gallery-scroll-top-spacer=""
+            className={placeGalleryScrollToTopBottomSpacerClass}
+          />
           </div>
-        </div>
       {selectedImg && shouldPortalLightbox
         ? createPortal(
             renderPhotoViewer(
@@ -1830,7 +1856,7 @@ const PlaceGalleryView = React.memo(({
         <button
           type="button"
           onClick={scrollGalleryToTop}
-          className={`fixed z-[170] flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_4px_20px_rgba(37,99,235,0.55)] ring-2 ring-white transition-colors hover:bg-blue-500 active:scale-95 bottom-24 right-3 sm:right-4 lg:bottom-8 lg:right-8 lg:h-auto lg:w-auto lg:gap-1.5 lg:px-4 lg:py-2.5 touch-manipulation ${mobileLandscapeChromeHidden}`}
+          className={`fixed z-[170] flex h-12 min-h-12 w-12 min-w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_4px_20px_rgba(37,99,235,0.55)] ring-2 ring-white transition-colors hover:bg-blue-500 active:scale-95 bottom-24 right-3 sm:right-4 lg:bottom-8 lg:right-8 lg:h-auto lg:w-auto lg:min-h-12 lg:min-w-12 lg:gap-1.5 lg:px-4 lg:py-2.5 touch-manipulation ${mobileLandscapeChromeHidden}`}
           aria-label={t('place.gallery.scrollTop')}
         >
           <ArrowUp size={22} className="shrink-0" strokeWidth={2.5} />
