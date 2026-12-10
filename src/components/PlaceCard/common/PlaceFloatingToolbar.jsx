@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ellipsis, PenTool, X } from 'lucide-react';
@@ -18,6 +18,11 @@ const GLOBE_MAP_BTN_BASE =
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const SCROLL_COLLAPSE_PX = 48;
 const BUBBLE_MS = 3000;
+const DESKTOP_MIN_WIDTH_MQ = '(min-width: 768px)';
+
+function readDesktopViewport() {
+  return typeof window !== 'undefined' && window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
+}
 
 function readPlaceCoords(location) {
   const lat = Number(location?.lat);
@@ -51,7 +56,7 @@ export default function PlaceFloatingToolbar({
   const menuId = useId();
   const rootRef = useRef(null);
   const [mobileTopPx, setMobileTopPx] = useState(64);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(readDesktopViewport);
   const [scrollCollapsed, setScrollCollapsed] = useState(false);
   const [userExpanded, setUserExpanded] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -64,11 +69,12 @@ export default function PlaceFloatingToolbar({
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const mobileCollapsed = !isDesktop && scrollCollapsed && !userExpanded;
+  const desktopLayout = isDesktop || readDesktopViewport();
+  const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
-    const desktop = window.matchMedia('(min-width: 768px)').matches;
+    const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
     if (desktop) return;
     const chrome = document.querySelector('[data-place-chrome-hit]');
@@ -77,7 +83,7 @@ export default function PlaceFloatingToolbar({
     if (rect.bottom > 0) setMobileTopPx(Math.ceil(rect.bottom + 4));
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
@@ -110,14 +116,7 @@ export default function PlaceFloatingToolbar({
     // 390 fold: gallery `[data-place-gallery-scroll]`, planner `PlannerTab` `[data-planner-scroll-root]`.
     const scrollSelector =
       pageType === 'planner' ? '[data-planner-scroll-root]' : '[data-place-gallery-scroll]';
-    const onScroll = (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const scrollEl = target.matches(scrollSelector)
-        ? target
-        : target.closest(scrollSelector);
-      if (!scrollEl) return;
-      const top = scrollEl.scrollTop;
+    const applyScrollTop = (top) => {
       if (top >= SCROLL_COLLAPSE_PX) {
         setScrollCollapsed(true);
         setUserExpanded(false);
@@ -127,8 +126,35 @@ export default function PlaceFloatingToolbar({
         setUserExpanded(true);
       }
     };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+    const cleanups = [];
+    const attachScrollRoot = (el) => {
+      const onScroll = () => applyScrollTop(el.scrollTop);
+      el.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => el.removeEventListener('scroll', onScroll));
+    };
+    const bindScrollRoots = () => {
+      cleanups.splice(0, cleanups.length).forEach((off) => off());
+      document.querySelectorAll(scrollSelector).forEach((el) => attachScrollRoot(el));
+      return document.querySelectorAll(scrollSelector).length > 0;
+    };
+    let pollId;
+    let stopPollId;
+    if (!bindScrollRoots()) {
+      pollId = window.setInterval(() => {
+        if (bindScrollRoots()) {
+          window.clearInterval(pollId);
+          pollId = undefined;
+        }
+      }, 100);
+      stopPollId = window.setTimeout(() => {
+        if (pollId) window.clearInterval(pollId);
+      }, 15_000);
+    }
+    return () => {
+      if (pollId) window.clearInterval(pollId);
+      if (stopPollId) window.clearTimeout(stopPollId);
+      cleanups.forEach((off) => off());
+    };
   }, [isDesktop, pageType]);
 
   useEffect(() => {
@@ -244,7 +270,7 @@ export default function PlaceFloatingToolbar({
       data-testid="place-floating-toolbar"
       data-floating-page-type={pageType}
       className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={isDesktop ? undefined : { top: mobileTopPx }}
+      style={desktopLayout ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >
