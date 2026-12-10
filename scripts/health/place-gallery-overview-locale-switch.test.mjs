@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  isGalleryMooniEnIntroValid,
+  isGalleryMooniKoIntroValid,
   resolveGalleryOverviewFixed,
   shouldFetchGalleryOverviewHydration,
   splitPlaceOverview,
@@ -60,7 +62,7 @@ test('mobile section — EN koreanGuide when body empty', () => {
   );
 });
 
-test('KO overview uses SSOT Korean desc without EN hydrate', () => {
+test('KO overview — MOONi hydrate wins over SSOT body when present', () => {
   const { fixed } = splitPlaceOverview(yapLikePin, 'ko');
   assert.match(fixed, /야프/);
   assert.equal(
@@ -71,15 +73,168 @@ test('KO overview uses SSOT Korean desc without EN hydrate', () => {
       location: yapLikePin,
       flagOn: true,
     }),
-    false,
+    true,
   );
+  const mooniKo = '야프는 돌돈 통화로 이름난 미크로네시아의 섬입니다.';
   const merged = resolveGalleryOverviewFixed({
     baseFixed: fixed,
-    hydratedFixed: '',
+    hydratedFixed: mooniKo,
     locale: 'ko',
     flagOn: true,
   });
-  assert.equal(merged, fixed);
+  assert.equal(merged, mooniKo);
+});
+
+test('KO marrakech-like — readonly hydrate fetches place_chat_intro', async () => {
+  resetPlaceGalleryOverviewCacheForTests();
+  const marrakech = {
+    slug: 'marrakech',
+    name: '마라케시',
+    country: '모로코',
+    desc: '붉은 성벽으로 둘러싸인 모로코의 천일야화 도시입니다. 제마 엘 프나 광장의 혼돈과 아름다운 리아드(전통 가옥)가 강렬하게 대비됩니다.',
+  };
+  const mooni = '붉은 성벽으로 둘러싸인 모로코 마라케시는 천년의 역사가 살아 숨 쉬는 곳입니다.';
+  let introCalls = 0;
+  const hydrated = await hydratePlaceGalleryOverview(marrakech, {
+    lng: 'ko',
+    readIntro: async () => {
+      introCalls += 1;
+      return mooni;
+    },
+    readTour: async () => '',
+  });
+  assert.equal(introCalls, 1);
+  assert.equal(hydrated, mooni);
+  const { fixed: base } = splitPlaceOverview(marrakech, 'ko');
+  assert.match(base, /천일야화/);
+  const merged = resolveGalleryOverviewFixed({
+    baseFixed: base,
+    hydratedFixed: hydrated,
+    locale: 'ko',
+    flagOn: true,
+  });
+  assert.equal(merged, mooni);
+  resetPlaceGalleryOverviewCacheForTests();
+});
+
+test('EN @en intro valid — MOONi hydrate wins over fixed English body', () => {
+  const fixedEn = 'Explore London with landmarks, museums, and the Thames.';
+  const mooniEn =
+    'London layers royal history, free world-class museums, and West End theatre along the River Thames.';
+  assert.equal(isGalleryMooniEnIntroValid(mooniEn), true);
+  const merged = resolveGalleryOverviewFixed({
+    baseFixed: fixedEn,
+    hydratedFixed: mooniEn,
+    locale: 'en',
+    flagOn: true,
+  });
+  assert.equal(merged, mooniEn);
+});
+
+test('EN @en intro invalid — Hangul falls back to fixed English', () => {
+  const fixedEn = 'Fixed English catalog description for display.';
+  const bad = '런던은 강과 왕실이 어우러진 도시입니다.';
+  assert.equal(isGalleryMooniEnIntroValid(bad), false);
+  assert.equal(
+    resolveGalleryOverviewFixed({
+      baseFixed: fixedEn,
+      hydratedFixed: bad,
+      locale: 'en',
+      flagOn: true,
+    }),
+    fixedEn,
+  );
+});
+
+test('EN @en intro invalid — draft / prompt markers fall back', () => {
+  const fixedEn = 'Fallback English body.';
+  const cases = [
+    'Draft: London is a great city for travelers.',
+    'TODO rewrite this London summary later.',
+    'Note: This is placeholder copy about London.',
+    'As an AI, here is a summary of London.',
+    'Here is an overview of London for tourists.',
+    '[London travel guide content pending]',
+    '# London\nA capital on the Thames.',
+  ];
+  for (const bad of cases) {
+    assert.equal(isGalleryMooniEnIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedEn,
+        hydratedFixed: bad,
+        locale: 'en',
+        flagOn: true,
+      }),
+      fixedEn,
+    );
+  }
+});
+
+test('EN @en intro invalid — leading label prefixes fall back', () => {
+  const fixedEn = 'Fixed English fallback for labeled draft intros.';
+  const prefixes = [
+    'Summary: London spans royal history and the River Thames.',
+    'overview: London pairs museums with West End theatre.',
+    'Intro: London is a global capital of culture.',
+    'Introduction: London welcomes visitors year-round.',
+    'Description: London stretches along the Thames.',
+    'tl;dr: London is worth a long weekend.',
+  ];
+  for (const bad of prefixes) {
+    assert.equal(isGalleryMooniEnIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedEn,
+        hydratedFixed: bad,
+        locale: 'en',
+        flagOn: true,
+      }),
+      fixedEn,
+    );
+  }
+});
+
+test('KO intro invalid — leading Korean label prefixes fall back', () => {
+  const fixedKo = '붉은 성벽으로 둘러싸인 모로코의 천일야화 도시입니다. 제마 엘 프나 광장의 혼돈과 아름다운 리아드가 대비됩니다.';
+  const prefixes = [
+    '요약: 마라케시는 붉은 성벽과 메디나가 살아 있는 도시입니다.',
+    '개요: 마라케시 메디나는 향과 색이 겹치는 골목이 많습니다.',
+    '소개: 마라케시는 모로코에서 가장 인기 있는 여행지 중 하나입니다.',
+  ];
+  for (const bad of prefixes) {
+    assert.equal(isGalleryMooniKoIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedKo,
+        hydratedFixed: bad,
+        locale: 'ko',
+        flagOn: true,
+      }),
+      fixedKo,
+    );
+  }
+});
+
+test('EN @en intro invalid — truncated sentence falls back', () => {
+  const fixedEn = 'Complete English fallback sentence for the gallery.';
+  const cases = [
+    'London blends history and modern culture along the Thames',
+    'Prague old town overlooks the Vltava river and bridges…',
+    'Marrakech medina buzzes with souks and riads...',
+  ];
+  for (const bad of cases) {
+    assert.equal(isGalleryMooniEnIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedEn,
+        hydratedFixed: bad,
+        locale: 'en',
+        flagOn: true,
+      }),
+      fixedEn,
+    );
+  }
 });
 
 test('EN in-page — fetch hydrate when base is Korean-only', () => {
@@ -158,11 +313,14 @@ test('EN with no translation — placeholder label only when body stays Korean',
     flagOn: true,
   });
   assert.equal(overviewTextIsKoreanOnly(merged), true);
+  const validEn = 'English-only summary with enough detail for travelers.';
+  assert.equal(isGalleryMooniEnIntroValid(validEn), true);
   const withEn = resolveGalleryOverviewFixed({
     baseFixed: enBase,
-    hydratedFixed: 'English-only summary.',
+    hydratedFixed: validEn,
     locale: 'en',
     flagOn: true,
   });
+  assert.equal(withEn, validEn);
   assert.equal(overviewTextIsKoreanOnly(withEn), false);
 });
