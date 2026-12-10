@@ -1240,6 +1240,8 @@
       "exitFullscreen": "전체화면 종료",
       "scrollTop": "갤러리 맨 위로",
       "scrollTopShort": "맨 위",
+      "overviewExpand": "더 보기",
+      "overviewCollapse": "접기",
       "photoNote": "사진 노트",
       "refreshLoading": "추가 사진을 불러오는 중...",
       "refreshLoadingTitle": "추가 사진을 불러오는 중",

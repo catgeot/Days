@@ -1470,6 +1470,8 @@
       "exitFullscreen": "Exit fullscreen",
       "scrollTop": "Scroll gallery to top",
       "scrollTopShort": "Top",
+      "overviewExpand": "More",
+      "overviewCollapse": "Less",
       "photoNote": "Photo note",
       "refreshLoading": "Loading more photos...",
       "refreshLoadingTitle": "Loading more photos",

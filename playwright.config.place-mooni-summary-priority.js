@@ -4,7 +4,7 @@ const port = Number(process.env.PLACE_MOONI_SUMMARY_PORT) || 5201;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /place-gallery-mooni-summary-priority\.spec\.js/,
+  testMatch: /place-gallery-mooni-summary-(priority|fold)\.spec\.js/,
   timeout: 180_000,
   fullyParallel: false,
   workers: 1,
