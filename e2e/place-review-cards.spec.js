@@ -214,6 +214,19 @@ const PRAGUE_GALLERY_ROW = [{
   }],
 }];
 
+const MARRAKECH_GALLERY_ROW = [{
+  place_id: 'marrakech',
+  gallery_urls: [{
+    id: 'e2e-marrakech-gallery-1',
+    width: 400,
+    height: 520,
+    urls: {
+      regular: 'https://images.unsplash.com/photo-e2e-marrakech-gallery?w=800',
+      small: 'https://images.unsplash.com/photo-e2e-marrakech-gallery?w=400',
+    },
+  }],
+}];
+
 function galleryPhotoMock(id, width, height, slug, { omitDimensions = false } = {}) {
   const item = {
     id,
@@ -1599,6 +1612,7 @@ test.describe('place visit story cards', () => {
       reportDelayMs: 2_400,
       galleryDelayMs: 400,
       imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: MARRAKECH_GALLERY_ROW,
     });
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
@@ -1637,6 +1651,7 @@ test.describe('place visit story cards', () => {
       reportDelayMs: 2_400,
       galleryDelayMs: 400,
       imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: MARRAKECH_GALLERY_ROW,
     });
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
