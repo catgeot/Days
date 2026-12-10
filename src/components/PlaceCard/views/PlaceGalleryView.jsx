@@ -91,6 +91,21 @@ const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 /** 타일 decode hang/캐시 onLoad 누락 시 스켈레톤 고착 방지 */
 const TILE_LOAD_HANG_MS = 6_000;
 
+/** 초기 화면(2열 masonry) — gallery scrollport 안에서 lazy가 안 뜨는 WebKit 회피 */
+const GALLERY_GRID_EAGER_TILE_COUNT = 8;
+
+function tileVisibleInGalleryScroller(tileEl) {
+  if (!tileEl) return false;
+  const rect = tileEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  const scroller = tileEl.closest('[data-place-gallery-scroll]');
+  if (!scroller) {
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+  const rootRect = scroller.getBoundingClientRect();
+  return rect.bottom > rootRect.top && rect.top < rootRect.bottom;
+}
+
 /** 그리드 셀 — URL decode 전 검은 빈칸 방지 */
 const galleryPhotoCreditFlagOn = isPlaceGalleryPhotoCreditEnabled();
 
@@ -108,7 +123,9 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   photoCreditLocale,
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [loadForced, setLoadForced] = useState(() => eager);
   const paintedRef = useRef(false);
+  const tileRef = useRef(null);
   const imgElRef = useRef(null);
   const imgPropRef = useRef(img);
   const onBrokenRef = useRef(onBroken);
@@ -141,6 +158,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   // 목록 드롭은 onError·(hang 후)확정 깨짐만 — lazy 미시작 complete/0폭 오탐 금지.
   useEffect(() => {
     setLoaded(false);
+    setLoadForced(eager);
     paintedRef.current = false;
     if (!src) {
       settleBroken();
@@ -162,23 +180,39 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         settleLoaded();
         return;
       }
-      // 화면에 있는데 6초 뒤에도 decode가 없으면 빈 칸으로 남기지 않고 빼서 재배치한다.
-      const rect = el?.getBoundingClientRect();
-      const inView = Boolean(
-        rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
-      );
-      if (inView) settleBroken();
-      else markPainted();
+      if (tileVisibleInGalleryScroller(tileRef.current)) settleBroken();
     }, TILE_LOAD_HANG_MS);
 
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(hangTimer);
     };
-  }, [src, settleLoaded, settleBroken, markPainted]);
+  }, [src, eager, settleLoaded, settleBroken]);
+
+  useEffect(() => {
+    if (!src || loadForced) return undefined;
+    const tile = tileRef.current;
+    const root = tile?.closest('[data-place-gallery-scroll]');
+    if (!tile || !root || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setLoadForced(true);
+          window.requestAnimationFrame(() => {
+            const el = imgElRef.current;
+            if (el?.complete && el.naturalWidth > 0) settleLoaded();
+          });
+        }
+      },
+      { root, rootMargin: '120px 0px', threshold: 0.01 },
+    );
+    io.observe(tile);
+    return () => io.disconnect();
+  }, [src, loadForced, settleLoaded]);
 
   return (
     <div
+      ref={tileRef}
       onClick={(e) => {
         if (longPress.consumeClickSuppression()) {
           e.preventDefault();
@@ -220,7 +254,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
           hasAspect ? 'h-full absolute inset-0' : 'h-auto relative'
         }`}
         alt={`place-img-${index}`}
-        loading={eager ? 'eager' : 'lazy'}
+        loading={loadForced ? 'eager' : 'lazy'}
         decoding="async"
         referrerPolicy="no-referrer"
         draggable={false}
@@ -1634,7 +1668,7 @@ const PlaceGalleryView = React.memo(({
                       key={img.id || i}
                       img={img}
                       index={i}
-                      eager={i < 4}
+                      eager={i < GALLERY_GRID_EAGER_TILE_COUNT}
                       showPhotoCredit={galleryPhotoCreditFlagOn}
                       photoCreditLocation={location}
                       photoCreditLocale={locale}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Eye, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../i18n/LocaleProvider';
@@ -68,6 +68,29 @@ export default function FestivalGridPhotoCard({
   const koText = koreanApiTextProps(isEnglish);
   const [urlIndex, setUrlIndex] = useState(0);
   const [loadedPhoto, setLoadedPhoto] = useState(null);
+  const [scrollportEager, setScrollportEager] = useState(() => priorityThumb);
+  const cardRef = useRef(null);
+
+  useEffect(() => {
+    setScrollportEager(priorityThumb);
+  }, [priorityThumb]);
+
+  useEffect(() => {
+    if (priorityThumb || scrollportEager) return undefined;
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setScrollportEager(true);
+        }
+      },
+      { root, rootMargin: '160px 0px', threshold: 0.01 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [priorityThumb, scrollportEager]);
 
   const thumbCandidates = React.useMemo(
     () => festivalItemThumbCandidateUrls(item),
@@ -83,7 +106,7 @@ export default function FestivalGridPhotoCard({
 
   const currentLoaded =
     loadedPhoto && loadedPhoto.url === activeUrl ? loadedPhoto : null;
-  const thumbDecoded = Boolean(currentLoaded?.decoded || initialPhotoSize);
+  const thumbDecoded = Boolean(currentLoaded?.decoded);
   const photoSize = currentLoaded?.size ?? initialPhotoSize;
 
   const photoLayout = festivalHubPhotoLayout(photoSize?.width, photoSize?.height, {
@@ -110,6 +133,7 @@ export default function FestivalGridPhotoCard({
 
   return (
     <article
+      ref={cardRef}
       className={`relative mb-1.5 flex w-full min-w-0 break-inside-avoid flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition-colors md:mb-2 lg:mb-2.5 ${
         active
           ? 'border-amber-400 ring-1 ring-amber-200'
@@ -143,8 +167,8 @@ export default function FestivalGridPhotoCard({
               <FestivalPhotoFrame
                 src={activeUrl}
                 alt=""
-                loading={priorityThumb ? 'eager' : 'lazy'}
-                fetchPriority={priorityThumb ? 'high' : undefined}
+                loading={priorityThumb || scrollportEager ? 'eager' : 'lazy'}
+                fetchPriority={priorityThumb || scrollportEager ? 'high' : undefined}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className={`absolute inset-0 z-[1] h-full w-full ${photoFitClass}`}
