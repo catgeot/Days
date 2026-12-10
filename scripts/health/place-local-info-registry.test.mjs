@@ -136,9 +136,9 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.match(safety.value, /2026-12-02·주프랑스대사관/);
   assert.match(safety.value, /크리스마스 마켓/);
   assert.match(safety.value, /112\(통합\)/);
-  assert.equal(safety.checkedAt, '2026-12-03');
+  assert.equal(safety.checkedAt, '2026-12-10');
   assert.equal(safety.kind, 'event');
-  assert.equal(safety.checkedOn, '2026-12-03');
+  assert.equal(safety.checkedOn, '2026-12-10');
   assert.equal(safety.endsAt, null);
   assert.equal(enSafety.sources[0].name, 'MOFA safety notice (Embassy of Korea in France)');
   assert.match(factValueForLocale('paris', enSafety, 'en'), /took place on 11\.5 \(Thu\)/i);
@@ -193,8 +193,8 @@ test('paris rollout hides the money row and does not call ETIAS required', () =>
   assert.equal(cairoMoney.checkedAt, '');
   assert.match(cairoMoney.value, /EGP/);
   assert.equal(cairoSafety.kind, 'standing');
-  assert.equal(cairoSafety.checkedOn, '2026-12-03');
-  assert.equal(cairoSafety.checkedAt, '2026-12-03');
+  assert.equal(cairoSafety.checkedOn, '2026-12-10');
+  assert.equal(cairoSafety.checkedAt, '2026-12-10');
   assert.match(cairoSafety.value, /여행유의/);
   assert.match(cairoSafety.value, /공수병\(광견병\)/);
   assert.match(cairoSafety.value, /알아이야트/);
