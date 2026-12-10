@@ -214,19 +214,6 @@ const PRAGUE_GALLERY_ROW = [{
   }],
 }];
 
-const MARRAKECH_GALLERY_ROW = [{
-  place_id: 'marrakech',
-  gallery_urls: [{
-    id: 'e2e-marrakech-gallery-1',
-    width: 400,
-    height: 520,
-    urls: {
-      regular: 'https://images.unsplash.com/photo-e2e-marrakech-gallery?w=800',
-      small: 'https://images.unsplash.com/photo-e2e-marrakech-gallery?w=400',
-    },
-  }],
-}];
-
 function galleryPhotoMock(id, width, height, slug, { omitDimensions = false } = {}) {
   const item = {
     id,
@@ -241,6 +228,20 @@ function galleryPhotoMock(id, width, height, slug, { omitDimensions = false } = 
   }
   return item;
 }
+
+const MARRAKECH_GALLERY_ROW = [{
+  place_id: 'marrakech',
+  gallery_urls: [
+    galleryPhotoMock('e2e-marrakech-g-1', 400, 520, 'marrakech-gallery-1'),
+    galleryPhotoMock('e2e-marrakech-g-2', 400, 300, 'marrakech-gallery-2'),
+    galleryPhotoMock('e2e-marrakech-g-3', 400, 600, 'marrakech-gallery-3'),
+    galleryPhotoMock('e2e-marrakech-g-4', 400, 400, 'marrakech-gallery-4', { omitDimensions: true }),
+    galleryPhotoMock('e2e-marrakech-g-5', 400, 520, 'marrakech-gallery-5'),
+    galleryPhotoMock('e2e-marrakech-g-6', 400, 480, 'marrakech-gallery-6', { omitDimensions: true }),
+    galleryPhotoMock('e2e-marrakech-g-7', 400, 360, 'marrakech-gallery-7'),
+    galleryPhotoMock('e2e-marrakech-g-8', 400, 440, 'marrakech-gallery-8'),
+  ],
+}];
 
 const PRAGUE_GALLERY_MANY_ROW = [{
   place_id: 'prague',
