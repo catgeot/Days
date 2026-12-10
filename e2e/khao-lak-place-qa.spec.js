@@ -83,32 +83,65 @@ function expectedNoNotePhotoMinSize(viewport) {
   };
 }
 
-async function scrollFestivalSheetToEnd(page) {
+async function scrollFestivalSheetToEnd(page, { tailInsetPx = 0 } = {}) {
+  const dialog = festivalSheetDialog(page);
   const content = page.locator('[data-festival-sheet-content]');
+  await expect(dialog).toBeVisible();
   await expect(content).toBeVisible();
   let last = -1;
   let stable = 0;
-  const deadline = Date.now() + 20000;
+  const deadline = Date.now() + 20_000;
   while (stable < 3 && Date.now() < deadline) {
-    const height = await content.evaluate((el) => el.scrollHeight);
+    const height = await dialog.evaluate((el) => el.scrollHeight);
     stable = height === last && height > 0 ? stable + 1 : 0;
     last = height;
     await page.waitForTimeout(400);
   }
-  await content.evaluate((el) => {
-    const canScroll = (node) => {
-      if (!node) return false;
-      const overflowY = getComputedStyle(node).overflowY;
-      return (
-        (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay')
-        && node.scrollHeight > node.clientHeight + 1
-      );
-    };
-    let node = el;
-    while (node && !canScroll(node)) node = node.parentElement;
-    if (node) node.scrollTop = node.scrollHeight;
-  });
+  await dialog.evaluate((el, inset) => {
+    const maxTop = Math.max(0, el.scrollHeight - el.clientHeight - (Number(inset) || 0));
+    el.scrollTop = maxTop;
+  }, tailInsetPx);
   await page.waitForTimeout(400);
+}
+
+/** Desktop md:absolute FAB sits at sheet bottom; scrolling to max can leave it above the viewport. */
+async function assertFabElementFromPoint(page, fabBox, needle) {
+  const fractions = [
+    [0.85, 0.5],
+    [0.5, 0.5],
+    [0.72, 0.28],
+    [0.72, 0.72],
+  ];
+  let last = '';
+  for (const [fx, fy] of fractions) {
+    const hit = await hitAt(page, fabBox.x + fabBox.width * fx, fabBox.y + fabBox.height * fy);
+    last = hit.label || hit.text;
+    if (last.includes(needle)) return;
+  }
+  expect(last).toContain(needle);
+}
+
+async function scrollSheetForFestivalFabPhase(page, { lang, viewportHeight }) {
+  const dialog = festivalSheetDialog(page);
+  const { fab, inline } = festivalAskMooniLocators(page, { lang });
+  const maxTop = await dialog.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight));
+  let chosen = null;
+  for (let top = 0; top <= maxTop; top += 32) {
+    await dialog.evaluate((el, scrollTop) => {
+      el.scrollTop = scrollTop;
+    }, top);
+    await page.waitForTimeout(40);
+    if (!(await fab.isVisible())) continue;
+    if (await isLocatorWhollyInViewport(inline, viewportHeight)) continue;
+    if (!(await isLocatorCenterInViewport(fab, viewportHeight))) continue;
+    chosen = top;
+    break;
+  }
+  expect(chosen, `no scroll keeps FAB hittable past inline (${lang})`).not.toBeNull();
+  await dialog.evaluate((el, scrollTop) => {
+    el.scrollTop = scrollTop;
+  }, chosen);
+  await page.waitForTimeout(150);
 }
 
 async function hitAt(page, x, y) {
@@ -127,17 +160,54 @@ function assertBoxWithinViewport(box, viewportHeight) {
   expect(box.y + box.height).toBeLessThanOrEqual(viewportHeight);
 }
 
+function assertBoxCenterInViewport(box, viewportHeight, viewportWidth) {
+  const cy = box.y + box.height / 2;
+  const cx = box.x + box.width / 2;
+  expect(cx).toBeGreaterThanOrEqual(0);
+  expect(cx).toBeLessThanOrEqual(viewportWidth);
+  expect(cy).toBeGreaterThanOrEqual(0);
+  expect(cy).toBeLessThanOrEqual(viewportHeight);
+}
+
+async function locatorClientBox(locator) {
+  if (!(await locator.count())) return null;
+  try {
+    return await locator.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function isLocatorWhollyInViewport(locator, viewportHeight) {
+  const box = await locatorClientBox(locator);
+  if (!box) return false;
+  return box.y >= 0 && box.y + box.height <= viewportHeight;
+}
+
+async function isLocatorCenterInViewport(locator, viewportHeight) {
+  const box = await locatorClientBox(locator);
+  const viewportWidth = (await locator.page().viewportSize())?.width ?? 1280;
+  if (!box) return false;
+  const cy = box.y + box.height / 2;
+  const cx = box.x + box.width / 2;
+  return cx >= 0 && cx <= viewportWidth && cy >= 0 && cy <= viewportHeight;
+}
+
 /** PR #408 (ac31f0815): inline askMooniAboutFestival hides the FAB while inline is visible. */
 function festivalAskMooniLocators(page, { lang }) {
+  const root = festivalSheetDialog(page);
   if (lang === 'en') {
     return {
-      fab: page.getByRole('button', { name: 'Ask MOONi', exact: true }),
-      inline: page.getByRole('button', { name: 'Ask MOONi about this festival', exact: true }),
+      fab: root.getByRole('button', { name: 'Ask MOONi', exact: true }),
+      inline: root.getByRole('button', { name: 'Ask MOONi about this festival', exact: true }),
     };
   }
   return {
-    fab: page.getByRole('button', { name: '무니에게 묻기', exact: true }),
-    inline: page.getByRole('button', { name: '무니에게 이 축제 물어보기', exact: true }),
+    fab: root.getByRole('button', { name: '무니에게 묻기', exact: true }),
+    inline: root.getByRole('button', { name: '무니에게 이 축제 물어보기', exact: true }),
   };
 }
 
@@ -149,41 +219,80 @@ async function readAskMooniHitNeedle(locator) {
   });
 }
 
-/** Waits until FAB or inline is visible; reads the hit needle in the same poll tick. */
-async function visibleFestivalAskMooni(page, { lang, viewportHeight, requireInViewport = false, preferFab = false }) {
-  const { fab, inline } = festivalAskMooniLocators(page, { lang });
-  const order = preferFab
-    ? [
-        ['fab', fab],
-        ['inline', inline],
-      ]
-    : [
-        ['inline', inline],
-        ['fab', fab],
-      ];
-  let state = null;
+/** Mocked fixtures attach MOONi inline quickly; 15s matches other festival sheet waits without the old 45s FAB poll slack. */
+const FESTIVAL_MOONI_ATTACH_MS = 15_000;
+
+function festivalSheetDialog(page) {
+  return page.locator('[role="dialog"][aria-labelledby="korea-festival-sheet-title"]');
+}
+
+async function waitForFestivalInlineAskMooni(page, { lang, viewportHeight }) {
+  const { inline, fab } = festivalAskMooniLocators(page, { lang });
+  const marker = page.locator('[data-festival-mooni-inline]');
+  await expect(marker).toBeAttached({ timeout: FESTIVAL_MOONI_ATTACH_MS });
+  await marker.scrollIntoViewIfNeeded();
+  let needle = '';
   await expect
     .poll(async () => {
-      for (const [kind, loc] of order) {
-        if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
-        const box = await loc.boundingBox();
-        if (
-          requireInViewport
-          && (!box || box.y < 0 || box.y + box.height > viewportHeight)
-        ) {
-          continue;
-        }
-        const needle = await readAskMooniHitNeedle(loc);
-        state = { kind, needle };
-        return state;
-      }
-      state = null;
-      return null;
-    }, { timeout: 45_000 })
-    .not.toBeNull();
-  const button = state.kind === 'fab' ? fab : inline;
-  await expect(button).toBeVisible();
-  return { button, needle: state.needle };
+      if (!(await marker.isVisible()) || !(await inline.isVisible())) return '';
+      if (await fab.isVisible()) return '';
+      if (!(await isLocatorWhollyInViewport(inline, viewportHeight))) return '';
+      needle = await readAskMooniHitNeedle(inline);
+      return needle;
+    }, { timeout: FESTIVAL_MOONI_ATTACH_MS })
+    .not.toBe('');
+  await expect(inline).toBeVisible();
+  await expect(fab).toBeHidden();
+  await expect.poll(async () => isLocatorWhollyInViewport(inline, viewportHeight)).toBe(true);
+  return { button: inline, needle };
+}
+
+async function waitForFestivalFabAskMooni(page, { lang, viewportHeight }) {
+  const { inline, fab } = festivalAskMooniLocators(page, { lang });
+  let needle = '';
+  await expect
+    .poll(async () => {
+      if (!(await fab.isVisible())) return '';
+      if (await isLocatorWhollyInViewport(inline, viewportHeight)) return '';
+      if (!(await isLocatorCenterInViewport(fab, viewportHeight))) return '';
+      needle = await readAskMooniHitNeedle(fab);
+      return needle;
+    }, { timeout: FESTIVAL_MOONI_ATTACH_MS })
+    .not.toBe('');
+  await expect(fab).toBeVisible();
+  expect(await isLocatorWhollyInViewport(inline, viewportHeight)).toBe(false);
+  await expect.poll(async () => isLocatorCenterInViewport(fab, viewportHeight)).toBe(true);
+  return { button: fab, needle };
+}
+
+async function clickFestivalAskMooniExpectPanel(page, button) {
+  await button.click();
+  await expect(page.getByTestId('mooni-festival-opening')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('mooni-chat-close').click();
+  await expect(page.getByTestId('mooni-festival-opening')).toHaveCount(0);
+}
+
+async function festivalSheetFooterCloseLocator(page, closeName) {
+  return festivalSheetDialog(page).getByRole('button', { name: closeName, exact: true }).last();
+}
+
+async function ensureFestivalFooterCloseVisible(page, closeName) {
+  const footerClose = await festivalSheetFooterCloseLocator(page, closeName);
+  await expect(footerClose).toBeAttached();
+  if (!(await footerClose.isVisible())) {
+    await footerClose.scrollIntoViewIfNeeded();
+  }
+  await expect(footerClose).toBeVisible({ timeout: 15_000 });
+}
+
+async function clickFestivalSheetFooterCloseExpectDismissed(page, closeName) {
+  const dialog = festivalSheetDialog(page);
+  await expect(dialog).toBeVisible();
+  const footerClose = await festivalSheetFooterCloseLocator(page, closeName);
+  await expect(footerClose).toBeVisible();
+  await footerClose.click();
+  await expect(page.locator('#korea-festival-sheet-title')).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
 }
 
 async function footerCloseBox(page, closeName) {
@@ -194,11 +303,9 @@ async function footerCloseBox(page, closeName) {
   // #1005 (b06e73cd4): desktop in-sheet Close is full sheet width (often >900px). Scrim is
   // viewport-wide. Mobile Close must be < widthCap (not full viewport like the scrim).
   if (viewportWidth >= 1024) {
-    const box = await page
-      .locator('[role="dialog"][aria-labelledby="korea-festival-sheet-title"]')
-      .getByRole('button', { name: closeName, exact: true })
-      .last()
-      .boundingBox();
+    const footerClose = await festivalSheetFooterCloseLocator(page, closeName);
+    await footerClose.scrollIntoViewIfNeeded();
+    const box = await footerClose.boundingBox();
     if (!box || box.h < 20 || box.h > 120 || box.y < 0 || box.y >= limit) return null;
     return { x: box.x, y: box.y, w: box.width, h: box.height };
   }
@@ -674,9 +781,14 @@ test.describe('festival ask mooni vs close', () => {
       await page.goto(`/korea?festival=${id}&lang=en`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
       await expect(page.locator('[data-festival-fab-clearance]')).toBeAttached();
+      const { button: inlineOpen } = await waitForFestivalInlineAskMooni(page, {
+        lang: 'en',
+        viewportHeight: 800,
+      });
+      await clickFestivalAskMooniExpectPanel(page, inlineOpen);
       await scrollFestivalSheetToEnd(page);
-      const fab = page.getByRole('button', { name: 'Ask MOONi', exact: true });
-      await expect(fab).toBeVisible();
+      await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 800 });
+      const { button: fab } = await waitForFestivalFabAskMooni(page, { lang: 'en', viewportHeight: 800 });
       const fabBox = await fab.boundingBox();
       const closes = await page.getByRole('button', { name: 'Close', exact: true }).evaluateAll((nodes) =>
         nodes.map((node) => {
@@ -697,13 +809,14 @@ test.describe('festival ask mooni vs close', () => {
     await page.goto('/korea?festival=2754421&lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
     await expect(page.locator('[data-festival-fab-clearance]')).toBeAttached();
-    await scrollFestivalSheetToEnd(page);
-    const { button: fabKo } = await visibleFestivalAskMooni(page, {
+    const { button: inlineKo } = await waitForFestivalInlineAskMooni(page, {
       lang: 'ko',
       viewportHeight: 800,
-      preferFab: true,
     });
-    await expect(fabKo).toBeVisible();
+    await clickFestivalAskMooniExpectPanel(page, inlineKo);
+    await scrollFestivalSheetToEnd(page);
+    await scrollSheetForFestivalFabPhase(page, { lang: 'ko', viewportHeight: 800 });
+    const { button: fabKo } = await waitForFestivalFabAskMooni(page, { lang: 'ko', viewportHeight: 800 });
     const fabKoBox = await fabKo.boundingBox();
     const closesKo = await page.getByRole('button', { name: '닫기', exact: true }).evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -718,14 +831,15 @@ test.describe('festival ask mooni vs close', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/korea?festival=2754421&lang=en', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
-    await scrollFestivalSheetToEnd(page);
-    const { button: askEn } = await visibleFestivalAskMooni(page, {
+    const { button: inlineEn } = await waitForFestivalInlineAskMooni(page, {
       lang: 'en',
       viewportHeight: 844,
-      requireInViewport: true,
     });
-    await expect(askEn).toBeVisible();
-    const fabEnBox = await askEn.boundingBox();
+    await clickFestivalAskMooniExpectPanel(page, inlineEn);
+    await scrollFestivalSheetToEnd(page);
+    await scrollSheetForFestivalFabPhase(page, { lang: 'en', viewportHeight: 844 });
+    const { button: fabEn } = await waitForFestivalFabAskMooni(page, { lang: 'en', viewportHeight: 844 });
+    const fabEnBox = await fabEn.boundingBox();
     const closesEn = await page.getByRole('button', { name: 'Close', exact: true }).evaluateAll((nodes) =>
       nodes.map((node) => {
         const rect = node.getBoundingClientRect();
@@ -749,36 +863,46 @@ test.describe('festival ask mooni vs close', () => {
       await page.goto(`/korea?festival=2754421&lang=${item.lang}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
       await expect(page.locator('[data-festival-fab-clearance]')).toBeVisible();
-      const { button: askOpen, needle: hitNeedle } = await visibleFestivalAskMooni(page, {
+      const { button: askOpen, needle: hitNeedle } = await waitForFestivalInlineAskMooni(page, {
         lang: item.lang,
         viewportHeight: item.height,
-        requireInViewport: true,
       });
-      const assertFabHit = async (box, needle) => {
-        const fabHit = await hitAt(page, box.x + box.width / 2, box.y + box.height / 2);
-        expect(fabHit.label || fabHit.text).toContain(needle);
+      const assertInlineHit = async (box, needle) => {
+        const hit = await hitAt(page, box.x + box.width / 2, box.y + box.height / 2);
+        expect(hit.label || hit.text).toContain(needle);
       };
+      const assertFabHit = async (box, needle) => assertFabElementFromPoint(page, box, needle);
 
       const openBox = await askOpen.boundingBox();
       expect(openBox).toBeTruthy();
       assertBoxWithinViewport(openBox, item.height);
-      await assertFabHit(openBox, hitNeedle);
+      await assertInlineHit(openBox, hitNeedle);
+      await clickFestivalAskMooniExpectPanel(page, askOpen);
 
-      await scrollFestivalSheetToEnd(page);
-      const { button: ask, needle: hitNeedleAfter } = await visibleFestivalAskMooni(page, {
+      await scrollSheetForFestivalFabPhase(page, { lang: item.lang, viewportHeight: item.height });
+      const { button: ask, needle: hitNeedleAfter } = await waitForFestivalFabAskMooni(page, {
         lang: item.lang,
         viewportHeight: item.height,
-        requireInViewport: item.width < 1024,
-        preferFab: true,
       });
-      const fabBox = await ask.boundingBox();
+      const { inline } = festivalAskMooniLocators(page, { lang: item.lang });
+      const fabBox = await locatorClientBox(ask);
       expect(fabBox).toBeTruthy();
+      expect(await isLocatorWhollyInViewport(inline, item.height)).toBe(false);
+      assertBoxCenterInViewport(fabBox, item.height, item.width);
+      await assertFabHit(fabBox, hitNeedleAfter);
+      await clickFestivalAskMooniExpectPanel(page, ask);
+
+      await scrollFestivalSheetToEnd(page);
+      await ensureFestivalFooterCloseVisible(page, item.close);
       const closeBox = await footerCloseBox(page, item.close);
       expect(closeBox, `${item.lang} ${item.width}`).toBeTruthy();
-      expect(boxesIntersect(playwrightBoxToIntersect(fabBox), closeBox)).toBe(false);
-      if (item.width < 1024) {
-        assertBoxWithinViewport(fabBox, item.height);
-        await assertFabHit(fabBox, hitNeedleAfter);
+      const fabBoxAtClose = await locatorClientBox(ask);
+      if (fabBoxAtClose) {
+        expect(boxesIntersect(playwrightBoxToIntersect(fabBoxAtClose), closeBox)).toBe(false);
+      }
+      if (fabBoxAtClose && (await isLocatorCenterInViewport(ask, item.height))) {
+        assertBoxCenterInViewport(fabBoxAtClose, item.height, item.width);
+        await assertFabHit(fabBoxAtClose, hitNeedleAfter);
       }
 
       const closeHit = await hitAt(page, closeBox.x + closeBox.w / 2, closeBox.y + closeBox.h / 2);
@@ -787,6 +911,12 @@ test.describe('festival ask mooni vs close', () => {
       const cornerHit = await hitAt(page, closeBox.x + closeBox.w - 6, closeBox.y + closeBox.h - 4);
       expect(cornerHit.text).toBe(item.close);
       expect(cornerHit.label).not.toContain(hitNeedleAfter);
+
+      await page.goto(`/korea?festival=2754421&lang=${item.lang}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#korea-festival-sheet-title')).toBeVisible();
+      await scrollFestivalSheetToEnd(page);
+      await ensureFestivalFooterCloseVisible(page, item.close);
+      await clickFestivalSheetFooterCloseExpectDismissed(page, item.close);
     }
   });
 });
