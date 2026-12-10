@@ -1,0 +1,38 @@
+[
+  {
+    "width": 1280,
+    "height": 800,
+    "lang": "en",
+    "fabBox": {
+      "x": 1105.90625,
+      "y": 728,
+      "width": 150.09375,
+      "height": 48
+    },
+    "closeBox": {
+      "x": 49,
+      "y": 596.90625,
+      "width": 1182,
+      "height": 46
+    },
+    "shot": "sheet-end-1280x800-en.png"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "lang": "en",
+    "fabBox": {
+      "x": 322,
+      "y": 670.40625,
+      "width": 56,
+      "height": 56
+    },
+    "closeBox": {
+      "x": 21,
+      "y": 484.640625,
+      "width": 348,
+      "height": 46
+    },
+    "shot": "sheet-end-390x844-en.png"
+  }
+]
