@@ -18,12 +18,12 @@ const vercelJson = readFileSync(join(root, 'vercel.json'), 'utf8');
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const RETIRED_CATEGORIES = ['adventure', 'culture', 'nature', 'urban'];
-const NEW_YORK_TRAVELOGUE = 'new-york-travelogue';
+const LIVE_ONLY_SLUG = 'only-in-supabase-not-build-soft404';
 
-const newYorkRow = {
-  slug: NEW_YORK_TRAVELOGUE,
-  title: '뉴욕 기행',
-  dek: '오늘 발행한 뉴욕 기행문',
+const liveOnlyRow = {
+  slug: LIVE_ONLY_SLUG,
+  title: '번들 밖 발행 기행',
+  dek: '빌드 번들에 없고 라이브 목록에만 있는 기행문',
   content: '본문',
   images: null,
   published_at: '2026-12-09T00:00:00.000Z',
@@ -32,19 +32,47 @@ const newYorkRow = {
 
 let editorialMode = 'missing';
 
-process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
-process.env.VITE_SUPABASE_ANON_KEY = 'eyJ-test-key';
+const prevFetch = globalThis.fetch;
+const prevSupabaseUrl = process.env.VITE_SUPABASE_URL;
+const prevSupabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
 
-globalThis.fetch = async (input) => {
-  const url = String(input);
-  if (url.includes('/index.html')) return new Response(indexHtml, { status: 200 });
-  if (!url.includes('/rest/v1/reports')) throw new Error(`unexpected fetch ${url}`);
-  if (editorialMode === 'throw') throw new Error('supabase down');
-  if (editorialMode === 'found' && url.includes(NEW_YORK_TRAVELOGUE)) {
-    return new Response(JSON.stringify([newYorkRow]), { status: 200 });
-  }
-  return new Response('[]', { status: 200 });
-};
+function restoreSoft404TestEnv() {
+  globalThis.fetch = prevFetch;
+  if (prevSupabaseUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+  else process.env.VITE_SUPABASE_URL = prevSupabaseUrl;
+  if (prevSupabaseKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+  else process.env.VITE_SUPABASE_ANON_KEY = prevSupabaseKey;
+}
+
+function activateSoft404TestEnv() {
+  process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
+  process.env.VITE_SUPABASE_ANON_KEY = 'eyJ-test-key';
+  globalThis.fetch = createEditorialReportsFetchImpl();
+}
+
+/** Same mock contract as middleware live lookup (see smoke-middleware-crawler-regression). */
+function createEditorialReportsFetchImpl() {
+  return async (input, init) => {
+    const url = String(input);
+    if (url.includes('/index.html') && init?.headers?.['x-middleware-subrequest'] === '1') {
+      return new Response(indexHtml, { status: 200 });
+    }
+    if (!url.includes('/rest/v1/reports')) {
+      if (prevFetch) return prevFetch(input, init);
+      throw new Error(`unexpected fetch ${url}`);
+    }
+    if (editorialMode === 'throw') throw new Error('supabase down');
+    if (editorialMode === 'found' && url.includes(LIVE_ONLY_SLUG)) {
+      return new Response(JSON.stringify([liveOnlyRow]), { status: 200 });
+    }
+    return new Response('[]', { status: 200 });
+  };
+}
+
+activateSoft404TestEnv();
+
+test.after(restoreSoft404TestEnv);
+test.before(activateSoft404TestEnv);
 
 const { default: middleware } = await import(join(root, 'middleware.js'));
 
@@ -180,18 +208,18 @@ test('unknown place slugs are 404 with noindex', async () => {
   }
 });
 
-test('new-york-travelogue is absent from the build bundle and stays 200 when the live list has it', async () => {
-  assert.equal(crawlerEditorialMeta[NEW_YORK_TRAVELOGUE], undefined);
+test('only-in-supabase-not-build-soft404 is absent from the build bundle and stays 200 when the live list has it', async () => {
+  assert.equal(crawlerEditorialMeta[LIVE_ONLY_SLUG], undefined);
   editorialMode = 'found';
-  const out = await run(`/blog/e/${NEW_YORK_TRAVELOGUE}`);
+  const out = await run(`/blog/e/${LIVE_ONLY_SLUG}`);
   assert.equal(out.status, 200);
-  assert.equal(out.canonical, `https://www.gateo.kr/blog/e/${NEW_YORK_TRAVELOGUE}`);
-  assert.ok(out.title.includes(newYorkRow.title));
+  assert.equal(out.canonical, `https://www.gateo.kr/blog/e/${LIVE_ONLY_SLUG}`);
+  assert.ok(out.title.includes(liveOnlyRow.title));
   assert.ok(!out.robots?.includes('noindex'));
   assert.equal(out.xCrawler, 'editorial-logbook');
-  const browser = await run(`/blog/e/${NEW_YORK_TRAVELOGUE}`, CHROME);
+  const browser = await run(`/blog/e/${LIVE_ONLY_SLUG}`, CHROME);
   assert.equal(browser.status, 200);
-  assert.equal(browser.canonical, `https://www.gateo.kr/blog/e/${NEW_YORK_TRAVELOGUE}`);
+  assert.equal(browser.canonical, `https://www.gateo.kr/blog/e/${LIVE_ONLY_SLUG}`);
 });
 
 test('unknown blog slugs are 404 with noindex only when the live list confirms absence', async () => {
@@ -208,7 +236,7 @@ test('unknown blog slugs are 404 with noindex only when the live list confirms a
 
 test('a live lookup failure does not 404 a blog slug missing from the build bundle', async () => {
   editorialMode = 'throw';
-  const out = await run(`/blog/e/${NEW_YORK_TRAVELOGUE}`);
+  const out = await run(`/blog/e/${LIVE_ONLY_SLUG}`);
   assert.equal(out.passThrough, true);
   editorialMode = 'missing';
 });
