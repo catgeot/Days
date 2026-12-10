@@ -74,7 +74,7 @@ test('grid photo card shows pin fallback only after thumb exhausted', () => {
   );
   assert.match(card, /data-festival-grid-thumb-fallback/);
   assert.doesNotMatch(card, /thumbExhausted \?\s*\(/);
-  assert.match(card, /pendingShimmer=\{!thumbDecoded\}/);
+  assert.match(card, /pendingShimmer=\{false\}/);
   assert.match(card, /const thumbDecoded = Boolean\(currentLoaded\?\.decoded\)/);
 });
 

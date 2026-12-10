@@ -387,8 +387,10 @@ test('continue place photo follows the place-card source and falls back when emp
       gallery_urls: [{ urls: { regular: BUSAN_PHOTO } }],
     },
   ]);
+  const busanListThumb =
+    'https://tong.visitkorea.or.kr/cms/resource/01/2947001_image1_1.jpg';
   assert.equal(busan, BUSAN_PHOTO);
-  assert.equal(homeWatchContinueDisplayUrl(busan), BUSAN_PHOTO);
+  assert.equal(homeWatchContinueDisplayUrl(busan), busanListThumb);
 
   const missing = await fetchHomeWatchContinuePlacePhoto('khao-lak', async () => []);
   assert.equal(missing, '');
