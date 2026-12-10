@@ -104,7 +104,6 @@ async function scrollFestivalSheetToEnd(page, { tailInsetPx = 0 } = {}) {
   await page.waitForTimeout(400);
 }
 
-/** Desktop md:absolute FAB sits at sheet bottom; scrolling to max can leave it above the viewport. */
 async function assertFabElementFromPoint(page, fabBox, needle) {
   const fractions = [
     [0.85, 0.5],
@@ -157,14 +156,17 @@ async function assertFestivalFabAtSheetEnd(page, {
     await expect(ask).toBeHidden();
     return;
   }
-  const inViewport = await isFabInViewportForProject(ask, viewportHeight, viewportWidth);
-  if (!inViewport) {
-    await expect(ask).not.toBeInViewport();
-    return;
-  }
   const fabBoxAtClose = await locatorClientBox(ask);
   expect(fabBoxAtClose, 'FAB on-screen at sheet end').toBeTruthy();
+  // Bug (pre-fix, PR #1047 asserted): at 1280 desktop max sheet scroll, md:absolute FAB
+  // stayed at the sheet content bottom and left the viewport (~y -236). FAB must remain
+  // viewport-fixed bottom-right and must not overlap the footer Close bbox.
   expect(boxesIntersect(playwrightBoxToIntersect(fabBoxAtClose), closeBox)).toBe(false);
+  if (isDesktopProjectViewport(viewportWidth)) {
+    assertFabBottomRightInViewport(fabBoxAtClose, viewportWidth, viewportHeight);
+    await assertFabElementFromPoint(page, fabBoxAtClose, hitNeedleAfter);
+    return;
+  }
   await assertFabViewportAndHit(page, fabBoxAtClose, hitNeedleAfter, { viewportWidth, viewportHeight });
 }
 
@@ -214,6 +216,13 @@ function assertBoxCenterInViewport(box, viewportHeight, viewportWidth) {
   expect(cx).toBeLessThanOrEqual(viewportWidth);
   expect(cy).toBeGreaterThanOrEqual(0);
   expect(cy).toBeLessThanOrEqual(viewportHeight);
+}
+
+function assertFabBottomRightInViewport(box, viewportWidth, viewportHeight) {
+  assertBoxWithinViewport(box, viewportHeight);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth);
+  expect(box.x).toBeGreaterThanOrEqual(viewportWidth * 0.45);
+  expect(box.y).toBeGreaterThanOrEqual(viewportHeight * 0.45);
 }
 
 async function locatorClientBox(locator) {
