@@ -10,6 +10,7 @@ const PNG = Buffer.from(
   'base64',
 );
 
+
 function isLocalPreviewBase(baseURL) {
   try {
     const host = new URL(String(baseURL || '').trim()).hostname;
@@ -220,10 +221,40 @@ const SOKCHO_GALLERY = [{
     { id: 'g-fail-404', width: 400, height: 400, urls: { regular: 'https://images.unsplash.com/sokcho-fail-404', small: 'https://images.unsplash.com/sokcho-fail-404?s' } },
     { id: 'g-fail-stall', width: 400, height: 520, urls: { regular: 'https://images.unsplash.com/sokcho-fail-stall', small: 'https://images.unsplash.com/sokcho-fail-stall?s' } },
     { id: 'g-hang-forever', width: 400, height: 520, urls: { regular: 'https://images.unsplash.com/sokcho-hang-forever', small: 'https://images.unsplash.com/sokcho-hang-forever?s' } },
+    {
+      id: 'g-vk-1691326',
+      width: 400,
+      height: 520,
+      urls: {
+        regular: 'https://tong.visitkorea.or.kr/cms2/website/26/1691326.jpg',
+        small: 'https://tong.visitkorea.or.kr/cms2/website/26/1691326.jpg',
+      },
+    },
+    {
+      id: 'g-vk-1691327',
+      width: 400,
+      height: 480,
+      urls: {
+        regular: 'https://tong.visitkorea.or.kr/cms2/website/27/1691327.jpg',
+        small: 'https://tong.visitkorea.or.kr/cms2/website/27/1691327.jpg',
+      },
+    },
+    {
+      id: 'g-vk-1691328',
+      width: 400,
+      height: 440,
+      urls: {
+        regular: 'https://tong.visitkorea.or.kr/cms2/website/28/1691328.jpg',
+        small: 'https://tong.visitkorea.or.kr/cms2/website/28/1691328.jpg',
+      },
+    },
   ],
 }];
 
-async function installSokchoGalleryMocks(page, { hangForever = false } = {}) {
+async function installSokchoGalleryMocks(
+  page,
+  { hangForever = false, visitKoreaSlow = false, visitKoreaBlockThumb = false } = {},
+) {
   await page.addInitScript(() => {
     try {
       const keys = [];
@@ -239,6 +270,34 @@ async function installSokchoGalleryMocks(page, { hangForever = false } = {}) {
   await page.route('**/*', async (route) => {
     if (route.request().resourceType() === 'image') {
       const url = route.request().url();
+      if (visitKoreaSlow && url.includes('tong.visitkorea.or.kr')) {
+        const isCms2Original = /\/cms2\/website\/\d+\/\d+\./i.test(url);
+        const isListThumb =
+          /\/cms\/resource\/\d+\/\d+_image1_1\./i.test(url) ||
+          /\/cms\/resource_photo\//i.test(url);
+        if (visitKoreaBlockThumb && isListThumb) {
+          await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing thumb' });
+          return;
+        }
+        if (isListThumb) {
+          await route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+          return;
+        }
+        if (isCms2Original) {
+          if (visitKoreaBlockThumb) {
+            return;
+          }
+          await new Promise((resolve) => {
+            setTimeout(resolve, 7_500);
+          });
+          await route.fulfill({
+            status: 200,
+            contentType: 'image/png',
+            body: PNG,
+          });
+          return;
+        }
+      }
       if (url.includes('sokcho-fail-404')) {
         await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing' });
         return;
@@ -457,7 +516,32 @@ test.describe('patrol blank slots 2026-12-10', () => {
       await scrollGalleryToBottom(page);
       await page.waitForTimeout(6_000);
       await assertGalleryNoEmptyTilesAboveRefresh(page);
+      await page.waitForTimeout(2_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
     });
+  }
+
+  for (const viewport of [
+    { width: 390, height: 844, label: '390' },
+    { width: 1280, height: 900, label: '1280' },
+  ]) {
+    test(`place sokcho mock — slow VisitKorea cms2 (8s ~1MB) list thumb wins +6s/+8s @${viewport.label}`, async ({
+      page,
+    }) => {
+      await installSokchoGalleryMocks(page, { visitKoreaSlow: true });
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
+      await expect(
+        page.locator('[data-place-gallery-scroll] img[alt^="place-img"]').first(),
+      ).toBeVisible({ timeout: 90_000 });
+      await scrollGalleryToBottom(page);
+      await page.waitForTimeout(6_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
+      await page.waitForTimeout(2_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
+    });
+
   }
 
   for (const viewport of [
@@ -484,8 +568,13 @@ test.describe('patrol blank slots 2026-12-10', () => {
       await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
       await page.goto('/place/sokcho?lang=ko', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('[data-place-gallery-scroll]')).toBeVisible({ timeout: 90_000 });
+      await expect(
+        page.locator('[data-place-gallery-scroll] img[alt^="place-img"]').first(),
+      ).toBeVisible({ timeout: 90_000 });
       await scrollGalleryToBottom(page);
       await page.waitForTimeout(6_000);
+      await assertGalleryNoEmptyTilesAboveRefresh(page);
+      await page.waitForTimeout(2_000);
       await assertGalleryNoEmptyTilesAboveRefresh(page);
     });
 

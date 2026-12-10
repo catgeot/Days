@@ -16,7 +16,8 @@ test('festival grid thumbDecoded — layout size cache must not skip shimmer/dec
     card,
     /const thumbDecoded = Boolean\(currentLoaded\?\.decoded \|\| initialPhotoSize\)/,
   );
-  assert.match(card, /thumbLoadEager = true/);
+  assert.match(card, /scrollportEager/);
+  assert.match(card, /addEventListener\('scroll'/);
   assert.match(card, /pendingShimmer=\{false\}/);
   assert.doesNotMatch(card, /FestivalGridThumbLoadingShimmer/);
 });
@@ -31,8 +32,9 @@ test('place gallery grid — scrollport visibility + eager band for masonry lazy
   assert.match(gallery, /data-place-gallery-scroll/);
   assert.match(gallery, /data-place-gallery-grid-tile/);
   assert.match(gallery, /droppedRef/);
-  assert.match(gallery, /TILE_MOUNT_DEADLINE_MS = 6_000/);
-  assert.match(gallery, /decode_stall/);
-  assert.match(gallery, /loading="eager"/);
-  assert.match(gallery, /tileImageKey/);
+  assert.match(gallery, /TILE_LOAD_HANG_MS = 6_000/);
+  assert.match(gallery, /tileVisibleInGalleryScroller/);
+  assert.match(gallery, /galleryTileSrcCandidates/);
+  assert.match(gallery, /logGalleryTileTimeline/);
+  assert.match(gallery, /loading=\{eager \? 'eager' : 'lazy'\}/);
 });

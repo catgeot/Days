@@ -93,11 +93,59 @@ const MOBILE_LANDSCAPE_IMMERSIVE_QUERY = '(max-width: 767px) and (orientation: l
 const MOBILE_SWIPE_THRESHOLD_PX = 48;
 const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 
-/** 타일 마운트 기준 — intersection/loadForced와 무관하게 decode 또는 드롭 */
-const TILE_MOUNT_DEADLINE_MS = 6_000;
+/** 가시 타일 decode hang — 만료 시 드롭(빈 슬롯 금지). 타이머는 타일 마운트 시각 고정(URL 폴백 시 연장 없음). */
+const TILE_LOAD_HANG_MS = 6_000;
 
 /** 초기 화면(2열 masonry) — cold visit 첫 스크롤포트 전부 eager */
 const GALLERY_GRID_EAGER_TILE_COUNT = 24;
+
+const VISIT_KOREA_HOST_RE = /^(?:tong|cdn)\.visitkorea\.or\.kr$/i;
+
+function tileVisibleInGalleryScroller(tileEl) {
+  if (!tileEl) return false;
+  const rect = tileEl.getBoundingClientRect();
+  if (!rect.width || rect.height < 8) return false;
+  const scroller = tileEl.closest('[data-place-gallery-scroll]');
+  const margin = 64;
+  if (!scroller) {
+    return rect.bottom > -margin && rect.top < window.innerHeight + margin;
+  }
+  const rootRect = scroller.getBoundingClientRect();
+  return (
+    rect.bottom > rootRect.top - margin && rect.top < rootRect.bottom + margin
+  );
+}
+
+/** VisitKorea gallery — list thumb + resource_photo 폴백(무거운 cms2/원본 회피). */
+function galleryTileSrcCandidates(raw) {
+  const out = [];
+  const seen = new Set();
+  const add = (u) => {
+    const s = String(u || '').trim();
+    if (!s || seen.has(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  const primary = resolveListImageUrl(raw, { role: 'list', width: 480 });
+  add(primary);
+  try {
+    const parsed = new URL(primary);
+    if (VISIT_KOREA_HOST_RE.test(parsed.hostname) && parsed.pathname.includes('/cms/resource/')) {
+      const photoPath = parsed.pathname.replace('/cms/resource/', '/cms/resource_photo/');
+      add(`${parsed.origin}${photoPath}`);
+    }
+  } catch {
+    /* */
+  }
+  add(raw);
+  return out;
+}
+
+function logGalleryTileTimeline(event, detail) {
+  if (typeof console !== 'undefined' && console.warn) {
+    console.warn(`⚠️ gallery tile ${event}`, detail);
+  }
+}
 
 /** 초기 스켈레톤·무치수 타일 — masonry decode 전 높이 예약(3:4) */
 const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
@@ -123,9 +171,13 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [dropped, setDropped] = useState(false);
+  const [urlIndex, setUrlIndex] = useState(0);
+  const urlIndexRef = useRef(0);
+  urlIndexRef.current = urlIndex;
   const droppedRef = useRef(false);
   const paintedRef = useRef(false);
-  const mountGenRef = useRef(0);
+  const deadlineAnchorRef = useRef(0);
+  const hangTimerRef = useRef(null);
   const tileRef = useRef(null);
   const imgElRef = useRef(null);
   const imgPropRef = useRef(img);
@@ -136,16 +188,31 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   onPaintedRef.current = onPainted;
 
   const rawSrc = img?.urls?.small || img?.urls?.regular;
-  const src = rawSrc
-    ? resolveListImageUrl(String(rawSrc), { role: 'list', width: 480 })
-    : '';
-  const tileImageKey = img?.id ? String(img.id) : src;
+  const srcCandidates = useMemo(
+    () => (rawSrc ? galleryTileSrcCandidates(String(rawSrc)) : []),
+    [rawSrc],
+  );
+  const tileImageKey = img?.id ? String(img.id) : String(rawSrc || index);
+  const src =
+    urlIndex < srcCandidates.length ? srcCandidates[urlIndex] : '';
   const tileAspectRatio =
     img?.width && img?.height
       ? `${img.width} / ${img.height}`
       : GALLERY_TILE_FALLBACK_ASPECT;
-  const useHighPriority = eager || index < GALLERY_GRID_EAGER_TILE_COUNT;
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
+
+  const clearHangTimer = useCallback(() => {
+    if (hangTimerRef.current != null) {
+      window.clearTimeout(hangTimerRef.current);
+      logGalleryTileTimeline('timer_clear', {
+        index,
+        tileImageKey,
+        src,
+        mountAt: deadlineAnchorRef.current,
+      });
+      hangTimerRef.current = null;
+    }
+  }, [index, src, tileImageKey]);
 
   const markPainted = useCallback(() => {
     if (paintedRef.current) return;
@@ -153,67 +220,163 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
     onPaintedRef.current?.(imgPropRef.current);
   }, []);
 
-  const settleLoaded = useCallback(() => {
-    setLoaded(true);
-    markPainted();
-  }, [markPainted]);
+  const settleLoaded = useCallback(
+    (via = 'onLoad') => {
+      clearHangTimer();
+      logGalleryTileTimeline('decode_ok', { index, tileImageKey, src, via });
+      setLoaded(true);
+      markPainted();
+    },
+    [clearHangTimer, index, markPainted, src, tileImageKey],
+  );
 
   const settleBroken = useCallback(
     (reason = 'error') => {
       if (droppedRef.current) return;
+      clearHangTimer();
+      logGalleryTileTimeline('dropped', {
+        index,
+        tileImageKey,
+        src,
+        reason,
+        msSinceMount: Date.now() - deadlineAnchorRef.current,
+      });
       droppedRef.current = true;
       setDropped(true);
       markPainted();
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn('⚠️ place gallery tile dropped', {
-          index,
-          src,
-          reason,
-        });
-      }
       onBrokenRef.current?.(imgPropRef.current);
     },
-    [index, markPainted, src],
+    [clearHangTimer, index, markPainted, src, tileImageKey],
   );
 
+  const tryNextSrc = useCallback(() => {
+    const next = urlIndexRef.current + 1;
+    if (next < srcCandidates.length) {
+      logGalleryTileTimeline('src_change', {
+        index,
+        tileImageKey,
+        from: srcCandidates[urlIndexRef.current],
+        to: srcCandidates[next],
+        urlIndex: next,
+      });
+      urlIndexRef.current = next;
+      setUrlIndex(next);
+      return true;
+    }
+    return false;
+  }, [index, srcCandidates, tileImageKey, src]);
+
+  const hangFnsRef = useRef({
+    settleLoaded,
+    settleBroken,
+    tryNextSrc,
+    index,
+    tileImageKey,
+    src,
+  });
+  hangFnsRef.current = {
+    settleLoaded,
+    settleBroken,
+    tryNextSrc,
+    index,
+    tileImageKey,
+    src,
+  };
+
   useEffect(() => {
-    mountGenRef.current += 1;
-    const gen = mountGenRef.current;
+    deadlineAnchorRef.current = 0;
+    urlIndexRef.current = 0;
+    setUrlIndex(0);
     setLoaded(false);
     droppedRef.current = false;
     setDropped(false);
     paintedRef.current = false;
-    if (!src) {
+    logGalleryTileTimeline('mount', { index, tileImageKey, rawSrc });
+    return () => clearHangTimer();
+  }, [tileImageKey, clearHangTimer, index, rawSrc]);
+
+  useEffect(() => {
+    if (!srcCandidates.length) {
       settleBroken('missing_src');
-      return undefined;
     }
+  }, [tileImageKey, settleBroken, srcCandidates.length]);
 
-    const syncFromElement = () => {
-      const el = imgElRef.current;
-      if (!el || paintedRef.current || gen !== mountGenRef.current) return;
-      if (el.complete && el.naturalWidth > 0) settleLoaded();
-      else if (el.complete && el.naturalWidth === 0) settleBroken('empty_response');
-    };
-
-    const raf = window.requestAnimationFrame(syncFromElement);
-    const deadlineTimer = window.setTimeout(() => {
-      if (gen !== mountGenRef.current) return;
+  const startDeadlineTimer = useCallback(() => {
+    clearHangTimer();
+    if (!src || droppedRef.current) return;
+    if (!deadlineAnchorRef.current) deadlineAnchorRef.current = Date.now();
+    const elapsed = Date.now() - deadlineAnchorRef.current;
+    const remaining = Math.max(0, TILE_LOAD_HANG_MS - elapsed);
+    logGalleryTileTimeline('timer_start', {
+      index,
+      tileImageKey,
+      src,
+      mountAt: deadlineAnchorRef.current,
+      remainingMs: remaining,
+    });
+    hangTimerRef.current = window.setTimeout(() => {
+      hangTimerRef.current = null;
       if (paintedRef.current || droppedRef.current) return;
       const el = imgElRef.current;
+      const fns = hangFnsRef.current;
       if (el?.complete && el.naturalWidth > 0) {
-        settleLoaded();
+        fns.settleLoaded('timer_decode');
         return;
       }
+      const inView = tileVisibleInGalleryScroller(tileRef.current);
+      logGalleryTileTimeline('deadline_fired', {
+        index: fns.index,
+        tileImageKey: fns.tileImageKey,
+        src: fns.src,
+        inView,
+        complete: el?.complete,
+        naturalWidth: el?.naturalWidth ?? 0,
+        msSinceMount: Date.now() - deadlineAnchorRef.current,
+      });
+      if (el?.complete && el.naturalWidth === 0 && fns.tryNextSrc()) return;
       const reason =
         el?.complete && el.naturalWidth === 0 ? 'empty_response' : 'decode_stall';
-      settleBroken(reason);
-    }, TILE_MOUNT_DEADLINE_MS);
+      fns.settleBroken(reason);
+    }, remaining);
+  }, [clearHangTimer, index, src, tileImageKey]);
 
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(deadlineTimer);
+  useEffect(() => {
+    if (!src || droppedRef.current) return undefined;
+    const tileEl = tileRef.current;
+    const syncFromElement = () => {
+      const el = imgElRef.current;
+      if (!el || paintedRef.current || droppedRef.current) return;
+      if (el.complete && el.naturalWidth > 0) settleLoaded('sync');
     };
-  }, [tileImageKey, settleLoaded, settleBroken, src]);
+    const raf = window.requestAnimationFrame(syncFromElement);
+
+    const armDeadline = () => {
+      if (!src || droppedRef.current) return;
+      startDeadlineTimer();
+    };
+
+    if (eager) armDeadline();
+    const scroller = tileEl?.closest('[data-place-gallery-scroll]');
+    let observer;
+    if (scroller && tileEl) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) armDeadline();
+        },
+        {
+          root: scroller,
+          rootMargin: '64px',
+          threshold: 0.01,
+        },
+      );
+      observer.observe(tileEl);
+    }
+    return () => {
+      observer?.disconnect();
+      window.cancelAnimationFrame(raf);
+      clearHangTimer();
+    };
+  }, [clearHangTimer, settleLoaded, src, startDeadlineTimer, tileImageKey]);
 
   if (!src || dropped) return null;
 
@@ -265,9 +428,9 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         src={src}
         className="absolute inset-0 h-full w-full object-cover"
         alt={`place-img-${index}`}
-        loading="eager"
-        fetchPriority={useHighPriority ? 'high' : 'auto'}
-        decoding="sync"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager && index < 12 ? 'high' : 'auto'}
+        decoding="async"
         referrerPolicy="no-referrer"
         draggable={false}
         style={{
@@ -276,8 +439,12 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
         }}
         width={img.width || undefined}
         height={img.height || undefined}
-        onLoad={settleLoaded}
-        onError={() => settleBroken('error')}
+        onLoad={() => settleLoaded('onLoad')}
+        onError={() => {
+          logGalleryTileTimeline('error', { index, tileImageKey, src });
+          if (tryNextSrc()) return;
+          settleBroken('error');
+        }}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <Maximize2
