@@ -1086,7 +1086,7 @@ const PlaceGalleryView = React.memo(({
   const photoGridPendingReserve = (
     <div
       className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
-      data-place-gallery-photo-grid=""
+      data-place-gallery-photo-grid-pending=""
       aria-hidden="true"
     >
       <div className="columns-2 gap-4 space-y-4">
