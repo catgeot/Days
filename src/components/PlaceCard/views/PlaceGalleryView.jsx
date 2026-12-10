@@ -49,14 +49,13 @@ import { shouldShowMobileGalleryOverviewSection } from '../common/galleryOvervie
 import PlaceGalleryMobileOverviewCard from './PlaceGalleryMobileOverviewCard';
 import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
-import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
+import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import {
   readPlaceMonthlyPickKey,
   resolvePlaceMonthlyPick,
 } from '../../../pages/Home/lib/placeMonthlyReason.js';
-import PlaceEditorialTravelogueCard from '../common/PlaceEditorialTravelogueCard';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import PlaceCrossLinksSection from '../common/PlaceCrossLinksSection';
 import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
@@ -264,7 +263,7 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
 const GalleryLoadingChrome = () => (
   <div
     data-place-gallery-loading-status=""
-    className="sticky top-0 z-[40] mb-4 flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
+    className="pointer-events-none absolute inset-x-0 top-0 z-[40] flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-blue-400/20 bg-[#0b1018]/92 px-4 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
     role="status"
     aria-live="polite"
     aria-busy="true"
@@ -1622,18 +1621,17 @@ const PlaceGalleryView = React.memo(({
             ) : null}
 
             <VisitStoriesProvider location={location}>
-              {mountInGallery ? (
-                <PlaceGalleryFactsAndStories location={location} />
-              ) : null}
-              <PlaceEditorialTravelogueCard location={location} />
-            </VisitStoriesProvider>
+              <PlaceGalleryScrollEditorialColumn
+                location={location}
+                mountInGallery={mountInGallery}
+                photoGrid={(
+                  <div
+                    className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
+                    data-place-gallery-photo-grid=""
+                  >
+                    {showLoadingChrome && <GalleryLoadingChrome />}
 
-            <div
-              className={`${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
-            >
-              {showLoadingChrome && <GalleryLoadingChrome />}
-
-              {showInitialSkeleton ? (
+                    {showInitialSkeleton ? (
                 <div className="columns-2 gap-4 space-y-4" aria-hidden>
                   {[...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
                     <div
@@ -1719,27 +1717,30 @@ const PlaceGalleryView = React.memo(({
                 </div>
               )}
 
-              {!showInitialSkeleton && !isPaintPending && images.length === 0 && (
-                <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
-                  <ImageIcon size={48} />
-                  <p className="text-sm text-center px-6">
-                    {loadFailed ? t('place.gallery.networkError') : t('place.gallery.empty')}
-                  </p>
-                  {loadFailed && handleRetryLoad ? (
-                    <button
-                      type="button"
-                      onClick={handleRetryLoad}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/70 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 text-xs font-medium"
-                    >
-                      <RefreshCw size={14} />
-                      {t('place.gallery.retry')}
-                    </button>
-                  ) : null}
-                </div>
-              )}
+                    {!showInitialSkeleton && !isPaintPending && images.length === 0 && (
+                      <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
+                        <ImageIcon size={48} />
+                        <p className="text-sm text-center px-6">
+                          {loadFailed ? t('place.gallery.networkError') : t('place.gallery.empty')}
+                        </p>
+                        {loadFailed && handleRetryLoad ? (
+                          <button
+                            type="button"
+                            onClick={handleRetryLoad}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/70 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 text-xs font-medium"
+                          >
+                            <RefreshCw size={14} />
+                            {t('place.gallery.retry')}
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                )}
+              />
+            </VisitStoriesProvider>
             </div>
           </div>
-        </div>
       {selectedImg && shouldPortalLightbox
         ? createPortal(
             renderPhotoViewer(

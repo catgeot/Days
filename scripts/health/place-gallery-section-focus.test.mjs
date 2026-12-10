@@ -82,8 +82,7 @@ test('gallery column order and tile aspect reserve (12/5 owner: stories above ph
   assert.doesNotMatch(gallery, /attachGalleryStoriesScrollCompensation/);
   assert.doesNotMatch(scrollMem, /attachGalleryStoriesScrollCompensation/);
   const scrollColumn = gallery.slice(gallery.indexOf('data-place-gallery-scroll'));
-  assert.match(
-    scrollColumn,
-    /<VisitStoriesProvider location=\{location\}>[\s\S]*PlaceEditorialTravelogueCard location=\{location\}[\s\S]*\{showLoadingChrome && <GalleryLoadingChrome \/>/,
-  );
+  assert.match(scrollColumn, /computePlaceGalleryPhotoGridReady|PlaceGalleryScrollEditorialColumn/);
+  assert.match(scrollColumn, /data-place-gallery-photo-grid/);
+  assert.match(scrollColumn, /\{showLoadingChrome && <GalleryLoadingChrome \/>/);
 });
