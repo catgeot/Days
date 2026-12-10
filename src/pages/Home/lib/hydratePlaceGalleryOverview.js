@@ -67,7 +67,6 @@ export async function hydratePlaceGalleryOverview(location, options = {}) {
 
   const locale = String(lng || 'ko').slice(0, 2);
   const readonly = shouldUsePlaceGalleryReadonlyOverview(location);
-  if (!readonly && locale !== 'en') return '';
 
   const key = overviewCacheKey(location, lng);
   if (overviewMemory.has(key)) {
