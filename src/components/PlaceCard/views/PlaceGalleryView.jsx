@@ -21,6 +21,7 @@ import {
   placeGalleryScrollToRestore,
   rememberPlaceGalleryScroll,
   scheduleOneGalleryScrollRealignAfterImages,
+  attachGalleryStoriesScrollCompensation,
   snapshotScrollBeforeOverlay,
 } from '../common/placeScrollMemory';
 import { usePlaceMediaScrollToTop } from '../common/usePlaceMediaScrollToTop';
@@ -91,6 +92,12 @@ const MOBILE_SWIPE_DIRECTION_RATIO = 1.25;
 /** 타일 decode hang/캐시 onLoad 누락 시 스켈레톤 고착 방지 */
 const TILE_LOAD_HANG_MS = 6_000;
 
+/** 초기 스켈레톤·무치수 타일 — masonry decode 전 높이 예약(3:4) */
+const GALLERY_TILE_FALLBACK_ASPECT = '3 / 4';
+const GALLERY_INITIAL_SKELETON_COUNT = 6;
+const GALLERY_SKELETON_TILE_CLASS =
+  'break-inside-avoid aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]';
+
 /** 그리드 셀 — URL decode 전 검은 빈칸 방지 */
 const galleryPhotoCreditFlagOn = isPlaceGalleryPhotoCreditEnabled();
 
@@ -118,7 +125,10 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
   onPaintedRef.current = onPainted;
 
   const src = img?.urls?.small || img?.urls?.regular;
-  const hasAspect = Boolean(img?.width && img?.height);
+  const tileAspectRatio =
+    img?.width && img?.height
+      ? `${img.width} / ${img.height}`
+      : GALLERY_TILE_FALLBACK_ASPECT;
   const longPress = useGalleryLongPress(enableLongPress && Boolean(onManage), () => onManage?.(img));
 
   const markPainted = useCallback(() => {
@@ -203,22 +213,20 @@ const GalleryGridTile = React.memo(function GalleryGridTile({
       onContextMenu={longPress.onContextMenu}
       className="break-inside-avoid bg-white/[0.06] rounded-2xl border border-white/10 hover:border-blue-500/50 cursor-pointer transition-all duration-300 group relative overflow-hidden touch-manipulation select-none"
       style={{
-        ...(hasAspect ? { aspectRatio: `${img.width} / ${img.height}` } : {}),
+        aspectRatio: tileAspectRatio,
         WebkitTouchCallout: enableLongPress ? 'none' : undefined,
       }}
     >
       {!loaded && (
         <div
-          className={`absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-transparent ${hasAspect ? '' : 'min-h-[140px]'}`}
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-transparent"
           aria-hidden
         />
       )}
       <img
         ref={imgElRef}
         src={src}
-        className={`w-full object-cover ${
-          hasAspect ? 'h-full absolute inset-0' : 'h-auto relative'
-        }`}
+        className="absolute inset-0 h-full w-full object-cover"
         alt={`place-img-${index}`}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
@@ -400,6 +408,7 @@ const PlaceGalleryView = React.memo(({
   const crosslinkWorldEventsRail = isPlaceCrosslinkWorldEventsRailEnabled();
   const fullScreenContainerRef = useRef(null);
   const scrollContainerRef = useRef(null);
+  const galleryTilesRegionRef = useRef(null);
   const lightboxRootRef = useRef(null);
   const mobileSwipeStartRef = useRef(null);
   const suppressMobileTapRef = useRef(false);
@@ -742,6 +751,14 @@ const PlaceGalleryView = React.memo(({
       setGalleryVisuallyReady(true);
     }
   }, [paintedCount, paintTarget]);
+
+  useLayoutEffect(() => {
+    if (!isPaintPending && !showInitialSkeleton) return undefined;
+    return attachGalleryStoriesScrollCompensation(
+      scrollContainerRef.current,
+      galleryTilesRegionRef.current,
+    );
+  }, [isPaintPending, showInitialSkeleton, galleryPlaceKey, images.length]);
 
   /** decode/onLoad 누락 시 스피너·버튼 숨김이 고착되지 않게 (타일 hang 6s보다 짧게) */
   useEffect(() => {
@@ -1614,15 +1631,18 @@ const PlaceGalleryView = React.memo(({
               />
             ) : null}
 
-            <div className={`${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}>
+            <div
+              ref={galleryTilesRegionRef}
+              className={`${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}
+            >
               {showLoadingChrome && <GalleryLoadingChrome />}
 
               {showInitialSkeleton ? (
-                <div className="grid grid-cols-2 gap-4" aria-hidden>
-                  {[...Array(6)].map((_, i) => (
+                <div className="columns-2 gap-4 space-y-4" aria-hidden>
+                  {[...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
                     <div
                       key={i}
-                      className="aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02]"
+                      className={GALLERY_SKELETON_TILE_CLASS}
                       style={{ animationDelay: `${i * 90}ms` }}
                     />
                   ))}

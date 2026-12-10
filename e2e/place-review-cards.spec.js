@@ -205,6 +205,49 @@ const PRAGUE_GALLERY_ROW = [{
   }],
 }];
 
+function galleryPhotoMock(id, width, height, slug, { omitDimensions = false } = {}) {
+  const item = {
+    id,
+    urls: {
+      regular: `https://images.unsplash.com/photo-e2e-${slug}?w=800`,
+      small: `https://images.unsplash.com/photo-e2e-${slug}?w=400`,
+    },
+  };
+  if (!omitDimensions) {
+    item.width = width;
+    item.height = height;
+  }
+  return item;
+}
+
+const PRAGUE_GALLERY_MANY_ROW = [{
+  place_id: 'prague',
+  gallery_urls: [
+    galleryPhotoMock('e2e-prague-g-1', 400, 520, 'prague-gallery-1'),
+    galleryPhotoMock('e2e-prague-g-2', 400, 300, 'prague-gallery-2'),
+    galleryPhotoMock('e2e-prague-g-3', 400, 600, 'prague-gallery-3'),
+    galleryPhotoMock('e2e-prague-g-4', 400, 400, 'prague-gallery-4', { omitDimensions: true }),
+    galleryPhotoMock('e2e-prague-g-5', 400, 520, 'prague-gallery-5'),
+    galleryPhotoMock('e2e-prague-g-6', 400, 480, 'prague-gallery-6', { omitDimensions: true }),
+    galleryPhotoMock('e2e-prague-g-7', 400, 360, 'prague-gallery-7'),
+    galleryPhotoMock('e2e-prague-g-8', 400, 440, 'prague-gallery-8'),
+  ],
+}];
+
+const TAJ_GALLERY_MANY_ROW = [{
+  place_id: 'taj-mahal',
+  gallery_urls: [
+    galleryPhotoMock('e2e-taj-g-1', 400, 520, 'taj-gallery-1'),
+    galleryPhotoMock('e2e-taj-g-2', 400, 340, 'taj-gallery-2'),
+    galleryPhotoMock('e2e-taj-g-3', 400, 560, 'taj-gallery-3'),
+    galleryPhotoMock('e2e-taj-g-4', 400, 400, 'taj-gallery-4', { omitDimensions: true }),
+    galleryPhotoMock('e2e-taj-g-5', 400, 500, 'taj-gallery-5'),
+    galleryPhotoMock('e2e-taj-g-6', 400, 420, 'taj-gallery-6'),
+    galleryPhotoMock('e2e-taj-g-7', 400, 380, 'taj-gallery-7'),
+    galleryPhotoMock('e2e-taj-g-8', 400, 460, 'taj-gallery-8', { omitDimensions: true }),
+  ],
+}];
+
 const SUNCHEON_GALLERY_ROW = [{
   place_id: 'suncheon-bay-wetland',
   gallery_urls: [{
@@ -340,11 +383,77 @@ async function seedPlaceTravelogueCountHint(page, slug, hint) {
   }, { placeSlug: slug, stored: value });
 }
 
+async function installLayoutShiftObserver(page) {
+  await page.addInitScript(() => {
+    window.__gateoCls = 0;
+    try {
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) {
+            window.__gateoCls += entry.value;
+          }
+        }
+      });
+      observer.observe({ type: 'layout-shift', buffered: true });
+    } catch {
+      /* PerformanceObserver unavailable */
+    }
+  });
+}
+
+async function readGalleryStoriesAnchor(page) {
+  return page.evaluate(() => {
+    const scroller = document.querySelector('[data-place-gallery-scroll]');
+    if (!scroller) return null;
+    const stories =
+      scroller.querySelector('[data-visit-stories]')
+      || scroller.querySelector('[data-visit-stories-loading="true"]');
+    if (!stories) return null;
+    const scRect = scroller.getBoundingClientRect();
+    const stRect = stories.getBoundingClientRect();
+    return {
+      storiesTop: Math.round(stRect.top),
+      inViewport: stRect.top >= scRect.top && stRect.top <= scRect.bottom - 48,
+    };
+  });
+}
+
+async function scrollGalleryStoriesIntoView(page) {
+  await page.evaluate(() => {
+    const scroller = document.querySelector('[data-place-gallery-scroll]');
+    if (!scroller) return;
+    const stories =
+      scroller.querySelector('[data-visit-stories]')
+      || scroller.querySelector('[data-visit-stories-loading="true"]');
+    if (!stories) return;
+    const scRect = scroller.getBoundingClientRect();
+    const stRect = stories.getBoundingClientRect();
+    const delta = stRect.top - scRect.top - 80;
+    scroller.scrollTop += Math.max(0, delta);
+  });
+}
+
+async function waitForGalleryGridImagesDecoded(page, minCount = 2) {
+  await page.waitForFunction(
+    (needed) => {
+      const imgs = [
+        ...document.querySelectorAll('[data-place-gallery-scroll] img[alt^="place-img"]'),
+      ];
+      if (imgs.length < needed) return false;
+      const painted = imgs.filter((img) => img.complete && img.naturalWidth > 0);
+      return painted.length >= needed;
+    },
+    minCount,
+    { timeout: 70_000 },
+  );
+}
+
 async function installDelayedPlaceMocks(page, {
   reviewDelayMs,
   reportDelayMs,
   countProbeDelayMs = 0,
   galleryDelayMs = 0,
+  imageDelayMs = 0,
   galleryRow = PRAGUE_GALLERY_ROW,
   emptyReviewSlugs = [],
   probeCounters = null,
@@ -415,11 +524,16 @@ async function installDelayedPlaceMocks(page, {
   });
 
   await page.route('https://invalid.gateo.example/**', (route) => route.abort());
-  await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
-    status: 200,
-    contentType: 'image/png',
-    body: PNG,
-  }));
+  await page.route('https://images.unsplash.com/**', async (route) => {
+    if (imageDelayMs > 0) {
+      await new Promise((resolve) => { setTimeout(resolve, imageDelayMs); });
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: PNG,
+    });
+  });
 }
 
 async function installReviewMocks(page, { emptySlug } = {}) {
@@ -1288,6 +1402,99 @@ test.describe('place visit story cards', () => {
     testInfo.annotations.push({
       type: 'layout-metrics',
       description: `cold-suncheon-390 loaderTop range=${loaderShift}px reviewProbeGets=${probeCounters.reviewCountGets}`,
+    });
+  });
+
+  test('프라하 390 — 갤러리 decode 전 다녀온 이야기 고정(지연 이미지·모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const IMAGE_DELAY_MS = 4_500;
+    const MAX_STORIES_TOP_SHIFT_PX = 30;
+    const MAX_SCENARIO_CLS = 0.1;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await clearPlaceCountCaches(page);
+    await installLayoutShiftObserver(page);
+    await seedPlaceReviewCountHint(page, 'prague', 1);
+    await seedPlaceTravelogueCountHint(page, 'prague', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_400,
+      reportDelayMs: 3_000,
+      galleryDelayMs: 500,
+      imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: PRAGUE_GALLERY_MANY_ROW,
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 30_000 });
+
+    await scrollGalleryStoriesIntoView(page);
+    const beforeAnchor = await readGalleryStoriesAnchor(page);
+    expect(beforeAnchor?.inViewport).toBe(true);
+
+    await waitForGalleryGridImagesDecoded(page, 2);
+    await page.waitForTimeout(350);
+
+    const afterAnchor = await readGalleryStoriesAnchor(page);
+    expect(afterAnchor?.inViewport).toBe(true);
+    expect(Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0)))
+      .toBeLessThanOrEqual(MAX_STORIES_TOP_SHIFT_PX);
+
+    const cls = await page.evaluate(() => Number(window.__gateoCls) || 0);
+    expect(cls).toBeLessThan(MAX_SCENARIO_CLS);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `prague-390-stories-before-decode topShift=${Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0))}px cls=${cls.toFixed(4)}`,
+    });
+  });
+
+  test('타지마할 1280 — 갤러리 decode 전 다녀온 이야기 고정(지연 이미지·모킹)', async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    const IMAGE_DELAY_MS = 4_500;
+    const MAX_STORIES_TOP_SHIFT_PX = 30;
+    const MAX_SCENARIO_CLS = 0.1;
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await clearPlaceCountCaches(page);
+    await installLayoutShiftObserver(page);
+    await seedPlaceReviewCountHint(page, 'taj-mahal', 1);
+    await seedPlaceTravelogueCountHint(page, 'taj-mahal', 1);
+    await installDelayedPlaceMocks(page, {
+      reviewDelayMs: 2_600,
+      reportDelayMs: 3_200,
+      galleryDelayMs: 500,
+      imageDelayMs: IMAGE_DELAY_MS,
+      galleryRow: TAJ_GALLERY_MANY_ROW,
+      emptyReviewSlugs: [],
+    });
+
+    const galleryScroll = page.locator('[data-place-gallery-scroll]');
+    await page.goto('/place/taj-mahal?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
+    await expect(galleryScroll.locator('[data-visit-stories-loading="true"]')).toBeVisible({ timeout: 20_000 });
+    await expect(galleryScroll.locator('img[alt^="place-img"]').first()).toBeVisible({ timeout: 30_000 });
+
+    await scrollGalleryStoriesIntoView(page);
+    const beforeAnchor = await readGalleryStoriesAnchor(page);
+    expect(beforeAnchor?.inViewport).toBe(true);
+
+    await waitForGalleryGridImagesDecoded(page, 2);
+    await page.waitForTimeout(350);
+
+    const afterAnchor = await readGalleryStoriesAnchor(page);
+    expect(afterAnchor?.inViewport).toBe(true);
+    expect(Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0)))
+      .toBeLessThanOrEqual(MAX_STORIES_TOP_SHIFT_PX);
+
+    const cls = await page.evaluate(() => Number(window.__gateoCls) || 0);
+    expect(cls).toBeLessThan(MAX_SCENARIO_CLS);
+
+    testInfo.annotations.push({
+      type: 'layout-metrics',
+      description: `taj-mahal-1280-stories-before-decode topShift=${Math.abs((afterAnchor?.storiesTop ?? 0) - (beforeAnchor?.storiesTop ?? 0))}px cls=${cls.toFixed(4)}`,
     });
   });
 

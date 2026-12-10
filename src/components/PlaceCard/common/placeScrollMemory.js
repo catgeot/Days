@@ -450,3 +450,45 @@ export function peekGalleryScrollForPlaceBack(placeKey) {
   if (!id) return 0;
   return readBackGalleryScroll(id);
 }
+
+/**
+ * Masonry height growth during tile decode must not push an in-view «다녀온 이야기» block off-screen
+ * (scroll anchoring is unavailable on Safari — compensate scrollTop instead).
+ * @param {Element | null | undefined} scrollContainer
+ * @param {Element | null | undefined} galleryRegion
+ * @returns {() => void}
+ */
+export function attachGalleryStoriesScrollCompensation(scrollContainer, galleryRegion) {
+  if (!scrollContainer || !galleryRegion) return () => {};
+
+  let lastGalleryHeight = galleryRegion.offsetHeight;
+  let resizeObserver;
+
+  const onGalleryRegionResize = () => {
+    const nextHeight = galleryRegion.offsetHeight;
+    const delta = nextHeight - lastGalleryHeight;
+    lastGalleryHeight = nextHeight;
+    if (delta <= 0.5) return;
+
+    const stories =
+      scrollContainer.querySelector('[data-visit-stories]')
+      || scrollContainer.querySelector('[data-visit-stories-loading="true"]');
+    if (!stories) return;
+
+    const scRect = scrollContainer.getBoundingClientRect();
+    const stRect = stories.getBoundingClientRect();
+    const storiesInView = stRect.top < scRect.bottom - 32 && stRect.bottom > scRect.top + 32;
+    if (!storiesInView) return;
+
+    scrollContainer.scrollTop += delta;
+  };
+
+  if (typeof ResizeObserver === 'function') {
+    resizeObserver = new ResizeObserver(onGalleryRegionResize);
+    resizeObserver.observe(galleryRegion);
+  }
+
+  return () => {
+    resizeObserver?.disconnect();
+  };
+}
