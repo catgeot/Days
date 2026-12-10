@@ -34,4 +34,4 @@ MOONi `place_chat_intro` REST mock + `?lang=ko` · 프로덕션 DB 미사용.
 
 ## HEAD
 
-`22b4d0a66` (`cursor/place-summary-review-regression-0061`)
+`cb1403624` (`cursor/place-summary-review-regression-0061`)
