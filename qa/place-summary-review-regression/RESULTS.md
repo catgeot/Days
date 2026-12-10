@@ -18,6 +18,7 @@
 | `node --import ./scripts/register-src-esm.mjs --test scripts/health/place-gallery-overview-locale-switch.test.mjs scripts/health/place-gallery-overview-fallback.test.mjs` | **31/31 PASS** |
 | `npm run build` | **PASS** |
 | `npx playwright test -c playwright.config.place-mooni-summary-priority.js` | **6/6 PASS** |
+| `npx playwright test -c playwright.config.place-review-cards.js` | **26/26 PASS** |
 
 ## E2E 스크린샷 (390 / 1280)
 
@@ -58,4 +59,4 @@ Prague frames the Vltava River with Gothic spires, Charles Bridge, and one of Eu
 
 ## HEAD
 
-`7b7106167` (`cursor/place-summary-review-regression-0061`)
+`8238d2703` (`cursor/place-summary-review-regression-0061`)
