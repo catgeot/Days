@@ -88,7 +88,11 @@ test.describe('shared review deep link order', () => {
         await captureViewport(page, `${place.slug}-review-deeplink-chromium-390.png`, 390, 844);
       }
 
-      await expect.poll(() => page.url(), { timeout: 15_000 }).not.toContain('review=');
+      // #1035 (8b4441f99) keeps ?review= on the focused card. Replacing it away left /reviews with no id.
+      await expect.poll(
+        () => new URL(page.url()).searchParams.get('review'),
+        { timeout: 15_000 },
+      ).toBe(place.linkedId);
       await expect.poll(async () => (await reviewOrder(page))[0]).toBe(place.linkedId);
 
       const gallery = page.getByRole('link', { name: '사진 보기' }).first();
