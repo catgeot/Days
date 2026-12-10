@@ -83,7 +83,7 @@ test('reviews footer reuses the gallery chip-bar clearance without changing gall
   assert.match(inset, new RegExp(clearance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
-test('gallery scroll surface reserves mobile portrait inset for scroll-to-top FAB', () => {
+test('gallery scroll-to-top FAB clearance applies to local-info text blocks only', () => {
   const inset = readFileSync(
     join(root, 'src/components/PlaceCard/common/mobilePlaceHeaderInset.js'),
     'utf8',
@@ -92,7 +92,14 @@ test('gallery scroll surface reserves mobile portrait inset for scroll-to-top FA
     join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
     'utf8',
   );
-  assert.match(inset, /mobilePlaceGalleryScrollToTopRightInset/);
-  assert.match(inset, /max-lg:pr-\[calc\(0\.75rem\+3rem\+0\.5rem\)\]/);
-  assert.match(gallery, /mobilePlaceGalleryScrollToTopRightInset/);
+  const overview = readFileSync(
+    join(root, 'src/components/PlaceCard/views/GalleryInfoOverviewScrollContent.jsx'),
+    'utf8',
+  );
+  assert.match(inset, /placeGalleryScrollToTopTextClearance/);
+  assert.match(inset, /lg:pr-\[calc\(2rem\+5\.25rem\+0\.75rem\)\]/);
+  assert.match(gallery, /placeGalleryScrollToTopTextClearance/);
+  assert.match(gallery, /wrapperClassName=\{placeGalleryScrollToTopTextClearance\}/);
+  assert.doesNotMatch(gallery, /data-place-gallery-scroll[^`]*placeGalleryScrollToTopTextClearance/);
+  assert.match(overview, /placeGalleryScrollToTopTextClearance/);
 });

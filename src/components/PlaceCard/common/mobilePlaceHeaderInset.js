@@ -40,6 +40,9 @@ export const mobilePlaceReviewsFooterScrollPadding =
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
 
-/** 갤러리 맨 위로 FAB(right-3 · h/w-12) — 본문 우측 가장자리 겹침 방지 (portrait ≤lg) */
-export const mobilePlaceGalleryScrollToTopRightInset =
-  'max-lg:pr-[calc(0.75rem+3rem+0.5rem)] landscape-phone:pr-0';
+/**
+ * 갤러리 «맨 위로» FAB 여유 — 현지 정보·이야기 등 텍스트 블록에만 적용(사진 그리드 제외).
+ * 모바일 세로: right-3 + 48px + gap · lg: right-8 + pill(Top) + gap
+ */
+export const placeGalleryScrollToTopTextClearance =
+  'max-lg:pr-[calc(0.75rem+3rem+0.5rem)] lg:pr-[calc(2rem+5.25rem+0.75rem)] landscape-phone:pr-0';
