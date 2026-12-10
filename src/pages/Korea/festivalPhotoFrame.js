@@ -1,7 +1,9 @@
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-/** Generous load window before pin/placeholder fallback (slow mobile Safari + VisitKorea CDN). */
+/** Lazy thumbs — slow mobile Safari + VisitKorea CDN. */
 export const FESTIVAL_PHOTO_LOAD_TIMEOUT_MS = 8_000;
+/** Scrollport-eager thumbs must settle (decode or fallback) within patrol QA window. */
+export const FESTIVAL_PHOTO_EAGER_LOAD_TIMEOUT_MS = 6_000;
 
 /**
  * @param {HTMLImageElement | null | undefined} img
@@ -152,11 +154,20 @@ export function FestivalPhotoFrame({
     setLoaded(false);
     clearLoadTimeout();
     if (!src) return undefined;
+    const timeoutMs =
+      loading === 'eager'
+        ? FESTIVAL_PHOTO_EAGER_LOAD_TIMEOUT_MS
+        : FESTIVAL_PHOTO_LOAD_TIMEOUT_MS;
     timeoutRef.current = setTimeout(() => {
-      if (!loadedRef.current && !brokenRef.current) setTimedOut(true);
-    }, FESTIVAL_PHOTO_LOAD_TIMEOUT_MS);
+      if (!loadedRef.current && !brokenRef.current) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('⚠️ festival photo timed out', { src, loading });
+        }
+        setTimedOut(true);
+      }
+    }, timeoutMs);
     return () => clearLoadTimeout();
-  }, [src]);
+  }, [src, loading]);
 
   useLayoutEffect(() => {
     if (!src) return undefined;

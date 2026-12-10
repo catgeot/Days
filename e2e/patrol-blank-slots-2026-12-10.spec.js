@@ -19,44 +19,73 @@ function isLocalPreviewBase(baseURL) {
   }
 }
 
-const SEOUL_MOCK = {
-  ok: true,
-  items: [
-    {
-      contentId: '990001',
-      title: 'E2E 서울 포스터 없음',
-      addr1: '서울특별시 중구',
-      eventStartDate: '20261201',
-      eventEndDate: '20261210',
-    },
-    {
-      contentId: '990002',
-      title: 'E2E 서울 정상 카드',
-      addr1: '서울특별시 종로구',
-      eventStartDate: '20261201',
-      eventEndDate: '20261215',
-      firstimage: '/e2e/seoul-thumb-ok.png',
-    },
-    {
-      contentId: '990003',
-      title: 'E2E 서울 캐시 치수만',
-      addr1: '서울특별시 용산구',
-      eventStartDate: '20261201',
-      eventEndDate: '20261220',
-      firstimage: '/e2e/seoul-thumb-stall.png',
-    },
-    {
-      contentId: '990004',
-      title: 'E2E 서울 두번째 열',
-      addr1: '서울특별시 마포구',
-      eventStartDate: '20261202',
-      eventEndDate: '20261218',
-      firstimage: '/e2e/seoul-thumb-2.png',
-    },
-  ],
-};
+const SEOUL_MOCK_BASE_ITEMS = [
+  {
+    contentId: '990001',
+    title: 'E2E 서울 포스터 없음',
+    addr1: '서울특별시 중구',
+    eventStartDate: '20261201',
+    eventEndDate: '20261210',
+  },
+  {
+    contentId: '990002',
+    title: 'E2E 서울 정상 카드',
+    addr1: '서울특별시 종로구',
+    eventStartDate: '20261201',
+    eventEndDate: '20261215',
+    firstimage: '/e2e/seoul-thumb-ok.png',
+  },
+  {
+    contentId: '990003',
+    title: 'E2E 서울 캐시 치수만',
+    addr1: '서울특별시 용산구',
+    eventStartDate: '20261201',
+    eventEndDate: '20261220',
+    firstimage: '/e2e/seoul-thumb-stall.png',
+  },
+  {
+    contentId: '990004',
+    title: 'E2E 서울 두번째 열',
+    addr1: '서울특별시 마포구',
+    eventStartDate: '20261202',
+    eventEndDate: '20261218',
+    firstimage: '/e2e/seoul-thumb-2.png',
+  },
+];
 
-async function installSeoulFestivalMocks(page) {
+function buildSeoulScrollBottomMock() {
+  const items = [...SEOUL_MOCK_BASE_ITEMS];
+  for (let flatIndex = items.length; flatIndex < 24; flatIndex += 1) {
+    const n = flatIndex + 1;
+    const id = String(990000 + n);
+    items.push({
+      contentId: id,
+      title: `E2E 서울 스크롤 카드 ${n}`,
+      addr1: '서울특별시 강남구',
+      eventStartDate: '20261201',
+      eventEndDate: '20261228',
+      firstimage: n % 2 === 0 ? '/e2e/seoul-thumb-ok.png' : '/e2e/seoul-thumb-2.png',
+    });
+  }
+  items[20] = {
+    ...items[20],
+    contentId: '990021',
+    title: 'E2E 한강페스티벌 stall',
+    firstimage: '/e2e/seoul-thumb-stall.png',
+  };
+  items[23] = {
+    ...items[23],
+    contentId: '990024',
+    title: 'E2E 2026 과학영재교육 페스티벌 stall',
+    firstimage: '/e2e/seoul-thumb-stall.png',
+  };
+  return { ok: true, items };
+}
+
+const SEOUL_MOCK = { ok: true, items: SEOUL_MOCK_BASE_ITEMS };
+
+async function installSeoulFestivalMocks(page, { scrollBottom = false } = {}) {
+  const payload = scrollBottom ? buildSeoulScrollBottomMock() : SEOUL_MOCK;
   await page.addInitScript(() => {
     sessionStorage.removeItem('gateo:korea-festivals:v2:rolling12:ko');
     localStorage.removeItem('gateo:korea-festivals:v2:rolling12:ko');
@@ -78,7 +107,7 @@ async function installSeoulFestivalMocks(page) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(SEOUL_MOCK),
+        body: JSON.stringify(payload),
       });
       return;
     }
@@ -207,6 +236,45 @@ async function installSokchoGalleryMocks(page) {
   });
 }
 
+async function scrollFestivalListToBottom(page) {
+  const scroller = page.locator('[data-festival-list-scroll]');
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await page.waitForTimeout(150);
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+}
+
+async function assertFestivalListNoBlankCards(page) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-festival-list-scroll]');
+    const grid = document.querySelector('[data-festival-grid]');
+    if (!root || !grid) return false;
+    const rootRect = root.getBoundingClientRect();
+    const cards = [...grid.querySelectorAll('[data-festival-grid-card]')];
+    const visible = cards.filter((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.bottom > rootRect.top && rect.top < rootRect.bottom && rect.width > 0;
+    });
+    if (!visible.length) return false;
+    return visible.every((card) => {
+      if (card.querySelector('[data-festival-grid-thumb-loading]')) return false;
+      const title = card.querySelector('p');
+      if (!title || !String(title.textContent || '').trim()) return false;
+      const photo = card.querySelector('[data-festival-photo]');
+      const decoded =
+        photo?.getAttribute('data-festival-photo-loaded') === 'true' &&
+        photo.naturalWidth > 0;
+      const fallback = card.querySelector('[data-festival-grid-thumb-fallback]');
+      const pending = card.querySelector('[data-festival-photo-pending]');
+      if (pending) return false;
+      return decoded || Boolean(fallback);
+    });
+  }, null, { timeout: 2_000 });
+}
+
 async function scrollGalleryToBottom(page) {
   const scroller = page.locator('[data-place-gallery-scroll]');
   await scroller.evaluate((el) => {
@@ -223,6 +291,8 @@ async function assertGalleryNoEmptyTilesAboveRefresh(page) {
     const tileIsEmpty = (tile) => {
       const rect = tile.getBoundingClientRect();
       if (rect.height < 8 || rect.width < 8) return false;
+      if (tile.querySelector('.animate-pulse')) return true;
+      if (tile.getAttribute('data-gallery-tile-loaded') === 'false') return true;
       const img = tile.querySelector('img[alt^="place-img"]');
       if (!img) return true;
       const decoded = img.complete && img.naturalWidth > 0;
@@ -334,6 +404,21 @@ test.describe('patrol blank slots 2026-12-10', () => {
       await scrollGalleryToBottom(page);
       await page.waitForTimeout(6_000);
       await assertGalleryNoEmptyTilesAboveRefresh(page);
+    });
+  }
+
+  for (const viewport of [
+    { width: 390, height: 844, label: '390' },
+    { width: 1280, height: 900, label: '1280' },
+  ]) {
+    test(`korea 서울 mock — bottom scroll +6s no blank cards @${viewport.label}`, async ({ page }) => {
+      await installSeoulFestivalMocks(page, { scrollBottom: true });
+      await page.setViewportSize({ ...viewport, deviceScaleFactor: 1 });
+      await page.goto('/korea/?area=1&city=all');
+      await expect(page.locator('[data-festival-grid]')).toBeVisible({ timeout: 60_000 });
+      await scrollFestivalListToBottom(page);
+      await page.waitForTimeout(6_000);
+      await assertFestivalListNoBlankCards(page);
     });
   }
 });

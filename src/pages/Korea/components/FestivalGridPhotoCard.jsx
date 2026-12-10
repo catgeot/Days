@@ -108,6 +108,15 @@ export default function FestivalGridPhotoCard({
     return () => io.disconnect();
   }, [priorityThumb, scrollportEager, activeUrl]);
 
+  useEffect(() => {
+    const node = cardRef.current;
+    const root = node?.closest('[data-festival-list-scroll]');
+    if (!node || !root || priorityThumb || scrollportEager) return undefined;
+    const onScroll = () => syncScrollportEager();
+    root.addEventListener('scroll', onScroll, { passive: true });
+    return () => root.removeEventListener('scroll', onScroll);
+  }, [priorityThumb, scrollportEager, syncScrollportEager, activeUrl]);
+
   const currentLoaded =
     loadedPhoto && loadedPhoto.url === activeUrl ? loadedPhoto : null;
   const thumbDecoded = Boolean(currentLoaded?.decoded);
@@ -203,6 +212,14 @@ export default function FestivalGridPhotoCard({
                 onFailed={() => {
                   if (urlIndex + 1 < thumbCandidates.length) {
                     setUrlIndex((i) => i + 1);
+                    return;
+                  }
+                  if (typeof console !== 'undefined' && console.warn) {
+                    console.warn('⚠️ festival grid thumb exhausted candidates', {
+                      contentId: item?.contentId,
+                      title: item?.title,
+                      urls: thumbCandidates,
+                    });
                   }
                 }}
               />
