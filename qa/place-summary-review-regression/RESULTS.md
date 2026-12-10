@@ -57,6 +57,14 @@ Prague frames the Vltava River with Gothic spires, Charles Bridge, and one of Eu
 - `/place/marrakech?lang=ko` — 요약 칸에 MOONi 문장(천일야화 SSOT 2줄 아님).
 - `/place/london?lang=ko`, `/place/prague?lang=ko` — 동일.
 
+## 마라케시 갤러리 열 순서 (QA #1071)
+
+`VITE_GATEO_PLACE_REVIEW_CARDS=1` + `place_reviews` 모킹(로컬하루 1건) · 사진 로드 완료 후 캡처.
+
+- Playwright: `place-review-cards.spec.js` 마라케시 390/1280 — **PASS** (이 PR 회귀 아님; MOONi 전용 E2E는 리뷰 카드 플래그 없음 → QA 캡처와 설정 차이 가능).
+- `qa/place-summary-review-regression/marrakech-gallery-390-loaded.png`
+- `qa/place-summary-review-regression/marrakech-gallery-1280-loaded.png`
+
 ## HEAD
 
-`8238d2703` (`cursor/place-summary-review-regression-0061`)
+*(push 후 갱신)*

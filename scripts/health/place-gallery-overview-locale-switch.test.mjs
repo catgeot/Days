@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   isGalleryMooniEnIntroValid,
+  isGalleryMooniKoIntroValid,
   resolveGalleryOverviewFixed,
   shouldFetchGalleryOverviewHydration,
   splitPlaceOverview,
@@ -166,6 +167,51 @@ test('EN @en intro invalid — draft / prompt markers fall back', () => {
         flagOn: true,
       }),
       fixedEn,
+    );
+  }
+});
+
+test('EN @en intro invalid — leading label prefixes fall back', () => {
+  const fixedEn = 'Fixed English fallback for labeled draft intros.';
+  const prefixes = [
+    'Summary: London spans royal history and the River Thames.',
+    'overview: London pairs museums with West End theatre.',
+    'Intro: London is a global capital of culture.',
+    'Introduction: London welcomes visitors year-round.',
+    'Description: London stretches along the Thames.',
+    'tl;dr: London is worth a long weekend.',
+  ];
+  for (const bad of prefixes) {
+    assert.equal(isGalleryMooniEnIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedEn,
+        hydratedFixed: bad,
+        locale: 'en',
+        flagOn: true,
+      }),
+      fixedEn,
+    );
+  }
+});
+
+test('KO intro invalid — leading Korean label prefixes fall back', () => {
+  const fixedKo = '붉은 성벽으로 둘러싸인 모로코의 천일야화 도시입니다. 제마 엘 프나 광장의 혼돈과 아름다운 리아드가 대비됩니다.';
+  const prefixes = [
+    '요약: 마라케시는 붉은 성벽과 메디나가 살아 있는 도시입니다.',
+    '개요: 마라케시 메디나는 향과 색이 겹치는 골목이 많습니다.',
+    '소개: 마라케시는 모로코에서 가장 인기 있는 여행지 중 하나입니다.',
+  ];
+  for (const bad of prefixes) {
+    assert.equal(isGalleryMooniKoIntroValid(bad), false, bad);
+    assert.equal(
+      resolveGalleryOverviewFixed({
+        baseFixed: fixedKo,
+        hydratedFixed: bad,
+        locale: 'ko',
+        flagOn: true,
+      }),
+      fixedKo,
     );
   }
 });
