@@ -4,7 +4,12 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, ChevronLeft, ChevronRight, X, ImageIcon, Download, RefreshCw, ArrowUp, Trash2, EyeOff, Flag } from 'lucide-react';
 import { i18n } from '../../../i18n/config';
-import { mobilePlaceHeaderSpacerClass, mobilePlaceGalleryFooterScrollPadding, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceGalleryFooterScrollPadding,
+  placeGalleryScrollToTopBottomSpacerClass,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
 import {
   consumeGalleryAttributionReturnState,
@@ -1628,7 +1633,7 @@ const PlaceGalleryView = React.memo(({
                   ))}
                 </div>
               ) : (
-                <div className="columns-2 gap-4 space-y-4">
+                <div className="columns-2 gap-4 space-y-4" data-place-gallery-photo-grid="">
                   {images.map((img, i) => (
                     <GalleryGridTile
                       key={img.id || i}
@@ -1730,6 +1735,11 @@ const PlaceGalleryView = React.memo(({
               <PlaceEditorialTravelogueCard location={location} />
             </VisitStoriesProvider>
           </div>
+          <div
+            aria-hidden
+            data-place-gallery-scroll-top-spacer=""
+            className={placeGalleryScrollToTopBottomSpacerClass}
+          />
         </div>
       {selectedImg && shouldPortalLightbox
         ? createPortal(
@@ -1770,7 +1780,7 @@ const PlaceGalleryView = React.memo(({
         <button
           type="button"
           onClick={scrollGalleryToTop}
-          className={`fixed z-[170] flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_4px_20px_rgba(37,99,235,0.55)] ring-2 ring-white transition-colors hover:bg-blue-500 active:scale-95 bottom-24 right-3 sm:right-4 lg:bottom-8 lg:right-8 lg:h-auto lg:w-auto lg:gap-1.5 lg:px-4 lg:py-2.5 touch-manipulation ${mobileLandscapeChromeHidden}`}
+          className={`fixed z-[170] flex h-12 min-h-12 w-12 min-w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_4px_20px_rgba(37,99,235,0.55)] ring-2 ring-white transition-colors hover:bg-blue-500 active:scale-95 bottom-24 right-3 sm:right-4 lg:bottom-8 lg:right-8 lg:h-auto lg:w-auto lg:min-h-12 lg:min-w-12 lg:gap-1.5 lg:px-4 lg:py-2.5 touch-manipulation ${mobileLandscapeChromeHidden}`}
           aria-label={t('place.gallery.scrollTop')}
         >
           <ArrowUp size={22} className="shrink-0" strokeWidth={2.5} />

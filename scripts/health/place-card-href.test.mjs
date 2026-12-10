@@ -82,3 +82,20 @@ test('reviews footer reuses the gallery chip-bar clearance without changing gall
   assert.match(inset, /scroll-pb-\[max\(10rem,/);
   assert.match(inset, new RegExp(clearance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
+
+test('gallery scroll-to-top uses end-of-scroll spacer not text-block horizontal inset', () => {
+  const inset = readFileSync(
+    join(root, 'src/components/PlaceCard/common/mobilePlaceHeaderInset.js'),
+    'utf8',
+  );
+  const gallery = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceGalleryView.jsx'),
+    'utf8',
+  );
+  assert.match(inset, /placeGalleryScrollToTopBottomSpacerClass/);
+  assert.match(inset, /h-\[calc\(6rem\+3rem\+1rem\)\]/);
+  assert.match(inset, /lg:h-\[calc\(2rem\+3rem\+1rem\)\]/);
+  assert.match(gallery, /data-place-gallery-scroll-top-spacer/);
+  assert.match(gallery, /placeGalleryScrollToTopBottomSpacerClass/);
+  assert.doesNotMatch(gallery, /placeGalleryScrollToTopTextClearance/);
+});
