@@ -4,6 +4,8 @@ import { ExternalLink, MapPin, Sparkles } from 'lucide-react';
 import { getMrtAccommodationSearchUrl } from '../../utils/affiliate';
 import {
   formatWorldEventDateRange,
+  getWorldEventBookingHints,
+  getWorldEventDetailOverview,
   getWorldEventHighlights,
   getWorldEventPlaceMeta,
   getWorldEventRecurrenceNote,
@@ -59,8 +61,8 @@ export default function EventDetailStaticPanel({
     showBookingHints: true,
     hideStayAreaListing: hideStayAreaListingInHints,
   });
-  const detailOverview = copy.detailOverview;
-  const bookingHints = copy.bookingHints;
+  const detailOverview = copy.detailOverview || getWorldEventDetailOverview(event, locale);
+  const bookingHints = copy.bookingHints || getWorldEventBookingHints(event, locale);
   const stayAreas = getWorldEventStayAreas(event, locale);
   const typeKey = String(event.type || 'festival');
   const typeLabel = t(`worldEventDetail.type.${typeKey}`, { defaultValue: typeKey });

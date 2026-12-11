@@ -140,6 +140,7 @@ import { buildMrtTnaSearchMoreUrl } from '../../utils/fetchMrtTnas';
 import FestivalStayStrip from './FestivalStayStrip';
 import { FESTIVAL_LODGING_EVENT, FESTIVAL_LODGING_SECTION_ID } from '../../shared/korea/mooniKoreaFestivalAssist.js';
 import FestivalTnaStrip from './FestivalTnaStrip';
+// FestivalMooniFab UI — useFestivalMooniEntry renders fabNode (default export FestivalMooniFab in FestivalMooniEntry.jsx)
 import { useFestivalMooniEntry } from './FestivalMooniEntry.jsx';
 import { festivalDetailSummaryWillRender } from './lib/festivalMooniFabVisibility.js';
 import { trackMooniOpenIfRising } from '../../shared/analytics/trackEvent.js';
