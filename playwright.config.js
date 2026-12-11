@@ -164,6 +164,7 @@ export default defineConfig({
         /home-globe-rotate-reset\.spec\.js/,
         /place-review-cards\.spec\.js/,
         /social-reels-player-order\.spec\.js/,
+        /search-scroll-tap\.spec\.js/,
       ],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
     },

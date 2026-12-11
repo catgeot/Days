@@ -6,6 +6,7 @@ import {
   koreaHomonymChipLabel,
   koreaHomonymChoiceQuery,
 } from '../../lib/detectHomonymLocation';
+import SearchResultPressButton from './SearchResultPressButton.jsx';
 
 export function HomonymChoiceChips({
   query = '',
@@ -33,22 +34,15 @@ export function HomonymChoiceChips({
       ) : null}
       <div className="flex flex-wrap gap-2">
         {chipItems.map((item) => (
-          <button
+          <SearchResultPressButton
             key={item.id || koreaHomonymChipLabel(item)}
-            type="button"
-            onPointerDown={(event) => {
-              if (event.pointerType === 'mouse' && event.button !== 0) return;
-              event.preventDefault();
-              onSelect?.(item);
-            }}
-            onClick={(event) => {
-              if (event.pointerType && event.pointerType !== 'mouse') return;
-              onSelect?.(item);
-            }}
+            pressPayload={item}
+            onPress={(picked) => onSelect?.(picked)}
+            data-homonym-choice-chip=""
             className="rounded-full border border-white/25 bg-[#32281f]/95 px-3 py-1.5 text-[13px] font-semibold text-white shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all break-keep hover:border-sky-300/50 hover:bg-[#3a2f25]"
           >
             {koreaHomonymChipLabel(item)}
-          </button>
+          </SearchResultPressButton>
         ))}
       </div>
     </div>
