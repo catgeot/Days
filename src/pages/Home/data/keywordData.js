@@ -94,7 +94,7 @@ export const KEYWORD_SYNONYMS = {
 
   // --- 주요 도시/스팟 (travelSpots & citiesData 동기화) ---
   "rarotonga": "라로통가", "aitutaki": "아이투타키", "santorini": "산토리니", "gili meno": "길리 메노", 
-  "boracay": "보라카이", "guam": "괌", "cancun": "칸쿤", "iceland": "아이슬란드", 
+  "boracay": "보라카이", "clark": "클락", "guam": "괌", "cancun": "칸쿤", "iceland": "아이슬란드", 
   "yellowknife": "옐로나이프", "paris": "파리", "tokyo": "도쿄", "new york": "뉴욕", "nyc": "뉴욕",
   "london": "런던", "bangkok": "방콕", "rome": "로마", "danang": "다낭", "osaka": "오사카", 
   "fukuoka": "후쿠오카", "taipei": "타이베이", "serengeti": "세렝게티", "cairo": "카이로",

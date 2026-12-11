@@ -969,6 +969,22 @@ export const citiesData = [
     ]
   },
   {
+    "name": "클락",
+    "name_en": "Clark",
+    "slug": "clark",
+    "country": "필리핀",
+    "country_en": "Philippines",
+    "lat": 15.186,
+    "lng": 120.56,
+    "priority": 2,
+    "desc": "필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.",
+    "tags": [
+      "대도시",
+      "휴양",
+      "역사/문화"
+    ]
+  },
+  {
     "name": "다낭",
     "name_en": "Da Nang",
     "slug": "da-nang",

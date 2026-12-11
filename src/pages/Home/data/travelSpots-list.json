@@ -4403,5 +4403,21 @@
       "khaolak"
     ],
     "country_en": "Thailand"
+  },
+  {
+    "id": 397,
+    "slug": "clark",
+    "name": "클락",
+    "name_en": "Clark",
+    "country": "필리핀",
+    "searchKeys": [
+      "clark",
+      "클락",
+      "clark",
+      "clark",
+      "clark",
+      "clark"
+    ],
+    "country_en": "Philippines"
   }
 ]

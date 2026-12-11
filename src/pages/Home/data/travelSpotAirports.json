@@ -1,11 +1,11 @@
 {
   "_meta": {
     "version": 1,
-    "generatedAt": "2026-11-23T01:25:26.425Z",
-    "spotCount": 275,
+    "generatedAt": "2026-12-11T03:05:58.346Z",
+    "spotCount": 276,
     "placeIdCount": 647,
     "stats": {
-      "override": 174,
+      "override": 175,
       "curatedPreserved": 0,
       "toolkitSync": 101,
       "runtime": 0,
@@ -4284,6 +4284,16 @@
       "source": "curated-override",
       "confidence": "high",
       "rationale": "푸켓(HKT) 국제공항 후 북상 약 1시간"
+    },
+    "clark": {
+      "primaryIatas": [
+        "CRK"
+      ],
+      "preferredLinkIata": "CRK",
+      "kind": "single",
+      "source": "curated-override",
+      "confidence": "high",
+      "rationale": "클락국제공항(CRK) — 팜팡가 클락 프리포트"
     }
   },
   "placeIds": {
@@ -12399,6 +12409,30 @@
       "confidence": "high",
       "rationale": "Darwin Island — GPS/GYE placeIds-only (≠galapagos card)",
       "placeId": "Darwin Island"
+    },
+    "클락": {
+      "primaryIatas": [
+        "CRK"
+      ],
+      "preferredLinkIata": "CRK",
+      "kind": "single",
+      "source": "curated-override",
+      "confidence": "high",
+      "rationale": "클락국제공항(CRK) — slug clark와 동일",
+      "linkedSlug": "clark",
+      "placeId": "클락"
+    },
+    "clark": {
+      "primaryIatas": [
+        "CRK"
+      ],
+      "preferredLinkIata": "CRK",
+      "kind": "single",
+      "source": "curated-override",
+      "confidence": "high",
+      "rationale": "Clark International Airport (CRK) — slug clark",
+      "linkedSlug": "clark",
+      "placeId": "Clark"
     }
   }
 }

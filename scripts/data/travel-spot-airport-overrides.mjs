@@ -832,6 +832,12 @@ export const TRAVEL_SPOT_AIRPORT_OVERRIDES = {
     bannerNote:
       '보홀은 타그비라란(TAG) 공항 직항·세부(CEB) 페리로 들어오는 일정이 흔합니다. 티켓의 최종 도착 코드를 확인해 주세요.'
   },
+  clark: {
+    primaryIatas: ['CRK'],
+    preferredLinkIata: 'CRK',
+    confidence: 'high',
+    rationale: '클락국제공항(CRK) — 팜팡가 클락 프리포트',
+  },
   yokohama: {
     primaryIatas: ['HND', 'NRT'],
     preferredLinkIata: 'HND',
@@ -1694,5 +1700,19 @@ export const TRAVEL_SPOT_PLACE_ID_OVERRIDES = {
     kind: 'multi',
     confidence: 'high',
     rationale: 'Darwin Island — GPS/GYE placeIds-only (≠galapagos card)',
+  },
+  클락: {
+    primaryIatas: ['CRK'],
+    preferredLinkIata: 'CRK',
+    confidence: 'high',
+    linkedSlug: 'clark',
+    rationale: '클락국제공항(CRK) — slug clark와 동일',
+  },
+  Clark: {
+    primaryIatas: ['CRK'],
+    preferredLinkIata: 'CRK',
+    confidence: 'high',
+    linkedSlug: 'clark',
+    rationale: 'Clark International Airport (CRK) — slug clark',
   },
 };
