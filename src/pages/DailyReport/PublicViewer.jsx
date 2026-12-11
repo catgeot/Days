@@ -14,6 +14,7 @@ import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnipp
 import { isEditorialLogbook, isEditorialLogbookPublished, publicLogbookDetailPath } from '../../utils/logbookEditorial';
 import { contentAffiliateSubTag } from '../../utils/contentAffiliateHref.js';
 import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
+import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
 import { claimLogbookViewSession, readLogbookViewCount, releaseLogbookViewSession } from '../../utils/logbookViewCount';
@@ -447,7 +448,12 @@ const PublicViewer = () => {
                   >
                     <LogbookResolvedImage
                       src={imgUrl}
-                      alt={t('logbook.common.attachment', { n: idx + 1 })}
+                      alt={resolveLogbookContentImageAlt(
+                        report.content,
+                        report.images,
+                        idx,
+                        t('logbook.common.attachment', { n: idx + 1 }),
+                      )}
                       loading="lazy"
                       decoding="async"
                       className={`w-full h-full object-cover ${editorial ? '' : 'border border-gray-200'}`}

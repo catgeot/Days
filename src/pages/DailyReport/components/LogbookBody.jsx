@@ -22,6 +22,7 @@ import {
   splitLogbookPhotoPlaceholders,
 } from '../utils/logbookMarkdownSnippet.js';
 import { resolveLogbookDisplaySrc } from '../../../utils/logbookImageSrc.js';
+import { resolveLogbookPhotoAlt } from '../../../utils/logbookImageAlt.js';
 import LogbookResolvedImage from '../../../components/LogbookResolvedImage.jsx';
 import EditorialLogbookImageCredits from './EditorialLogbookImageCredits.jsx';
 import { splitFactTimeRanges, TIME_RANGE_CLASS } from '../../../data/placeVerifiedFacts/cairoEn.js';
@@ -296,7 +297,12 @@ export default function LogbookBody({
             <div key={`photo-${index}`} className={inlineImageFrameClass}>
               <LogbookResolvedImage
                 src={url}
-                alt={t('logbook.common.attachment', { n: photoIndex + 1 })}
+                alt={resolveLogbookPhotoAlt(
+                  parts,
+                  index,
+                  img,
+                  t('logbook.common.attachment', { n: photoIndex + 1 }),
+                )}
                 className={imageClass}
                 loading="lazy"
                 decoding="async"
