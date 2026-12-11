@@ -37,6 +37,11 @@ import { notifyPlaceChatIntroSaved } from './hydratePlaceGalleryOverview.js';
 import { settlementIntroUsesParentCityKeyOnly } from './settlementIntroParentOnly.js';
 import { shouldAutoGeneratePlaceChatIntro } from '../../../shared/place/placeChatIntroEligibility.js';
 import { resolveCanonicalPlaceName } from '../../../data/placeNameAliases.js';
+import { isPlaceIntroLocked } from './placeIntroProtection.js';
+import {
+  PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS,
+  assessPlaceChatIntroSummary,
+} from './placeChatIntroGuard.js';
 
 export {
   isSyntheticOrEmptyPlaceDesc,
@@ -334,6 +339,46 @@ export async function fetchPlaceChatIntroSummaryForLocation(locOrName, lng = i18
   return null;
 }
 
+async function fetchPlaceChatIntroRowsWithSummary(summary) {
+  const text = String(summary ?? '').trim();
+  if (!text) return [];
+  const { data, error } = await supabase
+    .from('place_chat_intro')
+    .select('destination_key, summary')
+    .eq('summary', text)
+    .limit(20);
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+function identityNamesForIntro(locOrName, lng) {
+  const placeNames = [];
+  const countryNames = [];
+  const push = (bucket, value) => {
+    const name = normalizeDestinationKey(value);
+    if (!name || bucket.includes(name)) return;
+    bucket.push(name);
+  };
+  if (!locOrName || typeof locOrName !== 'object') {
+    return { placeNames, countryNames };
+  }
+  push(placeNames, getLocalizedPlaceName(locOrName, 'ko'));
+  push(placeNames, getLocalizedPlaceName(locOrName, 'en'));
+  push(placeNames, locOrName.name);
+  push(placeNames, locOrName.name_en);
+  push(countryNames, getLocalizedCountryName(locOrName, 'ko'));
+  push(countryNames, getLocalizedCountryName(locOrName, 'en'));
+  push(countryNames, locOrName.country);
+  push(countryNames, locOrName.country_en);
+  const locale = resolveIntroLocale(lng);
+  const country = getLocalizedCountryName(locOrName, locale) || locOrName.country || '';
+  const rawName = getLocalizedPlaceName(locOrName, locale) || locOrName.name || '';
+  const { canonical, original } = resolveCanonicalPlaceName(rawName, country, locale);
+  push(placeNames, canonical);
+  push(placeNames, original);
+  return { placeNames, countryNames };
+}
+
 export async function persistPlaceChatIntroSummary(destinationDisplayName, summary, lng = i18n.language) {
   const destinationKey = normalizeDestinationKey(destinationDisplayName);
   const storageKey = withPlaceChatIntroLocale(destinationKey, lng);
@@ -447,9 +492,30 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
   const generateLabel = resolvePlaceChatIntroPersistKey(locOrName, lng);
   if (!generateLabel) return null;
 
+  const locked = typeof locOrName === 'object' && isPlaceIntroLocked(locOrName);
+  const maxAttempts = locked ? 1 : PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS;
+  const identity = identityNamesForIntro(locOrName, lng);
+
   const promise = (async () => {
     try {
-      const raw = await generatePlaceChatIntroWithAi(generateLabel, lng);
+      let raw = '';
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        const next = await generatePlaceChatIntroWithAi(generateLabel, lng);
+        if (!next) break;
+        if (!locked) {
+          const knownRows = await fetchPlaceChatIntroRowsWithSummary(next);
+          const verdict = assessPlaceChatIntroSummary({
+            destinationKey: generateLabel,
+            summary: next,
+            placeNames: identity.placeNames,
+            countryNames: identity.countryNames,
+            knownRows,
+          });
+          if (!verdict.ok) continue;
+        }
+        raw = next;
+        break;
+      }
       if (!raw) {
         introEnsureFailed.add(inflightKey);
         return null;

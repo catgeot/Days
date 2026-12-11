@@ -346,15 +346,17 @@ async function probePlaceChatIntroLeak() {
 
   if (!supabaseUrl || !anonKey) {
     record(id, name, 'fail', 'VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY missing', 'P0');
+    record('P0-7', 'place_chat_intro wrong city', 'fail', 'VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY missing', 'P0');
     return;
   }
 
   try {
-    const { ok, scanned, leaks } = await probePlaceChatIntroSummariesForLeaks({
+    const { ok, scanned, leaks, wrongOverviews } = await probePlaceChatIntroSummariesForLeaks({
       supabaseUrl,
       anonKey,
       fetch: (url, options) => supabaseFetch(url, options),
     });
+    probePlaceChatIntroWrongCity(wrongOverviews, scanned);
     if (!ok) {
       const sample = leaks
         .slice(0, 3)
@@ -373,7 +375,35 @@ async function probePlaceChatIntroLeak() {
   } catch (error) {
     const detail = error.name === 'AbortError' ? 'timeout' : error.message;
     record(id, name, 'fail', detail, 'P0');
+    record('P0-7', 'place_chat_intro wrong city', 'fail', detail, 'P0');
   }
+}
+
+function probePlaceChatIntroWrongCity(wrongOverviews, scanned) {
+  const id = 'P0-7';
+  const name = 'place_chat_intro wrong city';
+  if (!wrongOverviews) {
+    record(id, name, 'fail', 'overview scan missing', 'P0');
+    return;
+  }
+  const failures = wrongOverviews.failures || [];
+  const warnings = wrongOverviews.warnings || [];
+  if (!wrongOverviews.ok) {
+    const sample = failures
+      .slice(0, 3)
+      .map((row) => `${row.destination_key} (${(row.reasons || []).join(',')})`)
+      .join('; ');
+    record(
+      id,
+      name,
+      'fail',
+      `${failures.length} mismatched overview row(s) of ${scanned} — ${sample}`,
+      'P0',
+    );
+    return;
+  }
+  const warnNote = warnings.length ? `, warnings=${warnings.length}` : '';
+  record(id, name, 'pass', `${scanned} rows scanned${warnNote}`, 'P0');
 }
 
 async function probeSitemap() {

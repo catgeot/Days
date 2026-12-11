@@ -552,7 +552,8 @@ export default defineConfig({
         viewport: { width: 390, height: 844 },
         deviceScaleFactor: 1,
         ignoreHTTPSErrors: true,
-        ...(placeIntroOverSsotE2e ? { baseURL: placeIntroOverSsotLocalBase } : {}),
+        // 워커가 이 설정을 다시 읽을 때 argv에 스펙 이름이 없다. 플래그에 기대면 프로덕션으로 간다.
+        baseURL: placeIntroOverSsotLocalBase,
       },
     },
     {
@@ -602,7 +603,7 @@ export default defineConfig({
         viewport: { width: 1280, height: 720 },
         deviceScaleFactor: 1,
         ignoreHTTPSErrors: true,
-        ...(placeIntroOverSsotE2e ? { baseURL: placeIntroOverSsotLocalBase } : {}),
+        baseURL: placeIntroOverSsotLocalBase,
       },
     },
     {
