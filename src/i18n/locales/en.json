@@ -2355,6 +2355,7 @@
       "upcoming": "Opening soon",
       "ended": "Ended event"
     },
+    "sectionEnded": "Ended events",
     "empty": "No events in this region yet.",
     "card": {
       "detailCta": "Event details",

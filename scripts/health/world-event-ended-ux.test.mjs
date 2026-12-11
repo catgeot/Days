@@ -37,6 +37,7 @@ test('ended fixed event does not show next season TBD', () => {
 test('hub and detail reference ended badge i18n', () => {
   const ko = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ko.json'), 'utf8'));
   assert.equal(ko.worldEventsHub.badge.ended, '종료된 행사');
+  assert.equal(ko.worldEventsHub.sectionEnded, '종료된 행사');
   assert.equal(ko.worldEventDetail.endedBadge, '종료된 행사');
   assert.equal(ko.worldEventDetail.nextSeasonTbd, '다음 시즌 미정');
   const hubSrc = readFileSync(join(root, 'src/pages/WorldEvents/index.jsx'), 'utf8');

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -276,34 +276,53 @@ export default function WorldEventsHub() {
                 {t('worldEventsHub.empty')}
               </p>
             ) : (
-              events.map((event) => (
-                <WorldEventHubCard
-                  key={event.id}
-                  event={event}
-                  locale={locale}
-                  t={t}
-                  photo={photoById[event.id]}
-                  onPhotoError={(eventId) => {
-                    removeWorldEventListPhotoCacheEntry(eventId);
-                    setPhotoById((current) => {
-                      if (!current[eventId]) return current;
-                      const next = { ...current };
-                      delete next[eventId];
-                      return next;
-                    });
-                    const failedEvent = allEvents.find((item) => item.id === eventId);
-                    if (failedEvent) {
-                      fetchWorldEventListPhotos([failedEvent], locale, {
-                        onPhotos: (next) => {
-                          setPhotoById((current) => ({ ...current, ...next }));
-                        },
-                      }).then((next) => {
-                        setPhotoById((current) => ({ ...current, ...next }));
-                      });
-                    }
-                  }}
-                />
-              ))
+              events.map((event, index) => {
+                const badgeKind = getWorldEventHubBadgeKind(event);
+                const prevBadgeKind =
+                  index > 0 ? getWorldEventHubBadgeKind(events[index - 1]) : null;
+                const showEndedSectionHeading =
+                  badgeKind === 'ended' && prevBadgeKind !== 'ended';
+
+                return (
+                  <Fragment key={event.id}>
+                    {showEndedSectionHeading ? (
+                      <div
+                        className="col-span-full mt-2 border-t border-stone-200/90 pt-3"
+                        data-world-events-ended-section=""
+                      >
+                        <h2 className="px-1 text-sm font-extrabold tracking-tight text-stone-800">
+                          {t('worldEventsHub.sectionEnded')}
+                        </h2>
+                      </div>
+                    ) : null}
+                    <WorldEventHubCard
+                      event={event}
+                      locale={locale}
+                      t={t}
+                      photo={photoById[event.id]}
+                      onPhotoError={(eventId) => {
+                        removeWorldEventListPhotoCacheEntry(eventId);
+                        setPhotoById((current) => {
+                          if (!current[eventId]) return current;
+                          const next = { ...current };
+                          delete next[eventId];
+                          return next;
+                        });
+                        const failedEvent = allEvents.find((item) => item.id === eventId);
+                        if (failedEvent) {
+                          fetchWorldEventListPhotos([failedEvent], locale, {
+                            onPhotos: (next) => {
+                              setPhotoById((current) => ({ ...current, ...next }));
+                            },
+                          }).then((next) => {
+                            setPhotoById((current) => ({ ...current, ...next }));
+                          });
+                        }
+                      }}
+                    />
+                  </Fragment>
+                );
+              })
             )}
           </div>
         </div>

@@ -207,6 +207,8 @@ assert.match(hubSrc, /WORLD_EVENT_HUB_REGIONS/, 'WorldEvents hub uses region SSO
 assert.match(hubSrc, /getWorldEventsForHubRegion/, 'WorldEvents hub filters by region');
 assert.match(hubSrc, /getWorldEventHubBadgeKind/, 'WorldEvents hub shows timeline badges');
 assert.match(hubSrc, /WorldEventEndedBadge/, 'WorldEvents hub uses ended badge component');
+assert.match(hubSrc, /worldEventsHub\.sectionEnded/, 'WorldEvents hub ended section heading');
+assert.match(hubSrc, /data-world-events-ended-section/, 'WorldEvents hub single ended section marker');
 assert.match(hubSrc, /nextSeasonTbd/, 'WorldEvents hub shows next season TBD for ended annual rows');
 assert.match(hubSrc, /tripWindowPresetsFromEvent/, 'WorldEvents hub uses TripWindow presets');
 assert.match(hubSrc, /getWorldEventRecurrenceNote/, 'WorldEvents hub locale recurrenceNote');
