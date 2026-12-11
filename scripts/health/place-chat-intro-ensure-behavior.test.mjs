@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  ACCEPTED_FIXTURE_INTRO,
+  acceptedFixtureIntro,
   installPlaceIntroEnsureFetchMock,
   installPlaceIntroMockStorage,
 } from './place-chat-intro-ensure-fetch-mock.mjs';
@@ -40,7 +40,7 @@ test('동시 ensure 2회 — gemini·save 각 1회', async () => {
     ensurePlaceChatIntroForLocation(loc, { lng: 'ko' }),
   ]);
   assert.equal(a, b);
-  assert.ok(a?.includes('격리테스트섬'));
+  assert.ok(a?.includes('동시호출섬'));
   assert.equal(counters.geminiCalls, 1, 'gemini');
   assert.equal(counters.saveCalls, 1, 'save RPC');
   assert.ok(counters.maxConcurrentGemini <= 1, '단일 inflight');
@@ -107,7 +107,7 @@ test('저장 실패 — local 미기록, 동일 탭 재호출 시 재생성·재
   const loc = { slug: 'save-fail', name: '저장실패섬', country: '격리테스트국' };
   const persistKey = resolvePlaceChatIntroPersistKey(loc, 'ko');
   const first = await ensurePlaceChatIntroForLocation(loc, { lng: 'ko' });
-  assert.ok(first?.includes('격리테스트섬'));
+  assert.ok(first?.includes('저장실패섬'));
   assert.equal(counters.geminiCalls, 1);
   assert.equal(counters.saveCalls, 1);
   assert.equal(loadPlaceChatIntroLocal(persistKey, 'ko'), null, 'RPC 실패 시 local 미기록');
@@ -117,7 +117,7 @@ test('저장 실패 — local 미기록, 동일 탭 재호출 시 재생성·재
   assert.ok(second);
   assert.equal(counters.geminiCalls, 2, '동일 탭 재시도 — 재생성');
   assert.equal(counters.saveCalls, 2, '동일 탭 재시도 — 재저장');
-  assert.equal(loadPlaceChatIntroLocal(persistKey, 'ko'), ACCEPTED_FIXTURE_INTRO, '성공 후 local 반영');
+  assert.equal(loadPlaceChatIntroLocal(persistKey, 'ko'), acceptedFixtureIntro(persistKey), '성공 후 local 반영');
 });
 
 test('음식점 search-좌표 진입 — place_intro gemini 0', async () => {

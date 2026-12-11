@@ -3,8 +3,20 @@ const SUPA = String(globalThis.__VITE_ENV__?.VITE_SUPABASE_URL || 'https://examp
   '',
 );
 
-export const ACCEPTED_FIXTURE_INTRO =
-  '격리테스트섬은 조용한 해변과 산책로로 이루어진 작은 섬입니다. 방문객은 맑은 날 파도 소리를 들으며 휴식을 즐길 수 있습니다.';
+export function acceptedFixtureIntro(placeName) {
+  const name = String(placeName || '격리테스트섬').trim() || '격리테스트섬';
+  return `${name}은 조용한 해변과 산책로로 이루어진 작은 섬입니다. 방문객은 맑은 날 파도 소리를 들으며 휴식을 즐길 수 있습니다.`;
+}
+
+export const ACCEPTED_FIXTURE_INTRO = acceptedFixtureIntro('격리테스트섬');
+
+function decodePostgrestEq(raw) {
+  let value = decodeURIComponent(String(raw).replace(/\+/g, ' '));
+  if (value.startsWith('"') && value.endsWith('"')) {
+    value = value.slice(1, -1).replace(/""/g, '"');
+  }
+  return value;
+}
 
 export function installPlaceIntroMockStorage() {
   const map = new Map();
@@ -21,7 +33,7 @@ export function installPlaceIntroMockStorage() {
 }
 
 /**
- * @param {{ geminiMode?: 'ok'|'empty'|'throw', saveFail?: boolean, shouldFailSave?: () => boolean, geminiDelayMs?: number, dbRows?: Record<string,string> }} opts
+ * @param {{ geminiMode?: 'ok'|'empty'|'throw', geminiTexts?: string[], saveFail?: boolean, shouldFailSave?: () => boolean, geminiDelayMs?: number, dbRows?: Record<string,string> }} opts
  */
 export function installPlaceIntroEnsureFetchMock(opts = {}) {
   const counters = { geminiCalls: 0, saveCalls: 0, concurrentGemini: 0, maxConcurrentGemini: 0 };
@@ -39,6 +51,17 @@ export function installPlaceIntroEnsureFetchMock(opts = {}) {
     const method = (init?.method || 'GET').toUpperCase();
 
     if (url.includes(`${SUPA}/rest/v1/place_chat_intro`)) {
+      const summaryEq = url.match(/(?:^|[?&])summary=eq\.([^&]+)/);
+      if (summaryEq) {
+        const wanted = decodePostgrestEq(summaryEq[1]);
+        const hits = Object.entries(dbRows)
+          .filter(([, summary]) => summary === wanted)
+          .map(([destination_key, summary]) => ({ destination_key, summary }));
+        return new Response(JSON.stringify(hits), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
       const eq = url.match(/destination_key=eq\.([^&]+)/);
       let key = eq ? decodeURIComponent(String(eq[1]).replace(/\+/g, ' ')) : '';
       key = key.replace(/^"+|"+$/g, '');
@@ -81,7 +104,19 @@ export function installPlaceIntroEnsureFetchMock(opts = {}) {
         if (geminiMode === 'throw') {
           return new Response(JSON.stringify({ success: false, error: 'mock' }), { status: 502 });
         }
-        const text = geminiMode === 'empty' ? '' : ACCEPTED_FIXTURE_INTRO;
+        let placeName = '';
+        try {
+          const body = init?.body ? JSON.parse(String(init.body)) : {};
+          placeName = body?.params?.placeName || '';
+        } catch {
+          placeName = '';
+        }
+        const queued = Array.isArray(opts.geminiTexts) ? opts.geminiTexts : null;
+        const text = queued
+          ? queued[Math.min(counters.geminiCalls - 1, Math.max(queued.length - 1, 0))] ?? ''
+          : geminiMode === 'empty'
+            ? ''
+            : acceptedFixtureIntro(placeName);
         return new Response(JSON.stringify({ success: true, text }), {
           status: 200,
           headers: { 'content-type': 'application/json' },
