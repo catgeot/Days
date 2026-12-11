@@ -1,4 +1,5 @@
 import { detectMooniReplyLeak } from '../../supabase/functions/_shared/gemini/answerSanitize.mjs';
+import { placeChatIntroWrongOverviewFindings } from '../../src/pages/Home/lib/placeChatIntroGuard.js';
 import {
   pgBtrimSpaces,
   placeChatIntroSentenceEndRejectReason,
@@ -24,7 +25,7 @@ export function placeChatIntroStoredProbeReason(summary) {
 /**
  * Scan place_chat_intro.summary rows for MOONi draft / instruction leaks (stored text).
  * @param {{ supabaseUrl: string, anonKey: string, fetch: typeof fetch, timeoutMs?: number }} opts
- * @returns {Promise<{ ok: boolean, scanned: number, leaks: Array<{ destination_key: string, reason: string }> }>}
+ * @returns {Promise<{ ok: boolean, scanned: number, leaks: Array<{ destination_key: string, reason: string }>, wrongOverviews: { ok: boolean, failures: Array<{ destination_key: string, reasons: string[] }>, warnings: Array<{ destination_key: string, reasons: string[] }> } }>}
  */
 export async function probePlaceChatIntroSummariesForLeaks(opts) {
   const base = opts.supabaseUrl.replace(/\/$/, '');
@@ -37,6 +38,7 @@ export async function probePlaceChatIntroSummariesForLeaks(opts) {
   const timeoutMs = opts.timeoutMs ?? 15_000;
 
   const leaks = [];
+  const rowsAll = [];
   let offset = 0;
   let scanned = 0;
 
@@ -64,6 +66,10 @@ export async function probePlaceChatIntroSummariesForLeaks(opts) {
     for (const row of rows) {
       scanned += 1;
       const summary = typeof row?.summary === 'string' ? row.summary : '';
+      rowsAll.push({
+        destination_key: String(row?.destination_key ?? ''),
+        summary,
+      });
       const reason = placeChatIntroStoredProbeReason(summary);
       if (reason) {
         leaks.push({ destination_key: String(row.destination_key ?? ''), reason });
@@ -74,5 +80,10 @@ export async function probePlaceChatIntroSummariesForLeaks(opts) {
     if (rows.length < PAGE_SIZE) break;
   }
 
-  return { ok: leaks.length === 0, scanned, leaks };
+  return {
+    ok: leaks.length === 0,
+    scanned,
+    leaks,
+    wrongOverviews: placeChatIntroWrongOverviewFindings(rowsAll),
+  };
 }
