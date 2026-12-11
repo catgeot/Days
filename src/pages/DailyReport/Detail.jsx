@@ -14,6 +14,7 @@ import LogbookBody from './components/LogbookBody';
 import LogbookArticleHead from './components/LogbookArticleHead';
 import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
+import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import { fetchSamePlaceCount, logbookPlaceKey, logbookReadingMinutes } from '../../utils/logbookReadingMeta';
 import LogbookReadFacts from './components/LogbookReadFacts';
 import AppOutlineBackButton from '../../shared/navigation/AppOutlineBackButton';
@@ -24,6 +25,13 @@ import {
   consumeArticleNestedScroll,
   peekArticleNestedScroll,
 } from '../../shared/navigation/logbookDetailBack.js';
+
+function escapeHtmlAttr(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
 
 function findScrollParent(el) {
   let node = el?.parentElement;
@@ -246,7 +254,13 @@ const Detail = () => {
         if (match) {
           const imgIndex = parseInt(match[1], 10) - 1;
           if (images[imgIndex]) {
-            bodyHtml += `<div style="margin: 30px 0; text-align: center;"><img src="${images[imgIndex]}" alt="${t('logbook.detail.exportPhoto', { n: match[1] })}" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" /></div>`;
+            const exportAlt = escapeHtmlAttr(resolveLogbookContentImageAlt(
+              report.content,
+              images,
+              imgIndex,
+              t('logbook.detail.exportPhoto', { n: match[1] }),
+            ));
+            bodyHtml += `<div style="margin: 30px 0; text-align: center;"><img src="${images[imgIndex]}" alt="${exportAlt}" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" /></div>`;
           }
         } else if (part.trim()) {
           bodyHtml += `<p style="line-height: 1.8; color: #444; font-size: 16px; margin-bottom: 15px; white-space: pre-wrap;">${part}</p>`;
@@ -381,7 +395,7 @@ const Detail = () => {
             `}>
               {images.map((img, idx) => (
                 <div key={idx} className={`relative group ${images.length === 1 ? 'aspect-video' : 'aspect-square'}`}>
-                  <img src={img} alt={t('logbook.common.attachment', { n: idx + 1 })} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 cursor-pointer border border-gray-200" onClick={() => window.open(img, '_blank')} />
+                  <img src={img} alt={resolveLogbookContentImageAlt(report.content, images, idx, t('logbook.common.attachment', { n: idx + 1 }))} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 cursor-pointer border border-gray-200" onClick={() => window.open(img, '_blank')} />
                   <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors pointer-events-none"></div>
                 </div>
               ))}
