@@ -7473,5 +7473,32 @@ export const TRAVEL_SPOTS = [
       "휴양",
       "HKT"
     ]
+  },
+  {
+    "id": 397,
+    "slug": "clark",
+    "name": "클락",
+    "name_en": "Clark",
+    "country": "필리핀",
+    "country_en": "Philippines",
+    "lat": 15.186,
+    "lng": 120.56,
+    "tier": 2,
+    "popularity": 74,
+    "continent": "asia",
+    "categories": [
+      "urban",
+      "culture"
+    ],
+    "primaryCategory": "urban",
+    "category": "urban",
+    "showOnGlobe": false,
+    "denseRegion": "southeast-asia",
+    "desc": "필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.",
+    "keywords": [
+      "팜팡가",
+      "클락프리포트",
+      "클락국제공항"
+    ]
   }
 ];

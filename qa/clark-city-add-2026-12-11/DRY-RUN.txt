@@ -1,0 +1,15 @@
+PGlite local dry run of insert.sql then rollback.sql. No production database.
+Fixture table: public.place_alias (alias PK, canonical_slug, source, created_at default now()).
+Preloaded Cebu rows: 세부, Cebu.
+
+first insert rows: 6
+  Clark | clark | travel_spots
+  clark | clark | travel_spots
+  클락 | clark | travel_spots
+  클락국제공항 | clark | search_keys
+  클락프리포트 | clark | search_keys
+  팜팡가 | clark | search_keys
+second insert rows: 6 (expected 6, no duplicates)
+cebu rows kept: Cebu, 세부
+after rollback clark count: 0
+after rollback cebu count: 2
