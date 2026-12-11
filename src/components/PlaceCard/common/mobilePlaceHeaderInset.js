@@ -32,9 +32,22 @@ export const mobilePlaceFooterScrollPadding =
 export const mobilePlaceChipBarClearance =
   'max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))';
 
-/** 리뷰 — 갤러리와 같은 칩바 여유. 기존 pb-40(10rem)은 최소. scroll-padding은 마지막 줄을 칩바 위로 맞춘다. */
+/**
+ * PlaceChatPanel 연관 칩바 shadow-[0_-10px_30px…] 상방 그라데이션 — 출처 줄이 바 박스 위 16px이어도 흐리게 보이는 구간.
+ */
+export const mobilePlaceRelatedChipBarShadowBleed = '2.75rem';
+
+/** 칩바 높이(safe-area 포함) + shadow bleed — 리뷰 스크롤 끝·scroll-padding SSOT */
+export const mobilePlaceReviewsChipBarScrollClearance =
+  'max(10rem,calc(max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))+2.75rem))';
+
+/** 리뷰 — 하단 연관 칩바 + 그라데이션 위로 갤러리 출처가 또렷하게 보이게 */
 export const mobilePlaceReviewsFooterScrollPadding =
-  'pb-[max(10rem,max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem)))] scroll-pb-[max(10rem,max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem)))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)] landscape-phone:scroll-pb-0';
+  'pb-[max(10rem,calc(max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))+2.75rem))] scroll-pb-[max(10rem,calc(max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))+2.75rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)] landscape-phone:scroll-pb-0';
+
+/** 리뷰 하단 가로 갤러리 — 썸네일 출처와 액션 행 사이 간격(칩바 그라데이션과 겹침 완화) */
+export const mobilePlaceReviewGalleryCreditTailInset =
+  'max-lg:pb-[2.75rem] landscape-phone:pb-0';
 
 /** 갤러리 그리드 — 하단 고정 연관 도시 칩바 + MOONi 여유 */
 export const mobilePlaceGalleryFooterScrollPadding =

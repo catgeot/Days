@@ -107,4 +107,37 @@ test.describe('Place review per-image credits @mocked', () => {
       /pexels\.com\/photo\/deliciously-braised-pork-belly/,
     );
   });
+
+  test('390 — gallery credits clear fixed related chip bar shadow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openReviews(page);
+    const card = page.locator(`[data-review-id="${FOOD_THUMBS_ID}"]`);
+    await card.getByRole('button', { name: '더보기', exact: true }).click();
+
+    const clearancePx = await page.evaluate((reviewId) => {
+      const scrollEl = document.querySelector('[data-place-reviews-scroll-root]');
+      const barEl = [...document.body.children].find((node) => {
+        if (!(node instanceof HTMLElement)) return false;
+        const cls = node.className || '';
+        return typeof cls === 'string' && cls.includes('fixed') && cls.includes('bottom-0') && cls.includes('z-[160]');
+      });
+      const credits = document.querySelectorAll(
+        `[data-review-id="${reviewId}"] [data-testid="editorial-review-image-credit"]`,
+      );
+      const credit = credits[credits.length - 1];
+      if (!scrollEl || !barEl || !credit) return null;
+      const barTop = barEl.getBoundingClientRect().top;
+      const rect = credit.getBoundingClientRect();
+      scrollEl.scrollTop = Math.min(
+        scrollEl.scrollHeight - scrollEl.clientHeight,
+        Math.max(0, scrollEl.scrollTop + (rect.bottom - (barTop - 48))),
+      );
+      const snap = credit.getBoundingClientRect();
+      const barAfter = barEl.getBoundingClientRect().top;
+      return barAfter - snap.bottom;
+    }, FOOD_THUMBS_ID);
+
+    expect(clearancePx).not.toBeNull();
+    expect(clearancePx).toBeGreaterThanOrEqual(40);
+  });
 });

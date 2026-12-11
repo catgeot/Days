@@ -78,8 +78,11 @@ test('reviews footer reuses the gallery chip-bar clearance without changing gall
     inset,
     /mobilePlaceGalleryFooterScrollPadding =\s*'pb-\[max\(9\.5rem,calc\(6rem\+env\(safe-area-inset-bottom,0px\)\+3\.5rem\)\)\] landscape-phone:pb-\[env\(safe-area-inset-bottom,0px\)\]'/,
   );
-  assert.match(inset, /mobilePlaceReviewsFooterScrollPadding =\s*'pb-\[max\(10rem,/);
-  assert.match(inset, /scroll-pb-\[max\(10rem,/);
+  assert.match(inset, /mobilePlaceRelatedChipBarShadowBleed = '2\.75rem'/);
+  assert.match(inset, /mobilePlaceReviewsChipBarScrollClearance/);
+  assert.match(inset, /mobilePlaceReviewsFooterScrollPadding =\s*'pb-\[max\(10rem,calc\(max\(9\.5rem/);
+  assert.match(inset, /scroll-pb-\[max\(10rem,calc\(max\(9\.5rem/);
+  assert.match(inset, /\+2\.75rem\)\)\]/);
   assert.match(inset, new RegExp(clearance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
