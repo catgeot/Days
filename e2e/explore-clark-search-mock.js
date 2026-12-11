@@ -4,6 +4,8 @@ const CORS = {
   'access-control-allow-methods': 'GET, HEAD, OPTIONS, POST',
 };
 
+const CLARK_CITY_INTRO =
+  '필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.';
 const CLARKSDALE_INTRO =
   '미국 미시시피 델타의 심장부에 위치한 클락스데일은 델타 블루스의 고향으로 알려져 있으며, 강변의 음악과 역사 이야기가 여행자에게 오래 남아 있습니다.';
 const CLARK_STORE_INTRO =
@@ -44,6 +46,31 @@ function clarkFeature({
   };
 }
 
+const CLARKSDALE_PLACE_FEATURES = [
+  clarkFeature({
+    id: 'e2e-clarksdale',
+    name: '클락스데일',
+    nameEn: 'Clarksdale',
+    featureType: 'place',
+    lng: -90.5709,
+    lat: 34.2001,
+    place: 'Clarksdale',
+    country: '미국',
+    countryCode: 'us',
+  }),
+  clarkFeature({
+    id: 'e2e-clarksdale-museum',
+    name: '클락스데일 박물관',
+    nameEn: 'Clarksdale Museum',
+    featureType: 'place',
+    lng: -90.56,
+    lat: 34.21,
+    place: 'Clarksdale',
+    country: '미국',
+    countryCode: 'us',
+  }),
+];
+
 export const CLARK_SEARCH_FEATURES = [
   clarkFeature({
     id: 'e2e-clarksdale',
@@ -82,8 +109,11 @@ export const CLARK_SEARCH_FEATURES = [
 ];
 
 function introForKey(key) {
-  if (key.includes('클락스토어')) return CLARK_STORE_INTRO;
-  if (key.includes('카페')) return CAFE_INTRO;
+  const decoded = decodeURIComponent(key);
+  if (decoded.includes('클락스토어')) return CLARK_STORE_INTRO;
+  if (decoded.includes('카페')) return CAFE_INTRO;
+  if (decoded.includes('클락스데일') || /clarksdale/i.test(decoded)) return CLARKSDALE_INTRO;
+  if (decoded.includes('클락') || /(^|[^a-z])clark([^a-z]|$)/i.test(decoded)) return CLARK_CITY_INTRO;
   return CLARKSDALE_INTRO;
 }
 
@@ -93,6 +123,15 @@ export async function installExploreClarkSearchMock(contextOrPage) {
 
   await target.route(/api\.mapbox\.com/i, async (route) => {
     const url = decodeURIComponent(route.request().url());
+    if (/searchbox\/v1\/forward/i.test(url) && /클락스데일|clarksdale/i.test(url)) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: CORS,
+        body: JSON.stringify({ type: 'FeatureCollection', features: CLARKSDALE_PLACE_FEATURES }),
+      });
+      return;
+    }
     if (/searchbox\/v1\/forward/i.test(url) && /클락|clark/i.test(url)) {
       await route.fulfill({
         status: 200,

@@ -21,11 +21,16 @@ async function openClarkResults(page) {
   await expect(input).toBeVisible({ timeout: 60_000 });
   await input.fill('클락');
   await input.press('Enter');
-  const card = page.locator('[data-search-result-card][data-search-result-name="클락스데일"]');
-  await expect(card).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('[data-search-result-count]')).toContainText('3');
-  await expect(page.locator('[data-search-mooni-row]')).toBeVisible();
-  return card;
+  const city = page.locator('[data-search-result-card][data-search-result-name="클락"]');
+  const clarksdale = page.locator('[data-search-result-card][data-search-result-name="클락스데일"]');
+  await expect(city).toBeVisible({ timeout: 30_000 });
+  await expect(clarksdale).toBeVisible();
+  await expect(page.locator('[data-search-result-name="클락스토어"]')).toHaveCount(0);
+  await expect(page.locator('[data-search-result-name="카페 오 클락"]')).toHaveCount(0);
+  await expect(page.locator('[data-search-result-count]')).toHaveText('검색 결과 2건');
+  await expect(page.locator('[data-search-result-count]')).toHaveAttribute('data-search-result-count', '2');
+  await expect(page.locator('[data-search-mooni-row]')).toHaveCount(0);
+  return { city, clarksdale };
 }
 
 async function verticalTouchDrag(page, locator, dy) {
@@ -70,8 +75,8 @@ test.describe('explore search scroll does not open a result', () => {
     await installExploreClarkSearchMock(context);
   });
 
-  test('세로 드래그는 목록만 움직이고 짧은 탭은 클락스데일로 이동', async ({ page }) => {
-    const card = await openClarkResults(page);
+  test('세로 드래그는 목록만 움직이고 짧은 탭은 클락으로 이동', async ({ page }) => {
+    const { city, clarksdale } = await openClarkResults(page);
     const width = page.viewportSize()?.width || 0;
     const shot = shotPath(width <= 400 ? 'search-clark-390.png' : 'search-clark-1280.png');
     if (width <= 400) {
@@ -81,36 +86,35 @@ test.describe('explore search scroll does not open a result', () => {
     }
 
     const before = await scrollMetrics(page);
-    await verticalTouchDrag(page, card, -160);
+    await verticalTouchDrag(page, city, -160);
     await page.waitForTimeout(800);
     await expect(page).toHaveURL(/\/explore/);
-    await expect(card).toBeVisible();
+    await expect(city).toBeVisible();
+    await expect(clarksdale).toBeVisible();
     const afterDrag = await scrollMetrics(page);
     if (before.overflow > 80) {
       expect(afterDrag.top).toBeGreaterThan(before.top + 8);
     }
 
-    const more = card.locator('[data-search-result-more]');
-    if (await more.count()) {
-      await verticalTouchDrag(page, more, -120);
-      await page.waitForTimeout(400);
-      await expect(page).toHaveURL(/\/explore/);
-      await expect(card).toBeVisible();
-    }
+    const more = city.locator('[data-search-result-more]');
+    await expect(more).toBeVisible();
+    await verticalTouchDrag(page, more, -120);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/\/explore/);
+    await expect(city).toBeVisible();
 
-    await card.tap();
-    await expect(page).not.toHaveURL(/\/explore/, { timeout: 30_000 });
-    await expect(page.getByText('클락스데일').first()).toBeVisible({ timeout: 30_000 });
+    await verticalTouchDrag(page, clarksdale, -140);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/\/explore/);
+    await expect(clarksdale).toBeVisible();
+
+    await city.tap();
+    await expect(page).toHaveURL(/\/place\/clark(?:\/|$|\?)/, { timeout: 30_000 });
+    await expect(page.getByText('팜팡가').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
   });
 
   test('MOONi 행과 검색 칩도 세로 드래그로는 열리지 않고 짧은 탭으로 열린다', async ({ page }) => {
     await openClarkResults(page);
-    const mooni = page.locator('[data-search-mooni-row]');
-    await verticalTouchDrag(page, mooni, -140);
-    await page.waitForTimeout(800);
-    await expect(page).toHaveURL(/\/explore/);
-    await expect(mooni).toBeVisible();
-    await expect(page.locator('[data-testid="mooni-chat-main-header"]')).toHaveCount(0);
 
     const chip = page.locator('[data-search-quick-chip="searches"]:visible');
     await expect(chip).toBeVisible();
@@ -123,6 +127,21 @@ test.describe('explore search scroll does not open a result', () => {
     await expect(page.locator('[data-quick-section-popover]')).toBeVisible({ timeout: 30_000 });
     await chip.tap();
     await expect(page.locator('[data-quick-section-popover]')).toHaveCount(0);
+
+    const input = page.getByRole('textbox', { name: /예: 속초|e\.g\. Sokcho/i }).first();
+    await input.fill('클락스데일');
+    await input.press('Enter');
+    const mooni = page.locator('[data-search-mooni-row]');
+    await expect(page.getByRole('heading', { name: /클락스데일/ })).toContainText('도시·명소·여행지');
+    await expect(page.locator('[data-search-result-name="클락스데일"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-search-result-name="클락스데일 박물관"]')).toBeVisible();
+    await expect(page.locator('[data-search-result-count]')).toHaveText('검색 결과 2건');
+    await expect(mooni).toBeVisible();
+    await verticalTouchDrag(page, mooni, -140);
+    await page.waitForTimeout(800);
+    await expect(page).toHaveURL(/\/explore/);
+    await expect(mooni).toBeVisible();
+    await expect(page.locator('[data-testid="mooni-chat-main-header"]')).toHaveCount(0);
 
     await mooni.tap();
     await expect(page).not.toHaveURL(/\/explore/, { timeout: 30_000 });
