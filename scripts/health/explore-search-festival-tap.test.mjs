@@ -15,16 +15,17 @@ const {
   preferEnterFestivalSuggestion,
 } = await import('../../src/pages/Home/lib/searchEnterMatch.js');
 
-test('SearchSuggestionList uses pointerdown for touch-safe select', () => {
+test('SearchSuggestionList opens a result on pointerup, not pointerdown', () => {
   const src = readFileSync(
     join(root, 'src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx'),
     'utf8',
   );
-  assert.match(src, /onPointerDown=\{.*activateSearchSuggestion/);
-  assert.match(src, /function activateSearchSuggestion/);
+  assert.match(src, /function commitSearchSuggestion/);
+  assert.match(src, /SearchResultPressButton/);
   assert.match(src, /exploreSuggestionNavigateHref/);
-  assert.match(src, /activateHrefSearchSuggestion/);
   assert.match(src, /window\.location\.assign\(href\)/);
+  assert.doesNotMatch(src, /onPointerDown=\{[^}]*activateSearchSuggestion/);
+  assert.doesNotMatch(src, /onPointerDown=\{[^}]*commitSearchSuggestion/);
 });
 
 test('exploreFestivalSuggestionMatchesQuery — 빛초롱 → 서울빛초롱축제', () => {

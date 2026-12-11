@@ -45,6 +45,7 @@ import {
   koreaHomonymChoiceQuery,
 } from '../../lib/detectHomonymLocation';
 import { HomonymChoiceChips } from './HomonymChoiceChips';
+import SearchResultPressButton from './SearchResultPressButton.jsx';
 import {
   sliceSearchDisambiguationPage,
   resolveSearchDisambiguationPageSize,
@@ -85,11 +86,15 @@ function scenicSearchOverlayDesc(item) {
 }
 
 /** 선택 장소에는 검색 행 전용 개요를 넘기지 않는다. desc로 옮기면 intro hydrate가 skip된다. */
-function activateSearchSuggestion(event, item, searchQuery, onSelect) {
-  if (event?.pointerType === 'mouse' && event.button !== 0) return;
-  if (event?.cancelable) event.preventDefault();
-  event?.stopPropagation?.();
-  onSelect?.(placeFromSearchItem(item, searchQuery));
+function commitSearchSuggestion(item, searchQuery, onSelect) {
+  const href = exploreSuggestionNavigateHref(item);
+  const place = placeFromSearchItem(item, searchQuery);
+  if (href) {
+    onSelect?.(place, { fromSuggestionLink: true });
+    if (typeof window !== 'undefined') window.location.assign(href);
+    return;
+  }
+  onSelect?.(place);
 }
 
 function exploreSuggestionNavigateHref(item) {
@@ -98,20 +103,6 @@ function exploreSuggestionNavigateHref(item) {
   if (item?.kind === 'festival' && item?.festivalContentId) return href;
   if (item?.kind === 'review' && href) return href;
   return '';
-}
-
-function activateHrefSearchSuggestion(event, item, searchQuery, onSelect) {
-  const href = exploreSuggestionNavigateHref(item);
-  if (!href) {
-    activateSearchSuggestion(event, item, searchQuery, onSelect);
-    return;
-  }
-  if (event?.pointerType === 'mouse' && event.button !== 0) return;
-  event?.stopPropagation?.();
-  onSelect?.(placeFromSearchItem(item, searchQuery), { fromSuggestionLink: true });
-  if (typeof window !== 'undefined') {
-    window.location.assign(href);
-  }
 }
 
 function placeFromSearchItem(item, searchQuery = '') {
@@ -164,9 +155,10 @@ function resolveCardDesc(item, locationLine, locale = 'ko', t, isPopover = false
 function MooniAskRow({ query, isPopover, onAsk }) {
   const { t } = useTranslation();
   return (
-    <button
-      type="button"
-      onClick={() => onAsk?.(query)}
+    <SearchResultPressButton
+      pressPayload={query}
+      onPress={(askQuery) => onAsk?.(askQuery)}
+      data-search-mooni-row=""
       className={`w-full flex items-center gap-3 text-left hover:bg-white/[0.1] transition-colors ${
         isPopover ? 'px-3 py-2.5' : 'px-4 py-3'
       }`}
@@ -190,7 +182,7 @@ function MooniAskRow({ query, isPopover, onAsk }) {
         </div>
       </div>
       <ChevronRight size={16} className="shrink-0 text-white/40" />
-    </button>
+    </SearchResultPressButton>
   );
 }
 
@@ -473,7 +465,6 @@ export function SearchSuggestionList({
               : item;
             const isRestaurantRow =
               badgeKey === EXPLORE_BADGE_RESTAURANT || item.kind === 'restaurant';
-            const navigateHref = exploreSuggestionNavigateHref(item);
             const rowClass = `w-full flex items-center gap-3 text-left hover:bg-white/[0.1] transition-colors ${
               isPopover ? 'px-3 py-2.5' : 'px-4 py-3'
             }`;
@@ -488,21 +479,9 @@ export function SearchSuggestionList({
                   </li>
                 ) : null}
                 <li>
-                  <button
-                    type="button"
-                    onPointerDown={(event) =>
-                      navigateHref
-                        ? activateHrefSearchSuggestion(event, item, query, onSelect)
-                        : activateSearchSuggestion(event, item, query, onSelect)
-                    }
-                    onClick={(event) => {
-                      if (event.pointerType && event.pointerType !== 'mouse') return;
-                      if (navigateHref) {
-                        activateHrefSearchSuggestion(event, item, query, onSelect);
-                        return;
-                      }
-                      activateSearchSuggestion(event, item, query, onSelect);
-                    }}
+                  <SearchResultPressButton
+                    pressPayload={item}
+                    onPress={(picked) => commitSearchSuggestion(picked, query, onSelect)}
                     className={rowClass}
                   >
                       <SearchResultThumb
@@ -530,7 +509,7 @@ export function SearchSuggestionList({
                           <p className="mt-0.5 text-xs text-white/70 truncate break-keep">{subtitle}</p>
                         ) : null}
                       </div>
-                  </button>
+                  </SearchResultPressButton>
                   {hasExploreSearchThumbnailCredit(item) ? (
                     <ExploreSearchThumbnailCreditCue
                       credit={item.thumbnailCredit}
@@ -754,15 +733,11 @@ export function SearchDisambiguationCards({
                 </div>
               ) : null}
               <div className="rounded-2xl border border-white/25 bg-[#32281f]/95 shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:border-sky-300/50 hover:bg-[#3a2f25] transition-all">
-            <button
-              type="button"
+            <SearchResultPressButton
+              pressPayload={hydrated}
+              onPress={(picked) => commitSearchSuggestion(picked, query, onSelect)}
               data-search-result-card=""
               data-search-result-name={item.name}
-              onPointerDown={(event) => activateSearchSuggestion(event, hydrated, query, onSelect)}
-              onClick={(event) => {
-                if (event.pointerType && event.pointerType !== 'mouse') return;
-                activateSearchSuggestion(event, hydrated, query, onSelect);
-              }}
               className="group flex w-full items-stretch gap-3 p-3 text-left"
             >
               <SearchResultThumb
@@ -803,6 +778,7 @@ export function SearchDisambiguationCards({
                   </p>
                   {showIntroMore ? (
                     <span
+                      data-search-result-more=""
                       className="pointer-events-none absolute bottom-0 right-0 inline-flex items-center gap-0.5 bg-gradient-to-l from-[#32281f] via-[#32281f]/95 to-transparent pl-4 text-[12px] font-semibold leading-[1.55] text-sky-300 group-hover:from-[#3a2f25] group-hover:via-[#3a2f25]/95 group-hover:text-sky-200"
                       aria-hidden="true"
                     >
@@ -813,7 +789,7 @@ export function SearchDisambiguationCards({
                 </div>
               ) : null}
               </div>
-            </button>
+            </SearchResultPressButton>
               {hasExploreSearchThumbnailCredit(hydrated) ? (
                 <ExploreSearchThumbnailCreditCue
                   credit={hydrated.thumbnailCredit}

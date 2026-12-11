@@ -85,14 +85,16 @@ test('ExploreSearchThumbnailCreditCue — English Photo: prefix', () => {
 });
 
 test('SearchSuggestionList — credit cue outside <button>', () => {
-  const buttonRe = /<button[\s\S]*?<\/button>/g;
-  let match;
-  while ((match = buttonRe.exec(listSrc)) !== null) {
-    assert.doesNotMatch(
-      match[0],
-      /ExploreSearchThumbnailCreditCue/,
-      'credit must not render inside <button>',
-    );
+  for (const openTag of ['button', 'SearchResultPressButton']) {
+    const buttonRe = new RegExp(`<${openTag}[\\s\\S]*?<\\/${openTag}>`, 'g');
+    let match;
+    while ((match = buttonRe.exec(listSrc)) !== null) {
+      assert.doesNotMatch(
+        match[0],
+        /ExploreSearchThumbnailCreditCue/,
+        `credit must not render inside <${openTag}>`,
+      );
+    }
   }
   assert.match(listSrc, /ExploreSearchThumbnailCreditCue/);
   assert.match(

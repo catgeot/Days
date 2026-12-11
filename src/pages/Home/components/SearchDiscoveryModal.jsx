@@ -16,6 +16,7 @@ import CurationSection from './SearchDiscovery/CurationSection';
 import SearchSuggestionList, {
   SearchDisambiguationCards,
 } from './SearchDiscovery/SearchSuggestionList';
+import SearchResultPressButton from './SearchDiscovery/SearchResultPressButton.jsx';
 import TripLinkModal from '../../../components/PlaceCard/modals/TripLinkModal';
 import {
   RECENT_SEARCH_KEY,
@@ -1232,9 +1233,10 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             className="relative mt-2 px-1"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
+              <SearchResultPressButton
+                pressPayload="agencies"
+                data-search-quick-chip="agencies"
+                onPress={() => {
                   setIsSearchHistoryOpen(false);
                   setActiveQuickSection((prev) => (prev === 'agencies' ? null : 'agencies'));
                 }}
@@ -1247,11 +1249,12 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 {agencyVisits.length > 0
                   ? t('home.explore.agenciesVisitedCount', { count: agencyVisits.length })
                   : t('home.agencies.title')}
-              </button>
+              </SearchResultPressButton>
               {recentSearches.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
+                <SearchResultPressButton
+                  pressPayload="searches"
+                  data-search-quick-chip="searches"
+                  onPress={() => {
                     setIsSearchHistoryOpen(false);
                     setActiveQuickSection((prev) => (prev === 'searches' ? null : 'searches'));
                   }}
@@ -1262,12 +1265,13 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   }`}
                 >
                   {t('home.explore.recentSearchesCount', { count: recentSearches.length })}
-                </button>
+                </SearchResultPressButton>
               )}
               {recentVisitedDestinations.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
+                <SearchResultPressButton
+                  pressPayload="visited"
+                  data-search-quick-chip="visited"
+                  onPress={() => {
                     setIsSearchHistoryOpen(false);
                     setActiveQuickSection((prev) => (prev === 'visited' ? null : 'visited'));
                   }}
@@ -1278,12 +1282,13 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   }`}
                 >
                   {t('home.explore.recentVisitedCount', { count: recentVisitedDestinations.length })}
-                </button>
+                </SearchResultPressButton>
               )}
               {keywordVisitHistory.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
+                <SearchResultPressButton
+                  pressPayload="keywordVisits"
+                  data-search-quick-chip="keywordVisits"
+                  onPress={() => {
                     setIsSearchHistoryOpen(false);
                     setActiveQuickSection((prev) => (prev === 'keywordVisits' ? null : 'keywordVisits'));
                   }}
@@ -1294,7 +1299,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   }`}
                 >
                   {t('home.explore.keywordVisitsCount', { count: keywordVisitHistory.length })}
-                </button>
+                </SearchResultPressButton>
               )}
             </div>
           </div>

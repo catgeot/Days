@@ -22,14 +22,14 @@ const cuePath = path.join(
 const listSrc = fs.readFileSync(listPath, 'utf8');
 const cueSrc = fs.readFileSync(cuePath, 'utf8');
 
-function assertNoCueInsideButton(block, label) {
-  const buttonRe = /<button[\s\S]*?<\/button>/g;
+function assertNoCueInsideTag(block, openTag, label) {
+  const buttonRe = new RegExp(`<${openTag}[\\s\\S]*?<\\/${openTag}>`, 'g');
   let match;
   while ((match = buttonRe.exec(block)) !== null) {
     assert.doesNotMatch(
       match[0],
       /ExploreRestaurantMapOutboundCue/,
-      `${label}: CTA must not render inside <button>`,
+      `${label}: CTA must not render inside <${openTag}>`,
     );
   }
 }
@@ -45,8 +45,8 @@ test('SearchSuggestionList — 썸네일 출처 CTA는 button 형제', () => {
   const disambBlock = listSrc.slice(listSrc.indexOf('export function SearchDisambiguationCards'));
   assert.match(
     disambBlock,
-    /<\/button>\s*\{hasExploreSearchThumbnailCredit\(hydrated\) \? \(\s*<ExploreSearchThumbnailCreditCue/,
-    'disambiguation: credit after </button>',
+    /<\/SearchResultPressButton>\s*\{hasExploreSearchThumbnailCredit\(hydrated\) \? \(\s*<ExploreSearchThumbnailCreditCue/,
+    'disambiguation: credit after </SearchResultPressButton>',
   );
 });
 
@@ -60,17 +60,19 @@ test('SearchSuggestionList — 식당 CTA는 button 형제(리스트·모호함 
   );
   const disambBlock = listSrc.slice(listSrc.indexOf('export function SearchDisambiguationCards'));
 
-  assertNoCueInsideButton(popoverBlock, 'SearchSuggestionList');
-  assertNoCueInsideButton(disambBlock, 'SearchDisambiguationCards');
+  assertNoCueInsideTag(popoverBlock, 'button', 'SearchSuggestionList');
+  assertNoCueInsideTag(disambBlock, 'button', 'SearchDisambiguationCards');
+  assertNoCueInsideTag(popoverBlock, 'SearchResultPressButton', 'SearchSuggestionList');
+  assertNoCueInsideTag(disambBlock, 'SearchResultPressButton', 'SearchDisambiguationCards');
 
   assert.match(
     popoverBlock,
-    /<\/button>\s*\{hasExploreSearchThumbnailCredit\(item\) \? \(\s*<ExploreSearchThumbnailCreditCue[\s\S]*\{isRestaurantRow \? \(\s*<ExploreRestaurantMapOutboundCue/,
+    /<\/SearchResultPressButton>\s*\{hasExploreSearchThumbnailCredit\(item\) \? \(\s*<ExploreSearchThumbnailCreditCue[\s\S]*\{isRestaurantRow \? \(\s*<ExploreRestaurantMapOutboundCue/,
     'popover: thumbnail credit before restaurant CTA',
   );
   assert.match(
     disambBlock,
-    /<\/button>\s*\{hasExploreSearchThumbnailCredit\(hydrated\) \? \(\s*<ExploreSearchThumbnailCreditCue[\s\S]*\{isRestaurantRow \? \(\s*<ExploreRestaurantMapOutboundCue/,
+    /<\/SearchResultPressButton>\s*\{hasExploreSearchThumbnailCredit\(hydrated\) \? \(\s*<ExploreSearchThumbnailCreditCue[\s\S]*\{isRestaurantRow \? \(\s*<ExploreRestaurantMapOutboundCue/,
     'disambiguation: thumbnail credit before restaurant CTA',
   );
 });

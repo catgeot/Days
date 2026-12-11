@@ -64,18 +64,32 @@ export function resetCompatClicks() {
  * @param {boolean} [options.releaseAnywhere]
  * @returns {Object} 이벤트 핸들러 객체
  */
+function scrollMarkFrom(node) {
+  const parts = [];
+  let el = node instanceof Element ? node : null;
+  while (el) {
+    if (el.scrollHeight - el.clientHeight > 2 || el.scrollWidth - el.clientWidth > 2) {
+      parts.push(`${el.scrollTop}|${el.scrollLeft}`);
+    }
+    el = el.parentElement;
+  }
+  if (typeof window !== 'undefined') parts.push(`${window.scrollY}|${window.scrollX}`);
+  return parts.join(';');
+}
+
 const useClickWithDragPrevention = (onClick, options = {}) => {
   const {
     threshold = 5,        // 5px 이상 이동 시 드래그로 간주 (Booking.com 기준)
     timeThreshold = 500,  // 500ms 이상 누르면 무시 (롱프레스 방지)
     minTime = 50,         // 50ms 미만은 오작동으로 간주
     releaseAnywhere = false,
+    cancelIfScrollMoved = false,
   } = options;
 
   const onClickRef = useRef(onClick);
   onClickRef.current = onClick;
-  const optsRef = useRef({ threshold, timeThreshold, minTime, releaseAnywhere });
-  optsRef.current = { threshold, timeThreshold, minTime, releaseAnywhere };
+  const optsRef = useRef({ threshold, timeThreshold, minTime, releaseAnywhere, cancelIfScrollMoved });
+  optsRef.current = { threshold, timeThreshold, minTime, releaseAnywhere, cancelIfScrollMoved };
 
   const startPos = useRef(null);
   const startTime = useRef(null);
@@ -114,7 +128,7 @@ const useClickWithDragPrevention = (onClick, options = {}) => {
     startTime.current = Date.now();
     moved.current = false;
 
-    const { releaseAnywhere: trackOnWindow, threshold: moveThreshold } = optsRef.current;
+    const { releaseAnywhere: trackOnWindow, threshold: moveThreshold, cancelIfScrollMoved } = optsRef.current;
     const session = {
       x: clientX,
       y: clientY,
@@ -122,9 +136,22 @@ const useClickWithDragPrevention = (onClick, options = {}) => {
       moved: false,
       pointerId: e.pointerId,
       data,
+      node: e.currentTarget,
+      scrollMark: cancelIfScrollMoved ? scrollMarkFrom(e.currentTarget) : null,
       releaseAnywhere: trackOnWindow,
       detach: null,
       timer: 0,
+    };
+
+    const markMoved = () => {
+      session.moved = true;
+      moved.current = true;
+      if (trackOnWindow) blockFollowupClick(1000);
+    };
+
+    const noteScroll = () => {
+      if (!optsRef.current.cancelIfScrollMoved || session.scrollMark == null) return;
+      if (scrollMarkFrom(session.node) !== session.scrollMark) markMoved();
     };
 
     const onMove = (ev) => {
@@ -134,17 +161,15 @@ const useClickWithDragPrevention = (onClick, options = {}) => {
       const y = ev.clientY ?? ev.touches?.[0]?.clientY;
       if (x == null || y == null) return;
       const distance = Math.hypot(x - session.x, y - session.y);
-      if (distance > moveThreshold) {
-        session.moved = true;
-        moved.current = true;
-        if (trackOnWindow) blockFollowupClick(1000);
-      }
+      if (distance > moveThreshold) markMoved();
+      noteScroll();
     };
 
     const onUp = (ev) => {
       if (sessionRef.current !== session) return;
       if (session.pointerId != null && ev?.pointerId != null && ev.pointerId !== session.pointerId) return;
       onMove(ev);
+      noteScroll();
       const duration = Date.now() - session.t;
       const { minTime: minMs, timeThreshold: maxMs } = optsRef.current;
       const payload = session.data;
@@ -157,6 +182,7 @@ const useClickWithDragPrevention = (onClick, options = {}) => {
       if (trackOnWindow && didMove) blockFollowupClick(1000);
       if (!didMove && duration >= minMs && duration < maxMs) {
         if (trackOnWindow) blockFollowupClick(400);
+        if (ev?.cancelable) ev.preventDefault();
         noteCompatClick();
         onClickRef.current?.(payload);
       }
