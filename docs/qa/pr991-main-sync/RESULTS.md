@@ -5,7 +5,7 @@
 | | SHA |
 |--|--|
 | **Base (`origin/main` at merge)** | `75aa4b2b3` |
-| **Branch head** | `f41877875` |
+| **Branch head** | `4939f0344` |
 | **Pre-sync PR tip** | `d18e02aaa` |
 
 ## Merge
