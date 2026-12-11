@@ -5,7 +5,7 @@
 | | SHA |
 |--|--|
 | **Base (`origin/main` at merge)** | `75aa4b2b3` |
-| **Branch head (update after push)** | _(see `git rev-parse HEAD` on `cursor/world-events-ended-treatment-09eb`)_ |
+| **Branch head** | `9a5a637cc` |
 | **Pre-sync PR tip** | `d18e02aaa` |
 
 ## Merge
