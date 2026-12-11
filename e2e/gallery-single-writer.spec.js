@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const PROD_HOST = 'phdjnbfitvmrguqzverm';
 const MOCK_ORIGIN = 'https://gallery-writer-mock.invalid';
 const AUTH_KEY = 'sb-gallery-writer-mock-auth-token';
-const HIDDEN_KEY = 'days_gallery_hidden_v1.23_qa-gallery-writer';
+const HIDDEN_KEY = 'days_gallery_hidden_v1_qa-gallery-writer';
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -62,13 +62,17 @@ async function installMocks(page, scene) {
   await page.route('https://images.unsplash.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
   );
-  await page.route('https://api.unsplash.com/**', (route) =>
-    route.fulfill({
+  await page.route('https://api.unsplash.com/**', (route) => {
+    const pageNo = new URL(route.request().url()).searchParams.get('page');
+    const results = pageNo === '2'
+      ? (scene.unsplashMore || scene.unsplash || [])
+      : (scene.unsplash || []);
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ results: scene.unsplash || [] }),
-    }),
-  );
+      body: JSON.stringify({ results }),
+    });
+  });
   await page.route('https://api.pexels.com/**', (route) =>
     route.fulfill({
       status: 200,
@@ -287,6 +291,32 @@ test('첫 방문 replace 1회, 숨긴 사진도 저장용 목록에 포함', asy
   assertNoProdOrDirectWrites(bag);
 });
 
+test('더 많은 사진 불러오기는 새 사진만 append 하고 갱신 시각을 보내지 않는다', async ({ page }) => {
+  const stored = Array.from({ length: 8 }, (_, i) => photo(`vis-${i + 1}`));
+  const bag = await installMocks(page, {
+    rows: [{ place_id: 'loaded-latin-row', gallery_urls: stored }],
+    unsplash: [],
+    unsplashMore: [photo('more-photo')],
+  });
+  await page.goto('/qa/gallery-single-writer');
+  await expect(page.locator('.break-inside-avoid')).toHaveCount(8);
+  await expect.poll(() => bag.rpc.length).toBe(0);
+  const more = page.getByRole('button', { name: '더 많은 사진 불러오기' });
+  await expect(more).toBeEnabled();
+  await more.click();
+  await expect.poll(() => bag.rpc.length).toBe(1);
+  const body = bag.rpc[0];
+  expect(body.p_mode).toBe('append');
+  expect(body.p_place_id).toBe('loaded-latin-row');
+  expect(body.p_images.map((img) => img.id)).toEqual(['more-photo']);
+  expect(body.p_images.some((img) => String(img.id).startsWith('vis-'))).toBe(false);
+  expect(Object.keys(body).sort()).toEqual(['p_image_url', 'p_images', 'p_mode', 'p_place_id']);
+  expect(body.last_updated).toBeUndefined();
+  expect(body.p_last_updated).toBeUndefined();
+  await expect(page.locator('.break-inside-avoid')).toHaveCount(9);
+  assertNoProdOrDirectWrites(bag);
+});
+
 test('SWR merge_keep_hero 는 fresh 만, 로드한 행 id', async ({ page }) => {
   const stored = [photo('hidden-photo'), ...Array.from({ length: 9 }, (_, i) => photo(`vis-${i + 1}`))];
   const bag = await installMocks(page, {
@@ -370,7 +400,12 @@ test('관리자 제거 후 화면에서 사라짐', async ({ page }) => {
   await page.getByRole('button', { name: '갤러리에서 제거 (모든 사용자)' }).click();
   await expect(page.locator('.break-inside-avoid')).toHaveCount(7);
   expect(bag.moderate).toEqual([
-    { action: 'remove', placeId: 'loaded-latin-row', imageId: 'vis-1' },
+    {
+      action: 'remove',
+      placeId: 'loaded-latin-row',
+      imageId: 'vis-1',
+      imageUrl: 'https://images.unsplash.com/vis-1/regular',
+    },
   ]);
   assertNoProdOrDirectWrites(bag);
 });
@@ -544,7 +579,12 @@ test('관리자 제거 403은 권한 안내를 보여 준다', async ({ page }) 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.break-inside-avoid')).toHaveCount(8);
   expect(bag.moderate).toEqual([
-    { action: 'remove', placeId: 'loaded-latin-row', imageId: 'vis-1' },
+    {
+      action: 'remove',
+      placeId: 'loaded-latin-row',
+      imageId: 'vis-1',
+      imageUrl: 'https://images.unsplash.com/vis-1/regular',
+    },
   ]);
   assertNoProdOrDirectWrites(bag);
 });
@@ -600,7 +640,7 @@ test('이모지 40코드포인트 소개는 RPC를 호출한다', async ({ page 
   await expect.poll(() => bag.intro.length).toBe(1);
   const summary = bag.intro[0].p_summary;
   expect(Array.from(summary).length).toBe(40);
-  expect(summary.endsWith('😀')).toBe(true);
+  expect(summary.endsWith('😀.')).toBe(true);
   expect(summary.length).toBe(41);
   assertNoProdOrDirectWrites(bag);
 });

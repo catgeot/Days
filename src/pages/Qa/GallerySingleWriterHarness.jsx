@@ -28,7 +28,7 @@ export default function GallerySingleWriterHarness() {
         </button>
         <button
           type="button"
-          onClick={() => persistPlaceChatIntroSummary('QA Place', `${'가'.repeat(39)}${EMOJI}`)}
+          onClick={() => persistPlaceChatIntroSummary('QA Place', `${'가'.repeat(38)}${EMOJI}.`)}
         >
           소개 경계 이모지
         </button>
