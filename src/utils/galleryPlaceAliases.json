@@ -758,7 +758,49 @@
     "id": "manila",
     "city": [
       "Manila",
-      "마닐라"
+      "마닐라",
+      "Pasay",
+      "파사이",
+      "Mall of Asia"
+    ],
+    "country": [
+      "Philippines",
+      "필리핀"
+    ]
+  },
+  {
+    "id": "clark",
+    "city": [
+      "Clark",
+      "클락",
+      "Clark Freeport",
+      "Pampanga",
+      "팜팡가",
+      "Floridablanca",
+      "Angeles City",
+      "앙헬레스"
+    ],
+    "country": [
+      "Philippines",
+      "필리핀"
+    ]
+  },
+  {
+    "id": "western-visayas",
+    "city": [
+      "Western Visayas"
+    ],
+    "country": [
+      "Philippines",
+      "필리핀"
+    ]
+  },
+  {
+    "id": "bataan",
+    "city": [
+      "Bataan",
+      "바탄",
+      "Bagac"
     ],
     "country": [
       "Philippines",

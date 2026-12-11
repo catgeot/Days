@@ -38,6 +38,18 @@ export function imagesForGalleryPersist(mode, { storage, fresh } = {}) {
   return Array.isArray(storage) ? storage : [];
 }
 
+/** Ids that appeared after a load-more merge. Already stored ids stay out of append. */
+export function freshGalleryImagesForAppend(beforeImages, afterImages) {
+  const beforeIds = new Set(
+    (Array.isArray(beforeImages) ? beforeImages : [])
+      .map((img) => img?.id)
+      .filter((id) => id != null && id !== ''),
+  );
+  return (Array.isArray(afterImages) ? afterImages : []).filter(
+    (img) => img?.id != null && img.id !== '' && !beforeIds.has(img.id),
+  );
+}
+
 export function galleryPersistDropsStoredImages(payloadImages, storage) {
   const payloadIds = new Set((payloadImages || []).map((img) => img?.id).filter(Boolean));
   return (storage || []).some((img) => img?.id && !payloadIds.has(img.id));
@@ -124,6 +136,18 @@ export function isTourApiDominantGallery(images) {
   if (list.length === 0) return false;
   const tourCount = list.filter(isTourApiGalleryImage).length;
   return tourCount / list.length >= 0.5;
+}
+
+/**
+ * 1–max장이고 Pexels가 없으며 TourAPI가 과반이 아닐 때만 true.
+ * Pexels가 한 장이라도 있으면 얇은 재조회 대상이 아니다.
+ */
+export function isThinStockOnlyGallery(images, max = 7) {
+  const list = Array.isArray(images) ? images.filter(Boolean) : [];
+  const limit = Math.floor(Number(max));
+  if (!list.length || !Number.isFinite(limit) || list.length > limit) return false;
+  if (list.some(isPexelsGalleryImage)) return false;
+  return !isTourApiDominantGallery(list);
 }
 
 export function galleryPersistReplaceSameAsStored(storedBaseline, payloadImages) {

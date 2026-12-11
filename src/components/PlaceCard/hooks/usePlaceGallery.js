@@ -22,6 +22,8 @@ import {
   galleryPersistDropsStoredImages,
   galleryReportErrorReason,
   imagesForGalleryPersist,
+  freshGalleryImagesForAppend,
+  isThinStockOnlyGallery,
   emptyGalleryExclusionSets,
   galleryExclusionKeySets,
   galleryImageUrl,
@@ -142,6 +144,14 @@ const GALLERY_QUERY_OVERRIDES = {
   yap: {
     primary: 'Federated States of Micronesia',
     backup: 'Micronesia island tropical ocean landscape',
+  },
+  /**
+   * "Clark Philippines"는 마닐라·비사야·바탄 스톡이 섞인다.
+   * 클락 프리포트·앙헬레스·팜팡가·CRK로 좁힌다. 마닐라·비사야·바탄·세부·보라카이는 넣지 않는다.
+   */
+  clark: {
+    primary: 'Clark Freeport Pampanga Philippines',
+    backup: 'Clark International Airport Angeles City Pampanga',
   },
   ...KO_GALLERY_QUERY_OVERRIDES,
 };
@@ -308,9 +318,7 @@ function shouldMergePexelsStock({
 }
 
 function isThinStockGallery(images) {
-  const list = Array.isArray(images) ? images.filter(Boolean) : [];
-  if (list.length === 0 || list.length > GALLERY_THIN_STOCK_REFETCH_MAX) return false;
-  return !galleryHasPexels(list) && !isTourApiDominantGallery(list);
+  return isThinStockOnlyGallery(images, GALLERY_THIN_STOCK_REFETCH_MAX);
 }
 
 function resolvePexelsQueries(primaryQuery, backupQuery, koreanName, spotSlug) {
@@ -1194,7 +1202,8 @@ export const usePlaceGallery = (locationSource, options = {}) => {
       }
 
       // 2) DB 선조회 — 히트면 즉시 표시(LIVE 대기 없음). 갤러리 탭은 7일 스톡 SWR(hero·image_url 유지).
-      // 더보기(append)는 DB 미반영. thumbnailOnly는 SWR/Pexels 없음.
+      // 더보기(forceRefresh)는 이 블록을 건너뛴다. 7일 SWR 시각은 더보기에서 갱신하지 않는다.
+      // thumbnailOnly는 SWR/Pexels 없음.
       const skipPlaceStatsGallery =
         GALLERY_DB_SKIP_SLUGS.has(spotSlugForDb) || joseonTombGallery;
       if (!skipPlaceStatsGallery && dbCandidates.length) {
@@ -1626,6 +1635,7 @@ export const usePlaceGallery = (locationSource, options = {}) => {
 
         if (isStale()) return;
 
+        const imagesBeforePersist = allImagesRef.current;
         if (!forceRefresh && allowTourApiGallery) {
           finalResults = prependScenicSsotHeroes(finalResults, koreaScenicSpotGallery, {
             stablePlaceKey,
@@ -1638,8 +1648,14 @@ export const usePlaceGallery = (locationSource, options = {}) => {
         processAndSetImages(finalResults);
         saveToSmartCache(CACHE_KEY, allImagesRef.current);
 
-        // 더보기(append)는 세션만 — place_stats 큐레이션을 Unsplash 병합본으로 덮지 않음
-        if (!forceRefresh && allImagesRef.current.length > 0 && (loadedStatsPlaceIdRef.current || canonicalStatsIdRef.current)) {
+        const canPersistGallery = loadedStatsPlaceIdRef.current || canonicalStatsIdRef.current;
+        if (forceRefresh) {
+          // 새로 붙은 사진만 append. replace로 큐레이션을 덮지 않고, 7일 SWR 시각도 밀지 않는다.
+          if (!thumbnailOnly && canPersistGallery) {
+            const appended = freshGalleryImagesForAppend(imagesBeforePersist, allImagesRef.current);
+            if (appended.length) persistGallery('append', appended);
+          }
+        } else if (allImagesRef.current.length > 0 && canPersistGallery) {
           const thumbnailToSave = allImagesRef.current[0]?.urls?.small || allImagesRef.current[0]?.urls?.regular || '';
           if (thumbnailOnly) {
             if (thumbnailToSave) persistGallery('thumb', null, thumbnailToSave);
