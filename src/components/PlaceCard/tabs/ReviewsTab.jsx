@@ -12,7 +12,12 @@ import { usePlaceReviews } from '../../../hooks/usePlaceReviews';
 import { useRelatedBlogs } from '../hooks/useRelatedBlogs';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
 import ReviewEditorModal from '../modals/ReviewEditorModal';
-import { mobilePlaceHeaderSpacerClass, mobilePlaceReviewsFooterScrollPadding, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceReviewsFooterScrollPadding,
+  mobilePlaceReviewGalleryCreditTailInset,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
 import {
   PLACE_GALLERY_SECTION,
@@ -541,7 +546,7 @@ export const ReviewItem = ({
       </div>
 
       {showBottomGallery && (
-        <div className="mt-4">
+        <div className={`mt-4 ${mobilePlaceReviewGalleryCreditTailInset}`}>
           <div className="flex gap-2 overflow-x-auto pb-2 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {galleryEntries.map(({ img, index: idx }) => {
               const imgSrc = resolveReviewImageSrc(img);
