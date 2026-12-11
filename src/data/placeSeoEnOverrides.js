@@ -199,6 +199,11 @@ export const PLACE_SEO_EN_OVERRIDES = {
       'Hike Cinque Terre, Italy — five colorful cliffside villages on the Ligurian coast linked by scenic coastal trails above the sparkling Mediterranean.',
     keywords_en: ['Cinque Terre', 'Italy', 'coastal hike', 'Liguria', 'Mediterranean villages', 'UNESCO site'],
   },
+  'clark': {
+    desc_en:
+      'Visit Clark, Pampanga, Philippines — a Central Luzon tourism and aviation hub in the Clark Freeport Zone, with Clark International Airport (CRK) about 5 km from Angeles City.',
+    keywords_en: ['Clark', 'Philippines', 'Pampanga', 'Clark Freeport', 'Clark International Airport', 'Central Luzon'],
+  },
   'copenhagen': {
     desc_en:
       'Discover Copenhagen, Denmark — one of the world\'s happiest capitals, with Nyhavn\'s colorful harbor, the Little Mermaid, Tivoli Gardens, and Nordic design.',

@@ -48,6 +48,7 @@ export const TRAVEL_SPOT_PLACE_ID_ALIASES = {
   // —— 에티오피아·보홀 등 ——
   // 아디스아바바 → lalibela 금지(citiesData addis-ababa, ~335km). 공항 placeIds-only ADD.
   '보홀': 'bohol',
+  '클락': 'clark',
 
   // —— 미국 서부 (DB에 영문 place_id로 저장된 경우) ——
   'Seattle': 'seattle',
@@ -64,6 +65,7 @@ export const TRAVEL_SPOT_PLACE_ID_ALIASES = {
   'Okinawa': 'okinawa',
   'Angkor Wat': 'angkor-wat',
   'Bohol': 'bohol',
+  'Clark': 'clark',
 
   // —— 관문 keywords 오염 방지 (공식 spot.name → 본인 slug) ——
   '울루루': 'uluru',
@@ -204,6 +206,7 @@ export const TRAVEL_SPOT_TOOLKIT_SYNONYMS = {
   'kuala-lumpur': ['쿠알라셀랑고르'],
   sabah: ['사바', '사바섬', '사바주', 'Sabah'],
   'bohol': ['보홀', 'Bohol'],
+  clark: ['클락', 'Clark'],
   'seattle': ['Seattle', 'seattle'],
   'antarctica': ['남극해'],
   patagonia: [
