@@ -4,6 +4,8 @@ import { ExternalLink, MapPin, Sparkles } from 'lucide-react';
 import { getMrtAccommodationSearchUrl } from '../../utils/affiliate';
 import {
   formatWorldEventDateRange,
+  getWorldEventBookingHints,
+  getWorldEventDetailOverview,
   getWorldEventHighlights,
   getWorldEventPlaceMeta,
   getWorldEventRecurrenceNote,
@@ -19,6 +21,9 @@ import {
 import EventRichText from './EventRichText';
 import { resolveWorldEventDetailSections } from '../../utils/worldEventDetailCopy';
 import EventStayAreaDoHere from './EventStayAreaDoHere';
+import { getWorldEventHubBadgeKind } from '../../shared/worldEventTimeline.js';
+import { shouldShowWorldEventNextSeasonTbd } from '../../shared/worldEventEndedUx.js';
+import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
 
 /**
  * @param {{
@@ -56,8 +61,8 @@ export default function EventDetailStaticPanel({
     showBookingHints: true,
     hideStayAreaListing: hideStayAreaListingInHints,
   });
-  const detailOverview = copy.detailOverview;
-  const bookingHints = copy.bookingHints;
+  const detailOverview = copy.detailOverview || getWorldEventDetailOverview(event, locale);
+  const bookingHints = copy.bookingHints || getWorldEventBookingHints(event, locale);
   const stayAreas = getWorldEventStayAreas(event, locale);
   const typeKey = String(event.type || 'festival');
   const typeLabel = t(`worldEventDetail.type.${typeKey}`, { defaultValue: typeKey });
@@ -76,12 +81,20 @@ export default function EventDetailStaticPanel({
     highlights.length > 0 ||
     stayAreas.length > 0 ||
     event.recommendedNights != null;
+  const ended = getWorldEventHubBadgeKind(event) === 'ended';
+  const showNextSeasonTbd = shouldShowWorldEventNextSeasonTbd(event);
 
   return (
     <div className="space-y-4">
       {!hideHeaderSummary ? (
         <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
+            {ended ? (
+              <WorldEventEndedBadge
+                label={t('worldEventDetail.endedBadge')}
+                className="text-[11px]"
+              />
+            ) : null}
             <span className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
               {typeLabel}
             </span>
@@ -95,7 +108,16 @@ export default function EventDetailStaticPanel({
           </h1>
 
           {dateLabel ? (
-            <p className="mt-1 text-sm font-semibold text-stone-700">{dateLabel}</p>
+            <p
+              className={`mt-1 text-sm font-semibold ${ended ? 'text-stone-600' : 'text-stone-700'}`}
+            >
+              {dateLabel}
+            </p>
+          ) : null}
+          {showNextSeasonTbd ? (
+            <p className="mt-1 text-xs font-semibold text-stone-500">
+              {t('worldEventDetail.nextSeasonTbd')}
+            </p>
           ) : null}
 
           {event.venue?.name ? (

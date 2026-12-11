@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,6 +9,8 @@ import {
 import SEO from '../../components/SEO';
 import { useLocale } from '../../i18n/LocaleProvider';
 import { getWorldEventHubBadgeKind } from '../../shared/worldEventTimeline.js';
+import { shouldShowWorldEventNextSeasonTbd } from '../../shared/worldEventEndedUx.js';
+import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
 import { tripWindowPresetsFromEvent } from '../../utils/worldEventTripPresets';
 import { fetchWorldEventListPhotos } from '../../utils/fetchWorldEventListPhotos';
 import {
@@ -51,6 +53,8 @@ function WorldEventHubCard({ event, locale, t, photo = null, onPhotoError }) {
   const dateLabel = formatWorldEventDateRange(event, locale);
   const recurrenceNote = getWorldEventRecurrenceNote(event, locale);
   const badgeKind = getWorldEventHubBadgeKind(event);
+  const ended = badgeKind === 'ended';
+  const showNextSeasonTbd = shouldShowWorldEventNextSeasonTbd(event);
   const { eventDetailHref } = tripWindowPresetsFromEvent(event);
   const photoUrl = String(photo?.url || '').trim();
   const photoTitle = photo?.photographer
@@ -58,7 +62,13 @@ function WorldEventHubCard({ event, locale, t, photo = null, onPhotoError }) {
     : undefined;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-colors hover:border-amber-200 hover:bg-amber-50/30">
+    <article
+      className={`overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-colors ${
+        ended
+          ? 'opacity-75 saturate-[0.92] hover:border-stone-300 hover:bg-stone-50/80'
+          : 'hover:border-amber-200 hover:bg-amber-50/30'
+      }`}
+    >
       <Link
         to={eventDetailHref}
         state={{ returnTo: '/world-events' }}
@@ -83,7 +93,9 @@ function WorldEventHubCard({ event, locale, t, photo = null, onPhotoError }) {
         </div>
         <div className="space-y-1 p-3.5">
           <div className="flex flex-wrap items-start gap-1.5">
-            {badgeKind ? (
+            {badgeKind === 'ended' ? (
+              <WorldEventEndedBadge label={t('worldEventsHub.badge.ended')} />
+            ) : badgeKind ? (
               <span
                 className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                   badgeKind === 'upcoming'
@@ -112,6 +124,11 @@ function WorldEventHubCard({ event, locale, t, photo = null, onPhotoError }) {
           ) : null}
           {recurrenceNote ? (
             <p className="text-[11px] text-stone-400">{recurrenceNote}</p>
+          ) : null}
+          {showNextSeasonTbd ? (
+            <p className="text-[11px] font-semibold text-stone-500">
+              {t('worldEventDetail.nextSeasonTbd')}
+            </p>
           ) : null}
         </div>
       </Link>
@@ -259,34 +276,53 @@ export default function WorldEventsHub() {
                 {t('worldEventsHub.empty')}
               </p>
             ) : (
-              events.map((event) => (
-                <WorldEventHubCard
-                  key={event.id}
-                  event={event}
-                  locale={locale}
-                  t={t}
-                  photo={photoById[event.id]}
-                  onPhotoError={(eventId) => {
-                    removeWorldEventListPhotoCacheEntry(eventId);
-                    setPhotoById((current) => {
-                      if (!current[eventId]) return current;
-                      const next = { ...current };
-                      delete next[eventId];
-                      return next;
-                    });
-                    const failedEvent = allEvents.find((item) => item.id === eventId);
-                    if (failedEvent) {
-                      fetchWorldEventListPhotos([failedEvent], locale, {
-                        onPhotos: (next) => {
-                          setPhotoById((current) => ({ ...current, ...next }));
-                        },
-                      }).then((next) => {
-                        setPhotoById((current) => ({ ...current, ...next }));
-                      });
-                    }
-                  }}
-                />
-              ))
+              events.map((event, index) => {
+                const badgeKind = getWorldEventHubBadgeKind(event);
+                const prevBadgeKind =
+                  index > 0 ? getWorldEventHubBadgeKind(events[index - 1]) : null;
+                const showEndedSectionHeading =
+                  badgeKind === 'ended' && prevBadgeKind !== 'ended';
+
+                return (
+                  <Fragment key={event.id}>
+                    {showEndedSectionHeading ? (
+                      <div
+                        className="col-span-full mt-2 border-t border-stone-200/90 pt-3"
+                        data-world-events-ended-section=""
+                      >
+                        <h2 className="px-1 text-sm font-extrabold tracking-tight text-stone-800">
+                          {t('worldEventsHub.sectionEnded')}
+                        </h2>
+                      </div>
+                    ) : null}
+                    <WorldEventHubCard
+                      event={event}
+                      locale={locale}
+                      t={t}
+                      photo={photoById[event.id]}
+                      onPhotoError={(eventId) => {
+                        removeWorldEventListPhotoCacheEntry(eventId);
+                        setPhotoById((current) => {
+                          if (!current[eventId]) return current;
+                          const next = { ...current };
+                          delete next[eventId];
+                          return next;
+                        });
+                        const failedEvent = allEvents.find((item) => item.id === eventId);
+                        if (failedEvent) {
+                          fetchWorldEventListPhotos([failedEvent], locale, {
+                            onPhotos: (next) => {
+                              setPhotoById((current) => ({ ...current, ...next }));
+                            },
+                          }).then((next) => {
+                            setPhotoById((current) => ({ ...current, ...next }));
+                          });
+                        }
+                      }}
+                    />
+                  </Fragment>
+                );
+              })
             )}
           </div>
         </div>

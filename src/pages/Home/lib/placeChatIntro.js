@@ -63,6 +63,7 @@ function localStorageKey(destinationKey, lng = i18n.language) {
   return `${LS_PREFIX}${encodeURIComponent(withPlaceChatIntroLocale(destinationKey, lng))}`;
 }
 
+// buildMooniBoundSpotFromLocation — displayLabel override when loc.festivalContext is present
 export {
   buildMooniBoundSpotFromLocation,
   formatPlaceChatLabel,

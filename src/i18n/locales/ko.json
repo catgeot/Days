@@ -2115,8 +2115,10 @@
     "headlineRegion": "{{region}} {{count}}건",
     "badge": {
       "ongoing": "진행 중",
-      "upcoming": "곧 개막"
+      "upcoming": "곧 개막",
+      "ended": "종료된 행사"
     },
+    "sectionEnded": "종료된 행사",
     "empty": "이 지역에 등록된 행사가 없습니다.",
     "card": {
       "detailCta": "행사 상세",
@@ -2135,6 +2137,8 @@
     "seoTitle": "{{title}} — 세계 행사 — GATEO",
     "seoDescription": "행사 일정·숙소·플래너로 이어지는 세계 행사 상세",
     "backToHub": "행사 목록",
+    "endedBadge": "종료된 행사",
+    "nextSeasonTbd": "다음 시즌 미정",
     "overview": "행사 소개",
     "highlights": "하이라이트",
     "typeGuide": "행사 유형 안내",

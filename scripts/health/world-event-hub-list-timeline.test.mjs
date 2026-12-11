@@ -21,10 +21,11 @@ test('KST today helper uses Asia/Seoul', () => {
   assert.equal(kstPrev, '2026-11-21');
 });
 
-test('past events excluded from hub filter', () => {
+test('past events stay on hub with ended badge (active filter unchanged for place rail)', () => {
   const endedYesterday = { id: 'x', startDate: '2026-11-01', endDate: '2026-11-21' };
   assert.equal(getWorldEventTimelineBucket(endedYesterday, KST_TODAY), 'past');
   assert.equal(isWorldEventActiveForHub(endedYesterday, KST_TODAY), false);
+  assert.equal(getWorldEventHubBadgeKind(endedYesterday, KST_TODAY), 'ended');
   const endsToday = { id: 'y', startDate: '2026-11-20', endDate: '2026-11-22' };
   assert.equal(getWorldEventTimelineBucket(endsToday, KST_TODAY), 'ongoing');
   assert.equal(isWorldEventActiveForHub(endsToday, KST_TODAY), true);
@@ -32,22 +33,30 @@ test('past events excluded from hub filter', () => {
   assert.equal(getWorldEventTimelineBucket(noEnd, KST_TODAY), 'past');
 });
 
-test('hub region list has no past events as of 2026-11-22 KST', () => {
+test('hub region list includes ended rows after active tiers (2026-11-22 KST)', () => {
   const all = getWorldEventsForHubRegion('all', KST_TODAY);
-  assert.ok(all.length >= 20);
-  assert.ok(all.length <= 22);
-  for (const event of all) {
-    assert.notEqual(getWorldEventTimelineBucket(event, KST_TODAY), 'past', event.id);
-    const badge = getWorldEventHubBadgeKind(event, KST_TODAY);
-    assert.ok(badge === 'ongoing' || badge === 'upcoming', `${event.id} badge`);
-  }
+  assert.ok(all.length >= 25);
   const pastIds = [
     'munich-oktoberfest-2026',
     'istanbul-marathon-2026',
     'edinburgh-fringe-2026',
   ];
   for (const id of pastIds) {
-    assert.ok(!all.some((e) => e.id === id), `${id} must not appear on hub`);
+    const row = all.find((e) => e.id === id);
+    assert.ok(row, `${id} appears on hub with ended treatment`);
+    assert.equal(getWorldEventHubBadgeKind(row, KST_TODAY), 'ended', id);
+  }
+  const firstPastIndex = all.findIndex(
+    (event) => getWorldEventTimelineBucket(event, KST_TODAY) === 'past',
+  );
+  if (firstPastIndex >= 0) {
+    for (let i = 0; i < firstPastIndex; i += 1) {
+      assert.notEqual(
+        getWorldEventTimelineBucket(all[i], KST_TODAY),
+        'past',
+        `active before ended block (${all[i].id})`,
+      );
+    }
   }
 });
 

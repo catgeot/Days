@@ -43,6 +43,7 @@ import EventActionChips from './EventActionChips';
 import EventDetailHero from './EventDetailHero';
 import EventDetailMediaSection from './EventDetailMediaSection';
 import EventDetailStaticPanel from './EventDetailStaticPanel';
+import EventDetailStayAreasPanel from './EventDetailStayAreasPanel';
 import EventStayStrip from './EventStayStrip';
 import EventTravelGuidePanel from './EventTravelGuidePanel';
 import EventMooniFab from './EventMooniFab';
@@ -52,6 +53,9 @@ import WorldEventScrollTopButton, {
   scrollWorldEventMainToTop,
   useWorldEventScrollTop,
 } from './WorldEventScrollTopButton';
+import { getWorldEventHubBadgeKind } from '../../shared/worldEventTimeline.js';
+import { shouldShowWorldEventNextSeasonTbd } from '../../shared/worldEventEndedUx.js';
+import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
 
 export default function EventDetailPage() {
   const { eventId } = useParams();
@@ -168,6 +172,8 @@ export default function EventDetailPage() {
   const hideHeaderSummary = showD5bBodyUx && showD3Media;
   const typeKey = String(event.type || 'festival');
   const typeLabel = t(`worldEventDetail.type.${typeKey}`, { defaultValue: typeKey });
+  const ended = getWorldEventHubBadgeKind(event) === 'ended';
+  const showNextSeasonTbd = shouldShowWorldEventNextSeasonTbd(event);
 
   const openEventMooni = useCallback(
     (prompt = null) => {
@@ -231,12 +237,22 @@ export default function EventDetailPage() {
                 <p className="truncate text-[10px] font-bold tracking-[0.2em] uppercase text-amber-700">
                   {placeMeta.label}
                 </p>
-                <div className="flex min-w-0 items-baseline gap-2">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  {ended ? (
+                    <WorldEventEndedBadge
+                      label={t('worldEventDetail.endedBadge')}
+                      className="hidden md:inline-flex"
+                    />
+                  ) : null}
                   <p className="truncate text-sm font-extrabold tracking-tight md:text-base">
                     {title}
                   </p>
                   {dateLabel ? (
-                    <p className="hidden shrink-0 text-[11px] font-semibold text-stone-500 md:block">
+                    <p
+                      className={`hidden shrink-0 text-[11px] font-semibold md:block ${
+                        ended ? 'text-stone-500' : 'text-stone-500'
+                      }`}
+                    >
                       {dateLabel}
                     </p>
                   ) : null}
@@ -268,6 +284,12 @@ export default function EventDetailPage() {
                 {title}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2">
+                {ended ? (
+                  <WorldEventEndedBadge
+                    label={t('worldEventDetail.endedBadge')}
+                    className="text-[11px]"
+                  />
+                ) : null}
                 <span className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
                   {typeLabel}
                 </span>
@@ -276,7 +298,18 @@ export default function EventDetailPage() {
                 ) : null}
               </div>
               {dateLabel ? (
-                <p className="mt-1.5 text-sm font-semibold text-stone-800">{dateLabel}</p>
+                <p
+                  className={`mt-1.5 text-sm font-semibold ${
+                    ended ? 'text-stone-600' : 'text-stone-800'
+                  }`}
+                >
+                  {dateLabel}
+                </p>
+              ) : null}
+              {showNextSeasonTbd ? (
+                <p className="mt-1 text-xs font-semibold text-stone-500">
+                  {t('worldEventDetail.nextSeasonTbd')}
+                </p>
               ) : null}
               {event.venue?.name ? (
                 <p className="mt-1.5 flex items-start gap-1.5 text-xs text-stone-600">
@@ -357,6 +390,17 @@ export default function EventDetailPage() {
           />
 
           {showD3Media ? <EventDetailMediaSection event={event} locale={locale} /> : null}
+
+          {showStayStrip ? (
+            <div className="mt-4">
+              <EventDetailStayAreasPanel
+                event={event}
+                locale={locale}
+                checkIn={checkIn}
+                checkOut={checkOut}
+              />
+            </div>
+          ) : null}
 
           <div className="mt-4">
             <EventStayStrip

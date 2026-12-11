@@ -27,6 +27,7 @@ import {
 } from '../src/utils/worldEventListPhoto.js';
 import {
   compareWorldEventsForHubList,
+  getWorldEventHubBadgeKind,
   getWorldEventTimelineBucket,
   isWorldEventActiveForHub,
 } from '../src/shared/worldEventTimeline.js';
@@ -40,11 +41,15 @@ const allEvents = getAllWorldEvents();
 assert.ok(allEvents.length >= 12, `Wave1 events present (got ${allEvents.length})`);
 
 const hubAll = getWorldEventsForHubRegion('all');
-assert.ok(hubAll.length >= 20, `hub active events (got ${hubAll.length})`);
-assert.ok(hubAll.length < allEvents.length, 'hub omits past events');
-for (const event of hubAll) {
-  assert.ok(isWorldEventActiveForHub(event), `${event.id} active on hub`);
-}
+assert.equal(hubAll.length, allEvents.length, 'hub lists every SSOT event');
+assert.ok(
+  hubAll.some((event) => isWorldEventActiveForHub(event)),
+  'hub includes active events',
+);
+assert.ok(
+  hubAll.some((event) => !isWorldEventActiveForHub(event)),
+  'hub includes ended events with badge',
+);
 for (let i = 0; i < hubAll.length - 1; i += 1) {
   const left = hubAll[i];
   const right = hubAll[i + 1];
@@ -201,6 +206,10 @@ const hubSrc = readFileSync(join(root, 'src/pages/WorldEvents/index.jsx'), 'utf8
 assert.match(hubSrc, /WORLD_EVENT_HUB_REGIONS/, 'WorldEvents hub uses region SSOT');
 assert.match(hubSrc, /getWorldEventsForHubRegion/, 'WorldEvents hub filters by region');
 assert.match(hubSrc, /getWorldEventHubBadgeKind/, 'WorldEvents hub shows timeline badges');
+assert.match(hubSrc, /WorldEventEndedBadge/, 'WorldEvents hub uses ended badge component');
+assert.match(hubSrc, /worldEventsHub\.sectionEnded/, 'WorldEvents hub ended section heading');
+assert.match(hubSrc, /data-world-events-ended-section/, 'WorldEvents hub single ended section marker');
+assert.match(hubSrc, /nextSeasonTbd/, 'WorldEvents hub shows next season TBD for ended annual rows');
 assert.match(hubSrc, /tripWindowPresetsFromEvent/, 'WorldEvents hub uses TripWindow presets');
 assert.match(hubSrc, /getWorldEventRecurrenceNote/, 'WorldEvents hub locale recurrenceNote');
 assert.match(hubSrc, /locale={locale}/, 'WorldEvents hub passes locale to cards');

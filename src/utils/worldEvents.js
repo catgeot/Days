@@ -266,8 +266,8 @@ export function getWorldEventRegionId(event) {
  * @returns {WorldEvent[]}
  */
 export function getWorldEventsForHubRegion(regionId, todayYmd) {
-  const events = [...filterWorldEventsForHub(worldEventsData.events ?? [], todayYmd)].sort(
-    (a, b) => compareWorldEventsForHubList(a, b, todayYmd),
+  const events = [...(worldEventsData.events ?? [])].sort((a, b) =>
+    compareWorldEventsForHubList(a, b, todayYmd),
   );
   const key = String(regionId || '').trim();
   if (!key || key === 'all') return events;

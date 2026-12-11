@@ -68,10 +68,10 @@ function midEventSaturdayYmd(eventStart, eventEnd) {
  * @param {string} eventEnd
  * @param {string} today
  */
-function clampWindowToEvent(checkIn, checkOut, eventStart, eventEnd, today) {
+function clampWindowToEvent(checkIn, checkOut, eventStart, eventEnd, today, pastEvent = false) {
   let inYmd = checkIn;
   let outYmd = checkOut;
-  if (inYmd < today) inYmd = today;
+  if (!pastEvent && inYmd < today) inYmd = today;
   if (inYmd < eventStart) inYmd = eventStart;
   if (outYmd > addDaysYmd(eventEnd, 1)) outYmd = addDaysYmd(eventEnd, 1);
   if (outYmd <= inYmd) outYmd = addDaysYmd(inYmd, 1);
@@ -79,12 +79,12 @@ function clampWindowToEvent(checkIn, checkOut, eventStart, eventEnd, today) {
 }
 
 /** Opening stay — allow check-in up to 1 day before eventStart (개막 전날). */
-function clampOpeningWindow(checkIn, checkOut, eventStart, eventEnd, today) {
+function clampOpeningWindow(checkIn, checkOut, eventStart, eventEnd, today, pastEvent = false) {
   let inYmd = checkIn;
   let outYmd = checkOut;
   const earliestIn = addDaysYmd(eventStart, -1);
   if (inYmd < earliestIn) inYmd = earliestIn;
-  if (inYmd < today) inYmd = today;
+  if (!pastEvent && inYmd < today) inYmd = today;
   if (outYmd > addDaysYmd(eventEnd, 1)) outYmd = addDaysYmd(eventEnd, 1);
   if (outYmd <= inYmd) outYmd = addDaysYmd(inYmd, 1);
   return { checkIn: inYmd, checkOut: outYmd };
@@ -108,6 +108,7 @@ export function visitWindowPresetsFromEvent(event, opts = {}) {
 
   const eventStart = startIso <= endIso ? startIso : endIso;
   const eventEnd = startIso <= endIso ? endIso : startIso;
+  const pastEvent = eventEnd < today;
   const spanNights = tripWindowNights(eventStart, addDaysYmd(eventEnd, 1));
 
   const defaultWindow = tripWindowFromEvent(event, {
@@ -130,13 +131,14 @@ export function visitWindowPresetsFromEvent(event, opts = {}) {
   const presets = [];
 
   const desiredOpeningIn = addDaysYmd(eventStart, -1);
-  const openingIn = desiredOpeningIn < today ? today : desiredOpeningIn;
+  const openingIn = pastEvent ? desiredOpeningIn : desiredOpeningIn < today ? today : desiredOpeningIn;
   const opening = clampOpeningWindow(
     openingIn,
     addDaysYmd(openingIn, 3),
     eventStart,
     eventEnd,
     today,
+    pastEvent,
   );
   presets.push({
     id: 'opening',
@@ -147,7 +149,7 @@ export function visitWindowPresetsFromEvent(event, opts = {}) {
 
   const satYmd = midEventSaturdayYmd(eventStart, eventEnd);
   if (satYmd) {
-    const mid = clampWindowToEvent(satYmd, addDaysYmd(satYmd, 2), eventStart, eventEnd, today);
+    const mid = clampWindowToEvent(satYmd, addDaysYmd(satYmd, 2), eventStart, eventEnd, today, pastEvent);
     if (tripWindowNights(mid.checkIn, mid.checkOut) >= 1) {
       presets.push({
         id: 'midWeekend',
@@ -165,6 +167,7 @@ export function visitWindowPresetsFromEvent(event, opts = {}) {
     eventStart,
     eventEnd,
     today,
+    pastEvent,
   );
   presets.push({
     id: 'closing',
