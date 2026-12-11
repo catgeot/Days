@@ -27,8 +27,9 @@ const TOKYO_ROW = { destination_key: '일본 도쿄', summary: TOKYO_OVERVIEW };
 
 test('재생성 상한은 첫 시도를 포함해 3번이다', () => {
   assert.equal(PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS, 3);
-  assert.equal(PLACE_INTRO_LOCKED_SLUGS.length, 16);
-  assert.ok(PLACE_INTRO_LOCKED_SLUGS.includes('khao-lak'));
+  for (const slug of ['khao-lak', 'cairo', 'paris']) {
+    assert.ok(PLACE_INTRO_LOCKED_SLUGS.includes(slug), slug);
+  }
 });
 
 test('포함된 지명은 따로 선 이름만 센다', () => {
@@ -253,7 +254,7 @@ test('장소 이름이 있어도 다른 행과 같은 문장이면 저장하지 
   assert.equal(counters.saveCalls, 0);
 });
 
-test('잠금 장소는 검사 없이 한 번만 저장한다', async () => {
+test('잠금 장소도 다른 도시 문단은 저장하지 않고 세 번까지만 다시 만든다', async () => {
   installPlaceIntroMockStorage();
   const counters = installPlaceIntroEnsureFetchMock({ geminiTexts: [TOKYO_OVERVIEW] });
   const { ensurePlaceChatIntroForLocation, resetPlaceChatIntroEnsureStateForTests } = await import(
@@ -261,11 +262,15 @@ test('잠금 장소는 검사 없이 한 번만 저장한다', async () => {
   );
   resetPlaceChatIntroEnsureStateForTests();
 
-  const text = await ensurePlaceChatIntroForLocation(
+  const lockedPlaces = [
+    { slug: 'singapore', name: '싱가포르', name_en: 'Singapore', country: '싱가포르', country_en: 'Singapore' },
     { slug: 'khao-lak', name: '카오락', name_en: 'Khao Lak', country: '태국', country_en: 'Thailand' },
-    { lng: 'ko' },
-  );
-  assert.ok(text?.includes('도쿄는'));
-  assert.equal(counters.geminiCalls, 1);
-  assert.equal(counters.saveCalls, 1);
+  ];
+  for (const loc of lockedPlaces) {
+    const before = counters.geminiCalls;
+    const text = await ensurePlaceChatIntroForLocation(loc, { lng: 'ko' });
+    assert.equal(text, null);
+    assert.equal(counters.geminiCalls - before, PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS);
+  }
+  assert.equal(counters.saveCalls, 0);
 });

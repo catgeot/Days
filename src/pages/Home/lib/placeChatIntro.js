@@ -37,7 +37,6 @@ import { notifyPlaceChatIntroSaved } from './hydratePlaceGalleryOverview.js';
 import { settlementIntroUsesParentCityKeyOnly } from './settlementIntroParentOnly.js';
 import { shouldAutoGeneratePlaceChatIntro } from '../../../shared/place/placeChatIntroEligibility.js';
 import { resolveCanonicalPlaceName } from '../../../data/placeNameAliases.js';
-import { isPlaceIntroLocked } from './placeIntroProtection.js';
 import {
   PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS,
   assessPlaceChatIntroSummary,
@@ -492,27 +491,23 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
   const generateLabel = resolvePlaceChatIntroPersistKey(locOrName, lng);
   if (!generateLabel) return null;
 
-  const locked = typeof locOrName === 'object' && isPlaceIntroLocked(locOrName);
-  const maxAttempts = locked ? 1 : PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS;
   const identity = identityNamesForIntro(locOrName, lng);
 
   const promise = (async () => {
     try {
       let raw = '';
-      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      for (let attempt = 0; attempt < PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS; attempt += 1) {
         const next = await generatePlaceChatIntroWithAi(generateLabel, lng);
         if (!next) break;
-        if (!locked) {
-          const knownRows = await fetchPlaceChatIntroRowsWithSummary(next);
-          const verdict = assessPlaceChatIntroSummary({
-            destinationKey: generateLabel,
-            summary: next,
-            placeNames: identity.placeNames,
-            countryNames: identity.countryNames,
-            knownRows,
-          });
-          if (!verdict.ok) continue;
-        }
+        const knownRows = await fetchPlaceChatIntroRowsWithSummary(next);
+        const verdict = assessPlaceChatIntroSummary({
+          destinationKey: generateLabel,
+          summary: next,
+          placeNames: identity.placeNames,
+          countryNames: identity.countryNames,
+          knownRows,
+        });
+        if (!verdict.ok) continue;
         raw = next;
         break;
       }
