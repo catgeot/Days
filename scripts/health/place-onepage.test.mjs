@@ -54,14 +54,50 @@ test('stay row label — missing, zero, and positive salePrice', () => {
     assert.equal(label.includes('>'), false);
   }
   const query = resolvePlaceBookingStayQuery({
-    storedCheckIn: '2026-12-20',
+    storedCheckIn: '2026-12-27',
+    storedCheckOut: '2026-12-30',
     fallbackCheckIn: '2026-12-01',
+    fallbackCheckOut: '2026-12-04',
+    storedAdults: 2,
+    storedChildren: 0,
   });
-  assert.equal(query.checkIn, '2026-12-20');
-  assert.equal(query.checkOut, '2026-12-21');
+  assert.equal(query.checkIn, '2026-12-27');
+  assert.equal(query.checkOut, '2026-12-30');
   assert.equal(query.adultCount, 2);
   assert.equal(query.childCount, 0);
+  const defaults = resolvePlaceBookingStayQuery({
+    fallbackCheckIn: '2026-12-27',
+    fallbackCheckOut: '2026-12-30',
+  });
+  assert.equal(defaults.checkIn, '2026-12-27');
+  assert.equal(defaults.checkOut, '2026-12-30');
   assert.equal(PLACE_BOOKING_TOUR_ROW_LABEL, '투어');
+});
+
+test('stay chip minimum is the modal lowest-price row after the same geo filter', async () => {
+  const { selectDisplayedMrtStays } = await import('../../src/utils/mrtStayDistance.js');
+  const seoul = {
+    slug: 'seoul',
+    name: '서울',
+    country: '한국',
+    lat: 37.5665,
+    lng: 126.978,
+  };
+  const items = [
+    { itemId: 1, itemName: '부산 호텔', salePrice: 107008, lat: 35.1796, lng: 129.0756 },
+    { itemId: 2, itemName: '서울 호텔', salePrice: 110000, lat: 37.57, lng: 126.98 },
+    { itemId: 3, itemName: '서울 비싼', salePrice: 180000, lat: 37.56, lng: 126.97 },
+  ];
+  const shown = selectDisplayedMrtStays(items, seoul, '서울');
+  const chip = minPositiveSalePrice(shown);
+  const lowest = [...shown].sort((a, b) => Number(a.salePrice) - Number(b.salePrice))[0];
+  assert.equal(shown.some((item) => item.itemId === 1), false);
+  assert.equal(chip, 110000);
+  assert.equal(Number(lowest.salePrice), chip);
+  const strip = read('src/pages/Home/components/GlobeStayStrip.jsx');
+  assert.match(strip, /selectDisplayedMrtStays/);
+  assert.doesNotMatch(strip, /canPreviewFlightRouteProp && stayFlightArrivalIata/);
+  assert.match(strip, /const stayFlightCta = stayFlightArrivalIata/);
 });
 
 test('vite and register-src bake place onepage flag', () => {

@@ -124,6 +124,7 @@ import {
   whenGlobeMapStyleReady,
 } from '../lib/globeMapStyleGuard.js';
 import { canResumeGlobeAutoRotate, globeSpinDeltaSeconds } from '../lib/globeRotateResume.js';
+import { armGlobeIdleSpin, resumeMapboxRenderLoop, suspendMapboxRenderLoop } from '../lib/globeCoverRender.js';
 import {
   GLOBE_INTRO_ARM_GIVEUP_MS,
   GLOBE_INTRO_SKIP_MIN_PX,
@@ -504,7 +505,6 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const autoRotateRef = useRef(false);
   const userPausedRotateRef = useRef(autoRotatePaused);
   userPausedRotateRef.current = autoRotatePaused;
-  const rotationFrameRef = useRef(null);
   const rotationTimer = useRef(null);
   const rotateResumeRetryRef = useRef(0);
   const gestureResumeTimerRef = useRef(null);
@@ -3155,6 +3155,21 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [pauseRender, mapReady, applyPendingFocus]);
 
   useEffect(() => {
+    const map = mapRef.current?.getMap?.();
+    if (!map || map._removed) return undefined;
+    if (pauseRender) {
+      suspendMapboxRenderLoop(map);
+      return () => {
+        resumeMapboxRenderLoop(mapRef.current?.getMap?.());
+      };
+    }
+    resumeMapboxRenderLoop(map);
+    return undefined;
+  }, [mapReady, pauseRender]);
+
+  useEffect(() => {
+    if (pauseRender) return undefined;
+
     let movingSince = 0;
 
     const spinOnce = (map, now) => {
@@ -3197,30 +3212,31 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       }
     };
 
-    const tick = () => {
-      const now = performance.now();
-      lastRotateTickAtRef.current = now;
-      const map = mapRef.current?.getMap();
-      if (map && !pauseRender) spinOnce(map, now);
-      else spinOnce.lastWall = now;
-      rotationFrameRef.current = requestAnimationFrame(tick);
-    };
-
-    // iOS can leave requestAnimationFrame unscheduled until a gesture. setInterval
-    // still runs in the foreground, so idle spin does not depend on the rAF chain.
-    const heartbeat = window.setInterval(() => {
-      const now = performance.now();
-      if (now - lastRotateTickAtRef.current < 250) return;
-      const map = mapRef.current?.getMap();
-      if (!map || pauseRender || map._removed) return;
-      lastRotateTickAtRef.current = now;
-      spinOnce(map, now);
-    }, 200);
-
-    rotationFrameRef.current = requestAnimationFrame(tick);
+    const spinHandle = armGlobeIdleSpin({
+      paused: false,
+      requestFrame: (fn) => requestAnimationFrame(fn),
+      cancelFrame: (id) => cancelAnimationFrame(id),
+      setTimer: (fn, ms) => window.setInterval(fn, ms),
+      clearTimer: (id) => window.clearInterval(id),
+      onFrame: () => {
+        const now = performance.now();
+        lastRotateTickAtRef.current = now;
+        const map = mapRef.current?.getMap();
+        if (map && !map._removed) spinOnce(map, now);
+      },
+      // iOS can leave requestAnimationFrame unscheduled until a gesture. setInterval
+      // still runs in the foreground, so idle spin does not depend on the rAF chain.
+      onHeartbeat: () => {
+        const now = performance.now();
+        if (now - lastRotateTickAtRef.current < 250) return;
+        const map = mapRef.current?.getMap();
+        if (!map || map._removed) return;
+        lastRotateTickAtRef.current = now;
+        spinOnce(map, now);
+      },
+    });
     return () => {
-      window.clearInterval(heartbeat);
-      if (rotationFrameRef.current) cancelAnimationFrame(rotationFrameRef.current);
+      spinHandle.stop();
       if (rotationTimer.current) clearTimeout(rotationTimer.current);
     };
   }, [buildRotateResumeSnapshot, isZenMode, pauseRender]);

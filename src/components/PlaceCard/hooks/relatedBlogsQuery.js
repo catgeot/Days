@@ -67,7 +67,8 @@ export async function fetchRelatedBlogRows(locationName) {
 }
 
 export async function fetchEditorialTraveloguesByPlaceSlug(placeSlug) {
-  if (!placeSlug) return [];
+  const slug = String(placeSlug || '').trim().toLowerCase();
+  if (!slug) return [];
 
   let { data, error } = await supabase
     .from('reports')
@@ -76,7 +77,7 @@ export async function fetchEditorialTraveloguesByPlaceSlug(placeSlug) {
     .eq('is_deleted', false)
     .eq('is_editorial', true)
     .eq('status', 'published')
-    .eq('place_slug', placeSlug)
+    .eq('place_slug', slug)
     .order('date', { ascending: false })
     .limit(20);
 

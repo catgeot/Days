@@ -149,6 +149,129 @@ test.describe('place onepage', () => {
     await expect(fold.locator('[data-place-travelogue-card]')).toHaveCount(0);
   });
 
+  test('prague editorial with place_slug and null place_id stays visible beside newer visit rows', async ({ page }) => {
+    await page.route('**/rest/v1/reports**', async (route) => {
+      const url = new URL(route.request().url());
+      const placeSlug = url.searchParams.get('place_slug') || '';
+      const editorial = {
+        id: 65,
+        title: '새벽 카를교에서 맥주홀까지',
+        dek: '프라하 기행',
+        date: '2024-03-01',
+        location: '프라하',
+        images: [],
+        created_at: '2024-03-01T00:00:00.000Z',
+        user_id: null,
+        is_editorial: true,
+        slug: 'prague-travelogue',
+        status: 'published',
+        place_slug: 'prague',
+        place_id: null,
+        is_public: true,
+        is_deleted: false,
+        series: 'tier-a-guides',
+      };
+      if (placeSlug.replace(/^eq\./, '') === 'prague') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([editorial]),
+        });
+        return;
+      }
+      const visits = Array.from({ length: 7 }, (_, index) => ({
+        id: 200 + index,
+        title: `프라하 방문기 ${index + 1}`,
+        date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+        location: '프라하',
+        images: [],
+        is_editorial: false,
+        status: 'published',
+        slug: `prague-visit-${index + 1}`,
+        place_slug: 'prague',
+        place_id: null,
+        is_public: true,
+        is_deleted: false,
+      }));
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(visits),
+      });
+    });
+
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('[data-place-travelogue-card]');
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await expect(card).toContainText('GATEO 기행문');
+    await expect(card).toContainText('새벽 카를교에서 맥주홀까지');
+  });
+
+  test('seoul stay chip matches the modal lowest price and shows flight plus hotel', async ({ page }) => {
+    await page.route('**/functions/v1/fetch-mrt-stays', async (route) => {
+      const body = route.request().postDataJSON?.() || {};
+      if (body.geocodeItems) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, items: body.geocodeItems }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          usedKeyword: '서울',
+          region: { regionId: 1 },
+          totalCount: 3,
+          items: [
+            {
+              itemId: 1,
+              itemName: '부산 호텔',
+              salePrice: 107008,
+              lat: 35.1796,
+              lng: 129.0756,
+              starRating: 4,
+            },
+            {
+              itemId: 2,
+              itemName: '서울 호텔',
+              salePrice: 110000,
+              lat: 37.57,
+              lng: 126.98,
+              starRating: 4,
+            },
+            {
+              itemId: 3,
+              itemName: '서울 비싼',
+              salePrice: 180000,
+              lat: 37.56,
+              lng: 126.97,
+              starRating: 4,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/place/seoul?lang=ko', { waitUntil: 'domcontentloaded' });
+    const stay = page.getByTestId('place-booking-stay');
+    await expect(stay).toBeVisible({ timeout: 60_000 });
+    await expect(stay).toContainText('1박 ~110,000원부터 (2인 최저가)', { timeout: 60_000 });
+    await stay.click();
+    const dialog = page.getByRole('dialog', { name: '숙소 전체 목록' });
+    await expect(dialog).toBeVisible({ timeout: 60_000 });
+    await expect(dialog.getByText('항공+호텔 함께 검색하기')).toBeVisible();
+    await expect(dialog.getByText('파트너에서 예약합니다')).toBeVisible();
+    await expect(dialog.getByText('제휴 : 마이리얼트립에서 보기')).toBeVisible();
+    await dialog.getByLabel('숙소 정렬').selectOption({ label: '낮은 가격순' });
+    await expect(dialog.getByText('110,000원~').first()).toBeVisible();
+    await expect(dialog.getByText('107,008원~')).toHaveCount(0);
+    await expect(dialog.getByText('부산 호텔')).toHaveCount(0);
+  });
+
   test('stay back gesture closes the sheet and keeps the place card', async ({ page }) => {
     await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
     const stay = page.getByTestId('place-booking-stay');

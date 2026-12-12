@@ -396,7 +396,7 @@ function Home() {
   useHomeGlobePageZoomLock(shouldLockHomeGlobePageZoom(routeLocation.pathname));
   const shouldPauseGlobe =
     !flightCinemaActive
-    && (isCardExpanded || isPlaceRoute || routeLocation.pathname.startsWith('/explore'));
+    && (isCardExpanded || isPlaceRoute || routeLocation.pathname.startsWith('/explore') || mobilePlaceScrim);
 
   const {
     handleGlobeClick,

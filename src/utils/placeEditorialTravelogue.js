@@ -8,12 +8,37 @@ export function placeSlugFromLocation(location) {
   return location?.slug || idStr || '';
 }
 
+/** City slug for reports.place_slug. Search/loc ids are not editorial slugs. */
+export function editorialQueryPlaceSlug(location) {
+  const slug = String(location?.slug || '').trim().toLowerCase();
+  if (slug && !slug.startsWith('search-') && !slug.startsWith('loc-')) return slug;
+  const fromId = String(placeSlugFromLocation(location) || '').trim().toLowerCase();
+  if (!fromId || fromId.startsWith('search-') || fromId.startsWith('loc-')) return '';
+  return fromId;
+}
+
 export function travelogueRowKey(row) {
   if (!row) return '';
   const slug = String(row.slug || '').trim();
   if (slug) return `slug:${slug}`;
   if (row.id != null) return `id:${row.id}`;
   return '';
+}
+
+/**
+ * Slug query is authoritative. place_id is null on editorial rows; place_slug
+ * holds the city slug. Location fallback fills rows that never got a slug.
+ * A location ILIKE limited to the newest reports drops older editorials.
+ */
+export function assemblePlaceEditorialTravelogues({
+  slugRows = [],
+  locationRows = [],
+  placeSlug = '',
+  names = [],
+  max = Number.POSITIVE_INFINITY,
+} = {}) {
+  const fallback = filterEditorialLocationFallback(locationRows, { placeSlug, names });
+  return mergePlaceEditorialTravelogues(slugRows, fallback, max);
 }
 
 export function mergePlaceEditorialTravelogues(slugFirstRows, locationRows, max = PLACE_EDITORIAL_TRAVELOGUE_MAX) {
