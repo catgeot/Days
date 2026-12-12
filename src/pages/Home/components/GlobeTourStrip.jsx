@@ -170,6 +170,8 @@ export default function GlobeTourStrip({
   openSignal = 0,
   /** 숙소 스트립 가능 시 하단 전환 */
   onSwitchToStay = null,
+  bookingPlacement = PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+  onExplicitClose = null,
 }) {
   const { t, i18n } = useTranslation();
   const isLg = useIsLg();
@@ -343,7 +345,8 @@ export default function GlobeTourStrip({
     searchOpenedRef.current = false;
     setListFullscreen(false);
     setExpanded(false);
-  }, [location, openSignal]);
+    onExplicitClose?.();
+  }, [location, openSignal, onExplicitClose]);
 
   useServiceModalEscapeClose(Boolean(eligible && (expanded || listFullscreen)), close);
 
@@ -354,14 +357,14 @@ export default function GlobeTourStrip({
         placeSlug,
         service,
         provider,
-        placement: PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+        placement: bookingPlacement,
         hasDates: false,
         priceShown,
         uiLang: tourBookingUiLang,
         url,
       });
     },
-    [placeSlug, tourBookingUiLang],
+    [placeSlug, tourBookingUiLang, bookingPlacement],
   );
 
   if (!eligible) {
@@ -518,7 +521,7 @@ export default function GlobeTourStrip({
             };
           });
         }}
-        partnerBookingPlacement={PLACE_BOOKING_PLACEMENTS.place_summary_modal}
+        partnerBookingPlacement={bookingPlacement}
       />
     ) : (
       <GetYourGuideActivitiesWidget
@@ -529,7 +532,7 @@ export default function GlobeTourStrip({
         showMoreLink
         linkSponsoredLabel
         omitQueryChip
-        partnerBookingPlacement={PLACE_BOOKING_PLACEMENTS.place_summary_modal}
+        partnerBookingPlacement={bookingPlacement}
       />
     );
 

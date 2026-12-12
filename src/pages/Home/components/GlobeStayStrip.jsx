@@ -1333,6 +1333,8 @@ export default function GlobeStayStrip({
   essentialGuide = null,
   flightOriginIata = null,
   canPreviewFlightRoute: canPreviewFlightRouteProp = false,
+  bookingPlacement = PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+  onExplicitClose = null,
 }) {
   const { t, i18n } = useTranslation();
   const isLg = useIsLg();
@@ -1651,7 +1653,8 @@ export default function GlobeStayStrip({
   const closeStayModal = useCallback(() => {
     setListFullscreen(false);
     setExpanded(false);
-  }, []);
+    onExplicitClose?.();
+  }, [onExplicitClose]);
 
   useServiceModalEscapeClose(Boolean(eligible && (expanded || listFullscreen)), closeStayModal);
 
@@ -1688,14 +1691,14 @@ export default function GlobeStayStrip({
         placeSlug: stayBookingPlaceSlug,
         service,
         provider,
-        placement: PLACE_BOOKING_PLACEMENTS.place_summary_modal,
+        placement: bookingPlacement,
         hasDates: stayBookingHasDates,
         priceShown,
         uiLang: stayBookingUiLang,
         url,
       });
     },
-    [stayBookingPlaceSlug, stayBookingHasDates, stayBookingUiLang],
+    [stayBookingPlaceSlug, stayBookingHasDates, stayBookingUiLang, bookingPlacement],
   );
 
   if (!eligible) {

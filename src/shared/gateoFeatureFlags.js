@@ -89,6 +89,11 @@ export const GATEO_ENV_FLAG_NAMES = {
    * Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_FLOATING_TOOLBAR=1`.
    */
   FLOATING_TOOLBAR: 'VITE_GATEO_FLOATING_TOOLBAR',
+  /**
+   * Place gallery home order, booking core, and «예약 ↓».
+   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_PLACE_ONEPAGE=1`.
+   */
+  PLACE_ONEPAGE: 'VITE_GATEO_PLACE_ONEPAGE',
 };
 
 /**
@@ -137,6 +142,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_PLACE_BOOKING_CLICK: () => import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK,
   VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
   VITE_GATEO_FLOATING_TOOLBAR: () => import.meta.env.VITE_GATEO_FLOATING_TOOLBAR,
+  VITE_GATEO_PLACE_ONEPAGE: () => import.meta.env.VITE_GATEO_PLACE_ONEPAGE,
 };
 
 /** @param {string} name */
@@ -560,6 +566,11 @@ export function isGateoShareToFriendEnabled() {
 /** Place floating toolbar. Default off. Preview builds bake the flag on. */
 export function isGateoFloatingToolbarEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.FLOATING_TOOLBAR);
+}
+
+/** Place onepage gallery home. Default off. Preview builds bake the flag on. */
+export function isGateoPlaceOnepageEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_ONEPAGE);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

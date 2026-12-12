@@ -18,6 +18,8 @@ const GalleryInfoView = React.memo(({
     relatedPlaces = [],
     onRelatedClick,
     isMooniChatOpen = false,
+    onepageTail = null,
+    hideOverviewRails = false,
 }) => {
     const { t, i18n } = useTranslation();
     const { locale } = useLocale();
@@ -75,6 +77,7 @@ const GalleryInfoView = React.memo(({
         fixedOverview,
         overviewKeywords,
         includeLeftLocalInfo: mountInLeftOverview && !isPhotoMode,
+        hideOverviewRails: hideOverviewRails && !isPhotoMode,
     };
 
     useEffect(() => {
@@ -143,6 +146,7 @@ const GalleryInfoView = React.memo(({
     const scrollInner = (
         <div className="px-0.5">
             <GalleryInfoOverviewScrollContent {...scrollContentProps} />
+            {!isPhotoMode ? onepageTail : null}
             {relatedDock}
         </div>
     );

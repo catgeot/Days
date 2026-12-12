@@ -14,6 +14,7 @@ import { useLocale } from '../../i18n/LocaleProvider';
 import { supabase } from '../../shared/api/supabase';
 import { subscribeAuthUser } from '../../shared/Auth/sessionUser.js';
 import { trackEvent, trackMooniOpenIfRising } from '../../shared/analytics/trackEvent.js';
+import { consumePlaceOnepageSectionModalTracked } from '../../shared/analytics/placeOnepageEvents.js';
 import { buildServiceModalOpenEvent } from '../../shared/serviceRegion/serviceRegionSearchModel.js';
 import { logSeaExplore } from '../../shared/cloudPreview/seaExploreDebug.js';
 import { logCurationHandoff } from '../../shared/cloudPreview/curationHandoffDebug';
@@ -818,6 +819,7 @@ function Home() {
       deeplink.open,
       summaryPath,
       window.history.state?.idx,
+      deeplink.from,
     );
     setServiceModalSummaryActive(true);
     setPendingServiceModalOpen(pendingOpen);
@@ -828,13 +830,17 @@ function Home() {
     if (strippedPath) navigate(strippedPath, { replace: true });
     globeRef.current?.wakeAfterOverlay?.();
     if (claimPlaceServiceModalDeeplinkEmit(consumeKey)) {
-      const ga = buildServiceModalOpenEvent({
-        service: pendingOpen.service,
-        from: 'deeplink',
-        ref: pendingOpen.ref,
-        slug: pendingOpen.slug,
-      });
-      trackEvent(ga.name, ga.params);
+      const fromOnepage = pendingOpen.ref === 'onepage';
+      const alreadyTracked = fromOnepage && consumePlaceOnepageSectionModalTracked();
+      if (!alreadyTracked) {
+        const ga = buildServiceModalOpenEvent({
+          service: pendingOpen.service,
+          from: fromOnepage ? 'section' : 'deeplink',
+          ref: pendingOpen.ref,
+          slug: pendingOpen.slug,
+        });
+        trackEvent(ga.name, ga.params);
+      }
     }
     setDeeplinkStripSignals((prev) => ({
       ...prev,
