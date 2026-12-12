@@ -56,6 +56,7 @@ import {
 import { usePlaceBookingCoreInView, usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import PlaceBookingCore from '../common/PlaceBookingCore';
 import PlaceMoreFold, { PlaceOnepageModeLinks } from '../common/PlaceMoreFold';
+import { openPlacePlanner } from '../common/placePlannerLaunch.js';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import { trackBookingShortcutClick } from '../../../shared/analytics/placeOnepageEvents';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
@@ -520,6 +521,7 @@ const PlaceChatPanel = React.memo(({
                         onRelatedClick={handleRelatedClick}
                         isMooniChatOpen={isMooniChatOpen}
                         hideOverviewRails={mountBookingInLeft}
+                        onOpenPlanner={() => openPlacePlanner(location, setMediaMode)}
                         onepageTail={mountBookingInLeft ? (
                           <>
                             {showWorldEventsTab && mediaMode !== 'WORLD_EVENTS' ? (
@@ -539,7 +541,7 @@ const PlaceChatPanel = React.memo(({
                               />
                             ) : null}
                             <PlaceBookingCore location={location} setMediaMode={setMediaMode} />
-                            <PlaceMoreFold slug={placeSlugKey}>
+                            <PlaceMoreFold slug={placeSlugKey} location={location} includeEvents={false}>
                               <PlaceScenicGateway location={location} variant="dark" />
                               <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
                               <PlaceCrossLinksSection

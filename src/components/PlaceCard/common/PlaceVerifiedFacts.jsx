@@ -45,6 +45,8 @@ import {
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
+import { usePlacePlannerGuide } from '../hooks/usePlacePlannerGuide.js';
+import { resolvePlaceLocalInfoView } from '../../../data/placeVerifiedFacts/plannerLocalInfo.js';
 import {
   PlaceVisitStoryCardHeader,
   PlaceVisitStoryCardScroller,
@@ -565,12 +567,46 @@ function FactTopicRow({ slot, slug, locale, light }) {
   );
 }
 
-export default function PlaceVerifiedFacts({ location, className = '' }) {
+function PlaceLocalInfoEmpty({ className = '', onOpenPlanner }) {
+  const { t } = useTranslation();
+  return (
+    <section
+      data-testid="place-local-info-empty"
+      data-local-info="empty"
+      aria-label={t('place.facts.localTitle')}
+      className={`scroll-mt-6 rounded-2xl border border-white/25 bg-white/[0.07] p-3 ${galleryFactsSectionClass()} ${className}`.trim()}
+    >
+      <h2 className="text-sm font-bold text-white">{t('place.facts.localTitle')}</h2>
+      <p className="mt-1 text-[13px] font-bold text-sky-100">{t('place.facts.loadTitle')}</p>
+      <p className="mt-1 text-[12px] font-semibold leading-relaxed text-white/85">{t('place.facts.loadBody')}</p>
+      <button
+        type="button"
+        data-testid="place-local-info-run-planner"
+        className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-sky-200/55 bg-sky-500/35 px-3 text-sm font-bold text-white"
+        onClick={() => onOpenPlanner?.()}
+      >
+        <span>{t('place.facts.loadCta')}</span>
+        <span aria-hidden className="text-base leading-none">›</span>
+      </button>
+    </section>
+  );
+}
+
+export default function PlaceVerifiedFacts({ location, className = '', onOpenPlanner }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const panelId = useId();
   const placeKey = getPlaceStableKey(location) || location?.slug || location?.id || '';
-  const card = resolveVerifiedFacts(location);
+  const curated = resolveVerifiedFacts(location);
+  const planner = usePlacePlannerGuide(location);
+  const view = resolvePlaceLocalInfoView({
+    curated,
+    guide: planner.guide,
+    location,
+    checkedAt: planner.checkedAt,
+    status: planner.status,
+  });
+  const card = view.card;
   const filled = card ? verifiedFactSlots(card) : [];
   const defaultSectionOpen = filled.some(
     (slot) => isActiveEventNotice(slot, getFreshnessToday()),
@@ -580,6 +616,12 @@ export default function PlaceVerifiedFacts({ location, className = '' }) {
     placeKey,
     defaultSectionOpen,
   );
+  if (view.mode === 'loading' || view.mode === 'empty') {
+    if (view.mode === 'empty') {
+      return <PlaceLocalInfoEmpty className={className} onOpenPlanner={onOpenPlanner} />;
+    }
+    return null;
+  }
   if (!card) return null;
   if (!filled.length) return null;
   const unverified = unverifiedLine(card.slots, t);
@@ -590,6 +632,7 @@ export default function PlaceVerifiedFacts({ location, className = '' }) {
       data-verified-facts={card.slug}
       data-verified-kind={card.kind}
       data-local-info="gallery"
+      data-local-info-source={view.mode}
       data-unverified-items={unverified || undefined}
       aria-label={t('place.facts.localTitle')}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}

@@ -14,6 +14,7 @@
     "ctaTourProduct": "View product & start booking",
     "ctaTourProductNamed": "{{name}} — view product & start booking",
     "affiliatePartner": "Affiliate · {{partner}}",
+    "affiliatePartnerLink": "Affiliate: View on {{partner}}",
     "partnerMyRealTrip": "MyRealTrip"
   },
   "shareToFriend": {
@@ -990,6 +991,9 @@
     "facts": {
       "title": "Verified facts",
       "localTitle": "Local info",
+      "loadTitle": "Load local info",
+      "loadBody": "Once the planner is saved, entry, airport transfer, where to stay, a 1–3 day route, money, safety, and season fill in here.",
+      "loadCta": "Create local info in the planner",
       "topicCount": "{{count}} topics",
       "inlineTitle": "Local info · {{label}}",
       "storiesTitle": "Trip notes",

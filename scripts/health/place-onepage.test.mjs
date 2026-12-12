@@ -87,7 +87,11 @@ test('booking core mounts in one column and the shortcut replaces the planner bu
   assert.doesNotMatch(core, /동선 투어/);
   assert.doesNotMatch(core, /\?open=/);
   assert.match(core, /전체 플래너 열기/);
-  assert.equal((core.match(/›/g) || []).length, 3);
+  assert.match(core, /place-booking-package/);
+  assert.match(core, /buildMrtPkcUrlForLocation/);
+  assert.match(core, /target="_blank"/);
+  assert.match(core, /rel="noopener noreferrer"/);
+  assert.match(core, /PLACE_BOOKING_PACKAGE_TITLE/);
   const gallery = read('src/components/PlaceCard/views/PlaceGalleryView.jsx');
   assert.match(gallery, /mountInGallery=\{mountInGallery\}/);
   assert.match(gallery, /PlaceGalleryScrollEditorialColumn/);

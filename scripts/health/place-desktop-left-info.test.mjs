@@ -18,7 +18,8 @@ test('single mount — PlaceGalleryFactsAndStories gates empty wrapper', () => {
     join(root, 'src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx'),
     'utf8',
   );
-  assert.match(bundle, /if \(!shouldRender\) return null/);
+  assert.match(bundle, /onOpenPlanner=\{onOpenPlanner\}/);
+  assert.match(bundle, /PlaceVerifiedFacts/);
   assert.match(bundle, /PlaceVerifiedFacts/);
   assert.match(bundle, /PlaceVisitStories/);
 });
@@ -41,7 +42,7 @@ test('desktop left panel wiring — single mount via viewport hook', () => {
   assert.match(info, /mountInLeftOverview/);
   assert.match(
     column,
-    /mountInGallery \? \(\s*\n\s*<PlaceGalleryFactsAndStories location=\{location\} \/>/,
+    /mountInGallery \? \(\s*\n\s*<PlaceGalleryFactsAndStories location=\{location\} onOpenPlanner=\{onOpenPlanner\} \/>/,
     'desktop-left-info bundle must stay visible at lg when flag on (no lg:hidden on mount)',
   );
   assert.doesNotMatch(

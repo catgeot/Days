@@ -20,6 +20,7 @@ const GalleryInfoView = React.memo(({
     isMooniChatOpen = false,
     onepageTail = null,
     hideOverviewRails = false,
+    onOpenPlanner,
 }) => {
     const { t, i18n } = useTranslation();
     const { locale } = useLocale();
@@ -78,6 +79,7 @@ const GalleryInfoView = React.memo(({
         overviewKeywords,
         includeLeftLocalInfo: mountInLeftOverview && !isPhotoMode,
         hideOverviewRails: hideOverviewRails && !isPhotoMode,
+        onOpenPlanner,
     };
 
     useEffect(() => {

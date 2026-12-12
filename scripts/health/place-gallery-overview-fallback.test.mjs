@@ -683,7 +683,7 @@ test('mobile gallery overview uses hydration hook + koreanGuide notice', () => {
   );
 });
 
-test('mobile MOONi overview — 4-line clamp + toggle (390 first screen); desktop overview unchanged', () => {
+test('mobile MOONi overview — 3-line clamp + toggle (390 first screen); desktop overview unchanged', () => {
   const mobile = readFileSync(
     join(root, 'src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx'),
     'utf8',
@@ -698,7 +698,7 @@ test('mobile MOONi overview — 4-line clamp + toggle (390 first screen); deskto
   );
   assert.match(mobile, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(mobile, /fixedOverview[\s\S]*PlaceOverviewProse text=\{fixedOverview\}/);
-  assert.match(clamp, /line-clamp-4/);
+  assert.match(clamp, /line-clamp-3/);
   assert.match(clamp, /scrollHeight > el\.clientHeight/);
   assert.match(clamp, /data-place-gallery-overview-toggle/);
   assert.match(clamp, /aria-expanded=\{expanded\}/);
