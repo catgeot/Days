@@ -11,6 +11,7 @@ import { loadEnvFile } from './lib/load-env-file.mjs';
 import { smokeSupabaseFetch } from './lib/smoke-supabase-fetch.mjs';
 import { maskPrivate } from './health/mask-private.mjs';
 import { probePlaceChatIntroSummariesForLeaks } from './lib/probe-place-chat-intro-leak.mjs';
+import { smokeSiteOrigin } from './health/smoke-site-origin.mjs';
 import { GEMINI_MODELS } from '../src/utils/geminiModels.js';
 
 /**
@@ -33,6 +34,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const FESTIVAL_CACHE_MAX_AGE_HOURS = Number(process.env.SMOKE_FESTIVAL_CACHE_MAX_AGE_HOURS) || 96;
 
 let siteUrl = (process.env.SMOKE_SITE_URL || 'https://www.gateo.kr/').replace(/\/$/, '');
+let siteOrigin = smokeSiteOrigin(siteUrl);
 const supabaseUrl = process.env.VITE_SUPABASE_URL?.trim();
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY?.trim().replace(/\s+/g, '');
 const isCi = process.env.GITHUB_ACTIONS === 'true';
@@ -410,7 +412,7 @@ async function probeSitemap() {
   const id = 'P1-1';
   const name = 'Sitemap';
   try {
-    const response = await fetchWithTimeout(`${siteUrl}/sitemap.xml`);
+    const response = await fetchWithTimeout(`${siteOrigin}/sitemap.xml`);
     const xml = await response.text();
     if (!response.ok) {
       record(id, name, 'fail', `HTTP ${response.status}`, 'P1');
@@ -423,13 +425,13 @@ async function probeSitemap() {
       return;
     }
     if (isIndex) {
-      const coreRes = await fetchWithTimeout(`${siteUrl}/sitemap-core.xml`);
+      const coreRes = await fetchWithTimeout(`${siteOrigin}/sitemap-core.xml`);
       const coreXml = await coreRes.text();
       if (!coreRes.ok || !/<urlset[\s>]/i.test(coreXml)) {
         record(id, name, 'fail', `sitemap-core.xml HTTP ${coreRes.status}`, 'P1');
         return;
       }
-      const blogRes = await fetchWithTimeout(`${siteUrl}/sitemap-blog.xml`);
+      const blogRes = await fetchWithTimeout(`${siteOrigin}/sitemap-blog.xml`);
       const blogXml = await blogRes.text();
       if (!blogRes.ok || !/<urlset[\s>]/i.test(blogXml)) {
         record(id, name, 'fail', `sitemap-blog.xml HTTP ${blogRes.status}`, 'P1');
@@ -476,6 +478,7 @@ function printSummary() {
 }
 
 siteUrl = await resolveSiteUrl(siteUrl);
+siteOrigin = smokeSiteOrigin(siteUrl);
 
 await probeSiteHtml();
 await probeJsBundle();

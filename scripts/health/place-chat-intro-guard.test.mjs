@@ -32,6 +32,21 @@ test('재생성 상한은 첫 시도를 포함해 3번이다', () => {
   }
 });
 
+test('헬스 덤프 오탐 유형은 지명 대조를 통과한다', () => {
+  const rows = [
+    { destination_key: '보로네오', summary: '보르네오는 울창한 열대우림과 풍부한 생물 다양성으로 유명한 섬입니다.' },
+    { destination_key: '대한민국 강원대', summary: '강원대학교 춘천캠퍼스는 넓고 푸른 자연과 젊음의 활기가 어우러진 매력적인 공간입니다.' },
+    { destination_key: 'La Reunion@en', summary: 'La Réunion offers dramatic volcanic landscapes and lush rainforests.' },
+    { destination_key: 'South Korea 순천만습지@en', summary: 'Suncheonman Wetland offers peaceful coastal reed fields.' },
+    {
+      destination_key: '북마리아나 제도 San Jose (Tinian)',
+      summary: '산호세는 티니안섬의 중심 마을로, 고대 차모로 문명의 흔적이 골목마다 남아 있습니다.',
+    },
+  ];
+  const findings = placeChatIntroWrongOverviewFindings(rows);
+  assert.equal(findings.ok, true, findings.failures.map((r) => r.destination_key).join(', '));
+});
+
 test('포함된 지명은 따로 선 이름만 센다', () => {
   assert.equal(textMentionsPlaceName('해파리가 떠 있는 바다입니다.', '파리'), false);
   assert.equal(textMentionsPlaceName('남태평양을 건너는 배입니다.', '평양'), false);
