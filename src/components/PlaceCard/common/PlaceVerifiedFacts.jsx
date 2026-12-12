@@ -616,11 +616,10 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
     placeKey,
     defaultSectionOpen,
   );
-  if (view.mode === 'loading' || view.mode === 'empty') {
-    if (view.mode === 'empty') {
-      return <PlaceLocalInfoEmpty className={className} onOpenPlanner={onOpenPlanner} />;
-    }
-    return null;
+  if (view.mode === 'empty' || (view.mode === 'loading' && !card)) {
+    // Same shell while the toolkit row is still loading. Mounting it only after
+    // the fetch returns pushes the gallery loader (프라하 1280 anchor ≤ 28px).
+    return <PlaceLocalInfoEmpty className={className} onOpenPlanner={onOpenPlanner} />;
   }
   if (!card) return null;
   if (!filled.length) return null;
