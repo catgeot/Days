@@ -88,12 +88,7 @@ import { resolveFlightDepartureIataForTrip } from '../lib/flightOriginPreference
 import { getAddressFromCoordinates } from '../lib/geocoding';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve';
 import {
-  collectMrtStayGeoSanityKeys,
-  filterMrtStaysByGeoSanity,
-} from '../../../utils/mrtStayQuery';
-import {
-  attachMrtStayDistances,
-  resolveMrtStayOrigin,
+  selectDisplayedMrtStays,
   stayDistanceRank,
 } from '../../../utils/mrtStayDistance';
 import {
@@ -1618,19 +1613,10 @@ export default function GlobeStayStrip({
 
   useServiceModalEscapeClose(Boolean(eligible && (expanded || listFullscreen)), closeStayModal);
 
-  const stayOrigin = useMemo(
-    () => resolveMrtStayOrigin(location, name),
-    [location, name],
+  const rankedItems = useMemo(
+    () => selectDisplayedMrtStays(items, location, name),
+    [items, location, name],
   );
-
-  const rankedItems = useMemo(() => {
-    const ranked = attachMrtStayDistances(items, stayOrigin);
-    if (!isMrtDomesticLocation(location)) return ranked;
-    return filterMrtStaysByGeoSanity(ranked, stayOrigin, {
-      isDomestic: true,
-      originKeys: collectMrtStayGeoSanityKeys(location),
-    });
-  }, [items, stayOrigin, location]);
 
   const stayBookingPlaceSlug = String(location?.slug || '').trim().toLowerCase();
   const stayBookingHasDates = Boolean(stayDates.checkIn && stayDates.checkOut);
@@ -1665,15 +1651,17 @@ export default function GlobeStayStrip({
   }
 
   const stayFlightArrivalIata = getPlannerFlightArrivalIata(location, { essentialGuide });
-  /** PC 일정 바 + 모바일 툴바 — 써머리 항공 경로 게이트와 동일 · 도착 IATA 없으면 숨김 */
-  const stayFlightCta =
-    canPreviewFlightRouteProp && stayFlightArrivalIata
-      ? {
-          location,
-          essentialGuide,
-          departureIata: flightOriginIata,
-        }
-      : null;
+  // Packages CTA follows the arrival airport, not the globe cinema route.
+  // Seoul is ICN→ICN so canPreviewFlightRoute is false, and the booking-core
+  // sheet does not pass that flag. The button still opens Trip packages.
+  const stayFlightCta = stayFlightArrivalIata
+    ? {
+        location,
+        essentialGuide,
+        departureIata: flightOriginIata,
+        cinemaPreview: Boolean(canPreviewFlightRouteProp),
+      }
+    : null;
 
   const renderDateBar = (opts = {}) => (
     <StayDateBar

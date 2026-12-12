@@ -3,6 +3,8 @@ import { BedDouble, Compass, Luggage, Plane } from 'lucide-react';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { canShowMrtStayStrip } from '../../../utils/mrtStayQuery.js';
 import { fetchMrtStaysForLocation, defaultMrtStayDates } from '../../../utils/fetchMrtStays.js';
+import { selectDisplayedMrtStays } from '../../../utils/mrtStayDistance.js';
+import { getLocalizedPlaceName } from './locationDisplay.js';
 import { getPlaceStayLodgingGuidance } from '../../../data/placeStayLodgingGuidance.js';
 import { readTripWindow } from '../../../shared/tripWindowStore.js';
 import { getStoredFlightOriginIata } from '../../../pages/Home/lib/flightOriginPreference.js';
@@ -97,19 +99,29 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
       if (started || cancelled) return;
       started = true;
       const stored = readTripWindow();
+      const defaults = defaultMrtStayDates();
       const query = resolvePlaceBookingStayQuery({
         storedCheckIn: stored?.checkIn,
-        fallbackCheckIn: defaultMrtStayDates().checkIn,
+        storedCheckOut: stored?.checkOut,
+        fallbackCheckIn: defaults.checkIn,
+        fallbackCheckOut: defaults.checkOut,
+        storedAdults: stored?.adults,
+        storedChildren: stored?.children,
       });
       fetchMrtStaysForLocation(location, {
         checkIn: query.checkIn,
         checkOut: query.checkOut,
-        adultCount: 2,
-        childCount: 0,
+        adultCount: query.adultCount,
+        childCount: query.childCount,
       })
         .then((result) => {
           if (cancelled) return;
-          setMinSalePrice(minPositiveSalePrice(result?.items));
+          const shown = selectDisplayedMrtStays(
+            result?.items,
+            location,
+            getLocalizedPlaceName(location, 'ko') || location?.name || '',
+          );
+          setMinSalePrice(minPositiveSalePrice(shown));
           setStaySettled(true);
         })
         .catch(() => {

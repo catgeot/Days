@@ -4,6 +4,12 @@
  * priceDisplay, but this row has no priced label and does not fetch a tour minimum.
  */
 
+function clampStayGuests(adultCount, childCount) {
+  const adults = Math.max(1, Math.min(8, Number(adultCount) || 2));
+  const children = Math.max(0, Math.min(8, Number(childCount) || 0));
+  return { adultCount: adults, childCount: children };
+}
+
 export function addDaysToYmd(ymd, days) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '').trim());
   if (!match) return '';
@@ -17,16 +23,38 @@ export function addDaysToYmd(ymd, days) {
 }
 
 /**
- * One-night probe. Persisted check-in wins; otherwise the caller passes defaultMrtStayDates().checkIn.
- * @param {{ storedCheckIn?: string, fallbackCheckIn?: string }} [input]
+ * Same window the stay modal opens with: stored trip dates, otherwise the
+ * 3-night default (check-in +14 days). A 1-night probe priced a different stay.
+ * @param {{
+ *   storedCheckIn?: string,
+ *   storedCheckOut?: string,
+ *   fallbackCheckIn?: string,
+ *   fallbackCheckOut?: string,
+ *   storedAdults?: number,
+ *   storedChildren?: number,
+ * }} [input]
  */
-export function resolvePlaceBookingStayQuery({ storedCheckIn, fallbackCheckIn } = {}) {
+export function resolvePlaceBookingStayQuery({
+  storedCheckIn,
+  storedCheckOut,
+  fallbackCheckIn,
+  fallbackCheckOut,
+  storedAdults,
+  storedChildren,
+} = {}) {
   const checkIn = String(storedCheckIn || fallbackCheckIn || '').trim();
+  const storedOut = String(storedCheckOut || '').trim();
+  const fallbackOut = String(fallbackCheckOut || '').trim();
+  const checkOut = storedOut || fallbackOut || addDaysToYmd(checkIn, 3);
+  const guests = clampStayGuests(
+    storedAdults == null ? 2 : storedAdults,
+    storedChildren == null ? 0 : storedChildren,
+  );
   return {
     checkIn,
-    checkOut: addDaysToYmd(checkIn, 1),
-    adultCount: 2,
-    childCount: 0,
+    checkOut,
+    adultCount: guests.adultCount,
+    childCount: guests.childCount,
   };
 }
 

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   dedupeTraveloguesAgainstVisitStories,
+  assemblePlaceEditorialTravelogues,
   editorialLocationIlikePatterns,
+  editorialQueryPlaceSlug,
   editorialRowMatchesLocationFallback,
   filterEditorialLocationFallback,
   locationTextMatchesPlaceName,
@@ -34,6 +36,36 @@ test('placeSlugFromLocation prefers slug', () => {
   assert.equal(placeSlugFromLocation({ id: 'search-abc', slug: 'bangkok' }), 'search-abc');
   assert.equal(placeSlugFromLocation({ id: '42', slug: 'jeju' }), 'jeju');
   assert.equal(placeSlugFromLocation({ slug: 'rio-de-janeiro' }), 'rio-de-janeiro');
+});
+
+test('prague editorial with place_slug and null place_id is kept even when newer visit rows exist', () => {
+  const prague = publishedEditorial({
+    id: 65,
+    slug: 'prague-travelogue',
+    title: '새벽 카를교에서 맥주홀까지',
+    place_slug: 'prague',
+    place_id: null,
+    location: '프라하',
+  });
+  const newerVisits = Array.from({ length: 7 }, (_, index) => ({
+    id: 200 + index,
+    title: `방문기 ${index}`,
+    is_editorial: false,
+    status: 'published',
+    location: '프라하',
+    date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+  }));
+  const cards = assemblePlaceEditorialTravelogues({
+    slugRows: [prague],
+    locationRows: newerVisits,
+    placeSlug: 'prague',
+    names: ['프라하', 'Prague'],
+  });
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].id, 65);
+  assert.equal(cards[0].slug, 'prague-travelogue');
+  assert.equal(editorialQueryPlaceSlug({ id: 'place-prague', slug: 'prague', name: '프라하' }), 'prague');
+  assert.equal(editorialQueryPlaceSlug({ id: 'search-1', slug: 'prague' }), 'prague');
 });
 
 test('mergePlaceEditorialTravelogues prefers slug rows and caps at 2', () => {

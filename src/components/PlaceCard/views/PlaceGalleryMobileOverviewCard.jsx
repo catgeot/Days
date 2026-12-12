@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
-import PlaceGalleryOverviewClamp from '../common/PlaceGalleryOverviewClamp';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import {
   hasGalleryOverviewBody,
@@ -43,7 +42,7 @@ export default function PlaceGalleryMobileOverviewCard({
       data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
-      } ${toolbarInset ? 'max-lg:pr-14' : ''}`}
+      } ${toolbarInset ? 'max-lg:min-h-[15.25rem] max-lg:pr-14' : ''}`}
     >
       <PlaceMonthlyReasonBox location={location} />
       <PlaceGalleryLocaleNoticeChips
@@ -64,7 +63,7 @@ export default function PlaceGalleryMobileOverviewCard({
         </div>
       )}
       {fixedOverview ? (
-        <PlaceGalleryOverviewClamp text={fixedOverview} variant="mobile" />
+        <PlaceOverviewProse text={fixedOverview} variant="mobile" />
       ) : null}
     </div>
   );

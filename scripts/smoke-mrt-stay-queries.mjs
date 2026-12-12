@@ -1206,9 +1206,14 @@ async function main() {
     join(dirname(fileURLToPath(import.meta.url)), '../src/pages/Home/components/GlobeStayStrip.jsx'),
     'utf8',
   );
+  const distanceSrc = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), '../src/utils/mrtStayDistance.js'),
+    'utf8',
+  );
   assert(
-    stripSrc.includes('attachMrtStayDistances') &&
-      stripSrc.includes('resolveMrtStayOrigin') &&
+    stripSrc.includes('selectDisplayedMrtStays') &&
+      distanceSrc.includes('attachMrtStayDistances') &&
+      distanceSrc.includes('resolveMrtStayOrigin') &&
       stripSrc.includes('StayFlightHotelCta') &&
       !stripSrc.includes('naverNearbyStays') &&
       !stripSrc.includes('countPlaces') &&
@@ -1312,7 +1317,9 @@ async function main() {
   assert(edgeSrc.includes('MRT_STAY_GEO_SANITY_MAX_KM'), 'Edge geo-sanity distance cap');
   assert(edgeSrc.includes('filterMrtStaysByGeoSanity'), 'Edge listing applies geo-sanity');
   assert(
-    stripSrc.includes('filterMrtStaysByGeoSanity') && stripSrc.includes('collectMrtStayGeoSanityKeys'),
+    stripSrc.includes('selectDisplayedMrtStays') &&
+      distanceSrc.includes('filterMrtStaysByGeoSanity') &&
+      distanceSrc.includes('collectMrtStayGeoSanityKeys'),
     'GlobeStayStrip wires geo-sanity',
   );
   console.log('OK  stay distance + flight-hotel toolbar');

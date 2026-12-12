@@ -1,5 +1,5 @@
 /**
- * Mobile gallery — MOONi overview 4-line fold @390; desktop @1280 no toggle.
+ * Mobile gallery — MOONi overview stays expanded @390; desktop @1280 has no toggle.
  * Mock place_chat_intro only (no gemini-proxy).
  */
 import { test, expect } from '@playwright/test';
@@ -22,7 +22,6 @@ const FIXTURES = {
     mooni:
       '붉은 성벽으로 둘러싸인 모로코 마라케시는 천년의 역사가 살아 숨 쉬는 곳입니다.' +
       LONG_KO_SUFFIX.repeat(3),
-    expectToggle: true,
     expandLabels: { expand: '더 보기', collapse: '접기' },
     shotFolded: 'marrakech-390-folded.png',
     shotExpanded: 'marrakech-390-expanded.png',
@@ -34,7 +33,6 @@ const FIXTURES = {
     nameHint: '프라하',
     keys: ['프라하', '체코 프라하', 'Prague'],
     mooni: '프라하는 블타바 강과 구시가가 한눈에 들어오는 동유럽의 보석 같은 도시입니다.',
-    expectToggle: false,
     expandLabels: { expand: '더 보기', collapse: '접기' },
     shotFolded: 'prague-390-folded.png',
   },
@@ -48,7 +46,6 @@ const FIXTURES = {
       ' Old Town, Malá Strana, and Prague Castle layer Gothic, Baroque, and modern culture in one compact center.' +
       ' Seasonal markets, classical concerts, and beer gardens fill the evenings after museum mornings.',
     enIntro: true,
-    expectToggle: true,
     expandLabels: { expand: 'More', collapse: 'Less' },
     shotFolded: 'prague-en-390-folded.png',
     shotExpanded: 'prague-en-390-expanded.png',
@@ -152,22 +149,31 @@ async function openPlaceGallery(page, cfg) {
 
 async function overviewMetrics(page) {
   return page.evaluate(() => {
-    const clampHost = document.querySelector('[data-place-gallery-overview-clamp]');
-    const clampedEl = clampHost?.firstElementChild;
+    const overview = document.querySelector('[data-place-gallery-mobile-overview]');
+    const card = overview?.firstElementChild;
     const toggle = document.querySelector('[data-place-gallery-overview-toggle]');
-    const stories = document.querySelector('[data-visit-stories]');
-    const travelogue = document.querySelector('[data-place-editorial-travelogue]');
-    const grid = document.querySelector('[data-place-gallery-photo-grid]');
-    const next =
-      stories || travelogue || grid;
-    const viewportH = window.innerHeight;
+    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
+    const facts = [...document.querySelectorAll('button')].find((el) =>
+      (el.textContent || '').includes('현지 정보'),
+    );
+    const toolbarBox = toolbar?.getBoundingClientRect();
+    const factsBox = facts?.getBoundingClientRect();
+    const overlapsFacts = Boolean(
+      toolbarBox && factsBox
+      && toolbarBox.top < factsBox.bottom - 1
+      && toolbarBox.bottom > factsBox.top + 1
+      && toolbarBox.left < factsBox.right - 1
+      && toolbarBox.right > factsBox.left + 1,
+    );
+    const paddingRight = card ? Number.parseFloat(getComputedStyle(card).paddingRight) : 0;
     return {
-      hasClamp: Boolean(clampedEl?.classList.contains('line-clamp-3')),
-      toggleVisible: Boolean(toggle && toggle.offsetParent !== null),
-      overflow: clampedEl ? clampedEl.scrollHeight > clampedEl.clientHeight + 1 : false,
-      nextTop: next ? next.getBoundingClientRect().top : null,
-      viewportH,
-      fullTextInDom: clampHost ? (clampHost.innerText?.length || 0) > 0 : false,
+      hasToggle: Boolean(toggle),
+      hasClamp: Boolean(overview?.querySelector('.line-clamp-3')),
+      paddingRight,
+      overlapsFacts,
+      hasFacts: Boolean(facts),
+      hasToolbar: Boolean(toolbar),
+      fullTextInDom: overview ? (overview.innerText?.length || 0) > 0 : false,
     };
   });
 }
@@ -189,42 +195,22 @@ for (const [id, cfg] of Object.entries(FIXTURES)) {
       await mockIntroRoute(page, cfg.mooni, { enIntro: cfg.enIntro });
     });
 
-    test('390 — fold behaviour', async ({ page }) => {
+    test('390 — overview stays expanded and clears the floating menu', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openPlaceGallery(page, cfg);
 
-      const toggle = page.locator('[data-place-gallery-overview-toggle]');
-      if (cfg.expectToggle) {
-        await expect(toggle).toBeVisible({ timeout: 30_000 });
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await expect(toggle).toHaveText(cfg.expandLabels.expand);
+      await expect(page.locator('[data-place-gallery-overview-toggle]')).toHaveCount(0);
+      await expect(page.locator('[data-place-gallery-mobile-overview]')).toContainText(cfg.mooni.slice(0, 40));
 
-        const folded = await overviewMetrics(page);
-        expect(folded.hasClamp).toBe(true);
-        expect(folded.overflow).toBe(true);
-        expect(folded.nextTop).not.toBeNull();
-        expect(folded.nextTop).toBeLessThan(folded.viewportH);
+      const metrics = await overviewMetrics(page);
+      expect(metrics.hasToggle).toBe(false);
+      expect(metrics.hasClamp).toBe(false);
+      expect(metrics.fullTextInDom).toBe(true);
+      expect(metrics.hasToolbar).toBe(true);
+      expect(metrics.paddingRight).toBeGreaterThanOrEqual(56);
+      if (metrics.hasFacts) expect(metrics.overlapsFacts).toBe(false);
 
-        if (cfg.shotFolded) await saveShot(page, cfg.shotFolded);
-
-        await toggle.click();
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(toggle).toHaveText(cfg.expandLabels.collapse);
-
-        const expanded = await overviewMetrics(page);
-        expect(expanded.hasClamp).toBe(false);
-        expect(expanded.overflow).toBe(false);
-
-        if (cfg.shotExpanded) await saveShot(page, cfg.shotExpanded);
-
-        await toggle.click();
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      } else {
-        await expect(toggle).toHaveCount(0);
-        const metrics = await overviewMetrics(page);
-        expect(metrics.overflow).toBe(false);
-        if (cfg.shotFolded) await saveShot(page, cfg.shotFolded);
-      }
+      if (cfg.shotFolded) await saveShot(page, cfg.shotFolded);
     });
 
     if (cfg.shot1280) {

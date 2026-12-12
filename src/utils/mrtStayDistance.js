@@ -4,6 +4,9 @@
  */
 
 import {
+  collectMrtStayGeoSanityKeys,
+  filterMrtStaysByGeoSanity,
+  isMrtDomesticLocation,
   resolveKoStationAliasForLocation,
   universityAliasFromLocation,
   UNIVERSITY_CAMPUS_MAX_KM,
@@ -143,6 +146,20 @@ export function parseStayCoordPair(item) {
     if (hit) return hit;
   }
   return null;
+}
+
+/**
+ * Same list the stay modal sorts. Domestic rows outside the place are dropped
+ * before the booking-core minimum and the modal's lowest-price order.
+ */
+export function selectDisplayedMrtStays(items, location, label = '') {
+  const origin = resolveMrtStayOrigin(location, label);
+  const ranked = attachMrtStayDistances(items, origin);
+  if (!isMrtDomesticLocation(location)) return ranked;
+  return filterMrtStaysByGeoSanity(ranked, origin, {
+    isDomestic: true,
+    originKeys: collectMrtStayGeoSanityKeys(location),
+  });
 }
 
 /**

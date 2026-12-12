@@ -5,6 +5,7 @@ import { tripHasPersistedDialogue } from '../lib/tripChatUtils';
 import { reopenSavedPlaceLocation } from '../lib/placeRouteHydrate.js';
 import { getCategoryGlobeFaceView, GLOBE_FACE_FLY_MS, resolveCategoryFaceLegacyAltitude } from '../lib/globeCategoryFocus';
 import { OVERLAY_CLICK_GUARD_MS, isGlobeClickSuppressed, nextOverlayClickGuardUntil } from '../lib/globeOverlayClickGuard';
+import { syncLegacyGlobeRenderLoop } from '../lib/globeCoverRender.js';
 
 const GLOBE_CAMERA_CONFIG = {
   DEFAULT_ALT: 2.5,
@@ -274,10 +275,19 @@ const HomeGlobe = React.memo(forwardRef(({
   }, [pauseRender]);
 
   useEffect(() => {
-    if (globeEl.current) {
-      globeEl.current.controls().autoRotate = !pauseRender && !autoRotatePaused;
-      globeEl.current.controls().autoRotateSpeed = isZenMode ? 0.3 : GLOBE_CAMERA_CONFIG.AUTO_ROTATE_SPEED;
-      if (pauseRender && rotationTimer.current) clearTimeout(rotationTimer.current);
+    if (!globeEl.current) return;
+    syncLegacyGlobeRenderLoop(globeEl.current, pauseRender);
+    if (pauseRender) {
+      if (rotationTimer.current) clearTimeout(rotationTimer.current);
+      return;
+    }
+    try {
+      const controls = globeEl.current.controls?.();
+      if (!controls) return;
+      controls.autoRotate = !autoRotatePaused;
+      controls.autoRotateSpeed = isZenMode ? 0.3 : GLOBE_CAMERA_CONFIG.AUTO_ROTATE_SPEED;
+    } catch {
+      // Canvas controls attach after the first Globe commit.
     }
   }, [pauseRender, isZenMode, autoRotatePaused]);
 
