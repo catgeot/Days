@@ -1,23 +1,30 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { getPlannerFlightArrivalIata } from '../../../../utils/affiliate';
+import { useLightboxHistory } from '../../../../shared/useLightboxHistory.js';
 import TripcomFlightSearchModal from '../../modals/TripcomFlightSearchModal';
 import {
     buildTripcomPlannerFlightModalSrc,
     getTripcomFlightAdForModal,
     shouldUseTripcomFlightSearchModal,
 } from '../../common/partnerNavigation';
+import { restorePlaceOnepageGalleryScroll } from '../../common/placeOnepageLocalInfo.js';
 
 const TripcomFlightSearchContext = createContext(null);
 
 export function TripcomFlightSearchProvider({ children }) {
     const [modalState, setModalState] = useState(null);
+    const scrollLocationRef = useRef(null);
 
     const closeFlightSearch = useCallback(() => {
+        restorePlaceOnepageGalleryScroll(scrollLocationRef.current);
         setModalState(null);
     }, []);
 
+    useLightboxHistory(Boolean(modalState), closeFlightSearch, { always: true });
+
     const tryOpenFlightSearch = useCallback((location, options = {}) => {
         if (!location) return false;
+        scrollLocationRef.current = location;
 
         const iframeSrc = buildTripcomPlannerFlightModalSrc(location, options);
         const arrivalIata = getPlannerFlightArrivalIata(location, {

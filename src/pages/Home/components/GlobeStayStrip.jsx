@@ -1335,6 +1335,8 @@ export default function GlobeStayStrip({
   canPreviewFlightRoute: canPreviewFlightRouteProp = false,
   bookingPlacement = PLACE_BOOKING_PLACEMENTS.place_summary_modal,
   onExplicitClose = null,
+  mobilePortalZClass = 'z-[80]',
+  desktopPortalZClass = 'z-[61]',
 }) {
   const { t, i18n } = useTranslation();
   const isLg = useIsLg();
@@ -2115,7 +2117,7 @@ export default function GlobeStayStrip({
             aria-label={t('home.stayStrip.listRegionAria')}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
-            className="fixed z-[61] left-0 top-0 bottom-0 right-[calc(2rem+400px+0.75rem)] xl:right-[calc(2rem+440px+0.75rem)] flex flex-col overflow-hidden border-2 border-amber-200/35 bg-black shadow-[0_0_28px_rgba(251,191,36,0.16)]"
+            className={`fixed ${desktopPortalZClass} left-0 top-0 bottom-0 right-[calc(2rem+400px+0.75rem)] xl:right-[calc(2rem+440px+0.75rem)] flex flex-col overflow-hidden border-2 border-amber-200/35 bg-black shadow-[0_0_28px_rgba(251,191,36,0.16)]`}
           >
             <StayPanelHeader
               placeName={name}
@@ -2151,7 +2153,7 @@ export default function GlobeStayStrip({
             role="dialog"
             aria-modal="true"
             aria-label={t('home.stayStrip.listFullscreenAria')}
-            className="fixed inset-0 z-[80] flex flex-col bg-black"
+            className={`fixed inset-0 ${mobilePortalZClass} flex flex-col bg-black`}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
           >

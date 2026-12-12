@@ -57,12 +57,38 @@ test.beforeEach(async ({ page }) => {
   await mockStays(page);
 });
 
-test('stay link opens the stay window and restores gallery scroll', async ({ page }) => {
+async function assertOverviewClearsToolbar(page) {
+  const text = page.locator('[data-place-gallery-overview-clamp]');
+  const toolbar = page.getByTestId('place-floating-toolbar');
+  await expect(text).toBeVisible();
+  await expect(toolbar).toBeVisible();
+  const textBox = await text.boundingBox();
+  const toolbarBox = await toolbar.boundingBox();
+  expect(textBox).toBeTruthy();
+  expect(toolbarBox).toBeTruthy();
+  expect(textBox.x + textBox.width).toBeLessThanOrEqual(toolbarBox.x + 1);
+}
+
+test('booking core keeps three priced rows and the stay sheet on the place card', async ({ page }) => {
   await page.goto('/place/khao-lak?lang=ko', { waitUntil: 'domcontentloaded' });
-  const stay = page.getByTestId('place-onepage-local-stay');
-  await expect(stay).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: '머물 지역 숙소' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '동선 투어' })).toHaveCount(0);
+  await expect(page.getByTestId('place-onepage-local-stay')).toHaveCount(0);
+  await expect(page.getByTestId('place-onepage-local-tour')).toHaveCount(0);
+  await expect(page.getByTestId('place-booking-planner')).toBeVisible();
+  const stay = page.getByTestId('place-booking-stay');
+  const tour = page.getByTestId('place-booking-tour');
+  const flight = page.getByTestId('place-booking-flight');
+  await expect(stay).toBeVisible();
+  await expect(tour).toBeVisible();
+  await expect(flight).toBeVisible();
+  for (const row of [stay, tour, flight]) {
+    const arrows = ((await row.innerText()).match(/[›>＞]/g) || []);
+    expect(arrows).toEqual(['›']);
+  }
   await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
-    const row = document.querySelector('[data-testid="place-onepage-local-stay"]');
+    const row = document.querySelector('[data-testid="place-booking-stay"]');
     if (!row) return;
     const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
     el.scrollTop = Math.max(240, top - 80);
@@ -71,17 +97,30 @@ test('stay link opens the stay window and restores gallery scroll', async ({ pag
   expect(before).toBeGreaterThan(80);
   await stay.click();
   await expect(page.getByRole('dialog', { name: '숙소 전체 목록' })).toBeVisible({ timeout: 60_000 });
+  await expect(page).toHaveURL(/\/place\/khao-lak/);
   const opens = await page.evaluate(() =>
     (window.__gateoGaEvents || []).filter(
-      (event) => event.name === 'service_modal_open' && event.params?.from === 'local_info',
+      (event) => event.name === 'service_modal_open' && event.params?.from === 'section',
     ),
   );
   expect(opens).toHaveLength(1);
   await page.getByRole('button', { name: '숙소 목록 닫기' }).click();
   await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/place\/khao-lak/);
   await expect.poll(async () => Math.abs((await galleryScrollTop(page)) - before), {
     timeout: 8_000,
   }).toBeLessThan(80);
+});
+
+test('prague overview text clears the floating toolbar when folded and open', async ({ page }) => {
+  await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-overview-toolbar-inset="1"]')).toBeVisible({ timeout: 60_000 });
+  await assertOverviewClearsToolbar(page);
+  const toggle = page.locator('[data-place-gallery-overview-toggle]');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await assertOverviewClearsToolbar(page);
 });
 
 test('event card opens the festival sheet and restores gallery scroll', async ({ page }) => {
@@ -110,7 +149,7 @@ test('event card opens the festival sheet and restores gallery scroll', async ({
   }).toBeLessThan(80);
 });
 
-test('one share control, one share_click, and a pickup booking_click', async ({ page }) => {
+test('one share control, one share_click, and the tour sheet stays on the place', async ({ page }) => {
   await page.goto('/place/khao-lak?lang=ko', { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('toolbar')).toHaveCount(1);
@@ -131,19 +170,11 @@ test('one share control, one share_click, and a pickup booking_click', async ({ 
   expect(share.params?.surface).toBe('place');
   expect(share.params?.method).toBe('share');
 
-  const pickup = page.getByTestId('place-onepage-local-pickup');
-  await expect(pickup).toBeVisible();
-  await expect(pickup).toHaveAttribute('target', '_blank');
-  await expect(pickup).toHaveAttribute('rel', 'sponsored noopener noreferrer');
-  await pickup.click();
-  const booking = await page.evaluate(() =>
-    (window.__gateoGaEvents || []).find(
-      (event) =>
-        event.name === 'booking_click'
-        && event.params?.placement === 'place_onepage_section'
-        && event.params?.service === 'pickup',
-    ),
-  );
-  expect(booking).toBeTruthy();
+  await expect(page.getByTestId('place-onepage-local-pickup')).toHaveCount(0);
+  await page.getByTestId('place-booking-tour').click();
+  await expect(page.getByRole('dialog', { name: '투어 전체 목록' })).toBeVisible({ timeout: 60_000 });
+  await expect(page).toHaveURL(/\/place\/khao-lak/);
+  await page.goBack();
+  await expect(page.getByRole('dialog', { name: '투어 전체 목록' })).toBeHidden({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/place\/khao-lak/);
 });

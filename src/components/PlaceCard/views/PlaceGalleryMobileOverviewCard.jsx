@@ -9,6 +9,8 @@ import {
   resolveGalleryOverviewLocaleNotices,
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
+import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags';
+
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
  */
@@ -34,12 +36,14 @@ export default function PlaceGalleryMobileOverviewCard({
     fixedOverview,
   });
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
+  const toolbarInset = isGateoFloatingToolbarEnabled();
 
   return (
     <div
+      data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
-      }`}
+      } ${toolbarInset ? 'max-lg:pr-14' : ''}`}
     >
       <PlaceMonthlyReasonBox location={location} />
       <PlaceGalleryLocaleNoticeChips

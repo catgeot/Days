@@ -3,12 +3,13 @@ import { useVisitStoriesConsumer } from '../hooks/VisitStoriesContext.jsx';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryFactsAndStories from './PlaceGalleryFactsAndStories';
 import PlaceWorldEventsSection from './PlaceWorldEventsSection';
-import PlaceEditorialTravelogueCard from './PlaceEditorialTravelogueCard';
+import { PlaceEditorialTravelogueCardView } from './PlaceEditorialTravelogueCard';
 import PlaceScenicGateway from './PlaceScenicGateway';
 import PlaceCrossLinksSection from './PlaceCrossLinksSection';
 import PlaceBookingCore from './PlaceBookingCore';
 import PlaceMoreFold, { PlaceOnepageModeLinks } from './PlaceMoreFold';
-import { computeGalleryFactsAndStoriesVisibility } from './placeGalleryFactsAndStoriesVisibility.js';
+import { usePlaceEditorialTravelogues } from '../hooks/usePlaceEditorialTravelogues';
+import { computePlaceGalleryPhotoGridReady } from './placeGalleryPhotoGridGate.js';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { verifiedFactSlots } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import { mobileLandscapeChromeHidden } from './mobilePlaceHeaderInset';
@@ -19,20 +20,25 @@ function PlaceOnepageGalleryMobileBody({
   mountBooking,
   showOverview,
   overview,
-  hero,
   photoGrid,
   crosslinkWorldEventsRail,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
   const stories = useVisitStoriesConsumer();
-  const { showStoriesLoadingShell } = computeGalleryFactsAndStoriesVisibility({
+  const travelogue = usePlaceEditorialTravelogues(location);
+  const photoGridReady = computePlaceGalleryPhotoGridReady({
+    mountInGallery: true,
     hasFacts: filled.length > 0,
     stories: stories.stories,
     isLoading: stories.isLoading,
     reviewsLoading: stories.reviewsLoading,
     reviewCount: stories.reviewCount,
     reviewsCountHint: stories.reviewsCountHint,
+    travelogueEnabled: travelogue.enabled,
+    travelogueLoading: travelogue.isLoading,
+    travelogueItemCount: travelogue.items.length,
+    travelogueCountHint: travelogue.travelogueCountHint,
   });
   const slug = String(location?.slug || '').trim().toLowerCase();
 
@@ -43,12 +49,13 @@ function PlaceOnepageGalleryMobileBody({
           {overview}
         </div>
       ) : null}
-      {hero ? (
-        <div className={`mb-4 ${mobileLandscapeChromeHidden}`} data-testid="place-onepage-hero">
-          {hero}
-        </div>
-      ) : null}
       <PlaceGalleryFactsAndStories location={location} />
+      <PlaceEditorialTravelogueCardView
+        enabled={travelogue.enabled}
+        items={travelogue.items}
+        isLoading={travelogue.isLoading}
+        travelogueCountHint={travelogue.travelogueCountHint}
+      />
       {!crosslinkWorldEventsRail ? (
         <PlaceWorldEventsSection
           location={location}
@@ -59,11 +66,10 @@ function PlaceOnepageGalleryMobileBody({
       {mountBooking ? <PlaceBookingCore location={location} setMediaMode={setMediaMode} /> : null}
       <PlaceMoreFold slug={slug}>
         <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
-        <PlaceEditorialTravelogueCard location={location} />
         <PlaceScenicGateway location={location} variant="dark" />
         <PlaceCrossLinksSection location={location} variant="dark" />
       </PlaceMoreFold>
-      {typeof photoGrid === 'function' ? photoGrid(!showStoriesLoadingShell) : null}
+      {typeof photoGrid === 'function' ? photoGrid(photoGridReady) : null}
     </>
   );
 }

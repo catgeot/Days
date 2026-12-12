@@ -50,19 +50,19 @@ export function placeBookingStayRowLabel({
   minSalePrice = null,
   formatPrice = (n) => Number(n).toLocaleString('ko-KR'),
 } = {}) {
-  if (hasGuidance) return '숙소 안내 ›';
+  if (hasGuidance) return '숙소 안내';
   const n = Number(minSalePrice);
   if (Number.isFinite(n) && n > 0) {
-    return `숙소 · 1박 ~${formatPrice(n)}원부터 (2인 최저가) ›`;
+    return `숙소 · 1박 ~${formatPrice(n)}원부터 (2인 최저가)`;
   }
-  return '요금 보기 ›';
+  return '요금 보기';
 }
 
 /** @param {string | null | undefined} originIata */
 export function placeBookingFlightRowLabel(originIata) {
   const code = String(originIata || '').trim().toUpperCase();
-  if (/^[A-Z]{3}$/.test(code)) return `항공 · ${code} 출발 ›`;
-  return '항공 · 출발지 선택 ›';
+  if (/^[A-Z]{3}$/.test(code)) return `항공 · ${code} 출발`;
+  return '항공 · 출발지 선택';
 }
 
-export const PLACE_BOOKING_TOUR_ROW_LABEL = '투어 ›';
+export const PLACE_BOOKING_TOUR_ROW_LABEL = '투어';

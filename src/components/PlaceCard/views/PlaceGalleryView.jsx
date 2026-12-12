@@ -1661,21 +1661,6 @@ const PlaceGalleryView = React.memo(({
                     showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
                   />
                 )}
-                hero={images[0] ? (
-                  <GalleryGridTile
-                    img={images[0]}
-                    index={0}
-                    eager
-                    showPhotoCredit={galleryPhotoCreditFlagOn}
-                    photoCreditLocation={location}
-                    photoCreditLocale={locale}
-                    onPainted={onTilePainted}
-                    onOpen={() => openGalleryTile(images[0])}
-                    onManage={galleryManageEnabled ? openManageSheet : undefined}
-                    enableLongPress={Boolean(isTouchDevice && galleryManageEnabled)}
-                    onBroken={handleDropBrokenImage}
-                  />
-                ) : null}
                 photoGrid={(photoGridReady) => {
                   const rest = images.slice(1);
                   return (
