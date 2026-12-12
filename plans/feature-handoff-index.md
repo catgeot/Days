@@ -14,6 +14,26 @@
 
 ## 활성 목록
 
+### 장소 카드 원페이지 — PR-4
+
+| | |
+|--|--|
+| **상태** | **#4 갤러리 구역·예약 핵심** · `5b36b0d3f` · PR [#1082](https://github.com/catgeot/Days/pull/1082) · 병합 전 |
+| **브랜치** | `cursor/place-onepage-pr4-fa18` |
+| **플래그** | `VITE_GATEO_PLACE_ONEPAGE` 프로덕션 기본 OFF. Preview 빌드는 켜진다 |
+| **플랜** | 별도 플랜 없음 |
+| **일지** | [`2026-12-12-project-log.md`](./2026-12-12-project-log.md) |
+| **금지** | `vercel.json` · `VITE_GATEO_PLACE_DESKTOP_LEFT_INFO` 켜기 · 1280 오른쪽 리뷰·기행문을 왼쪽으로 옮기기 · 가격 하드코딩 · 새 모달·새 예약 홈 |
+
+**다음 제시어**
+
+```
+장소 카드 #5, 현지 정보 줄 연결
+@plans/feature-handoff-index.md
+@plans/2026-12-12-project-log.md
+@plans/docs-on-main-workflow.md
+```
+
 ### 탐색 검색 — 수원 화성 구문
 
 | | |
