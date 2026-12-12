@@ -152,7 +152,13 @@ test('VITE_GATEO_LIGHTBOX_HISTORY defaults on and turns off for 0/false/off', ()
   }
 });
 
-test('open pushes one same-URL entry and keeps router idx/key/usr', () => {
+function flushMicrotasks() {
+  return new Promise((resolve) => {
+    queueMicrotask(resolve);
+  });
+}
+
+test('open pushes one same-URL entry and keeps router idx/key/usr', async () => {
   const fake = createFakeWindow();
   const session = createLightboxHistorySession(fake.win, {
     enabled: true,
@@ -167,6 +173,7 @@ test('open pushes one same-URL entry and keeps router idx/key/usr', () => {
   assert.equal(top.key, 'place');
   assert.equal(top.usr.tab, 'gallery');
   session.dispose();
+  await flushMicrotasks();
   assert.equal(fake.stack.length, 1);
   assert.equal(fake.stack[0][LIGHTBOX_HISTORY_KEY], undefined);
 });
@@ -195,7 +202,7 @@ test('browser back closes the lightbox and does not pop the page or notify the r
   assert.equal(closes, 1);
 });
 
-test('explicit close history.back is swallowed so the router stays put', () => {
+test('explicit close history.back is swallowed so the router stays put', async () => {
   const fake = createFakeWindow();
   let routerPops = 0;
   let closes = 0;
@@ -210,6 +217,7 @@ test('explicit close history.back is swallowed so the router stays put', () => {
   });
   session.open();
   session.dispose();
+  await flushMicrotasks();
   assert.equal(closes, 0);
   assert.equal(routerPops, 0);
   assert.equal(fake.stack.length, 1);
@@ -251,7 +259,7 @@ test('disabled flag does not push or back', () => {
   assert.equal(closes, 0);
 });
 
-test('strict-mode remount leaves a single entry and does not close on the queued back', () => {
+test('strict-mode remount leaves a single entry and does not close on the queued back', async () => {
   const fake = createFakeWindow();
   fake.setAsyncBack(true);
   const closes = [];
@@ -270,18 +278,19 @@ test('strict-mode remount leaves a single entry and does not close on the queued
     },
   });
   second.open();
-  assert.equal(fake.stack.length, 3);
+  await flushMicrotasks();
   fake.flush();
   assert.equal(closes.length, 0);
   assert.equal(fake.stack.length, 2);
   assert.equal(fake.stack[1][LIGHTBOX_HISTORY_KEY], true);
   second.dispose();
+  await flushMicrotasks();
   fake.flush();
   assert.equal(fake.stack.length, 1);
   assert.equal(closes.length, 0);
 });
 
-test('swallow listener is removed when history.back never fires popstate', () => {
+test('swallow listener is removed when history.back never fires popstate', async () => {
   const fake = createFakeWindow();
   fake.setSilentBack(true);
   let routerPops = 0;
@@ -295,6 +304,7 @@ test('swallow listener is removed when history.back never fires popstate', () =>
   });
   session.open();
   session.dispose();
+  await flushMicrotasks();
   fake.advance(LIGHTBOX_HISTORY_SWALLOW_MS - 1);
   fake.dispatchPop();
   assert.equal(routerPops, 0);
@@ -312,6 +322,7 @@ test('swallow listener is removed when history.back never fires popstate', () =>
   });
   lateSession.open();
   lateSession.dispose();
+  await flushMicrotasks();
   late.advance(LIGHTBOX_HISTORY_SWALLOW_MS);
   late.setSilentBack(false);
   late.win.history.back();

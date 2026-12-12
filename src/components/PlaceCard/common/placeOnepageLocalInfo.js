@@ -11,6 +11,7 @@ import {
 } from '../../../shared/gateoFeatureFlags.js';
 import {
   armPlaceOnepageGalleryScrollRestore,
+  readPlaceOnepageGalleryScrollRestore,
   snapshotGalleryScrollForPlaceBack,
   snapshotScrollBeforeOverlay,
 } from './placeScrollMemory.js';
@@ -24,14 +25,40 @@ export function placeOnepageLinksActive() {
  * Gallery scroll latch used by the booking core. No new storage.
  * @param {object | null | undefined} location
  */
+function placeOnepageScrollKey(location) {
+  return String(location?.slug || location?.id || location?.name || '').trim();
+}
+
 export function rememberPlaceOnepageScroll(location) {
-  const key = String(location?.slug || location?.id || location?.name || '').trim();
+  const key = placeOnepageScrollKey(location);
   if (!key || typeof document === 'undefined') return 0;
   const top = snapshotGalleryScrollForPlaceBack(key);
   const el = document.querySelector('[data-place-gallery-scroll]');
   if (el) snapshotScrollBeforeOverlay(`gallery:${key}`, el, key);
   armPlaceOnepageGalleryScrollRestore(key, top);
   return top;
+}
+
+/** Re-apply the latched gallery scroll after a sheet closes on top of the place card. */
+export function restorePlaceOnepageGalleryScroll(location) {
+  const key = placeOnepageScrollKey(location);
+  const top = readPlaceOnepageGalleryScrollRestore(key);
+  if (!key || top <= 0 || typeof document === 'undefined') return;
+  const apply = () => {
+    const el = document.querySelector('[data-place-gallery-scroll]');
+    if (!el || Math.abs(el.scrollTop - top) <= 1) return;
+    el.scrollTop = top;
+  };
+  apply();
+  let frames = 0;
+  const tick = () => {
+    apply();
+    frames += 1;
+    if (frames < 6) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.setTimeout(apply, 80);
+  window.setTimeout(apply, 240);
 }
 
 function normalizeHttpUrl(value) {

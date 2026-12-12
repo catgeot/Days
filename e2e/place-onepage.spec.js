@@ -103,6 +103,102 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('place onepage', () => {
+  test('representative photo is absent and the photo grid stays', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('place-onepage-hero')).toHaveCount(0);
+    await expect(page.locator('[data-place-gallery-photo-grid] .columns-2').first()).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('place-onepage-hero')).toHaveCount(0);
+    await expect(page.locator('[data-place-gallery-photo-grid] .columns-2').first()).toBeVisible();
+  });
+
+  test('a travelogue stays in the mobile flow outside 더 보기', async ({ page }) => {
+    await page.route('**/rest/v1/reports**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([{
+          id: 'tg-iguazu',
+          title: '이구아수 물안개',
+          dek: 'GATEO 기행문',
+          date: '2026-10-01',
+          location: '이구아수 폭포',
+          images: [],
+          created_at: '2026-10-01T00:00:00.000Z',
+          user_id: null,
+          is_editorial: true,
+          slug: 'iguazu-falls-note',
+          status: 'published',
+          place_slug: 'iguazu-falls',
+          is_public: true,
+          is_deleted: false,
+        }]),
+      });
+    });
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('[data-place-travelogue-card]');
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await expect(card).toContainText('GATEO 기행문');
+    await expect(card).toContainText('이구아수 물안개');
+    const fold = page.getByTestId('place-more-fold');
+    await expect(fold).toHaveAttribute('data-place-more-fold', 'closed');
+    await expect(fold.locator('[data-place-travelogue-card]')).toHaveCount(0);
+  });
+
+  test('stay back gesture closes the sheet and keeps the place card', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    const stay = page.getByTestId('place-booking-stay');
+    await expect(stay).toBeVisible({ timeout: 60_000 });
+    await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
+      const row = document.querySelector('[data-testid="place-booking-stay"]');
+      if (!row) return;
+      const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+      el.scrollTop = Math.max(240, top - 80);
+    });
+    const before = await galleryScrollTop(page);
+    expect(before).toBeGreaterThan(80);
+    await stay.click();
+    const dialog = page.getByRole('dialog', { name: '숙소 전체 목록' });
+    await expect(dialog).toBeVisible({ timeout: 60_000 });
+    await expect(page).toHaveURL(/\/place\/iguazu-falls/);
+    await page.goBack();
+    await expect(dialog).toBeHidden({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/place\/iguazu-falls/);
+    await expect(page).not.toHaveURL(/\/$|open=stay/);
+    await expect(page.getByTestId('place-booking-core')).toBeVisible();
+    await expect.poll(async () => Math.abs((await galleryScrollTop(page)) - before), {
+      timeout: 8_000,
+    }).toBeLessThan(80);
+  });
+
+  test('flight back gesture closes the search sheet and keeps the place card', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-flight')).toBeVisible({ timeout: 60_000 });
+    await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
+      const row = document.querySelector('[data-testid="place-booking-flight"]');
+      if (!row) return;
+      const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+      el.scrollTop = Math.max(240, top - 80);
+    });
+    const before = await galleryScrollTop(page);
+    expect(before).toBeGreaterThan(80);
+    await page.getByTestId('place-booking-flight').click();
+    const dialog = page.getByRole('dialog', { name: /Trip\.com 항공권 검색/ });
+    await expect(dialog).toBeVisible({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/place\/iguazu-falls/);
+    await page.goBack();
+    await expect(dialog).toBeHidden({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/place\/iguazu-falls/);
+    await expect(page.getByTestId('place-booking-core')).toBeVisible();
+    await expect.poll(async () => Math.abs((await galleryScrollTop(page)) - before), {
+      timeout: 8_000,
+    }).toBeLessThan(80);
+  });
+
   test('stay modal date change survives reload', async ({ page }) => {
     const checkIn = await addDaysFromToday(page, 12);
     const checkOut = await addDaysFromToday(page, 15);
