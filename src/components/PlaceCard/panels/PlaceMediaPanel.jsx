@@ -104,6 +104,7 @@ const PlaceMediaPanel = React.memo(({
                 handleRetryLoad={galleryData.handleRetryLoad}
                 mobileSecondaryNav={mobileSecondaryNav}
                 isGalleryPanelActive={mediaMode === 'GALLERY'}
+                setMediaMode={setMediaMode}
             />
         </div>
 

@@ -28,6 +28,7 @@ export default function GalleryInfoOverviewScrollContent({
   fixedOverview,
   overviewKeywords,
   includeLeftLocalInfo,
+  hideOverviewRails = false,
 }) {
   const { t } = useTranslation();
   const { isLg } = usePlaceDesktopLeftInfoLayout();
@@ -139,13 +140,15 @@ export default function GalleryInfoOverviewScrollContent({
         ) : null}
       </div>
 
-      {restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}
+      {hideOverviewRails || restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}
 
+      {hideOverviewRails ? null : (
       <PlaceCrossLinksSection
         location={selectedPlace}
         variant="dark"
         bucketFilter="festivalsCollections"
       />
+      )}
 
       {overviewKeywords.length > 0 && (
         <div className="flex flex-wrap gap-2 border-t border-white/5 pt-4">

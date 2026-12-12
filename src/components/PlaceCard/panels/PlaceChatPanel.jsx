@@ -53,6 +53,11 @@ import {
   isGateoFloatingToolbarEnabled,
   isGateoPlaceWorldEventsTabEnabled,
 } from '../../../shared/gateoFeatureFlags';
+import { usePlaceBookingCoreInView, usePlaceOnepageLayout } from '../common/placeOnepageLayout';
+import PlaceBookingCore from '../common/PlaceBookingCore';
+import PlaceMoreFold, { PlaceOnepageModeLinks } from '../common/PlaceMoreFold';
+import PlaceScenicGateway from '../common/PlaceScenicGateway';
+import { trackBookingShortcutClick } from '../../../shared/analytics/placeOnepageEvents';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
 import { getWorldEventsForSlug } from '../../../utils/worldEvents';
@@ -113,6 +118,9 @@ const PlaceChatPanel = React.memo(({
     .trim()
     .toLowerCase();
   const floatingToolbarOn = isGateoFloatingToolbarEnabled();
+  const { enabled: onepageEnabled, mountBookingInLeft } = usePlaceOnepageLayout();
+  const showBookingShortcut = onepageEnabled && plannerNavEligible && mediaMode !== 'PLANNER';
+  const bookingCoreInView = usePlaceBookingCoreInView(showBookingShortcut);
   const showWorldEventsTab =
     isGateoPlaceWorldEventsTabEnabled() &&
     placeSlugKey &&
@@ -387,6 +395,37 @@ const PlaceChatPanel = React.memo(({
                         <ImageIcon className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:scale-110 transition-transform"/>
                         <span className="text-xs font-bold">{t('place.nav.galleryBack')}</span>
                     </button>
+                 ) : showBookingShortcut ? (
+                    <button
+                        type="button"
+                        data-testid="place-booking-shortcut"
+                        data-booking-shortcut-dim={bookingCoreInView ? 'true' : 'false'}
+                        aria-label="예약 영역으로 이동"
+                        onClick={() => {
+                          if (bookingCoreInView) return;
+                          const target = document.getElementById('place-booking-core');
+                          if (!target) return;
+                          const scroller = target.closest('[data-place-gallery-scroll], [data-place-overview-scroll]');
+                          const max = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
+                          const scrollDepth = scroller && max > 0
+                            ? Math.round((scroller.scrollTop / max) * 100)
+                            : 0;
+                          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                          target.scrollIntoView({
+                            behavior: reduced ? 'auto' : 'smooth',
+                            block: 'start',
+                          });
+                          trackBookingShortcutClick({
+                            slug: placeSlugKey,
+                            viewport: window.innerWidth,
+                            scrollDepth,
+                          });
+                        }}
+                        className={`px-2.5 py-1.5 md:px-4 md:py-2 rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-500 hover:to-blue-400 text-white shadow-lg shadow-blue-900/30 transition-all flex items-center gap-1.5 group border border-blue-400/30 shrink-0 ${bookingCoreInView ? 'opacity-40' : ''}`}
+                    >
+                        <Briefcase className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:scale-110 transition-transform"/>
+                        <span className="text-xs font-bold whitespace-nowrap">예약 ↓</span>
+                    </button>
                  ) : (
                     <button
                         onClick={() => setMediaMode('PLANNER')}
@@ -401,6 +440,7 @@ const PlaceChatPanel = React.memo(({
          </div>
 
          {/* Row 2: 데스크톱만 고정 — 모바일 2행은 미디어 패널 스크롤 안으로 이동 */}
+         {!onepageEnabled ? (
          <div className="hidden lg:flex w-full shrink-0 flex-col">
            <PlaceMobileSecondaryNav
              placement="header"
@@ -412,6 +452,7 @@ const PlaceChatPanel = React.memo(({
              showWorldEventsTab={showWorldEventsTab}
            />
          </div>
+         ) : null}
       </div>
 
       {/* Body — gallery: fill leftover height; related chips stay above MOONi */}
@@ -445,6 +486,8 @@ const PlaceChatPanel = React.memo(({
                         : 'min-h-0 flex-1 gap-4 px-6 pt-6 pb-3'
                 }`}
             >
+                {mountBookingInLeft ? null : (
+                  <>
                 {showWorldEventsTab && mediaMode !== 'WORLD_EVENTS' ? (
                   <PlaceWorldEventsChatPreview
                     location={location}
@@ -461,6 +504,8 @@ const PlaceChatPanel = React.memo(({
                     className="shrink-0"
                   />
                 ) : null}
+                  </>
+                )}
                 {activeInfo.mode === 'VIDEO' ? (
                     <VideoInfoView
                         videoData={activeInfo}
@@ -474,6 +519,37 @@ const PlaceChatPanel = React.memo(({
                         relatedPlaces={relatedPlaces}
                         onRelatedClick={handleRelatedClick}
                         isMooniChatOpen={isMooniChatOpen}
+                        hideOverviewRails={mountBookingInLeft}
+                        onepageTail={mountBookingInLeft ? (
+                          <>
+                            {showWorldEventsTab && mediaMode !== 'WORLD_EVENTS' ? (
+                              <PlaceWorldEventsChatPreview
+                                location={location}
+                                onViewAllTab={() => setMediaMode('WORLD_EVENTS')}
+                              />
+                            ) : !showWorldEventsTab && showWorldEventsSection ? (
+                              <PlaceWorldEventsSection location={location} variant="dark" className="shrink-0" />
+                            ) : null}
+                            {crosslinkEventsInGalleryInfo ? (
+                              <PlaceCrossLinksSection
+                                location={location}
+                                variant="dark"
+                                bucketFilter="eventsOnly"
+                                className="shrink-0"
+                              />
+                            ) : null}
+                            <PlaceBookingCore location={location} setMediaMode={setMediaMode} />
+                            <PlaceMoreFold slug={placeSlugKey}>
+                              <PlaceScenicGateway location={location} variant="dark" />
+                              <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
+                              <PlaceCrossLinksSection
+                                location={location}
+                                variant="dark"
+                                bucketFilter="festivalsCollections"
+                              />
+                            </PlaceMoreFold>
+                          </>
+                        ) : null}
                     />
                 )}
             </div>

@@ -30,7 +30,8 @@ import GlobeTourStrip from './GlobeTourStrip.jsx';
 import PlaceWorldEventsSection from '../../../components/PlaceCard/common/PlaceWorldEventsSection.jsx';
 import PlaceCrossLinksSection from '../../../components/PlaceCard/common/PlaceCrossLinksSection.jsx';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../lib/placeCrosslinkRollout.js';
-import { isPlaceServiceModalOpenEligible } from '../lib/placeServiceModalDeeplink.js';
+import { isPlaceServiceModalOpenEligible, readPlaceServiceModalSummaryRequest } from '../lib/placeServiceModalDeeplink.js';
+import { PLACE_BOOKING_PLACEMENTS } from '../../../shared/analytics/placeBookingClick.js';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import { buildServiceModalOpenEvent } from '../../../shared/serviceRegion/serviceRegionSearchModel.js';
 
@@ -424,6 +425,12 @@ export default function HomePlaceCardSummary({
     handleSelectOrigin(browserOriginSuggestion.iata);
   };
 
+  const fromOnepage = readPlaceServiceModalSummaryRequest()?.from === 'onepage';
+  const bookingPlacement = fromOnepage
+    ? PLACE_BOOKING_PLACEMENTS.place_onepage_modal
+    : PLACE_BOOKING_PLACEMENTS.place_summary_modal;
+  const onExplicitClose = fromOnepage ? () => props.onClose?.() : null;
+
   return (
     <GlobeStayStrip
       location={location}
@@ -434,6 +441,8 @@ export default function HomePlaceCardSummary({
       essentialGuide={essentialGuide}
       flightOriginIata={selectedOriginIata}
       canPreviewFlightRoute={hasFlightRoute}
+      bookingPlacement={bookingPlacement}
+      onExplicitClose={onExplicitClose}
     >
       {({ toggle, mobilePanel, expanded: stayExpanded, close: closeStay }) => (
         <GlobeTourStrip
@@ -442,6 +451,8 @@ export default function HomePlaceCardSummary({
           openSignal={openTourSignal + deeplinkTourOpenSignal}
           onSwitchToStay={handleSwitchToStay}
           onExpandedChange={handleTourExpandedChange}
+          bookingPlacement={bookingPlacement}
+          onExplicitClose={onExplicitClose}
         >
           {({ tourTab, close: closeTour, expanded: tourExpanded }) => {
             const dismissSidePanels = () => {

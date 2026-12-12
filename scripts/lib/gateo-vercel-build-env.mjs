@@ -73,6 +73,22 @@ export function placeBookingClickBuildFlag(env = process.env) {
 }
 
 /**
+ * `VITE_GATEO_PLACE_ONEPAGE` baked value.
+ * Preview builds are on. Production stays off even if the var is `1`.
+ * Local and e2e can set `1`. Explicit `0` / `false` / `off` stays off.
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {'1' | ''}
+ */
+export function placeOnepageBuildFlag(env = process.env) {
+  const explicit = String(env.VITE_GATEO_PLACE_ONEPAGE || '').trim().toLowerCase();
+  if (explicit === '0' || explicit === 'false' || explicit === 'off') return '';
+  if (env.VERCEL_ENV === 'production') return '';
+  if (env.VERCEL_ENV === 'preview') return '1';
+  if (explicit === '1' || explicit === 'true' || explicit === 'yes') return '1';
+  return '';
+}
+
+/**
  * `VITE_GATEO_FLOATING_TOOLBAR` baked value.
  * Preview builds are on. Production stays off even if the var is `1`.
  * Local and e2e can set `1`. Explicit `0` / `false` / `off` stays off.

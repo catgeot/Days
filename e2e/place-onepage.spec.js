@@ -1,0 +1,203 @@
+/**
+ * VITE_GATEO_PLACE_ONEPAGE=1 — booking core, shortcut, scroll restore, GA.
+ *
+ * npx playwright test -c playwright.config.place-onepage.js
+ */
+import { test, expect } from '@playwright/test';
+import { MRT_STAY_IGUAZU_CONTRACT_FIXTURE } from './fixtures/mrtStayIguazuContract.fixture.mjs';
+
+async function mockStays(page) {
+  const { items, usedKeyword, region, totalCount } = MRT_STAY_IGUAZU_CONTRACT_FIXTURE;
+  await page.route('**/functions/v1/fetch-mrt-stays', async (route) => {
+    const body = route.request().postDataJSON?.() || {};
+    if (body.geocodeItems) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, items: body.geocodeItems }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        usedKeyword: usedKeyword || '이구아수 폭포',
+        region: region || { regionId: 9001 },
+        totalCount: totalCount ?? items.length,
+        items,
+      }),
+    });
+  });
+  await page.route('**/*myrealtrip.com/**', (route) => route.abort());
+  await page.route('**/*getyourguide.com/**', (route) => route.abort());
+}
+
+function toDisplayLabel(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd));
+  if (!m) return ymd;
+  return `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}`;
+}
+
+async function addDaysFromToday(page, offsetDays) {
+  return page.evaluate((days) => {
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' });
+    const base = new Date();
+    base.setDate(base.getDate() + days);
+    return fmt.format(base);
+  }, offsetDays);
+}
+
+async function openStayFromBookingCore(page, slug) {
+  await page.goto(`/place/${slug}?lang=ko`, { waitUntil: 'domcontentloaded' });
+  const stay = page.getByTestId('place-booking-stay');
+  await expect(stay).toBeVisible({ timeout: 60_000 });
+  await stay.click();
+  await expect(page.getByRole('dialog', { name: '숙소 전체 목록' })).toBeVisible({ timeout: 60_000 });
+}
+
+async function pickStayDates(page, checkInYmd, checkOutYmd) {
+  await page.getByRole('button', { name: '체크인·체크아웃 날짜 선택' }).click();
+  const dialog = page.getByRole('dialog', { name: '숙소 일정 선택' });
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
+
+  const pickDay = async (ymd) => {
+    const day = Number(String(ymd).slice(8, 10));
+    const buttons = dialog.getByRole('button').filter({ hasText: new RegExp(`^${day}$`) });
+    const count = await buttons.count();
+    for (let i = 0; i < count; i += 1) {
+      const btn = buttons.nth(i);
+      if (await btn.isEnabled()) {
+        await btn.click();
+        return;
+      }
+    }
+    throw new Error(`could not pick day ${day} for ${ymd}`);
+  };
+
+  await pickDay(checkInYmd);
+  await pickDay(checkOutYmd);
+  const apply = dialog.getByRole('button', { name: '변경하기' });
+  await expect(apply).toBeEnabled({ timeout: 15_000 });
+  await apply.click();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
+}
+
+async function readStayDateLabels(page) {
+  const bar = page.getByRole('button', { name: '체크인·체크아웃 날짜 선택' });
+  const text = await bar.innerText();
+  return text.match(/\d{4}\.\d{1,2}\.\d{1,2}/g) || [];
+}
+
+async function galleryScrollTop(page) {
+  return page.locator('[data-place-gallery-scroll]').evaluate((el) => el.scrollTop);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__gateoGaEvents = [];
+  });
+  await mockStays(page);
+  page.on('popup', (popup) => popup.close().catch(() => {}));
+});
+
+test.describe('place onepage', () => {
+  test('stay modal date change survives reload', async ({ page }) => {
+    const checkIn = await addDaysFromToday(page, 12);
+    const checkOut = await addDaysFromToday(page, 15);
+    await openStayFromBookingCore(page, 'iguazu-falls');
+    await pickStayDates(page, checkIn, checkOut);
+    const beforeReload = await readStayDateLabels(page);
+    expect(beforeReload).toEqual([toDisplayLabel(checkIn), toDisplayLabel(checkOut)]);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openStayFromBookingCore(page, 'iguazu-falls');
+    expect(await readStayDateLabels(page)).toEqual(beforeReload);
+  });
+
+  test('navigating to another place keeps stay dates', async ({ page }) => {
+    const checkIn = await addDaysFromToday(page, 10);
+    const checkOut = await addDaysFromToday(page, 13);
+    await openStayFromBookingCore(page, 'iguazu-falls');
+    await pickStayDates(page, checkIn, checkOut);
+    const labelsA = await readStayDateLabels(page);
+
+    await page.goto('/place/khao-lak?open=stay&lang=ko', { waitUntil: 'domcontentloaded' });
+    const stayList = page.getByRole('dialog', { name: '숙소 전체 목록' });
+    await expect(stayList).toBeVisible({ timeout: 60_000 });
+    expect(await readStayDateLabels(page)).toEqual(labelsA);
+  });
+
+  test('scroll stays put until 예약 ↓ is pressed', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    const scroller = page.locator('[data-place-gallery-scroll]');
+    await scroller.evaluate((el) => {
+      el.scrollTop = 180;
+    });
+    const before = await galleryScrollTop(page);
+    await page.waitForTimeout(600);
+    const after = await galleryScrollTop(page);
+    expect(after).toBe(before);
+    await expect(page.getByTestId('place-booking-shortcut')).toBeVisible();
+  });
+
+  test('closing the stay modal restores gallery scroll', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    const stay = page.getByTestId('place-booking-stay');
+    await expect(stay).toBeVisible({ timeout: 60_000 });
+    await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
+      const row = document.querySelector('[data-testid="place-booking-stay"]');
+      if (!row) return;
+      const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+      el.scrollTop = Math.max(240, top - 80);
+    });
+    const before = await galleryScrollTop(page);
+    expect(before).toBeGreaterThan(80);
+    await stay.click();
+    await expect(page.getByRole('dialog', { name: '숙소 전체 목록' })).toBeVisible({ timeout: 60_000 });
+    await page.getByRole('button', { name: '숙소 목록 닫기' }).click();
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(async () => Math.abs((await galleryScrollTop(page)) - before), {
+      timeout: 8_000,
+    }).toBeLessThan(80);
+  });
+
+  test('a city with no events hides the events section', async ({ page }) => {
+    await page.goto('/place/cairo?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('이 도시의 행사')).toHaveCount(0);
+  });
+
+  test('shortcut and partner clicks land in __gateoGaEvents', async ({ page }) => {
+    await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    await page.evaluate(() => {
+      const scroller = document.querySelector('[data-place-gallery-scroll]');
+      const core = document.getElementById('place-booking-core');
+      if (!scroller || !core) return;
+      const top = core.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = top + core.getBoundingClientRect().height + 120;
+    });
+    await expect(page.getByTestId('place-booking-shortcut')).toHaveAttribute('data-booking-shortcut-dim', 'false');
+    await page.getByTestId('place-booking-shortcut').click();
+    await expect.poll(async () => page.evaluate(() => (
+      window.__gateoGaEvents || []
+    ).some((event) => event.name === 'booking_shortcut_click'))).toBe(true);
+
+    await page.getByTestId('place-booking-stay').click();
+    const dialog = page.getByRole('dialog', { name: '숙소 전체 목록' });
+    await expect(dialog).toBeVisible({ timeout: 60_000 });
+    const partner = dialog.locator('a[data-partner-booking-handoff="cta"]').first();
+    await expect(partner).toBeVisible({ timeout: 30_000 });
+    await partner.click();
+    const events = await page.evaluate(() => window.__gateoGaEvents || []);
+    expect(events.some((event) => event.name === 'booking_shortcut_click')).toBe(true);
+    expect(events.some((event) => (
+      event.name === 'booking_click'
+      && String(event.params?.placement || '').startsWith('place_onepage_')
+    ))).toBe(true);
+    expect(events.some((event) => event.name === 'booking_outbound_click')).toBe(false);
+  });
+});

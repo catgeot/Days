@@ -143,7 +143,8 @@ test('QA paths wire TourCardBookingLink and Klook planner transfer tracking', ()
   assert.match(mrtWidget, /trackPlaceBookingClick\(/);
   assert.match(mrtWidget, /service: 'tour'/);
   const globeTour = read('src/pages/Home/components/GlobeTourStrip.jsx');
-  assert.match(globeTour, /partnerBookingPlacement=\{PLACE_BOOKING_PLACEMENTS\.place_summary_modal\}/);
+  assert.match(globeTour, /bookingPlacement = PLACE_BOOKING_PLACEMENTS\.place_summary_modal/);
+  assert.match(globeTour, /partnerBookingPlacement=\{bookingPlacement\}/);
   const klookCar = read('src/components/PlaceCard/tabs/planner/components/KlookCarBannerWidget.jsx');
   assert.match(klookCar, /trackPlaceBookingClick\(/);
   assert.match(klookCar, /provider: 'klook'/);

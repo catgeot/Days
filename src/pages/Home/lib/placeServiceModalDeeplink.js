@@ -116,13 +116,15 @@ function placePathname(pathname) {
   return path || '/';
 }
 
-export function rememberPlaceServiceModalSummary(slug, service, pathname, historyIdx) {
+export function rememberPlaceServiceModalSummary(slug, service, pathname, historyIdx, from = null) {
   const idx = Number(historyIdx);
+  const fromRef = typeof from === 'string' && from ? from : null;
   serviceModalSummaryRequest = {
     slug: String(slug || '').trim().toLowerCase(),
     service: service === 'stay' ? 'stay' : 'tour',
     pathname: placePathname(pathname) || null,
     historyIdx: Number.isInteger(idx) ? idx : null,
+    from: fromRef,
   };
 }
 

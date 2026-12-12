@@ -24,6 +24,8 @@ import {
   peekArmedGalleryBackScroll,
   peekGalleryScrollForPlaceBack,
   placeGalleryScrollToRestore,
+  readPlaceOnepageGalleryScrollRestore,
+  disarmPlaceOnepageGalleryScrollRestore,
   rememberPlaceGalleryScroll,
   scheduleOneGalleryScrollRealignAfterImages,
   snapshotScrollBeforeOverlay,
@@ -57,6 +59,8 @@ import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
+import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
+import PlaceOnepageGalleryMobile from '../common/PlaceOnepageGalleryMobile';
 import {
   readPlaceMonthlyPickKey,
   resolvePlaceMonthlyPick,
@@ -408,6 +412,7 @@ const PlaceGalleryView = React.memo(({
   handleRetryLoad,
   mobileSecondaryNav = null,
   isGalleryPanelActive = true,
+  setMediaMode,
 }) => {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -599,12 +604,37 @@ const PlaceGalleryView = React.memo(({
   ]);
 
   useLayoutEffect(() => {
+    const top = readPlaceOnepageGalleryScrollRestore(galleryPlaceKey);
+    if (top <= 0) return undefined;
+    const el = scrollContainerRef.current;
+    if (el) el.style.overflowAnchor = 'none';
+    applyGalleryScrollRestore(top);
+    const stopRealign = el
+      ? scheduleOneGalleryScrollRealignAfterImages(el, top)
+      : () => {};
+    // Disarm only if this gallery stays mounted. Opening the stay/tour summary
+    // unmounts the card first, and that cleanup keeps the latch for the remount.
+    const timer = window.setTimeout(() => {
+      if (scrollContainerRef.current?.isConnected) disarmPlaceOnepageGalleryScrollRestore();
+    }, 1000);
+    return () => {
+      window.clearTimeout(timer);
+      stopRealign();
+    };
+  }, [galleryPlaceKey, applyGalleryScrollRestore]);
+
+  useLayoutEffect(() => {
     const el = scrollContainerRef.current;
     const gridPending = readGalleryAttributionReturnState();
     const gridScrollPending =
       gridPending?.context === 'gallery-grid' &&
       gridPending.placeKey === galleryPlaceKey &&
       Number(gridPending.galleryScrollTop) > 0;
+
+    if (readPlaceOnepageGalleryScrollRestore(galleryPlaceKey) > 0) {
+      pendingPlaceScrollResetRef.current = false;
+      return undefined;
+    }
 
     const restore = placeGalleryScrollToRestore(galleryPlaceKey, navigationTypeRef.current);
     if (restore > 0) {
@@ -806,6 +836,22 @@ const PlaceGalleryView = React.memo(({
   }, []);
 
   const galleryManageEnabled = Boolean(handleHideGalleryImage);
+
+  const openGalleryTile = useCallback((img) => {
+    suppressOpenClickRef.current = true;
+    clearPlaceGalleryScrollBack(galleryPlaceKey);
+    popBackRealignTargetRef.current = 0;
+    popBackRealignScheduledRef.current = false;
+    snapshotScrollBeforeOverlay(
+      galleryOverlayKey,
+      scrollContainerRef.current,
+      galleryPlaceKey,
+    );
+    setSelectedImg(img);
+    window.requestAnimationFrame(() => {
+      suppressOpenClickRef.current = false;
+    });
+  }, [galleryOverlayKey, galleryPlaceKey, setSelectedImg]);
 
   const closeManageSheet = useCallback(() => {
     setManageTarget(null);
@@ -1087,6 +1133,8 @@ const PlaceGalleryView = React.memo(({
   );
   const hasPlaceOverview = Boolean(curationOverview || fixedOverview);
   const { mountInGallery, isLg } = usePlaceDesktopLeftInfoLayout();
+  const { enabled: onepageEnabled, mountBookingInGallery } = usePlaceOnepageLayout();
+  const onepageMobile = onepageEnabled && !isLg;
 
   const photoCaption = useMemo(
     () => (selectedImg ? resolveGalleryPhotoNoteText(selectedImg) : ''),
@@ -1576,11 +1624,11 @@ const PlaceGalleryView = React.memo(({
             </div>
           ) : null}
 
-          {mobileSecondaryNav && (
+          {mobileSecondaryNav && !onepageEnabled ? (
             <div className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}>
               {mobileSecondaryNav}
             </div>
-          )}
+          ) : null}
 
           {!isLg ? (
             <div
@@ -1592,7 +1640,146 @@ const PlaceGalleryView = React.memo(({
           ) : null}
 
           <div className="px-6 landscape-phone:px-3">
-            {showMobileGalleryOverview && (
+            {onepageMobile ? (
+              <PlaceOnepageGalleryMobile
+                location={location}
+                setMediaMode={setMediaMode}
+                mountBooking={mountBookingInGallery}
+                showOverview={showMobileGalleryOverview}
+                crosslinkWorldEventsRail={crosslinkWorldEventsRail}
+                overview={(
+                  <PlaceGalleryMobileOverviewCard
+                    location={location}
+                    locale={locale}
+                    overviewQuery={overviewQuery}
+                    curationOverview={curationOverview}
+                    fixedOverview={fixedOverview}
+                    showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
+                  />
+                )}
+                hero={images[0] ? (
+                  <GalleryGridTile
+                    img={images[0]}
+                    index={0}
+                    eager
+                    showPhotoCredit={galleryPhotoCreditFlagOn}
+                    photoCreditLocation={location}
+                    photoCreditLocale={locale}
+                    onPainted={onTilePainted}
+                    onOpen={() => openGalleryTile(images[0])}
+                    onManage={galleryManageEnabled ? openManageSheet : undefined}
+                    enableLongPress={Boolean(isTouchDevice && galleryManageEnabled)}
+                    onBroken={handleDropBrokenImage}
+                  />
+                ) : null}
+                photoGrid={(photoGridReady) => {
+                  const rest = images.slice(1);
+                  return (
+                    <div
+                      className="relative mt-4 landscape-phone:mt-0 lg:mt-0"
+                      data-place-gallery-photo-grid=""
+                    >
+                      {photoGridReady && showLoadingChrome ? <GalleryLoadingChrome /> : null}
+                      {!photoGridReady ? (
+                        <div
+                          aria-hidden
+                          data-place-gallery-photo-grid-scroll-reserve=""
+                          className={PHOTO_GRID_PRE_READY_SCROLL_RESERVE_CLASS}
+                        />
+                      ) : (
+                        <div className="columns-2 gap-4 space-y-4">
+                          {showInitialSkeleton ? (
+                            [...Array(GALLERY_INITIAL_SKELETON_COUNT)].map((_, i) => (
+                              <div
+                                key={i}
+                                className={GALLERY_SKELETON_TILE_CLASS}
+                                style={{ animationDelay: `${i * 90}ms` }}
+                              />
+                            ))
+                          ) : (
+                            rest.map((img, i) => (
+                              <GalleryGridTile
+                                key={img.id || i}
+                                img={img}
+                                index={i + 1}
+                                eager={i < 3}
+                                showPhotoCredit={galleryPhotoCreditFlagOn}
+                                photoCreditLocation={location}
+                                photoCreditLocale={locale}
+                                onPainted={onTilePainted}
+                                onOpen={() => openGalleryTile(img)}
+                                onManage={galleryManageEnabled ? openManageSheet : undefined}
+                                enableLongPress={Boolean(isTouchDevice && galleryManageEnabled)}
+                                onBroken={handleDropBrokenImage}
+                              />
+                            ))
+                          )}
+                        </div>
+                      )}
+                      {photoGridReady && (showRefreshButton || gallerySourcesAttribution) ? (
+                        <div className="mt-8 mb-2 flex flex-col items-center gap-1.5">
+                          {showRefreshButton ? (
+                            <button
+                              type="button"
+                              onClick={onRefreshClick}
+                              disabled={isRefreshing || refreshCooldownLeft > 0}
+                              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/45 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium"
+                              title={
+                                isRefreshing
+                                  ? t('place.gallery.refreshLoadingTitle')
+                                  : refreshCooldownLeft > 0
+                                    ? t('place.gallery.refreshCooldownTitle', { seconds: refreshCooldownLeft })
+                                    : t('place.gallery.refreshTitle')
+                              }
+                            >
+                              <RefreshCw
+                                size={14}
+                                className={
+                                  isRefreshing
+                                    ? 'animate-spin'
+                                    : refreshCooldownLeft > 0
+                                      ? ''
+                                      : 'group-hover:rotate-180 transition-transform duration-500'
+                                }
+                              />
+                              {isRefreshing
+                                ? t('place.gallery.refreshLoading')
+                                : refreshCooldownLeft > 0
+                                  ? t('place.gallery.refreshCooldown', { seconds: refreshCooldownLeft })
+                                  : t('place.gallery.refreshMore')}
+                            </button>
+                          ) : null}
+                          {gallerySourcesAttribution ? (
+                            <p data-gallery-photo-credit="" className="text-[10px] text-white/25">
+                              {gallerySourcesAttribution}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {photoGridReady && images.length === 0 && !showInitialSkeleton && !isPaintPending ? (
+                        <div className="w-full h-[300px] flex flex-col items-center justify-center text-white/20 gap-4">
+                          <ImageIcon size={48} />
+                          <p className="text-sm text-center px-6">
+                            {loadFailed ? t('place.gallery.networkError') : t('place.gallery.empty')}
+                          </p>
+                          {loadFailed && handleRetryLoad ? (
+                            <button
+                              type="button"
+                              onClick={handleRetryLoad}
+                              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-white/70 hover:bg-blue-500/10 hover:text-blue-300/90 hover:border-blue-500/30 transition-all duration-300 text-xs font-medium"
+                            >
+                              <RefreshCw size={14} />
+                              {t('place.gallery.retry')}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                }}
+              />
+            ) : null}
+            {!onepageMobile && showMobileGalleryOverview && (
               <div
                 className={`lg:hidden mb-4 ${mobileLandscapeChromeHidden}`}
                 data-place-gallery-mobile-overview=""
@@ -1608,6 +1795,8 @@ const PlaceGalleryView = React.memo(({
               </div>
             )}
 
+            {!onepageMobile ? (
+            <>
             <PlaceScenicGateway
               location={location}
               variant="dark"
@@ -1753,6 +1942,8 @@ const PlaceGalleryView = React.memo(({
                 )}
               />
             </VisitStoriesProvider>
+            </>
+            ) : null}
             </div>
           <div
             aria-hidden

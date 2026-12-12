@@ -13,6 +13,8 @@ export function resetPlaceGalleryScrollMemoryForTests() {
   backTops.clear();
   backRestoreLive.clear();
   overlayScrollByKey.clear();
+  onepageGalleryScrollRestoreKey = '';
+  onepageGalleryScrollRestoreTop = 0;
 }
 
 function isGalleryScrollAtTop(el) {
@@ -161,15 +163,45 @@ function readGalleryScrollForBackSnapshot(el, placeKey) {
   return Math.max(live, remembered, attr);
 }
 
+/**
+ * Onepage stay/tour summary unmounts the gallery without a router POP.
+ * Latch reuses the back snapshot so the remount (including StrictMode's second mount) can restore it.
+ */
+let onepageGalleryScrollRestoreKey = '';
+let onepageGalleryScrollRestoreTop = 0;
+
+export function armPlaceOnepageGalleryScrollRestore(placeKey, top) {
+  const id = String(placeKey || '').trim();
+  const n = Number(top);
+  if (!id || !Number.isFinite(n) || n <= 0) {
+    onepageGalleryScrollRestoreKey = '';
+    onepageGalleryScrollRestoreTop = 0;
+    return;
+  }
+  onepageGalleryScrollRestoreKey = id;
+  onepageGalleryScrollRestoreTop = n;
+}
+
+export function readPlaceOnepageGalleryScrollRestore(placeKey) {
+  const id = String(placeKey || '').trim();
+  if (!id || onepageGalleryScrollRestoreKey !== id) return 0;
+  return onepageGalleryScrollRestoreTop;
+}
+
+export function disarmPlaceOnepageGalleryScrollRestore() {
+  onepageGalleryScrollRestoreKey = '';
+  onepageGalleryScrollRestoreTop = 0;
+}
+
 /** Before in-app route push to reviews — so browser Back restores gallery scroll. */
 export function snapshotGalleryScrollForPlaceBack(placeKey) {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined') return 0;
   const id = String(placeKey || '').trim();
-  if (!id) return;
+  if (!id) return 0;
   const el = document.querySelector('[data-place-gallery-scroll]');
-  if (!el) return;
+  if (!el) return 0;
   const n = readGalleryScrollForBackSnapshot(el, id);
-  if (!Number.isFinite(n) || n <= 0) return;
+  if (!Number.isFinite(n) || n <= 0) return 0;
   backTops.set(id, n);
   backRestoreLive.set(id, true);
   try {
@@ -178,6 +210,7 @@ export function snapshotGalleryScrollForPlaceBack(placeKey) {
   } catch {
     /* private mode */
   }
+  return n;
 }
 
 /**
