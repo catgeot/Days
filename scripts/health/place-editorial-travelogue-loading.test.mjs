@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { placeReviewCardsBuildFlag } from '../lib/gateo-vercel-build-env.mjs';
+import {
+  placeReviewCardsBuildFlag,
+  placeTravelogueCardBuildFlag,
+} from '../lib/gateo-vercel-build-env.mjs';
+import { editorialQueryPlaceSlug } from '../../src/utils/placeEditorialTravelogue.js';
+import { resolvePlaceTargetFromSlug } from '../../src/pages/Home/lib/placeRouteHydrate.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -14,6 +19,17 @@ test('place-review-cards e2e build mirrors production flags (review cards on, de
   assert.match(cfg, /VITE_GATEO_PLACE_REVIEW_CARDS=1/);
   assert.match(cfg, /VITE_GATEO_PLACE_TRAVELOGUE_CARD=1/);
   assert.equal(placeReviewCardsBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(placeTravelogueCardBuildFlag({ VERCEL_ENV: 'preview' }), '1');
+  assert.equal(placeTravelogueCardBuildFlag({ VERCEL_ENV: 'production' }), '1');
+});
+
+test('editorial place slugs for prague seoul busan khao-lak match reports.place_slug', () => {
+  for (const slug of ['prague', 'seoul', 'busan', 'khao-lak']) {
+    const target = resolvePlaceTargetFromSlug(slug, { savedTrips: [], category: 'paradise' });
+    assert.ok(target, `resolvePlaceTargetFromSlug(${slug})`);
+    assert.equal(String(target.slug).toLowerCase(), slug, `location.slug for ${slug}`);
+    assert.equal(editorialQueryPlaceSlug(target), slug, `editorialQueryPlaceSlug for ${slug}`);
+  }
 });
 
 test('editorial travelogue card does not wait on visit-stories loading', () => {

@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { placeReviewCardsBuildFlag } from '../lib/gateo-vercel-build-env.mjs';
+import {
+  placeReviewCardsBuildFlag,
+  placeTravelogueCardBuildFlag,
+} from '../lib/gateo-vercel-build-env.mjs';
 import {
   GATEO_ENV_FLAG_NAMES,
   isGateoPlaceReviewCardsEnabled,
@@ -36,6 +39,36 @@ test('vite bakes the place review cards flag from placeReviewCardsBuildFlag', ()
   const vite = readFileSync(join(root, 'vite.config.js'), 'utf8');
   assert.match(vite, /placeReviewCardsBuildFlag/);
   assert.match(vite, /import\.meta\.env\.VITE_GATEO_PLACE_REVIEW_CARDS/);
+});
+
+test('place travelogue card default on for Vercel production/preview; local off unless explicit 1', () => {
+  assert.equal(placeTravelogueCardBuildFlag({}), '');
+  assert.equal(
+    placeTravelogueCardBuildFlag({ VITE_GATEO_PLACE_TRAVELOGUE_CARD: '1', VERCEL_ENV: 'production' }),
+    '1',
+  );
+  assert.equal(placeTravelogueCardBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(
+    placeTravelogueCardBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_TRAVELOGUE_CARD: '0' }),
+    '',
+  );
+  assert.equal(
+    placeTravelogueCardBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_TRAVELOGUE_CARD: 'false' }),
+    '',
+  );
+  assert.equal(placeTravelogueCardBuildFlag({ VERCEL_ENV: 'preview' }), '1');
+  assert.equal(
+    placeTravelogueCardBuildFlag({ VERCEL_ENV: 'preview', VITE_GATEO_PLACE_TRAVELOGUE_CARD: '0' }),
+    '',
+  );
+  assert.equal(placeTravelogueCardBuildFlag({ VITE_GATEO_PLACE_TRAVELOGUE_CARD: '1' }), '1');
+  assert.equal(placeTravelogueCardBuildFlag({ VITE_GATEO_PLACE_TRAVELOGUE_CARD: 'false' }), '');
+});
+
+test('vite bakes the place travelogue card flag from placeTravelogueCardBuildFlag', () => {
+  const vite = readFileSync(join(root, 'vite.config.js'), 'utf8');
+  assert.match(vite, /placeTravelogueCardBuildFlag/);
+  assert.match(vite, /import\.meta\.env\.VITE_GATEO_PLACE_TRAVELOGUE_CARD/);
 });
 
 test('horizontal story cards reuse the warehouse photo fallback and do not scroll the page', () => {
