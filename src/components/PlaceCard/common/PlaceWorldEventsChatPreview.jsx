@@ -9,6 +9,11 @@ import {
   getWorldEventTitle,
   getWorldEventsForSlug,
 } from '../../../utils/worldEvents';
+import {
+  placeOnepageEventDetailHref,
+  placeOnepageLinksActive,
+  rememberPlaceOnepageScroll,
+} from './placeOnepageLocalInfo.js';
 
 const PREVIEW_LIMIT = 3;
 
@@ -46,9 +51,19 @@ export default function PlaceWorldEventsChatPreview({ location, onViewAllTab, cl
           const title = getWorldEventTitle(event, locale);
           const dateLabel = formatWorldEventDateRange(event, locale);
           const { eventDetailHref } = tripWindowPresetsFromEvent(event);
+          const linksActive = placeOnepageLinksActive();
+          const detailHref = linksActive ? placeOnepageEventDetailHref(event) : eventDetailHref;
           return (
             <li key={event.id} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
-              <Link to={eventDetailHref} className="block text-sm font-bold text-white hover:text-amber-100">
+              <Link
+                to={detailHref}
+                data-testid="place-world-event-card"
+                className="block text-sm font-bold text-white hover:text-amber-100"
+                onClick={(clickEvent) => {
+                  clickEvent.stopPropagation();
+                  if (linksActive) rememberPlaceOnepageScroll(location);
+                }}
+              >
                 {title}
               </Link>
               {dateLabel ? (

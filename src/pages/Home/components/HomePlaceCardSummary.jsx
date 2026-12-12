@@ -425,11 +425,12 @@ export default function HomePlaceCardSummary({
     handleSelectOrigin(browserOriginSuggestion.iata);
   };
 
-  const fromOnepage = readPlaceServiceModalSummaryRequest()?.from === 'onepage';
-  const bookingPlacement = fromOnepage
+  const summaryFrom = readPlaceServiceModalSummaryRequest()?.from;
+  const fromPlacePage = summaryFrom === 'onepage' || summaryFrom === 'local_info';
+  const bookingPlacement = fromPlacePage
     ? PLACE_BOOKING_PLACEMENTS.place_onepage_modal
     : PLACE_BOOKING_PLACEMENTS.place_summary_modal;
-  const onExplicitClose = fromOnepage ? () => props.onClose?.() : null;
+  const onExplicitClose = fromPlacePage ? () => props.onClose?.() : null;
 
   return (
     <GlobeStayStrip

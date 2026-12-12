@@ -11,10 +11,10 @@ import { buildServiceModalOpenEvent } from '../../../shared/serviceRegion/servic
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import { markPlaceOnepageSectionModalTracked } from '../../../shared/analytics/placeOnepageEvents.js';
 import {
-  snapshotGalleryScrollForPlaceBack,
-  snapshotScrollBeforeOverlay,
-  armPlaceOnepageGalleryScrollRestore,
-} from './placeScrollMemory.js';
+  placeOnepageLinksActive,
+  rememberPlaceOnepageScroll,
+  resolvePlaceOnepageLocalInfoLinks,
+} from './placeOnepageLocalInfo.js';
 import { TripcomFlightSearchProvider, useTryOpenTripcomFlightSearch } from '../tabs/planner/TripcomFlightSearchContext.jsx';
 import {
   minPositiveSalePrice,
@@ -23,23 +23,17 @@ import {
   PLACE_BOOKING_TOUR_ROW_LABEL,
   resolvePlaceBookingStayQuery,
 } from './placeBookingStayLabel.js';
+import {
+  inferPartnerProviderFromUrl,
+  PLACE_BOOKING_PLACEMENTS,
+  trackPlaceBookingClick,
+} from '../../../shared/analytics/placeBookingClick.js';
 
 const ROW_CLASS =
   'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-left text-sm font-semibold text-white';
 
-function galleryScrollKey(location) {
-  return location?.slug || location?.id || location?.name || '';
-}
-
 function rememberGalleryScroll(location) {
-  const key = galleryScrollKey(location);
-  if (!key) return;
-  const top = snapshotGalleryScrollForPlaceBack(key);
-  if (typeof document !== 'undefined') {
-    const el = document.querySelector('[data-place-gallery-scroll]');
-    if (el) snapshotScrollBeforeOverlay(`gallery:${key}`, el, key);
-  }
-  armPlaceOnepageGalleryScrollRestore(key, top);
+  rememberPlaceOnepageScroll(location);
 }
 
 function PlaceBookingCoreBody({ location, setMediaMode }) {
@@ -126,6 +120,24 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
     if (!opened) setMediaMode?.('PLANNER');
   };
 
+  const linksActive = placeOnepageLinksActive();
+  const localInfo = linksActive
+    ? resolvePlaceOnepageLocalInfoLinks(location)
+    : { links: [], showRow: false };
+
+  const openLocalInfo = (link) => {
+    if (!slug || (link?.service !== 'stay' && link?.service !== 'tour')) return;
+    rememberGalleryScroll(location);
+    const event = buildServiceModalOpenEvent({
+      service: link.service,
+      from: 'local_info',
+      slug,
+    });
+    markPlaceOnepageSectionModalTracked();
+    trackEvent(event.name, event.params);
+    navigate(link.href);
+  };
+
   return (
     <section
       id="place-booking-core"
@@ -172,29 +184,89 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
         <span aria-hidden className="text-white/50">›</span>
       </button>
 
-      <div className="grid gap-2 pt-1">
-        <button type="button" className={ROW_CLASS} onClick={() => openService('stay', false)}>
-          <span className="flex min-w-0 items-center gap-2">
-            <Car size={16} className="shrink-0 text-white/70" aria-hidden />
-            공항→시내 픽업
-          </span>
-          <span aria-hidden className="text-white/50">›</span>
-        </button>
-        <button type="button" className={ROW_CLASS} onClick={() => openService('stay', false)}>
-          <span className="flex min-w-0 items-center gap-2">
-            <BedDouble size={16} className="shrink-0 text-white/70" aria-hidden />
-            머물 지역 숙소
-          </span>
-          <span aria-hidden className="text-white/50">›</span>
-        </button>
-        <button type="button" className={ROW_CLASS} onClick={() => openService('tour', false)}>
-          <span className="flex min-w-0 items-center gap-2">
-            <Map size={16} className="shrink-0 text-white/70" aria-hidden />
-            동선 투어
-          </span>
-          <span aria-hidden className="text-white/50">›</span>
-        </button>
-      </div>
+      {linksActive ? (
+        localInfo.showRow ? (
+          <div className="grid gap-2 pt-1" data-testid="place-onepage-local-info">
+            {localInfo.links.map((link) =>
+              link.id === 'pickup' ? (
+                <a
+                  key="pickup"
+                  href={link.href}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-testid="place-onepage-local-pickup"
+                  data-airport-pickup-row=""
+                  data-airport-pickup-partner={link.row?.partner || ''}
+                  className={ROW_CLASS}
+                  onClick={() => {
+                    trackPlaceBookingClick({
+                      placeSlug: slug,
+                      service: 'pickup',
+                      provider: inferPartnerProviderFromUrl(link.href),
+                      placement: PLACE_BOOKING_PLACEMENTS.place_onepage_section,
+                      url: link.href,
+                    });
+                  }}
+                >
+                  <span className="flex min-w-0 flex-col items-start">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Car size={16} className="shrink-0 text-white/70" aria-hidden />
+                      공항→시내 픽업
+                    </span>
+                    <span className="text-[11px] font-semibold text-white/70">
+                      {link.row?.partner === 'mrt' ? '마이리얼트립에서 보기' : 'Trip.com에서 보기'}
+                      {' · 제휴광고'}
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-white/50">›</span>
+                </a>
+              ) : (
+                <button
+                  key={link.id}
+                  type="button"
+                  data-testid={link.id === 'stay' ? 'place-onepage-local-stay' : 'place-onepage-local-tour'}
+                  className={ROW_CLASS}
+                  onClick={() => openLocalInfo(link)}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {link.id === 'stay' ? (
+                      <BedDouble size={16} className="shrink-0 text-white/70" aria-hidden />
+                    ) : (
+                      <Map size={16} className="shrink-0 text-white/70" aria-hidden />
+                    )}
+                    {link.id === 'stay' ? '머물 지역 숙소' : '동선 투어'}
+                  </span>
+                  <span aria-hidden className="text-white/50">›</span>
+                </button>
+              ),
+            )}
+          </div>
+        ) : null
+      ) : (
+        <div className="grid gap-2 pt-1">
+          <button type="button" className={ROW_CLASS} onClick={() => openService('stay', false)}>
+            <span className="flex min-w-0 items-center gap-2">
+              <Car size={16} className="shrink-0 text-white/70" aria-hidden />
+              공항→시내 픽업
+            </span>
+            <span aria-hidden className="text-white/50">›</span>
+          </button>
+          <button type="button" className={ROW_CLASS} onClick={() => openService('stay', false)}>
+            <span className="flex min-w-0 items-center gap-2">
+              <BedDouble size={16} className="shrink-0 text-white/70" aria-hidden />
+              머물 지역 숙소
+            </span>
+            <span aria-hidden className="text-white/50">›</span>
+          </button>
+          <button type="button" className={ROW_CLASS} onClick={() => openService('tour', false)}>
+            <span className="flex min-w-0 items-center gap-2">
+              <Map size={16} className="shrink-0 text-white/70" aria-hidden />
+              동선 투어
+            </span>
+            <span aria-hidden className="text-white/50">›</span>
+          </button>
+        </div>
+      )}
 
       <button
         type="button"

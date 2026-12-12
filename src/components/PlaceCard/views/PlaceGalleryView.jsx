@@ -1612,17 +1612,21 @@ const PlaceGalleryView = React.memo(({
             }`}
           >
 
-          {isGateoShareToFriendEnabled() && !isGateoFloatingToolbarEnabled() ? (
-            <div className={`px-6 pb-1 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}>
-              <ShareToFriendButton
-                surface="place"
-                itemId={getPlaceUrlParam(location)}
-                title={location?.name || ''}
-                tone="dark"
-                className="max-w-full"
-              />
-            </div>
-          ) : null}
+          {onepageEnabled && isGateoFloatingToolbarEnabled()
+            ? null
+            : isGateoShareToFriendEnabled() && !isGateoFloatingToolbarEnabled()
+              ? (
+                <div className={`px-6 pb-1 landscape-phone:px-3 ${mobileLandscapeChromeHidden}`}>
+                  <ShareToFriendButton
+                    surface="place"
+                    itemId={getPlaceUrlParam(location)}
+                    title={location?.name || ''}
+                    tone="dark"
+                    className="max-w-full"
+                  />
+                </div>
+              )
+              : null}
 
           {mobileSecondaryNav && !onepageEnabled ? (
             <div className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}>

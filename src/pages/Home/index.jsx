@@ -831,11 +831,13 @@ function Home() {
     globeRef.current?.wakeAfterOverlay?.();
     if (claimPlaceServiceModalDeeplinkEmit(consumeKey)) {
       const fromOnepage = pendingOpen.ref === 'onepage';
-      const alreadyTracked = fromOnepage && consumePlaceOnepageSectionModalTracked();
+      const fromLocalInfo = pendingOpen.ref === 'local_info';
+      const alreadyTracked =
+        (fromOnepage || fromLocalInfo) && consumePlaceOnepageSectionModalTracked();
       if (!alreadyTracked) {
         const ga = buildServiceModalOpenEvent({
           service: pendingOpen.service,
-          from: fromOnepage ? 'section' : 'deeplink',
+          from: fromLocalInfo ? 'local_info' : fromOnepage ? 'section' : 'deeplink',
           ref: pendingOpen.ref,
           slug: pendingOpen.slug,
         });
