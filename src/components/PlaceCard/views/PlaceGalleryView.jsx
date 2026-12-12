@@ -58,6 +58,7 @@ import { resolveGalleryOverviewLocaleNotices } from '../common/galleryOverviewLo
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
+import { openPlacePlanner } from '../common/placePlannerLaunch.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import PlaceOnepageGalleryMobile from '../common/PlaceOnepageGalleryMobile';
@@ -1810,6 +1811,7 @@ const PlaceGalleryView = React.memo(({
               <PlaceGalleryScrollEditorialColumn
                 location={location}
                 mountInGallery={mountInGallery}
+                onOpenPlanner={() => openPlacePlanner(location, setMediaMode)}
                 photoGrid={(photoGridReady) => (
                   <div
                     className={`relative ${hasPlaceOverview ? 'mt-4' : 'mt-12'} landscape-phone:mt-0 lg:mt-0`}

@@ -16,6 +16,7 @@ export default function PlaceGalleryFactsAndStories({
   className = '',
   sectionClassName = '',
   wrapperClassName = '',
+  onOpenPlanner,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
@@ -37,13 +38,15 @@ export default function PlaceGalleryFactsAndStories({
       reviewsCountHint,
     });
 
-  if (!shouldRender) return null;
+  if (!shouldRender && !onOpenPlanner && !location) return null;
 
   const sections = (
     <>
-      {hasFacts ? (
-        <PlaceVerifiedFacts location={location} className={sectionClassName} />
-      ) : null}
+      <PlaceVerifiedFacts
+        location={location}
+        className={sectionClassName}
+        onOpenPlanner={onOpenPlanner}
+      />
       {showStoriesBlock ? (
         <PlaceVisitStories
           location={location}

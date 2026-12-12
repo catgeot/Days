@@ -42,6 +42,7 @@ import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import RelatedTravelSpots from '../RelatedTravelSpots';
 import TravelAgencyDirectory from '../../travelAgencies/TravelAgencyDirectory';
 import { isToolkitLocationMismatch } from '../../../utils/toolkitPlaceIdResolve';
+import { takePlacePlannerRun } from '../common/placePlannerLaunch.js';
 import {
     hasStoredToolkitRow,
     resolvePlannerGuideForDisplay,
@@ -323,6 +324,21 @@ const PlannerTab = ({
         pendingToolkitRequests.set(canonicalPlaceId, requestPromise);
         return requestPromise;
     }, [plannerData, location, locale, localizedPlaceName]);
+
+    useEffect(() => {
+        if (!isActive || isPlannerLoading || guideData || storedToolkit) return undefined;
+        if (!takePlacePlannerRun(canonicalLocation)) return undefined;
+        handleRequestToolkitInfo(location?.name, false);
+        return undefined;
+    }, [
+        isActive,
+        isPlannerLoading,
+        guideData,
+        storedToolkit,
+        canonicalLocation,
+        location?.name,
+        handleRequestToolkitInfo,
+    ]);
 
     // 원격 업데이트 요청 이벤트 전송 (수동 직권 갱신 버튼 클릭 시)
     const handleRemoteUpdate = () => {

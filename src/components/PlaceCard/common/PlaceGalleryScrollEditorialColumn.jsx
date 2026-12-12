@@ -11,6 +11,7 @@ export default function PlaceGalleryScrollEditorialColumn({
   location,
   mountInGallery,
   photoGrid,
+  onOpenPlanner,
 }) {
   const card = resolveVerifiedFacts(location);
   const filled = card ? verifiedFactSlots(card) : [];
@@ -40,7 +41,7 @@ export default function PlaceGalleryScrollEditorialColumn({
   return (
     <>
       {mountInGallery ? (
-        <PlaceGalleryFactsAndStories location={location} />
+        <PlaceGalleryFactsAndStories location={location} onOpenPlanner={onOpenPlanner} />
       ) : null}
       <PlaceEditorialTravelogueCardView
         enabled={travelogue.enabled}

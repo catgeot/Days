@@ -66,3 +66,23 @@ export function placeBookingFlightRowLabel(originIata) {
 }
 
 export const PLACE_BOOKING_TOUR_ROW_LABEL = '투어';
+export const PLACE_BOOKING_TOUR_DETAIL = '현지 투어';
+export const PLACE_BOOKING_PACKAGE_TITLE = '패키지';
+export const PLACE_BOOKING_PACKAGE_DETAIL = '마이리얼트립 패키지';
+
+/** Title + secondary line for the booking-core stay row. */
+export function placeBookingStayRowParts(input) {
+  const label = placeBookingStayRowLabel(input);
+  if (label.startsWith('숙소 · ')) {
+    return { title: '숙소', detail: label.slice('숙소 · '.length) };
+  }
+  if (label === '숙소 안내') return { title: '숙소', detail: '안내' };
+  return { title: '숙소', detail: label };
+}
+
+/** Title + secondary line for the booking-core flight row. */
+export function placeBookingFlightRowParts(originIata) {
+  const label = placeBookingFlightRowLabel(originIata);
+  const detail = label.startsWith('항공 · ') ? label.slice('항공 · '.length) : label;
+  return { title: '항공', detail };
+}

@@ -93,7 +93,6 @@ import {
 } from '../../../utils/mrtStayQuery';
 import {
   attachMrtStayDistances,
-  buildNaverNearbyStayMapUrl,
   resolveMrtStayOrigin,
   stayDistanceRank,
 } from '../../../utils/mrtStayDistance';
@@ -741,10 +740,8 @@ function StayGridDensityToggle({ variant, value, onChange, className = '', activ
 }
 
 function StayListToolbar({
-  count,
   sortMode,
   onSortChange,
-  listUrl,
   densityVariant = 'mobile',
   densityValue,
   onDensityChange,
@@ -753,22 +750,20 @@ function StayListToolbar({
   flightCheckOut,
   flightAdultCount,
   flightChildCount,
-  naverMapUrl = null,
   onPartnerBookingClick = null,
 }) {
   const { t } = useTranslation();
-  const href = listUrl || MRT_AFFILIATE_HOME_URL;
   const ctrl =
     'rounded-lg border border-amber-200/55 bg-amber-500/15 text-amber-50/95 transition-colors hover:border-amber-100/75 hover:bg-amber-500/28 hover:text-amber-50';
   const ctrlOn =
     'rounded-lg border border-amber-100/80 bg-amber-500/40 text-amber-50 transition-colors';
   const isMobile = densityVariant === 'mobile';
-  const showMobileFlightCta = Boolean(isMobile && flightCta?.location);
+  const showFlightHotelCta = Boolean(isMobile && flightCta?.location);
 
   return (
-    <div className="mt-1 mb-4 flex min-w-0 flex-wrap items-center justify-between gap-1.5 px-0.5">
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        {showMobileFlightCta ? (
+    <div className="mt-1 mb-3 flex min-w-0 items-center justify-between gap-1.5 px-0.5">
+      <div className="flex min-w-0 items-center">
+        {showFlightHotelCta ? (
           <StayFlightHotelCta
             flightCta={flightCta}
             checkIn={flightCheckIn}
@@ -777,43 +772,6 @@ function StayListToolbar({
             childCount={flightChildCount}
             onPartnerBookingClick={onPartnerBookingClick}
           />
-        ) : (
-          <>
-            {count ? (
-              <p className="shrink-0 text-xs font-semibold tabular-nums text-amber-100/80">
-                {t('home.stayStrip.countPlaces', { count })}
-              </p>
-            ) : null}
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPartnerBookingClick?.({
-                  provider: 'mrt',
-                  url: href,
-                  priceShown: false,
-                });
-              }}
-              className={`inline-flex shrink-0 items-center px-2.5 py-1 text-[11px] font-semibold active:scale-[0.98] ${ctrl}`}
-            >
-              {t('home.stayStrip.viewOnMrt')}
-            </a>
-          </>
-        )}
-        {naverMapUrl ? (
-          <a
-            href={naverMapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('home.stayStrip.naverNearbyStaysAria')}
-            onClick={(e) => e.stopPropagation()}
-            className={`inline-flex min-w-0 shrink-0 items-center gap-1 px-2.5 py-1 text-[11px] font-semibold active:scale-[0.98] ${ctrl}`}
-          >
-            <MapPin size={11} className="shrink-0 opacity-80" aria-hidden="true" />
-            <span className="break-keep">{t('home.stayStrip.naverNearbyStays')}</span>
-          </a>
         ) : null}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -1674,16 +1632,6 @@ export default function GlobeStayStrip({
     });
   }, [items, stayOrigin, location]);
 
-  const naverNearbyStayUrl = useMemo(() => {
-    if (!isMrtDomesticLocation(location)) return null;
-    if (!stayOrigin) return null;
-    return buildNaverNearbyStayMapUrl({
-      lat: stayOrigin.lat,
-      lng: stayOrigin.lng,
-      query: name,
-    });
-  }, [location, name, stayOrigin]);
-
   const stayBookingPlaceSlug = String(location?.slug || '').trim().toLowerCase();
   const stayBookingHasDates = Boolean(stayDates.checkIn && stayDates.checkOut);
   const stayBookingUiLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
@@ -1948,17 +1896,22 @@ export default function GlobeStayStrip({
     isLg && status === 'ready' && items?.length ? (
       <>
         <StayListToolbar
-          count={listTotalCount}
           sortMode={sortMode}
           onSortChange={handleSortModeChange}
-          listUrl={mrtStayListUrl}
           densityVariant="desktop"
           densityValue={desktopGridDensity}
           onDensityChange={setDesktopGridDensity}
-          naverMapUrl={naverNearbyStayUrl}
           onPartnerBookingClick={trackStayPartnerBooking}
         />
-        <StayListPartnerNotice theme="dark" />
+        <StayListPartnerNotice
+          theme="dark"
+          partnerHref={mrtStayListUrl || MRT_AFFILIATE_HOME_URL}
+          onPartnerClick={(url) => trackStayPartnerBooking({
+            provider: 'mrt',
+            url,
+            priceShown: false,
+          })}
+        />
         <div
           className={`grid gap-3 ${
             desktopDensity.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
@@ -2182,10 +2135,8 @@ export default function GlobeStayStrip({
               {status === 'ready' && items?.length ? (
                 <>
                   <StayListToolbar
-                    count={listTotalCount}
                     sortMode={sortMode}
                     onSortChange={handleSortModeChange}
-                    listUrl={mrtStayListUrl}
                     densityVariant="mobile"
                     densityValue={mobileGridCols}
                     onDensityChange={setMobileGridCols}
@@ -2194,10 +2145,17 @@ export default function GlobeStayStrip({
                     flightCheckOut={stayDates.checkOut}
                     flightAdultCount={guests.adultCount}
                     flightChildCount={guests.childCount}
-                    naverMapUrl={naverNearbyStayUrl}
                     onPartnerBookingClick={trackStayPartnerBooking}
                   />
-                  <StayListPartnerNotice theme="dark" />
+                  <StayListPartnerNotice
+                    theme="dark"
+                    partnerHref={mrtStayListUrl || MRT_AFFILIATE_HOME_URL}
+                    onPartnerClick={(url) => trackStayPartnerBooking({
+                      provider: 'mrt',
+                      url,
+                      priceShown: false,
+                    })}
+                  />
                   <div
                     className={`grid gap-2.5 ${
                       mobileGridCols === 1 ? 'grid-cols-1' : 'grid-cols-2'

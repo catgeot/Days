@@ -228,6 +228,9 @@ test.describe('place onepage', () => {
   test('scroll stays put until 예약 ↓ is pressed', async ({ page }) => {
     await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page.locator('[data-local-info="gallery"], [data-local-info="empty"]').filter({ visible: true }).first(),
+    ).toBeVisible({ timeout: 60_000 });
     const scroller = page.locator('[data-place-gallery-scroll]');
     await scroller.evaluate((el) => {
       el.scrollTop = 180;
@@ -295,5 +298,79 @@ test.describe('place onepage', () => {
       && String(event.params?.placement || '').startsWith('place_onepage_')
     ))).toBe(true);
     expect(events.some((event) => event.name === 'booking_outbound_click')).toBe(false);
+  });
+
+  test('seoul local info fills from the saved planner guide', async ({ page }) => {
+    await page.route('**/rest/v1/place_toolkit**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([{
+          place_id: 'seoul',
+          toolkit_updated_at: '2026-12-01T00:00:00.000Z',
+          essential_guide: {
+            journey_timeline: [{ step: 1, title: '서울 첫째 날 북촌', duration: '하루' }],
+            categories: {
+              visa: { advice: '서울 입국은 무비자' },
+              airport_transfer: { advice: '서울 공항에서 시내는 공항철도' },
+              accommodation: { advice: '서울 머물 지역은 종로' },
+              money: { advice: '서울 돈은 카드' },
+              safety: { advice: '서울 치안은 양호' },
+              season: { advice: '서울 시즌은 봄' },
+            },
+          },
+        }]),
+      });
+    });
+    await page.goto('/place/seoul?lang=ko', { waitUntil: 'domcontentloaded' });
+    const info = page.locator('[data-local-info="gallery"]').filter({ visible: true });
+    await expect(info).toBeVisible({ timeout: 60_000 });
+    await expect(info).toHaveAttribute('data-local-info-source', 'planner');
+    const sectionToggle = info.getByRole('button', { name: /현지 정보/ });
+    if ((await sectionToggle.getAttribute('aria-expanded')) !== 'true') {
+      await sectionToggle.click();
+    }
+    for (const slotId of ['entry', 'airport', 'stay-area', 'itinerary', 'money-safety', 'safety', 'season']) {
+      const row = info.locator(`[data-local-info-row="${slotId}"]`);
+      if ((await row.getAttribute('data-local-info-open')) !== 'true') {
+        await row.getByRole('button').click();
+      }
+    }
+    await expect(info).toContainText('서울 입국은 무비자');
+    await expect(info).toContainText('서울 공항에서 시내는 공항철도');
+    await expect(info).toContainText('서울 머물 지역은 종로');
+    await expect(info).toContainText('서울 첫째 날 북촌');
+    await expect(info).toContainText('서울 돈은 카드');
+    await expect(info).toContainText('서울 치안은 양호');
+    await expect(info).toContainText('서울 시즌은 봄');
+    const packageLink = page.getByTestId('place-booking-package');
+    await expect(packageLink).toBeVisible();
+    await expect(packageLink).toHaveAttribute('target', '_blank');
+    await expect(packageLink).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(packageLink).toHaveAttribute('href', /\/pkc\//);
+  });
+
+  test('a place with no saved planner shows the run-planner local info state', async ({ page }) => {
+    await page.route('**/rest/v1/place_toolkit**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '[]',
+      });
+    });
+    await page.route('**/functions/v1/update-place-toolkit**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: false }),
+      });
+    });
+    await page.goto('/place/seoul?lang=ko', { waitUntil: 'domcontentloaded' });
+    const empty = page.getByTestId('place-local-info-empty').filter({ visible: true });
+    await expect(empty).toBeVisible({ timeout: 60_000 });
+    await expect(empty).toContainText('현지 정보 불러오기');
+    await expect(empty).toContainText('플래너로 현지 정보 만들기');
+    await empty.getByTestId('place-local-info-run-planner').click();
+    await expect(page.getByText('여행자 필수 정보가 없습니다.')).toBeVisible({ timeout: 60_000 });
   });
 });

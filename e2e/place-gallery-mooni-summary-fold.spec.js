@@ -162,7 +162,7 @@ async function overviewMetrics(page) {
       stories || travelogue || grid;
     const viewportH = window.innerHeight;
     return {
-      hasClamp: Boolean(clampedEl?.classList.contains('line-clamp-4')),
+      hasClamp: Boolean(clampedEl?.classList.contains('line-clamp-3')),
       toggleVisible: Boolean(toggle && toggle.offsetParent !== null),
       overflow: clampedEl ? clampedEl.scrollHeight > clampedEl.clientHeight + 1 : false,
       nextTop: next ? next.getBoundingClientRect().top : null,

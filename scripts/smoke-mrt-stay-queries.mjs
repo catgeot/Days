@@ -1209,10 +1209,11 @@ async function main() {
   assert(
     stripSrc.includes('attachMrtStayDistances') &&
       stripSrc.includes('resolveMrtStayOrigin') &&
-      stripSrc.includes('buildNaverNearbyStayMapUrl') &&
-      stripSrc.includes('naverNearbyStays') &&
+      stripSrc.includes('StayFlightHotelCta') &&
+      !stripSrc.includes('naverNearbyStays') &&
+      !stripSrc.includes('countPlaces') &&
       stripSrc.includes('distance_asc'),
-    'GlobeStayStrip wires distance + naver chip',
+    'GlobeStayStrip wires distance and the flight+hotel toolbar, without the place-count or Naver chip',
   );
   const mrtMoreAt = stripSrc.indexOf("t('home.stayStrip.viewMoreOnMrt')");
   const tripListAt = stripSrc.indexOf("t('home.stayStrip.searchStaysOnTripcom')");
@@ -1314,7 +1315,7 @@ async function main() {
     stripSrc.includes('filterMrtStaysByGeoSanity') && stripSrc.includes('collectMrtStayGeoSanityKeys'),
     'GlobeStayStrip wires geo-sanity',
   );
-  console.log('OK  stay distance + naver map');
+  console.log('OK  stay distance + flight-hotel toolbar');
 
   class MemoryStorage {
     constructor() {

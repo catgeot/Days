@@ -105,7 +105,13 @@ test.describe('GlobeStayStrip list partner notice', () => {
     await openStayListMobile(page, { findStays: '숙소 찾기', dialogName: '숙소 전체 목록' });
     await assertProdLikeChrome(page);
     await assertListNoticeOnce(page, '파트너에서 예약합니다');
-    await expect(page.getByText('제휴 · 마이리얼트립')).toHaveCount(1);
+    const partnerHome = page.locator('[data-stay-list-partner-home]');
+    await expect(partnerHome).toHaveCount(1);
+    await expect(partnerHome).toContainText('제휴 : 마이리얼트립에서 보기');
+    await expect(partnerHome).toHaveAttribute('target', '_blank');
+    await expect(partnerHome).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.getByRole('link', { name: '네이버 지도에서 주변 숙소 보기' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '마이리얼트립에서 보기', exact: true })).toHaveCount(0);
 
     await assertCardImagesLoaded(page);
     await expect(page.getByText('4성급').first()).toBeVisible();

@@ -90,7 +90,8 @@ test('PlaceGalleryFactsAndStories does not require verified card for hasStories'
     join(root, 'src/components/PlaceCard/common/PlaceGalleryFactsAndStories.jsx'),
     'utf8',
   );
-  assert.match(bundle, /if \(!shouldRender\) return null/);
+  assert.match(bundle, /onOpenPlanner=\{onOpenPlanner\}/);
+  assert.match(bundle, /PlaceVerifiedFacts/);
   assert.doesNotMatch(bundle, /hasStories = Boolean\(card &&/);
 });
 

@@ -13,6 +13,7 @@ import { computePlaceGalleryPhotoGridReady } from './placeGalleryPhotoGridGate.j
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { verifiedFactSlots } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import { mobileLandscapeChromeHidden } from './mobilePlaceHeaderInset';
+import { openPlacePlanner } from './placePlannerLaunch.js';
 
 function PlaceOnepageGalleryMobileBody({
   location,
@@ -49,7 +50,10 @@ function PlaceOnepageGalleryMobileBody({
           {overview}
         </div>
       ) : null}
-      <PlaceGalleryFactsAndStories location={location} />
+      <PlaceGalleryFactsAndStories
+        location={location}
+        onOpenPlanner={() => openPlacePlanner(location, setMediaMode)}
+      />
       <PlaceEditorialTravelogueCardView
         enabled={travelogue.enabled}
         items={travelogue.items}
@@ -64,7 +68,7 @@ function PlaceOnepageGalleryMobileBody({
         />
       ) : null}
       {mountBooking ? <PlaceBookingCore location={location} setMediaMode={setMediaMode} /> : null}
-      <PlaceMoreFold slug={slug}>
+      <PlaceMoreFold slug={slug} location={location} includeEvents>
         <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
         <PlaceScenicGateway location={location} variant="dark" />
         <PlaceCrossLinksSection location={location} variant="dark" />

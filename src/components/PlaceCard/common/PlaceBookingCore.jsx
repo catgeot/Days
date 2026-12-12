@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Plane } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BedDouble, Compass, Luggage, Plane } from 'lucide-react';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { canShowMrtStayStrip } from '../../../utils/mrtStayQuery.js';
 import { fetchMrtStaysForLocation, defaultMrtStayDates } from '../../../utils/fetchMrtStays.js';
@@ -8,25 +8,66 @@ import { readTripWindow } from '../../../shared/tripWindowStore.js';
 import { getStoredFlightOriginIata } from '../../../pages/Home/lib/flightOriginPreference.js';
 import { buildServiceModalOpenEvent } from '../../../shared/serviceRegion/serviceRegionSearchModel.js';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
+import { buildMrtPkcUrlForLocation } from '../../../utils/mrtPackageLinks.js';
 import {
   rememberPlaceOnepageScroll,
   restorePlaceOnepageGalleryScroll,
 } from './placeOnepageLocalInfo.js';
 import { TripcomFlightSearchProvider, useTryOpenTripcomFlightSearch } from '../tabs/planner/TripcomFlightSearchContext.jsx';
 import {
-  minPositiveSalePrice,
-  placeBookingFlightRowLabel,
-  placeBookingStayRowLabel,
+  placeBookingFlightRowParts,
+  placeBookingStayRowParts,
+  PLACE_BOOKING_PACKAGE_DETAIL,
+  PLACE_BOOKING_PACKAGE_TITLE,
+  PLACE_BOOKING_TOUR_DETAIL,
   PLACE_BOOKING_TOUR_ROW_LABEL,
   resolvePlaceBookingStayQuery,
+  minPositiveSalePrice,
 } from './placeBookingStayLabel.js';
 import PlaceBookingServiceOverlay from './PlaceBookingServiceOverlay.jsx';
 
 const ROW_CLASS =
-  'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-left text-sm font-semibold text-white';
+  'flex min-h-[3.25rem] w-full items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.08] px-2.5 py-2 text-left';
 
 function rememberGalleryScroll(location) {
   rememberPlaceOnepageScroll(location);
+}
+
+function BookingCoreRow({ testId, icon: Icon, title, detail, onClick, href }) {
+  const body = (
+    <>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-300/45 bg-sky-500/25 text-sky-50">
+        <Icon size={18} strokeWidth={2.25} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-bold leading-tight text-white">{title}</span>
+        {detail ? (
+          <span className="mt-1 inline-flex max-w-full rounded-md border border-amber-200/45 bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-semibold leading-snug text-amber-50">
+            {detail}
+          </span>
+        ) : null}
+      </span>
+      <span aria-hidden className="shrink-0 text-lg font-bold leading-none text-white">›</span>
+    </>
+  );
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid={testId}
+        className={ROW_CLASS}
+      >
+        {body}
+      </a>
+    );
+  }
+  return (
+    <button type="button" data-testid={testId} className={ROW_CLASS} onClick={onClick}>
+      {body}
+    </button>
+  );
 }
 
 function PlaceBookingCoreBody({ location, setMediaMode }) {
@@ -38,6 +79,10 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
   const [staySettled, setStaySettled] = useState(Boolean(guidance) || !showStay);
   const openFlightSearch = useTryOpenTripcomFlightSearch();
   const originIata = getStoredFlightOriginIata();
+  const packageUrl = useMemo(
+    () => buildMrtPkcUrlForLocation(location, { utmContent: 'place-booking-package' }),
+    [location],
+  );
 
   useEffect(() => {
     if (!showStay || guidance) return undefined;
@@ -86,10 +131,11 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
     };
   }, [showStay, guidance, location, slug]);
 
-  const stayLabel = placeBookingStayRowLabel({
+  const stayParts = placeBookingStayRowParts({
     hasGuidance: Boolean(guidance),
     minSalePrice: staySettled ? minSalePrice : null,
   });
+  const flightParts = placeBookingFlightRowParts(originIata);
   const stayPriceShown = Boolean(staySettled && !guidance && minSalePrice > 0);
 
   const openService = (service, priceShown) => {
@@ -127,36 +173,40 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
       </div>
 
       {showStay ? (
-        <button
-          type="button"
-          data-testid="place-booking-stay"
-          className={ROW_CLASS}
+        <BookingCoreRow
+          testId="place-booking-stay"
+          icon={BedDouble}
+          title={stayParts.title}
+          detail={stayParts.detail}
           onClick={() => openService('stay', stayPriceShown)}
-        >
-          <span className="min-w-0">{stayLabel}</span>
-          <span aria-hidden className="shrink-0 text-white/50">›</span>
-        </button>
+        />
       ) : null}
 
-      <button
-        type="button"
-        data-testid="place-booking-tour"
-        className={ROW_CLASS}
+      <BookingCoreRow
+        testId="place-booking-tour"
+        icon={Compass}
+        title={PLACE_BOOKING_TOUR_ROW_LABEL}
+        detail={PLACE_BOOKING_TOUR_DETAIL}
         onClick={() => openService('tour', false)}
-      >
-        <span>{PLACE_BOOKING_TOUR_ROW_LABEL}</span>
-        <span aria-hidden className="text-white/50">›</span>
-      </button>
+      />
 
-      <button
-        type="button"
-        data-testid="place-booking-flight"
-        className={ROW_CLASS}
+      <BookingCoreRow
+        testId="place-booking-flight"
+        icon={Plane}
+        title={flightParts.title}
+        detail={flightParts.detail}
         onClick={openFlight}
-      >
-        <span>{placeBookingFlightRowLabel(originIata)}</span>
-        <span aria-hidden className="text-white/50">›</span>
-      </button>
+      />
+
+      {packageUrl ? (
+        <BookingCoreRow
+          testId="place-booking-package"
+          icon={Luggage}
+          title={PLACE_BOOKING_PACKAGE_TITLE}
+          detail={PLACE_BOOKING_PACKAGE_DETAIL}
+          href={packageUrl}
+        />
+      ) : null}
 
       <button
         type="button"
