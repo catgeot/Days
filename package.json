@@ -281,6 +281,7 @@
     "test:e2e:logbook-default-feed": "playwright test --config=playwright.config.logbook-default-feed.js",
     "test:e2e:trip-window-persist": "DEV_SSL=0 playwright test --config=playwright.config.trip-window-persist.js",
     "test:e2e:place-onepage": "DEV_SSL=0 playwright test --config=playwright.config.place-onepage.js",
+    "test:e2e:place-onepage-links": "DEV_SSL=0 playwright test --config=playwright.config.place-onepage-links.js",
     "test:e2e:place-booking-click": "DEV_SSL=0 playwright test --config=playwright.config.place-booking-click.js && DEV_SSL=0 playwright test --config=playwright.config.place-booking-click-off.js",
     "test:e2e:place-korea-directions": "DEV_SSL=0 playwright test --config=playwright.config.place-korea-directions.js",
     "test:e2e:place-header-locale": "playwright test --config=playwright.config.place-header-locale.js",

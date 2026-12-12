@@ -215,6 +215,7 @@ import {
 } from './koreaFestivalDetailUrl';
 import { useFestivalSheetExternalReturnGuard } from './useFestivalSheetExternalReturnGuard.js';
 import { readFestivalArticleReturnFromWindow } from './lib/festivalArticleReturn.js';
+import { getAppHistoryPath } from '../../shared/navigation/appHistoryPathIndex.js';
 import { clearLogbookReaderOrigin } from '../../shared/navigation/logbookDetailBack.js';
 import {
   clearFestivalSheetExternalReturnMark,
@@ -255,6 +256,16 @@ import {
 /**
  * @param {{ timeTab: string, areaCode: string, cityName: string, tasteId: string, timeTabs: { id: string, label: string }[], t: import('i18next').TFunction, locale?: string, regionOnly?: boolean }} p
  */
+function festivalOpenedFromPlacePage() {
+  if (typeof window === 'undefined') return false;
+  const idx = window.history.state?.idx;
+  if (typeof idx !== 'number' || idx <= 0) return false;
+  const prev = getAppHistoryPath(idx - 1);
+  if (typeof prev !== 'string') return false;
+  const path = prev.split('?')[0].split('#')[0];
+  return path === '/place' || path.startsWith('/place/');
+}
+
 function buildIndexListHeadline({
   timeTab,
   areaCode,
@@ -1743,6 +1754,12 @@ export default function KoreaFestivalHub() {
     if (festivalId && readFestivalArticleReturnFromWindow()) {
       // Do not replace this entry with /korea and push the detail again.
       // That extra list slot is what X and browser back land on.
+      festivalDetailPushedRef.current = true;
+      return undefined;
+    }
+    if (festivalId && festivalOpenedFromPlacePage()) {
+      // Place-page cards push /korea?festival= themselves. Skip the hub-list
+      // history slot so X pops back to that place instead of /korea.
       festivalDetailPushedRef.current = true;
       return undefined;
     }

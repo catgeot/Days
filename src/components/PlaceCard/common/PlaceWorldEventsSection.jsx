@@ -11,6 +11,11 @@ import {
   getWorldEventTitle,
   getWorldEventsForSlug,
 } from '../../../utils/worldEvents';
+import {
+  placeOnepageEventDetailHref,
+  placeOnepageLinksActive,
+  rememberPlaceOnepageScroll,
+} from './placeOnepageLocalInfo.js';
 
 /**
  * @param {{ slug?: string | null, location?: { slug?: string, name?: string, name_en?: string } | null, variant?: 'dark' | 'summary', className?: string }} props
@@ -104,6 +109,12 @@ export default function PlaceWorldEventsSection({
             const dateLabel = formatWorldEventDateRange(event, locale);
             const presets = tripWindowPresetsFromEvent(event);
             const { eventDetailHref, plannerHref } = presets;
+            const linksActive = placeOnepageLinksActive();
+            const detailHref = linksActive ? placeOnepageEventDetailHref(event) : eventDetailHref;
+            const openDetail = (clickEvent) => {
+              clickEvent.stopPropagation();
+              if (linksActive) rememberPlaceOnepageScroll(location || { slug: placeSlug });
+            };
             const stayHref = stayKeyword
               ? getMrtAccommodationSearchUrl(stayKeyword, {
                   isDomestic: false,
@@ -124,8 +135,9 @@ export default function PlaceWorldEventsSection({
                 <div className="space-y-1">
                   <h4 className={`font-bold leading-snug ${isSummary ? 'text-xs text-white' : 'text-sm text-white'}`}>
                     <Link
-                      to={eventDetailHref}
-                      onClick={(e) => e.stopPropagation()}
+                      to={detailHref}
+                      data-testid="place-world-event-card"
+                      onClick={openDetail}
                       className="hover:text-amber-100"
                     >
                       {title}
@@ -144,8 +156,8 @@ export default function PlaceWorldEventsSection({
 
                 <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
                   <Link
-                    to={eventDetailHref}
-                    onClick={(e) => e.stopPropagation()}
+                    to={detailHref}
+                    onClick={openDetail}
                     className={
                       isSummary
                         ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-500/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-50 hover:bg-amber-500/30'
