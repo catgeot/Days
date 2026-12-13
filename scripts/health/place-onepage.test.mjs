@@ -145,8 +145,8 @@ test('booking core mounts in one column and the shortcut replaces the planner bu
   assert.ok(travelAt > 0 && foldAt > travelAt);
   assert.doesNotMatch(mobile.slice(foldAt), /Travelogue/);
   const overview = read('src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx');
-  assert.match(overview, /isGateoFloatingToolbarEnabled/);
-  assert.match(overview, /max-lg:pr-14/);
+  assert.doesNotMatch(overview, /max-lg:pr-14/);
+  assert.doesNotMatch(overview, /isGateoFloatingToolbarEnabled/);
   const panel = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');
   assert.match(panel, /aria-label="예약 영역으로 이동"/);
   assert.match(panel, /mountBookingInLeft/);
