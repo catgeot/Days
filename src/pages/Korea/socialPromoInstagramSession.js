@@ -78,6 +78,14 @@ export function dismissSocialPromoRow(storage) {
 }
 
 /**
+ * Featured promo strip on `/korea` — shown for all visitors until dismissed (×).
+ * @param {{ storage?: Storage | null, dismissed?: boolean }} opts
+ */
+export function shouldShowSocialPromoStrip(opts = {}) {
+  return !(opts.dismissed ?? isSocialPromoRowDismissed(opts.storage));
+}
+
+/**
  * @param {{
  *   storage?: Storage | null,
  *   searchParams?: URLSearchParams | string,

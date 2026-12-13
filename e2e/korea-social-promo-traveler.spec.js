@@ -271,7 +271,8 @@ test.describe('korea social promo traveler @390', () => {
     paths.push(await shot(page, '06-nationwide-pinned-row'));
 
     await selectSidoChip(page, /강원/);
-    await expect(promoRow).toHaveCount(0, { timeout: 30_000 });
+    await expect(promoRow).toBeVisible({ timeout: 30_000 });
+    await waitForPromoReady(page);
     await expect(page.locator('[data-session-pinned-festival]')).toHaveCount(0);
     await expectSubregionChipMatchesGroup(page, '강릉시');
     await waitForViewportListThumbs(page);
