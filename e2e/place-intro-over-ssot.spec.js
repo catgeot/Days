@@ -46,6 +46,7 @@ async function installIntroMocks(page, options = {}) {
   geminiIntroCalls = 0;
   const saveCounter = options.saveCounter || null;
   const geminiText = options.geminiText;
+  const summaryText = options.summary || MOCK_INTRO;
   const matchKeys = options.matchKeys === undefined ? INTRO_STORAGE_KEYS : options.matchKeys;
   await page.route(new RegExp(PROD_SUPABASE_HOST, 'i'), (route) => route.abort());
   await page.route(/\/rest\/v1\/place_chat_intro/i, async (route) => {
@@ -55,7 +56,7 @@ async function installIntroMocks(page, options = {}) {
     }
     const hit = matchKeys.find((key) => url.includes(encodeURIComponent(key)) || url.includes(key));
     const body = hit
-      ? JSON.stringify({ destination_key: hit, summary: MOCK_INTRO })
+      ? JSON.stringify({ destination_key: hit, summary: summaryText })
       : 'null';
     const accept = route.request().headers().accept || '';
     if (accept.includes('application/vnd.pgrst.object+json')) {
@@ -64,7 +65,7 @@ async function installIntroMocks(page, options = {}) {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: hit ? JSON.stringify([{ destination_key: hit, summary: MOCK_INTRO }]) : '[]',
+      body: hit ? JSON.stringify([{ destination_key: hit, summary: summaryText }]) : '[]',
     });
   });
   await page.route(/\/rpc\/save_place_chat_intro/i, async (route) => {
@@ -141,7 +142,49 @@ test.describe('place intro over SSOT (flag-on build)', () => {
     expect(text).not.toContain('도쿄는');
   });
 
-  test('390 — khao-lak keeps SSOT copy (locked)', async ({ page }) => {
+  test('390 — bad DB overview falls back to SSOT', async ({ page }) => {
+  const saveCounter = { count: 0 };
+  await page.addInitScript(() => {
+    try {
+      Object.defineProperty(navigator, 'webdriver', {
+        get: () => false,
+        configurable: true,
+      });
+    } catch {
+      // ignore
+    }
+  });
+  await page.addInitScript(
+    ({ intro, keys }) => {
+      const payload = JSON.stringify({ summary: intro, savedAt: Date.now() });
+      for (const key of keys) {
+        localStorage.setItem(`days_place_chat_intro:${encodeURIComponent(key)}`, payload);
+      }
+    },
+    { intro: OTHER_CITY_INTRO, keys: INTRO_STORAGE_KEYS },
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installIntroMocks(page, {
+    summary: OTHER_CITY_INTRO,
+    saveCounter,
+    matchKeys: INTRO_STORAGE_KEYS,
+  });
+  await page.goto('/place/yap?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await expect.poll(async () => pageBodyText(page), { timeout: 45_000 }).toContain(YAP_STATIC_MARKER);
+  await page.waitForTimeout(1500);
+  const text = await pageBodyText(page);
+  expect(text).toContain(YAP_STATIC_MARKER);
+  expect(text).not.toContain('도쿄는');
+  expect(geminiIntroCalls).toBe(0);
+  expect(saveCounter.count).toBe(0);
+  const cached = await page.evaluate(
+    (keys) => keys.map((key) => localStorage.getItem(`days_place_chat_intro:${encodeURIComponent(key)}`)),
+    INTRO_STORAGE_KEYS,
+  );
+  expect(cached).toEqual([null, null]);
+});
+
+test('390 — khao-lak keeps SSOT copy (locked)', async ({ page }) => {
     await openPlaceSummary(page, 'khao-lak', { width: 390, height: 844 });
     const text = await pageBodyText(page);
     expect(text).toContain(KHAO_STATIC_SNIPPET);

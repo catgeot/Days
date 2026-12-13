@@ -3,7 +3,7 @@ import cityAttractionHubs from '../data/cityAttractionHubs.json' with { type: 'j
 
 /**
  * 첫 생성을 포함해 3번. 불합격이면 저장하지 않고 다시 만들고, 재생성은 2번에서 멈춘다.
- * 읽기 검사·교체 RPC는 여기 범위가 아니다.
+ * 이미 저장된 행을 바꾸는 RPC는 여기 범위가 아니다. 읽기 거부는 placeChatIntro.js.
  */
 export const PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS = 3;
 
