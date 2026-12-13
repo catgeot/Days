@@ -88,6 +88,7 @@ import {
 } from './lib/seaBasinRail.js';
 import { syncHomeViewportAfterInput, syncHomeChromeAfterNavigation } from '../../shared/lib/mobileViewport';
 import { shouldLockHomeGlobePageZoom } from './lib/homeGlobePageZoomLock';
+import { buildHomeGlobeSleepScene, shouldSleepGlobe } from './lib/globeSleep.js';
 import { useHomeGlobePageZoomLock } from './hooks/useHomeGlobePageZoomLock';
 import {
   clearPlaceReturnTo,
@@ -315,6 +316,21 @@ function Home() {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(max-width: 1023px)').matches;
   });
+  const [viewportSize, setViewportSize] = useState(() => {
+    if (typeof window === 'undefined') return { width: 1280, height: 800 };
+    return { width: window.innerWidth, height: window.innerHeight };
+  });
+  useEffect(() => {
+    const sync = () => {
+      const next = { width: window.innerWidth, height: window.innerHeight };
+      setViewportSize((prev) => (
+        prev.width === next.width && prev.height === next.height ? prev : next
+      ));
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
   /** 모바일 숙소 패널 펼침 — 스크림·회전 정지·MOONi 숨김 */
   const [isStayStripExpanded, setIsStayStripExpanded] = useState(false);
   const [isPlaceImmersed, setIsPlaceImmersed] = useState(false);
@@ -394,9 +410,42 @@ function Home() {
   const prevGlobeModeRef = useRef(globeMode);
   const isPlaceRoute = routeLocation.pathname.startsWith('/place/');
   useHomeGlobePageZoomLock(shouldLockHomeGlobePageZoom(routeLocation.pathname));
-  const shouldPauseGlobe =
-    !flightCinemaActive
-    && (isCardExpanded || isPlaceRoute || routeLocation.pathname.startsWith('/explore') || mobilePlaceScrim);
+  const shouldPauseGlobe = useMemo(
+    () => shouldSleepGlobe(buildHomeGlobeSleepScene({
+      pathname: routeLocation.pathname,
+      viewportWidth: viewportSize.width,
+      viewportHeight: viewportSize.height,
+      flightCinemaActive,
+      summaryPlaceCardOpen: isPlaceCardSummaryVisible,
+      placeDetailSuppressed: Boolean(serviceModalSummaryActive && isPlaceRoute),
+      tourPlaybackActive: isTourActive || tourLaunchPending,
+      chatOpen: isChatOpen,
+      logoPanelOpen: isLogoPanelOpen,
+      serviceSheetOpen: isStayStripExpanded,
+    })),
+    [
+      routeLocation.pathname,
+      viewportSize.width,
+      viewportSize.height,
+      flightCinemaActive,
+      isPlaceCardSummaryVisible,
+      serviceModalSummaryActive,
+      isPlaceRoute,
+      isTourActive,
+      tourLaunchPending,
+      isChatOpen,
+      isLogoPanelOpen,
+      isStayStripExpanded,
+    ],
+  );
+  const globeWasAsleepRef = useRef(false);
+  useEffect(() => {
+    const wasAsleep = globeWasAsleepRef.current;
+    globeWasAsleepRef.current = shouldPauseGlobe;
+    if (wasAsleep && !shouldPauseGlobe) {
+      globeRef.current?.wakeAfterOverlay?.();
+    }
+  }, [shouldPauseGlobe]);
 
   const {
     handleGlobeClick,

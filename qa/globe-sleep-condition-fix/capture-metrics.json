@@ -1,0 +1,218 @@
+[
+  {
+    "id": "desktop-1280",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "deviceScaleFactor": 1,
+    "homeLitRatio": 0.5016987179487179,
+    "homePageErrors": 0,
+    "summary": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/desktop-1280-01-summary-card.png",
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "pixels": {
+        "lit": 75961,
+        "total": 93600,
+        "ratio": 0.8115491452991453,
+        "box": {
+          "x0": 80,
+          "y0": 140,
+          "x1": 800,
+          "y1": 660
+        }
+      },
+      "pause": {
+        "attr": "0",
+        "visibility": "visible",
+        "mapOpacity": "1",
+        "state": {
+          "paused": false,
+          "mapboxSuspended": false,
+          "idleSpinArmed": true
+        },
+        "path": "/"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": []
+    },
+    "place": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/desktop-1280-02-place-detail.png",
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "pixels": {
+        "lit": 42677,
+        "total": 93600,
+        "ratio": 0.4559508547008547,
+        "box": {
+          "x0": 80,
+          "y0": 140,
+          "x1": 800,
+          "y1": 660
+        }
+      },
+      "pause": {
+        "attr": "1",
+        "visibility": "hidden",
+        "mapOpacity": "1",
+        "state": {
+          "paused": true,
+          "mapboxSuspended": true,
+          "idleSpinArmed": false
+        },
+        "path": "/place/lofoten"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": [],
+      "spin": {
+        "lngBefore": 24,
+        "lngAfter": 24,
+        "delta": 0
+      }
+    },
+    "back": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/desktop-1280-03-home-return.png",
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "pixels": {
+        "lit": 74841,
+        "total": 93600,
+        "ratio": 0.7995833333333333,
+        "box": {
+          "x0": 80,
+          "y0": 140,
+          "x1": 800,
+          "y1": 660
+        }
+      },
+      "pause": {
+        "attr": "0",
+        "visibility": "visible",
+        "mapOpacity": "1",
+        "state": {
+          "paused": false,
+          "mapboxSuspended": false,
+          "idleSpinArmed": true
+        },
+        "path": "/"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": []
+    }
+  },
+  {
+    "id": "mobile-390",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "homeLitRatio": 0.8983607762422817,
+    "homePageErrors": 0,
+    "summary": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/mobile-390-01-summary-card.png",
+      "image": {
+        "width": 780,
+        "height": 1688
+      },
+      "pixels": {
+        "lit": 116863,
+        "total": 136040,
+        "ratio": 0.8590341076154072,
+        "box": {
+          "x0": 32,
+          "y0": 192,
+          "x1": 748,
+          "y1": 952
+        }
+      },
+      "pause": {
+        "attr": "0",
+        "visibility": "visible",
+        "mapOpacity": "1",
+        "state": {
+          "paused": false,
+          "mapboxSuspended": false,
+          "idleSpinArmed": true
+        },
+        "path": "/"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": []
+    },
+    "place": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/mobile-390-02-place-detail.png",
+      "image": {
+        "width": 780,
+        "height": 1688
+      },
+      "pixels": {
+        "lit": 21338,
+        "total": 136040,
+        "ratio": 0.156850926198177,
+        "box": {
+          "x0": 32,
+          "y0": 192,
+          "x1": 748,
+          "y1": 952
+        }
+      },
+      "pause": {
+        "attr": "1",
+        "visibility": "hidden",
+        "mapOpacity": "1",
+        "state": {
+          "paused": true,
+          "mapboxSuspended": true,
+          "idleSpinArmed": false
+        },
+        "path": "/place/lofoten"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": [],
+      "spin": {
+        "lngBefore": 24,
+        "lngAfter": 24,
+        "delta": 0
+      }
+    },
+    "back": {
+      "file": "/agent/repos/Days/qa/globe-sleep-condition-fix/mobile-390-03-home-return.png",
+      "image": {
+        "width": 780,
+        "height": 1688
+      },
+      "pixels": {
+        "lit": 121263,
+        "total": 136040,
+        "ratio": 0.891377536018818,
+        "box": {
+          "x0": 32,
+          "y0": 192,
+          "x1": 748,
+          "y1": 952
+        }
+      },
+      "pause": {
+        "attr": "0",
+        "visibility": "visible",
+        "mapOpacity": "1",
+        "state": {
+          "paused": false,
+          "mapboxSuspended": false,
+          "idleSpinArmed": true
+        },
+        "path": "/"
+      },
+      "pageErrors": 0,
+      "pageErrorMessages": []
+    }
+  }
+]

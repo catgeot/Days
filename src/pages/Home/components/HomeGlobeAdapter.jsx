@@ -200,6 +200,7 @@ const HomeGlobeAdapter = forwardRef((props, ref) => {
       getGlobeMode: () => childRef.current?.getGlobeMode?.(),
       suppressOverlayClick: (ms) => childRef.current?.suppressOverlayClick?.(ms),
       probeGateoLabelLayers: () => childRef.current?.probeGateoLabelLayers?.() ?? { error: 'no-probe' },
+      getRenderPauseState: () => childRef.current?.getRenderPauseState?.() ?? null,
     };
     globeApiRef.current = api;
     return api;

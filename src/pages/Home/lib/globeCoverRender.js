@@ -1,6 +1,7 @@
 /**
- * Place card covers the globe: stop our idle-spin frames and Mapbox/Three
- * render ticks. Resume paints one frame so the globe is not left black.
+ * A half-screen (or larger) cover hides the globe: stop idle-spin frames and
+ * Mapbox/Three ticks. The summary place card is not a cover. Resume paints
+ * again so the canvas is not left black.
  */
 
 export function armGlobeIdleSpin({
@@ -97,6 +98,16 @@ export function resumeMapboxRenderLoop(map) {
     map.triggerRepaint?.();
   } catch {
     // triggerRepaint throws after style teardown.
+  }
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      if (!map || map._removed || map.__gateoRenderSuspend) return;
+      try {
+        map.triggerRepaint?.();
+      } catch {
+        // The map can unmount before the follow-up frame.
+      }
+    });
   }
   return true;
 }
