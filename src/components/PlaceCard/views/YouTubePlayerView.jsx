@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, Play, Sparkles, List, X, ChevronLeft, ChevronRight, AlertCircle, ExternalLink, RotateCcw } from 'lucide-react';
 import {
   mobilePlaceHeaderSpacerClass,
-  mobilePlaceFloatingToolbarTabGutterSpacer,
   mobileLandscapeChromeHidden,
 } from '../common/mobilePlaceHeaderInset';
 import { decodeHtmlEntities } from '../../../utils/decodeHtmlEntities';
@@ -516,7 +515,6 @@ const YouTubePlayerView = forwardRef(({
         >
           <div className="flex w-full min-w-0 items-stretch">
             <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
-            <div className={mobilePlaceFloatingToolbarTabGutterSpacer} aria-hidden="true" />
           </div>
         </div>
       )}

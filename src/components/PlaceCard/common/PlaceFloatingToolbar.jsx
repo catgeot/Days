@@ -12,6 +12,7 @@ import {
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
 import {
+  floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
@@ -19,6 +20,8 @@ import {
 
 const GLOBE_MAP_BTN_BASE =
   'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+
+const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_BASE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const BUBBLE_MS = 3000;
@@ -63,6 +66,7 @@ export default function PlaceFloatingToolbar({
   const rootRef = useRef(null);
   const [mobileTopPx, setMobileTopPx] = useState(64);
   const [isDesktop, setIsDesktop] = useState(readDesktopViewport);
+  const [scrollTopPx, setScrollTopPx] = useState(0);
   const [scrollCollapsed, setScrollCollapsed] = useState(false);
   const [userExpanded, setUserExpanded] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -93,14 +97,23 @@ export default function PlaceFloatingToolbar({
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
     if (desktop) return;
-    setMobileTopPx(measureFloatingToolbarMobileTop());
-  }, []);
+    const expanded = !scrollCollapsed || userExpanded;
+    setMobileTopPx(
+      measureFloatingToolbarMobileTop(mediaMode, {
+        scrollTop: scrollTopPx,
+        expanded: expanded && !mobileCollapsed,
+      }),
+    );
+  }, [mediaMode, scrollTopPx, scrollCollapsed, userExpanded, mobileCollapsed]);
 
   useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
-    const observeTargets = [chrome];
+    const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
+    const tabChrome = tabChromeSel ? document.querySelector(tabChromeSel) : null;
+    const reviewsMobileHeader = document.querySelector('[data-place-reviews-mobile-header]');
+    const observeTargets = [chrome, tabChrome, reviewsMobileHeader];
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
@@ -110,7 +123,11 @@ export default function PlaceFloatingToolbar({
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader]);
+  }, [measureHeader, mediaMode]);
+
+  useLayoutEffect(() => {
+    measureHeader();
+  }, [measureHeader, scrollTopPx, scrollCollapsed, userExpanded, mobileCollapsed]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);
@@ -141,7 +158,10 @@ export default function PlaceFloatingToolbar({
     const scrollSelector = floatingToolbarScrollSelector(pageType, mediaMode);
     const cleanups = [];
     const attachScrollRoot = (el) => {
-      const onScroll = () => applyFoldForScrollTop(el.scrollTop);
+      const onScroll = () => {
+        setScrollTopPx(el.scrollTop);
+        applyFoldForScrollTop(el.scrollTop);
+      };
       el.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
       cleanups.push(() => el.removeEventListener('scroll', onScroll));
@@ -260,6 +280,13 @@ export default function PlaceFloatingToolbar({
 
   const transitionClass = reducedMotion ? '' : 'transition-all duration-200';
 
+  const showExpandedSubTabScrim =
+    !desktopLayout &&
+    !mobileCollapsed &&
+    pageType === 'place' &&
+    mediaMode !== 'GALLERY' &&
+    mediaMode !== 'PLANNER';
+
   const bubbleNode = bubble ? (
     <div
       className={`absolute right-0 top-full mt-2 z-10 max-w-[min(16rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm flex items-start gap-2 ${transitionClass}`}
@@ -279,19 +306,27 @@ export default function PlaceFloatingToolbar({
   ) : null;
 
   return (
-    <div
-      ref={rootRef}
-      data-testid="place-floating-toolbar"
-      data-floating-page-type={pageType}
-      data-floating-media-mode={mediaMode}
-      data-floating-folded={mobileCollapsed ? 'true' : 'false'}
-      data-floating-dock="top"
-      className={`fixed z-[170] pointer-events-auto overflow-visible right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout ? undefined : { top: mobileTopPx }}
-      role="toolbar"
-      aria-label={t('place.floatingToolbar.ariaLabel')}
-    >
-      <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
+    <>
+      {showExpandedSubTabScrim ? (
+        <div
+          className="fixed inset-0 z-[169] bg-black/20 pointer-events-none max-lg:landscape-phone:hidden"
+          aria-hidden="true"
+          data-testid="place-floating-toolbar-scrim"
+        />
+      ) : null}
+      <div
+        ref={rootRef}
+        data-testid="place-floating-toolbar"
+        data-floating-page-type={pageType}
+        data-floating-media-mode={mediaMode}
+        data-floating-folded={mobileCollapsed ? 'true' : 'false'}
+        data-floating-dock="top"
+        className={`fixed z-[170] pointer-events-auto overflow-visible right-3 drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] md:top-8 md:right-[24.8%] ${transitionClass}`}
+        style={desktopLayout ? undefined : { top: mobileTopPx }}
+        role="toolbar"
+        aria-label={t('place.floatingToolbar.ariaLabel')}
+      >
+        <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
       {homeHint ? (
         <div
           className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
@@ -381,7 +416,7 @@ export default function PlaceFloatingToolbar({
           aria-expanded={moreOpen}
           aria-controls={`${menuId}-menu`}
           onClick={handleMore}
-          className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`}
+          className={FLOATING_MORE_BTN_CLASS}
           aria-label={t('place.floatingToolbar.more')}
           title={t('place.floatingToolbar.more')}
           data-testid="place-floating-more"
@@ -399,7 +434,8 @@ export default function PlaceFloatingToolbar({
           </div>
         ) : null}
       </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
