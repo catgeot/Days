@@ -96,7 +96,7 @@ const HOME_EN_INJECTED_TITLE = 'GATEO | Every destination in the world, the firs
 const homeKo = resolveCrawlerMeta('/', 'ko');
 assert(/세상의 모든 여행지|첫 번째 문/i.test(homeKo.title), 'home KO title');
 assert(homeKo.seoTitleBrandFirst === true, 'home KO uses brand-first crawler title');
-assert(homeKo.description.includes('GATEO'), 'home KO description');
+assert(homeKo.description.includes('여행지 중심'), 'home KO description');
 
 const homeEn = resolveCrawlerMeta('/', 'en');
 assert(/Every destination|first door/i.test(homeEn.title), 'home EN title');
@@ -262,7 +262,10 @@ assert(!injectedHome.includes(`${homeKo.title} | GATEO`), 'home KO does not use 
 const injectedHomeEn = injectCrawlerMetaIntoHtml(indexHtml, homeEn);
 assert(injectedHomeEn.includes(`<title>${HOME_EN_INJECTED_TITLE}</title>`), 'home EN crawler title is brand-first');
 assert(!injectedHome.includes('id="crawler-place-body"'), 'home crawler keeps hub body (no place article)');
-assert(injectedHome.includes('GATEO (게이트오)'), 'home crawler still has home body copy');
+assert(
+  injectedHome.includes('여행지 중심으로 탐색하고 계획하고 기록하는 AI 여행 플랫폼'),
+  'home crawler still has home body copy',
+);
 
 const injectedTokyo = injectCrawlerMetaIntoHtml(indexHtml, tokyoGalleryKo);
 const tokyoInjectedTitle = `${tokyoGalleryKo.title} | GATEO`;
@@ -294,7 +297,10 @@ assert(/<h1>[^<]*도쿄[^<]*<\/h1>/.test(injectedTokyo), 'tokyo body h1 includes
 assert(injectedTokyo.includes('여행 가이드'), 'tokyo body h1 includes travel-guide wording');
 assert(injectedTokyo.includes('/place/tokyo/planner'), 'tokyo body nav includes planner');
 assert(injectedTokyo.includes('/place/tokyo/wiki'), 'tokyo body nav includes wiki');
-assert(!injectedTokyo.includes('GATEO (게이트오) - 전 세계 100여 개 도시'), 'tokyo body replaces home duplicate copy');
+assert(
+  !injectedTokyo.includes('여행지 중심으로 탐색하고 계획하고 기록하는 AI 여행 플랫폼'),
+  'tokyo body replaces home duplicate copy',
+);
 assert(injectedTokyo.includes('type="module"'), 'tokyo crawler HTML still loads SPA bundle');
 
 const injectedSantorini = injectCrawlerMetaIntoHtml(indexHtml, santoriniGalleryKo);
