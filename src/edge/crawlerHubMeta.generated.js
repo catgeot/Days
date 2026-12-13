@@ -3,7 +3,7 @@ export default {
   "/": {
     "ko": {
       "title": "세상의 모든 여행지, 여행을 시작하는 첫 번째 문",
-      "description": "세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)",
+      "description": "상품이 아닌 여행지 중심으로 어디를 어떻게 가고 무엇을 즐길지 탐색하는 GATEO(게이트오). 3D 지구본, AI 도슨트 MOONi, 공공 기관 최신 데이터로 전 세계 여행지·국내 축제·기행문·로그북까지 한 번에 연결합니다.",
       "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
       "canonicalUrl": "https://www.gateo.kr/",
       "hreflangAlternates": [
@@ -23,7 +23,7 @@ export default {
     },
     "en": {
       "title": "Every destination in the world, the first door to start your trip",
-      "description": "Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO, your smart travel toolkit.",
+      "description": "GATEO is a destination-first travel platform to explore where to go, how to get there, and what to enjoy — not a product catalog. Connect worldwide places, Korea festivals, editorials, and your logbook with a 3D globe, AI docent MOONi, and trusted public data.",
       "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
       "canonicalUrl": "https://www.gateo.kr/?lang=en",
       "hreflangAlternates": [
@@ -171,7 +171,7 @@ export default {
   "/explore": {
     "ko": {
       "title": "세상의 모든 여행지, 여행을 시작하는 첫 번째 문",
-      "description": "세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)",
+      "description": "상품이 아닌 여행지 중심으로 어디를 어떻게 가고 무엇을 즐길지 탐색하는 GATEO(게이트오). 3D 지구본, AI 도슨트 MOONi, 공공 기관 최신 데이터로 전 세계 여행지·국내 축제·기행문·로그북까지 한 번에 연결합니다.",
       "keywords": "여행, AI 도슨트, 3D 지구본, 여행 기록, 여행 계획, GATEO, 게이트오, 국내 축제, 한국의 명승, 명승지, 푸켓 여행, 갈라파고스, 앙코르 와트",
       "canonicalUrl": "https://www.gateo.kr/explore",
       "hreflangAlternates": [
@@ -191,7 +191,7 @@ export default {
     },
     "en": {
       "title": "Every destination in the world, the first door to start your trip",
-      "description": "Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO, your smart travel toolkit.",
+      "description": "GATEO is a destination-first travel platform to explore where to go, how to get there, and what to enjoy — not a product catalog. Connect worldwide places, Korea festivals, editorials, and your logbook with a 3D globe, AI docent MOONi, and trusted public data.",
       "keywords": "travel, AI docent, 3D globe, trip planner, GATEO, Korea festivals, scenic spots, Phuket travel, Galapagos photos, Angkor Wat photos, world destinations",
       "canonicalUrl": "https://www.gateo.kr/explore?lang=en",
       "hreflangAlternates": [

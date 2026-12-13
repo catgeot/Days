@@ -234,7 +234,7 @@ function generateRSS(locale = 'ko', overrides = {}) {
     : 'GATEO | 세상의 모든 여행지, 여행을 시작하는 첫 번째 문';
   const channelDescription = isEn
     ? 'Discover festivals and sights worldwide and plan your itinerary. Plan and record trips with AI docent MOONi on a 3D globe — GATEO.'
-    : '세상의 모든 여행지에서 축제·명승을 찾고 일정을 짜 보세요. AI 도슨트 MOONi와 3D 지구본으로 여행을 계획하고 기록하는 GATEO(게이트오)';
+    : '상품이 아닌 여행지 중심으로 어디를 어떻게 가고 무엇을 즐길지 탐색하는 GATEO(게이트오). 3D 지구본, AI 도슨트 MOONi, 공공 기관 최신 데이터로 전 세계 여행지·국내 축제·기행문·로그북까지 한 번에 연결합니다.';
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
