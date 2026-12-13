@@ -194,7 +194,7 @@ const browser = await chromium.launch();
 const pageErrors = [];
 const rows = [];
 
-async function makePage(viewport, deviceScaleFactor) {
+async function makePage(viewport, deviceScaleFactor, { geolocation } = {}) {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor,
@@ -202,6 +202,8 @@ async function makePage(viewport, deviceScaleFactor) {
     userAgent: iPhone13.userAgent,
     isMobile: viewport.width < 768,
     hasTouch: viewport.width < 768,
+    geolocation,
+    permissions: geolocation ? ['geolocation'] : undefined,
   });
   await installExploreTourapiMock(context);
   const page = await context.newPage();
@@ -258,6 +260,34 @@ async function collapseAllLocalInfoRows(page) {
   }
 }
 
+async function collectLocateBubbleMetrics(page) {
+  return page.evaluate(() => {
+    const bubble = document.querySelector('[data-testid="place-floating-toolbar-bubble"]');
+    if (!bubble) return null;
+    const cs = getComputedStyle(bubble);
+    const rect = bubble.getBoundingClientRect();
+    const lineHeight = Number.parseFloat(cs.lineHeight) || 0;
+    const height = rect.height;
+    const lineCount = lineHeight > 0 ? Math.round((height / lineHeight) * 10) / 10 : null;
+    return {
+      bbox: {
+        left: Math.round(rect.left),
+        top: Math.round(rect.top),
+        right: Math.round(rect.right),
+        bottom: Math.round(rect.bottom),
+        width: Math.round(rect.width),
+        height: Math.round(height),
+      },
+      lineHeightPx: Math.round(lineHeight * 10) / 10,
+      lineCountEstimate: lineCount,
+      whiteSpace: cs.whiteSpace,
+      backgroundColor: cs.backgroundColor,
+      fontSize: cs.fontSize,
+      text: bubble.textContent?.trim() ?? '',
+    };
+  });
+}
+
 async function captureCase({
   id,
   viewport,
@@ -270,8 +300,9 @@ async function captureCase({
   beforeGoto,
   afterReady,
   extraMetrics,
+  geolocation,
 }) {
-  const { page, context } = await makePage(viewport, deviceScaleFactor);
+  const { page, context } = await makePage(viewport, deviceScaleFactor, { geolocation });
   try {
     if (beforeGoto) await beforeGoto(page);
     await page.goto(`${base}${url}`, { waitUntil: 'domcontentloaded' });
@@ -293,6 +324,10 @@ async function captureCase({
     if (extraMetrics === 'galleryRowChrome') {
       rowBorders = await collectGalleryRowChromeMetrics(page);
     }
+    let locateBubble = null;
+    if (extraMetrics === 'locateBubble') {
+      locateBubble = await collectLocateBubbleMetrics(page);
+    }
     const file = path.join(outDir, `${id}.png`);
     await page.screenshot({
       path: file,
@@ -307,6 +342,7 @@ async function captureCase({
       screenshot: file,
       ...metrics,
       ...(rowBorders || {}),
+      ...(locateBubble ? { locateBubble } : {}),
     });
   } finally {
     await context.close();
@@ -453,20 +489,47 @@ const cases = [
       });
     },
     afterReady: async (page) => {
-      const fold = page.getByTestId('place-more-fold');
-      await fold.waitFor({ state: 'visible', timeout: 60_000 });
+      await page.locator('[data-place-gallery-scroll]').first().waitFor({ state: 'visible', timeout: 60_000 });
       await page.waitForFunction(
         () => document.querySelector('[data-place-more-fold="open"]'),
         { timeout: 15_000 },
       );
-      await fold.scrollIntoViewIfNeeded();
+      const fold = page.getByTestId('place-more-fold');
+      await fold.scrollIntoViewIfNeeded({ timeout: 60_000 });
+      await fold.waitFor({ state: 'visible', timeout: 30_000 });
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    id: '390-seychelles-locate-bubble',
+    viewport: { width: 390, height: 844 },
+    dpr: 2,
+    url: '/place/seychelles?lang=ko',
+    geolocation: { latitude: 37.5665, longitude: 126.978 },
+    extraMetrics: 'locateBubble',
+    beforeGoto: async (page) => {
+      await page.addInitScript(() => {
+        try {
+          localStorage.removeItem('korea-festival-loc-success');
+        } catch {
+          /* private mode */
+        }
+      });
+    },
+    afterReady: async (page) => {
+      await page.getByTestId('place-floating-locate').click();
+      await page.getByTestId('place-floating-toolbar-bubble').waitFor({ state: 'visible', timeout: 15_000 });
       await page.waitForTimeout(400);
     },
   },
 ];
 
 for (const c of cases) {
-  await captureCase({ ...c, deviceScaleFactor: c.dpr ?? 1 });
+  await captureCase({
+    ...c,
+    deviceScaleFactor: c.dpr ?? 1,
+    geolocation: c.geolocation,
+  });
 }
 
 const result = {

@@ -419,6 +419,10 @@ export function useHomeHandlers({
           country_en: addressData?.country_en,
         });
         const display_name = addressData.city || addressData.country;
+        const name_ko = String(addressData?.name_ko || '').trim();
+        const domesticKo =
+          isDomesticKoreaLocation({ country: addressData?.country, lat, lng }) && name_ko;
+        const cardName = domesticKo || display_name;
         const slug = formatUrlName(name_en) || fallbackId;
 
         const realPin = finalizeUiPlacePin({
@@ -426,7 +430,7 @@ export function useHomeHandlers({
           slug,
           lat,
           lng,
-          name: display_name,
+          name: cardName,
           name_en: name_en,
           name_ko: addressData?.name_ko || '',
           type: 'temp-base',
@@ -440,7 +444,7 @@ export function useHomeHandlers({
 
         addScoutPin(realPin);
         setSelectedLocation(realPin);
-        moveToLocation(lat, lng, display_name, category, { focus: false });
+        moveToLocation(lat, lng, cardName, category, { focus: source === 'geolocation' ? false : false });
         processSearchKeywords(realPin);
         return;
       }

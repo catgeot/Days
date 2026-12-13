@@ -2,10 +2,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { resolveScenicSpotForPlace } from '../../../pages/Home/lib/placeScenicGateway';
 import { resolvePlaceCrossLinksIfEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
-import {
-  PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS,
-  PLACE_GALLERY_TEXT_ROW_OUTER_CLASS,
-} from './placeGalleryRowChrome.js';
+import { PLACE_GALLERY_TEXT_ROW_OUTER_CLASS } from './placeGalleryRowChrome.js';
 
 const MODE_SECTION_LABELS = ['여행 스케치', '유튜브 영상', '리뷰'];
 
@@ -76,7 +73,7 @@ export default function PlaceMoreFold({
     <section className="mb-4" data-testid="place-more-fold" data-place-more-fold={open ? 'open' : 'closed'}>
       <button
         type="button"
-        className={`flex min-h-[3.25rem] w-full items-center gap-2 rounded-2xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.08] px-3 py-2.5 text-left text-white`}
+        className="flex min-h-[3.25rem] w-full items-center gap-2 rounded-2xl border border-white/25 bg-white/[0.08] px-3 py-2.5 text-left text-white"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggle}

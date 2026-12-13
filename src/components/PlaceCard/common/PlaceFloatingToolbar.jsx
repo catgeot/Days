@@ -290,21 +290,41 @@ export default function PlaceFloatingToolbar({
     mediaMode !== 'PLANNER';
 
   const bubbleNode = bubble ? (
-    <div
-      className={`absolute right-0 top-full mt-2 z-10 max-w-[min(16rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm flex items-start gap-2 ${transitionClass}`}
-      role="status"
-      data-testid="place-floating-toolbar-bubble"
-    >
-      <span className="flex-1">{bubble.text}</span>
-      <button
-        type="button"
-        className="shrink-0 rounded p-0.5 text-white/80 hover:text-white"
-        aria-label={t('place.floatingToolbar.closeBubble')}
-        onClick={() => setBubble(null)}
+    bubble.kind === 'distance' ? (
+      <div
+        className={`absolute right-full top-1/2 z-20 mr-2 flex w-max max-w-[calc(100vw-16px)] -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-400/55 bg-[#0e2219] px-3 py-2.5 text-[14px] font-semibold leading-none text-emerald-50 shadow-[0_10px_28px_rgba(0,0,0,0.72),0_0_0_1px_rgba(52,211,153,0.2)] ${transitionClass}`}
+        role="status"
+        data-testid="place-floating-toolbar-bubble"
+        data-floating-bubble-kind="distance"
       >
-        <X size={14} aria-hidden />
-      </button>
-    </div>
+        <span className="shrink-0">{bubble.text}</span>
+        <button
+          type="button"
+          className="shrink-0 rounded p-0.5 text-emerald-100/85 hover:text-white"
+          aria-label={t('place.floatingToolbar.closeBubble')}
+          onClick={() => setBubble(null)}
+        >
+          <X size={14} aria-hidden />
+        </button>
+      </div>
+    ) : (
+      <div
+        className={`absolute right-full top-1/2 z-20 mr-2 flex w-max max-w-[calc(100vw-16px)] -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#1a1a1a] px-3 py-2.5 text-[14px] font-semibold leading-none text-white shadow-[0_10px_28px_rgba(0,0,0,0.72)] ${transitionClass}`}
+        role="status"
+        data-testid="place-floating-toolbar-bubble"
+        data-floating-bubble-kind="hint"
+      >
+        <span className="shrink-0">{bubble.text}</span>
+        <button
+          type="button"
+          className="shrink-0 rounded p-0.5 text-white/80 hover:text-white"
+          aria-label={t('place.floatingToolbar.closeBubble')}
+          onClick={() => setBubble(null)}
+        >
+          <X size={14} aria-hidden />
+        </button>
+      </div>
+    )
   ) : null;
 
   return (

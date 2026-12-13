@@ -125,6 +125,11 @@ test.describe('@floating-toolbar-on', () => {
     const bubble = page.getByTestId('place-floating-toolbar-bubble');
     await expect(bubble).toBeVisible({ timeout: 15_000 });
     await expect(bubble).toContainText(/km|거리/i);
+    await expect(bubble).toHaveAttribute('data-floating-bubble-kind', 'distance');
+    const box = await bubble.boundingBox();
+    expect(box?.x ?? 0).toBeGreaterThanOrEqual(8);
+    const whiteSpace = await bubble.evaluate((el) => getComputedStyle(el).whiteSpace);
+    expect(whiteSpace).toBe('nowrap');
   });
 
   test('header globe home button absent', async ({ page }) => {
