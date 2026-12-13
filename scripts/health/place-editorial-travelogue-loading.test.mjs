@@ -23,6 +23,14 @@ test('place-review-cards e2e build mirrors production flags (review cards on, de
   assert.equal(placeTravelogueCardBuildFlag({ VERCEL_ENV: 'production' }), '1');
 });
 
+test('place-review-cards e2e vite bakes onepage + floating toolbar on for production mirror', async () => {
+  const { placeOnepageBuildFlag, floatingToolbarBuildFlag } = await import(
+    '../lib/gateo-vercel-build-env.mjs'
+  );
+  assert.equal(placeOnepageBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(floatingToolbarBuildFlag({ VERCEL_ENV: 'production' }), '1');
+});
+
 test('editorial place slugs for prague seoul busan khao-lak match reports.place_slug', () => {
   for (const slug of ['prague', 'seoul', 'busan', 'khao-lak']) {
     const target = resolvePlaceTargetFromSlug(slug, { savedTrips: [], category: 'paradise' });

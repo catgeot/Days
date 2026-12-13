@@ -66,14 +66,23 @@ test('local-info links stay off unless both rollout flags are on', () => {
   });
 });
 
-test('production builds keep both flags off', () => {
-  const env = {
-    VERCEL_ENV: 'production',
-    VITE_GATEO_PLACE_ONEPAGE: '1',
-    VITE_GATEO_FLOATING_TOOLBAR: '1',
-  };
-  assert.equal(placeOnepageBuildFlag(env), '');
-  assert.equal(floatingToolbarBuildFlag(env), '');
+test('production Vercel builds default onepage and toolbar on; explicit 0 disables', () => {
+  assert.equal(placeOnepageBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(floatingToolbarBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(
+    placeOnepageBuildFlag({
+      VERCEL_ENV: 'production',
+      VITE_GATEO_PLACE_ONEPAGE: '0',
+    }),
+    '',
+  );
+  assert.equal(
+    floatingToolbarBuildFlag({
+      VERCEL_ENV: 'production',
+      VITE_GATEO_FLOATING_TOOLBAR: '0',
+    }),
+    '',
+  );
 });
 
 test('a place with no local-info data hides every link and the row', () => {
