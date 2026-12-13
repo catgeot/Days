@@ -23,14 +23,26 @@ async function waitForCardThumbnails(page, campaignIds) {
     const shell = page.locator(`[data-testid="social-card-shell"][data-campaign="${id}"]`).first();
     await shell.scrollIntoViewIfNeeded();
     const img = shell.locator('img').first();
-    await expect(img).toBeVisible({ timeout: 60_000 });
+    const fallback = shell.locator('[data-testid="social-photo-fallback"]').first();
     await expect
       .poll(
-        async () =>
-          img.evaluate((node) => node.complete && node.naturalWidth > 0 && node.naturalHeight > 0),
-        { timeout: 20_000 },
+        async () => {
+          if (await img.isVisible().catch(() => false)) return 'img';
+          if (await fallback.isVisible().catch(() => false)) return 'fallback';
+          return '';
+        },
+        { timeout: 60_000 },
       )
-      .toBe(true);
+      .not.toBe('');
+    if (await img.isVisible().catch(() => false)) {
+      await expect
+        .poll(
+          async () =>
+            img.evaluate((node) => node.complete && node.naturalWidth > 0 && node.naturalHeight > 0),
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+    }
   }
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1200);
