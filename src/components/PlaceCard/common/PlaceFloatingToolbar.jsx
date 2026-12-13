@@ -12,12 +12,9 @@ import {
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
 import {
-  FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS,
-  floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
-  shouldDockFloatingToolbarMobile,
 } from './placeFloatingToolbarScroll.js';
 
 const GLOBE_MAP_BTN_BASE =
@@ -80,36 +77,30 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
-  const mobileDocked = !desktopLayout && shouldDockFloatingToolbarMobile(pageType, mediaMode);
 
   const applyFoldForScrollTop = useCallback(
     (scrollTop) => {
-      const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode);
+      const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode, pageType);
       setScrollCollapsed(collapse);
       setUserExpanded(!collapse);
       if (collapse) setMoreOpen(false);
     },
-    [mediaMode],
+    [mediaMode, pageType],
   );
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
-    if (desktop || mobileDocked) return;
-    setMobileTopPx(measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed));
-  }, [mediaMode, mobileCollapsed, mobileDocked]);
+    if (desktop) return;
+    setMobileTopPx(measureFloatingToolbarMobileTop());
+  }, []);
 
   useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
     const observeTargets = [chrome];
-    const chromeRowSel = floatingToolbarMobileChromeSelector(mediaMode);
-    if (!mobileCollapsed && mediaMode !== 'GALLERY' && chromeRowSel) {
-      const row = document.querySelector(chromeRowSel);
-      if (row) observeTargets.push(row);
-    }
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
@@ -119,7 +110,7 @@ export default function PlaceFloatingToolbar({
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader, mediaMode, mobileCollapsed, mobileDocked]);
+  }, [measureHeader]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);
@@ -129,6 +120,10 @@ export default function PlaceFloatingToolbar({
   }, [mediaMode, placeId, pageType, applyFoldForScrollTop]);
 
   useEffect(() => {
+    if (pageType !== 'place' || mediaMode !== 'GALLERY') {
+      setHomeHint(false);
+      return undefined;
+    }
     try {
       if (typeof window === 'undefined') return undefined;
       if (window.localStorage.getItem(HOME_HINT_STORAGE_KEY)) return undefined;
@@ -139,7 +134,7 @@ export default function PlaceFloatingToolbar({
     } catch {
       return undefined;
     }
-  }, []);
+  }, [mediaMode, pageType]);
 
   useEffect(() => {
     if (isDesktop) return undefined;
@@ -290,18 +285,16 @@ export default function PlaceFloatingToolbar({
       data-floating-page-type={pageType}
       data-floating-media-mode={mediaMode}
       data-floating-folded={mobileCollapsed ? 'true' : 'false'}
-      data-floating-dock={mobileDocked ? 'bottom' : 'top'}
-      className={`fixed z-[170] pointer-events-auto right-3 ${
-        mobileDocked ? FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS : ''
-      } md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout || mobileDocked ? undefined : { top: mobileTopPx }}
+      data-floating-dock="top"
+      className={`fixed z-[170] pointer-events-auto overflow-visible right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
+      style={desktopLayout ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >
       <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
       {homeHint ? (
         <div
-          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
+          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
           role="status"
           data-testid="place-floating-toolbar-home-hint"
         >

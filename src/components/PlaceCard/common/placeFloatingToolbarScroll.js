@@ -32,13 +32,15 @@ export function floatingToolbarScrollSelector(pageType, mediaMode) {
 }
 
 /**
- * Gallery home at scroll top may show expanded controls; other tabs start collapsed at top.
+ * Scroll top shows expanded controls on place tabs; planner stays folded at top.
  * @param {number} scrollTop
  * @param {PlaceMediaMode} mediaMode
+ * @param {'place'|'planner'} [pageType]
  */
-export function shouldCollapseFloatingToolbar(scrollTop, mediaMode) {
+export function shouldCollapseFloatingToolbar(scrollTop, mediaMode, pageType = 'place') {
   if (scrollTop >= FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX) return true;
-  return mediaMode !== 'GALLERY';
+  if (pageType === 'planner') return true;
+  return false;
 }
 
 /** @param {PlaceMediaMode} mediaMode */
@@ -46,29 +48,8 @@ export function floatingToolbarMobileChromeSelector(mediaMode) {
   return MOBILE_CHROME_BY_MODE[mediaMode] || null;
 }
 
-/**
- * @param {PlaceMediaMode} mediaMode
- * @param {boolean} mobileCollapsed
- */
-/** Mobile non-gallery tabs — dock toolbar bottom-right to clear secondary nav pills. */
-export function shouldDockFloatingToolbarMobile(pageType, mediaMode) {
-  if (pageType === 'planner') return true;
-  return mediaMode !== 'GALLERY';
-}
-
-export const FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS =
-  'bottom-[max(6.5rem,calc(env(safe-area-inset-bottom,0px)+5.25rem))]';
-
-export function measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed) {
+export function measureFloatingToolbarMobileTop() {
   if (typeof document === 'undefined') return 64;
   const chrome = document.querySelector('[data-place-chrome-hit]');
-  let top = chrome ? chrome.getBoundingClientRect().bottom + 4 : 64;
-  if (!mobileCollapsed && mediaMode !== 'GALLERY') {
-    const rowSel = floatingToolbarMobileChromeSelector(mediaMode);
-    const row = rowSel ? document.querySelector(rowSel) : null;
-    if (row && row.offsetParent !== null) {
-      top = Math.max(top, row.getBoundingClientRect().bottom + 4);
-    }
-  }
-  return Math.ceil(top);
+  return Math.ceil(chrome ? chrome.getBoundingClientRect().bottom + 4 : 64);
 }

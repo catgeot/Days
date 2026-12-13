@@ -1,6 +1,11 @@
 import React from 'react';
 import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
-import { mobilePlaceHeaderSpacerClass, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceFloatingToolbarInset,
+  mobilePlaceFloatingToolbarTabGutterSpacer,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 
 export default function PlaceWorldEventsTabView({ location, mobileSecondaryNav }) {
   return (
@@ -15,10 +20,13 @@ export default function PlaceWorldEventsTabView({ location, mobileSecondaryNav }
             data-place-world-events-scroll-chrome=""
             className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}
           >
-            {mobileSecondaryNav}
+            <div className="flex w-full min-w-0 items-stretch">
+              <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+              <div className={mobilePlaceFloatingToolbarTabGutterSpacer} aria-hidden="true" />
+            </div>
           </div>
         ) : null}
-        <div className="px-4 pb-8 pt-2 lg:px-6 lg:pt-4">
+        <div className={`px-4 pb-8 pt-2 lg:px-6 lg:pt-4 ${mobilePlaceFloatingToolbarInset}`}>
           <PlaceWorldEventsSection location={location} variant="dark" layout="tab" />
         </div>
       </div>

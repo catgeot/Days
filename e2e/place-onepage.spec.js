@@ -392,6 +392,17 @@ test.describe('place onepage', () => {
     await expect(page.getByText('이 도시의 행사')).toHaveCount(0);
   });
 
+  test('390 — reviews entry shows expanded top floating toolbar (no bottom dock)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/iguazu-falls/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
+    const toolbar = page.getByTestId('place-floating-toolbar');
+    await expect(toolbar).toBeVisible({ timeout: 60_000 });
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
+    await expect(page.getByTestId('place-booking-shortcut')).toBeVisible();
+  });
+
   for (const viewport of [
     { width: 390, height: 844, label: '390' },
     { width: 1280, height: 900, label: '1280' },

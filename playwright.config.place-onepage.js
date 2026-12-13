@@ -19,6 +19,7 @@ export default defineConfig({
       BROWSER: 'none',
       DEV_SSL: '0',
       VITE_GATEO_PLACE_ONEPAGE: '1',
+      VITE_GATEO_FLOATING_TOOLBAR: '1',
       VITE_GATEO_PLACE_REVIEW_CARDS: '1',
       VITE_GATEO_PLACE_TRAVELOGUE_CARD: '1',
       VITE_GATEO_TRIP_WINDOW_PERSIST: '1',
