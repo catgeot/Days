@@ -751,6 +751,7 @@ const PlaceWikiDetailsView = ({
     <div className={mobilePlaceHeaderSpacerClass} aria-hidden="true" />
     <div
         ref={containerRef}
+        data-place-wiki-scroll-root=""
         className={`flex-1 min-h-0 w-full flex flex-col overflow-y-auto overflow-x-hidden text-white custom-scrollbar relative ${placeScrollSurfaceClass}`}
     >
         <style>{`
@@ -761,7 +762,10 @@ const PlaceWikiDetailsView = ({
         `}</style>
 
         {mobileSecondaryNav && (
-            <div className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobileLandscapeChromeHidden}`}>
+            <div
+              data-place-wiki-scroll-chrome=""
+              className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobileLandscapeChromeHidden}`}
+            >
                 {mobileSecondaryNav}
             </div>
         )}

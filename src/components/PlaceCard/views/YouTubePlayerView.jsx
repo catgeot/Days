@@ -501,11 +501,15 @@ const YouTubePlayerView = forwardRef(({
 
   return (
     <div
+      data-place-video-scroll-root=""
       className={`flex flex-col flex-1 w-full h-full bg-[#05070a] lg:rounded-[2rem] lg:border lg:border-white/5 overflow-hidden relative shadow-2xl transition-all duration-500 caret-transparent select-none outline-none ${isFullScreen ? 'fixed inset-0 z-[200] w-screen h-screen rounded-none border-none' : ''}`}
     >
       <div className={mobilePlaceHeaderSpacerClass} aria-hidden="true" />
       {mobileSecondaryNav && (
-        <div className={`lg:hidden shrink-0 z-[215] relative border-b border-white/10 ${mobileLandscapeChromeHidden}`}>
+        <div
+          data-place-video-scroll-chrome=""
+          className={`lg:hidden shrink-0 z-[215] relative border-b border-white/10 ${mobileLandscapeChromeHidden}`}
+        >
           {mobileSecondaryNav}
         </div>
       )}

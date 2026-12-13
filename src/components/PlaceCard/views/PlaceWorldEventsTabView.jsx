@@ -6,9 +6,15 @@ export default function PlaceWorldEventsTabView({ location, mobileSecondaryNav }
   return (
     <div className="flex h-full w-full min-h-0 flex-col bg-[#0a0a0a]">
       <div className={mobilePlaceHeaderSpacerClass} aria-hidden="true" />
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden custom-scrollbar-blue lg:pt-10 lg:pb-6">
+      <div
+        data-place-world-events-scroll-root=""
+        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden custom-scrollbar-blue lg:pt-10 lg:pb-6"
+      >
         {mobileSecondaryNav ? (
-          <div className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}>
+          <div
+            data-place-world-events-scroll-chrome=""
+            className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}
+          >
             {mobileSecondaryNav}
           </div>
         ) : null}
