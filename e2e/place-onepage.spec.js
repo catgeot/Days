@@ -411,13 +411,26 @@ test.describe('place onepage', () => {
           async () =>
             page.evaluate(() => {
               const el = document.getElementById('place-booking-core');
-              if (!el) return false;
+              if (!el) return null;
+              const scroller =
+                el.closest('[data-place-overview-scroll]') ||
+                el.closest('[data-place-gallery-scroll]');
+              if (!scroller) return null;
               const rect = el.getBoundingClientRect();
-              return rect.top < window.innerHeight * 0.55 && rect.bottom > 40;
+              const inView = rect.top < window.innerHeight * 0.55 && rect.bottom > 40;
+              return { scrollTop: scroller.scrollTop, inView };
             }),
-          { timeout: 12_000 },
+          { timeout: 15_000 },
         )
-        .toBe(true);
+        .toMatchObject({ scrollTop: expect.any(Number), inView: true });
+      const metrics = await page.evaluate(() => {
+        const el = document.getElementById('place-booking-core');
+        const scroller =
+          el?.closest('[data-place-overview-scroll]') ||
+          el?.closest('[data-place-gallery-scroll]');
+        return { scrollTop: scroller?.scrollTop ?? 0 };
+      });
+      expect(metrics.scrollTop).toBeGreaterThan(0);
     });
   }
 

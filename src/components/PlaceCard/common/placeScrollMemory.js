@@ -194,17 +194,63 @@ export function disarmPlaceOnepageGalleryScrollRestore() {
 }
 
 let pendingBookingShortcutGalleryScrollKey = '';
+let pendingBookingShortcutGalleryScrollUntil = 0;
+let bookingShortcutGalleryScrollGuardKey = '';
+let bookingShortcutGalleryScrollGuardUntil = 0;
 
-/** 예약 ↓ — 갤러리 홈 전환 직후 scrollTop=0 리셋보다 예약 핵심 스크롤 우선 */
+const BOOKING_SHORTCUT_ARM_MS = 6000;
+const BOOKING_SHORTCUT_GUARD_MS = 5000;
+
+/** 예약 ↓ — 갤러리 홈 전환 직후 scrollTop=0 리셋보다 예약 핵심 스크롤 우선 (다중 layout effect 대비 유지) */
 export function armPlaceBookingShortcutGalleryScroll(placeKey) {
   pendingBookingShortcutGalleryScrollKey = String(placeKey || '').trim();
+  pendingBookingShortcutGalleryScrollUntil = Date.now() + BOOKING_SHORTCUT_ARM_MS;
 }
 
-export function consumePlaceBookingShortcutGalleryScroll(placeKey) {
+export function isPlaceBookingShortcutGalleryScrollArmed(placeKey) {
   const id = String(placeKey || '').trim();
   if (!id || pendingBookingShortcutGalleryScrollKey !== id) return false;
-  pendingBookingShortcutGalleryScrollKey = '';
+  if (Date.now() > pendingBookingShortcutGalleryScrollUntil) {
+    pendingBookingShortcutGalleryScrollKey = '';
+    pendingBookingShortcutGalleryScrollUntil = 0;
+    return false;
+  }
   return true;
+}
+
+export function disarmPlaceBookingShortcutGalleryScroll(placeKey) {
+  const id = String(placeKey || '').trim();
+  if (pendingBookingShortcutGalleryScrollKey === id) {
+    pendingBookingShortcutGalleryScrollKey = '';
+    pendingBookingShortcutGalleryScrollUntil = 0;
+  }
+}
+
+/** After 예약 ↓ scroll succeeds, block gallery scrollTop=0 reset until layout effects settle. */
+export function markPlaceBookingShortcutGalleryScrollDone(placeKey) {
+  const id = String(placeKey || '').trim();
+  if (!id) return;
+  bookingShortcutGalleryScrollGuardKey = id;
+  bookingShortcutGalleryScrollGuardUntil = Date.now() + BOOKING_SHORTCUT_GUARD_MS;
+  disarmPlaceBookingShortcutGalleryScroll(id);
+}
+
+export function shouldSuppressPlaceGalleryScrollReset(placeKey) {
+  const id = String(placeKey || '').trim();
+  if (!id) return false;
+  if (isPlaceBookingShortcutGalleryScrollArmed(id)) return true;
+  if (bookingShortcutGalleryScrollGuardKey !== id) return false;
+  if (Date.now() > bookingShortcutGalleryScrollGuardUntil) {
+    bookingShortcutGalleryScrollGuardKey = '';
+    bookingShortcutGalleryScrollGuardUntil = 0;
+    return false;
+  }
+  return true;
+}
+
+/** @deprecated Use isPlaceBookingShortcutGalleryScrollArmed — consume-once caused reviews→gallery reset race */
+export function consumePlaceBookingShortcutGalleryScroll(placeKey) {
+  return isPlaceBookingShortcutGalleryScrollArmed(placeKey);
 }
 
 /** Before in-app route push to reviews — so browser Back restores gallery scroll. */

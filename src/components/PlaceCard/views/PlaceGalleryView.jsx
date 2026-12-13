@@ -26,7 +26,8 @@ import {
   placeGalleryScrollToRestore,
   readPlaceOnepageGalleryScrollRestore,
   disarmPlaceOnepageGalleryScrollRestore,
-  consumePlaceBookingShortcutGalleryScroll,
+  isPlaceBookingShortcutGalleryScrollArmed,
+  shouldSuppressPlaceGalleryScrollReset,
   rememberPlaceGalleryScroll,
   scheduleOneGalleryScrollRealignAfterImages,
   snapshotScrollBeforeOverlay,
@@ -60,7 +61,10 @@ import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
 import { openPlacePlanner } from '../common/placePlannerLaunch.js';
-import { scrollPlaceBookingCoreIntoView } from '../common/placeBookingShortcutNav.js';
+import {
+  schedulePlaceBookingCoreScroll,
+  scrollPlaceBookingCoreIntoView,
+} from '../common/placeBookingShortcutNav.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import PlaceOnepageGalleryMobile from '../common/PlaceOnepageGalleryMobile';
@@ -664,22 +668,33 @@ const PlaceGalleryView = React.memo(({
       return undefined;
     }
 
-    if (consumePlaceBookingShortcutGalleryScroll(galleryPlaceKey)) {
+    if (shouldSuppressPlaceGalleryScrollReset(galleryPlaceKey)) {
       pendingPlaceScrollResetRef.current = false;
-      pendingPlaceScrollRestoreRef.current = 0;
-      popBackRealignTargetRef.current = 0;
-      const scrollToBooking = () => scrollPlaceBookingCoreIntoView();
-      scrollToBooking();
-      const raf = window.requestAnimationFrame(scrollToBooking);
-      const timerA = window.setTimeout(scrollToBooking, 80);
-      const timerB = window.setTimeout(scrollToBooking, 220);
-      const timerC = window.setTimeout(scrollToBooking, 450);
-      return () => {
-        window.cancelAnimationFrame(raf);
-        window.clearTimeout(timerA);
-        window.clearTimeout(timerB);
-        window.clearTimeout(timerC);
-      };
+      if (
+        isPlaceBookingShortcutGalleryScrollArmed(galleryPlaceKey) &&
+        !isGalleryPanelActive
+      ) {
+        return undefined;
+      }
+      if (isPlaceBookingShortcutGalleryScrollArmed(galleryPlaceKey) && isGalleryPanelActive) {
+        pendingPlaceScrollRestoreRef.current = 0;
+        popBackRealignTargetRef.current = 0;
+        const scrollToBooking = () => scrollPlaceBookingCoreIntoView({ behavior: 'auto' });
+        scrollToBooking();
+        const raf = window.requestAnimationFrame(scrollToBooking);
+        const timerA = window.setTimeout(scrollToBooking, 80);
+        const timerB = window.setTimeout(scrollToBooking, 220);
+        const timerC = window.setTimeout(scrollToBooking, 450);
+        const timerD = window.setTimeout(scrollToBooking, 800);
+        return () => {
+          window.cancelAnimationFrame(raf);
+          window.clearTimeout(timerA);
+          window.clearTimeout(timerB);
+          window.clearTimeout(timerC);
+          window.clearTimeout(timerD);
+        };
+      }
+      return undefined;
     }
 
     if (
@@ -709,6 +724,12 @@ const PlaceGalleryView = React.memo(({
       if (node && node.scrollTop > 0) rememberPlaceGalleryScroll(galleryPlaceKey, node.scrollTop);
     };
   }, [galleryPlaceKey, navigationType, isGalleryPanelActive, routerLocation.pathname]);
+
+  useLayoutEffect(() => {
+    if (!isGalleryPanelActive || !galleryPlaceKey) return undefined;
+    if (!isPlaceBookingShortcutGalleryScrollArmed(galleryPlaceKey)) return undefined;
+    return schedulePlaceBookingCoreScroll({ placeKey: galleryPlaceKey });
+  }, [isGalleryPanelActive, galleryPlaceKey]);
 
   useLayoutEffect(() => {
     if (navigationType !== 'POP') return undefined;
@@ -796,6 +817,7 @@ const PlaceGalleryView = React.memo(({
       setShowScrollToTop(restore > 280);
       return undefined;
     }
+    if (shouldSuppressPlaceGalleryScrollReset(galleryPlaceKey)) return;
     if (!pendingPlaceScrollResetRef.current || isImgLoading || isRefreshing) return;
     resetPlaceMediaScrollInstant(scrollContainerRef.current);
     pendingPlaceScrollResetRef.current = false;
