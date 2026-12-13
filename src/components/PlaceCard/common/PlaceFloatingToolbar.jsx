@@ -120,6 +120,10 @@ export default function PlaceFloatingToolbar({
   }, [mediaMode, placeId, pageType, applyFoldForScrollTop]);
 
   useEffect(() => {
+    if (pageType !== 'place' || mediaMode !== 'GALLERY') {
+      setHomeHint(false);
+      return undefined;
+    }
     try {
       if (typeof window === 'undefined') return undefined;
       if (window.localStorage.getItem(HOME_HINT_STORAGE_KEY)) return undefined;
@@ -130,7 +134,7 @@ export default function PlaceFloatingToolbar({
     } catch {
       return undefined;
     }
-  }, []);
+  }, [mediaMode, pageType]);
 
   useEffect(() => {
     if (isDesktop) return undefined;
@@ -282,7 +286,7 @@ export default function PlaceFloatingToolbar({
       data-floating-media-mode={mediaMode}
       data-floating-folded={mobileCollapsed ? 'true' : 'false'}
       data-floating-dock="top"
-      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
+      className={`fixed z-[170] pointer-events-auto overflow-visible right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
       style={desktopLayout ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
@@ -290,7 +294,7 @@ export default function PlaceFloatingToolbar({
       <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
       {homeHint ? (
         <div
-          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
+          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
           role="status"
           data-testid="place-floating-toolbar-home-hint"
         >

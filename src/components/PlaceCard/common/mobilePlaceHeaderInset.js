@@ -53,9 +53,13 @@ export const mobilePlaceReviewGalleryCreditTailInset =
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
 
-/** 390px — 우측 고정 플로팅 툴바 열(right-3 + 44px 버튼 + 그림자 여유) */
+/** 390px — 스크롤 본문 오른쪽 여백(right-3 + 44px 버튼 + 그림자 여유). 고정 헤더·탭 pill 행에는 쓰지 않음 */
 export const mobilePlaceFloatingToolbarInset =
   'max-lg:pr-[4.75rem] landscape-phone:pr-0';
+
+/** 390px — 탭 pill 행 오른쪽 툴바 열 확보(여백으로 pill 폭을 줄이지 않음) */
+export const mobilePlaceFloatingToolbarTabGutterSpacer =
+  'pointer-events-none hidden max-lg:block max-lg:shrink-0 max-lg:w-[4.75rem] landscape-phone:hidden';
 
 /** lg+ 리뷰 헤더 — 가로 플로팅 툴바 행과 겹침 완화 */
 export const desktopPlaceFloatingToolbarReviewsInset = 'lg:pr-[13.5rem]';

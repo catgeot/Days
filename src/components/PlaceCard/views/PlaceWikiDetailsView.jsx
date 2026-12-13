@@ -27,6 +27,7 @@ import PlaceWikiLocatorMap from '../common/PlaceWikiLocatorMap';
 import {
   mobilePlaceHeaderSpacerClass,
   mobilePlaceFloatingToolbarInset,
+  mobilePlaceFloatingToolbarTabGutterSpacer,
   mobileLandscapeChromeHidden,
 } from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass } from '../common/placeScrollSurface';
@@ -768,9 +769,12 @@ const PlaceWikiDetailsView = ({
         {mobileSecondaryNav && (
             <div
               data-place-wiki-scroll-chrome=""
-              className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobilePlaceFloatingToolbarInset} ${mobileLandscapeChromeHidden}`}
+              className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobileLandscapeChromeHidden}`}
             >
-                {mobileSecondaryNav}
+                <div className="flex w-full min-w-0 items-stretch">
+                  <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+                  <div className={mobilePlaceFloatingToolbarTabGutterSpacer} aria-hidden="true" />
+                </div>
             </div>
         )}
 
@@ -797,7 +801,7 @@ const PlaceWikiDetailsView = ({
             </div>
         )}
 
-        <div className={`max-w-3xl mx-auto w-full px-6 lg:px-0 pb-8 lg:pb-32 landscape-phone:px-4 landscape-phone:pb-4 ${!heroImage ? (mobileSecondaryNav ? 'pt-6 lg:pt-0' : 'pt-[96px] landscape-phone:pt-4') : 'pt-8'}`}>
+        <div className={`max-w-3xl mx-auto w-full px-6 lg:px-0 pb-8 lg:pb-32 landscape-phone:px-4 landscape-phone:pb-4 ${mobilePlaceFloatingToolbarInset} ${!heroImage ? (mobileSecondaryNav ? 'pt-6 lg:pt-0' : 'pt-[96px] landscape-phone:pt-4') : 'pt-8'}`}>
 
             {/* 타이틀이 Hero 이미지 없는 경우를 대비한 Fallback */}
             {!heroImage && (
