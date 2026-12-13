@@ -215,6 +215,49 @@ async function makePage(viewport, deviceScaleFactor) {
   return { page, context };
 }
 
+async function collectGalleryRowChromeMetrics(page) {
+  return page.evaluate(() => {
+    const chrome = (el) => {
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { borderColor: cs.borderColor, backgroundColor: cs.backgroundColor };
+    };
+    const modeLink = document.querySelector('[data-place-onpage-mode-link]');
+    const moreFoldOpen = document.querySelector('[data-place-more-fold="open"]');
+    const moreHeader = moreFoldOpen?.querySelector(':scope > button');
+    const collapsedLocal = document.querySelector('[data-local-info-open="false"]');
+    const expandedLocal = document.querySelector('[data-local-info-open="true"]');
+    return {
+      moreFoldHeader: chrome(moreHeader),
+      modeLink: chrome(modeLink),
+      localInfoCollapsed: chrome(collapsedLocal),
+      localInfoExpanded: chrome(expandedLocal),
+    };
+  });
+}
+
+async function expandLocalInfoSection(page) {
+  const header = page.getByRole('button', { name: /현지 정보/ }).first();
+  await header.waitFor({ state: 'visible', timeout: 60_000 });
+  if ((await header.getAttribute('aria-expanded')) !== 'true') {
+    await header.click();
+  }
+  await page.waitForFunction(
+    () => document.querySelectorAll('[data-local-info-row]').length > 0,
+    { timeout: 90_000 },
+  );
+  await page.waitForTimeout(300);
+}
+
+async function collapseAllLocalInfoRows(page) {
+  for (let i = 0; i < 12; i += 1) {
+    const open = page.locator('[data-local-info-open="true"] button').first();
+    if ((await open.count()) === 0) break;
+    await open.click();
+    await page.waitForTimeout(180);
+  }
+}
+
 async function captureCase({
   id,
   viewport,
@@ -224,9 +267,13 @@ async function captureCase({
   bodySelector,
   chipSelector,
   deviceScaleFactor = 1,
+  beforeGoto,
+  afterReady,
+  extraMetrics,
 }) {
   const { page, context } = await makePage(viewport, deviceScaleFactor);
   try {
+    if (beforeGoto) await beforeGoto(page);
     await page.goto(`${base}${url}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page);
     if (bodySelector?.includes('data-review-id')) {
@@ -235,12 +282,17 @@ async function captureCase({
     if (bodySelector?.includes('place-wiki-scroll-root')) {
       await page.locator('[data-place-wiki-scroll-root] .max-w-3xl').first().waitFor({ timeout: 60_000 });
     }
+    if (afterReady) await afterReady(page);
     if (afterScroll && scrollSelector) await scrollRoot(page, scrollSelector);
     const metrics = await collectMetrics(page, {
       bodySelector,
       chipSelector,
       scrollSelector,
     });
+    let rowBorders = null;
+    if (extraMetrics === 'galleryRowChrome') {
+      rowBorders = await collectGalleryRowChromeMetrics(page);
+    }
     const file = path.join(outDir, `${id}.png`);
     await page.screenshot({
       path: file,
@@ -254,6 +306,7 @@ async function captureCase({
       afterScroll: Boolean(afterScroll),
       screenshot: file,
       ...metrics,
+      ...(rowBorders || {}),
     });
   } finally {
     await context.close();
@@ -326,6 +379,89 @@ const cases = [
     url: '/place/fez/reviews?lang=ko',
     bodySelector: '.hidden.lg\\:block + [data-place-reviews-scroll-root], [data-review-id]',
     chipSelector: null,
+  },
+  {
+    id: '390-cape-verde-local-info-all-collapsed',
+    viewport: { width: 390, height: 844 },
+    dpr: 2,
+    url: '/place/cape-verde?lang=ko',
+    bodySelector: '[data-local-info="gallery"]',
+    chipSelector: null,
+    extraMetrics: 'galleryRowChrome',
+    beforeGoto: async (page) => {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('gateo.place.more.cape-verde', '0');
+        } catch {
+          /* private mode */
+        }
+      });
+    },
+    afterReady: async (page) => {
+      await expandLocalInfoSection(page);
+      await collapseAllLocalInfoRows(page);
+      const section = page.locator('[data-local-info="gallery"]').first();
+      await section.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    id: '390-cape-verde-entry-expanded',
+    viewport: { width: 390, height: 844 },
+    dpr: 2,
+    url: '/place/cape-verde?lang=ko',
+    bodySelector: '[data-local-info-row="entry"]',
+    chipSelector: null,
+    extraMetrics: 'galleryRowChrome',
+    beforeGoto: async (page) => {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('gateo.place.more.cape-verde', '0');
+        } catch {
+          /* private mode */
+        }
+      });
+    },
+    afterReady: async (page) => {
+      await expandLocalInfoSection(page);
+      await collapseAllLocalInfoRows(page);
+      const entry = page.locator('[data-local-info-row="entry"]').first();
+      await entry.waitFor({ state: 'visible', timeout: 60_000 });
+      const entryBtn = entry.locator('button').first();
+      if ((await entry.getAttribute('data-local-info-open')) !== 'true') {
+        await entryBtn.click();
+      }
+      await entry.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    id: '390-cape-verde-more-expanded',
+    viewport: { width: 390, height: 844 },
+    dpr: 2,
+    url: '/place/cape-verde?lang=ko',
+    bodySelector: '[data-place-gallery-scroll] [data-place-more-fold]',
+    chipSelector: null,
+    extraMetrics: 'galleryRowChrome',
+    beforeGoto: async (page) => {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('gateo.place.more.cape-verde', '1');
+        } catch {
+          /* private mode */
+        }
+      });
+    },
+    afterReady: async (page) => {
+      const fold = page.getByTestId('place-more-fold');
+      await fold.waitFor({ state: 'visible', timeout: 60_000 });
+      await page.waitForFunction(
+        () => document.querySelector('[data-place-more-fold="open"]'),
+        { timeout: 15_000 },
+      );
+      await fold.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+    },
   },
 ];
 
