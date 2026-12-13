@@ -85,13 +85,15 @@ export const GATEO_ENV_FLAG_NAMES = {
   /** «같이 갈 사람에게 보내기» on festival detail and place pages. Default off. */
   SHARE_TO_FRIEND: 'VITE_GATEO_SHARE_TO_FRIEND',
   /**
-   * Place page floating toolbar (share · logbook · distance · home · ⋯). Default off.
-   * Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_FLOATING_TOOLBAR=1`.
+   * Place page floating toolbar (share · logbook · distance · home · ⋯).
+   * Vite bakes `1` for Vercel production/preview unless `0`/`false`/`off`.
+   * Local/e2e: set `VITE_GATEO_FLOATING_TOOLBAR=1` or rely on default off.
    */
   FLOATING_TOOLBAR: 'VITE_GATEO_FLOATING_TOOLBAR',
   /**
    * Place gallery home order, booking core, and «예약 ↓».
-   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_PLACE_ONEPAGE=1`.
+   * Vite bakes `1` for Vercel production/preview unless `0`/`false`/`off`.
+   * Local/e2e: set `VITE_GATEO_PLACE_ONEPAGE=1` or rely on default off.
    */
   PLACE_ONEPAGE: 'VITE_GATEO_PLACE_ONEPAGE',
 };
@@ -563,12 +565,12 @@ export function isGateoShareToFriendEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SHARE_TO_FRIEND);
 }
 
-/** Place floating toolbar. Default off. Preview builds bake the flag on. */
+/** Place floating toolbar. Vercel production/preview default on; local/e2e off unless `=1`. */
 export function isGateoFloatingToolbarEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.FLOATING_TOOLBAR);
 }
 
-/** Place onepage gallery home. Default off. Preview builds bake the flag on. */
+/** Place onepage gallery home. Vercel production/preview default on; local/e2e off unless `=1`. */
 export function isGateoPlaceOnepageEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_ONEPAGE);
 }

@@ -9,12 +9,16 @@ import { distanceKmToPlace, formatPlaceDistanceKm } from '../../src/utils/placeD
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('floatingToolbarBuildFlag — production off, preview on, explicit local', () => {
+test('floatingToolbarBuildFlag — production/preview on unless explicit off; local explicit', () => {
+  assert.equal(floatingToolbarBuildFlag({ VERCEL_ENV: 'production' }), '1');
   assert.equal(
     floatingToolbarBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_FLOATING_TOOLBAR: '1' }),
+    '1',
+  );
+  assert.equal(
+    floatingToolbarBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_FLOATING_TOOLBAR: '0' }),
     '',
   );
-  assert.equal(floatingToolbarBuildFlag({ VERCEL_ENV: 'production' }), '');
   assert.equal(
     floatingToolbarBuildFlag({ VERCEL_ENV: 'preview', VITE_GATEO_FLOATING_TOOLBAR: '0' }),
     '',

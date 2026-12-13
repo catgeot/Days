@@ -15,12 +15,16 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('placeOnepageBuildFlag — production off, preview on, explicit local', () => {
+test('placeOnepageBuildFlag — production/preview on unless explicit off; local explicit', () => {
+  assert.equal(placeOnepageBuildFlag({ VERCEL_ENV: 'production' }), '1');
   assert.equal(
     placeOnepageBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_ONEPAGE: '1' }),
+    '1',
+  );
+  assert.equal(
+    placeOnepageBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_ONEPAGE: '0' }),
     '',
   );
-  assert.equal(placeOnepageBuildFlag({ VERCEL_ENV: 'production' }), '');
   assert.equal(
     placeOnepageBuildFlag({ VERCEL_ENV: 'preview', VITE_GATEO_PLACE_ONEPAGE: '0' }),
     '',
@@ -150,7 +154,10 @@ test('booking core mounts in one column and the shortcut replaces the planner bu
 
 test('place onepage flag off keeps the legacy gallery path', () => {
   assert.equal(placeOnepageBuildFlag({}), '');
-  assert.equal(placeOnepageBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_ONEPAGE: '1' }), '');
+  assert.equal(
+    placeOnepageBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_PLACE_ONEPAGE: '0' }),
+    '',
+  );
   const gallery = read('src/components/PlaceCard/views/PlaceGalleryView.jsx');
   assert.match(gallery, /onepageMobile \?/);
   assert.match(gallery, /!onepageMobile && showMobileGalleryOverview/);
