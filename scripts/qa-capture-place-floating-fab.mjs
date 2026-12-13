@@ -31,9 +31,9 @@ function intersectArea(a, b) {
   return (right - left) * (bottom - top);
 }
 
-async function collectMetrics(page, { bodySelector, chipSelector } = {}) {
+async function collectMetrics(page, { bodySelector, chipSelector, scrollSelector } = {}) {
   return page.evaluate(
-    ({ toolbarIds, bodySelector, chipSelector, vw }) => {
+    ({ toolbarIds, bodySelector, chipSelector, scrollSelector, vw }) => {
       const buttons = toolbarIds
         .map((id) => document.querySelector(`[data-testid="${id}"]`))
         .filter((el) => {
@@ -77,11 +77,31 @@ async function collectMetrics(page, { bodySelector, chipSelector } = {}) {
 
       let bodyMarginLeft = null;
       let bodyMarginRight = null;
-      const bodyEl = bodySelector ? document.querySelector(bodySelector) : null;
+      const pickBodyEl = () => {
+        if (!bodySelector) return null;
+        const nodes = document.querySelectorAll(bodySelector);
+        for (const node of nodes) {
+          const r = node.getBoundingClientRect();
+          if (r.width > 40 && r.height > 40) return node;
+        }
+        return nodes[0] || null;
+      };
+      const bodyEl = pickBodyEl();
       if (bodyEl) {
         const br = bodyEl.getBoundingClientRect();
-        bodyMarginLeft = Math.round(br.left);
-        bodyMarginRight = Math.round(vw - br.right);
+        const cs = getComputedStyle(bodyEl);
+        const padL = Number.parseFloat(cs.paddingLeft) || 0;
+        const padR = Number.parseFloat(cs.paddingRight) || 0;
+        const marginL = Number.parseFloat(cs.marginLeft) || 0;
+        const marginR = Number.parseFloat(cs.marginRight) || 0;
+        bodyMarginLeft = Math.round(br.left + padL + marginL);
+        bodyMarginRight = Math.round(vw - br.right + padR + marginR);
+      }
+
+      let scrollTopPx = null;
+      if (scrollSelector) {
+        const scrollEl = document.querySelector(scrollSelector);
+        if (scrollEl) scrollTopPx = Math.round(scrollEl.scrollTop);
       }
 
       let photoChipFullyVisible = null;
@@ -105,6 +125,7 @@ async function collectMetrics(page, { bodySelector, chipSelector } = {}) {
         bodyMarginLeftPx: bodyMarginLeft,
         bodyMarginRightPx: bodyMarginRight,
         photoChipFullyVisible,
+        scrollTopPx,
         pageErrors: window.__placeFabPageErrors?.length ?? 0,
       };
     },
@@ -112,6 +133,7 @@ async function collectMetrics(page, { bodySelector, chipSelector } = {}) {
       toolbarIds: TOOLBAR_TEST_IDS,
       bodySelector,
       chipSelector,
+      scrollSelector,
       vw: page.viewportSize()?.width ?? 390,
     },
   );
@@ -123,24 +145,40 @@ async function waitPlaceReady(page) {
 }
 
 async function scrollRoot(page, selector, amount = 120) {
-  await page.evaluate(
-    ({ sel, amount }) => {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      let pad = el.querySelector('[data-place-fab-scroll-pad]');
-      if (!pad) {
-        pad = document.createElement('div');
-        pad.setAttribute('data-place-fab-scroll-pad', '1');
-        pad.style.height = '2400px';
-        pad.style.width = '1px';
-        pad.style.pointerEvents = 'none';
-        el.appendChild(pad);
-      }
-      el.scrollTop = amount;
-    },
-    { sel: selector, amount },
-  );
-  await page.waitForTimeout(450);
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    let pad = el.querySelector('[data-place-fab-scroll-pad]');
+    if (!pad) {
+      pad = document.createElement('div');
+      pad.setAttribute('data-place-fab-scroll-pad', '1');
+      pad.style.height = '2400px';
+      pad.style.width = '1px';
+      pad.style.pointerEvents = 'none';
+      pad.style.flexShrink = '0';
+      el.appendChild(pad);
+    }
+  }, selector);
+  await page.waitForTimeout(400);
+  const root = page.locator(selector).first();
+  await root.hover({ timeout: 15_000 });
+  await page.mouse.wheel(0, amount);
+  await page
+    .waitForFunction(
+      ({ sel, minTop }) => {
+        const el = document.querySelector(sel);
+        if (!el || el.scrollTop < minTop) return false;
+        return (
+          document
+            .querySelector('[data-testid="place-floating-toolbar"]')
+            ?.getAttribute('data-floating-folded') === 'true'
+        );
+      },
+      { sel: selector, minTop: 48 },
+      { timeout: 8_000 },
+    )
+    .catch(() => {});
+  await page.waitForTimeout(300);
 }
 
 const iPhone13 = devices['iPhone 13'];
@@ -184,8 +222,18 @@ async function captureCase({
   try {
     await page.goto(`${base}${url}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page);
+    if (bodySelector?.includes('data-review-id')) {
+      await page.locator('[data-review-id]').first().waitFor({ state: 'visible', timeout: 60_000 });
+    }
+    if (bodySelector?.includes('place-wiki-scroll-root')) {
+      await page.locator('[data-place-wiki-scroll-root] .max-w-3xl').first().waitFor({ timeout: 60_000 });
+    }
     if (afterScroll && scrollSelector) await scrollRoot(page, scrollSelector);
-    const metrics = await collectMetrics(page, { bodySelector, chipSelector });
+    const metrics = await collectMetrics(page, {
+      bodySelector,
+      chipSelector,
+      scrollSelector,
+    });
     const file = path.join(outDir, `${id}.png`);
     await page.screenshot({
       path: file,
@@ -213,7 +261,7 @@ const cases = [
     url: '/place/hong-kong/reviews?lang=ko',
     afterScroll: true,
     scrollSelector: '[data-place-reviews-scroll-root]',
-    bodySelector: '[data-place-reviews-scroll-root] [data-review-id]:first-of-type',
+    bodySelector: '[data-place-reviews-scroll-root] [data-review-id]',
     chipSelector: '[data-place-reviews-scroll-chrome] a, [data-place-reviews-scroll-chrome] button',
   },
   {
@@ -221,7 +269,8 @@ const cases = [
     viewport: { width: 390, height: 844 },
     dpr: 2,
     url: '/place/fez/reviews?lang=ko',
-    bodySelector: '[data-place-reviews-scroll-root] > .px-4',
+    scrollSelector: '[data-place-reviews-scroll-root]',
+    bodySelector: '[data-place-reviews-scroll-root] [data-review-id]',
     chipSelector: '[data-place-reviews-scroll-chrome] a',
   },
   {
@@ -231,7 +280,7 @@ const cases = [
     url: '/place/fez/reviews?lang=ko',
     afterScroll: true,
     scrollSelector: '[data-place-reviews-scroll-root]',
-    bodySelector: '[data-place-reviews-scroll-root] [data-review-id]:first-of-type',
+    bodySelector: '[data-place-reviews-scroll-root] [data-review-id]',
     chipSelector: '[data-place-reviews-scroll-chrome] a',
   },
   {
@@ -241,6 +290,7 @@ const cases = [
     url: '/place/ishigaki/wiki?lang=ko',
     bodySelector: '[data-place-wiki-scroll-root] .max-w-3xl',
     chipSelector: '[data-place-wiki-scroll-chrome] a',
+    scrollSelector: '[data-place-wiki-scroll-root]',
   },
   {
     id: '390-ishigaki-wiki-scrolled',
