@@ -392,6 +392,35 @@ test.describe('place onepage', () => {
     await expect(page.getByText('이 도시의 행사')).toHaveCount(0);
   });
 
+  for (const viewport of [
+    { width: 390, height: 844, label: '390' },
+    { width: 1280, height: 900, label: '1280' },
+  ]) {
+    test(`${viewport.label} — 예약 ↓ from reviews tab opens gallery home and scrolls to booking core`, async ({
+      page,
+    }) => {
+      await mockStays(page);
+      await page.setViewportSize(viewport);
+      await page.goto('/place/iguazu-falls/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByTestId('place-booking-shortcut')).toBeVisible({ timeout: 60_000 });
+      await page.getByTestId('place-booking-shortcut').click();
+      await expect(page).toHaveURL(/\/place\/iguazu-falls(?:\?|$)/, { timeout: 30_000 });
+      await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() => {
+              const el = document.getElementById('place-booking-core');
+              if (!el) return false;
+              const rect = el.getBoundingClientRect();
+              return rect.top < window.innerHeight * 0.55 && rect.bottom > 40;
+            }),
+          { timeout: 12_000 },
+        )
+        .toBe(true);
+    });
+  }
+
   test('shortcut and partner clicks land in __gateoGaEvents', async ({ page }) => {
     await page.goto('/place/iguazu-falls?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('place-booking-core')).toBeVisible({ timeout: 60_000 });

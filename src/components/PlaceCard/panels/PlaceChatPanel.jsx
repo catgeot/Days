@@ -59,6 +59,7 @@ import PlaceMoreFold, { PlaceOnepageModeLinks } from '../common/PlaceMoreFold';
 import { openPlacePlanner } from '../common/placePlannerLaunch.js';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import { trackBookingShortcutClick } from '../../../shared/analytics/placeOnepageEvents';
+import { runPlaceBookingShortcut } from '../common/placeBookingShortcutNav.js';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { isPlaceCrosslinkWorldEventsRailEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
 import { getWorldEventsForSlug } from '../../../utils/worldEvents';
@@ -403,23 +404,17 @@ const PlaceChatPanel = React.memo(({
                         data-booking-shortcut-dim={bookingCoreInView ? 'true' : 'false'}
                         aria-label="예약 영역으로 이동"
                         onClick={() => {
-                          if (bookingCoreInView) return;
-                          const target = document.getElementById('place-booking-core');
-                          if (!target) return;
-                          const scroller = target.closest('[data-place-gallery-scroll], [data-place-overview-scroll]');
-                          const max = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
-                          const scrollDepth = scroller && max > 0
-                            ? Math.round((scroller.scrollTop / max) * 100)
-                            : 0;
-                          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                          target.scrollIntoView({
-                            behavior: reduced ? 'auto' : 'smooth',
-                            block: 'start',
-                          });
-                          trackBookingShortcutClick({
-                            slug: placeSlugKey,
-                            viewport: window.innerWidth,
-                            scrollDepth,
+                          if (mediaMode === 'GALLERY' && bookingCoreInView) return;
+                          runPlaceBookingShortcut({
+                            mediaMode,
+                            setMediaMode,
+                            onScrolled: ({ scrollDepth, viewport }) => {
+                              trackBookingShortcutClick({
+                                slug: placeSlugKey,
+                                viewport,
+                                scrollDepth,
+                              });
+                            },
                           });
                         }}
                         className={`px-2.5 py-1.5 md:px-4 md:py-2 rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-500 hover:to-blue-400 text-white shadow-lg shadow-blue-900/30 transition-all flex items-center gap-1.5 group border border-blue-400/30 shrink-0 ${bookingCoreInView ? 'opacity-40' : ''}`}

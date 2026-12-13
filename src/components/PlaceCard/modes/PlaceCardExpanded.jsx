@@ -27,6 +27,7 @@ import {
   isGateoPlaceWorldEventsTabEnabled,
 } from '../../../shared/gateoFeatureFlags';
 import PlaceFloatingToolbar from '../common/PlaceFloatingToolbar';
+import { isPlaceFloatingToolbarVisibleForMediaMode } from '../common/placeFloatingToolbarVisibility.js';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { usePlaceTabView } from '../../../shared/analytics/placeTabView.js';
 
@@ -253,6 +254,7 @@ const PlaceCardExpanded = React.memo(({ location, isBookmarked, onClose, onOpenM
   const floatingToolbarOn = isGateoFloatingToolbarEnabled();
   const showFloatingToolbar =
     floatingToolbarOn &&
+    isPlaceFloatingToolbarVisibleForMediaMode(mediaMode) &&
     !galleryData.selectedImg &&
     !isFullScreen &&
     !isMooniChatOpen;

@@ -87,32 +87,13 @@ test.describe('@floating-toolbar-on', () => {
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
   });
 
-  test('390 — planner scroll collapses via data-planner-scroll-root', async ({ page }) => {
+  test('390 — floating toolbar hidden on planner sub-tab', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
     await page.getByRole('button', { name: /여행 플래너|Planner/i }).first().click();
     await expect(page).toHaveURL(/\/planner/, { timeout: 30_000 });
-    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute(
-      'data-floating-page-type',
-      'planner',
-      { timeout: 30_000 },
-    );
-    const scrollRoot = page.locator('[data-planner-scroll-root]').first();
-    await expect(scrollRoot).toBeAttached({ timeout: 60_000 });
-    await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 60_000 });
-    await scrollRoot.evaluate((el) => {
-      const pad = document.createElement('div');
-      pad.setAttribute('data-e2e-scroll-pad', '1');
-      pad.style.height = '2400px';
-      pad.style.width = '1px';
-      pad.style.pointerEvents = 'none';
-      el.appendChild(pad);
-    });
-    await scrollRoot.hover();
-    await page.mouse.wheel(0, 120);
-    await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0, { timeout: 10_000 });
   });
 
   test('locate shows distance bubble with mocked geolocation', async ({ page, context }) => {
@@ -197,18 +178,39 @@ test.describe('@floating-toolbar-on', () => {
     expect(events.some((e) => e.params?.button === 'logbook' && e.params?.page_type === 'place')).toBe(true);
   });
 
-  test('floating_toolbar_click — planner page_type', async ({ page }) => {
-    await seedGaCapture(page);
+  for (const tab of [
+    { name: /리뷰|Review/i, path: /\/reviews/, label: 'reviews' },
+    { name: /여행 스케치|Travel sketch/i, path: /\/wiki/, label: 'wiki' },
+    { name: /유튜브 영상|YouTube/i, path: /\/video/, label: 'video' },
+  ]) {
+    test(`390 — floating toolbar hidden on ${tab.label} sub-tab`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
+      await waitPlaceReady(page, /파리/);
+      await expect(page.getByTestId('place-floating-toolbar')).toBeVisible();
+      await page.getByRole('button', { name: tab.name }).first().click();
+      await expect(page).toHaveURL(tab.path, { timeout: 30_000 });
+      await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0, { timeout: 10_000 });
+    });
+
+    test(`1280 — floating toolbar hidden on ${tab.label} sub-tab`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
+      await waitPlaceReady(page, /파리/);
+      await expect(page.getByTestId('place-floating-toolbar')).toBeVisible();
+      await page.getByRole('button', { name: tab.name }).first().click();
+      await expect(page).toHaveURL(tab.path, { timeout: 30_000 });
+      await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0, { timeout: 10_000 });
+    });
+  }
+
+  test('390 — gallery back from reviews restores floating toolbar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${PARIS.replace('paris', 'paris/reviews')}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await page.getByRole('button', { name: /여행 플래너|Planner/i }).first().click();
-    await expect(page).toHaveURL(/\/planner/, { timeout: 30_000 });
-    await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 60_000 });
-    await page.getByTestId('place-floating-more').click();
-    await page.getByTestId('place-floating-home').click();
-    const events = await readFloatingToolbarGa(page);
-    expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
-    expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0, { timeout: 10_000 });
+    await page.getByRole('link', { name: /사진 보기|View photos/i }).first().click();
+    await expect(page).toHaveURL(/\/place\/paris(?:\?|$)/, { timeout: 30_000 });
+    await expect(page.getByTestId('place-floating-toolbar')).toBeVisible({ timeout: 10_000 });
   });
 });
