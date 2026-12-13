@@ -140,6 +140,11 @@ function buildHubIntroKeyIndex() {
       const payload = {
         placeNames: uniqueNames([name, nameEn]),
         countryNames: uniqueNames([country, countryEn]),
+        name,
+        name_en: nameEn,
+        country,
+        country_en: countryEn,
+        hubId: normalizeKey(hub.hubId).toLowerCase(),
       };
       for (const label of [
         name,
@@ -257,9 +262,9 @@ function namesFromKey(destinationKey) {
   };
 }
 
-function catalogNamesForKey(destinationKey) {
+function travelSpotMatchForKey(destinationKey) {
   const base = normalizeKey(String(destinationKey ?? '').replace(/@en$/i, ''));
-  if (!base) return { placeNames: [], countryNames: [] };
+  if (!base) return null;
   const wanted = base.toLowerCase();
   for (const spot of travelSpotsList) {
     const name = normalizeKey(spot?.name);
@@ -285,11 +290,46 @@ function catalogNamesForKey(destinationKey) {
     ];
     if (!candidates.some((item) => item && item.toLowerCase() === wanted)) continue;
     return {
+      kind: 'spot',
+      slug: normalizeKey(spot?.slug).toLowerCase(),
+      name,
+      name_en: nameEn,
+      country,
+      country_en: countryEn,
       placeNames: [name, nameEn].filter(Boolean),
       countryNames: [country, countryEn].filter(Boolean),
     };
   }
+  return null;
+}
+
+function catalogNamesForKey(destinationKey) {
+  const spot = travelSpotMatchForKey(destinationKey);
+  if (spot) {
+    return { placeNames: spot.placeNames, countryNames: spot.countryNames };
+  }
   return hubNamesForKey(destinationKey);
+}
+
+/** 여행지 목록·도시 허브에 있는 키만. 키 글자에서 지명을 만들지 않아요. */
+export function findRegisteredPlaceChatIntroLocation(destinationKey) {
+  const spot = travelSpotMatchForKey(destinationKey);
+  if (spot) return spot;
+  const base = normalizeKey(String(destinationKey ?? '').replace(/@en$/i, ''));
+  if (!base) return null;
+  const payload = buildHubIntroKeyIndex().get(base.toLowerCase());
+  if (!payload?.placeNames?.length) return null;
+  return {
+    kind: 'hub',
+    slug: '',
+    name: payload.name || '',
+    name_en: payload.name_en || '',
+    country: payload.country || '',
+    country_en: payload.country_en || '',
+    hubId: payload.hubId || '',
+    placeNames: payload.placeNames,
+    countryNames: payload.countryNames,
+  };
 }
 
 export function placeChatIntroNamesForKey(destinationKey) {
