@@ -733,8 +733,9 @@ async function openStories(page, slug, mockOptions) {
   return section;
 }
 
-async function headerChips(page) {
-  return page.evaluate(() => {
+/** Production mirror (VERCEL_ENV=production) bakes onepage + floating toolbar on. */
+async function assertProductionOnepageChrome(page, viewportWidth) {
+  const legacyChipRow = await page.evaluate(() => {
     const sketch = [...document.querySelectorAll('button, a')].find((el) => (
       el.innerText.replace(/\s+/g, ' ').trim() === '여행 스케치' && el.offsetParent
     ));
@@ -744,6 +745,12 @@ async function headerChips(page) {
       .filter((el) => el.offsetParent)
       .map((el) => el.innerText.replace(/\s+/g, ' ').trim());
   });
+  expect(legacyChipRow).toEqual([]);
+  if (viewportWidth < 1024) {
+    await expect(page.getByTestId('place-more-fold').first()).toBeVisible();
+  } else {
+    await expect(page.locator('#place-booking-core')).toBeVisible();
+  }
 }
 
 async function assertNoIconOnlyControls(section) {
@@ -776,7 +783,7 @@ test.describe('place visit story cards', () => {
     { width: 390, height: 844, tag: '390' },
     { width: 1280, height: 900, tag: '1280' },
   ]) {
-    test(`프라하 ${viewport.tag} — 6장+끝카드, 전체 보기, 두 배지, 칩 3개`, async ({ page }) => {
+    test(`프라하 ${viewport.tag} — 6장+끝카드, 전체 보기, 두 배지, 운영 원페이지 chrome`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const section = await openStories(page, 'prague');
       await expect(section.locator('[data-visit-story-kind="review"]')).toHaveCount(6);
@@ -796,7 +803,7 @@ test.describe('place visit story cards', () => {
         expect(line.trim().startsWith('프라하')).toBe(false);
       }
       await expect(section.locator('[data-visit-story-scroller]')).toHaveAttribute('data-visit-story-scroll', 'on');
-      expect(await headerChips(page)).toEqual(['여행 스케치', '유튜브 영상', '리뷰']);
+      await assertProductionOnepageChrome(page, viewport.width);
       await assertNoIconOnlyControls(section);
       if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1' && viewport.tag === '390') {
         await page.screenshot({
@@ -841,7 +848,7 @@ test.describe('place visit story cards', () => {
       await expect(section.locator('[data-visit-story-reviewer]')).toHaveText('미식갑니다');
       const overflow = await section.locator('[data-visit-story-scroller]').evaluate((el) => getComputedStyle(el).overflowX);
       expect(overflow === 'visible' || overflow === 'hidden').toBe(true);
-      expect(await headerChips(page)).toEqual(['여행 스케치', '유튜브 영상', '리뷰']);
+      await assertProductionOnepageChrome(page, viewport.width);
       await assertNoIconOnlyControls(section);
       if (process.env.PLACE_REVIEW_CARDS_SHOTS === '1' && viewport.tag === '390') {
         await page.screenshot({
