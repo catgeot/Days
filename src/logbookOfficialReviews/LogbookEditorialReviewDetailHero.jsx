@@ -9,6 +9,7 @@ import { resolveLogbookReviewPlaceDisplayName } from './logbookReviewPlaceLabel.
 import { pickEditorialReviewHubThumbPair } from './editorialReviewHubThumb.js';
 import { LogbookOfficialReviewHubCardMedia } from './LogbookOfficialReviewHubCardMedia.jsx';
 import { LogbookOfficialReviewPersonaPhotoBadge } from './LogbookOfficialReviewPersonaPhotoBadge.jsx';
+import { resolveLogbookReviewPersonaTagline } from './logbookReviewPersonaTagline.js';
 
 function HeroImageCredits({ images }) {
   const credits = collectUniqueEditorialReviewImageCredits(images);
@@ -42,6 +43,9 @@ export default function LogbookEditorialReviewDetailHero({ review, onImageClick 
   const heroImage = thumbPair?.img;
   const cityLabel = resolveLogbookReviewPlaceDisplayName(review, lang);
   const badgeLabel = formatGateoReviewerBadge(review.persona_label);
+  const personaTagline = badgeLabel
+    ? resolveLogbookReviewPersonaTagline(review, lang)
+    : '';
   const dateLabel = formatLogbookDisplayDate(review.created_at, {
     locale: lang === 'en' ? 'en' : 'ko',
   });
@@ -91,6 +95,22 @@ export default function LogbookEditorialReviewDetailHero({ review, onImageClick 
             <EditorialReviewPhotoNote image={heroImage} variant="hero" className="mt-1.5" />
             <HeroImageCredits images={[heroImage]} />
           </>
+        ) : null}
+        {badgeLabel ? (
+          <div
+            className="mt-3 min-w-0"
+            data-testid="logbook-editorial-review-detail-hero-reviewer-byline"
+          >
+            <p className="text-[11px] font-semibold tracking-wide text-indigo-700">
+              {t('place.facts.officialReviewerBadge')}
+            </p>
+            <p className="mt-0.5 text-lg font-bold leading-snug text-gray-900 md:text-xl">
+              {badgeLabel}
+            </p>
+            {personaTagline ? (
+              <p className="mt-1 text-sm leading-snug text-gray-600">{personaTagline}</p>
+            ) : null}
+          </div>
         ) : null}
         {dateLabel ? (
           <p className="mt-2 text-xs text-gray-400">{dateLabel}</p>

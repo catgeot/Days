@@ -767,7 +767,7 @@ const HomeWatchCard = ({
                         {isEnUi ? slot.reasonEn || slot.reason : slot.reason}
                       </span>
                     ) : null}
-                    {subtitle && slot.type !== 'destination' ? (
+                    {subtitle && slot.type !== 'destination' && slot.type !== 'continue' ? (
                       <p
                         data-caption-role="subtitle"
                         className={`max-w-full truncate rounded-sm px-1 text-[9px] leading-none ${
