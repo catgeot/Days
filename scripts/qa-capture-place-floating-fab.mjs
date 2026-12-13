@@ -52,7 +52,10 @@ async function collectMetrics(page, { bodySelector, chipSelector, scrollSelector
         ...document.querySelectorAll('[data-place-reviews-mobile-header] *'),
         ...document.querySelectorAll('[data-place-reviews-scroll-root] .flex.bg-gray-100.rounded'),
         ...document.querySelectorAll('[data-place-reviews-scroll-root] [data-review-id] .text-indigo-800'),
-        ...document.querySelectorAll('.hidden.lg\\:block.p-4.border-b h3, .hidden.lg\\:block.p-4.border-b p'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] h3'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] p'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] [data-place-reviews-stats-summary]'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] [data-place-reviews-stats-summary] *'),
       ];
 
       const intersectArea = (a, b) => {
@@ -115,12 +118,16 @@ async function collectMetrics(page, { bodySelector, chipSelector, scrollSelector
         }
       }
 
+      const moreEl = document.querySelector('[data-testid="place-floating-more"]');
+      const moreBackgroundColor = moreEl ? getComputedStyle(moreEl).backgroundColor : null;
+
       return {
         dock: toolbar?.getAttribute('data-floating-dock') ?? null,
         folded: toolbar?.getAttribute('data-floating-folded') ?? null,
         visibleToolbarButtons: buttons.length,
         toolbarTop: toolbarBox ? Math.round(toolbarBox.top) : null,
         toolbarRight: toolbarBox ? Math.round(vw - toolbarBox.right) : null,
+        moreBackgroundColor,
         maxOverlapPx: Math.round(maxOverlapPx),
         bodyMarginLeftPx: bodyMarginLeft,
         bodyMarginRightPx: bodyMarginRight,

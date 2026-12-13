@@ -922,7 +922,10 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
     <div className="flex flex-col h-full min-h-0 bg-white animate-[fadeIn_0.3s_ease-out] relative">
       {/* PC 헤더 (기존 유지) */}
       <div className="hidden lg:block p-4 border-b border-gray-100 shrink-0">
-        <div className="mb-4 min-w-0">
+        <div
+          className="mb-4 min-w-0 lg:max-w-[15.75rem]"
+          data-place-reviews-desktop-header=""
+        >
           <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-blue-500" />
             {t('place.reviews.title')}

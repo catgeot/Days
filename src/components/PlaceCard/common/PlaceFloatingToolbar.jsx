@@ -18,10 +18,12 @@ import {
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
 
-const GLOBE_MAP_BTN_BASE =
-  'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+const GLOBE_MAP_BTN_SHAPE =
+  'h-11 w-11 rounded-full border shadow-lg flex items-center justify-center active:scale-95 transition-colors shrink-0';
 
-const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_BASE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
+const GLOBE_MAP_BTN_BASE = `${GLOBE_MAP_BTN_SHAPE} bg-black/55 backdrop-blur-sm hover:bg-black/70`;
+
+const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_SHAPE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const BUBBLE_MS = 3000;
