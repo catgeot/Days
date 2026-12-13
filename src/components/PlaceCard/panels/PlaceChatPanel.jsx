@@ -527,10 +527,11 @@ const PlaceChatPanel = React.memo(({
                             {showWorldEventsTab && mediaMode !== 'WORLD_EVENTS' ? (
                               <PlaceWorldEventsChatPreview
                                 location={location}
+                                tone="facts"
                                 onViewAllTab={() => setMediaMode('WORLD_EVENTS')}
                               />
                             ) : !showWorldEventsTab && showWorldEventsSection ? (
-                              <PlaceWorldEventsSection location={location} variant="dark" className="shrink-0" />
+                              <PlaceWorldEventsSection location={location} variant="dark" tone="facts" className="shrink-0" />
                             ) : null}
                             {crosslinkEventsInGalleryInfo ? (
                               <PlaceCrossLinksSection

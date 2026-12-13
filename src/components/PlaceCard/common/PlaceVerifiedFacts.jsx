@@ -54,7 +54,9 @@ import {
 } from './PlaceVisitStoryCards.jsx';
 import { getPlaceStableKey } from '../../../utils/travelSpotResolve.js';
 import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
+import { placeInfoNeedsStructure } from '../../../utils/placeInfoMarkdown.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
+import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
 
 function usePlaceGallerySectionOpen(sectionId, placeKey, defaultOpen = false) {
   const routeLocation = useLocation();
@@ -226,7 +228,8 @@ function FactPlaceLinks({ links, locale, light }) {
   );
 }
 
-function FactValue({ slot, slug, locale, light }) {
+function FactValue({ slot, slug, locale, light, location }) {
+  const { t } = useTranslation();
   const text = presentFactText(factValueForLocale(slug, slot, locale));
   if ((slot.linkRole === 'booking' || slot.linkRole === 'map') && /^https?:\/\//.test(slot.value)) {
     const label = linkLabelForLocale(
@@ -253,6 +256,22 @@ function FactValue({ slot, slug, locale, light }) {
   const valueClass = light
     ? 'text-sm leading-relaxed text-[#111827] break-keep whitespace-pre-line'
     : 'text-sm leading-relaxed text-[#e5e7eb] break-keep whitespace-pre-line';
+  if (placeInfoNeedsStructure(text)) {
+    return (
+      <>
+        <PlaceInfoMarkdown
+          text={text}
+          tone={light ? 'light' : 'dark'}
+          stayMode={slot.id === 'stay-area' ? 'search' : 'plain'}
+          location={location || { slug }}
+          staySuffix={t('place.planner.mrtQuery.stay')}
+          annotateFacts
+          linkItinerary={slot.id === 'itinerary'}
+        />
+        <FactPlaceLinks links={slot.placeLinks} locale={locale} light={light} />
+      </>
+    );
+  }
   if (slot.id === 'itinerary') {
     const linkClass = light
       ? 'font-semibold text-sky-800 underline underline-offset-2'
@@ -378,7 +397,7 @@ function FreshnessHiddenFallback({ slot, locale, light }) {
   );
 }
 
-function FactSlotBody({ slot, slug, locale, light }) {
+function FactSlotBody({ slot, slug, locale, light, location }) {
   const freshness = freshnessOf(slot, getFreshnessToday());
   const showCheckedChip = freshness.tier === 'fresh' && slot.checkedOn;
   const showWarn = freshness.tier === 'warn';
@@ -400,7 +419,7 @@ function FactSlotBody({ slot, slug, locale, light }) {
           {showCheckedChip ? (
             <FreshnessCheckedChip slot={slot} locale={locale} light={light} />
           ) : null}
-          <FactValue slot={slot} slug={slug} locale={locale} light={light} />
+          <FactValue slot={slot} slug={slug} locale={locale} light={light} location={location} />
           {slot.id === 'airport' ? (
             <AirportPickupLegRow
               row={airportPickupRowForPlace({ slug })}
@@ -515,7 +534,7 @@ function DisclosureHeader({
   );
 }
 
-function FactTopicRow({ slot, slug, locale, light }) {
+function FactTopicRow({ slot, slug, locale, light, location }) {
   const { t } = useTranslation();
   const panelId = useId();
   const [open, setOpen] = useState(() => isActiveEventNotice(slot, getFreshnessToday()));
@@ -560,7 +579,7 @@ function FactTopicRow({ slot, slug, locale, light }) {
       </button>
       {open ? (
         <div id={panelId} className="px-3.5 pb-3.5">
-          <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} />
+          <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} location={location} />
         </div>
       ) : null}
     </div>
@@ -653,6 +672,7 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
               slug={card.slug}
               locale={locale}
               light={false}
+              location={location}
             />
           ))}
         </div>
@@ -709,7 +729,7 @@ export function PlaceLocalInfoInline({
       />
       {open ? (
         <div id={panelId} className={light ? 'px-4 pb-4 text-[#111827]' : 'px-4 pb-4'}>
-          <FactSlotBody slot={slot} slug={card.slug} locale={locale} light={light} />
+          <FactSlotBody slot={slot} slug={card.slug} locale={locale} light={light} location={location} />
         </div>
       ) : null}
     </section>

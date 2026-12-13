@@ -95,7 +95,7 @@ export const CopyableWord = ({ word, koreanName, locationName, type }) => {
 };
 
 // parseSmartLinks 함수: 문자열을 받아 스마트 링크를 파싱하여 배열(문자열/컴포넌트)로 반환
-const parseSmartLinks = (text, locationName, type) => {
+export const parseSmartLinks = (text, locationName, type) => {
     if (typeof text !== 'string') return text;
 
     let normalizedText = normalizePlannerSmartLinkPhrases(text, type);

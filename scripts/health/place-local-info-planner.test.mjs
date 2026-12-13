@@ -83,12 +83,31 @@ test('smart-link markers are unwrapped before the place card shows them', () => 
     {
       categories: {
         visa: { advice: '[@서울역@] 입국 창구' },
+        accommodation: { advice: '[@명동·종로@] 일대' },
       },
     },
     { checkedAt: '2026-12-02' },
   );
   assert.match(slotValue(card, 'entry'), /서울역 입국 창구/);
   assert.doesNotMatch(slotValue(card, 'entry'), /\[@/);
+  assert.match(slotValue(card, 'stay-area'), /\[@명동·종로@\]/);
+});
+
+test('local-info keeps markdown links and tables for the renderer', () => {
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'seoul', name: '서울' },
+    {
+      categories: {
+        visa: {
+          advice: '[K-ETA](https://www.k-eta.go.kr/)\n\n| 항목 | 내용 |\n|---|---|\n| 비자 | 필요 |',
+        },
+      },
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  assert.match(slotValue(card, 'entry'), /\[K-ETA\]\(https:\/\/www\.k-eta\.go\.kr\/\)/);
+  assert.match(slotValue(card, 'entry'), /\| 항목 \| 내용 \|/);
+  assert.match(slotValue(card, 'entry'), /\|---\|---\|/);
 });
 
 test('no saved planner and no hand card → empty state; hand card stays when the planner is empty', () => {
