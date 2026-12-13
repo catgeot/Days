@@ -193,9 +193,10 @@ function DateLine({ card, now, hero }) {
   const state = socialCardState(card, now);
   const posted = formatSocialPostedDate(card.latestPostedAt || card.firstPostedAt);
   const startBadge = state === 'upcoming' ? formatSocialStartBadge(card.targets[0]) : '';
+  const kind = card?.targets?.[0]?.type === 'festival' ? '게시물' : '릴스';
   return (
     <p className={`break-keep text-white/65 ${hero ? 'text-[13px]' : 'text-[11px]'}`}>
-      {hero ? `가장 최근 · 릴스 · ${posted}` : `릴스 · ${posted}`}
+      {hero ? `가장 최근 · ${kind} · ${posted}` : `${kind} · ${posted}`}
       {startBadge ? <span className="ml-2 font-semibold text-white/85">{startBadge}</span> : null}
       {state === 'ended' ? <span className="ml-2 font-semibold text-white/85">종료</span> : null}
     </p>

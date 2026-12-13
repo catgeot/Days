@@ -1,6 +1,6 @@
 # 소셜 연결 페이지(`/social`)용 게시 링크 기록
 
-2026-11-27 사이트 기획 확정. 설계안은 `planning/site/2026-11-27-social-link-page.md`예요. `posted-log.md`는 그대로 두고, 이 표가 `/social` 카드의 원본이에요. 새 게시는 표 안에 한 줄로 넣어요(표 아래 메모 뒤에 쓰면 빌드가 읽지 않아요). `npm run build`가 `scripts/social/sync-posted-links.mjs`로 카드를 다시 만들어요. 외부 API는 쓰지 않아요. 카드 순서는 홍보번호의 가장 최근 게시일(한국 시간 달력)이에요. IG·FB·YouTube가 카드를 만들고, 그 채널이 없는 홍보번호만 X 행으로 만들어요.
+2026-11-27 사이트 기획 확정. 설계안은 `planning/site/2026-11-27-social-link-page.md`예요. `posted-log.md`는 그대로 두고, 이 표가 `/social` 카드의 원본이에요. 새 게시는 표 안에 한 줄로 넣어요(표 아래 메모 뒤에 쓰면 빌드가 읽지 않아요). `npm run build`가 `scripts/social/sync-posted-links.mjs`로 카드와 `/korea` 소셜 대표 축제 바(`socialPromoFestivals.json`)를 다시 만들어요. 외부 API는 쓰지 않아요. 카드 순서는 홍보번호의 가장 최근 게시일(한국 시간 달력)이에요. IG·FB·YouTube가 카드를 만들고, 그 채널이 없는 홍보번호만 X 행으로 만들어요.
 
 | 게시일 | 채널 | 게시 URL | 홍보번호 | 대상 | 표시 이름 | 지역 | 상태 |
 |---|---|---|---|---|---|---|---|
@@ -47,6 +47,8 @@
 | 2026-12-02 | IG | https://www.gateo.kr/?utm_source=instagram&utm_medium=social&utm_campaign=reel-16 | reel-16 | place:saha-dadaepo-beach | 다대포해수욕장 | 부산 사하 | live |
 | 2026-12-02 | IG | https://www.instagram.com/gateo_travel/reel/DgbmYmIB1WQ/ | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
 | 2026-12-02 | FB | https://www.facebook.com/reel/1827672411852831 | reel-16 | place:saha-dadaepo-beach | 부산 다대포 | 부산 사하구 | live |
+| 2026-12-13 | IG | https://www.gateo.kr/korea?festival=507599&utm_source=instagram&utm_medium=social&utm_campaign=fest-507599 | fest-507599 | festival:507599 | 얼음나라화천 산천어축제 | 강원 화천 | live |
+| 2026-12-13 | FB | https://www.gateo.kr/korea?festival=507599&utm_source=facebook&utm_medium=social&utm_campaign=fest-507599 | fest-507599 | festival:507599 | 얼음나라화천 산천어축제 | 강원 화천 | live |
 | 2026-12-04 | IG | https://www.instagram.com/gateo_travel/reel/DgguVB9CJ6L/ | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
 | 2026-12-04 | FB | https://www.facebook.com/reel/1819886912606549 | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
 

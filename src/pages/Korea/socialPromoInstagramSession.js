@@ -10,6 +10,16 @@ export function isInstagramUtmSource(value) {
   return normalized === 'instagram' || normalized === 'ig';
 }
 
+export function isSocialPromoUtmSource(value) {
+  const normalized = normalizeUtmSource(value);
+  if (isInstagramUtmSource(value)) return true;
+  return normalized === 'facebook' || normalized === 'fb';
+}
+
+function isFestSocialCampaign(value) {
+  return /^fest-\d+$/.test(String(value ?? '').trim());
+}
+
 export function isInstagramReferrerHostname(hostname) {
   const host = String(hostname ?? '').trim().toLowerCase();
   if (!host) return false;
@@ -36,7 +46,10 @@ export function detectInstagramLandingSignal(ctx = {}) {
     ctx.searchParams instanceof URLSearchParams
       ? ctx.searchParams
       : new URLSearchParams(String(ctx.searchParams ?? ''));
-  if (isInstagramUtmSource(params.get('utm_source'))) return true;
+  if (isSocialPromoUtmSource(params.get('utm_source'))) return true;
+  if (params.get('utm_medium') === 'social' && isFestSocialCampaign(params.get('utm_campaign'))) {
+    return true;
+  }
   return isInstagramReferrerUrl(ctx.referrer);
 }
 

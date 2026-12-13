@@ -19,6 +19,7 @@ import {
   parsePostedLinksMarkdown,
   resolveSocialLinkCards,
 } from './postedLinksModel.mjs';
+import { buildSocialPromoFestivalsFromCards } from './buildSocialPromoFestivals.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 import {
@@ -53,6 +54,10 @@ export const DEFAULT_POSTED_LINKS_INPUT = join(repoRoot, 'data/social/posted-lin
 export const DEFAULT_SOCIAL_LINKS_OUTPUT = join(
   repoRoot,
   'src/pages/Social/data/socialLinks.generated.json',
+);
+export const DEFAULT_SOCIAL_PROMO_FESTIVALS_OUTPUT = join(
+  repoRoot,
+  'src/pages/Korea/data/socialPromoFestivals.json',
 );
 
 function emptyPayload() {
@@ -262,10 +267,15 @@ export function syncPostedLinks({
     missingSource: false,
     cards,
   });
+  const promoFestivalsPath =
+    process.env.GATEO_SOCIAL_PROMO_FESTIVALS_OUTPUT || DEFAULT_SOCIAL_PROMO_FESTIVALS_OUTPUT;
+  const promoEntries = buildSocialPromoFestivalsFromCards(cards);
+  writeJsonIfChanged(promoFestivalsPath, promoEntries);
   return {
     ok: true,
     missingSource: false,
     cards,
+    socialPromoFestivals: promoEntries,
     skipped: built.skipped,
     excluded: built.excluded,
     manifestAudit,
@@ -292,6 +302,9 @@ function printResult(result) {
     console.log(`제외 ${excluded.length}행 (X·deleted·unconfirmed)`);
   }
   console.log(`소셜 카드 ${result.cards.length}장`);
+  if (result.socialPromoFestivals) {
+    console.log(`소셜 대표 축제 바 ${result.socialPromoFestivals.length}슬롯`);
+  }
 }
 
 function main() {
