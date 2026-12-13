@@ -64,7 +64,8 @@ function PlaceOnepageGalleryMobileBody({
         <PlaceWorldEventsSection
           location={location}
           variant="dark"
-          className={`mb-4 ${mobileLandscapeChromeHidden}`}
+          tone="facts"
+          className={`mb-5 ${mobileLandscapeChromeHidden}`}
         />
       ) : null}
       {mountBooking ? <PlaceBookingCore location={location} setMediaMode={setMediaMode} /> : null}

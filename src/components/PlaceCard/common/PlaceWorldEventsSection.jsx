@@ -16,14 +16,16 @@ import {
   placeOnepageLinksActive,
   rememberPlaceOnepageScroll,
 } from './placeOnepageLocalInfo.js';
+import { WORLD_EVENTS_FACTS_TONE } from './placeWorldEventsTone.js';
 
 /**
- * @param {{ slug?: string | null, location?: { slug?: string, name?: string, name_en?: string } | null, variant?: 'dark' | 'summary', className?: string }} props
+ * @param {{ slug?: string | null, location?: { slug?: string, name?: string, name_en?: string } | null, variant?: 'dark' | 'summary', tone?: 'facts' | '', layout?: 'accordion' | 'tab', className?: string }} props
  */
 export default function PlaceWorldEventsSection({
   slug,
   location = null,
   variant = 'dark',
+  tone = '',
   layout = 'accordion',
   className = '',
 }) {
@@ -49,28 +51,44 @@ export default function PlaceWorldEventsSection({
     '';
 
   const isSummary = variant === 'summary';
+  const factsTone = tone === 'facts';
+  const facts = WORLD_EVENTS_FACTS_TONE;
 
-  const shellClass = isSummary
-    ? 'rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md'
-    : 'rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md';
+  const shellClass = factsTone
+    ? facts.shell
+    : isSummary
+      ? 'rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md'
+      : 'rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md';
 
-  const headerClass = isSummary
-    ? 'flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04]'
-    : 'flex w-full items-center gap-2.5 px-4 py-3 text-left transition-colors hover:bg-white/[0.04]';
+  const headerClass = factsTone
+    ? facts.header
+    : isSummary
+      ? 'flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04]'
+      : 'flex w-full items-center gap-2.5 px-4 py-3 text-left transition-colors hover:bg-white/[0.04]';
 
-  const bodyClass = isSummary ? 'px-3 pb-3 pt-0 space-y-2' : 'px-4 pb-4 pt-0 space-y-3';
+  const bodyClass = factsTone
+    ? facts.body
+    : isSummary
+      ? 'px-3 pb-3 pt-0 space-y-2'
+      : 'px-4 pb-4 pt-0 space-y-3';
 
   const headerInner = (
     <>
       <CalendarDays
-        size={isSummary ? 15 : 16}
-        className={`shrink-0 ${isSummary ? 'text-amber-300' : 'text-amber-200'}`}
+        size={factsTone ? 18 : isSummary ? 15 : 16}
+        className={`shrink-0 ${factsTone ? 'text-amber-200' : isSummary ? 'text-amber-300' : 'text-amber-200'}`}
         aria-hidden
       />
-      <span className={`min-w-0 flex-1 font-bold ${isSummary ? 'text-xs text-white' : 'text-sm text-white'}`}>
+      <span className={factsTone
+        ? facts.title
+        : `min-w-0 flex-1 font-bold ${isSummary ? 'text-xs text-white' : 'text-sm text-white'}`}
+      >
         {t('place.worldEvents.title')}
       </span>
-      <span className={`shrink-0 text-[10px] font-semibold ${isSummary ? 'text-white/50' : 'text-white/45'}`}>
+      <span className={factsTone
+        ? facts.count
+        : `shrink-0 text-[10px] font-semibold ${isSummary ? 'text-white/50' : 'text-white/45'}`}
+      >
         {t('place.worldEvents.count', { count: events.length })}
       </span>
       {!isTabLayout ? (
@@ -127,13 +145,18 @@ export default function PlaceWorldEventsSection({
               <article
                 key={event.id}
                 className={
-                  isSummary
-                    ? 'rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 space-y-2'
-                    : 'rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 space-y-2.5'
+                  factsTone
+                    ? facts.card
+                    : isSummary
+                      ? 'rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 space-y-2'
+                      : 'rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 space-y-2.5'
                 }
               >
                 <div className="space-y-1">
-                  <h4 className={`font-bold leading-snug ${isSummary ? 'text-xs text-white' : 'text-sm text-white'}`}>
+                  <h4 className={factsTone
+                    ? facts.cardTitle
+                    : `font-bold leading-snug ${isSummary ? 'text-xs text-white' : 'text-sm text-white'}`}
+                  >
                     <Link
                       to={detailHref}
                       data-testid="place-world-event-card"
@@ -144,13 +167,13 @@ export default function PlaceWorldEventsSection({
                     </Link>
                   </h4>
                   {dateLabel ? (
-                    <p className={`${isSummary ? 'text-[10px]' : 'text-xs'} text-white/65`}>{dateLabel}</p>
+                    <p className={factsTone ? facts.meta : `${isSummary ? 'text-[10px]' : 'text-xs'} text-white/65`}>{dateLabel}</p>
                   ) : null}
                   {event.recurrenceNote ? (
-                    <p className={`${isSummary ? 'text-[10px]' : 'text-xs'} text-white/50`}>{event.recurrenceNote}</p>
+                    <p className={factsTone ? facts.note : `${isSummary ? 'text-[10px]' : 'text-xs'} text-white/50`}>{event.recurrenceNote}</p>
                   ) : null}
                   {event.venue?.name ? (
-                    <p className={`${isSummary ? 'text-[10px]' : 'text-xs'} text-white/45`}>{event.venue.name}</p>
+                    <p className={factsTone ? facts.note : `${isSummary ? 'text-[10px]' : 'text-xs'} text-white/45`}>{event.venue.name}</p>
                   ) : null}
                 </div>
 
@@ -159,9 +182,11 @@ export default function PlaceWorldEventsSection({
                     to={detailHref}
                     onClick={openDetail}
                     className={
-                      isSummary
-                        ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-500/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-50 hover:bg-amber-500/30'
-                        : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-500/25'
+                      factsTone
+                        ? facts.cta
+                        : isSummary
+                          ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-500/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-50 hover:bg-amber-500/30'
+                          : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-500/25'
                     }
                   >
                     {t('worldEventsHub.card.detailCta')}
@@ -171,9 +196,11 @@ export default function PlaceWorldEventsSection({
                       to={plannerHref}
                       onClick={(e) => e.stopPropagation()}
                       className={
-                        isSummary
-                          ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-indigo-300/70 bg-indigo-500/20 px-2.5 py-1.5 text-[11px] font-bold text-indigo-50 hover:bg-indigo-500/30'
-                          : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-indigo-300/80 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-100 hover:bg-indigo-500/25'
+                        factsTone
+                          ? facts.cta
+                          : isSummary
+                            ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-indigo-300/70 bg-indigo-500/20 px-2.5 py-1.5 text-[11px] font-bold text-indigo-50 hover:bg-indigo-500/30'
+                            : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-indigo-300/80 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-100 hover:bg-indigo-500/25'
                       }
                     >
                       {t('place.worldEvents.plannerCta')}
@@ -187,9 +214,11 @@ export default function PlaceWorldEventsSection({
                       rel="noopener noreferrer sponsored"
                       onClick={(e) => e.stopPropagation()}
                       className={
-                        isSummary
-                          ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-50 hover:bg-amber-500/25'
-                          : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-500/20'
+                        factsTone
+                          ? facts.cta
+                          : isSummary
+                            ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-50 hover:bg-amber-500/25'
+                            : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-500/20'
                       }
                     >
                       {t('place.worldEvents.stayCta', { keyword: stayKeyword })}
@@ -203,9 +232,11 @@ export default function PlaceWorldEventsSection({
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       className={
-                        isSummary
-                          ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10'
-                          : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/10'
+                        factsTone
+                          ? facts.cta
+                          : isSummary
+                            ? 'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10'
+                            : 'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/10'
                       }
                     >
                       {t('place.worldEvents.official')}

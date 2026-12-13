@@ -12,22 +12,24 @@ const SLOT_LABELS = {
   season: '시즌',
 };
 
-function readable(value) {
-  return String(value || '')
-    .replace(/\[@([^@]+)@\]/g, '$1')
-    .replace(/\*\*/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+function readable(value, options = {}) {
+  let text = String(value || '');
+  // Stay-area keeps [@지역@] so the card can open the planner's stay search.
+  // Other slots unwrap the token so the raw marker never shows.
+  if (!options.preserveStayMarkers) {
+    text = text.replace(/\[@([^@]+)@\]/g, '$1');
+  }
+  return text.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-function adviceOf(data) {
+function adviceOf(data, options) {
   if (data == null) return '';
-  if (typeof data === 'string') return readable(data);
+  if (typeof data === 'string') return readable(data, options);
   if (Array.isArray(data)) {
-    return data.map((item) => adviceOf(item)).filter(Boolean).join('\n');
+    return data.map((item) => adviceOf(item, options)).filter(Boolean).join('\n');
   }
   if (typeof data !== 'object') return '';
-  return readable(data.advice || data.text || data.description || data.summary || '');
+  return readable(data.advice || data.text || data.description || data.summary || '', options);
 }
 
 function category(guide, key) {
@@ -36,9 +38,9 @@ function category(guide, key) {
   return guide?.[key];
 }
 
-function firstAdvice(guide, keys) {
+function firstAdvice(guide, keys, options) {
   for (const key of keys) {
-    const text = adviceOf(category(guide, key));
+    const text = adviceOf(category(guide, key), options);
     if (text) return text;
   }
   return '';
@@ -85,7 +87,7 @@ function dateOnly(value) {
 }
 
 function filledSlot(id, text, checkedAt) {
-  const value = readable(text);
+  const value = readable(text, { preserveStayMarkers: id === 'stay-area' });
   if (!value) return verifiedSlot(SLOT_LABELS[id], '', [], '', { id });
   return verifiedSlot(
     SLOT_LABELS[id],
@@ -110,7 +112,7 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
     firstAdvice(guide, ['airport_transfer']),
     firstAdvice(guide, ['transport']),
   ]);
-  const stayArea = firstAdvice(guide, ['accommodation']);
+  const stayArea = firstAdvice(guide, ['accommodation'], { preserveStayMarkers: true });
   const itinerary = joinParts([
     firstAdvice(guide, ['itinerary', 'day_plan', 'days']),
     timelineText(guide),

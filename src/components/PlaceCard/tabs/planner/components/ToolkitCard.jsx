@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import CopyableText from '../../../common/CopyableText';
+import CopyableText, { parseSmartLinks } from '../../../common/CopyableText';
+import PlaceInfoMarkdown from '../../../common/PlaceInfoMarkdown.jsx';
 import { AiGeneratedBanner, PlaceLocalInfoInline } from '../../../common/PlaceVerifiedFacts';
 import { resolveVerifiedFacts } from '../../../../../data/placeVerifiedFacts/index.js';
 import { plannerSlotForToolkit } from '../../../../../data/placeVerifiedFacts/localInfoLayout.js';
@@ -119,9 +120,30 @@ const ToolkitCard = ({
             {showAdviceBlock && (
                 <div className="mb-5 flex-1">
                     {resolveVerifiedFacts(location) && ferryAdviceText ? <AiGeneratedBanner light /> : null}
-                    <p className="text-sm text-gray-700 leading-[1.7] select-text break-keep">
-                        <CopyableText text={ferryAdviceText} locationName={location?.name || location?.name_en || location?.slug} type={type} />
-                    </p>
+                    {ferryAdviceText ? (
+                        <div className="select-text break-keep">
+                            <PlaceInfoMarkdown
+                                text={ferryAdviceText}
+                                tone="light"
+                                stayMode={type === 'accommodation' ? 'search' : 'smart'}
+                                location={location}
+                                staySuffix={t('place.planner.mrtQuery.stay')}
+                                renderSmartText={(value) => parseSmartLinks(
+                                    value,
+                                    location?.name || location?.name_en || location?.slug,
+                                    type,
+                                )}
+                            />
+                        </div>
+                    ) : (
+                        <p className="text-sm text-gray-700 leading-[1.7] select-text break-keep">
+                            <CopyableText
+                                text={ferryAdviceText}
+                                locationName={location?.name || location?.name_en || location?.slug}
+                                type={type}
+                            />
+                        </p>
+                    )}
                 </div>
             )}
 
