@@ -75,7 +75,7 @@ test('notifyPlaceChatIntroSaved clears negative cache and notifies subscribers',
   let introCalls = 0;
   const readIntro = async () => {
     introCalls += 1;
-    return introCalls === 1 ? '' : 'Cached intro after save.';
+    return introCalls === 1 ? '' : '경복궁 Cached intro after save.';
   };
   const first = await hydratePlaceGalleryOverview(pin, { lng: 'ko', readIntro, readTour: async () => '' });
   assert.equal(first, '');

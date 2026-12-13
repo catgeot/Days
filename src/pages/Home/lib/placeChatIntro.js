@@ -50,6 +50,8 @@ export {
 
 const LS_PREFIX = 'days_place_chat_intro:';
 const INTRO_LOCALE_SUFFIX = { en: '@en' };
+/** DB에 남은 불합격 행. 교체 RPC 전에는 그 키로 다시 만들지 않는다. */
+const rejectedStoredIntroKeys = new Set();
 
 function introLocaleKey(lng = i18n.language) {
   const locale = normalizeAppLocale(lng?.slice?.(0, 2) ?? lng);
@@ -86,20 +88,81 @@ function isValidIntroDestination(key) {
   return key.length > 0 && !INVALID_DESTINATIONS.has(lower);
 }
 
-export function loadPlaceChatIntroLocal(destinationKey, lng = i18n.language) {
+function rejectedStoredIntroId(destinationKey, lng = i18n.language) {
+  return withPlaceChatIntroLocale(destinationKey, lng);
+}
+
+function noteRejectedStoredIntro(destinationKey, lng = i18n.language) {
+  const id = rejectedStoredIntroId(destinationKey, lng);
+  if (id) rejectedStoredIntroKeys.add(id);
+}
+
+function clearRejectedStoredIntro(destinationKey, lng = i18n.language) {
+  rejectedStoredIntroKeys.delete(rejectedStoredIntroId(destinationKey, lng));
+}
+
+function isStoredPlaceChatIntroReadable(destinationKey, summary, extra = {}) {
+  const text = String(summary ?? '').trim();
+  const key = normalizeDestinationKey(destinationKey);
+  if (!text || !key) return false;
+  return assessPlaceChatIntroSummary({
+    destinationKey: key,
+    summary: text,
+    placeNames: extra.placeNames,
+    countryNames: extra.countryNames,
+  }).ok;
+}
+
+function removePlaceChatIntroLocal(destinationKey, lng = i18n.language) {
+  try {
+    localStorage.removeItem(localStorageKey(destinationKey, lng));
+  } catch {
+    // private mode
+  }
+}
+
+export function loadPlaceChatIntroLocal(destinationKey, lng = i18n.language, extra = {}) {
   try {
     const raw = localStorage.getItem(localStorageKey(destinationKey, lng));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const s = sanitizeGeminiUserText(typeof parsed?.summary === 'string' ? parsed.summary.trim() : '');
-    if (!s || !isPlaceChatIntroSummaryAccepted(s)) {
-      localStorage.removeItem(localStorageKey(destinationKey, lng));
+    if (!s || !isPlaceChatIntroSummaryAccepted(s) || !isStoredPlaceChatIntroReadable(destinationKey, s, extra)) {
+      removePlaceChatIntroLocal(destinationKey, lng);
       return null;
     }
     return s;
   } catch {
     return null;
   }
+}
+
+/** 갤러리·카드가 받은 본문이 이 장소를 설명하는지. */
+export function isPlaceChatIntroReadableForLocation(location, summary, lng = i18n.language) {
+  const text = String(summary ?? '').trim();
+  if (!location || !text) return false;
+  const keys = buildPlaceChatIntroKeys(location, lng);
+  const destinationKey = keys[0] || '';
+  if (!destinationKey) return false;
+  const identity = typeof location === 'object' ? identityNamesForIntro(location, lng) : {};
+  return isStoredPlaceChatIntroReadable(destinationKey, text, identity);
+}
+
+export function discardPlaceChatIntroLocalForLocation(location, lng = i18n.language) {
+  for (const key of buildPlaceChatIntroKeys(location, lng)) {
+    removePlaceChatIntroLocal(key, lng);
+  }
+  if (!location || typeof location !== 'object') return;
+  for (const key of buildPlaceChatIntroBareFallbackKeys(location, lng)) {
+    removePlaceChatIntroLocal(key, lng);
+  }
+}
+
+function visibleIntroText(raw, placeName, destinationKey, extra) {
+  const stripped = stripPlaceChatIntroForSummary(raw, placeName);
+  if (stripped && isStoredPlaceChatIntroReadable(destinationKey, stripped, extra)) return stripped;
+  if (isStoredPlaceChatIntroReadable(destinationKey, raw, extra)) return raw;
+  return '';
 }
 
 export function savePlaceChatIntroLocal(destinationKey, summary, lng = i18n.language) {
@@ -268,7 +331,7 @@ async function fetchIntroRowsMatchingBareName(bareName) {
   return rows;
 }
 
-async function fetchBareFallbackIntroSummary(locOrName, lng, placeName) {
+async function fetchBareFallbackIntroSummary(locOrName, lng, placeName, extra = {}) {
   const bareKeys = buildPlaceChatIntroBareFallbackKeys(locOrName, lng);
   for (const bareKey of bareKeys) {
     const rows = await fetchIntroRowsMatchingBareName(bareKey);
@@ -277,15 +340,21 @@ async function fetchBareFallbackIntroSummary(locOrName, lng, placeName) {
 
     const text = sanitizeGeminiUserText(picked.summary);
     if (!text || !isPlaceChatIntroSummaryAccepted(text)) continue;
+    if (!isStoredPlaceChatIntroReadable(picked.logicalKey, text, extra)) {
+      removePlaceChatIntroLocal(picked.logicalKey, picked.lngUsed);
+      noteRejectedStoredIntro(picked.logicalKey, picked.lngUsed);
+      continue;
+    }
 
+    clearRejectedStoredIntro(picked.logicalKey, picked.lngUsed);
     savePlaceChatIntroLocal(picked.logicalKey, text, picked.lngUsed);
-    const stripped = stripPlaceChatIntroForSummary(text, placeName);
-    if (stripped) return stripped;
+    const visible = visibleIntroText(text, placeName, picked.logicalKey, extra);
+    if (visible) return visible;
   }
   return null;
 }
 
-async function fetchIntroByExactKey(destinationKey, lng = i18n.language) {
+async function fetchIntroByExactKey(destinationKey, lng = i18n.language, extra = {}) {
   const storageKey = withPlaceChatIntroLocale(destinationKey, lng);
   if (!isValidIntroDestination(destinationKey)) return null;
 
@@ -298,12 +367,18 @@ async function fetchIntroByExactKey(destinationKey, lng = i18n.language) {
   if (!error && data?.summary) {
     const text = sanitizeGeminiUserText(String(data.summary).trim());
     if (text && isPlaceChatIntroSummaryAccepted(text)) {
+      if (!isStoredPlaceChatIntroReadable(destinationKey, text, extra)) {
+        removePlaceChatIntroLocal(destinationKey, lng);
+        noteRejectedStoredIntro(destinationKey, lng);
+        return null;
+      }
+      clearRejectedStoredIntro(destinationKey, lng);
       savePlaceChatIntroLocal(destinationKey, text, lng);
       return text;
     }
   }
 
-  return loadPlaceChatIntroLocal(destinationKey, lng);
+  return loadPlaceChatIntroLocal(destinationKey, lng, extra);
 }
 
 export async function fetchPlaceChatIntroSummary(destinationDisplayName, lng = i18n.language) {
@@ -325,15 +400,17 @@ export async function fetchPlaceChatIntroSummaryForLocation(locOrName, lng = i18
         keys[0] ||
         '';
 
+  const identity = typeof locOrName === 'object' && locOrName ? identityNamesForIntro(locOrName, lng) : {};
+
   for (const key of keys) {
-    const raw = await fetchIntroByExactKey(key, lng);
+    const raw = await fetchIntroByExactKey(key, lng, identity);
     if (!raw) continue;
-    const stripped = stripPlaceChatIntroForSummary(raw, placeName);
-    if (stripped) return stripped;
+    const visible = visibleIntroText(raw, placeName, key, identity);
+    if (visible) return visible;
   }
 
   if (typeof locOrName === 'object' && locOrName?.parentCity) {
-    return fetchBareFallbackIntroSummary(locOrName, lng, placeName);
+    return fetchBareFallbackIntroSummary(locOrName, lng, placeName, identity);
   }
   return null;
 }
@@ -453,6 +530,7 @@ export function resetPlaceChatIntroEnsureStateForTests() {
   introEnsureInflight.clear();
   introEnsureFailed.clear();
   bareIntroExactMissCache.clear();
+  rejectedStoredIntroKeys.clear();
 }
 
 /**
@@ -490,6 +568,7 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
         primaryKey;
   const generateLabel = resolvePlaceChatIntroPersistKey(locOrName, lng);
   if (!generateLabel) return null;
+  if (rejectedStoredIntroKeys.has(rejectedStoredIntroId(generateLabel, lng))) return null;
 
   const identity = identityNamesForIntro(locOrName, lng);
 

@@ -148,7 +148,7 @@ test('음식점 search-좌표 진입 — place_intro gemini 0', async () => {
 
 test('기존 DB 저장글 조회 — generate 0', async () => {
   installPlaceIntroMockStorage();
-  const existing = '기존저장된소개문장입니다. 조회 전용 fixture로 생성 호출 없이 읽기만 검증합니다. 방문객은 해변을 즐깁니다.';
+  const existing = '읽기전용섬은 기존저장된소개문장입니다. 조회 전용 fixture로 생성 호출 없이 읽기만 검증합니다. 방문객은 해변을 즐깁니다.';
   const storageKey = '격리테스트국 읽기전용섬';
   const counters = installPlaceIntroEnsureFetchMock({
     dbRows: { [storageKey]: existing },

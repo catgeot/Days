@@ -269,6 +269,143 @@ test('장소 이름이 있어도 다른 행과 같은 문장이면 저장하지 
   assert.equal(counters.saveCalls, 0);
 });
 
+function introCacheId(destinationKey, lng = 'ko') {
+  const storage = lng === 'en' ? `${destinationKey}@en` : destinationKey;
+  return `days_place_chat_intro:${encodeURIComponent(storage)}`;
+}
+
+function seedIntroCache(destinationKey, summary, lng = 'ko') {
+  localStorage.setItem(
+    introCacheId(destinationKey, lng),
+    JSON.stringify({ summary, savedAt: Date.now() }),
+  );
+}
+
+const AYUTTHAYA_OVERVIEW =
+  '방콕에서 기차나 차로 약 한두 시간 거리에 위치한 아유타야는 수백 년간 번영했던 옛 시암 왕국의 수도로, 도시 전체가 유네스코 세계문화유산에 등재된 거대한 역사 도시입니다.';
+
+const TOKYO_EN_OVERVIEW =
+  'Tokyo is a busy capital where old shrines sit beside modern districts. Visitors walk shopping streets and ride trains between neighborhoods.';
+
+const P0_7_BAD_ROWS = [
+  { key: '알 수 없는 지역', lng: 'ko', summary: TOKYO_OVERVIEW },
+  { key: '대한민국 도담삼봉', lng: 'ko', summary: TOKYO_OVERVIEW },
+  { key: 'France Eiffel Tower', lng: 'en', summary: TOKYO_EN_OVERVIEW },
+  { key: 'Maldives', lng: 'en', summary: TOKYO_EN_OVERVIEW },
+  { key: '사하라 사막', lng: 'ko', summary: TOKYO_OVERVIEW },
+];
+
+test('읽을 때 검사: 잘못된 DB 개요는 거절하고 localStorage를 지운다', async () => {
+  installPlaceIntroMockStorage();
+  const dbRows = { 싱가포르: TOKYO_OVERVIEW };
+  for (const row of P0_7_BAD_ROWS) {
+    const storage = row.lng === 'en' ? `${row.key}@en` : row.key;
+    dbRows[storage] = row.summary;
+    seedIntroCache(row.key, row.summary, row.lng);
+  }
+  seedIntroCache('싱가포르', TOKYO_OVERVIEW, 'ko');
+  const counters = installPlaceIntroEnsureFetchMock({
+    geminiTexts: [TOKYO_OVERVIEW, TOKYO_OVERVIEW, TOKYO_OVERVIEW],
+    dbRows,
+  });
+  const {
+    ensurePlaceChatIntroForLocation,
+    fetchPlaceChatIntroSummary,
+    resetPlaceChatIntroEnsureStateForTests,
+  } = await import('../../src/pages/Home/lib/placeChatIntro.js');
+  const { hydratePlaceGalleryOverview, resetPlaceGalleryOverviewCacheForTests } = await import(
+    '../../src/pages/Home/lib/hydratePlaceGalleryOverview.js'
+  );
+  resetPlaceChatIntroEnsureStateForTests();
+  resetPlaceGalleryOverviewCacheForTests();
+
+  const singapore = {
+    slug: 'singapore',
+    name: '싱가포르',
+    name_en: 'Singapore',
+    country: '싱가포르',
+    country_en: 'Singapore',
+  };
+  const text = await ensurePlaceChatIntroForLocation(singapore, { lng: 'ko' });
+  assert.equal(text, null);
+  assert.equal(counters.geminiCalls, 0);
+  assert.equal(counters.saveCalls, 0);
+  assert.equal(localStorage.getItem(introCacheId('싱가포르')), null);
+
+  for (const row of P0_7_BAD_ROWS) {
+    const read = await fetchPlaceChatIntroSummary(row.key, row.lng);
+    assert.equal(read, null, row.key);
+    assert.equal(localStorage.getItem(introCacheId(row.key, row.lng)), null, row.key);
+  }
+
+  seedIntroCache('싱가포르', TOKYO_OVERVIEW, 'ko');
+  const gallery = await hydratePlaceGalleryOverview(singapore, {
+    lng: 'ko',
+    readIntro: async () => TOKYO_OVERVIEW,
+    readTour: async () => '',
+  });
+  assert.equal(gallery.includes('도쿄'), false);
+  assert.equal(localStorage.getItem(introCacheId('싱가포르')), null);
+  resetPlaceGalleryOverviewCacheForTests();
+});
+
+test('읽을 때 검사: 정상 개요와 잠금 장소의 검수 문장은 통과한다', async () => {
+  installPlaceIntroMockStorage();
+  const khaoReviewed =
+    '카오락은 안다만 해안의 긴 백사장과 시미란 제도로 이어지는 태국의 휴양지입니다. 잔잔한 바다에서 스노클과 산책을 하기 좋습니다.';
+  const counters = installPlaceIntroEnsureFetchMock({
+    geminiTexts: [TOKYO_OVERVIEW],
+    dbRows: {
+      '필리핀 클락': CLARK_OVERVIEW,
+      '태국 아유타야': AYUTTHAYA_OVERVIEW,
+      '태국 카오락': khaoReviewed,
+    },
+  });
+  const {
+    ensurePlaceChatIntroForLocation,
+    fetchPlaceChatIntroSummary,
+    fetchPlaceChatIntroSummaryForLocation,
+    resetPlaceChatIntroEnsureStateForTests,
+  } = await import('../../src/pages/Home/lib/placeChatIntro.js');
+  const { hydratePlaceGalleryOverview, resetPlaceGalleryOverviewCacheForTests } = await import(
+    '../../src/pages/Home/lib/hydratePlaceGalleryOverview.js'
+  );
+  resetPlaceChatIntroEnsureStateForTests();
+  resetPlaceGalleryOverviewCacheForTests();
+
+  const clark = await fetchPlaceChatIntroSummary('필리핀 클락', 'ko');
+  assert.match(clark, /클락/);
+  assert.match(localStorage.getItem(introCacheId('필리핀 클락')) || '', /클락/);
+
+  const ayutthaya = await fetchPlaceChatIntroSummaryForLocation(
+    { name: '아유타야', name_en: 'Ayutthaya', country: '태국', country_en: 'Thailand' },
+    'ko',
+  );
+  assert.match(ayutthaya, /아유타야/);
+  assert.match(ayutthaya, /방콕/);
+
+  const clarkPin = {
+    slug: 'clark',
+    name: '클락',
+    name_en: 'Clark',
+    country: '필리핀',
+    country_en: 'Philippines',
+  };
+  const hydrated = await hydratePlaceGalleryOverview(clarkPin, { lng: 'ko' });
+  assert.match(hydrated, /클락/);
+  assert.match(hydrated, /피나투보/);
+
+  const locked = await ensurePlaceChatIntroForLocation(
+    { slug: 'khao-lak', name: '카오락', name_en: 'Khao Lak', country: '태국', country_en: 'Thailand' },
+    { lng: 'ko' },
+  );
+  assert.match(locked, /카오락/);
+  assert.match(locked, /시미란/);
+  assert.equal(counters.geminiCalls, 0);
+  assert.equal(counters.saveCalls, 0);
+  resetPlaceGalleryOverviewCacheForTests();
+});
+
 test('잠금 장소도 다른 도시 문단은 저장하지 않고 세 번까지만 다시 만든다', async () => {
   installPlaceIntroMockStorage();
   const counters = installPlaceIntroEnsureFetchMock({ geminiTexts: [TOKYO_OVERVIEW] });
