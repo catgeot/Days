@@ -171,7 +171,6 @@ import {
   dismissSocialPromoRow,
   isSocialPromoRowDismissed,
   recordInstagramVisitIfLanding,
-  shouldShowInstagramSocialPromoStrip,
 } from './socialPromoInstagramSession.js';
 import {
   buildInitialManualPromoMap,
@@ -2141,45 +2140,23 @@ export default function KoreaFestivalHub() {
     };
   }, [soonHorizonContext, now]);
 
-  const instagramStripEligible = useMemo(() => {
+  useEffect(() => {
     const storage =
       typeof sessionStorage !== 'undefined' ? sessionStorage : null;
-    if (storage) {
-      recordInstagramVisitIfLanding(storage, {
-        searchParams,
-        referrer: typeof document !== 'undefined' ? document.referrer : '',
-      });
-    }
-    return shouldShowInstagramSocialPromoStrip({
-      storage,
+    if (!storage) return;
+    recordInstagramVisitIfLanding(storage, {
       searchParams,
       referrer: typeof document !== 'undefined' ? document.referrer : '',
-      dismissed: socialPromoDismissed,
-      regionDefault: isNationwideRegionFilter(areaCode, cityName),
     });
-  }, [searchParams, socialPromoDismissed, areaCode, cityName]);
+  }, [searchParams]);
 
   const socialPromoPresentation = useMemo(
     () =>
       resolveSocialPromoPresentation(socialPromoRow, {
         searchActive,
-        areaCode,
-        cityName,
-        timeTab,
-        nearActive,
-        nearOrigin,
-        instagramStripEligible,
+        dismissed: socialPromoDismissed,
       }),
-    [
-      socialPromoRow,
-      searchActive,
-      areaCode,
-      cityName,
-      timeTab,
-      nearActive,
-      nearOrigin,
-      instagramStripEligible,
-    ],
+    [socialPromoRow, searchActive, socialPromoDismissed],
   );
 
   const showSocialPromoRow = socialPromoPresentation.show;

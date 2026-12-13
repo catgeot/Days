@@ -48,25 +48,20 @@ test('flag-on time tabs omit thisMonth but headline still resolves 이번 달', 
   assert.equal(phrase, '이번 달');
 });
 
-test('recommended strip uses thisMonth default; window30 pre-filter hides it', () => {
+test('recommended strip shows on default home and on window30 period chip', () => {
   const row = {
     status: 'ready',
     cards: [{ item: { contentId: '1', title: '축제' }, entry: { contentId: '1' } }],
   };
   const landing = resolveSocialPromoPresentation(row, {
     searchActive: false,
-    areaCode: 'all',
-    cityName: 'all',
-    timeTab: defaultFestivalHubTimeTab(),
-    instagramStripEligible: true,
+    dismissed: false,
   });
   assert.equal(landing.show, true);
   const prefiltered = resolveSocialPromoPresentation(row, {
     searchActive: false,
-    areaCode: 'all',
-    cityName: 'all',
+    dismissed: false,
     timeTab: 'window30',
-    instagramStripEligible: true,
   });
-  assert.equal(prefiltered.show, false);
+  assert.equal(prefiltered.show, true);
 });

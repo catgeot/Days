@@ -46,6 +46,7 @@ import {
   isSocialPromoUtmSource,
   recordInstagramVisitIfLanding,
   shouldShowInstagramSocialPromoStrip,
+  shouldShowSocialPromoStrip,
   SOCIAL_PROMO_INSTAGRAM_DISMISS_KEY,
   SOCIAL_PROMO_INSTAGRAM_VISIT_KEY,
 } from '../../src/pages/Korea/socialPromoInstagramSession.js';
@@ -385,7 +386,20 @@ test('instagram session: record, dismiss, persistence', () => {
   assert.equal(storage.get(SOCIAL_PROMO_INSTAGRAM_DISMISS_KEY), '1');
 });
 
-test('promo strip only on default region chip for instagram; filterSocialPromoCardsByRegion still filters', () => {
+test('promo strip visible without utm until dismiss', () => {
+  assert.equal(shouldShowSocialPromoStrip({ dismissed: false }), true);
+  assert.equal(shouldShowSocialPromoStrip({ dismissed: true }), false);
+  const storage = new Map();
+  const session = {
+    getItem: (k) => storage.get(k) ?? null,
+    setItem: (k, v) => storage.set(k, v),
+  };
+  assert.equal(shouldShowSocialPromoStrip({ storage: session }), true);
+  dismissSocialPromoRow(session);
+  assert.equal(shouldShowSocialPromoStrip({ storage: session }), false);
+});
+
+test('promo strip on every region chip; filterSocialPromoCardsByRegion still filters', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -407,9 +421,7 @@ test('promo strip only on default region chip for instagram; filterSocialPromoCa
   assert.equal(ready.status, 'ready');
   const nationwide = resolveSocialPromoPresentation(ready, {
     searchActive: false,
-    areaCode: 'all',
-    cityName: 'all',
-    instagramStripEligible: true,
+    dismissed: false,
   });
   assert.equal(nationwide.show, true);
   assert.equal(nationwide.cards.length, 2);
@@ -418,18 +430,16 @@ test('promo strip only on default region chip for instagram; filterSocialPromoCa
     searchActive: false,
     areaCode: '32',
     cityName: 'all',
-    instagramStripEligible: true,
+    dismissed: false,
   });
-  assert.equal(gangwon.show, false);
-  assert.equal(gangwon.cards.length, 0);
+  assert.equal(gangwon.show, true);
+  assert.equal(gangwon.cards.length, 2);
 
-  const gangwonNoInstagram = resolveSocialPromoPresentation(ready, {
+  const withoutUtm = resolveSocialPromoPresentation(ready, {
     searchActive: false,
-    areaCode: 'all',
-    cityName: 'all',
-    instagramStripEligible: false,
+    dismissed: false,
   });
-  assert.equal(gangwonNoInstagram.show, false);
+  assert.equal(withoutUtm.show, true);
 
   const jeonnam = filterSocialPromoCardsByRegion(ready.cards, {
     areaCode: '38',
@@ -458,11 +468,10 @@ test('promo strip only on default region chip for instagram; filterSocialPromoCa
     searchActive: false,
     areaCode: '32',
     cityName: 'all',
-    timeTab: 'thisMonth',
-    instagramStripEligible: true,
+    dismissed: false,
   });
-  assert.equal(liveLike.show, false);
-  assert.equal(liveLike.cards.length, 0);
+  assert.equal(liveLike.show, true);
+  assert.equal(liveLike.cards.length, 2);
   assert.equal(socialPromoPlaceLabel(GUKHYANG), '함평');
   assert.equal(socialPromoRegionPlaceLabel(GUKHYANG), '전남 함평');
   assert.equal(
@@ -474,7 +483,7 @@ test('promo strip only on default region chip for instagram; filterSocialPromoCa
   );
 });
 
-test('promo strip is this month only; 내 주변 is one nearest line', () => {
+test('promo strip hidden on search; weekend and 내 주변 still show strip', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -497,47 +506,35 @@ test('promo strip is this month only; 내 주변 is one nearest line', () => {
   );
   const otherTab = resolveSocialPromoPresentation(ready, {
     searchActive: false,
-    areaCode: 'all',
-    cityName: 'all',
     timeTab: 'weekend',
-    instagramStripEligible: true,
+    dismissed: false,
   });
-  assert.equal(otherTab.show, false);
+  assert.equal(otherTab.show, true);
   assert.equal(otherTab.nearLine, null);
 
   const searching = resolveSocialPromoPresentation(ready, {
     searchActive: true,
-    timeTab: 'thisMonth',
-    nearActive: true,
-    nearOrigin: { lat: 35.06, lng: 126.52 },
-    instagramStripEligible: true,
+    dismissed: false,
   });
   assert.equal(searching.show, false);
   assert.equal(searching.nearLine, null);
 
-  const nearHampyeong = resolveSocialPromoPresentation(ready, {
+  const nearActive = resolveSocialPromoPresentation(ready, {
     searchActive: false,
-    timeTab: 'thisMonth',
     nearActive: true,
     areaCode: '32',
     cityName: 'all',
-    nearOrigin: { lat: 35.059, lng: 126.522 },
-    instagramStripEligible: true,
+    dismissed: false,
   });
-  assert.equal(nearHampyeong.show, false);
-  assert.equal(nearHampyeong.nearLine.item.contentId, '638576');
+  assert.equal(nearActive.show, true);
+  assert.equal(nearActive.cards.length, 2);
+  assert.equal(nearActive.nearLine, null);
 
-  const nearNoInstagram = resolveSocialPromoPresentation(ready, {
+  const dismissed = resolveSocialPromoPresentation(ready, {
     searchActive: false,
-    timeTab: 'thisMonth',
-    nearActive: true,
-    areaCode: '32',
-    cityName: 'all',
-    nearOrigin: { lat: 35.059, lng: 126.522 },
-    instagramStripEligible: false,
+    dismissed: true,
   });
-  assert.equal(nearNoInstagram.show, false);
-  assert.equal(nearNoInstagram.nearLine, null);
+  assert.equal(dismissed.show, false);
 
   const nearMasan = pickSocialPromoNearRecommendation(ready.cards, {
     origin: { lat: 35.186, lng: 128.564 },
@@ -695,20 +692,12 @@ test('hub wires session pin, promo row, and merge', () => {
     'utf8',
   );
   assert.match(promoRow, /data-social-promo-loading/);
-  assert.match(promoRow, /data-social-promo-region/);
+  assert.match(promoRow, /data-social-promo-card/);
   assert.match(promoRow, /data-social-promo-scroll/);
   assert.match(promoRow, /data-social-promo-dismiss/);
-  assert.match(promoRow, /w-\[110px\]/);
-  assert.match(promoRow, /md:w-fit/);
-  assert.match(promoRow, /line-clamp-2/);
-  assert.match(promoRow, /absolute inset-0/);
-  const thumbBox = readFileSync(
-    join(root, 'src/pages/Korea/festivalListThumbBox.jsx'),
-    'utf8',
-  );
-  assert.match(thumbBox, /fill = false/);
-  assert.match(thumbBox, /object-cover/);
-  assert.match(hub, /instagramStripEligible/);
+  assert.match(promoRow, /FestivalGridPhotoCard/);
+  assert.match(promoRow, /FESTIVAL_HUB_GRID_CLASS/);
+  assert.match(hub, /dismissed: socialPromoDismissed/);
   assert.match(hub, /handleSocialPromoDismiss/);
   const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
   assert.match(app, /SocialPromoInstagramVisitCapture/);

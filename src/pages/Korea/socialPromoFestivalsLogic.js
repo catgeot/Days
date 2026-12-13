@@ -332,39 +332,17 @@ function hiddenPromo() {
 }
 
 /**
- * Featured strip: this month, not searching, not 내 주변.
- * 내 주변 sets the sido chip too, so the region filter would drop the strip.
+ * Featured strip: default festival home (not search), all region·period·theme chips, until × dismiss.
  * @param {{ status: string, cards: Array<{ entry: object, item: object | null }> }} row
- * @param {{ searchActive?: boolean, areaCode?: string, cityName?: string, timeTab?: string, nearActive?: boolean, nearOrigin?: { lat: number, lng: number } | null, nearListIds?: Iterable<string> }} ctx
+ * @param {{ searchActive?: boolean, dismissed?: boolean }} ctx
  */
 export function resolveSocialPromoPresentation(row, ctx = {}) {
   const searchActive = Boolean(ctx.searchActive);
-  const nearActive = Boolean(ctx.nearActive);
-  const timeTab = ctx.timeTab == null || ctx.timeTab === '' ? 'thisMonth' : String(ctx.timeTab);
-  const instagramStripEligible = Boolean(ctx.instagramStripEligible);
-  const regionDefault = isNationwideRegionFilter(ctx.areaCode, ctx.cityName);
-  if (!shouldShowSocialPromoHomeRow(searchActive) || timeTab !== 'thisMonth') {
+  const dismissed = Boolean(ctx.dismissed);
+  if (dismissed || !shouldShowSocialPromoHomeRow(searchActive)) {
     return hiddenPromo();
   }
   if (!row || row.status === 'empty') return hiddenPromo();
-  if (!instagramStripEligible) {
-    return hiddenPromo();
-  }
-  if (nearActive) {
-    if (row.status !== 'ready') return hiddenPromo();
-    return {
-      show: false,
-      cards: [],
-      loading: false,
-      nearLine: pickSocialPromoNearRecommendation(row.cards, {
-        origin: ctx.nearOrigin,
-        listedIds: ctx.nearListIds,
-      }),
-    };
-  }
-  if (!regionDefault) {
-    return hiddenPromo();
-  }
   if (row.status === 'loading') {
     return { show: true, cards: row.cards, loading: true, nearLine: null };
   }
