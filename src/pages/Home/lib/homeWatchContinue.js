@@ -9,7 +9,6 @@ import { FAVORITES_KEY, VIEWED_KEY } from '../../Korea/festivalPersonalStore.js'
 export const HOME_WATCH_CONTINUE_LIMIT = 3;
 
 export const HOME_WATCH_SUBTITLE_KEY = {
-  visited: 'home.watchCard.continueVisited',
   agency: 'home.watchCard.continueAgency',
   festivalViewed: 'home.watchCard.continueFestivalViewed',
   festivalFavorite: 'home.watchCard.continueFestivalFavorite',
@@ -68,7 +67,7 @@ export function mergeHomeWatchContinueItems({
     rows.push({
       source: 'visited',
       name,
-      subtitleKey: HOME_WATCH_SUBTITLE_KEY.visited,
+      subtitleKey: '',
       href,
       at: homeWatchUntimedRecency(now, index),
       reviewer: '',

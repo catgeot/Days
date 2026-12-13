@@ -209,6 +209,11 @@ test.describe('LogBook review detail photo @mocked', () => {
     await expect(hero.locator('.line-clamp-3, .line-clamp-4')).toHaveCount(0);
     await expect(reviewerBadge).toHaveClass(/\bline-clamp-2\b/);
     await expect(reviewerBadge).toHaveText('느린산책');
+    const byline = hero.getByTestId('logbook-editorial-review-detail-hero-reviewer-byline');
+    await expect(byline).toBeVisible();
+    await expect(byline).toContainText('GATEO 리뷰어');
+    await expect(byline).toContainText('느린산책');
+    await expect(byline).toContainText('걷기');
     // Generic span (no role): Chromium exposes no accessible name. The full
     // persona is the text content, and it is not ellipsized.
     const badgeFullyShown = await reviewerBadge.evaluate((el) => {

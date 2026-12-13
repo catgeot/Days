@@ -156,7 +156,7 @@ test('mergeHomeWatchContinueItems is newest-first and keeps three', () => {
   assert.deepEqual(items.map((item) => item.name), ['교토', '불꽃축제', '빛축제']);
   assert.equal(items[0].source, 'visited');
   assert.equal(items[0].href, '/place/kyoto');
-  assert.equal(items[0].subtitleKey, 'home.watchCard.continueVisited');
+  assert.equal(items[0].subtitleKey, '');
   assert.equal(items[1].source, 'festivalFavorite');
   assert.equal(items[1].subtitleKey, 'home.watchCard.continueFestivalFavorite');
   assert.equal(items[2].source, 'festivalViewed');
@@ -220,7 +220,7 @@ test('buildHomeWatchSlots fills 3 or 4 and reserves reels for the last slot', ()
     reviewer: slug === 'kyoto' ? '야경렌즈' : '',
   }));
   const continueItems = [
-    { source: 'visited', name: '부산', href: '/place/busan', subtitleKey: 'home.watchCard.continueVisited' },
+    { source: 'visited', name: '부산', href: '/place/busan', subtitleKey: '' },
   ];
 
   const mobile = buildHomeWatchSlots({ continueItems, destinations, slotCount: 3, reelsEnabled: false });

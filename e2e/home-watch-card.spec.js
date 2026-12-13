@@ -274,7 +274,8 @@ test.describe('home watch card', () => {
     await gotoHome(page);
     const slot = page.getByTestId('home-watch-slot-continue');
     await expect(slot).toContainText('부산');
-    await expect(slot).toContainText('최근에 보신 장소예요');
+    await expect(slot).toContainText('이어서 보기');
+    await expect(slot).not.toContainText('최근에 보신 장소예요');
     await slot.locator('a').click();
     await expect(page).toHaveURL(/\/place\/busan/);
   });
@@ -415,7 +416,7 @@ test.describe('home watch card', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       const slot = page.getByTestId('home-watch-slot-continue');
       await expect(slot).toContainText(row.name);
-      await expect(slot).toContainText('최근에 보신 장소예요');
+      await expect(slot).not.toContainText('최근에 보신 장소예요');
       const photo = slot.getByTestId('home-watch-continue-photo');
       await expect(photo).toHaveAttribute('data-image-state', row.state);
       await expect(photo).toHaveAttribute('data-photo-slug', row.slug);
