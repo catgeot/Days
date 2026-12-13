@@ -546,6 +546,11 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const globeOverlaysRevealedRef = useRef(false);
   const placeCardOpenRef = useRef(placeCardOpen);
   placeCardOpenRef.current = placeCardOpen;
+  const pauseRenderRef = useRef(pauseRender);
+  pauseRenderRef.current = pauseRender;
+  const flightCinemaPropRef = useRef(isFlightCinemaActive);
+  flightCinemaPropRef.current = isFlightCinemaActive;
+  const idleSpinArmedRef = useRef(false);
   const lastPinFocusRef = useRef(null);
   const globeLabelsSettledRef = useRef(false);
   const resumeRotateAfterLabelsTimerRef = useRef(null);
@@ -554,6 +559,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const firstLabelIdleHandlerRef = useRef(null);
   const firstLabelSettleStartedRef = useRef(false);
   const globeThemeInitializedRef = useRef(false);
+  const appliedGlobeThemeRef = useRef(null);
   const globeIdleMarkedRef = useRef(false);
   const globeReadyNotifiedRef = useRef(false);
   const mapLoadedRef = useRef(false);
@@ -1059,11 +1065,14 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, []);
 
   useEffect(() => {
-    // First mount: skip theme-settle freeze so base globe can reveal on style load (not first idle).
-    if (!globeThemeInitializedRef.current) {
-      globeThemeInitializedRef.current = true;
-      return;
-    }
+    // Same theme (StrictMode's second effect run included) must not hide the canvas.
+    // A false theme swap sets opacity-0 and waits for idle; a summary-card fly never idles,
+    // so the globe stays black behind the card.
+    if (appliedGlobeThemeRef.current === globeTheme) return;
+    const isFirstTheme = appliedGlobeThemeRef.current == null;
+    appliedGlobeThemeRef.current = globeTheme;
+    globeThemeInitializedRef.current = true;
+    if (isFirstTheme) return;
 
     // During style/theme swap, briefly freeze marker rendering to avoid visual stacking/flicker.
     const map = mapRef.current?.getMap();
@@ -1650,10 +1659,15 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     tryRevealGlobeOverlays();
   }, [tryRevealGlobeBase, tryRevealGlobeOverlays]);
 
+  const tryRevealGlobeOverlaysRef = useRef(tryRevealGlobeOverlays);
+  tryRevealGlobeOverlaysRef.current = tryRevealGlobeOverlays;
+  const beginFirstLabelSettleRef = useRef(beginFirstLabelSettle);
+  beginFirstLabelSettleRef.current = beginFirstLabelSettle;
+
   useEffect(() => {
     if (pauseRender) return undefined;
     const fallback = window.setTimeout(() => {
-      if (pauseRender) return;
+      if (pauseRenderRef.current) return;
       if (!globeBaseRevealedRef.current) {
         if (import.meta.env.DEV) {
           markGlobeLoadPhase('fallback-2s');
@@ -1662,12 +1676,12 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
         globeBaseRevealedRef.current = true;
         setIsStyleTransitioning(false);
       }
-      tryRevealGlobeOverlays();
+      tryRevealGlobeOverlaysRef.current();
       const map = mapRef.current?.getMap?.();
-      if (map && !firstLabelSettleStartedRef.current) beginFirstLabelSettle(map);
+      if (map && !firstLabelSettleStartedRef.current) beginFirstLabelSettleRef.current(map);
     }, 2000);
     return () => window.clearTimeout(fallback);
-  }, [globeTheme, tryRevealGlobeOverlays, beginFirstLabelSettle, pauseRender]);
+  }, [globeTheme, pauseRender]);
 
   useEffect(() => {
     if (pauseRender || !mapReady) return undefined;
@@ -2785,6 +2799,19 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     getGlobeMode: () => tourEngineRef.current?.getMode?.() ?? globeMode,
     suppressOverlayClick,
     probeGateoLabelLayers,
+    getRenderPauseState: () => {
+      const map = mapRef.current?.getMap?.();
+      const paused = Boolean(
+        pauseRenderRef.current
+        && !flightCinemaPropRef.current
+        && !isTourMode(globeMode),
+      );
+      return {
+        paused,
+        mapboxSuspended: Boolean(map && !map._removed && map.__gateoRenderSuspend),
+        idleSpinArmed: idleSpinArmedRef.current,
+      };
+    },
   }), [addRipple, clearImmerseState, clearRegionFocus, closeFlightCinema, endTour, ensureInteractionReady, exitImmerse, flyToAndPin, flyToRegion, globeMode, immerseToPin, isGlobeFocusReady, isStyleTransitioning, mapReady, pauseRender, pivotTourExplore, probeGateoLabelLayers, resetAndApplyPlaceLabelVisibility, skipTour, startFlightCinema, startTour, suppressOverlayClick, tryRevealGlobeOverlays, whenGlobeFocusReady]);
 
   useEffect(() => {
@@ -3154,10 +3181,11 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     return () => window.clearTimeout(timer);
   }, [pauseRender, mapReady, applyPendingFocus]);
 
-  useEffect(() => {
+  const globePaintBlocked = pauseRender && !isFlightCinemaActive && !isTourMode(globeMode);
+  useLayoutEffect(() => {
     const map = mapRef.current?.getMap?.();
     if (!map || map._removed) return undefined;
-    if (pauseRender) {
+    if (globePaintBlocked) {
       suspendMapboxRenderLoop(map);
       return () => {
         resumeMapboxRenderLoop(mapRef.current?.getMap?.());
@@ -3165,10 +3193,14 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     }
     resumeMapboxRenderLoop(map);
     return undefined;
-  }, [mapReady, pauseRender]);
+  }, [globePaintBlocked, mapReady]);
 
   useEffect(() => {
-    if (pauseRender) return undefined;
+    if (pauseRender) {
+      idleSpinArmedRef.current = false;
+      return undefined;
+    }
+    idleSpinArmedRef.current = true;
 
     let movingSince = 0;
 
@@ -3236,6 +3268,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       },
     });
     return () => {
+      idleSpinArmedRef.current = false;
       spinHandle.stop();
       if (rotationTimer.current) clearTimeout(rotationTimer.current);
     };
@@ -3447,11 +3480,12 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   if (!MAPBOX_TOKEN) return null;
 
-  const globePaused = pauseRender && !isFlightCinemaActive;
+  const globePaused = pauseRender && !isFlightCinemaActive && !isTourMode(globeMode);
   const globeDimmed = isChatOpen && !isFlightCinemaActive;
 
   return (
     <div
+      data-globe-sleep={globePaused ? '1' : '0'}
       className={`absolute inset-0 z-0 touch-none transition-opacity duration-500 ${
         globePaused ? 'pointer-events-none invisible' : globeDimmed ? 'opacity-30' : 'opacity-100'
       }`}
