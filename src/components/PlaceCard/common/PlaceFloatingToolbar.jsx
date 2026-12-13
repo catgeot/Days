@@ -11,12 +11,19 @@ import {
   readStoredUserOriginCoords,
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
+import {
+  FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS,
+  floatingToolbarMobileChromeSelector,
+  floatingToolbarScrollSelector,
+  measureFloatingToolbarMobileTop,
+  shouldCollapseFloatingToolbar,
+  shouldDockFloatingToolbarMobile,
+} from './placeFloatingToolbarScroll.js';
 
 const GLOBE_MAP_BTN_BASE =
   'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
-const SCROLL_COLLAPSE_PX = 48;
 const BUBBLE_MS = 3000;
 const DESKTOP_MIN_WIDTH_MQ = '(min-width: 768px)';
 
@@ -41,6 +48,7 @@ function trackToolbarClick(button, pageType) {
  *   location: { lat?: number; lng?: number; name?: string };
  *   placeId: string;
  *   pageType: 'place' | 'planner';
+ *   mediaMode?: string;
  *   onGoHome: () => void;
  *   isMooniChatOpen?: boolean;
  * }} props
@@ -49,6 +57,7 @@ export default function PlaceFloatingToolbar({
   location,
   placeId,
   pageType,
+  mediaMode = 'GALLERY',
   onGoHome,
   isMooniChatOpen = false,
 }) {
@@ -71,32 +80,53 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
+  const mobileDocked = !desktopLayout && shouldDockFloatingToolbarMobile(pageType, mediaMode);
+
+  const applyFoldForScrollTop = useCallback(
+    (scrollTop) => {
+      const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode);
+      setScrollCollapsed(collapse);
+      setUserExpanded(!collapse);
+      if (collapse) setMoreOpen(false);
+    },
+    [mediaMode],
+  );
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
-    if (desktop) return;
-    const chrome = document.querySelector('[data-place-chrome-hit]');
-    if (!chrome) return;
-    const rect = chrome.getBoundingClientRect();
-    if (rect.bottom > 0) setMobileTopPx(Math.ceil(rect.bottom + 4));
-  }, []);
+    if (desktop || mobileDocked) return;
+    setMobileTopPx(measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed));
+  }, [mediaMode, mobileCollapsed, mobileDocked]);
 
   useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
+    const observeTargets = [chrome];
+    const chromeRowSel = floatingToolbarMobileChromeSelector(mediaMode);
+    if (!mobileCollapsed && mediaMode !== 'GALLERY' && chromeRowSel) {
+      const row = document.querySelector(chromeRowSel);
+      if (row) observeTargets.push(row);
+    }
     let ro;
-    if (chrome && typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
-      ro.observe(chrome);
+      observeTargets.filter(Boolean).forEach((el) => ro.observe(el));
     }
     return () => {
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader]);
+  }, [measureHeader, mediaMode, mobileCollapsed, mobileDocked]);
+
+  useLayoutEffect(() => {
+    applyFoldForScrollTop(0);
+    const selector = floatingToolbarScrollSelector(pageType, mediaMode);
+    const el = document.querySelector(selector);
+    if (el) applyFoldForScrollTop(el.scrollTop);
+  }, [mediaMode, placeId, pageType, applyFoldForScrollTop]);
 
   useEffect(() => {
     try {
@@ -113,23 +143,12 @@ export default function PlaceFloatingToolbar({
 
   useEffect(() => {
     if (isDesktop) return undefined;
-    // 390 fold: gallery `[data-place-gallery-scroll]`, planner `PlannerTab` `[data-planner-scroll-root]`.
-    const scrollSelector =
-      pageType === 'planner' ? '[data-planner-scroll-root]' : '[data-place-gallery-scroll]';
-    const applyScrollTop = (top) => {
-      if (top >= SCROLL_COLLAPSE_PX) {
-        setScrollCollapsed(true);
-        setUserExpanded(false);
-        setMoreOpen(false);
-      } else {
-        setScrollCollapsed(false);
-        setUserExpanded(true);
-      }
-    };
+    const scrollSelector = floatingToolbarScrollSelector(pageType, mediaMode);
     const cleanups = [];
     const attachScrollRoot = (el) => {
-      const onScroll = () => applyScrollTop(el.scrollTop);
+      const onScroll = () => applyFoldForScrollTop(el.scrollTop);
       el.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
       cleanups.push(() => el.removeEventListener('scroll', onScroll));
     };
     const bindScrollRoots = () => {
@@ -155,7 +174,7 @@ export default function PlaceFloatingToolbar({
       if (stopPollId) window.clearTimeout(stopPollId);
       cleanups.forEach((off) => off());
     };
-  }, [isDesktop, pageType]);
+  }, [isDesktop, pageType, mediaMode, applyFoldForScrollTop]);
 
   useEffect(() => {
     if (!bubble) return undefined;
@@ -269,8 +288,13 @@ export default function PlaceFloatingToolbar({
       ref={rootRef}
       data-testid="place-floating-toolbar"
       data-floating-page-type={pageType}
-      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout ? undefined : { top: mobileTopPx }}
+      data-floating-media-mode={mediaMode}
+      data-floating-folded={mobileCollapsed ? 'true' : 'false'}
+      data-floating-dock={mobileDocked ? 'bottom' : 'top'}
+      className={`fixed z-[170] pointer-events-auto right-3 ${
+        mobileDocked ? FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS : ''
+      } md:top-8 md:right-[24.8%] ${transitionClass}`}
+      style={desktopLayout || mobileDocked ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >

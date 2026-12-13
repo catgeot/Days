@@ -349,6 +349,7 @@ const PlaceCardExpanded = React.memo(({ location, isBookmarked, onClose, onOpenM
             location={location}
             placeId={placeId}
             pageType={floatingPageType}
+            mediaMode={mediaMode}
             onGoHome={handleGoHome}
             isMooniChatOpen={isMooniChatOpen}
           />,
