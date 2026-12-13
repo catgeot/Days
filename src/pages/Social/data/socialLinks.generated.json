@@ -3,6 +3,22 @@
   "missingSource": false,
   "cards": [
     {
+      "campaignId": "fest-507599",
+      "status": "live",
+      "firstPostedAt": "2026-12-13",
+      "latestPostedAt": "2026-12-13",
+      "title": "얼음나라화천 산천어축제",
+      "region": "강원 화천",
+      "photoUrl": null,
+      "photoCredit": null,
+      "targets": [
+        {
+          "type": "festival",
+          "id": "507599"
+        }
+      ]
+    },
+    {
       "campaignId": "reel-17",
       "status": "live",
       "firstPostedAt": "2026-12-04",

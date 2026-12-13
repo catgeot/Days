@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
 const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
-const FLAG_OFF_HTML_SHA256 = '32766f362b449503aac584cf2259e62fd583d75ca5b5084aee61968e12f88afa';
+const FLAG_OFF_HTML_SHA256 = '40825f4958cb1f92bb6036e16aa3ce368e2454784996eb610603fc93f4075145';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -537,7 +537,10 @@ test('shipped playlist order matches visible cards that have mp4', () => {
     .map((card) => card.campaignId)
     .filter((id) => playlistIds.includes(id));
   assert.deepEqual(playlistIds.slice(0, visibleWithReels.length), visibleWithReels);
-  assert.equal(playlistIds[0], orderSocialCards(generated.cards, SHIPPED_NOW)[0].campaignId);
+  const ordered = orderSocialCards(generated.cards, SHIPPED_NOW);
+  const firstReelCard = ordered.find((card) => playlistIds.includes(card.campaignId));
+  assert.equal(playlistIds[0], firstReelCard?.campaignId);
+  assert.equal(playlistIds[0], 'reel-17');
 });
 
 test('playlist follows card order, keeps the first row, and prefixes 출처', () => {

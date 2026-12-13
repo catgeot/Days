@@ -43,6 +43,7 @@ import {
   isInstagramReferrerHostname,
   isInstagramUtmSource,
   isSocialPromoRowDismissed,
+  isSocialPromoUtmSource,
   recordInstagramVisitIfLanding,
   shouldShowInstagramSocialPromoStrip,
   SOCIAL_PROMO_INSTAGRAM_DISMISS_KEY,
@@ -51,7 +52,23 @@ import {
 import { manualFestivalListItem, getManualFestivalEntry } from '../../src/pages/Korea/manualFestivalEntries.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const socialPromoFestivals = JSON.parse(
+const PROMO_LEGACY_FIXTURE = [
+  {
+    contentId: '638576',
+    titleEn: 'Korea Chrysanthemum Festival',
+    showFrom: '2026-10-01',
+    showUntil: '2026-11-15',
+    note: 'fixture',
+  },
+  {
+    contentId: '637693',
+    titleEn: 'Masan Gagopa Chrysanthemum Festival',
+    showFrom: '2026-10-01',
+    showUntil: '2026-11-15',
+    note: 'fixture',
+  },
+];
+const socialPromoFestivalsPublished = JSON.parse(
   readFileSync(
     join(root, 'src/pages/Korea/data/socialPromoFestivals.json'),
     'utf8',
@@ -80,7 +97,7 @@ test('session pin helpers dedupe list row and keep contentId', () => {
 });
 
 test('promo window and ended festival auto-hide', () => {
-  const entry = socialPromoFestivals[0];
+  const entry = PROMO_LEGACY_FIXTURE[0];
   assert.equal(isSocialPromoEntryInWindow(entry, NOW), true);
   assert.equal(isYmdWithinInclusive('20261010', '20261001', '20261115'), true);
   assert.equal(isYmdWithinInclusive('20260930', '20261001', '20261115'), false);
@@ -109,12 +126,12 @@ test('promo row stays loading until every configured slot resolves (JSON order)'
       },
     ],
   ]);
-  const loading = resolveSocialPromoRow(socialPromoFestivals, partial, NOW, 2);
+  const loading = resolveSocialPromoRow(PROMO_LEGACY_FIXTURE, partial, NOW, 2);
   assert.equal(loading.status, 'loading');
   assert.equal(loading.cards.length, 2);
   assert.equal(loading.cards[0].entry.contentId, '638576');
   assert.equal(loading.cards[1].entry.contentId, '637693');
-  assert.equal(pickVisibleSocialPromoCards(socialPromoFestivals, partial, NOW, 2).length, 0);
+  assert.equal(pickVisibleSocialPromoCards(PROMO_LEGACY_FIXTURE, partial, NOW, 2).length, 0);
 
   const full = new Map([
     ['638576', GUKHYANG],
@@ -128,7 +145,7 @@ test('promo row stays loading until every configured slot resolves (JSON order)'
       },
     ],
   ]);
-  const ready = resolveSocialPromoRow(socialPromoFestivals, full, NOW, 2);
+  const ready = resolveSocialPromoRow(PROMO_LEGACY_FIXTURE, full, NOW, 2);
   assert.equal(ready.status, 'ready');
   assert.equal(ready.cards[0].item.contentId, '638576');
   assert.equal(ready.cards[1].item.contentId, '637693');
@@ -156,7 +173,7 @@ test('promo row caps at two cards', () => {
       },
     ],
   ]);
-  const cards = pickVisibleSocialPromoCards(socialPromoFestivals, map, NOW, 2);
+  const cards = pickVisibleSocialPromoCards(PROMO_LEGACY_FIXTURE, map, NOW, 2);
   assert.equal(cards.length, 2);
   assert.equal(cards[0].item.contentId, '638576');
   assert.equal(cards[1].item.contentId, '637693');
@@ -303,6 +320,8 @@ test('chip counts match list groups when session pin stays in panel (no exclude)
 });
 
 test('instagram utm and referrer detection (case-insensitive)', () => {
+  assert.equal(isSocialPromoUtmSource('facebook'), true);
+  assert.equal(isSocialPromoUtmSource('fb'), true);
   assert.equal(isInstagramUtmSource('instagram'), true);
   assert.equal(isInstagramUtmSource('Instagram'), true);
   assert.equal(isInstagramUtmSource('ig'), true);
@@ -323,7 +342,26 @@ test('instagram utm and referrer detection (case-insensitive)', () => {
     }),
     true,
   );
+  assert.equal(
+    detectInstagramLandingSignal({
+      searchParams: 'utm_source=facebook&utm_medium=social&utm_campaign=fest-507599',
+    }),
+    true,
+  );
+  assert.equal(
+    detectInstagramLandingSignal({
+      searchParams: 'utm_medium=social&utm_campaign=fest-507599',
+    }),
+    true,
+  );
   assert.equal(detectInstagramLandingSignal({ searchParams: '' }), false);
+});
+
+test('posted-links sync keeps /korea 소셜 대표 축제 바 aligned with latest fest card', () => {
+  assert.equal(socialPromoFestivalsPublished.length >= 1, true);
+  assert.equal(socialPromoFestivalsPublished[0].contentId, '507599');
+  assert.equal(socialPromoFestivalsPublished[0].showFrom, '2026-12-13');
+  assert.match(socialPromoFestivalsPublished[0].note, /fest-507599/);
 });
 
 test('instagram session: record, dismiss, persistence', () => {
@@ -349,7 +387,7 @@ test('instagram session: record, dismiss, persistence', () => {
 
 test('promo strip only on default region chip for instagram; filterSocialPromoCardsByRegion still filters', () => {
   const ready = resolveSocialPromoRow(
-    socialPromoFestivals,
+    PROMO_LEGACY_FIXTURE,
     new Map([
       ['638576', GUKHYANG],
       [
@@ -438,7 +476,7 @@ test('promo strip only on default region chip for instagram; filterSocialPromoCa
 
 test('promo strip is this month only; 내 주변 is one nearest line', () => {
   const ready = resolveSocialPromoRow(
-    socialPromoFestivals,
+    PROMO_LEGACY_FIXTURE,
     new Map([
       ['638576', GUKHYANG],
       [
@@ -520,7 +558,7 @@ test('merge adds configured IDs once and search finds 국향', () => {
   const supplemental = new Map([['638576', GUKHYANG]]);
   const merged = mergeSocialPromoIntoFestivalItems(
     base,
-    socialPromoFestivals,
+    PROMO_LEGACY_FIXTURE,
     supplemental,
     NOW,
   );
@@ -534,7 +572,7 @@ test('merge adds configured IDs once and search finds 국향', () => {
 
   const mergedAgain = mergeSocialPromoIntoFestivalItems(
     merged,
-    socialPromoFestivals,
+    PROMO_LEGACY_FIXTURE,
     supplemental,
     NOW,
   );
