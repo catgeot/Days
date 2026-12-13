@@ -193,6 +193,20 @@ export function disarmPlaceOnepageGalleryScrollRestore() {
   onepageGalleryScrollRestoreTop = 0;
 }
 
+let pendingBookingShortcutGalleryScrollKey = '';
+
+/** 예약 ↓ — 갤러리 홈 전환 직후 scrollTop=0 리셋보다 예약 핵심 스크롤 우선 */
+export function armPlaceBookingShortcutGalleryScroll(placeKey) {
+  pendingBookingShortcutGalleryScrollKey = String(placeKey || '').trim();
+}
+
+export function consumePlaceBookingShortcutGalleryScroll(placeKey) {
+  const id = String(placeKey || '').trim();
+  if (!id || pendingBookingShortcutGalleryScrollKey !== id) return false;
+  pendingBookingShortcutGalleryScrollKey = '';
+  return true;
+}
+
 /** Before in-app route push to reviews — so browser Back restores gallery scroll. */
 export function snapshotGalleryScrollForPlaceBack(placeKey) {
   if (typeof document === 'undefined') return 0;

@@ -12,10 +12,12 @@ import {
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
 import {
+  FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS,
   floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
+  shouldDockFloatingToolbarMobile,
 } from './placeFloatingToolbarScroll.js';
 
 const GLOBE_MAP_BTN_BASE =
@@ -78,6 +80,7 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
+  const mobileDocked = !desktopLayout && shouldDockFloatingToolbarMobile(pageType, mediaMode);
 
   const applyFoldForScrollTop = useCallback(
     (scrollTop) => {
@@ -93,9 +96,9 @@ export default function PlaceFloatingToolbar({
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
-    if (desktop) return;
+    if (desktop || mobileDocked) return;
     setMobileTopPx(measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed));
-  }, [mediaMode, mobileCollapsed]);
+  }, [mediaMode, mobileCollapsed, mobileDocked]);
 
   useLayoutEffect(() => {
     measureHeader();
@@ -116,7 +119,7 @@ export default function PlaceFloatingToolbar({
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader, mediaMode, mobileCollapsed]);
+  }, [measureHeader, mediaMode, mobileCollapsed, mobileDocked]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);
@@ -287,8 +290,11 @@ export default function PlaceFloatingToolbar({
       data-floating-page-type={pageType}
       data-floating-media-mode={mediaMode}
       data-floating-folded={mobileCollapsed ? 'true' : 'false'}
-      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout ? undefined : { top: mobileTopPx }}
+      data-floating-dock={mobileDocked ? 'bottom' : 'top'}
+      className={`fixed z-[170] pointer-events-auto right-3 ${
+        mobileDocked ? FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS : ''
+      } md:top-8 md:right-[24.8%] ${transitionClass}`}
+      style={desktopLayout || mobileDocked ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >

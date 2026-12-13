@@ -207,8 +207,18 @@ test.describe('@floating-toolbar-on', () => {
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
     await expect(toolbar).toHaveAttribute('data-floating-folded', 'true');
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'bottom');
     await expect(page.getByTestId('place-floating-share')).toBeHidden();
     await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    const overlap = await page.evaluate(() => {
+      const more = document.querySelector('[data-testid="place-floating-more"]');
+      const pill = document.querySelector('[data-place-reviews-scroll-chrome] a, [data-place-reviews-scroll-chrome] button');
+      if (!more || !pill) return false;
+      const a = more.getBoundingClientRect();
+      const b = pill.getBoundingClientRect();
+      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    });
+    expect(overlap).toBe(false);
   });
 
   test('390 — reviews scroll collapses toolbar like gallery', async ({ page }) => {

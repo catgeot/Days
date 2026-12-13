@@ -50,6 +50,15 @@ export function floatingToolbarMobileChromeSelector(mediaMode) {
  * @param {PlaceMediaMode} mediaMode
  * @param {boolean} mobileCollapsed
  */
+/** Mobile non-gallery tabs — dock toolbar bottom-right to clear secondary nav pills. */
+export function shouldDockFloatingToolbarMobile(pageType, mediaMode) {
+  if (pageType === 'planner') return true;
+  return mediaMode !== 'GALLERY';
+}
+
+export const FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS =
+  'bottom-[max(6.5rem,calc(env(safe-area-inset-bottom,0px)+5.25rem))]';
+
 export function measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed) {
   if (typeof document === 'undefined') return 64;
   const chrome = document.querySelector('[data-place-chrome-hit]');

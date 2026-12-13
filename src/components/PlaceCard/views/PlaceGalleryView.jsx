@@ -26,6 +26,7 @@ import {
   placeGalleryScrollToRestore,
   readPlaceOnepageGalleryScrollRestore,
   disarmPlaceOnepageGalleryScrollRestore,
+  consumePlaceBookingShortcutGalleryScroll,
   rememberPlaceGalleryScroll,
   scheduleOneGalleryScrollRealignAfterImages,
   snapshotScrollBeforeOverlay,
@@ -59,6 +60,7 @@ import PlaceWorldEventsSection from '../common/PlaceWorldEventsSection';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryScrollEditorialColumn from '../common/PlaceGalleryScrollEditorialColumn';
 import { openPlacePlanner } from '../common/placePlannerLaunch.js';
+import { scrollPlaceBookingCoreIntoView } from '../common/placeBookingShortcutNav.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import PlaceOnepageGalleryMobile from '../common/PlaceOnepageGalleryMobile';
@@ -660,6 +662,24 @@ const PlaceGalleryView = React.memo(({
       pendingPlaceScrollRestoreRef.current = Number(gridPending.galleryScrollTop);
       if (el) el.scrollTop = Number(gridPending.galleryScrollTop);
       return undefined;
+    }
+
+    if (consumePlaceBookingShortcutGalleryScroll(galleryPlaceKey)) {
+      pendingPlaceScrollResetRef.current = false;
+      pendingPlaceScrollRestoreRef.current = 0;
+      popBackRealignTargetRef.current = 0;
+      const scrollToBooking = () => scrollPlaceBookingCoreIntoView();
+      scrollToBooking();
+      const raf = window.requestAnimationFrame(scrollToBooking);
+      const timerA = window.setTimeout(scrollToBooking, 80);
+      const timerB = window.setTimeout(scrollToBooking, 220);
+      const timerC = window.setTimeout(scrollToBooking, 450);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timerA);
+        window.clearTimeout(timerB);
+        window.clearTimeout(timerC);
+      };
     }
 
     if (

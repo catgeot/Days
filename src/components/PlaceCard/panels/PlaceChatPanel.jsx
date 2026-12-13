@@ -407,6 +407,7 @@ const PlaceChatPanel = React.memo(({
                           if (mediaMode === 'GALLERY' && bookingCoreInView) return;
                           runPlaceBookingShortcut({
                             mediaMode,
+                            placeKey: placeSlugKey,
                             setMediaMode,
                             onScrolled: ({ scrollDepth, viewport }) => {
                               trackBookingShortcutClick({

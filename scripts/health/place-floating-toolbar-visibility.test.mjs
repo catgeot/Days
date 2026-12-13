@@ -7,6 +7,7 @@ import {
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
+  shouldDockFloatingToolbarMobile,
 } from '../../src/components/PlaceCard/common/placeFloatingToolbarScroll.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -30,6 +31,12 @@ test('floatingToolbarScrollSelector maps tabs to scroll roots', () => {
 
 test('measureFloatingToolbarMobileTop returns a number without DOM', () => {
   assert.equal(typeof measureFloatingToolbarMobileTop('GALLERY', true), 'number');
+});
+
+test('shouldDockFloatingToolbarMobile — sub-tabs and planner dock on mobile', () => {
+  assert.equal(shouldDockFloatingToolbarMobile('place', 'GALLERY'), false);
+  assert.equal(shouldDockFloatingToolbarMobile('place', 'REVIEWS'), true);
+  assert.equal(shouldDockFloatingToolbarMobile('planner', 'PLANNER'), true);
 });
 
 test('PlaceCardExpanded shows toolbar on all tabs; PlaceFloatingToolbar takes mediaMode', () => {
