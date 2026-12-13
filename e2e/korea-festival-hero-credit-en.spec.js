@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.js';
 import { newGuardedContext } from './fixtures.js';
+import { dismissLocHint } from './mooni-festival-chip-helpers.js';
 import { devices } from '@playwright/test';
 
 const FESTIVAL_ID = '638576';
@@ -20,19 +21,6 @@ async function waitForFestivalDetailBody(page, { timeout = 120_000 } = {}) {
     null,
     { timeout },
   );
-}
-
-async function dismissLocHint(page) {
-  const close = page
-    .getByRole('main')
-    .getByRole('button', { name: /^닫기$|^Close$/i })
-    .first();
-  try {
-    await close.waitFor({ state: 'visible', timeout: 2500 });
-    await close.click();
-  } catch {
-    /* optional */
-  }
 }
 
 async function waitHeroDecoded(page) {

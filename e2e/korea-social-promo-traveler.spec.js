@@ -1,23 +1,11 @@
 import { test, expect } from './fixtures.js';
+import { dismissLocHint } from './mooni-festival-chip-helpers.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const OUT_DIR =
   process.env.SOCIAL_PROMO_SCREENSHOT_DIR ||
   '/opt/cursor/artifacts/screenshots/korea-social-promo-traveler';
-
-async function dismissLocHint(page) {
-  const close = page
-    .getByRole('main')
-    .getByRole('button', { name: /^닫기$|^Close$/i })
-    .first();
-  try {
-    await close.waitFor({ state: 'visible', timeout: 2500 });
-    await close.click();
-  } catch {
-    /* optional */
-  }
-}
 
 /**
  * Wait until every visible thumbnail in scope is loaded or showing fallback.
@@ -207,14 +195,19 @@ test.describe('korea social promo traveler @390', () => {
     });
     paths.push(await shot(page, '01-home-promo-row'));
 
-    const gukhyangCard = promoRow
-      .locator('[data-social-promo-card][data-festival-id="638576"]')
+    const featuredPromoId = '507599';
+    const featuredPromoCard = promoRow
+      .locator(`[data-social-promo-card][data-festival-id="${featuredPromoId}"]`)
       .first();
-    await gukhyangCard.click();
-    await expect(page).toHaveURL(/festival=638576/, { timeout: 60_000 });
+    await featuredPromoCard.click();
+    await expect(page).toHaveURL(new RegExp(`festival=${featuredPromoId}`), {
+      timeout: 60_000,
+    });
     paths.push(await shot(page, '02-detail-sheet'));
     await closeDetailSheet(page);
-    await expect(page).not.toHaveURL(/festival=638576/, { timeout: 30_000 });
+    await expect(page).not.toHaveURL(new RegExp(`festival=${featuredPromoId}`), {
+      timeout: 30_000,
+    });
     await expect(page.locator('[data-session-pinned-festival]')).toHaveCount(0);
     await waitForPromoReady(page);
     await waitForViewportListThumbs(page);
@@ -248,21 +241,21 @@ test.describe('korea social promo traveler @390', () => {
 
     await searchToggle.click();
     await expect(searchInput).toBeVisible();
-    await searchInput.fill('국향');
+    await searchInput.fill('화천');
     await searchInput.press('Enter');
     await expect(promoRow).toHaveCount(0);
     await expect(page.locator('[data-session-pinned-festival]')).toHaveCount(0);
-    const gukhyangHit = page
+    const featuredSearchHit = page
       .getByRole('main')
-      .locator('[data-festival-id="638576"]')
+      .locator(`[data-festival-id="${featuredPromoId}"]`)
       .first();
-    await expect(gukhyangHit).toBeVisible({ timeout: 30_000 });
-    await waitForVisibleThumbs(gukhyangHit);
+    await expect(featuredSearchHit).toBeVisible({ timeout: 30_000 });
+    await waitForVisibleThumbs(featuredSearchHit);
     imageLog.push({
-      step: '04-search-gukhyang-no-pin',
-      thumbs: await collectThumbUrls(gukhyangHit),
+      step: '04-search-featured-promo-no-pin',
+      thumbs: await collectThumbUrls(featuredSearchHit),
     });
-    paths.push(await shot(page, '04-search-gukhyang-prior-viewed'));
+    paths.push(await shot(page, '04-search-featured-promo-prior-viewed'));
 
     await page.getByRole('button', { name: /검색 닫기|Close search/i }).click();
     await waitForPromoReady(page);

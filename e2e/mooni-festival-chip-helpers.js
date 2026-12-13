@@ -3,11 +3,17 @@ import { expect } from '@playwright/test';
 export const E2E_FESTIVAL_ID = '2989642';
 
 export async function dismissLocHint(page) {
-  const close = page
-    .getByRole('main')
-    .getByRole('button', { name: /^닫기$|^Close$/i })
+  const main = page.getByRole('main');
+  const banner = main
+    .locator('div')
+    .filter({
+      has: main.getByRole('button', {
+        name: /위치 허용|Allow location/i,
+      }),
+    })
     .first();
   try {
+    const close = banner.getByRole('button', { name: /^닫기$|^Close$/i });
     await close.waitFor({ state: 'visible', timeout: 2500 });
     // 딥링크로 상세 시트가 바로 열리면 시트가 위치 안내를 덮어 click이 무한 재시도된다.
     await close.click({ timeout: 5000 });
