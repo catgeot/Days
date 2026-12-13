@@ -53,6 +53,13 @@ export const mobilePlaceReviewGalleryCreditTailInset =
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
 
+/** 390px — 우측 고정 플로팅 툴바 열(right-3 + 44px 버튼 + 그림자 여유) */
+export const mobilePlaceFloatingToolbarInset =
+  'max-lg:pr-[4.75rem] landscape-phone:pr-0';
+
+/** lg+ 리뷰 헤더 — 가로 플로팅 툴바 행과 겹침 완화 */
+export const desktopPlaceFloatingToolbarReviewsInset = 'lg:pr-[13.5rem]';
+
 /**
  * 갤러리 «맨 위로» FAB — 스크롤 맨 끝 여유(본문 padding 변경 없음).
  * 높이 = FAB bottom offset + 버튼 높이(3rem) + 16px · 세로: bottom-24 · lg: bottom-8

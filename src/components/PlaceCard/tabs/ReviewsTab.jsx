@@ -14,6 +14,8 @@ import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
 import ReviewEditorModal from '../modals/ReviewEditorModal';
 import {
   mobilePlaceHeaderSpacerClass,
+  mobilePlaceFloatingToolbarInset,
+  desktopPlaceFloatingToolbarReviewsInset,
   mobilePlaceReviewsFooterScrollPadding,
   mobilePlaceReviewGalleryCreditTailInset,
   mobileLandscapeChromeHidden,
@@ -203,7 +205,7 @@ const ReviewStatsBlock = ({ stats, layout = 'desktop' }) => {
 
   if (layout === 'mobile') {
     return (
-      <div className="flex flex-col items-end gap-0.5 min-w-0 max-w-[55%]">
+      <div className="flex flex-col items-end gap-0.5 min-w-0 max-w-[min(55%,calc(100%-3.5rem))]">
         <p className="text-[10px] text-gray-500 leading-snug text-right truncate w-full">{countLine}</p>
         {stats.averageRatingDisplay ? (
           <div className="flex items-center gap-0.5 bg-yellow-50 px-1.5 py-0.5 rounded shrink-0">
@@ -915,7 +917,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
   return (
     <div className="flex flex-col h-full min-h-0 bg-white animate-[fadeIn_0.3s_ease-out] relative">
       {/* PC 헤더 (기존 유지) */}
-      <div className="hidden lg:block p-4 border-b border-gray-100 shrink-0">
+      <div className={`hidden lg:block p-4 border-b border-gray-100 shrink-0 ${desktopPlaceFloatingToolbarReviewsInset}`}>
         <div className="flex justify-between items-center mb-4">
           <div>
             <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
@@ -982,14 +984,14 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
         {mobileSecondaryNav && (
           <div
             data-place-reviews-scroll-chrome=""
-            className={`lg:hidden px-2 pb-2 shrink-0 ${mobileLandscapeChromeHidden}`}
+            className={`lg:hidden px-2 pb-2 shrink-0 ${mobilePlaceFloatingToolbarInset} ${mobileLandscapeChromeHidden}`}
           >
             {mobileSecondaryNav}
           </div>
         )}
 
         {/* 모바일 전용 압축 헤더 — sticky 제거, 스크롤과 함께 이동 */}
-        <div className={`lg:hidden flex flex-col shrink-0 bg-white border-b border-gray-100 shadow-sm ${mobileLandscapeChromeHidden}`}>
+        <div className={`lg:hidden flex flex-col shrink-0 bg-white border-b border-gray-100 shadow-sm ${mobilePlaceFloatingToolbarInset} ${mobileLandscapeChromeHidden}`}>
           <div className="flex items-start justify-between px-3 pt-2.5 pb-1 gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <button
@@ -1033,7 +1035,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
           </div>
         </div>
 
-        <div className="px-4 pt-4">
+        <div className={`px-4 pt-4 ${mobilePlaceFloatingToolbarInset}`}>
           {/* 비로그인 안내 배너 */}
           {!user && !isLoading && (
             <div className="mb-4 bg-blue-50 border border-blue-100 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">

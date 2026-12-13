@@ -197,38 +197,74 @@ test.describe('@floating-toolbar-on', () => {
     expect(events.some((e) => e.params?.button === 'logbook' && e.params?.page_type === 'place')).toBe(true);
   });
 
-  test('390 — reviews tab enters folded (more only) after gallery was expanded', async ({ page }) => {
+  test('390 — reviews tab enters expanded at top (no bottom dock)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
     await expect(page.getByTestId('place-floating-share')).toBeVisible();
-    await page.getByRole('button', { name: /리뷰|Review/i }).first().click();
+    await page
+      .locator('[data-place-gallery-scroll]')
+      .getByRole('link', { name: /리뷰|Reviews?/i })
+      .click();
     await expect(page).toHaveURL(/\/reviews/, { timeout: 30_000 });
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
-    await expect(toolbar).toHaveAttribute('data-floating-folded', 'true');
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'bottom');
-    await expect(page.getByTestId('place-floating-share')).toBeHidden();
+    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
     await expect(page.getByTestId('place-floating-more')).toBeVisible();
     const overlap = await page.evaluate(() => {
-      const more = document.querySelector('[data-testid="place-floating-more"]');
-      const pill = document.querySelector('[data-place-reviews-scroll-chrome] a, [data-place-reviews-scroll-chrome] button');
-      if (!more || !pill) return false;
-      const a = more.getBoundingClientRect();
-      const b = pill.getBoundingClientRect();
-      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const buttons = [
+        'place-floating-share',
+        'place-floating-logbook',
+        'place-floating-locate',
+        'place-floating-home',
+        'place-floating-more',
+      ]
+        .map((id) => document.querySelector(`[data-testid="${id}"]`))
+        .filter(Boolean);
+      const targets = [
+        ...document.querySelectorAll('[data-place-reviews-scroll-chrome] a, [data-place-reviews-scroll-chrome] button'),
+        ...document.querySelectorAll(
+          '[data-place-reviews-scroll-root] .border-b.border-gray-100 p.text-\\[10px\\].text-gray-500',
+        ),
+      ];
+      const intersect = (a, b) => {
+        const left = Math.max(a.left, b.left);
+        const top = Math.max(a.top, b.top);
+        const right = Math.min(a.right, b.right);
+        const bottom = Math.min(a.bottom, b.bottom);
+        if (right <= left || bottom <= top) return 0;
+        return (right - left) * (bottom - top);
+      };
+      let max = 0;
+      for (const btn of buttons) {
+        const ar = btn.getBoundingClientRect();
+        for (const t of targets) {
+          max = Math.max(max, intersect(ar, t.getBoundingClientRect()));
+        }
+      }
+      return max;
     });
-    expect(overlap).toBe(false);
+    expect(overlap).toBe(0);
   });
 
   test('390 — reviews scroll collapses toolbar like gallery', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${PARIS.replace('paris', 'paris/reviews')}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await page.getByTestId('place-floating-more').click();
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
     const scrollRoot = page.locator('[data-place-reviews-scroll-root]');
     await scrollRoot.evaluate((el) => {
+      let pad = el.querySelector('[data-e2e-scroll-pad]');
+      if (!pad) {
+        pad = document.createElement('div');
+        pad.setAttribute('data-e2e-scroll-pad', '1');
+        pad.style.height = '2400px';
+        pad.style.width = '1px';
+        pad.style.pointerEvents = 'none';
+        el.appendChild(pad);
+      }
       el.scrollTop = 120;
     });
     await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
@@ -252,8 +288,25 @@ test.describe('@floating-toolbar-on', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${PARIS.replace('paris', 'paris/reviews')}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'true');
-    await page.getByRole('link', { name: /사진 보기|View photos/i }).first().click();
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'false');
+    const scrollRoot = page.locator('[data-place-reviews-scroll-root]');
+    await scrollRoot.evaluate((el) => {
+      let pad = el.querySelector('[data-e2e-scroll-pad]');
+      if (!pad) {
+        pad = document.createElement('div');
+        pad.setAttribute('data-e2e-scroll-pad', '1');
+        pad.style.height = '2400px';
+        pad.style.width = '1px';
+        pad.style.pointerEvents = 'none';
+        el.appendChild(pad);
+      }
+      el.scrollTop = 120;
+    });
+    await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
+    await page
+      .locator('[data-place-reviews-scroll-root]')
+      .getByRole('link', { name: /사진 보기|View photos|Gallery/i })
+      .click();
     await expect(page).toHaveURL(/\/place\/paris(?:\?|$)/, { timeout: 30_000 });
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
   });

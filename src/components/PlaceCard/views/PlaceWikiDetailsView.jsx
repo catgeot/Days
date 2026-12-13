@@ -24,7 +24,11 @@ import {
 import { getLocalizedCountryName, getLocalizedPlaceName } from '../common/locationDisplay';
 import CopyableText from '../common/CopyableText';
 import PlaceWikiLocatorMap from '../common/PlaceWikiLocatorMap';
-import { mobilePlaceHeaderSpacerClass, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceFloatingToolbarInset,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { placeScrollSurfaceClass } from '../common/placeScrollSurface';
 import { usePlaceMediaScrollToTop } from '../common/usePlaceMediaScrollToTop';
 import { useGateoPhotoLightboxA11y } from '../../../shared/useGateoPhotoLightboxA11y';
@@ -764,7 +768,7 @@ const PlaceWikiDetailsView = ({
         {mobileSecondaryNav && (
             <div
               data-place-wiki-scroll-chrome=""
-              className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobileLandscapeChromeHidden}`}
+              className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobilePlaceFloatingToolbarInset} ${mobileLandscapeChromeHidden}`}
             >
                 {mobileSecondaryNav}
             </div>

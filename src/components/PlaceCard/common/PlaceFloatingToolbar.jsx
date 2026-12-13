@@ -12,12 +12,9 @@ import {
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
 import {
-  FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS,
-  floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
-  shouldDockFloatingToolbarMobile,
 } from './placeFloatingToolbarScroll.js';
 
 const GLOBE_MAP_BTN_BASE =
@@ -80,36 +77,30 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
-  const mobileDocked = !desktopLayout && shouldDockFloatingToolbarMobile(pageType, mediaMode);
 
   const applyFoldForScrollTop = useCallback(
     (scrollTop) => {
-      const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode);
+      const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode, pageType);
       setScrollCollapsed(collapse);
       setUserExpanded(!collapse);
       if (collapse) setMoreOpen(false);
     },
-    [mediaMode],
+    [mediaMode, pageType],
   );
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
-    if (desktop || mobileDocked) return;
-    setMobileTopPx(measureFloatingToolbarMobileTop(mediaMode, mobileCollapsed));
-  }, [mediaMode, mobileCollapsed, mobileDocked]);
+    if (desktop) return;
+    setMobileTopPx(measureFloatingToolbarMobileTop());
+  }, []);
 
   useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
     const observeTargets = [chrome];
-    const chromeRowSel = floatingToolbarMobileChromeSelector(mediaMode);
-    if (!mobileCollapsed && mediaMode !== 'GALLERY' && chromeRowSel) {
-      const row = document.querySelector(chromeRowSel);
-      if (row) observeTargets.push(row);
-    }
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
@@ -119,7 +110,7 @@ export default function PlaceFloatingToolbar({
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader, mediaMode, mobileCollapsed, mobileDocked]);
+  }, [measureHeader]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);
@@ -290,11 +281,9 @@ export default function PlaceFloatingToolbar({
       data-floating-page-type={pageType}
       data-floating-media-mode={mediaMode}
       data-floating-folded={mobileCollapsed ? 'true' : 'false'}
-      data-floating-dock={mobileDocked ? 'bottom' : 'top'}
-      className={`fixed z-[170] pointer-events-auto right-3 ${
-        mobileDocked ? FLOATING_TOOLBAR_MOBILE_DOCK_BOTTOM_CLASS : ''
-      } md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout || mobileDocked ? undefined : { top: mobileTopPx }}
+      data-floating-dock="top"
+      className={`fixed z-[170] pointer-events-auto right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
+      style={desktopLayout ? undefined : { top: mobileTopPx }}
       role="toolbar"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >

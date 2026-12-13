@@ -7,19 +7,19 @@ import {
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
-  shouldDockFloatingToolbarMobile,
 } from '../../src/components/PlaceCard/common/placeFloatingToolbarScroll.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('shouldCollapseFloatingToolbar — gallery top expands; sub-tabs and scroll collapse', () => {
+test('shouldCollapseFloatingToolbar — place tabs expand at top; planner and scroll collapse', () => {
   assert.equal(shouldCollapseFloatingToolbar(0, 'GALLERY'), false);
   assert.equal(shouldCollapseFloatingToolbar(47, 'GALLERY'), false);
   assert.equal(shouldCollapseFloatingToolbar(48, 'GALLERY'), true);
-  assert.equal(shouldCollapseFloatingToolbar(0, 'REVIEWS'), true);
-  assert.equal(shouldCollapseFloatingToolbar(0, 'WIKI'), true);
+  assert.equal(shouldCollapseFloatingToolbar(0, 'REVIEWS'), false);
+  assert.equal(shouldCollapseFloatingToolbar(0, 'WIKI'), false);
   assert.equal(shouldCollapseFloatingToolbar(120, 'VIDEO'), true);
+  assert.equal(shouldCollapseFloatingToolbar(0, 'GALLERY', 'planner'), true);
 });
 
 test('floatingToolbarScrollSelector maps tabs to scroll roots', () => {
@@ -30,13 +30,13 @@ test('floatingToolbarScrollSelector maps tabs to scroll roots', () => {
 });
 
 test('measureFloatingToolbarMobileTop returns a number without DOM', () => {
-  assert.equal(typeof measureFloatingToolbarMobileTop('GALLERY', true), 'number');
+  assert.equal(typeof measureFloatingToolbarMobileTop(), 'number');
 });
 
-test('shouldDockFloatingToolbarMobile — sub-tabs and planner dock on mobile', () => {
-  assert.equal(shouldDockFloatingToolbarMobile('place', 'GALLERY'), false);
-  assert.equal(shouldDockFloatingToolbarMobile('place', 'REVIEWS'), true);
-  assert.equal(shouldDockFloatingToolbarMobile('planner', 'PLANNER'), true);
+test('PlaceFloatingToolbar keeps top dock attribute', () => {
+  const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
+  assert.match(toolbar, /data-floating-dock="top"/);
+  assert.doesNotMatch(toolbar, /shouldDockFloatingToolbarMobile/);
 });
 
 test('PlaceCardExpanded shows toolbar on all tabs; PlaceFloatingToolbar takes mediaMode', () => {

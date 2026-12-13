@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, Play, Sparkles, List, X, ChevronLeft, ChevronRight, AlertCircle, ExternalLink, RotateCcw } from 'lucide-react';
-import { mobilePlaceHeaderSpacerClass, mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
+import {
+  mobilePlaceHeaderSpacerClass,
+  mobilePlaceFloatingToolbarInset,
+  mobileLandscapeChromeHidden,
+} from '../common/mobilePlaceHeaderInset';
 import { decodeHtmlEntities } from '../../../utils/decodeHtmlEntities';
 import {
   YOUTUBE_POST_MESSAGE_TARGET,
@@ -508,7 +512,7 @@ const YouTubePlayerView = forwardRef(({
       {mobileSecondaryNav && (
         <div
           data-place-video-scroll-chrome=""
-          className={`lg:hidden shrink-0 z-[215] relative border-b border-white/10 ${mobileLandscapeChromeHidden}`}
+          className={`lg:hidden shrink-0 z-[215] relative border-b border-white/10 ${mobilePlaceFloatingToolbarInset} ${mobileLandscapeChromeHidden}`}
         >
           {mobileSecondaryNav}
         </div>
