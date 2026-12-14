@@ -438,7 +438,11 @@ export default function PlaceFloatingToolbar({
           aria-expanded={moreOpen}
           aria-controls={`${menuId}-menu`}
           onClick={handleMore}
-          className={FLOATING_MORE_BTN_CLASS}
+          className={
+            mobileCollapsed
+              ? FLOATING_MORE_BTN_CLASS
+              : `${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`
+          }
           aria-label={t('place.floatingToolbar.more')}
           title={t('place.floatingToolbar.more')}
           data-testid="place-floating-more"

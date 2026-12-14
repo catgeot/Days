@@ -289,12 +289,40 @@ test.describe('@floating-toolbar-on', () => {
     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
   });
 
-  test('place-floating-more — computed background is #E53935 (390 gallery)', async ({ page }) => {
+  test('place-floating-more — expanded gray, collapsed #E53935 (390 gallery)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    const bg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe('rgb(229, 57, 53)');
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'false');
+    const shareBg = await page.getByTestId('place-floating-share').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const moreExpandedBg = await page
+      .getByTestId('place-floating-more')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(moreExpandedBg).toBe(shareBg);
+    expect(moreExpandedBg).not.toBe('rgb(229, 57, 53)');
+
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-place-gallery-scroll]');
+      if (!el) return;
+      let pad = el.querySelector('[data-e2e-scroll-pad]');
+      if (!pad) {
+        pad = document.createElement('div');
+        pad.setAttribute('data-e2e-scroll-pad', '1');
+        pad.style.height = '2400px';
+        pad.style.width = '1px';
+        pad.style.pointerEvents = 'none';
+        el.appendChild(pad);
+      }
+      el.scrollTop = 120;
+    });
+    await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'true', {
+      timeout: 10_000,
+    });
+    const moreCollapsedBg = await page
+      .getByTestId('place-floating-more')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(moreCollapsedBg).toBe('rgb(229, 57, 53)');
   });
 
   test('1280 fez reviews — desktop header text does not overlap floating toolbar', async ({ page }) => {
@@ -335,8 +363,9 @@ test.describe('@floating-toolbar-on', () => {
       return max;
     });
     expect(overlap).toBe(0);
+    const shareBg = await page.getByTestId('place-floating-share').evaluate((el) => getComputedStyle(el).backgroundColor);
     const moreBg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(moreBg).toBe('rgb(229, 57, 53)');
+    expect(moreBg).toBe(shareBg);
   });
 
   test('390 — gallery home restores expanded toolbar from reviews', async ({ page }) => {
