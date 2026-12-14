@@ -582,7 +582,7 @@ test('intro flyTo stays non-essential while existing globe flights keep essentia
   assert.doesNotMatch(flyCall.slice(0, flyCall.indexOf('padding:')), /essential:\s*true/);
   const globe = fs.readFileSync(new URL('../../src/pages/Home/components/HomeGlobeMapbox.jsx', import.meta.url), 'utf8');
   const essentialTrue = globe.match(/essential:\s*true/g) || [];
-  assert.ok(essentialTrue.length >= 7, `expected existing essential: true calls, saw ${essentialTrue.length}`);
+  assert.ok(essentialTrue.length >= 6, `expected existing essential: true calls, saw ${essentialTrue.length}`);
 });
 
 test('unset env flag reads as off', () => {

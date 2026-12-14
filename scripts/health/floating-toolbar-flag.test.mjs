@@ -33,7 +33,8 @@ test('distanceKmToPlace and formatPlaceDistanceKm', () => {
   const busan = { lat: 35.1796, lng: 129.0756 };
   const km = distanceKmToPlace(seoul.lat, seoul.lng, busan.lat, busan.lng);
   assert.ok(km > 300 && km < 350);
-  assert.equal(formatPlaceDistanceKm(km), String(Math.round(km)));
+  assert.equal(formatPlaceDistanceKm(km), Math.round(km).toLocaleString('en-US'));
+  assert.equal(formatPlaceDistanceKm(8777.2), '8,777');
   assert.equal(formatPlaceDistanceKm(4.56), '4.6');
   assert.equal(distanceKmToPlace(NaN, 1, 2, 3), null);
 });
