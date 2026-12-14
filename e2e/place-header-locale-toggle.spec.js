@@ -19,12 +19,6 @@ async function surfaceLocaleButton(page) {
   return page.locator('[data-testid="place-surface-locale-toggle"]:visible button').first();
 }
 
-async function openFloatingMoreMenu(page) {
-  const more = page.getByTestId('place-floating-more');
-  await expect(more).toBeVisible({ timeout: 60_000 });
-  await more.click();
-  await expect(page.getByTestId('place-floating-more-menu')).toBeVisible({ timeout: 10_000 });
-}
 
 async function assertLocaleToggleClickable(page) {
   const toggle = await surfaceLocaleButton(page);
@@ -68,14 +62,13 @@ for (const place of PLACES) {
 test.describe('@floating-toolbar-on', () => {
   for (const place of PLACES) {
     for (const viewport of VIEWPORTS) {
-      test(`${place.path} @${viewport.width} — EN toggle only inside more menu`, async ({ page }) => {
+      test(`${place.path} @${viewport.width} — EN FAB on toolbar (no more menu)`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto(`${place.path}?lang=ko`, { waitUntil: 'domcontentloaded' });
         await expect(page.getByRole('button', { name: place.koTitle }).first()).toBeVisible({
           timeout: 60_000,
         });
-        await expect(page.locator('[data-testid="place-surface-locale-toggle"]:visible')).toHaveCount(0);
-        await openFloatingMoreMenu(page);
+        await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
         await expect(page.locator('[data-testid="place-surface-locale-toggle"]:visible')).toHaveCount(1);
         const toggle = await surfaceLocaleButton(page);
         await assertLocaleToggleClickable(page);

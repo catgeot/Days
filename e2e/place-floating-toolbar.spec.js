@@ -62,7 +62,8 @@ test.describe('@floating-toolbar-on', () => {
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
     await expect(page.getByTestId('place-floating-share')).toBeVisible();
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-locale')).toBeVisible();
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
     const box = await toolbar.boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(28);
     expect(box.y).toBeLessThanOrEqual(48);
@@ -193,6 +194,13 @@ test.describe('@floating-toolbar-on', () => {
     await waitPlaceReady(page, /파리/);
     await page.getByTestId('place-floating-locate').click();
     await expect(page.getByTestId('place-floating-toolbar-bubble')).toBeVisible({ timeout: 15_000 });
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-place-gallery-scroll]');
+      if (!el) return;
+      el.scrollTop = 120;
+      el.dispatchEvent(new Event('scroll', { bubbles: true }));
+    });
+    await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
     await page.getByTestId('place-floating-more').click();
     let events = await readFloatingToolbarGa(page);
     expect(events.some((e) => e.params?.button === 'locate' && e.params?.page_type === 'place')).toBe(true);
@@ -217,14 +225,15 @@ test.describe('@floating-toolbar-on', () => {
     await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
     await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
     await expect(page.getByTestId('place-floating-share')).toBeVisible();
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-locale')).toBeVisible();
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
     const overlap = await page.evaluate(() => {
       const buttons = [
         'place-floating-share',
         'place-floating-logbook',
         'place-floating-locate',
         'place-floating-home',
-        'place-floating-more',
+        'place-floating-locale',
       ]
         .map((id) => document.querySelector(`[data-testid="${id}"]`))
         .filter(Boolean);
@@ -289,12 +298,50 @@ test.describe('@floating-toolbar-on', () => {
     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
   });
 
-  test('place-floating-more — computed background is #E53935 (390 gallery)', async ({ page }) => {
+  test('390 — expanded locale FAB (no …), collapsed red … only', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    const bg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe('rgb(229, 57, 53)');
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'false');
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-more-menu')).toHaveCount(0);
+    const localeBtn = page.locator('[data-testid="place-surface-locale-toggle"]:visible button').first();
+    await expect(localeBtn).toBeVisible();
+    await expect(localeBtn).toHaveText(/EN|영문/i);
+    const shareBg = await page.getByTestId('place-floating-share').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const localeBg = await localeBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(localeBg).toBe(shareBg);
+    await localeBtn.click();
+    await expect(page).toHaveURL(/\?lang=en/, { timeout: 15_000 });
+    await expect(localeBtn).toHaveText(/한|KO/i);
+    await localeBtn.click();
+    await expect(page).not.toHaveURL(/\?lang=en/, { timeout: 15_000 });
+    await expect(localeBtn).toHaveText(/EN|영문/i);
+
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-place-gallery-scroll]');
+      if (!el) return;
+      let pad = el.querySelector('[data-e2e-scroll-pad]');
+      if (!pad) {
+        pad = document.createElement('div');
+        pad.setAttribute('data-e2e-scroll-pad', '1');
+        pad.style.height = '2400px';
+        pad.style.width = '1px';
+        pad.style.pointerEvents = 'none';
+        el.appendChild(pad);
+      }
+      el.scrollTop = 120;
+      el.dispatchEvent(new Event('scroll', { bubbles: true }));
+    });
+    await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
+    await expect(page.locator('[data-testid="place-surface-locale-toggle"]:visible')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'true', {
+      timeout: 10_000,
+    });
+    const moreCollapsedBg = await page
+      .getByTestId('place-floating-more')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(moreCollapsedBg).toBe('rgb(229, 57, 53)');
   });
 
   test('1280 fez reviews — desktop header text does not overlap floating toolbar', async ({ page }) => {
@@ -315,7 +362,7 @@ test.describe('@floating-toolbar-on', () => {
         'place-floating-share',
         'place-floating-locate',
         'place-floating-home',
-        'place-floating-more',
+        'place-floating-locale',
       ]
         .map((id) => document.querySelector(`[data-testid="${id}"]`))
         .filter(Boolean);
@@ -335,8 +382,52 @@ test.describe('@floating-toolbar-on', () => {
       return max;
     });
     expect(overlap).toBe(0);
-    const moreBg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(moreBg).toBe('rgb(229, 57, 53)');
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+    const shareBg = await page.getByTestId('place-floating-share').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const localeBg = await page
+      .getByTestId('place-floating-locale')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(localeBg).toBe(shareBg);
+  });
+
+  test('390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
+    await waitPlaceReady(page, /파리/);
+    const tops = await page.evaluate(async () => {
+      const nav = document.querySelector('[data-place-gallery-scroll] a[href*="/reviews"]');
+      if (nav instanceof HTMLElement) nav.click();
+      const readTop = () => {
+        const el = document.querySelector('[data-testid="place-floating-toolbar"]');
+        return el ? Math.round(el.getBoundingClientRect().top * 10) / 10 : null;
+      };
+      const waitForReviews = () =>
+        new Promise((resolve) => {
+          const started = Date.now();
+          const tick = () => {
+            if (window.location.pathname.includes('/reviews') && readTop() != null) {
+              resolve();
+              return;
+            }
+            if (Date.now() - started > 60_000) {
+              resolve();
+              return;
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        });
+      await waitForReviews();
+      const samples = [readTop()];
+      await new Promise((r) => setTimeout(r, 300));
+      samples.push(readTop());
+      await new Promise((r) => setTimeout(r, 1200));
+      samples.push(readTop());
+      return samples;
+    });
+    expect(tops[0]).not.toBeNull();
+    expect(tops[1]).toBe(tops[0]);
+    expect(tops[2]).toBe(tops[0]);
   });
 
   test('390 — gallery home restores expanded toolbar from reviews', async ({ page }) => {
