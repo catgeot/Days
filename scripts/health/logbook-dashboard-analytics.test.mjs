@@ -26,7 +26,10 @@ test('tab and write analytics fire only from click handlers', () => {
   assert.match(source, /trackEvent\('logbook_tab_select'/);
   assert.match(source, /logged_in: Boolean\(user\)/);
   assert.match(source, /trackEvent\('logbook_write_click'/);
-  assert.match(source, /tab: isPublicMode \? 'public' : 'mine'/);
+  assert.match(
+    source,
+    /tab: searchParams\.get\('tab'\) === 'mine' \? 'mine' : 'public'/,
+  );
   assert.doesNotMatch(source, /useEffect[\s\S]*trackEvent\('logbook_tab_select'/);
   assert.doesNotMatch(source, /useEffect[\s\S]*trackEvent\('logbook_write_click'/);
 });
