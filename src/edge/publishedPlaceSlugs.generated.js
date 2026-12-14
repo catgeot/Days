@@ -10926,6 +10926,7 @@ export const PUBLISHED_PLACE_SLUG_LIST = [
   'tour-126179',
   'tour-126192',
   'tour-126193',
+  'tour-126200',
   'tour-126201',
   'tour-126202',
   'tour-126206',
