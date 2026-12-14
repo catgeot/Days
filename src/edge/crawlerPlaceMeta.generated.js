@@ -364,7 +364,7 @@ export default {
     "gallery": {
       "ko": {
         "title": "아이투타키 여행 사진 · 갤러리",
-        "description": "아이투타키 여행 사진과 갤러리. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬이에요.",
+        "description": "아이투타키 여행 사진과 갤러리. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬입니다.",
         "keywords": "휴양, 자연/오지, 낭만, 남태평양, 섬, 아이투타키 사진, 아이투타키 갤러리, 아이투타키 여행, 아이투타키 여행 사진, 사진, 갤러리, 여행, 여행 사진, 아이투타키, Aitutaki",
         "canonicalUrl": "https://www.gateo.kr/place/aitutaki/gallery",
         "hreflangAlternates": [
@@ -434,7 +434,7 @@ export default {
     "planner": {
       "ko": {
         "title": "아이투타키 여행 · 준비 가이드",
-        "description": "인천(ICN)→AIT 항공 경로. 경유 AKL·RAR. 약 16시간. 아이투타키 자유여행 준비·항공·숙소·현지 팁. MOONi(무니) AI 도슨트에게 일정·교통을 물어보세요. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬이에요.",
+        "description": "인천(ICN)→AIT 항공 경로. 경유 AKL·RAR. 약 16시간. 아이투타키 자유여행 준비·항공·숙소·현지 팁. MOONi(무니) AI 도슨트에게 일정·교통을 물어보세요. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬입니다.",
         "keywords": "휴양, 자연/오지, 낭만, 남태평양, 섬, 아이투타키 여행, 아이투타키 관광, 아이투타키 플래너, 아이투타키 여행 준비, 아이투타키 여행 가이드, 아이투타키 여행 계획, 아이투타키 자유여행, 아이투타키 배낭, 아이투타키 항공, 아이투타키 항공 경로, 아이투타키 항공편, 아이투타키 직항, 아이투타키 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 아이투타키, 서울 아이투타키, ICN AIT, ICN→AKL·RAR→AIT, 아이투타키, Aitutaki",
         "canonicalUrl": "https://www.gateo.kr/place/aitutaki/planner",
         "hreflangAlternates": [
@@ -488,7 +488,7 @@ export default {
     "wiki": {
       "ko": {
         "title": "아이투타키 여행 스케치",
-        "description": "아이투타키 여행 스케치·로컬 왓슨 현지 팁·자유여행 가이드. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬이에요.",
+        "description": "아이투타키 여행 스케치·로컬 왓슨 현지 팁·자유여행 가이드. 쿡 제도의 숨겨진 보석으로, 터키석빛 라군과 모래톱 섬이 이어지는 남태평양의 고요한 섬입니다.",
         "keywords": "휴양, 자연/오지, 낭만, 남태평양, 섬, 아이투타키 여행, 아이투타키 여행 스케치, 아이투타키 가이드, 아이투타키 자유여행, 아이투타키 현지 팁, 아이투타키 로컬 팁, 아이투타키 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 아이투타키, Aitutaki",
         "canonicalUrl": "https://www.gateo.kr/place/aitutaki/wiki",
         "hreflangAlternates": [
@@ -9357,186 +9357,6 @@ export default {
         "slug": "cinque-terre",
         "tab": "wiki",
         "destIata": "MXP"
-      }
-    }
-  },
-  "clark": {
-    "gallery": {
-      "ko": {
-        "title": "클락 여행 사진 · 갤러리",
-        "description": "클락 여행 사진과 갤러리. 필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.",
-        "keywords": "팜팡가, 클락프리포트, 클락국제공항, 클락 사진, 클락 갤러리, 클락 여행, 클락 여행 사진, 사진, 갤러리, 여행, 여행 사진, 클락, Clark",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/gallery",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/gallery"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/gallery?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/gallery"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "클락",
-        "countryName": "필리핀",
-        "slug": "clark",
-        "tab": "gallery",
-        "destIata": "CRK",
-        "galleryImages": [
-          {
-            "urls": {
-              "regular": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80"
-            },
-            "alt_description": "클락 여행 사진"
-          }
-        ]
-      },
-      "en": {
-        "title": "Clark travel photos · gallery",
-        "description": "Browse Clark travel photos and gallery images. Visit Clark, Pampanga, Philippines — a Central Luzon tourism and aviation hub in the Clark Freeport Zone, with Clark International Airport (CRK) about 5 km from Angeles City.",
-        "keywords": "Clark, Philippines, Pampanga, Clark Freeport, Clark International Airport, Central Luzon, Clark photos, Clark gallery, Clark pictures, Clark travel, photos, gallery, pictures, travel",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/gallery?lang=en",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/gallery"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/gallery?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/gallery"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Clark",
-        "countryName": "Philippines",
-        "slug": "clark",
-        "tab": "gallery",
-        "destIata": "CRK",
-        "galleryImages": [
-          {
-            "urls": {
-              "regular": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80"
-            },
-            "alt_description": "Clark travel photo"
-          }
-        ]
-      }
-    },
-    "planner": {
-      "ko": {
-        "title": "클락 여행 · 준비 가이드",
-        "description": "인천(ICN)→CRK 항공 경로. 직항. 약 3시간. 클락 자유여행 준비·항공·숙소·현지 팁. MOONi(무니) AI 도슨트에게 일정·교통을 물어보세요. 필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.",
-        "keywords": "팜팡가, 클락프리포트, 클락국제공항, 클락 여행, 클락 관광, 클락 플래너, 클락 여행 준비, 클락 여행 가이드, 클락 여행 계획, 클락 자유여행, 클락 배낭, 클락 항공, 클락 항공 경로, 클락 항공편, 클락 직항, 클락 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 클락, 서울 클락, ICN CRK, ICN→CRK, 서울 클락 직항, 클락, Clark",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/planner",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/planner"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/planner?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/planner"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "클락",
-        "countryName": "필리핀",
-        "slug": "clark",
-        "tab": "planner",
-        "destIata": "CRK"
-      },
-      "en": {
-        "title": "Clark travel · trip planner",
-        "description": "Flight route ICN→CRK, nonstop. About 3 hours. Plan independent travel to Clark — flights, stays, and local tips. Ask MOONi, your AI travel docent. Visit Clark, Pampanga, Philippines — a Central Luzon tourism and aviation hub in the Clark Freeport Zone, with Clark International Airport (CRK) about 5 km from Angeles City.",
-        "keywords": "Clark, Philippines, Pampanga, Clark Freeport, Clark International Airport, Central Luzon, Clark travel, Clark trip planner, Clark plan a trip, Clark trip planning, Clark free travel, Clark independent travel, Clark backpacking, Clark flights, Clark flight route, Clark air route, Clark nonstop, travel, trip planner, plan a trip, trip planning, free travel, independent travel, backpacking, flights, flight route, air route, nonstop, ICN to CRK, ICN CRK, ICN→CRK, Clark nonstop flights",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/planner?lang=en",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/planner"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/planner?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/planner"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Clark",
-        "countryName": "Philippines",
-        "slug": "clark",
-        "tab": "planner",
-        "destIata": "CRK"
-      }
-    },
-    "wiki": {
-      "ko": {
-        "title": "클락 여행 스케치",
-        "description": "클락 여행 스케치·로컬 왓슨 현지 팁·자유여행 가이드. 필리핀 팜팡가의 클락 프리포트예요. 중부 루손의 관광·항공 거점이고, 앙헬레스에서 약 5km 거리의 클락국제공항(CRK)이 관문이에요.",
-        "keywords": "팜팡가, 클락프리포트, 클락국제공항, 클락 여행, 클락 여행 스케치, 클락 가이드, 클락 자유여행, 클락 현지 팁, 클락 로컬 팁, 클락 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 클락, Clark",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/wiki",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/wiki"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/wiki?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/wiki"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "클락",
-        "countryName": "필리핀",
-        "slug": "clark",
-        "tab": "wiki",
-        "destIata": "CRK"
-      },
-      "en": {
-        "title": "Clark travel sketch · guide",
-        "description": "Clark travel sketch, Local Watson tips, and independent travel guide. Visit Clark, Pampanga, Philippines — a Central Luzon tourism and aviation hub in the Clark Freeport Zone, with Clark International Airport (CRK) about 5 km from Angeles City.",
-        "keywords": "Clark, Philippines, Pampanga, Clark Freeport, Clark International Airport, Central Luzon, Clark travel guide, Clark travel sketch, Clark free travel, Clark local tips, Clark independent travel, travel guide, travel sketch, free travel, local tips, independent travel",
-        "canonicalUrl": "https://www.gateo.kr/place/clark/wiki?lang=en",
-        "hreflangAlternates": [
-          {
-            "hreflang": "ko",
-            "href": "https://www.gateo.kr/place/clark/wiki"
-          },
-          {
-            "hreflang": "en",
-            "href": "https://www.gateo.kr/place/clark/wiki?lang=en"
-          },
-          {
-            "hreflang": "x-default",
-            "href": "https://www.gateo.kr/place/clark/wiki"
-          }
-        ],
-        "ogImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Clark",
-        "countryName": "Philippines",
-        "slug": "clark",
-        "tab": "wiki",
-        "destIata": "CRK"
       }
     }
   },
@@ -33485,7 +33305,7 @@ export default {
       "ko": {
         "title": "파타고니아 여행 사진 · 갤러리",
         "description": "파타고니아 여행 사진과 갤러리. 아르헨티나 북부 파타고니아(호수·안데스·바릴로체 권)입니다. 남부(우수아이아·토레스 델 파이네)와는 별도 여행지로, 보통 부에노스아이레스 경유 후 바릴로체(BRC) 등으로 들어옵니다.",
-        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 사진, 파타고니아 갤러리, 파타고니아 여행, 파타고니아 여행 사진, 사진, 갤러리, 여행, 여행 사진, 파타고니아, Northern Patagonia",
+        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 사진, 파타고니아 갤러리, 파타고니아 여행, 파타고니아 여행 사진, 사진, 갤러리, 여행, 여행 사진, 파타고니아, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/gallery",
         "hreflangAlternates": [
           {
@@ -33517,9 +33337,9 @@ export default {
         ]
       },
       "en": {
-        "title": "Northern Patagonia travel photos · gallery",
-        "description": "Browse Northern Patagonia travel photos and gallery images. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
-        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Northern Patagonia photos, Northern Patagonia gallery, Northern Patagonia pictures, Northern Patagonia travel, photos, gallery, pictures, travel, Northern Patagonia",
+        "title": "Patagonia (Northern) travel photos · gallery",
+        "description": "Browse Patagonia (Northern) travel photos and gallery images. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
+        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Patagonia (Northern) photos, Patagonia (Northern) gallery, Patagonia (Northern) pictures, Patagonia (Northern) travel, photos, gallery, pictures, travel, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/gallery?lang=en",
         "hreflangAlternates": [
           {
@@ -33536,7 +33356,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Northern Patagonia",
+        "placeName": "Patagonia (Northern)",
         "countryName": "Argentina",
         "slug": "patagonia",
         "tab": "gallery",
@@ -33546,7 +33366,7 @@ export default {
             "urls": {
               "regular": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80"
             },
-            "alt_description": "Northern Patagonia travel photo"
+            "alt_description": "Patagonia (Northern) travel photo"
           }
         ]
       }
@@ -33555,7 +33375,7 @@ export default {
       "ko": {
         "title": "파타고니아 여행 · 준비 가이드",
         "description": "인천(ICN)→BRC 항공 경로. 경유 MAD·EZE. 약 26시간. 파타고니아 자유여행 준비·항공·숙소·현지 팁. MOONi(무니) AI 도슨트에게 일정·교통을 물어보세요. 아르헨티나 북부 파타고니아(호수·안데스·바릴로체 권)입니다. 남부(우수아이아·토레스 델 파이네)와는 별도 여행지로, 보통 부에노스아이레스 경유 후 바릴로체(BRC) 등으로 들어옵니다.",
-        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 여행, 파타고니아 관광, 파타고니아 플래너, 파타고니아 여행 준비, 파타고니아 여행 가이드, 파타고니아 여행 계획, 파타고니아 자유여행, 파타고니아 배낭, 파타고니아 항공, 파타고니아 항공 경로, 파타고니아 항공편, 파타고니아 직항, 파타고니아 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 파타고니아, 서울 파타고니아, ICN BRC, ICN→MAD·EZE→BRC, 파타고니아, Northern Patagonia",
+        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 여행, 파타고니아 관광, 파타고니아 플래너, 파타고니아 여행 준비, 파타고니아 여행 가이드, 파타고니아 여행 계획, 파타고니아 자유여행, 파타고니아 배낭, 파타고니아 항공, 파타고니아 항공 경로, 파타고니아 항공편, 파타고니아 직항, 파타고니아 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 파타고니아, 서울 파타고니아, ICN BRC, ICN→MAD·EZE→BRC, 파타고니아, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/planner",
         "hreflangAlternates": [
           {
@@ -33579,9 +33399,9 @@ export default {
         "destIata": "BRC"
       },
       "en": {
-        "title": "Northern Patagonia travel · trip planner",
-        "description": "Flight route ICN→MAD·EZE→BRC via MAD, EZE. About 26 hours. Plan independent travel to Northern Patagonia — flights, stays, and local tips. Ask MOONi, your AI travel docent. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
-        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Northern Patagonia travel, Northern Patagonia trip planner, Northern Patagonia plan a trip, Northern Patagonia trip planning, Northern Patagonia free travel, Northern Patagonia independent travel, Northern Patagonia backpacking, Northern Patagonia flights, Northern Patagonia flight route, Northern Patagonia air route, Northern Patagonia nonstop, travel, trip planner, plan a trip, trip planning, free travel, independent travel, backpacking, flights, flight route, air route, nonstop, ICN to BRC, ICN BRC, ICN→MAD·EZE→BRC, Northern Patagonia connecting flights, Northern Patagonia",
+        "title": "Patagonia (Northern) travel · trip planner",
+        "description": "Flight route ICN→MAD·EZE→BRC via MAD, EZE. About 26 hours. Plan independent travel to Patagonia (Northern) — flights, stays, and local tips. Ask MOONi, your AI travel docent. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
+        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Patagonia (Northern) travel, Patagonia (Northern) trip planner, Patagonia (Northern) plan a trip, Patagonia (Northern) trip planning, Patagonia (Northern) free travel, Patagonia (Northern) independent travel, Patagonia (Northern) backpacking, Patagonia (Northern) flights, Patagonia (Northern) flight route, Patagonia (Northern) air route, Patagonia (Northern) nonstop, travel, trip planner, plan a trip, trip planning, free travel, independent travel, backpacking, flights, flight route, air route, nonstop, ICN to BRC, ICN BRC, ICN→MAD·EZE→BRC, Patagonia (Northern) connecting flights, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/planner?lang=en",
         "hreflangAlternates": [
           {
@@ -33598,7 +33418,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Northern Patagonia",
+        "placeName": "Patagonia (Northern)",
         "countryName": "Argentina",
         "slug": "patagonia",
         "tab": "planner",
@@ -33609,7 +33429,7 @@ export default {
       "ko": {
         "title": "파타고니아 여행 스케치",
         "description": "파타고니아 여행 스케치·로컬 왓슨 현지 팁·자유여행 가이드. 아르헨티나 북부 파타고니아(호수·안데스·바릴로체 권)입니다. 남부(우수아이아·토레스 델 파이네)와는 별도 여행지로, 보통 부에노스아이레스 경유 후 바릴로체(BRC) 등으로 들어옵니다.",
-        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 여행, 파타고니아 여행 스케치, 파타고니아 가이드, 파타고니아 자유여행, 파타고니아 현지 팁, 파타고니아 로컬 팁, 파타고니아 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 파타고니아, Northern Patagonia",
+        "keywords": "바릴로체, 호수, 안데스, 트레킹, 자연/오지, 파타고니아 여행, 파타고니아 여행 스케치, 파타고니아 가이드, 파타고니아 자유여행, 파타고니아 현지 팁, 파타고니아 로컬 팁, 파타고니아 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 파타고니아, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/wiki",
         "hreflangAlternates": [
           {
@@ -33633,9 +33453,9 @@ export default {
         "destIata": "BRC"
       },
       "en": {
-        "title": "Northern Patagonia travel sketch · guide",
-        "description": "Northern Patagonia travel sketch, Local Watson tips, and independent travel guide. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
-        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Northern Patagonia travel guide, Northern Patagonia travel sketch, Northern Patagonia free travel, Northern Patagonia local tips, Northern Patagonia independent travel, travel guide, travel sketch, free travel, local tips, independent travel, Northern Patagonia",
+        "title": "Patagonia (Northern) travel sketch · guide",
+        "description": "Patagonia (Northern) travel sketch, Local Watson tips, and independent travel guide. Explore Northern Patagonia, Argentina — Andean lakes, Bariloche resort town, and Nahuel Huapi scenery distinct from southern Torres del Paine, usually via Buenos Aires to BRC airport.",
+        "keywords": "Patagonia, Argentina, Bariloche, Andes lakes, ski resort, South America, Patagonia (Northern) travel guide, Patagonia (Northern) travel sketch, Patagonia (Northern) free travel, Patagonia (Northern) local tips, Patagonia (Northern) independent travel, travel guide, travel sketch, free travel, local tips, independent travel, Patagonia (Northern)",
         "canonicalUrl": "https://www.gateo.kr/place/patagonia/wiki?lang=en",
         "hreflangAlternates": [
           {
@@ -33652,7 +33472,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Northern Patagonia",
+        "placeName": "Patagonia (Northern)",
         "countryName": "Argentina",
         "slug": "patagonia",
         "tab": "wiki",
@@ -44279,7 +44099,7 @@ export default {
       "ko": {
         "title": "대마도 여행 사진 · 갤러리",
         "description": "대마도 여행 사진과 갤러리. 일본 対馬島(쓰시마)로, 한국에서는 대마도라 부릅니다. 부산국제여객터미널에서 히타카츠항까지 쾌속페리(약 1시간)가 주 경로이며, 인천 직항 항공은 없습니다. 맑은 바다·숲길 트레킹·면세 쇼핑·온천을 즐기기 좋습니다.",
-        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 사진, 대마도 갤러리, 대마도 여행, 대마도 여행 사진, 사진, 갤러리, 여행, 여행 사진, 대마도, Tsushima",
+        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 사진, 대마도 갤러리, 대마도 여행, 대마도 여행 사진, 사진, 갤러리, 여행, 여행 사진, 대마도, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/gallery",
         "hreflangAlternates": [
           {
@@ -44311,9 +44131,9 @@ export default {
         ]
       },
       "en": {
-        "title": "Tsushima travel photos · gallery",
-        "description": "Browse Tsushima travel photos and gallery images. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
-        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima photos, Tsushima gallery, Tsushima pictures, Tsushima travel, photos, gallery, pictures, travel",
+        "title": "Tsushima (Daemado) travel photos · gallery",
+        "description": "Browse Tsushima (Daemado) travel photos and gallery images. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
+        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima (Daemado) photos, Tsushima (Daemado) gallery, Tsushima (Daemado) pictures, Tsushima (Daemado) travel, photos, gallery, pictures, travel, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/gallery?lang=en",
         "hreflangAlternates": [
           {
@@ -44330,7 +44150,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Tsushima",
+        "placeName": "Tsushima (Daemado)",
         "countryName": "Japan",
         "slug": "tsushima",
         "tab": "gallery",
@@ -44340,7 +44160,7 @@ export default {
             "urls": {
               "regular": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&h=630&q=80"
             },
-            "alt_description": "Tsushima travel photo"
+            "alt_description": "Tsushima (Daemado) travel photo"
           }
         ]
       }
@@ -44349,7 +44169,7 @@ export default {
       "ko": {
         "title": "대마도 여행 · 준비 가이드",
         "description": "인천(ICN)→FUK 항공 경로. 직항. 약 1시간. 대마도 자유여행 준비·항공·숙소·현지 팁. MOONi(무니) AI 도슨트에게 일정·교통을 물어보세요. 일본 対馬島(쓰시마)로, 한국에서는 대마도라 부릅니다. 부산국제여객터미널에서 히타카츠항까지 쾌속페리(약 1시간)가 주 경로이며, 인천 직항 항공은 없습니다. 맑은 바다·숲길 트레킹·면세 쇼핑·온천을 즐기기 좋습니다.",
-        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 여행, 대마도 관광, 대마도 플래너, 대마도 여행 준비, 대마도 여행 가이드, 대마도 여행 계획, 대마도 자유여행, 대마도 배낭, 대마도 항공, 대마도 항공 경로, 대마도 항공편, 대마도 직항, 대마도 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 대마도, 서울 대마도, ICN FUK, ICN→FUK, 서울 대마도 직항, 대마도, Tsushima",
+        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 여행, 대마도 관광, 대마도 플래너, 대마도 여행 준비, 대마도 여행 가이드, 대마도 여행 계획, 대마도 자유여행, 대마도 배낭, 대마도 항공, 대마도 항공 경로, 대마도 항공편, 대마도 직항, 대마도 비행, 여행, 관광, 플래너, 여행 준비, 여행 가이드, 여행 계획, 자유여행, 배낭, 항공, 항공 경로, 항공편, 직항, 비행, 인천 대마도, 서울 대마도, ICN FUK, ICN→FUK, 서울 대마도 직항, 대마도, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/planner",
         "hreflangAlternates": [
           {
@@ -44373,9 +44193,9 @@ export default {
         "destIata": "FUK"
       },
       "en": {
-        "title": "Tsushima travel · trip planner",
-        "description": "Flight route ICN→FUK, nonstop. About 1 hours. Plan independent travel to Tsushima — flights, stays, and local tips. Ask MOONi, your AI travel docent. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
-        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima travel, Tsushima trip planner, Tsushima plan a trip, Tsushima trip planning, Tsushima free travel, Tsushima independent travel, Tsushima backpacking, Tsushima flights, Tsushima flight route, Tsushima air route, Tsushima nonstop, travel, trip planner, plan a trip, trip planning, free travel, independent travel, backpacking, flights, flight route, air route, nonstop, ICN to FUK, ICN FUK, ICN→FUK, Tsushima nonstop flights",
+        "title": "Tsushima (Daemado) travel · trip planner",
+        "description": "Flight route ICN→FUK, nonstop. About 1 hours. Plan independent travel to Tsushima (Daemado) — flights, stays, and local tips. Ask MOONi, your AI travel docent. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
+        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima (Daemado) travel, Tsushima (Daemado) trip planner, Tsushima (Daemado) plan a trip, Tsushima (Daemado) trip planning, Tsushima (Daemado) free travel, Tsushima (Daemado) independent travel, Tsushima (Daemado) backpacking, Tsushima (Daemado) flights, Tsushima (Daemado) flight route, Tsushima (Daemado) air route, Tsushima (Daemado) nonstop, travel, trip planner, plan a trip, trip planning, free travel, independent travel, backpacking, flights, flight route, air route, nonstop, ICN to FUK, ICN FUK, ICN→FUK, Tsushima (Daemado) nonstop flights, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/planner?lang=en",
         "hreflangAlternates": [
           {
@@ -44392,7 +44212,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Tsushima",
+        "placeName": "Tsushima (Daemado)",
         "countryName": "Japan",
         "slug": "tsushima",
         "tab": "planner",
@@ -44403,7 +44223,7 @@ export default {
       "ko": {
         "title": "대마도 여행 스케치",
         "description": "대마도 여행 스케치·로컬 왓슨 현지 팁·자유여행 가이드. 일본 対馬島(쓰시마)로, 한국에서는 대마도라 부릅니다. 부산국제여객터미널에서 히타카츠항까지 쾌속페리(약 1시간)가 주 경로이며, 인천 직항 항공은 없습니다. 맑은 바다·숲길 트레킹·면세 쇼핑·온천을 즐기기 좋습니다.",
-        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 여행, 대마도 여행 스케치, 대마도 가이드, 대마도 자유여행, 대마도 현지 팁, 대마도 로컬 팁, 대마도 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 대마도, Tsushima",
+        "keywords": "아시아, 일본, 쓰시마, 쓰시마섬, 국경의섬, 부산페리, 히타카츠, 면세쇼핑, 대마도 여행, 대마도 여행 스케치, 대마도 가이드, 대마도 자유여행, 대마도 현지 팁, 대마도 로컬 팁, 대마도 자유여행 팁, 여행, 여행 스케치, 가이드, 자유여행, 현지 팁, 로컬 팁, 자유여행 팁, 대마도, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/wiki",
         "hreflangAlternates": [
           {
@@ -44427,9 +44247,9 @@ export default {
         "destIata": "FUK"
       },
       "en": {
-        "title": "Tsushima travel sketch · guide",
-        "description": "Tsushima travel sketch, Local Watson tips, and independent travel guide. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
-        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima travel guide, Tsushima travel sketch, Tsushima free travel, Tsushima local tips, Tsushima independent travel, travel guide, travel sketch, free travel, local tips, independent travel",
+        "title": "Tsushima (Daemado) travel sketch · guide",
+        "description": "Tsushima (Daemado) travel sketch, Local Watson tips, and independent travel guide. Visit Tsushima, Japan — the Korean Daemado island reached by fast ferry from Busan to Hitakatsu in about one hour for coastal trails, hot springs, duty-free shopping, and clear seas.",
+        "keywords": "Tsushima, Japan, Daemado, Busan ferry, island day trip, Korea Japan travel, Tsushima (Daemado) travel guide, Tsushima (Daemado) travel sketch, Tsushima (Daemado) free travel, Tsushima (Daemado) local tips, Tsushima (Daemado) independent travel, travel guide, travel sketch, free travel, local tips, independent travel, Tsushima (Daemado)",
         "canonicalUrl": "https://www.gateo.kr/place/tsushima/wiki?lang=en",
         "hreflangAlternates": [
           {
@@ -44446,7 +44266,7 @@ export default {
           }
         ],
         "ogImage": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&h=630&q=80",
-        "placeName": "Tsushima",
+        "placeName": "Tsushima (Daemado)",
         "countryName": "Japan",
         "slug": "tsushima",
         "tab": "wiki",
