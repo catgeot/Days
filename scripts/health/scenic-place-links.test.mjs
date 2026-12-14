@@ -70,9 +70,9 @@ test('VITE_GATEO_SCENIC_PLACE_LINKS unset defaults on', () => {
   }
 });
 
-test('871 GATEO scenic spots — place route resolvability audit', () => {
+test('872 GATEO scenic spots — place route resolvability audit', () => {
   const spots = koreaScenicSpots.spots || [];
-  assert.equal(spots.length, 871, 'koreaScenicSpots SSOT count');
+  assert.equal(spots.length, 872, 'koreaScenicSpots SSOT count');
   const unresolved = listKoreaScenicSpotsWithUnresolvablePlaceRoute(spots);
   console.log(
     `[scenic-place-links] unresolvable /place slug count=${unresolved.length}`,
