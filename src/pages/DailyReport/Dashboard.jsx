@@ -117,7 +117,7 @@ const Dashboard = () => {
 
   const handleWriteClick = () => {
     trackEvent('logbook_write_click', {
-      tab: isPublicMode ? 'public' : 'mine',
+      tab: searchParams.get('tab') === 'mine' ? 'mine' : 'public',
     });
     navigate('/blog/write');
   };
