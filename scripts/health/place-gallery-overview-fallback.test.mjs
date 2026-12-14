@@ -111,6 +111,15 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*hybridMatches/,
     /^[+-].*hybrid 실패/,
     /^[+-].*isDomesticKoreaLocation/,
+    /^[+-].*const name_ko = String\(addressData\?\.name_ko/,
+    /^[+-].*const domesticKo/,
+    /^[+-].*isDomesticKoreaLocation\(\{ country: addressData/,
+    /^[+-].*const cardName = domesticKo/,
+    /^[+-].*name: cardName/,
+    /^[+-].*moveToLocation\(lat, lng, cardName/,
+    /^-\s*name: display_name/,
+    /^-\s*moveToLocation\(lat, lng, display_name/,
+    /^[+-].*source === 'geolocation'/,
     /^[+-].*EXPLORE_SEARCH_HANGUL_RE/,
     /^[+-]\s*function shouldSkipOverseasAiTypoForQuery/,
     /^[+-]\s*return \($/,
@@ -684,7 +693,7 @@ test('mobile gallery overview uses hydration hook + koreanGuide notice', () => {
   );
 });
 
-test('mobile MOONi overview stays expanded; 56px toolbar inset remains; desktop overview unchanged', () => {
+test('mobile MOONi overview stays expanded; FAB does not reserve right gutter; desktop overview unchanged', () => {
   const mobile = readFileSync(
     join(root, 'src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx'),
     'utf8',
@@ -697,8 +706,8 @@ test('mobile MOONi overview stays expanded; 56px toolbar inset remains; desktop 
   assert.doesNotMatch(mobile, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(mobile, /line-clamp-3/);
   assert.doesNotMatch(mobile, /data-place-gallery-overview-toggle/);
-  assert.match(mobile, /max-lg:pr-14/);
-  assert.match(mobile, /max-lg:min-h-\[15\.25rem\]/);
+  assert.doesNotMatch(mobile, /max-lg:pr-14/);
+  assert.doesNotMatch(mobile, /max-lg:min-h-\[15\.25rem\]/);
   assert.doesNotMatch(desktopScroll, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(desktopScroll, /line-clamp-3/);
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { resolveScenicSpotForPlace } from '../../../pages/Home/lib/placeScenicGateway';
 import { resolvePlaceCrossLinksIfEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
+import { PLACE_GALLERY_TEXT_ROW_OUTER_CLASS } from './placeGalleryRowChrome.js';
 
 const MODE_SECTION_LABELS = ['여행 스케치', '유튜브 영상', '리뷰'];
 
@@ -111,7 +112,8 @@ export function PlaceOnepageModeLinks({ setMediaMode }) {
         <button
           key={mode}
           type="button"
-          className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 text-left text-sm font-semibold text-white"
+          className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-sm font-semibold text-white ${PLACE_GALLERY_TEXT_ROW_OUTER_CLASS}`}
+          data-place-onpage-mode-link={mode}
           onClick={() => setMediaMode?.(mode)}
         >
           <span>{label}</span>

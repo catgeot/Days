@@ -23,5 +23,5 @@ export function formatPlaceDistanceKm(km) {
   const n = Number(km);
   if (!Number.isFinite(n) || n < 0) return '';
   if (n < 10) return String(Math.round(n * 10) / 10);
-  return String(Math.round(n));
+  return Math.round(n).toLocaleString('en-US');
 }

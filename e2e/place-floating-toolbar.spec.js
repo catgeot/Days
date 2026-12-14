@@ -125,6 +125,11 @@ test.describe('@floating-toolbar-on', () => {
     const bubble = page.getByTestId('place-floating-toolbar-bubble');
     await expect(bubble).toBeVisible({ timeout: 15_000 });
     await expect(bubble).toContainText(/km|거리/i);
+    await expect(bubble).toHaveAttribute('data-floating-bubble-kind', 'distance');
+    const box = await bubble.boundingBox();
+    expect(box?.x ?? 0).toBeGreaterThanOrEqual(8);
+    const whiteSpace = await bubble.evaluate((el) => getComputedStyle(el).whiteSpace);
+    expect(whiteSpace).toBe('nowrap');
   });
 
   test('header globe home button absent', async ({ page }) => {
@@ -282,6 +287,56 @@ test.describe('@floating-toolbar-on', () => {
     const events = await readFloatingToolbarGa(page);
     expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
+  });
+
+  test('place-floating-more — computed background is #E53935 (390 gallery)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
+    await waitPlaceReady(page, /파리/);
+    const bg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).toBe('rgb(229, 57, 53)');
+  });
+
+  test('1280 fez reviews — desktop header text does not overlap floating toolbar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/place/fez/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('place-floating-toolbar')).toBeVisible({ timeout: 60_000 });
+    await page.locator('[data-place-reviews-desktop-header]').waitFor({ timeout: 60_000 });
+    const overlap = await page.evaluate(() => {
+      const intersect = (a, b) => {
+        const left = Math.max(a.left, b.left);
+        const top = Math.max(a.top, b.top);
+        const right = Math.min(a.right, b.right);
+        const bottom = Math.min(a.bottom, b.bottom);
+        if (right <= left || bottom <= top) return 0;
+        return (right - left) * (bottom - top);
+      };
+      const buttons = [
+        'place-floating-share',
+        'place-floating-locate',
+        'place-floating-home',
+        'place-floating-more',
+      ]
+        .map((id) => document.querySelector(`[data-testid="${id}"]`))
+        .filter(Boolean);
+      const targets = [
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] h3'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] p'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] [data-place-reviews-stats-summary]'),
+        ...document.querySelectorAll('[data-place-reviews-desktop-header] [data-place-reviews-stats-summary] *'),
+      ];
+      let max = 0;
+      for (const btn of buttons) {
+        const ar = btn.getBoundingClientRect();
+        for (const t of targets) {
+          max = Math.max(max, intersect(ar, t.getBoundingClientRect()));
+        }
+      }
+      return max;
+    });
+    expect(overlap).toBe(0);
+    const moreBg = await page.getByTestId('place-floating-more').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(moreBg).toBe('rgb(229, 57, 53)');
   });
 
   test('390 — gallery home restores expanded toolbar from reviews', async ({ page }) => {
