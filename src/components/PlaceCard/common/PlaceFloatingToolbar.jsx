@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ellipsis, PenTool, X } from 'lucide-react';
@@ -64,14 +64,12 @@ export default function PlaceFloatingToolbar({
   isMooniChatOpen = false,
 }) {
   const { t } = useTranslation();
-  const menuId = useId();
   const rootRef = useRef(null);
-  const [mobileTopPx, setMobileTopPx] = useState(64);
+  const [layoutEpoch, setLayoutEpoch] = useState(0);
   const [isDesktop, setIsDesktop] = useState(readDesktopViewport);
   const [scrollTopPx, setScrollTopPx] = useState(0);
   const [scrollCollapsed, setScrollCollapsed] = useState(false);
   const [userExpanded, setUserExpanded] = useState(true);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [bubble, setBubble] = useState(null);
   const [homeHint, setHomeHint] = useState(false);
 
@@ -83,30 +81,36 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
+  const expandedForMeasure = (!scrollCollapsed || userExpanded) && !mobileCollapsed;
+  const mobileTopPx =
+    typeof document !== 'undefined' && !desktopLayout
+      ? measureFloatingToolbarMobileTop(mediaMode, {
+          scrollTop: scrollTopPx,
+          expanded: expandedForMeasure,
+        })
+      : 0;
+  void layoutEpoch;
 
   const applyFoldForScrollTop = useCallback(
     (scrollTop) => {
       const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode, pageType);
       setScrollCollapsed(collapse);
       setUserExpanded(!collapse);
-      if (collapse) setMoreOpen(false);
     },
     [mediaMode, pageType],
   );
+
+  const bumpLayout = useCallback(() => {
+    setLayoutEpoch((epoch) => epoch + 1);
+  }, []);
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
     if (desktop) return;
-    const expanded = !scrollCollapsed || userExpanded;
-    setMobileTopPx(
-      measureFloatingToolbarMobileTop(mediaMode, {
-        scrollTop: scrollTopPx,
-        expanded: expanded && !mobileCollapsed,
-      }),
-    );
-  }, [mediaMode, scrollTopPx, scrollCollapsed, userExpanded, mobileCollapsed]);
+    bumpLayout();
+  }, [bumpLayout]);
 
   useLayoutEffect(() => {
     measureHeader();
@@ -199,15 +203,6 @@ export default function PlaceFloatingToolbar({
     return () => window.clearTimeout(timer);
   }, [bubble]);
 
-  useEffect(() => {
-    if (!moreOpen) return undefined;
-    const onPointer = (event) => {
-      if (!rootRef.current?.contains(event.target)) setMoreOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [moreOpen]);
-
   const showDistanceBubble = useCallback(
     (km) => {
       const label = t('place.floatingToolbar.distanceKm', {
@@ -270,17 +265,16 @@ export default function PlaceFloatingToolbar({
   }, [onGoHome, pageType]);
 
   const handleMore = useCallback(() => {
-    if (mobileCollapsed) {
-      setUserExpanded(true);
-      setScrollCollapsed(false);
-      trackToolbarClick('more', pageType);
-      return;
-    }
-    setMoreOpen((open) => !open);
+    if (!mobileCollapsed) return;
+    setUserExpanded(true);
+    setScrollCollapsed(false);
     trackToolbarClick('more', pageType);
   }, [mobileCollapsed, pageType]);
 
-  const transitionClass = reducedMotion ? '' : 'transition-all duration-200';
+  const transitionClass = reducedMotion ? '' : 'transition-[opacity,transform] duration-200';
+  const toolbarRootMotionClass = reducedMotion
+    ? ''
+    : 'max-md:transition-none md:transition-[opacity,transform] md:duration-200';
 
   const showExpandedSubTabScrim =
     !desktopLayout &&
@@ -343,8 +337,9 @@ export default function PlaceFloatingToolbar({
         data-floating-media-mode={mediaMode}
         data-floating-folded={mobileCollapsed ? 'true' : 'false'}
         data-floating-dock="top"
-        className={`fixed z-[170] pointer-events-auto overflow-visible right-3 drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] md:top-8 md:right-[24.8%] ${transitionClass}`}
+        className={`fixed z-[170] pointer-events-auto overflow-visible right-3 drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] md:top-8 md:right-[24.8%] ${toolbarRootMotionClass}`}
         style={desktopLayout ? undefined : { top: mobileTopPx }}
+        data-floating-mobile-top={desktopLayout ? undefined : mobileTopPx}
         role="toolbar"
         aria-label={t('place.floatingToolbar.ariaLabel')}
       >
@@ -428,38 +423,23 @@ export default function PlaceFloatingToolbar({
               <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
             </svg>
           </button>
+          <PlaceSurfaceLocaleToggle
+            isMooniChatOpen={isMooniChatOpen}
+            floatingToolbar
+          />
         </>
-      ) : null}
-      <div className="relative">
+      ) : (
         <button
           type="button"
-          id={`${menuId}-trigger`}
-          aria-haspopup="true"
-          aria-expanded={moreOpen}
-          aria-controls={`${menuId}-menu`}
           onClick={handleMore}
-          className={
-            mobileCollapsed
-              ? FLOATING_MORE_BTN_CLASS
-              : `${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`
-          }
+          className={FLOATING_MORE_BTN_CLASS}
           aria-label={t('place.floatingToolbar.more')}
           title={t('place.floatingToolbar.more')}
           data-testid="place-floating-more"
         >
           <Ellipsis size={20} aria-hidden />
         </button>
-        {moreOpen && !mobileCollapsed ? (
-          <div
-            id={`${menuId}-menu`}
-            role="menu"
-            className="absolute right-0 top-full mt-2 z-20 min-w-[8.5rem] rounded-xl border border-white/15 bg-black/90 p-2 shadow-lg backdrop-blur-sm"
-            data-testid="place-floating-more-menu"
-          >
-            <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
-          </div>
-        ) : null}
-      </div>
+      )}
         </div>
       </div>
     </>

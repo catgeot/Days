@@ -999,7 +999,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
         {/* 모바일 전용 압축 헤더 — sticky 제거, 스크롤과 함께 이동 */}
         <div
           data-place-reviews-mobile-header=""
-          className={`lg:hidden flex flex-col shrink-0 bg-white border-b border-gray-100 shadow-sm ${mobileLandscapeChromeHidden}`}
+          className={`lg:hidden flex flex-col shrink-0 bg-white border-b border-gray-100 shadow-sm min-h-[5.75rem] ${mobileLandscapeChromeHidden}`}
         >
           <div className="flex items-start justify-between px-3 pt-2.5 pb-1 gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">

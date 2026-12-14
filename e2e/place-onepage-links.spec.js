@@ -156,9 +156,8 @@ test('one share control, one share_click, and the tour sheet stays on the place'
   await expect(page.locator('#place-booking-core')).toHaveCount(1);
   await expect(page.getByRole('button', { name: '이 장소 공유' })).toHaveCount(1);
   await expect(page.getByRole('button', { name: '같이 갈 사람에게 보내기' })).toHaveCount(0);
-  await expect(page.getByTestId('place-surface-locale-toggle')).toHaveCount(0);
-  await page.getByTestId('place-floating-more').click();
   await expect(page.getByTestId('place-surface-locale-toggle')).toHaveCount(1);
+  await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
 
   await page.getByTestId('place-floating-share').click();
   await expect.poll(async () => page.evaluate(() =>

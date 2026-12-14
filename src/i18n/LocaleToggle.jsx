@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from './LocaleProvider';
 
 /**
- * @param {{ className?: string; compact?: boolean }} props
+ * @param {{ className?: string; compact?: boolean; floatingToolbar?: boolean }} props
  */
-export default function LocaleToggle({ className = '', compact = false }) {
+export default function LocaleToggle({ className = '', compact = false, floatingToolbar = false }) {
   const { t } = useTranslation();
   const { locale, toggleLocale } = useLocale();
   const isEnglish = locale === 'en';
@@ -22,6 +22,22 @@ export default function LocaleToggle({ className = '', compact = false }) {
     event.stopPropagation();
     toggleLocale();
   };
+
+  if (floatingToolbar) {
+    return (
+      <button
+        type="button"
+        onPointerDown={handlePointerDown}
+        onClick={handleClick}
+        className={`relative z-20 h-11 w-11 rounded-full border shadow-lg flex items-center justify-center active:scale-95 transition-colors shrink-0 bg-black/55 backdrop-blur-sm hover:bg-black/70 border-white/20 text-[10px] font-bold tracking-wide text-gray-100 touch-manipulation ${className}`}
+        title={title}
+        aria-label={title}
+        data-testid="place-floating-locale"
+      >
+        {label}
+      </button>
+    );
+  }
 
   if (compact) {
     return (
