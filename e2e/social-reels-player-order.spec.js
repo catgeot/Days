@@ -60,14 +60,14 @@ test.describe('Social reels player order (mock / preview)', () => {
       timeout: 60_000,
     });
     await expect(page.locator('[data-testid="social-hero"] h2')).toHaveText('얼음나라화천 산천어축제');
-    await waitForCardThumbnails(page, ['fest-507599', 'reel-17', 'reel-16', 'reel-08']);
+    await waitForCardThumbnails(page, ['fest-507599', 'reel-19', 'reel-18', 'reel-17', 'reel-16', 'reel-08']);
     await clip(page, screenshotPath(slug, 'cards-after'), width);
 
     await page.locator('[data-testid="social-reels-open"]').click();
     const player = page.locator('[data-testid="social-reel-player"]');
     await expect(player).toBeVisible({ timeout: 15_000 });
-    await expect(player).toHaveAttribute('data-campaign', 'reel-17');
-    await expect(page.locator('[data-testid="social-reel-place-name"]')).toHaveText('순천만습지');
+    await expect(player).toHaveAttribute('data-campaign', 'reel-19');
+    await expect(page.locator('[data-testid="social-reel-place-name"]')).toHaveText('안동 도산서원');
     await clip(page, screenshotPath(slug, 'player-open-after'), width);
     await page.locator('[data-testid="social-reel-close"]').click();
     await expect(player).toBeHidden();
@@ -81,7 +81,7 @@ test.describe('Social reels player order (mock / preview)', () => {
     await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'fest-507599');
     await page.locator('[data-testid="social-reels-open"]').click();
     await expect(player).toBeVisible();
-    await expect(player).toHaveAttribute('data-campaign', 'reel-17');
+    await expect(player).toHaveAttribute('data-campaign', 'reel-19');
     await clip(page, screenshotPath(slug, 'player-hero-after'), width);
     await page.locator('[data-testid="social-reel-close"]').click();
     await expect(player).toBeHidden();

@@ -51,6 +51,10 @@
 | 2026-12-13 | FB | https://www.gateo.kr/korea?festival=507599&utm_source=facebook&utm_medium=social&utm_campaign=fest-507599 | fest-507599 | festival:507599 | 얼음나라화천 산천어축제 | 강원 화천 | live |
 | 2026-12-04 | IG | https://www.instagram.com/gateo_travel/reel/DgguVB9CJ6L/ | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
 | 2026-12-04 | FB | https://www.facebook.com/reel/1819886912606549 | reel-17 | place:suncheon-bay-wetland | 순천만습지 | 전남 순천 | live |
+| 2026-12-07 | IG | https://www.instagram.com/gateo_travel/reel/Dgoc5CCJFpV/ | reel-18 | place:jeungdo | 신안 갯벌 | 전남 신안 | live |
+| 2026-12-07 | FB | https://www.facebook.com/reel/1465324381821184 | reel-18 | place:jeungdo | 신안 갯벌 | 전남 신안 | live |
+| 2026-12-09 | IG | https://www.instagram.com/gateo_travel/reel/DgtmP-KSlwz/ | reel-19 | place:tour-126200 | 안동 도산서원 | 경북 안동 | live |
+| 2026-12-09 | FB | https://www.facebook.com/reel/1677403127163165 | reel-19 | place:tour-126200 | 안동 도산서원 | 경북 안동 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 

@@ -19,6 +19,44 @@
       ]
     },
     {
+      "campaignId": "reel-19",
+      "status": "live",
+      "firstPostedAt": "2026-12-09",
+      "latestPostedAt": "2026-12-09",
+      "title": "안동 도산서원",
+      "region": "경북 안동",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3437624_image2_1.png",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "tour-126200"
+        }
+      ]
+    },
+    {
+      "campaignId": "reel-18",
+      "status": "live",
+      "firstPostedAt": "2026-12-07",
+      "latestPostedAt": "2026-12-07",
+      "title": "신안 갯벌",
+      "region": "전남 신안",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/74/3558674_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "jeungdo"
+        }
+      ]
+    },
+    {
       "campaignId": "reel-17",
       "status": "live",
       "firstPostedAt": "2026-12-04",
