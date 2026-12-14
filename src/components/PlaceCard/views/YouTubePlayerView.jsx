@@ -10,6 +10,7 @@ import {
   YOUTUBE_POST_MESSAGE_TARGET,
   YOUTUBE_ALLOWED_MESSAGE_ORIGINS,
   YOUTUBE_UNPLAYABLE_ERROR_CODES,
+  postYoutubePlayerCommand,
 } from '../../../utils/youtubePlayerMessaging';
 import { isYoutubeForceEmbedErrorEnabled } from '../../../utils/youtubeEmbedQaHook';
 
@@ -39,6 +40,7 @@ const YouTubePlayerView = forwardRef(({
   externalYouTubeUrl = '',
   placeYouTubeUrl = '',
   loadMoreNoNew = false,
+  isVideoPanelActive = true,
 }, ref) => {
   const { t } = useTranslation();
   const limitMessage = (code) => {
@@ -110,6 +112,15 @@ const YouTubePlayerView = forwardRef(({
     if (win) {
       win.postMessage(JSON.stringify(payload), YOUTUBE_POST_MESSAGE_TARGET);
     }
+  }, []);
+
+  const stopActivePlayback = useCallback(() => {
+    if (isPlayingRef.current) {
+      postYoutubePlayerCommand(iframeRef.current?.contentWindow, 'pauseVideo');
+    }
+    preservePlaybackRef.current = false;
+    setIsPlaying(false);
+    setIsPaused(true);
   }, []);
 
   const markRetryExhausted = useCallback(() => {
@@ -223,7 +234,20 @@ const YouTubePlayerView = forwardRef(({
     }
   }, [videos, onVideoSelect, onVideoUnplayable, isRetrySessionNoAdvance, handleEmbedErrorInRetrySession, stopAfterEmbedFailures]);
 
+  useEffect(() => {
+    if (isVideoPanelActive) return undefined;
+    stopActivePlayback();
+    return undefined;
+  }, [isVideoPanelActive, stopActivePlayback]);
+
+  useEffect(() => () => {
+    postYoutubePlayerCommand(iframeRef.current?.contentWindow, 'pauseVideo');
+  }, []);
+
   useImperativeHandle(ref, () => ({
+    pauseVideo: () => {
+      stopActivePlayback();
+    },
     seekTo: (seconds) => {
       if (!isPlaying) {
           setIsPlaying(true);
@@ -505,6 +529,7 @@ const YouTubePlayerView = forwardRef(({
   return (
     <div
       data-place-video-scroll-root=""
+      data-place-youtube-playing={isPlaying ? 'true' : 'false'}
       className={`flex flex-col flex-1 w-full h-full bg-[#05070a] lg:rounded-[2rem] lg:border lg:border-white/5 overflow-hidden relative shadow-2xl transition-all duration-500 caret-transparent select-none outline-none ${isFullScreen ? 'fixed inset-0 z-[200] w-screen h-screen rounded-none border-none' : ''}`}
     >
       <div className={mobilePlaceHeaderSpacerClass} aria-hidden="true" />

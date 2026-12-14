@@ -131,6 +131,7 @@ export default defineConfig({
       name: 'chromium',
       testIgnore: [
         /youtube-loadmore-session\.spec\.js/,
+        /place-youtube-tab-pause-390\.spec\.js/,
         /gallery-single-writer\.spec\.js/,
         /place-local-info\.spec\.js/,
         /place-travelogue-card\.spec\.js/,
@@ -170,12 +171,12 @@ export default defineConfig({
     },
     {
       name: 'chromium-mobile',
-      testMatch: /youtube-loadmore-session\.spec\.js/,
+      testMatch: [/youtube-loadmore-session\.spec\.js/, /place-youtube-tab-pause-390\.spec\.js/],
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
     },
     {
       name: 'webkit-mobile',
-      testMatch: /youtube-loadmore-session\.spec\.js/,
+      testMatch: [/youtube-loadmore-session\.spec\.js/, /place-youtube-tab-pause-390\.spec\.js/],
       use: { ...devices['iPhone 13'] },
     },
     {
