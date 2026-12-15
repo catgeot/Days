@@ -2452,6 +2452,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     const pad = isMobileDevice
       ? GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE
       : GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP;
+    const isCountryFocusFly = Boolean(region.iso || region.iso3166_2);
     const { bounds, maxZoom } = resolveFaceRegionCameraBounds(region, viewport, pad);
 
     let camera = null;
@@ -2470,7 +2471,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     }
 
     if (!camera) {
-      const targetZoom = Number.isFinite(region.zoom) ? region.zoom : GLOBE_FACE_REGION_DEFAULT_ZOOM;
+      let targetZoom = Number.isFinite(region.zoom) ? region.zoom : GLOBE_FACE_REGION_DEFAULT_ZOOM;
+      if (isCountryFocusFly) {
+        targetZoom = Math.min(targetZoom, 5.2);
+      }
       const normalizedLng = normalizeLngNear(map.getCenter().lng, lngVal);
       camera = {
         center: [normalizedLng, lat],
@@ -2502,7 +2506,6 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     const isSeaBasinFly = Boolean(region.seaBasinId);
     const immediate = Boolean(region.immediate);
     const useJump = immediate || (isMobileDevice && isSeaBasinFly);
-    const isCountryFocusFly = Boolean(region.iso || region.iso3166_2);
     logSeaExplore('flyToRegion', {
       id: region.id || region.seaBasinId || null,
       sea: isSeaBasinFly,

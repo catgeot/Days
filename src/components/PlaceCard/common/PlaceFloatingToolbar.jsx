@@ -14,6 +14,7 @@ import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDi
 import {
   floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
+  clampFloatingToolbarTopForYoutube,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
@@ -82,13 +83,18 @@ export default function PlaceFloatingToolbar({
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
   const expandedForMeasure = (!scrollCollapsed || userExpanded) && !mobileCollapsed;
-  const mobileTopPx =
+  const baseMobileTopPx =
     typeof document !== 'undefined' && !desktopLayout
       ? measureFloatingToolbarMobileTop(mediaMode, {
           scrollTop: scrollTopPx,
           expanded: expandedForMeasure,
         })
       : 0;
+  const toolbarHeightPx = rootRef.current?.getBoundingClientRect?.().height ?? 0;
+  const mobileTopPx =
+    !desktopLayout && mediaMode === 'VIDEO'
+      ? clampFloatingToolbarTopForYoutube(baseMobileTopPx, toolbarHeightPx)
+      : baseMobileTopPx;
   void layoutEpoch;
 
   const applyFoldForScrollTop = useCallback(
@@ -134,6 +140,18 @@ export default function PlaceFloatingToolbar({
   useLayoutEffect(() => {
     measureHeader();
   }, [measureHeader, scrollTopPx, scrollCollapsed, userExpanded, mobileCollapsed]);
+
+  useEffect(() => {
+    if (desktopLayout || mediaMode !== 'VIDEO' || typeof document === 'undefined') return undefined;
+    const videoRoot = document.querySelector('[data-place-video-scroll-root]');
+    if (!videoRoot) return undefined;
+    const observer = new MutationObserver(() => bumpLayout());
+    observer.observe(videoRoot, {
+      attributes: true,
+      attributeFilter: ['data-place-youtube-playing'],
+    });
+    return () => observer.disconnect();
+  }, [desktopLayout, mediaMode, bumpLayout]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);

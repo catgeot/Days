@@ -53,16 +53,29 @@ const viewport = { width: 1200, height: 800 };
 {
   const ru = getGlobeCountryById('ru');
   const { bounds, maxZoom, usedHub } = resolveFaceRegionCameraBounds(ru, viewport);
-  assert(usedHub, 'RU uses hubBbox');
+  assert(!usedHub, 'RU country finder uses full-country bbox (not hub)');
   assert(maxZoom <= 3.8, `RU maxZoom ${maxZoom} for continental span`);
-  assert(bounds[0] < ru.hubBbox[0], 'RU hub bounds expanded west');
+  assert(bounds[0] < ru.bbox[0] + 0.01, 'RU bounds expanded west for silhouette');
 }
 
 {
   const sg = getGlobeCountryById('sg');
   const maxZoom = resolveSilhouetteMaxZoom(sg.bbox, viewport);
   assert(maxZoom <= GLOBE_FACE_REGION_MAX_ZOOM, 'SG tiny state capped at global max');
-  assert(maxZoom >= 5, `SG maxZoom ${maxZoom} still readable`);
+  assert(maxZoom >= 4, `SG maxZoom ${maxZoom} still readable`);
+}
+
+{
+  const bn = getGlobeCountryById('bn');
+  const { bounds, maxZoom } = resolveFaceRegionCameraBounds(bn, viewport);
+  assert(bounds[0] < bn.bbox[0] && bounds[2] > bn.bbox[2], 'BN finder bbox shows Borneo context');
+  assert(maxZoom <= 5.2, `BN maxZoom ${maxZoom} keeps neighborhood visible`);
+}
+
+{
+  const tw = getGlobeCountryById('tw');
+  const { maxZoom } = resolveFaceRegionCameraBounds(tw, viewport);
+  assert(maxZoom <= 5.2, `TW maxZoom ${maxZoom} not over-zoomed`);
 }
 
 {

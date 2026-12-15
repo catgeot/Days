@@ -249,6 +249,30 @@ export function estimateZoomForBbox(bbox, viewport = {}) {
  * @param {[number, number, number, number]} bbox
  * @param {number} [margin]
  */
+/** 나라 칩 «찾기»용 — 윤곽 주변 맥락(이웃·바다)이 보이도록 최소 범위 확장 */
+export function resolveCountryFinderBbox(region) {
+  const bbox = region?.bbox;
+  if (!Array.isArray(bbox) || bbox.length !== 4) return bbox;
+  const [west, south, east, north] = bbox;
+  if (![west, south, east, north].every((n) => Number.isFinite(n))) return bbox;
+
+  if (region.id === 'bn' || region.iso === 'BN') {
+    return [106, -4, 121, 9];
+  }
+
+  const lngSpan = Math.max(Math.abs(east - west), 0.05);
+  const latSpan = Math.max(Math.abs(north - south), 0.05);
+  const minLngSpan = 14;
+  const minLatSpan = 11;
+  if (lngSpan >= minLngSpan && latSpan >= minLatSpan) return bbox;
+
+  const centerLng = (west + east) / 2;
+  const centerLat = (south + north) / 2;
+  const halfLng = Math.max(lngSpan / 2, minLngSpan / 2);
+  const halfLat = Math.max(latSpan / 2, minLatSpan / 2);
+  return [centerLng - halfLng, centerLat - halfLat, centerLng + halfLng, centerLat + halfLat];
+}
+
 export function expandBboxForSilhouette(bbox, margin = GLOBE_FACE_REGION_SILHOUETTE_MARGIN) {
   if (!Array.isArray(bbox) || bbox.length !== 4) return bbox;
   const [west, south, east, north] = bbox;
@@ -282,19 +306,24 @@ export function resolveSilhouetteMaxZoom(bbox, viewport = {}) {
   if (lngSpan > 40 || latSpan > 35 || area > 800) return Math.min(3.8, estimated);
   if (lngSpan > 18 || latSpan > 15 || area > 200) return Math.min(4.8, estimated);
   if (lngSpan > 8 || latSpan > 8 || area > 60) return Math.min(5.4, estimated);
-  if (lngSpan > 3 || latSpan > 3 || area > 12) return Math.min(5.8, estimated);
-  return Math.min(GLOBE_FACE_REGION_MAX_ZOOM, estimated);
+  if (lngSpan > 3 || latSpan > 3 || area > 12) return Math.min(5.2, estimated);
+  if (lngSpan > 1.5 || latSpan > 1.5 || area > 4) return Math.min(4.6, estimated);
+  return Math.min(4.2, estimated);
 }
 
 export function resolveFaceRegionCameraBounds(region, viewport = {}, padding = null) {
   const countryBbox = region?.bbox;
   const hubBbox = region?.hubBbox;
+  const countryFinder = Boolean(region?.iso);
 
-  const rawBounds = Array.isArray(hubBbox) && hubBbox.length === 4
-    ? hubBbox
-    : Array.isArray(countryBbox) && countryBbox.length === 4
-      ? countryBbox
-      : null;
+  let rawBounds = null;
+  if (countryFinder && Array.isArray(countryBbox) && countryBbox.length === 4) {
+    rawBounds = resolveCountryFinderBbox(region);
+  } else if (Array.isArray(hubBbox) && hubBbox.length === 4) {
+    rawBounds = hubBbox;
+  } else if (Array.isArray(countryBbox) && countryBbox.length === 4) {
+    rawBounds = countryBbox;
+  }
 
   if (!rawBounds) {
     return { bounds: null, maxZoom: GLOBE_FACE_REGION_MAX_ZOOM, usedHub: false };
