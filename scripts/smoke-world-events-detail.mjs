@@ -1196,6 +1196,16 @@ assert.doesNotMatch(
 
 const globeSrc = readFileSync(join(root, 'src/pages/Home/components/HomePlaceCardSummary.jsx'), 'utf8');
 assert.match(globeSrc, /GlobeStayStrip/, 'GlobeStayStrip still wired on place summary (regression)');
+assert.doesNotMatch(
+  globeSrc,
+  /eventsSection=\{/,
+  'Home place summary omits below-card events / cross-link fold (GAT-194)',
+);
+assert.doesNotMatch(
+  globeSrc,
+  /PlaceCrossLinksSection|PlaceWorldEventsSection/,
+  'Home place summary does not import gallery events sections',
+);
 assert.match(
   readFileSync(join(root, 'src/pages/Home/components/GlobeStayStrip.jsx'), 'utf8'),
   /WhiteLabelWidget/,

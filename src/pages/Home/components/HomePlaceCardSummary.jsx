@@ -27,9 +27,6 @@ import {
 import { buildPlacePlannerPath } from '../../../utils/placePlannerPath.js';
 import GlobeStayStrip from './GlobeStayStrip.jsx';
 import GlobeTourStrip from './GlobeTourStrip.jsx';
-import PlaceWorldEventsSection from '../../../components/PlaceCard/common/PlaceWorldEventsSection.jsx';
-import PlaceCrossLinksSection from '../../../components/PlaceCard/common/PlaceCrossLinksSection.jsx';
-import { isPlaceCrosslinkWorldEventsRailEnabled } from '../lib/placeCrosslinkRollout.js';
 import { isPlaceServiceModalOpenEligible, readPlaceServiceModalSummaryRequest } from '../lib/placeServiceModalDeeplink.js';
 import { PLACE_BOOKING_PLACEMENTS } from '../../../shared/analytics/placeBookingClick.js';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
@@ -58,7 +55,6 @@ export default function HomePlaceCardSummary({
     browserOriginHint,
   } = useFlightCinema();
   const { location } = props;
-  const crosslinkWorldEventsRail = isPlaceCrosslinkWorldEventsRailEnabled();
 
   const slug = location?.slug ? String(location.slug).trim().toLowerCase() : null;
   const essentialGuide = useChatEssentialGuide(slug, location?.name ?? '');
@@ -522,13 +518,6 @@ export default function HomePlaceCardSummary({
                 stayExpanded={stayExpanded}
                 tourTab={tourTab}
                 tourExpanded={tourExpanded}
-                eventsSection={
-                  crosslinkWorldEventsRail ? (
-                    <PlaceCrossLinksSection location={location} variant="summary" />
-                  ) : (
-                    <PlaceWorldEventsSection location={location} variant="summary" />
-                  )
-                }
                 belowCard={mobilePanel}
               />
             );
