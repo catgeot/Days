@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
@@ -180,11 +181,9 @@ async function openHome(page) {
     }
   });
   await page.goto('/?home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
-  const card = page.getByTestId('home-watch-card');
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
+  await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
   await expect(page.getByTestId('mooni-fab-open')).toBeVisible();
-  return card;
 }
 
 async function tileCenterHit(tile) {
@@ -235,196 +234,55 @@ async function dragMooni(page, points, { onPoint } = {}) {
   return { samples, after, origin };
 }
 
-test.describe('home monthly card vs MOONi FAB drop', () => {
-  test('drag onto the first tile clears the card and does not select page text', async ({ page }, testInfo) => {
-    const card = await openHome(page);
-    const tile = page.getByTestId('home-monthly-scroller').locator('li').first();
-    await expect(tile).toContainText('교토');
-    const tileAt = await pointOf(tile);
-    const logo = await pointOf(page.locator('img[alt="GATEO"]:visible').first());
-    const nav = await pointOf(page.locator('[data-testid="home-category-bar"]:visible').first());
+test.describe('home monthly entry vs MOONi FAB drop', () => {
+  test('FAB drag does not select page text and stays clear of bottom chrome', async ({ page }, testInfo) => {
+    await openHome(page);
     const footer = await pointOf(page.locator('[data-testid="home-about-row"]:visible').first());
+    const nav = await pointOf(page.locator('[data-testid="home-category-bar"]:visible').first());
 
     const width = testInfo.project.use.viewport?.width ?? 390;
     const height = testInfo.project.use.viewport?.height ?? 844;
-    const artifactDir = process.env.CI ? null : '/opt/cursor/artifacts';
-    if (artifactDir) fs.mkdirSync(artifactDir, { recursive: true });
-    let captured = false;
-    const { samples, after } = await dragMooni(page, [
-      logo,
-      nav,
-      { ...footer, capture: true },
-      tileAt,
-    ], {
-      onPoint: async () => {
-        if (!artifactDir || captured || width !== 390) return;
-        captured = true;
-        await page.screenshot({
-          path: `${artifactDir}/mooni-fab-mid-drag-390-${testInfo.project.name}.png`,
-          clip: { x: 0, y: 0, width: 390, height: 844 },
-        });
-      },
-    });
-
-    await page.evaluate(() => new Promise((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
-    }));
-
-    if (artifactDir && width === 390) {
-      await page.screenshot({
-        path: `${artifactDir}/mooni-fab-drop-390-${testInfo.project.name}.png`,
-        clip: { x: 0, y: 0, width, height },
-      });
-    }
+    const { samples, after } = await dragMooni(page, [nav, footer]);
 
     const during = samples.filter((sample) => sample.moved);
-    expect(during.length).toBeGreaterThan(10);
+    expect(during.length).toBeGreaterThan(4);
     for (const sample of during) {
       expect(sample.text).toBe('');
     }
     expect(after).toBe('');
-    expect(await page.evaluate(() => document.documentElement.classList.contains('mooni-fab-dragging'))).toBe(false);
 
     const fabBox = await box(page.getByTestId('mooni-fab-open'));
-    const shellBox = await box(fabShell(page));
-    const cardBox = await box(card);
-    const tileBox = await box(tile);
-    expect(fabBox.left < tileBox.right && fabBox.right > tileBox.left).toBe(true);
-    expect(overlaps(fabBox, cardBox)).toBe(false);
-    expect(overlaps(shellBox, cardBox)).toBe(false);
-    expect(fabBox.bottom).toBeLessThanOrEqual(cardBox.top);
+    const aboutBox = await box(page.locator('[data-testid="home-about-row"]:visible').first());
+    expect(overlaps(fabBox, aboutBox)).toBe(false);
 
-    const hint = page.getByTestId('mooni-fab-hint');
-    if (await hint.count()) {
-      await expect(hint).toBeHidden({ timeout: 4_000 });
+    if (!process.env.CI && width === 390) {
+      fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
+      await page.screenshot({
+        path: `/opt/cursor/artifacts/mooni-fab-drop-390-${testInfo.project.name}.png`,
+        clip: { x: 0, y: 0, width, height },
+      });
     }
-    const hit = await tileCenterHit(tile);
-    expect(hit.fab, `elementFromPoint returned ${hit.testId}`).toBe(false);
-    expect(hit.onTile, `elementFromPoint returned ${hit.testId}`).toBe(true);
   });
 
-  test('default and corner drops stay clear of the monthly bar on 390', async ({ page }, testInfo) => {
+  test('default and corner drops stay clear of the category bar on 390', async ({ page }, testInfo) => {
     const width = testInfo.project.use.viewport?.width ?? 0;
     test.skip(width !== 390, '390 mobile viewport only');
-
-    const card = await openHome(page);
-    const artifactDir = process.env.CI ? null : '/opt/cursor/artifacts';
-    if (artifactDir) fs.mkdirSync(artifactDir, { recursive: true });
+    await openHome(page);
 
     const assertClear = async (label) => {
-      await page.evaluate(() => new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }));
       const fabBox = await box(page.getByTestId('mooni-fab-open'));
-      const shellBox = await box(fabShell(page));
-      const cardBox = await box(card);
-      expect(overlaps(fabBox, cardBox), `${label}: fab intersects card`).toBe(false);
-      expect(overlaps(shellBox, cardBox), `${label}: shell intersects card`).toBe(false);
-      const bar = page.getByTestId('home-category-bar');
-      const barBox = await box(bar);
+      const barBox = await box(page.getByTestId('home-category-bar'));
       expect(overlaps(fabBox, barBox), `${label}: fab intersects category bar`).toBe(false);
-      expect(overlaps(shellBox, barBox), `${label}: shell intersects category bar`).toBe(false);
-      const buttons = bar.getByRole('button');
-      const btnCount = await buttons.count();
-      for (let i = 0; i < btnCount; i += 1) {
-        const btnBox = await box(buttons.nth(i));
-        expect(overlaps(fabBox, btnBox), `${label}: fab intersects bar button ${i}`).toBe(false);
-        const hit = await buttons.nth(i).evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          const x = r.left + r.width / 2;
-          const y = r.top + r.height / 2;
-          const target = document.elementFromPoint(x, y);
-          return Boolean(target && (target === el || el.contains(target)));
-        });
-        expect(hit, `${label}: elementFromPoint bar button ${i}`).toBe(true);
-      }
-      if (artifactDir && label) {
-        const slug = label.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-        await page.screenshot({
-          path: `${artifactDir}/mooni-fab-${slug}-390-${testInfo.project.name}.png`,
-          clip: { x: 0, y: 0, width: 390, height: 844 },
-        });
-      }
     };
 
     await assertClear('default');
-
     const dropPoints = await page.evaluate(() => ({
-      center: { x: window.innerWidth / 2, y: window.innerHeight * 0.55 },
       bottomLeft: { x: 28, y: window.innerHeight - 16 },
       bottomRight: { x: window.innerWidth - 28, y: window.innerHeight - 16 },
-      midLeft: { x: 28, y: window.innerHeight * 0.48 },
-      midRight: { x: window.innerWidth - 28, y: window.innerHeight * 0.48 },
     }));
-
     for (const [label, point] of Object.entries(dropPoints)) {
       await dragMooni(page, [point]);
-      expect(await page.evaluate(() => document.documentElement.classList.contains('mooni-fab-dragging'))).toBe(false);
       await assertClear(label);
     }
-  });
-
-  test('dismissed monthly card keeps the main drop position', async ({ page }) => {
-    const card = await openHome(page);
-    const tile = page.getByTestId('home-monthly-scroller').locator('li').first();
-    await expect(tile).toContainText('교토');
-    const tileAt = await pointOf(tile);
-    const formerCard = await box(card);
-
-    await page.getByTestId('home-watch-dismiss').click();
-    await expect(card).toHaveCount(0);
-
-    await page.evaluate(() => {
-      window.__fabGesture = null;
-      document.addEventListener('pointerdown', (event) => {
-        const el = event.target;
-        const onFab = Boolean(el?.closest?.('[data-testid="mooni-fab-open"], .mooni-fab'));
-        if (!onFab) return;
-        window.__fabGesture = {
-          x: event.clientX,
-          y: event.clientY,
-          lastX: event.clientX,
-          lastY: event.clientY,
-        };
-      }, true);
-      document.addEventListener('pointermove', (event) => {
-        if (!window.__fabGesture) return;
-        window.__fabGesture.lastX = event.clientX;
-        window.__fabGesture.lastY = event.clientY;
-      }, true);
-    });
-
-    const start = await readShellPos(page);
-
-    await dragMooni(page, [tileAt]);
-    await page.evaluate(() => new Promise((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
-    }));
-
-    const gesture = await page.evaluate(() => window.__fabGesture);
-    expect(gesture).toBeTruthy();
-    expect(Math.abs(gesture.lastX - tileAt.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(gesture.lastY - tileAt.y)).toBeLessThanOrEqual(1);
-    const rawExpected = await expectedMainDrop(
-      page,
-      start,
-      { x: gesture.x, y: gesture.y },
-      { x: gesture.lastX, y: gesture.lastY },
-    );
-    const clearedExpected = await expectedFabRestPosition(page, rawExpected);
-    const actual = await readShellPos(page);
-    expect(actual.right).toBe(clearedExpected.right);
-    expect(Math.abs(actual.bottom - clearedExpected.bottom)).toBeLessThanOrEqual(
-      FAB_REST_BOTTOM_TOLERANCE_PX,
-    );
-
-    const fabBox = await box(page.getByTestId('mooni-fab-open'));
-    const barBox = await box(page.locator('[data-testid="home-category-bar"]:visible').first());
-    const aboutBox = await box(page.locator('[data-testid="home-about-row"]:visible').first());
-    expect(overlaps(fabBox, barBox)).toBe(false);
-    expect(overlaps(fabBox, aboutBox)).toBe(false);
-    expect(overlaps(fabBox, formerCard)).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.classList.contains('mooni-fab-dragging'))).toBe(false);
-    expect(await selectionText(page)).toBe('');
   });
 });

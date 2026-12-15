@@ -354,7 +354,8 @@ const HomeWatchCard = ({
   const [viewNext, setViewNext] = useState(false);
   const [globeDrag, setGlobeDrag] = useState(false);
   const enabled = isGateoHomeWatchCardEnabled();
-  const monthly = enabled && isGateoHomeMonthlySwitchEnabled(search);
+  const homeMonthlyEntryActive = enabled && isGateoHomeMonthlySwitchEnabled(search);
+  const monthly = false;
   const previewStartDay = resolveHomeMonthlyPreviewStartDay(search);
   const schedule = useMemo(
     () => homeMonthlySwitchState(new Date(), previewStartDay),
@@ -417,7 +418,7 @@ const HomeWatchCard = ({
     siteNotice,
     mobileGlobeRegionsMenu: yieldToMobileGlobeMenu,
   });
-  const shown = enabled && !hidden && !dismissed && slots.length > 0;
+  const shown = enabled && !homeMonthlyEntryActive && !hidden && !dismissed && slots.length > 0;
 
   useLayoutEffect(() => {
     if (!introArrivalSlug || !shown) return undefined;

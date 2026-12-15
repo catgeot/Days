@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
 
@@ -52,11 +53,9 @@ async function openHome(page) {
     }
   });
   await page.goto('/?home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
-  const card = page.getByTestId('home-watch-card');
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
+  await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
   await expect(page.getByTestId('mooni-fab-open')).toBeVisible();
-  return card;
 }
 
 async function dragMooniTo(page, target) {
@@ -142,7 +141,7 @@ test.describe('home MOONi mobile chrome overlap (WebKit 390)', () => {
     test.skip(testInfo.project.name !== 'webkit-theme-monthly-390');
     testInfo.annotations.push({ type: 'gaps', description: 'recorded at end' });
 
-    const card = await openHome(page);
+    await openHome(page);
     const gaps = {};
 
     gaps.default = (await assertFabClearsCategoryBar(page, 'default')).gap;
@@ -151,10 +150,6 @@ test.describe('home MOONi mobile chrome overlap (WebKit 390)', () => {
     await dragMooniTo(page, { x: 28, y: VH - 16 });
     gaps.bottomLeft = (await assertFabClearsCategoryBar(page, 'bottom-left')).gap;
     await shot(page, 'fix-390-bl');
-
-    const cardBox = await box(card);
-    const fabBl = await box(page.getByTestId('mooni-fab-open'));
-    expect(overlaps(fabBl, cardBox)).toBe(false);
 
     await dragMooniTo(page, { x: VW - 28, y: VH - 16 });
     gaps.bottomRight = (await assertFabClearsCategoryBar(page, 'bottom-right')).gap;
@@ -212,7 +207,7 @@ test.describe('home MOONi mobile chrome overlap (WebKit 390)', () => {
       }
     });
     await page.goto('/?home_monthly_switch=1&lang=en', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('home-watch-card')).toBeVisible({ timeout: 60_000 });
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('mooni-fab-open')).toBeVisible();
     await dragMooniTo(page, { x: 28, y: VH - 16 });
     await assertFabClearsCategoryBar(page, 'en-bottom-left');
@@ -232,10 +227,8 @@ test.describe('home MOONi mobile chrome overlap (WebKit 390)', () => {
       }
     });
     await page.goto('/?home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
-    const card = page.getByTestId('home-watch-card');
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toHaveAttribute('data-monthly-placed', '1');
-    await expectHomeMonthlyPhotoFrame(card);
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
     await page.screenshot({
       path: '/opt/cursor/artifacts/fix-1280.png',
