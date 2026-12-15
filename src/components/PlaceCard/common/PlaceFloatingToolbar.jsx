@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ellipsis, PenTool, X } from 'lucide-react';
@@ -12,13 +12,18 @@ import {
 } from '../../../pages/Home/lib/knownUserOriginCoords.js';
 import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDistanceKm.js';
 import {
+  floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
 
-const GLOBE_MAP_BTN_BASE =
-  'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+const GLOBE_MAP_BTN_SHAPE =
+  'h-11 w-11 rounded-full border shadow-lg flex items-center justify-center active:scale-95 transition-colors shrink-0';
+
+const GLOBE_MAP_BTN_BASE = `${GLOBE_MAP_BTN_SHAPE} bg-black/55 backdrop-blur-sm hover:bg-black/70`;
+
+const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_SHAPE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const BUBBLE_MS = 3000;
@@ -59,13 +64,12 @@ export default function PlaceFloatingToolbar({
   isMooniChatOpen = false,
 }) {
   const { t } = useTranslation();
-  const menuId = useId();
   const rootRef = useRef(null);
-  const [mobileTopPx, setMobileTopPx] = useState(64);
+  const [layoutEpoch, setLayoutEpoch] = useState(0);
   const [isDesktop, setIsDesktop] = useState(readDesktopViewport);
+  const [scrollTopPx, setScrollTopPx] = useState(0);
   const [scrollCollapsed, setScrollCollapsed] = useState(false);
   const [userExpanded, setUserExpanded] = useState(true);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [bubble, setBubble] = useState(null);
   const [homeHint, setHomeHint] = useState(false);
 
@@ -77,30 +81,45 @@ export default function PlaceFloatingToolbar({
 
   const desktopLayout = isDesktop || readDesktopViewport();
   const mobileCollapsed = !desktopLayout && scrollCollapsed && !userExpanded;
+  const expandedForMeasure = (!scrollCollapsed || userExpanded) && !mobileCollapsed;
+  const mobileTopPx =
+    typeof document !== 'undefined' && !desktopLayout
+      ? measureFloatingToolbarMobileTop(mediaMode, {
+          scrollTop: scrollTopPx,
+          expanded: expandedForMeasure,
+        })
+      : 0;
+  void layoutEpoch;
 
   const applyFoldForScrollTop = useCallback(
     (scrollTop) => {
       const collapse = shouldCollapseFloatingToolbar(scrollTop, mediaMode, pageType);
       setScrollCollapsed(collapse);
       setUserExpanded(!collapse);
-      if (collapse) setMoreOpen(false);
     },
     [mediaMode, pageType],
   );
+
+  const bumpLayout = useCallback(() => {
+    setLayoutEpoch((epoch) => epoch + 1);
+  }, []);
 
   const measureHeader = useCallback(() => {
     if (typeof window === 'undefined') return;
     const desktop = window.matchMedia(DESKTOP_MIN_WIDTH_MQ).matches;
     setIsDesktop(desktop);
     if (desktop) return;
-    setMobileTopPx(measureFloatingToolbarMobileTop());
-  }, []);
+    bumpLayout();
+  }, [bumpLayout]);
 
   useLayoutEffect(() => {
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
-    const observeTargets = [chrome];
+    const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
+    const tabChrome = tabChromeSel ? document.querySelector(tabChromeSel) : null;
+    const reviewsMobileHeader = document.querySelector('[data-place-reviews-mobile-header]');
+    const observeTargets = [chrome, tabChrome, reviewsMobileHeader];
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
@@ -110,7 +129,11 @@ export default function PlaceFloatingToolbar({
       window.removeEventListener('resize', measureHeader);
       ro?.disconnect();
     };
-  }, [measureHeader]);
+  }, [measureHeader, mediaMode]);
+
+  useLayoutEffect(() => {
+    measureHeader();
+  }, [measureHeader, scrollTopPx, scrollCollapsed, userExpanded, mobileCollapsed]);
 
   useLayoutEffect(() => {
     applyFoldForScrollTop(0);
@@ -141,7 +164,10 @@ export default function PlaceFloatingToolbar({
     const scrollSelector = floatingToolbarScrollSelector(pageType, mediaMode);
     const cleanups = [];
     const attachScrollRoot = (el) => {
-      const onScroll = () => applyFoldForScrollTop(el.scrollTop);
+      const onScroll = () => {
+        setScrollTopPx(el.scrollTop);
+        applyFoldForScrollTop(el.scrollTop);
+      };
       el.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
       cleanups.push(() => el.removeEventListener('scroll', onScroll));
@@ -176,15 +202,6 @@ export default function PlaceFloatingToolbar({
     const timer = window.setTimeout(() => setBubble(null), BUBBLE_MS);
     return () => window.clearTimeout(timer);
   }, [bubble]);
-
-  useEffect(() => {
-    if (!moreOpen) return undefined;
-    const onPointer = (event) => {
-      if (!rootRef.current?.contains(event.target)) setMoreOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [moreOpen]);
 
   const showDistanceBubble = useCallback(
     (km) => {
@@ -248,50 +265,85 @@ export default function PlaceFloatingToolbar({
   }, [onGoHome, pageType]);
 
   const handleMore = useCallback(() => {
-    if (mobileCollapsed) {
-      setUserExpanded(true);
-      setScrollCollapsed(false);
-      trackToolbarClick('more', pageType);
-      return;
-    }
-    setMoreOpen((open) => !open);
+    if (!mobileCollapsed) return;
+    setUserExpanded(true);
+    setScrollCollapsed(false);
     trackToolbarClick('more', pageType);
   }, [mobileCollapsed, pageType]);
 
-  const transitionClass = reducedMotion ? '' : 'transition-all duration-200';
+  const transitionClass = reducedMotion ? '' : 'transition-[opacity,transform] duration-200';
+  const toolbarRootMotionClass = reducedMotion
+    ? ''
+    : 'max-md:transition-none md:transition-[opacity,transform] md:duration-200';
+
+  const showExpandedSubTabScrim =
+    !desktopLayout &&
+    !mobileCollapsed &&
+    pageType === 'place' &&
+    mediaMode !== 'GALLERY' &&
+    mediaMode !== 'PLANNER';
 
   const bubbleNode = bubble ? (
-    <div
-      className={`absolute right-0 top-full mt-2 z-10 max-w-[min(16rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm flex items-start gap-2 ${transitionClass}`}
-      role="status"
-      data-testid="place-floating-toolbar-bubble"
-    >
-      <span className="flex-1">{bubble.text}</span>
-      <button
-        type="button"
-        className="shrink-0 rounded p-0.5 text-white/80 hover:text-white"
-        aria-label={t('place.floatingToolbar.closeBubble')}
-        onClick={() => setBubble(null)}
+    bubble.kind === 'distance' ? (
+      <div
+        className={`absolute right-full top-1/2 z-20 mr-2 flex w-max max-w-[calc(100vw-16px)] -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-400/55 bg-[#0e2219] px-3 py-2.5 text-[14px] font-semibold leading-none text-emerald-50 shadow-[0_10px_28px_rgba(0,0,0,0.72),0_0_0_1px_rgba(52,211,153,0.2)] ${transitionClass}`}
+        role="status"
+        data-testid="place-floating-toolbar-bubble"
+        data-floating-bubble-kind="distance"
       >
-        <X size={14} aria-hidden />
-      </button>
-    </div>
+        <span className="shrink-0">{bubble.text}</span>
+        <button
+          type="button"
+          className="shrink-0 rounded p-0.5 text-emerald-100/85 hover:text-white"
+          aria-label={t('place.floatingToolbar.closeBubble')}
+          onClick={() => setBubble(null)}
+        >
+          <X size={14} aria-hidden />
+        </button>
+      </div>
+    ) : (
+      <div
+        className={`absolute right-full top-1/2 z-20 mr-2 flex w-max max-w-[calc(100vw-16px)] -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#1a1a1a] px-3 py-2.5 text-[14px] font-semibold leading-none text-white shadow-[0_10px_28px_rgba(0,0,0,0.72)] ${transitionClass}`}
+        role="status"
+        data-testid="place-floating-toolbar-bubble"
+        data-floating-bubble-kind="hint"
+      >
+        <span className="shrink-0">{bubble.text}</span>
+        <button
+          type="button"
+          className="shrink-0 rounded p-0.5 text-white/80 hover:text-white"
+          aria-label={t('place.floatingToolbar.closeBubble')}
+          onClick={() => setBubble(null)}
+        >
+          <X size={14} aria-hidden />
+        </button>
+      </div>
+    )
   ) : null;
 
   return (
-    <div
-      ref={rootRef}
-      data-testid="place-floating-toolbar"
-      data-floating-page-type={pageType}
-      data-floating-media-mode={mediaMode}
-      data-floating-folded={mobileCollapsed ? 'true' : 'false'}
-      data-floating-dock="top"
-      className={`fixed z-[170] pointer-events-auto overflow-visible right-3 md:top-8 md:right-[24.8%] ${transitionClass}`}
-      style={desktopLayout ? undefined : { top: mobileTopPx }}
-      role="toolbar"
-      aria-label={t('place.floatingToolbar.ariaLabel')}
-    >
-      <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
+    <>
+      {showExpandedSubTabScrim ? (
+        <div
+          className="fixed inset-0 z-[169] bg-black/20 pointer-events-none max-lg:landscape-phone:hidden"
+          aria-hidden="true"
+          data-testid="place-floating-toolbar-scrim"
+        />
+      ) : null}
+      <div
+        ref={rootRef}
+        data-testid="place-floating-toolbar"
+        data-floating-page-type={pageType}
+        data-floating-media-mode={mediaMode}
+        data-floating-folded={mobileCollapsed ? 'true' : 'false'}
+        data-floating-dock="top"
+        className={`fixed z-[170] pointer-events-auto overflow-visible right-3 drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] md:top-8 md:right-[24.8%] ${toolbarRootMotionClass}`}
+        style={desktopLayout ? undefined : { top: mobileTopPx }}
+        data-floating-mobile-top={desktopLayout ? undefined : mobileTopPx}
+        role="toolbar"
+        aria-label={t('place.floatingToolbar.ariaLabel')}
+      >
+        <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
       {homeHint ? (
         <div
           className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
@@ -371,35 +423,25 @@ export default function PlaceFloatingToolbar({
               <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
             </svg>
           </button>
+          <PlaceSurfaceLocaleToggle
+            isMooniChatOpen={isMooniChatOpen}
+            floatingToolbar
+          />
         </>
-      ) : null}
-      <div className="relative">
+      ) : (
         <button
           type="button"
-          id={`${menuId}-trigger`}
-          aria-haspopup="true"
-          aria-expanded={moreOpen}
-          aria-controls={`${menuId}-menu`}
           onClick={handleMore}
-          className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`}
+          className={FLOATING_MORE_BTN_CLASS}
           aria-label={t('place.floatingToolbar.more')}
           title={t('place.floatingToolbar.more')}
           data-testid="place-floating-more"
         >
           <Ellipsis size={20} aria-hidden />
         </button>
-        {moreOpen && !mobileCollapsed ? (
-          <div
-            id={`${menuId}-menu`}
-            role="menu"
-            className="absolute right-0 top-full mt-2 z-20 min-w-[8.5rem] rounded-xl border border-white/15 bg-black/90 p-2 shadow-lg backdrop-blur-sm"
-            data-testid="place-floating-more-menu"
-          >
-            <PlaceSurfaceLocaleToggle isMooniChatOpen={isMooniChatOpen} />
-          </div>
-        ) : null}
+      )}
+        </div>
       </div>
-      </div>
-    </div>
+    </>
   );
 }

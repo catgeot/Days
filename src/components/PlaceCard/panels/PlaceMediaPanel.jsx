@@ -134,6 +134,7 @@ const PlaceMediaPanel = React.memo(({
                 placeYouTubeUrl={placeYouTubeUrl}
                 loadMoreNoNew={loadMoreVideoNoNew}
                 mobileSecondaryNav={mobileSecondaryNav}
+                isVideoPanelActive={mediaMode === 'VIDEO'}
             />
         </div>
 

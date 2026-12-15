@@ -1,6 +1,22 @@
 {
   "reels": [
     {
+      "campaignId": "reel-19",
+      "kind": "mp4",
+      "src": "site/reels/reel-19.mp4",
+      "poster": "site/reels/reel-19.jpg",
+      "durationSec": 25.1,
+      "credit": "출처: 국가유산청 '014. 한국의 서원'(2025) | 저작자: 국가유산청 | 라이선스: 공공누리 제1유형 | GATEO 편집"
+    },
+    {
+      "campaignId": "reel-18",
+      "kind": "mp4",
+      "src": "site/reels/reel-18.mp4",
+      "poster": "site/reels/reel-18.jpg",
+      "durationSec": 25.1,
+      "credit": "출처: 국가유산청 '015. 한국의갯벌'(2025)(공공누리 제1유형) | GATEO 편집"
+    },
+    {
       "campaignId": "reel-17",
       "kind": "mp4",
       "src": "site/reels/reel-17.mp4",

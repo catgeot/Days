@@ -2070,8 +2070,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   }, [showMobileActionMessage]);
 
   const handleGoToCurrentLocation = useCallback(() => {
-    const map = mapRef.current?.getMap();
-    if (!map || !navigator.geolocation) {
+    if (!navigator.geolocation) {
       showMobileActionMessage('현재 위치를 찾을 수 없어요.');
       return;
     }
@@ -2079,23 +2078,28 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       (position) => {
         const { latitude, longitude } = position.coords;
         autoRotateRef.current = false;
-        map.flyTo({
-          center: [longitude, latitude],
-          zoom: Math.max(map.getZoom(), 11),
-          duration: 900,
-          essential: true
+        lastPinFocusRef.current = { lat: latitude, lng: longitude };
+        const applied = executeFocus(latitude, longitude, {
+          forceFlyZoom: true,
+          placeCardOffset: false,
         });
-        // Keep behavior consistent with globe taps: create/update pin via geocoding flow.
+        if (!applied) {
+          pendingFocusRef.current = {
+            lat: latitude,
+            lng: longitude,
+            placeCardOffset: false,
+          };
+        }
         if (onGlobeClick) {
           window.setTimeout(() => {
-            onGlobeClick({ lat: latitude, lng: longitude, source: 'map' });
+            onGlobeClick({ lat: latitude, lng: longitude, source: 'geolocation' });
           }, 120);
         }
       },
       () => showMobileActionMessage('위치 권한을 확인해 주세요.'),
       { enableHighAccuracy: true, timeout: 6000 }
     );
-  }, [onGlobeClick, showMobileActionMessage]);
+  }, [executeFocus, onGlobeClick, showMobileActionMessage]);
 
   const handleTourModeChange = useCallback((mode) => {
     const prev = prevTourEngineModeRef.current;

@@ -48,8 +48,34 @@ export function floatingToolbarMobileChromeSelector(mediaMode) {
   return MOBILE_CHROME_BY_MODE[mediaMode] || null;
 }
 
-export function measureFloatingToolbarMobileTop() {
+/**
+ * @param {PlaceMediaMode} [mediaMode]
+ * @param {{ scrollTop?: number; expanded?: boolean }} [opts]
+ */
+export function measureFloatingToolbarMobileTop(mediaMode = 'GALLERY', opts = {}) {
   if (typeof document === 'undefined') return 64;
+  const scrollTop = opts.scrollTop ?? 0;
+  const expanded = opts.expanded !== false;
   const chrome = document.querySelector('[data-place-chrome-hit]');
-  return Math.ceil(chrome ? chrome.getBoundingClientRect().bottom + 4 : 64);
+  const baseTop = Math.ceil(chrome ? chrome.getBoundingClientRect().bottom + 4 : 64);
+
+  if (!expanded || scrollTop >= FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX) {
+    return baseTop;
+  }
+
+  let anchorBottom = baseTop;
+  const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
+  if (tabChromeSel) {
+    const tabChrome = document.querySelector(tabChromeSel);
+    if (tabChrome) {
+      anchorBottom = Math.max(anchorBottom, Math.ceil(tabChrome.getBoundingClientRect().bottom + 4));
+    }
+  }
+  if (mediaMode === 'REVIEWS') {
+    const mobileHeader = document.querySelector('[data-place-reviews-mobile-header]');
+    if (mobileHeader) {
+      anchorBottom = Math.max(anchorBottom, Math.ceil(mobileHeader.getBoundingClientRect().bottom + 4));
+    }
+  }
+  return anchorBottom;
 }

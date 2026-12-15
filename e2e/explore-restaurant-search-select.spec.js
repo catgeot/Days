@@ -52,6 +52,14 @@ function itemMatchesKeyword(item, keyword) {
 }
 
 async function installRestaurantSearchMock(context) {
+  await context.route(/https?:\/\/([^/]+\.)?map\.naver\.com\//i, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html; charset=utf-8',
+      body: '<!DOCTYPE html><html lang="ko"><head><title>naver map e2e</title></head><body>gateo e2e naver stub</body></html>',
+    });
+  });
+
   await context.route(/api\.mapbox\.com/i, async (route) => {
     const url = route.request().url();
     if (/suggest|forward|retrieve/i.test(url)) {
@@ -175,11 +183,34 @@ async function expectRestaurantPlannerPanel(page) {
   await expect(tablist.or(emptyToolkitCta).first()).toBeVisible({ timeout: 30_000 });
 }
 
-async function expectRestaurantMapCueVisible(page, nameRe) {
-  const mapLink = page.getByRole('link', { name: nameRe }).first();
-  await expect(mapLink).toBeVisible({ timeout: 30_000 });
+function restaurantSuggestionCard(page, nameRe) {
+  return page
+    .locator('[data-search-popover] li')
+    .filter({ has: page.getByRole('link', { name: nameRe }) })
+    .first();
+}
+
+async function expectRestaurantPopoverMapLink(page, nameRe) {
+  const popover = page.locator('[data-search-popover]');
+  await expect(popover).toBeVisible({ timeout: 30_000 });
+  await expect(popover).not.toContainText(/불러오는 중|Loading/i, { timeout: 45_000 });
+  const card = restaurantSuggestionCard(page, nameRe);
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  const mapLink = card.getByRole('link', { name: nameRe }).first();
+  await expect(mapLink).toBeVisible();
   await expect(mapLink).toHaveAttribute('target', '_blank');
-  return mapLink;
+  await expect(mapLink).toHaveAttribute('href', /map\.naver\.com/);
+  await mapLink.scrollIntoViewIfNeeded();
+  return { card, mapLink };
+}
+
+async function openRestaurantMapInNewTab(context, mapLink) {
+  const [popup] = await Promise.all([
+    context.waitForEvent('page', { timeout: 60_000 }),
+    mapLink.click(),
+  ]);
+  await expect(popup).toHaveURL(/map\.naver\.com/, { timeout: 20_000 });
+  await popup.close();
 }
 
 test.describe('explore restaurant search card split', () => {
@@ -190,15 +221,8 @@ test.describe('explore restaurant search card split', () => {
   test('명동교자 — 본문 /place/tour-403053 · 지도 링크 네이버 새 탭', async ({ page, context }) => {
     const input = await openExploreSearch(page);
     await input.fill('명동교자');
-    const card = page
-      .locator('[data-search-popover] li')
-      .filter({ has: page.getByRole('link', { name: /명동교자.*네이버 지도/ }) })
-      .first();
-    await expect(card).toBeVisible({ timeout: 30_000 });
+    const { card, mapLink } = await expectRestaurantPopoverMapLink(page, /명동교자.*네이버 지도/);
     const bodyBtn = card.locator('button').first();
-    const mapLink = card.getByRole('link', { name: /명동교자.*네이버 지도/ }).first();
-    await expect(mapLink).toBeVisible();
-    await expect(mapLink).toHaveAttribute('href', /map\.naver\.com/);
 
     await bodyBtn.click();
     await page.waitForURL(/\/place\/tour-403053/, { timeout: 60_000 });
@@ -210,13 +234,14 @@ test.describe('explore restaurant search card split', () => {
 
     await page.goto('/explore');
     const input2 = await openExploreSearch(page);
+    await input2.click();
+    await input2.fill('');
     await input2.fill('명동교자');
-    await expect(mapLink).toBeVisible({ timeout: 30_000 });
-    const popupPromise = context.waitForEvent('page');
-    await mapLink.click();
-    const popup = await popupPromise;
-    await expect(popup).toHaveURL(/map\.naver\.com/, { timeout: 20_000 });
-    await popup.close();
+    const { mapLink: mapLinkAfterReturn } = await expectRestaurantPopoverMapLink(
+      page,
+      /명동교자.*네이버 지도/,
+    );
+    await openRestaurantMapInNewTab(context, mapLinkAfterReturn);
   });
 
   test('1280px — 명동교자 지도 CTA 가시 + gemini-proxy 미호출', async ({ page, context }) => {
@@ -229,13 +254,7 @@ test.describe('explore restaurant search card split', () => {
 
     const input = await openExploreSearch(page);
     await input.fill('명동교자');
-    const card = page
-      .locator('[data-search-popover] li')
-      .filter({ has: page.getByRole('link', { name: /명동교자.*네이버 지도/ }) })
-      .first();
-    await expect(card).toBeVisible({ timeout: 30_000 });
-    const mapLink = await expectRestaurantMapCueVisible(page, /명동교자.*네이버 지도/);
-    await expect(mapLink).toHaveAttribute('href', /map\.naver\.com/);
+    const { card } = await expectRestaurantPopoverMapLink(page, /명동교자.*네이버 지도/);
 
     const bodyBtn = card.locator('button').first();
     await bodyBtn.click();

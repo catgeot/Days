@@ -1123,6 +1123,22 @@
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/08/3534308_image2_1.jpg"
     },
     {
+      "order": 695,
+      "id": "dosan-seowon",
+      "name": "도산서원",
+      "blurb": "퇴계 이황 — 안동 서원",
+      "region": "경상",
+      "hubId": "andong",
+      "attractionName": "도산서원",
+      "attractionNameEn": "Dosan Seowon",
+      "placeSlug": "dosan-seowon",
+      "lat": 36.726583,
+      "lng": 128.8433122,
+      "contentId": "126200",
+      "overview": null,
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3437624_image2_1.png"
+    },
+    {
       "order": 700,
       "id": "byeongsan-seowon",
       "name": "병산서원",

@@ -37,6 +37,9 @@ test('PlaceFloatingToolbar keeps top dock attribute', () => {
   const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
   assert.match(toolbar, /data-floating-dock="top"/);
   assert.doesNotMatch(toolbar, /shouldDockFloatingToolbarMobile/);
+  assert.match(toolbar, /max-md:transition-none/);
+  assert.match(toolbar, /measureFloatingToolbarMobileTop\(mediaMode/);
+  assert.doesNotMatch(toolbar, /useState\(64\)/);
 });
 
 test('PlaceCardExpanded shows toolbar on all tabs; PlaceFloatingToolbar takes mediaMode', () => {

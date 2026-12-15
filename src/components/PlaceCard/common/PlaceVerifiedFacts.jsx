@@ -57,6 +57,10 @@ import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
 import { placeInfoNeedsStructure } from '../../../utils/placeInfoMarkdown.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
 import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
+import {
+  PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS,
+  PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS,
+} from './placeGalleryRowChrome.js';
 
 function usePlaceGallerySectionOpen(sectionId, placeKey, defaultOpen = false) {
   const routeLocation = useLocation();
@@ -547,10 +551,10 @@ function FactTopicRow({ slot, slug, locale, light, location }) {
       className={open
         ? (light
           ? 'rounded-xl border border-[#b45309] bg-white'
-          : 'rounded-xl border border-amber-300/50 bg-white/[0.04]')
+          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)
         : (light
-          ? 'rounded-xl border border-[#d1d5db] bg-white'
-          : 'rounded-xl border border-white/10 bg-white/[0.04]')}
+          ? `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS} bg-white`
+          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)}
     >
       <button
         type="button"

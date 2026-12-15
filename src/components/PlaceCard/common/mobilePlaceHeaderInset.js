@@ -53,16 +53,14 @@ export const mobilePlaceReviewGalleryCreditTailInset =
 export const mobilePlaceGalleryFooterScrollPadding =
   'pb-[max(9.5rem,calc(6rem+env(safe-area-inset-bottom,0px)+3.5rem))] landscape-phone:pb-[env(safe-area-inset-bottom,0px)]';
 
-/** 390px — 스크롤 본문 오른쪽 여백(right-3 + 44px 버튼 + 그림자 여유). 고정 헤더·탭 pill 행에는 쓰지 않음 */
-export const mobilePlaceFloatingToolbarInset =
-  'max-lg:pr-[4.75rem] landscape-phone:pr-0';
+/** @deprecated 플로팅 툴바는 본문 여백을 차지하지 않음(FAB). 빈 문자열 유지(구 import 호환). */
+export const mobilePlaceFloatingToolbarInset = '';
 
-/** 390px — 탭 pill 행 오른쪽 툴바 열 확보(여백으로 pill 폭을 줄이지 않음) */
-export const mobilePlaceFloatingToolbarTabGutterSpacer =
-  'pointer-events-none hidden max-lg:block max-lg:shrink-0 max-lg:w-[4.75rem] landscape-phone:hidden';
+/** @deprecated FAB — 탭 pill 행 gutter 제거 */
+export const mobilePlaceFloatingToolbarTabGutterSpacer = '';
 
-/** lg+ 리뷰 헤더 — 가로 플로팅 툴바 행과 겹침 완화 */
-export const desktopPlaceFloatingToolbarReviewsInset = 'lg:pr-[13.5rem]';
+/** @deprecated 데스크톱 리뷰 헤더 우측 inset 제거(FAB) */
+export const desktopPlaceFloatingToolbarReviewsInset = '';
 
 /**
  * 갤러리 «맨 위로» FAB — 스크롤 맨 끝 여유(본문 padding 변경 없음).

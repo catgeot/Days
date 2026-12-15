@@ -89,6 +89,16 @@ export const useDashboardData = () => {
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  useEffect(() => {
+    if (!user) return;
+    const tab = feedTab;
+    if (isGateoLogbookMyRecordsEnabled() && tab === 'mine') {
+      setIsPublicMode(false);
+      return;
+    }
+    setIsPublicMode(tab !== 'mine');
+  }, [feedTab, user]);
+
   // 캘린더 및 통계 계산
   const displayCount = reports.filter(r =>
     new Date(r.date).getFullYear() === viewYear &&
