@@ -70,4 +70,12 @@ test('picker labels: current month and preview suffix', () => {
     exploreMonthlyPickerOptionLabel({ month: 1, isPreview: true }, 'ko'),
     '1월 미리 보기',
   );
+  assert.equal(
+    exploreMonthlyPickerOptionLabel({ month: 12, isPreview: false }, 'en'),
+    'Dec',
+  );
+  assert.equal(
+    exploreMonthlyPickerOptionLabel({ month: 1, isPreview: true }, 'en'),
+    'Preview January',
+  );
 });

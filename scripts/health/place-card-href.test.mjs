@@ -3,9 +3,29 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolvePlaceCardHref } from '../../src/pages/Home/lib/placeCardHref.js';
+import {
+  buildPlacePathWithAppLocale,
+  resolveExploreUiLocale,
+  resolvePlaceCardHref,
+} from '../../src/pages/Home/lib/placeCardHref.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+test('buildPlacePathWithAppLocale pins ko and en on place paths', () => {
+  assert.equal(
+    buildPlacePathWithAppLocale('/place/sapporo', 'ko', { monthly: '2026-12' }),
+    '/place/sapporo?monthly=2026-12&lang=ko',
+  );
+  assert.equal(
+    buildPlacePathWithAppLocale('/place/sapporo?open=tour', 'en'),
+    '/place/sapporo?open=tour&lang=en',
+  );
+});
+
+test('resolveExploreUiLocale prefers explore URL lang over app locale', () => {
+  assert.equal(resolveExploreUiLocale('/explore', '?lang=ko', 'en'), 'ko');
+  assert.equal(resolveExploreUiLocale('/place/osaka', '?lang=ko', 'en'), 'en');
+});
 
 test('explicit tab without preserveRoute does not keep the current query', () => {
   assert.equal(

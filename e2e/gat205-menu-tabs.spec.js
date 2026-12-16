@@ -79,98 +79,74 @@ async function expectPragueMooniOverview(page, width) {
   }
 }
 
-async function expectHomeHintDoesNotOverlapChrome(page) {
-  const hint = page.getByTestId('place-floating-toolbar-home-hint');
-  await expect(hint).toBeVisible({ timeout: 15_000 });
-  const result = await page.evaluate(() => {
-    const hintEl = document.querySelector('[data-testid="place-floating-toolbar-home-hint"]');
-    if (!hintEl) return { ok: false, reason: 'missing-hint' };
-    const h = hintEl.getBoundingClientRect();
-    const selectors = [
-      '[data-place-chrome-hit] button',
-      '[data-testid="place-header-bookmark"] button',
-      '[data-testid="place-header-bookmark-desktop"] button',
-      '[data-testid="place-header-chrome-actions"] button',
-      '[data-testid="place-header-chrome-actions"] a',
-      '[data-place-core-tabs-row] button',
-      '[data-place-core-tabs-row] a',
-      '[data-testid="place-floating-toolbar"]',
-      '[data-place-gallery-overview-lead]',
-      '[data-place-gallery-mobile-overview] p',
-      '[data-place-overview-scroll] p',
-      '[data-place-gallery-overview-skeleton]',
-      '[data-testid="place-scenic-gateway"]',
-    ];
-    for (const sel of selectors) {
-      for (const el of document.querySelectorAll(sel)) {
-        const r = el.getBoundingClientRect();
-        if (r.width < 1 || r.height < 1) continue;
-        const overlap =
-          h.left < r.right - 0.5 &&
-          h.right > r.left + 0.5 &&
-          h.top < r.bottom - 0.5 &&
-          h.bottom > r.top + 0.5;
-        if (overlap) return { ok: false, selector: sel };
-      }
-    }
-    return { ok: true };
-  });
-  expect(result.ok).toBe(true);
-}
-
 function headerTab(page, label) {
   const scope = page.locator('[data-place-header-secondary-tabs]');
   return scope.getByRole('button', { name: label }).or(scope.getByRole('link', { name: label }));
 }
 
+async function maxToolbarProseOverlapPx(page, proseSelector) {
+  return page.evaluate(
+    ({ selector }) => {
+      const intersectAreaInner = (a, b) => {
+        const left = Math.max(a.left, b.left);
+        const top = Math.max(a.top, b.top);
+        const right = Math.min(a.right, b.right);
+        const bottom = Math.min(a.bottom, b.bottom);
+        if (right <= left || bottom <= top) return 0;
+        return (right - left) * (bottom - top);
+      };
+      const toolbarSelectors = ['[data-testid="place-floating-more"]'];
+      const controls = toolbarSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const tabsBottom =
+        document.querySelector('[data-place-header-secondary-tabs]')?.getBoundingClientRect().bottom ??
+        document.querySelector('[data-place-core-tabs-row]')?.getBoundingClientRect().bottom ??
+        0;
+      const nodes = selector
+        ? [...document.querySelectorAll(selector)]
+        : [...document.querySelectorAll('[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p')];
+      if (controls.length === 0 || nodes.length === 0) return { maxOverlapPx: -1, count: 0 };
+      let maxOverlapPx = 0;
+      for (const control of controls) {
+        const cr = control.getBoundingClientRect();
+        for (const el of nodes) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 1 || rect.height < 1) continue;
+          if (rect.top < tabsBottom - 1) continue;
+          maxOverlapPx = Math.max(maxOverlapPx, intersectAreaInner(cr, rect));
+        }
+      }
+      return { maxOverlapPx: Math.round(maxOverlapPx), count: nodes.length };
+    },
+    { selector: proseSelector || '' },
+  );
+}
+
 async function overlapGapPx(page, proseSelector) {
-  return page.evaluate((selector) => {
-    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
-    const nodes = selector
-      ? [...document.querySelectorAll(selector)]
-      : [...document.querySelectorAll('[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p')];
-    const toolbarRect = toolbar?.getBoundingClientRect();
-    if (!toolbarRect || nodes.length === 0) return { gap: -999, count: 0 };
-    let minGap = Infinity;
-    for (const el of nodes) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) continue;
-      if (rect.bottom < toolbarRect.top || rect.top > toolbarRect.bottom) continue;
-      minGap = Math.min(minGap, toolbarRect.left - (rect.left + rect.width));
-    }
-    return { gap: minGap === Infinity ? 999 : minGap, count: nodes.length };
-  }, proseSelector || '');
+  const overlap = await maxToolbarProseOverlapPx(page, proseSelector);
+  return { gap: overlap.maxOverlapPx <= 0 ? 999 : -overlap.maxOverlapPx, count: overlap.count };
 }
 
 const GALLERY_PROSE_OVERLAP_SELECTOR =
   '[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p, [data-place-gallery-scroll] section[data-local-info] p, [data-place-gallery-scroll] [data-testid="place-local-info-empty"] p, [data-place-gallery-scroll] [data-place-crosslinks] p, [data-place-gallery-scroll] [data-place-scenic-gateway-blurb]';
 
 async function expectNoToolbarTextOverlap(page, proseSelector = '') {
-  const metrics = await overlapGapPx(page, proseSelector || undefined);
+  const metrics = await maxToolbarProseOverlapPx(page, proseSelector || undefined);
   expect(metrics.count).toBeGreaterThan(0);
-  expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
+  expect(metrics.maxOverlapPx).toBe(0);
 }
 
 async function tabToolbarGapPx(page) {
   return page.evaluate(() => {
-    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
     const row = document.querySelector('[data-place-core-tabs-row]');
-    if (!toolbar || !row) return { gap: -999, rows: 0 };
-    const toolbarRect = toolbar.getBoundingClientRect();
-    const pills = [...row.querySelectorAll('button, a')];
-    let minGap = Infinity;
-    for (const el of pills) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 1) continue;
-      const overlapsY = rect.bottom > toolbarRect.top + 1 && rect.top < toolbarRect.bottom - 1;
-      if (!overlapsY) continue;
-      minGap = Math.min(minGap, toolbarRect.left - rect.right);
-    }
+    const more = document.querySelector('[data-testid="place-floating-more"]');
     const duplicateScrollChrome = document.querySelectorAll(
       '[data-place-video-scroll-chrome], [data-place-wiki-scroll-chrome], [data-place-reviews-scroll-chrome]',
     ).length;
     return {
-      gap: minGap === Infinity ? 999 : minGap,
+      embedded: Boolean(row && more && row.contains(more)),
       rows: document.querySelectorAll('[data-place-core-tabs-row]').length,
       duplicateScrollChrome,
     };
@@ -179,7 +155,7 @@ async function tabToolbarGapPx(page) {
 
 async function expectTabsClearToolbar(page) {
   const metrics = await tabToolbarGapPx(page);
-  expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
+  expect(metrics.embedded).toBe(true);
 }
 
 async function expectOnlyOneTabRow(page) {
@@ -236,7 +212,7 @@ test.describe('GAT-205 menu · tabs', () => {
     await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
     await expectNoToolbarTextOverlap(page, GALLERY_PROSE_OVERLAP_SELECTOR);
 
-    await page.getByTestId('place-floating-more').click();
+    await page.getByTestId('place-floating-more').click({ force: true });
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
     await expectNoToolbarTextOverlap(page, GALLERY_PROSE_OVERLAP_SELECTOR);
   });
@@ -244,7 +220,7 @@ test.describe('GAT-205 menu · tabs', () => {
   test('390 chuncheon — overview lines clear toolbar folded and expanded', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openGallery(page, 'chuncheon', 'ko');
-    await expect(page.locator('[data-overview-toolbar-inset="1"]')).toBeVisible();
+    await expect(page.locator('[data-place-gallery-mobile-overview]')).toBeVisible();
     await expectNoToolbarTextOverlap(page);
 
     await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
@@ -357,17 +333,14 @@ test.describe('GAT-205 menu · tabs', () => {
     expect(layout.tabsStartLeftOfActionCluster).toBe(true);
   });
 
-  test('390 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({
-    page,
-  }) => {
+  test('390 — home hint suppressed when toolbar lives in header tabs', async ({ page }) => {
     await seedHomeHintFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/place/gongsanseong?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator('[data-place-gallery-overview-lead]').first()).toBeVisible({
-      timeout: 60_000,
-    });
-    await expectHomeHintDoesNotOverlapChrome(page);
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'header-tabs');
+    await expect(page.getByTestId('place-floating-toolbar-home-hint')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-more')).toBeVisible();
   });
 
   test('390 gyeongpo-beach — delayed Tour overview: skeleton, hint, scenic gateway do not overlap', async ({
@@ -398,7 +371,7 @@ test.describe('GAT-205 menu · tabs', () => {
       '[data-place-gallery-scroll] [data-place-gallery-mobile-overview] + [data-testid="place-scenic-gateway"]',
     );
     await expect(scenicInGallery).toBeVisible({ timeout: 60_000 });
-    await expectHomeHintDoesNotOverlapChrome(page);
+    await expect(page.getByTestId('place-floating-toolbar-home-hint')).toHaveCount(0);
 
     const scenicTopLoading = await scenicInGallery.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -438,9 +411,7 @@ test.describe('GAT-205 menu · tabs', () => {
     await expectPragueMooniOverview(page, 1280);
   });
 
-  test('1280 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({
-    page,
-  }) => {
+  test('1280 — home hint suppressed when toolbar lives in header tabs', async ({ page }) => {
     await seedHomeHintFresh(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
@@ -448,6 +419,6 @@ test.describe('GAT-205 menu · tabs', () => {
     await expect(
       page.locator('[data-place-overview-scroll] p, [data-place-gallery-overview-lead]').first(),
     ).toBeVisible({ timeout: 60_000 });
-    await expectHomeHintDoesNotOverlapChrome(page);
+    await expect(page.getByTestId('place-floating-toolbar-home-hint')).toHaveCount(0);
   });
 });

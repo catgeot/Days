@@ -66,6 +66,8 @@ import { useTravelAgencyVisits } from '../../../hooks/useTravelAgencyVisits';
 import TrendingExploreChipsRow from './TrendingExploreChipsRow';
 import ExploreMonthlyPicksSection from './SearchDiscovery/ExploreMonthlyPicksSection';
 import { isExploreV2MonthlyRowVisible } from '../lib/exploreMonthlyPicks';
+import { exploreMobileScrollToTopBottomPx } from '../lib/exploreMonthlyPillMobileLayout';
+import { isGateoExploreMonthlyPickerEnabled } from '../../../shared/gateoFeatureFlags';
 
 const pickVisibleElementRect = (...refs) => {
   for (const ref of refs) {
@@ -1062,31 +1064,31 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     return null;
   };
 
-  const headerContent = (isMobileView) => (
-    <div className={`relative flex flex-col md:flex-row md:items-center gap-4 px-4 md:px-6 py-4 md:py-3 border-b border-amber-950/20 shrink-0 bg-[#1b1410]/85 backdrop-blur-md transition-all duration-300 overflow-visible z-20 ${
-      isMobileView
-        ? 'md:hidden'
-        : 'hidden md:flex md:opacity-100'
-    }`}>
-      <div className="flex items-center justify-between md:justify-start gap-4">
-        <button onClick={onClose} className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors group shrink-0">
-          <div className="w-12 h-12 md:w-9 md:h-9 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.08] group-hover:bg-white/[0.1] transition-all group-hover:scale-105 shadow-lg">
+  const headerContent = (isMobileView) => {
+    const exploreHeaderClose = (
+      <div className="flex shrink-0 items-center md:justify-start">
+        <button
+          type="button"
+          data-testid="explore-header-close"
+          onClick={onClose}
+          className="flex min-h-11 min-w-11 items-center gap-2.5 text-gray-400 transition-colors hover:text-white group md:min-h-0 md:min-w-0"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1] md:h-9 md:w-9">
             <X size={24} className="md:hidden" />
             <X size={18} className="hidden md:block" />
           </div>
           <span className="font-bold hidden md:block text-base">{t('home.explore.backHome')}</span>
         </button>
       </div>
+    );
 
-      {/* Search Bar + Guide Text */}
-      <div className="flex-1 md:max-w-3xl md:ml-auto flex flex-col">
-        {/* 드롭다운은 바깥에 두고, 입력 줄만 overflow-hidden (아니면 목록이 잘림) */}
-        <div
-          data-search-history-root="true"
-          data-search-bar-anchor="true"
-          className="relative w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
-        >
-          <form
+    const exploreSearchAnchor = (
+      <div
+        data-search-history-root="true"
+        data-search-bar-anchor="true"
+        className="relative min-w-0 w-full max-w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
+      >
+        <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSearchSubmit();
@@ -1099,9 +1101,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               if (hasChoiceCards) return;
               setIsSearchHistoryOpen((prev) => !prev);
             }}
-            className="relative flex h-12 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10"
+            className="relative flex h-11 min-h-11 max-h-11 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-none"
           >
-            <Search size={20} className="ml-4 shrink-0 text-gray-300 md:ml-3 md:h-[18px] md:w-[18px]" />
+            <Search size={20} className="ml-3 shrink-0 text-gray-300 md:ml-3 md:h-[18px] md:w-[18px]" />
             <input
               ref={inputRef}
               type="text"
@@ -1123,7 +1125,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 setIsSearchHistoryOpen(true);
               }}
               placeholder={t('home.explore.searchPlaceholder')}
-              className="h-full w-full bg-transparent px-4 text-[16px] font-medium text-white outline-none placeholder-gray-500 md:px-3 md:text-base"
+              className="min-w-0 h-full w-full flex-1 bg-transparent px-3 text-[16px] font-medium text-white outline-none placeholder-gray-500 md:px-3 md:text-base"
             />
             {query && (
               <button
@@ -1145,8 +1147,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               </button>
             )}
           </form>
-        </div>
-        {/* 드롭다운·선택 카드가 열린 동안 안내문은 숨겨 한 화면에 정보가 겹치지 않게 함 */}
+      </div>
+    );
+
+    const exploreBelowSearch = (
+      <>
         {searchSubmitError && (
           <div className="px-1 pt-1.5" role="alert">
             <p className="text-xs md:text-sm text-red-300/90 leading-relaxed">
@@ -1166,7 +1171,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           </div>
         )}
         {!showSearchDropdown && !activeQuickSection && !hasChoiceCards && !searchSubmitError && (
-          <p className="text-xs md:text-sm text-blue-200/80 px-1 pt-1.5 leading-relaxed">
+          <p className="min-w-0 max-w-full break-words px-1 pt-1.5 text-xs leading-relaxed text-blue-200/80 md:text-sm">
             {searchGuideText}
           </p>
         )}
@@ -1175,9 +1180,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         <div
             data-quick-menu-root="true"
             ref={isMobileView ? quickMenuRowRefMobile : quickMenuRowRefPc}
-            className="relative mt-2 px-1"
+            className="relative mt-2 min-w-0 w-full max-w-full px-1"
           >
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
               <SearchResultPressButton
                 pressPayload="agencies"
                 data-search-quick-chip="agencies"
@@ -1259,14 +1264,43 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             onSpotSelect={handleSpotSelect}
           />
         )}
+      </>
+    );
+
+    return (
+      <div
+        data-testid={isMobileView ? 'explore-header-mobile' : 'explore-header-desktop'}
+        className={`relative z-20 shrink-0 overflow-x-hidden border-b border-amber-950/20 bg-[#1b1410]/85 px-4 py-3 backdrop-blur-md transition-all duration-300 md:px-6 ${
+          isMobileView
+            ? 'flex min-w-0 flex-col gap-2 md:hidden'
+            : 'hidden min-w-0 flex-row items-center gap-4 md:flex md:opacity-100'
+        }`}
+      >
+        {isMobileView ? (
+          <>
+            <div className="flex w-full min-w-0 flex-row items-center gap-2">
+              {exploreHeaderClose}
+              <div className="min-w-0 flex-1">{exploreSearchAnchor}</div>
+            </div>
+            <div className="flex min-w-0 w-full flex-col">{exploreBelowSearch}</div>
+          </>
+        ) : (
+          <>
+            {exploreHeaderClose}
+            <div className="ml-auto flex min-w-0 max-w-3xl flex-1 flex-col">
+              {exploreSearchAnchor}
+              {exploreBelowSearch}
+            </div>
+          </>
+        )}
       </div>
-    </div>
-  );
+    );
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 z-[200] flex flex-col bg-[#1b1410]/95 backdrop-blur-3xl overflow-hidden md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
+    <div className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
       {/* 글로벌 스크롤바 상시 노출을 위한 인라인 스타일 */}
       <style dangerouslySetInnerHTML={{__html: `
         .custom-scrollbar::-webkit-scrollbar { display: none; }
@@ -1403,7 +1437,14 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             type="button"
             data-testid="explore-scroll-to-top"
             onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-            className={`fixed bottom-6 left-6 right-auto md:bottom-10 md:left-auto md:right-10 w-12 h-12 md:w-14 md:h-14 bg-blue-600 hover:bg-blue-500 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.3)] text-white transition-all duration-300 hover:-translate-y-1 z-50 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+            style={
+              isGateoExploreMonthlyPickerEnabled()
+                ? {
+                    '--explore-scroll-top-bottom-mobile': `${exploreMobileScrollToTopBottomPx()}px`,
+                  }
+                : undefined
+            }
+            className={`fixed bottom-6 right-6 left-auto z-50 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-blue-500 max-md:[bottom:var(--explore-scroll-top-bottom-mobile,1.5rem)] md:bottom-10 md:right-10 md:h-14 md:w-14 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
             aria-label={t('home.explore.scrollTop')}
           >
             <ArrowUp size={24} />
