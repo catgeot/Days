@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
@@ -8,6 +8,28 @@ import {
   resolveGalleryOverviewLocaleNotices,
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
+import { placeGalleryMobileToolbarInsetClass } from '../common/placeGalleryRowChrome.js';
+
+function PlaceGalleryOverviewHydrationSkeleton() {
+  return (
+    <div
+      data-testid="place-gallery-overview-skeleton"
+      data-place-gallery-overview-skeleton=""
+      aria-busy="true"
+      aria-label="개요 불러오는 중"
+      className="space-y-3 py-0.5"
+    >
+      {[100, 92, 84, 68].map((widthPct, index) => (
+        <div
+          key={`sk-${widthPct}-${index}`}
+          className="h-4 rounded-md bg-white/10 animate-pulse"
+          style={{ width: `${widthPct}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
  */
@@ -18,6 +40,7 @@ export default function PlaceGalleryMobileOverviewCard({
   curationOverview,
   fixedOverview,
   showDescriptionInKoreanLabel = false,
+  overviewHydrationPending = false,
 }) {
   const { t } = useTranslation();
   const notices = resolveGalleryOverviewLocaleNotices({
@@ -33,11 +56,42 @@ export default function PlaceGalleryMobileOverviewCard({
     fixedOverview,
   });
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
+  const toolbarInsetClass = placeGalleryMobileToolbarInsetClass();
+  const toolbarInset = Boolean(toolbarInsetClass);
+  const bodySlotRef = useRef(null);
+  const pendingBodyHeightRef = useRef(0);
+  const [bodySlotHoldPx, setBodySlotHoldPx] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = bodySlotRef.current;
+    if (!el) return undefined;
+    const showingPending = overviewHydrationPending && !fixedOverview;
+    if (showingPending) {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height > 0) pendingBodyHeightRef.current = Math.max(pendingBodyHeightRef.current, height);
+      return undefined;
+    }
+    if (fixedOverview && pendingBodyHeightRef.current > 0) {
+      const natural = Math.ceil(el.getBoundingClientRect().height);
+      const hold = Math.max(pendingBodyHeightRef.current, natural);
+      pendingBodyHeightRef.current = 0;
+      setBodySlotHoldPx(hold);
+      return undefined;
+    }
+    if (!overviewHydrationPending && !fixedOverview) {
+      pendingBodyHeightRef.current = 0;
+      setBodySlotHoldPx(0);
+    }
+    return undefined;
+  }, [overviewHydrationPending, fixedOverview]);
+
   return (
     <div
+      data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
-      }`}
+      } ${toolbarInsetClass}`}
+      data-place-gallery-overview-pending={overviewHydrationPending && !fixedOverview ? '1' : '0'}
     >
       <PlaceMonthlyReasonBox location={location} />
       <PlaceGalleryLocaleNoticeChips
@@ -57,8 +111,19 @@ export default function PlaceGalleryMobileOverviewCard({
           {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
         </div>
       )}
-      {fixedOverview ? (
-        <PlaceOverviewProse text={fixedOverview} variant="mobile" />
+      {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
+        <div
+          ref={bodySlotRef}
+          style={bodySlotHoldPx > 0 ? { minHeight: `${bodySlotHoldPx}px` } : undefined}
+          data-place-gallery-overview-body-slot=""
+        >
+          {overviewHydrationPending && !fixedOverview ? (
+            <PlaceGalleryOverviewHydrationSkeleton />
+          ) : null}
+          {fixedOverview ? (
+            <PlaceOverviewProse text={fixedOverview} variant="mobile" />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

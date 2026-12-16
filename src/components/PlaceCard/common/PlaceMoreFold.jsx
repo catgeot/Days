@@ -102,7 +102,7 @@ export default function PlaceMoreFold({
 const MODE_LINKS = [
   ['WIKI', '여행 스케치'],
   ['VIDEO', '유튜브 영상'],
-  ['REVIEWS', '리뷰 전체'],
+  ['REVIEWS', '리뷰'],
 ];
 
 export function PlaceOnepageModeLinks({ setMediaMode }) {

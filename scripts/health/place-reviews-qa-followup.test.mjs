@@ -23,7 +23,8 @@ test('PlaceMobileSecondaryNav exposes reviews tab as Link href', () => {
     join(root, 'src/components/PlaceCard/common/PlaceMobileSecondaryNav.jsx'),
     'utf8',
   );
-  assert.match(src, /to=\{reviewsHref\}/);
+  assert.match(src, /reviewsHref && galleryHref/);
+  assert.match(src, /to=\{mediaMode === 'REVIEWS' \? galleryHref : reviewsHref\}/);
   assert.match(src, /\/reviews/);
 });
 

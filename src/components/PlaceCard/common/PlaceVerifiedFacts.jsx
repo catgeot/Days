@@ -59,6 +59,7 @@ import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
 import {
   PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS,
   PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS,
+  placeGalleryMobileToolbarInsetClass,
 } from './placeGalleryRowChrome.js';
 
 function usePlaceGallerySectionOpen(sectionId, placeKey, defaultOpen = false) {
@@ -452,7 +453,7 @@ function shellClass(light) {
 }
 
 function galleryFactsSectionClass() {
-  return 'mb-5';
+  return `mb-5 ${placeGalleryMobileToolbarInsetClass()}`.trim();
 }
 
 const sectionToggleBtnClass = (light) => (light

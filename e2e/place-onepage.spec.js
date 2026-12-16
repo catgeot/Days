@@ -144,9 +144,7 @@ test.describe('place onepage', () => {
     await expect(card).toBeVisible({ timeout: 60_000 });
     await expect(card).toContainText('GATEO 기행문');
     await expect(card).toContainText('이구아수 물안개');
-    const fold = page.getByTestId('place-more-fold');
-    await expect(fold).toHaveAttribute('data-place-more-fold', 'closed');
-    await expect(fold.locator('[data-place-travelogue-card]')).toHaveCount(0);
+    await expect(page.getByTestId('place-more-fold')).toHaveCount(0);
   });
 
   test('prague editorial with place_slug and null place_id stays visible beside newer visit rows', async ({ page }) => {
