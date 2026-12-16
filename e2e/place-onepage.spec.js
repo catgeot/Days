@@ -395,9 +395,10 @@ test.describe('place onepage', () => {
     await page.goto('/place/iguazu-falls/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible({ timeout: 60_000 });
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
-    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
-    await expect(page.getByTestId('place-floating-share')).toBeVisible();
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'header-tabs');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', 'true');
+    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-share')).toHaveCount(0);
     await expect(page.getByTestId('place-booking-shortcut')).toBeVisible();
   });
 

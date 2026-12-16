@@ -27,6 +27,7 @@ import {
   isGateoPlaceWorldEventsTabEnabled,
 } from '../../../shared/gateoFeatureFlags';
 import PlaceFloatingToolbar from '../common/PlaceFloatingToolbar';
+import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import { isPlacePlannerEligible } from '../../../shared/place/placePlannerEligibility.js';
 import { usePlaceTabView } from '../../../shared/analytics/placeTabView.js';
 
@@ -251,11 +252,13 @@ const PlaceCardExpanded = React.memo(({ location, isBookmarked, onClose, onOpenM
   usePlaceTabView(location, mediaMode);
 
   const floatingToolbarOn = isGateoFloatingToolbarEnabled();
+  const { enabled: onepageEnabled } = usePlaceOnepageLayout();
   const showFloatingToolbar =
     floatingToolbarOn &&
     !galleryData.selectedImg &&
     !isFullScreen &&
-    !isMooniChatOpen;
+    !isMooniChatOpen &&
+    (!onepageEnabled || mediaMode === 'PLANNER');
 
   const handleGoHome = useCallback(() => {
     if (onGoHome) {
