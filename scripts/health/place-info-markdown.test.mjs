@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import PlaceInfoMarkdown from '../../src/components/PlaceCard/common/PlaceInfoMarkdown.jsx';
+import { parseSmartLinks } from '../../src/components/PlaceCard/common/CopyableText.jsx';
 import { WORLD_EVENTS_FACTS_TONE } from '../../src/components/PlaceCard/common/placeWorldEventsTone.js';
 import {
   buildStayRegionSearchUrl,
@@ -127,6 +128,24 @@ test('one-page surfaces and both renderers use the shared prose', () => {
   assert.match(panel, /tone="facts"/);
   assert.match(facts, /PlaceInfoMarkdown/);
   assert.match(facts, /placeInfoNeedsStructure/);
+  assert.match(facts, /parseSmartLinks/);
+  assert.match(facts, /slot\.id === 'stay-area' \? 'search' : 'smart'/);
   assert.match(planner, /PlaceInfoMarkdown/);
   assert.match(planner, /stayMode=\{type === 'accommodation' \? 'search' : 'smart'\}/);
+});
+
+test('SID smart link is not a Sydney place link', () => {
+  const html = renderToStaticMarkup(createElement(PlaceInfoMarkdown, {
+    text: '[@아밀카르 카브랄 국제공항(SID)@]\n살 (SID) 공항 도착\n[ESTA](https://esta.cbp.dhs.gov/)',
+    tone: 'dark',
+    stayMode: 'smart',
+    location: { slug: 'cape-verde', name: '카보베르데' },
+    renderSmartText: (value) => parseSmartLinks(value, '카보베르데', 'airport'),
+  }));
+  assert.match(html, /아밀카르 카브랄 국제공항\(SID\)/);
+  assert.match(html, /살 \(SID\) 공항 도착/);
+  assert.doesNotMatch(html, /시드니|\/place\/sydney/i);
+  assert.match(html, /href="https:\/\/esta\.cbp\.dhs\.gov\/"/);
+  assert.match(html, /target="_blank"/);
+  assert.doesNotMatch(html, /\[@/);
 });

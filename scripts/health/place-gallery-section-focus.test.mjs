@@ -38,13 +38,18 @@ test('review flash is in-memory and consumed once', () => {
   );
 });
 
-test('gallery facts stay expanded; review cards skip stories collapse', () => {
+test('gallery local-info lists every topic collapsed and expands one topic', () => {
   const factsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVerifiedFacts.jsx'), 'utf8');
   const cardsUi = readFileSync(join(root, 'src/components/PlaceCard/common/PlaceVisitStoryCards.jsx'), 'utf8');
   assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.FACTS[\s\S]*?\btrue\b/s);
   assert.match(factsUi, /PlaceFactsSectionHeader/);
   assert.equal(factsUi.includes('defaultSectionOpen'), false);
-  assert.match(factsUi, /data-local-info-open="true"/);
+  assert.match(factsUi, /data-local-info-open=\{open \? 'true' : 'false'\}/);
+  assert.match(factsUi, /aria-expanded=\{open\}/);
+  assert.match(factsUi, /nextLocalInfoOpenId/);
+  assert.doesNotMatch(factsUi, /summarizeLocalInfoLine/);
+  assert.doesNotMatch(factsUi, /data-local-info-summary/);
+  assert.doesNotMatch(factsUi, /data-local-info-open="true"/);
   assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.STORIES[\s\S]*cardsOn/s);
   assert.match(factsUi, /routeLocation\.pathname/);
   assert.match(factsUi, /id=\{PLACE_GALLERY_SECTION\.FACTS\}/);

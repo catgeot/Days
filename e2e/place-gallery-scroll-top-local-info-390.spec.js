@@ -36,6 +36,9 @@ async function openKhaoLakSafetyExpanded(page, lang) {
 
   const safety = page.locator('[data-local-info-row="safety"]:visible');
   await expect(safety).toBeVisible({ timeout: 30_000 });
+  if ((await safety.getAttribute('data-local-info-open')) !== 'true') {
+    await safety.locator('button').first().click();
+  }
   await expect(safety).toHaveAttribute('data-local-info-open', 'true');
   await expect(safety.locator('[data-fact-value]:visible')).toBeVisible({ timeout: 15_000 });
   return safety;
