@@ -3,6 +3,7 @@ import { peekCachedPlaceChatIntroEn } from './placeChatIntroDisplay.js';
 import { isPlaceIntroLocked } from './placeIntroProtection.js';
 import { isGateoPlaceIntroOverSsotEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { PLACE_SEO_EN_OVERRIDES } from '../../../data/placeSeoEnOverrides.js';
+import { PLACE_SEO_KO_TAB_OVERRIDES } from '../../../data/placeSeoKoTabOverrides.js';
 import { hubAttractionOverview } from '../../../data/hubAttractionOverviews.js';
 import {
   getPlaceSearchQuerySuffixes,
@@ -62,7 +63,26 @@ function buildSyntheticPlaceDescEn(location) {
  * External search — tab-aware page title (before "| GATEO").
  * Matches queries like 「푸켓 여행」「푸켓 갤러리」「Phuket travel photos」.
  */
+function getPlaceKoTabSeoOverride(slug, tabKey) {
+  const key = String(slug || '').trim();
+  if (!key) return null;
+  return PLACE_SEO_KO_TAB_OVERRIDES[key]?.[tabKey] || null;
+}
+
+function applyKoTabDescriptionPrefix(description, prefix) {
+  const body = String(description || '').trim();
+  const lead = String(prefix || '').trim();
+  if (!body || !lead) return body;
+  if (body.startsWith(lead)) return body;
+  return `${lead} ${body}`;
+}
+
 export function getPlaceTabSeoTitle(location, locale, tabKey) {
+  const slug = String(location?.slug || '').trim();
+  if (locale === 'ko') {
+    const overrideTitle = getPlaceKoTabSeoOverride(slug, tabKey)?.title;
+    if (overrideTitle) return overrideTitle.trim();
+  }
   const koName = getLocalizedPlaceName(location, 'ko') || location?.name || '';
   const enName = getLocalizedPlaceName(location, 'en') || location?.name_en || koName;
   const localizedLocation = { ...location, name: koName, name_en: enName };
@@ -179,6 +199,11 @@ export function getLocalizedPlaceKeywords(location, locale = 'ko') {
  * Tab-aware meta description — photo/video queries get search-friendly lead-ins.
  */
 export function getPlaceTabSeoDescription(location, locale, tabKey, t) {
+  const slug = String(location?.slug || '').trim();
+  const koDescPrefix =
+    locale === 'ko' ? getPlaceKoTabSeoOverride(slug, tabKey)?.descriptionPrefix : '';
+  const finishDesc = (desc) => applyKoTabDescriptionPrefix(desc, koDescPrefix);
+
   const name = getLocalizedPlaceName(location, locale) || t('place.fallback.destination');
   let richDesc = getLocalizedPlaceDesc(location, locale);
   const metaSyntheticEn =
@@ -203,24 +228,25 @@ export function getPlaceTabSeoDescription(location, locale, tabKey, t) {
         const routeSnippet = getPlaceFlightRouteSeoDescSnippet(location, locale);
         if (routeSnippet) desc = `${routeSnippet} ${desc}`;
       }
-      return desc;
+      return finishDesc(desc);
     }
     if (tabKey === 'planner') {
       const routeSnippet = getPlaceFlightRouteSeoDescSnippet(location, locale);
-      if (routeSnippet) return `${routeSnippet} ${richDesc}`;
+      if (routeSnippet) return finishDesc(`${routeSnippet} ${richDesc}`);
     }
-    return richDesc;
+    return finishDesc(richDesc);
   }
 
   if (tabKey === 'planner') {
     const routeSnippet = getPlaceFlightRouteSeoDescSnippet(location, locale);
     if (routeSnippet) {
       const fallback = t(`place.tab.${tabKey}.desc`, { name });
-      return `${routeSnippet} ${fallback}`;
+      return finishDesc(`${routeSnippet} ${fallback}`);
     }
   }
 
-  return t(`place.tab.${tabKey}.desc`, { name });
+  const fallback = t(`place.tab.${tabKey}.desc`, { name });
+  return finishDesc(fallback);
 }
 
 export function getPlaceTabSeoKeywords(location, locale, tabKey) {
