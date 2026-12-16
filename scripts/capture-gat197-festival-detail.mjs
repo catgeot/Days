@@ -117,8 +117,45 @@ async function galleryPosterCaptures(page, sheet, prefix) {
   return posterShots;
 }
 
+async function capturePlacePrague(page, prefix) {
+  await page.goto(`${baseUrl}/place/prague?lang=ko`, { waitUntil: 'domcontentloaded' });
+  await dismissHints(page);
+  const gallery = page.locator('[data-local-info="gallery"]');
+  await gallery.waitFor({ state: 'visible', timeout: 120_000 });
+  await gallery.scrollIntoViewIfNeeded({ timeout: 60_000 });
+  const metrics = await page.evaluate(() => {
+    const root = document.querySelector('[data-local-info="gallery"]');
+    const rows = root?.querySelectorAll('[data-local-info-row]') ?? [];
+    const openRows = [...rows].filter((el) => el.getAttribute('data-local-info-open') === 'true');
+    return {
+      sectionToggleLabels: root?.querySelectorAll('[data-section-toggle-label]').length ?? 0,
+      topicRows: rows.length,
+      openTopicRows: openRows.length,
+      topicRowButtons: root?.querySelectorAll('[data-local-info-row] button').length ?? 0,
+    };
+  });
+  await shot(page, `${prefix}-place-prague-local-info.png`);
+  return metrics;
+}
+
+async function captureExplore(page, prefix) {
+  await page.goto(`${baseUrl}/explore?lang=ko`, { waitUntil: 'domcontentloaded' });
+  await dismissHints(page);
+  await page.locator('.modal-scroll-area').first().waitFor({ state: 'visible', timeout: 90_000 });
+  const metrics = await page.evaluate(() => ({
+    continentToggleButtons: [...document.querySelectorAll('button')].filter((b) =>
+      /대륙별|테마별|By region|By theme/i.test(b.textContent || ''),
+    ).length,
+    themeChipRoot: Boolean(document.querySelector('[data-explore-theme-chips]')),
+    monthlySection: Boolean(document.querySelector('[data-testid="explore-v2-monthly-section"]')),
+  }));
+  await shot(page, `${prefix}-explore-header.png`);
+  return metrics;
+}
+
 /** @type {Record<string, unknown>} */
-const report = { baseUrl, captures: [] };
+const report = { baseUrl, captures: [], placeExplore: [] };
+const phase = process.env.GAT197_PHASE || 'after';
 
 for (const vp of viewports) {
   const browser = await chromium.launch({ headless: true });
@@ -131,6 +168,11 @@ for (const vp of viewports) {
     ignoreHTTPSErrors: true,
   });
   const page = await context.newPage();
+  const pePrefix = phase === 'before' ? `before-${vp.tag}` : `after-${vp.tag}`;
+  const prague = await capturePlacePrague(page, pePrefix);
+  const explore = await captureExplore(page, pePrefix);
+  report.placeExplore.push({ viewport: vp.tag, phase, prague, explore });
+
   for (const fest of festivals) {
     const sheet = await openFestival(page, fest.id);
     const prefix = `${fest.slug}-after-${vp.tag}`;

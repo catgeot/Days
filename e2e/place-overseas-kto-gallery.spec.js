@@ -19,18 +19,12 @@ async function waitGalleryReady(page) {
   await expect(marker).toBeVisible({ timeout: 120_000 });
 }
 
-async function assertSectionToggle(page) {
+async function assertLocalInfoExpanded(page) {
   const localInfo = page.locator('[data-local-info="gallery"]:visible').first();
   await expect(localInfo).toBeVisible({ timeout: 60_000 });
-  const headerBtn = localInfo.getByRole('button', { name: /현지 정보/ }).first();
-  await expect(headerBtn).toBeVisible();
-  await expect(headerBtn).toHaveAttribute('aria-expanded', 'false');
-  await expect(localInfo.locator('[data-section-toggle-label]')).toContainText(/접기|펼치기/);
-  await expect(page.locator('[data-local-info-row]:visible')).toHaveCount(0);
-  await headerBtn.click();
-  await expect(headerBtn).toHaveAttribute('aria-expanded', 'true');
-  await headerBtn.click();
-  await expect(headerBtn).toHaveAttribute('aria-expanded', 'false');
+  await expect(localInfo.getByRole('heading', { name: /현지 정보/ })).toBeVisible();
+  await expect(localInfo.locator('[data-section-toggle-label]')).toHaveCount(0);
+  await expect(page.locator('[data-local-info-row]:visible').first()).toBeVisible();
 }
 
 async function clipShot(page, fileName) {
@@ -52,7 +46,7 @@ test.describe('place overseas gallery — no KTO @390', () => {
       await page.goto(place.path);
       await waitGalleryReady(page);
       if (place.label === 'cairo') {
-        await assertSectionToggle(page);
+        await assertLocalInfoExpanded(page);
       }
       await expect(page.getByText('사진: 한국관광공사')).toHaveCount(0);
       await clipShot(page, `place-${place.label}-kto-fix-390.png`);
@@ -72,7 +66,7 @@ test.describe('place overseas gallery — desktop header toggle @1280', () => {
   test('cairo — section header toggle', async ({ page }) => {
     await page.goto('/place/cairo?lang=ko');
     await waitGalleryReady(page);
-    await assertSectionToggle(page);
+    await assertLocalInfoExpanded(page);
     await clipShot(page, 'place-cairo-section-header-1280.png');
   });
 

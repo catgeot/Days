@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
-import { Search, X, Compass, Globe2, Layers, Map, ArrowUp, Users, Palmtree, Waves, Landmark } from 'lucide-react';
+import { Search, X, Compass, Globe2, Layers, ArrowUp, Users, Palmtree, Waves, Landmark } from 'lucide-react';
 import { TRAVEL_SPOTS } from '../data/travelSpots';
 import { TRIPLINK_PACKAGES, TRIPLINK_PACKAGES_ENABLED } from '../data/tripLinkPackages';
 import { MRT_PACKAGE_THEME_TARGETS } from '../data/mrtPackageThemeLinks';
@@ -96,7 +96,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const location = useLocation();
 
   const [query, setQuery] = useState(initialQuery);
-  const [filterMode, setFilterMode] = useState('theme');
   const [selectedContinent, setSelectedContinent] = useState('all');
   const [selectedTheme, setSelectedTheme] = useState('all');
   const [selectedSubGroup, setSelectedSubGroup] = useState(null);
@@ -145,7 +144,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         const isTheme = THEMES.some(t => t.id === primaryParam);
 
         if (isContinent) {
-          setFilterMode('continent');
           setSelectedContinent(primaryParam);
           setSelectedTheme('all');
           if (secondaryParam && THEMES.some(t => t.id === secondaryParam)) {
@@ -154,7 +152,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             setSelectedSubGroup(null);
           }
         } else if (isTheme) {
-          setFilterMode('theme');
           setSelectedTheme(primaryParam);
           setSelectedContinent('all');
           if (secondaryParam && CONTINENTS.some(c => c.id === secondaryParam)) {
@@ -261,7 +258,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       exploreRestorePendingRef.current = false;
       suppressSearchHistoryRef.current = false;
       document.body.style.overflow = '';
-      setFilterMode('theme');
       setSelectedContinent('all');
       setSelectedTheme('all');
       setSelectedSubGroup(null);
@@ -475,12 +471,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       window.visualViewport?.removeEventListener('scroll', updateLayout);
     };
   }, [isOpen, isSearchHistoryOpen, activeQuickSection, recentSearches.length, recentVisitedDestinations.length, keywordVisitHistory.length, isSearching, query, showSearchDropdown, hybridSuggestions.length]);
-
-  const handleFilterModeChange = (mode) => {
-    setFilterMode(mode);
-    navigate('/explore'); // 필터 모드를 바꾸면 일단 전체보기로 초기화
-    if (scrollContainerRef.current) scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   const handleContinentSelect = (id) => {
     if (id === 'all') {
@@ -717,9 +707,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       );
       return [...result].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     } else {
-      if (filterMode === 'continent' && selectedContinent !== 'all') {
+      if (selectedContinent !== 'all') {
         result = result.filter(spot => spot.continent === selectedContinent);
-      } else if (filterMode === 'theme' && selectedTheme !== 'all') {
+      } else if (selectedTheme !== 'all') {
         if (selectedTheme === 'island') {
           result = result.filter(isIslandExploreSpot);
         } else {
@@ -728,7 +718,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       }
       return [...result].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     }
-  }, [query, filterMode, selectedContinent, selectedTheme, isSearching]);
+  }, [query, selectedContinent, selectedTheme, isSearching]);
 
   const visitedGridSpots = useMemo(
     () =>
@@ -818,7 +808,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const filterGroups = useMemo(() => {
     if (isSearching || isCurationMode) return null;
 
-    if (filterMode === 'continent' && selectedContinent !== 'all') {
+    if (selectedContinent !== 'all') {
       return THEMES.filter(tItem => tItem.id !== 'all').map(tItem => ({
         id: tItem.id,
         label: localizedExploreThemeLabel(t, tItem.id, tItem.label),
@@ -828,7 +818,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         )
       })).filter(g => g.spots.length > 0);
     }
-    if (filterMode === 'theme' && selectedTheme !== 'all') {
+    if (selectedTheme !== 'all') {
       return CONTINENTS.filter(c => c.id !== 'all').map(c => ({
         id: c.id,
         label: localizedExploreContinentLabel(t, c.id, c.label),
@@ -837,7 +827,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       })).filter(g => g.spots.length > 0);
     }
     return null;
-  }, [isSearching, isCurationMode, filterMode, selectedContinent, selectedTheme, filteredSpots, t]);
+  }, [isSearching, isCurationMode, selectedContinent, selectedTheme, filteredSpots, t]);
 
   // 서브그룹 자동 선택 (전체보기 제거로 인한 로직)
   useEffect(() => {
@@ -845,7 +835,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       if (!selectedSubGroup || !filterGroups.find(g => g.id === selectedSubGroup)) {
         // 모달을 열거나 탭을 변경했을 때, URL 파라미터가 없으면 첫번째 그룹의 id로 자동 리다이렉트
         const firstGroupId = filterGroups[0].id;
-        const currentPrimary = filterMode === 'continent' ? selectedContinent : selectedTheme;
+        const currentPrimary = selectedContinent !== 'all' ? selectedContinent : selectedTheme;
         if (currentPrimary !== 'all') {
            navigate(`/explore/${currentPrimary}/${firstGroupId}`, { replace: true });
         }
@@ -854,10 +844,10 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       // 큐레이션 모드나 검색 모드일 때는 서브그룹 선택 해제
       if (selectedSubGroup !== null) setSelectedSubGroup(null);
     }
-  }, [filterGroups, selectedSubGroup, filterMode, selectedContinent, selectedTheme, navigate]);
+  }, [filterGroups, selectedSubGroup, selectedContinent, selectedTheme, navigate]);
 
   const handleSubGroupSelect = (id) => {
-    const currentPrimary = filterMode === 'continent' ? selectedContinent : selectedTheme;
+    const currentPrimary = selectedContinent !== 'all' ? selectedContinent : selectedTheme;
     navigate(`/explore/${currentPrimary}/${id}`);
   };
 
@@ -1000,7 +990,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             packageCtaLabel={packageCta.family}
             delayClass="animation-delay-100"
             onSelectSpot={handleSpotSelect}
-            onMoreClick={() => handleFilterModeChange('continent')}
+            onMoreClick={() => handleContinentSelect('asia')}
           />
           <CurationSection
             title={t('home.explore.curation.japanTitle')}
@@ -1011,7 +1001,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             packageCtaLabel={packageCta.japan}
             delayClass="animation-delay-150"
             onSelectSpot={handleSpotSelect}
-            onMoreClick={() => handleFilterModeChange('continent')}
+            onMoreClick={() => handleContinentSelect('asia')}
           />
           <CurationSection
             title={t('home.explore.curation.longhaulTitle')}
@@ -1078,7 +1068,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         ? 'md:hidden'
         : 'hidden md:flex md:opacity-100'
     }`}>
-      {/* 상단 닫기(홈으로) 및 모바일용 필터 토글 */}
       <div className="flex items-center justify-between md:justify-start gap-4">
         <button onClick={onClose} className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors group shrink-0">
           <div className="w-12 h-12 md:w-9 md:h-9 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.08] group-hover:bg-white/[0.1] transition-all group-hover:scale-105 shadow-lg">
@@ -1087,51 +1076,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           </div>
           <span className="font-bold hidden md:block text-base">{t('home.explore.backHome')}</span>
         </button>
-
-        {/* 모바일 전용: 필터 토글 탭 */}
-        {isMobileView && !isSearching && (
-          <div className="md:hidden flex bg-white/[0.03] p-1 rounded-xl border border-white/[0.08]">
-            <button
-              onClick={() => handleFilterModeChange('theme')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all ${
-                filterMode === 'theme' ? 'bg-purple-600/20 text-purple-400 shadow-[0_0_15px_rgba(147,51,234,0.15)]' : 'text-gray-500'
-              }`}
-            >
-              <Layers size={14} /> {t('home.explore.filterTheme')}
-            </button>
-            <button
-              onClick={() => handleFilterModeChange('continent')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all ${
-                filterMode === 'continent' ? 'bg-blue-600/20 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.15)]' : 'text-gray-500'
-              }`}
-            >
-              <Map size={14} /> {t('home.explore.filterContinent')}
-            </button>
-          </div>
-        )}
       </div>
-
-      {/* PC 전용: 필터 토글 탭 */}
-      {!isMobileView && !isSearching && (
-        <div className="hidden md:flex bg-white/[0.03] p-1 rounded-xl border border-white/[0.08] ml-2 shrink-0">
-          <button
-            onClick={() => handleFilterModeChange('theme')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${
-              filterMode === 'theme' ? 'bg-purple-600/20 text-purple-400 shadow-[0_0_15px_rgba(147,51,234,0.15)]' : 'text-gray-500 hover:text-gray-300'
-            }`}
-          >
-            <Layers size={14} /> {t('home.explore.filterThemePc')}
-          </button>
-          <button
-            onClick={() => handleFilterModeChange('continent')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${
-              filterMode === 'continent' ? 'bg-blue-600/20 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.15)]' : 'text-gray-500 hover:text-gray-300'
-            }`}
-          >
-            <Map size={14} /> {t('home.explore.filterContinentPc')}
-          </button>
-        </div>
-      )}
 
       {/* Search Bar + Guide Text */}
       <div className="flex-1 md:max-w-3xl md:ml-auto flex flex-col">
@@ -1396,52 +1341,31 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             {!isSearching && (
               <div className="-mx-4 px-4 md:mx-0 md:px-0 pb-4 mb-6 md:mb-8 border-b border-white/[0.05] md:border-white/[0.08]">
 
-                <div className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0">
-                  {filterMode === 'continent' ? (
-                    CONTINENTS.map((cont) => {
-                      const Icon = cont.icon;
-                      return (
-                        <button
-                          key={cont.id}
-                          onClick={() => handleContinentSelect(cont.id)}
-                          className={`flex items-center gap-1.5 px-4 py-2 md:px-5 md:py-3 rounded-2xl whitespace-nowrap text-xs md:text-base transition-all border shrink-0 ${
-                            selectedContinent === cont.id
-                              ? 'bg-white/10 text-white border-white/20 font-bold'
-                              : 'bg-white/[0.02] text-gray-300 border-white/[0.15] hover:bg-white/[0.08] hover:text-white'
-                          }`}
-                        >
-                          <Icon size={14} className={selectedContinent === cont.id ? 'text-white' : 'text-gray-400'} />
-                          {localizedExploreContinentLabel(t, cont.id, cont.label)}
-                        </button>
-                      )
-                    })
-                  ) : (
-                    THEMES.map((theme) => {
-                      const Icon = theme.icon;
-                      const themeColors = CATEGORY_COLORS[theme.id];
-                      const isSelected = selectedTheme === theme.id;
+                <div className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0" data-explore-theme-chips="">
+                  {THEMES.map((theme) => {
+                    const Icon = theme.icon;
+                    const themeColors = CATEGORY_COLORS[theme.id];
+                    const isSelected = selectedTheme === theme.id;
 
-                      // 선택된 버튼: 카테고리별 고유 색상 적용
-                      const selectedStyle = themeColors
-                        ? themeColors
-                        : 'bg-white/10 text-white border-white/20';
+                    const selectedStyle = themeColors
+                      ? themeColors
+                      : 'bg-white/10 text-white border-white/20';
 
-                      return (
-                        <button
-                          key={theme.id}
-                          onClick={() => handleThemeSelect(theme.id)}
-                          className={`flex items-center gap-1.5 px-4 py-2 md:px-5 md:py-3 rounded-2xl whitespace-nowrap text-xs md:text-base transition-all border shrink-0 ${
-                            isSelected
-                              ? `${selectedStyle} font-bold`
-                              : 'bg-white/[0.02] text-gray-300 border-white/[0.15] hover:bg-white/[0.08] hover:text-white'
-                          }`}
-                        >
-                          <Icon size={14} className={isSelected && themeColors ? '' : isSelected ? 'text-white' : 'text-gray-400'} />
-                          {localizedExploreThemeLabel(t, theme.id, theme.label)}
-                        </button>
-                      )
-                    })
-                  )}
+                    return (
+                      <button
+                        key={theme.id}
+                        onClick={() => handleThemeSelect(theme.id)}
+                        className={`flex items-center gap-1.5 px-4 py-2 md:px-5 md:py-3 rounded-2xl whitespace-nowrap text-xs md:text-base transition-all border shrink-0 ${
+                          isSelected
+                            ? `${selectedStyle} font-bold`
+                            : 'bg-white/[0.02] text-gray-300 border-white/[0.15] hover:bg-white/[0.08] hover:text-white'
+                        }`}
+                      >
+                        <Icon size={14} className={isSelected && themeColors ? '' : isSelected ? 'text-white' : 'text-gray-400'} />
+                        {localizedExploreThemeLabel(t, theme.id, theme.label)}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* 모바일 전용 3열 탭: 세부 카테고리 (가장 눈에 띄는 화려한 메인 버튼 스타일로 부각) */}
