@@ -46,7 +46,7 @@ test('hide 더보기 when nothing left and radius already expanded', () => {
   );
 });
 
-test('donghae-style short list: no button when under initial fetch cap', () => {
+test('donghae-style short list: no button when all ordinary rows are visible', () => {
   const rest = Array.from({ length: 4 }, (_, i) => ({ contentId: String(i + 1), name: `u${i}` }));
   assert.equal(hiddenOrdinaryNearbySightKeys(rest, FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE).size, 0);
   assert.equal(
@@ -55,7 +55,6 @@ test('donghae-style short list: no button when under initial fetch cap', () => {
       totalOrdinary: rest.length,
       nearbySightsExpanded: false,
       hasFestivalCoords: true,
-      initialFetchLimit: 8,
     }),
     false,
   );
@@ -65,16 +64,24 @@ test('donghae-style short list: no button when under initial fetch cap', () => {
       totalOrdinary: 8,
       nearbySightsExpanded: false,
       hasFestivalCoords: true,
-      initialFetchLimit: 8,
     }),
     true,
+  );
+  assert.equal(
+    shouldShowFestivalNearbySightsMoreButton({
+      visibleCount: 8,
+      totalOrdinary: 8,
+      nearbySightsExpanded: false,
+      hasFestivalCoords: true,
+    }),
+    false,
   );
 });
 
 test('more button label uses remaining slice count', () => {
   assert.equal(nearbySightsMoreButtonRevealCount(5, 12, false), 7);
   assert.equal(nearbySightsMoreButtonRevealCount(5, 7, false), 2);
-  assert.equal(nearbySightsMoreButtonRevealCount(7, 7, false), 10);
+  assert.equal(nearbySightsMoreButtonRevealCount(7, 7, false), 0);
   assert.equal(nearbySightsMoreButtonRevealCount(7, 7, true), 0);
 });
 
