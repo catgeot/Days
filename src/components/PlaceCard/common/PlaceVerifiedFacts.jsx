@@ -58,6 +58,7 @@ import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
 import { placeInfoNeedsStructure } from '../../../utils/placeInfoMarkdown.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
 import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
+import { parseSmartLinks } from './CopyableText.jsx';
 import {
   PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS,
   PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS,
@@ -268,11 +269,16 @@ function FactValue({ slot, slug, locale, light, location }) {
         <PlaceInfoMarkdown
           text={text}
           tone={light ? 'light' : 'dark'}
-          stayMode={slot.id === 'stay-area' ? 'search' : 'plain'}
+          stayMode={slot.id === 'stay-area' ? 'search' : 'smart'}
           location={location || { slug }}
           staySuffix={t('place.planner.mrtQuery.stay')}
           annotateFacts
           linkItinerary={slot.id === 'itinerary'}
+          renderSmartText={(value) => parseSmartLinks(
+            value,
+            location?.name || location?.name_en || slug,
+            slot.id === 'stay-area' ? 'accommodation' : slot.id,
+          )}
         />
         <FactPlaceLinks links={slot.placeLinks} locale={locale} light={light} />
       </>

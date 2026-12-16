@@ -77,20 +77,39 @@ test('planner guide fills all 7 local-info topics for the major cities', () => {
   }
 });
 
-test('smart-link markers are unwrapped before the place card shows them', () => {
+test('smart-link markers stay in the slot so the planner renderer can link them', () => {
   const card = mapEssentialGuideToLocalInfoCard(
     { slug: 'seoul', name: '서울' },
     {
       categories: {
         visa: { advice: '[@서울역@] 입국 창구' },
         accommodation: { advice: '[@명동·종로@] 일대' },
+        pre_travel: [{ title: 'K-ETA 신청', url: 'https://www.k-eta.go.kr/', cost: '무료' }],
       },
     },
     { checkedAt: '2026-12-02' },
   );
-  assert.match(slotValue(card, 'entry'), /서울역 입국 창구/);
-  assert.doesNotMatch(slotValue(card, 'entry'), /\[@/);
+  assert.match(slotValue(card, 'entry'), /\[@서울역@\] 입국 창구/);
+  assert.match(slotValue(card, 'entry'), /\[K-ETA 신청\]\(https:\/\/www\.k-eta\.go\.kr\/\)/);
   assert.match(slotValue(card, 'stay-area'), /\[@명동·종로@\]/);
+});
+
+test('parenthetical airport codes are not rewritten into another city', () => {
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'cape-verde', name: '카보베르데' },
+    {
+      categories: {
+        transport: { advice: '[@아밀카르 카브랄 국제공항(SID)@]' },
+      },
+      journey_timeline: [{ step: 1, title: '살 (SID) 공항 도착', duration: '1시간' }],
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  const airport = slotValue(card, 'airport');
+  const itinerary = slotValue(card, 'itinerary');
+  assert.match(airport, /\[@아밀카르 카브랄 국제공항\(SID\)@\]/);
+  assert.match(itinerary, /살 \(SID\) 공항 도착/);
+  assert.doesNotMatch(`${airport}\n${itinerary}`, /시드니|sydney/i);
 });
 
 test('local-info keeps markdown links and tables for the renderer', () => {

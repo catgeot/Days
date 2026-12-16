@@ -121,21 +121,33 @@ function InlineNodes({
   return (nodes || []).map((node, index) => {
     if (!node) return null;
     if (node.type === 'text') {
-      if (renderSmartText && !annotateFacts) {
-        return <React.Fragment key={`t-${index}`}>{renderSmartText(node.text)}</React.Fragment>;
-      }
-      if (annotateFacts || linkItinerary) {
+      const renderPiece = (piece, pieceIndex) => {
+        if (typeof piece !== 'string') {
+          return <React.Fragment key={`e-${index}-${pieceIndex}`}>{piece}</React.Fragment>;
+        }
+        if (annotateFacts || linkItinerary) {
+          return (
+            <AnnotatedText
+              key={`a-${index}-${pieceIndex}`}
+              text={piece}
+              light={light}
+              linkItinerary={linkItinerary}
+              linkClass={classes.link}
+            />
+          );
+        }
+        return <React.Fragment key={`tx-${index}-${pieceIndex}`}>{piece}</React.Fragment>;
+      };
+      if (renderSmartText) {
+        const rendered = renderSmartText(node.text);
+        const pieces = Array.isArray(rendered) ? rendered : [rendered];
         return (
-          <AnnotatedText
-            key={`t-${index}`}
-            text={node.text}
-            light={light}
-            linkItinerary={linkItinerary}
-            linkClass={classes.link}
-          />
+          <React.Fragment key={`t-${index}`}>
+            {pieces.map((piece, pieceIndex) => renderPiece(piece, pieceIndex))}
+          </React.Fragment>
         );
       }
-      return <React.Fragment key={`t-${index}`}>{node.text}</React.Fragment>;
+      return renderPiece(node.text, 0);
     }
     if (node.type === 'strong') {
       return (
