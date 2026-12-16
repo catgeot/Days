@@ -85,6 +85,8 @@ import { isLegacyMishealPlaceStatsId } from '../../../pages/Home/lib/legacyMishe
 import { KO_GALLERY_QUERY_OVERRIDES } from '../../../pages/Home/lib/koreaPlaceMatchDictionary.js';
 import { isJoseonRoyalTombGallerySlug } from '../../../pages/Home/lib/joseonRoyalTombsSearch.js';
 import { curatedPlaceGallery } from '../../../data/curatedPlaceGalleries.js';
+import { useLocale } from '../../../i18n/LocaleProvider';
+import { applyPlaceGalleryPhotoOrderOverrides } from '../../../utils/placeGalleryPhotoOrderOverrides.js';
 import {
   GALLERY_SWR_TTL_MS,
   addGalleryHiddenId,
@@ -400,6 +402,7 @@ async function fetchPexelsBatch(apiKey, queries, page, limit = GALLERY_PEXELS_BA
 
 export const usePlaceGallery = (locationSource, options = {}) => {
   const { enabled = true, thumbnailOnly = false } = options;
+  const { locale } = useLocale();
   const [images, setImages] = useState([]);
   /** 장소가 있으면 fetch 전까지도 true — TourAPI 대기 중 빈 블랙 화면 방지 */
   const [isImgLoading, setIsImgLoading] = useState(
@@ -543,12 +546,26 @@ export const usePlaceGallery = (locationSource, options = {}) => {
   }, []);
 
   // storage 갱신 후 view만 숨김 필터 적용 (upsert는 allImagesRef = storage)
+  const galleryOrderSlug = useMemo(() => {
+    if (typeof locationSource === 'object' && locationSource?.slug) {
+      return String(locationSource.slug).trim().toLowerCase();
+    }
+    return '';
+  }, [
+    typeof locationSource === 'object' && locationSource
+      ? String(locationSource.slug || '').trim().toLowerCase()
+      : '',
+  ]);
+
   const processAndSetImages = useCallback(
     (rawImages) => {
+      const ordered = applyPlaceGalleryPhotoOrderOverrides(galleryOrderSlug, rawImages, {
+        locale,
+      });
       // Pexels 보강은 화면에만 있고 place_stats에는 없다. 관리자 제거는 exclusion으로 다시 붙지 않게 한다.
       const storage = capGalleryImages(
         filterOutSinglePersonPortraits(
-          withoutExcludedGalleryImages(rawImages, galleryExclusionRef.current),
+          withoutExcludedGalleryImages(ordered, galleryExclusionRef.current),
         ),
       );
       if (!storage.length) {
@@ -560,7 +577,7 @@ export const usePlaceGallery = (locationSource, options = {}) => {
       syncGalleryViewFromStorage(currentPlaceKeyRef.current);
       return storage;
     },
-    [syncGalleryViewFromStorage],
+    [syncGalleryViewFromStorage, galleryOrderSlug, locale],
   );
 
   loadGalleryExclusionsRef.current = async (placeId) => {
