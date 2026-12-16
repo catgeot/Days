@@ -7,15 +7,28 @@ function galleryImageCaption(img) {
   ).trim();
 }
 
+function urlMatchesAny(url, fragments) {
+  const list = Array.isArray(fragments) ? fragments : [];
+  return list.some((frag) => frag && url.includes(String(frag).trim()));
+}
+
 function scoreGalleryImage(img, rule) {
   const caption = galleryImageCaption(img);
   const url = galleryImageDisplayUrl(img);
   let score = 0;
   const leadHint = String(rule.leadImageUrlIncludes || '').trim();
-  if (leadHint && url.includes(leadHint)) score += 100;
+  if (leadHint && url.includes(leadHint)) score += 200;
+  if (urlMatchesAny(url, rule.promoteUrlIncludes)) score += 80;
+  if (urlMatchesAny(url, rule.demoteUrlIncludes)) score -= 250;
   if (rule.promoteCaptionRe?.test(caption)) score += 50;
   if (rule.demoteCaptionRe?.test(caption)) score -= 100;
   return score;
+}
+
+function galleryHasLeadInList(images, leadHint) {
+  const hint = String(leadHint || '').trim();
+  if (!hint) return false;
+  return images.some((img) => galleryImageDisplayUrl(img).includes(hint));
 }
 
 function applyLeadAlt(images, rule, locale) {
@@ -50,17 +63,22 @@ export function applyPlaceGalleryPhotoOrderOverrides(slug, images, opts = {}) {
   if (!rule) return list;
 
   const locale = opts.locale === 'en' ? 'en' : 'ko';
+  const leadHint = String(rule.leadImageUrlIncludes || '').trim();
+  const leadInList = galleryHasLeadInList(list, leadHint);
 
   if (list.length < 2) {
     return applyLeadAlt(list, rule, locale);
   }
 
   const ranked = list
-    .map((img, index) => ({
-      img,
-      index,
-      score: scoreGalleryImage(img, rule),
-    }))
+    .map((img, index) => {
+      let score = scoreGalleryImage(img, rule);
+      if (!leadInList && leadHint) {
+        const url = galleryImageDisplayUrl(img);
+        if (urlMatchesAny(url, rule.demoteUrlIncludes)) score -= 100;
+      }
+      return { img, index, score };
+    })
     .sort((a, b) => b.score - a.score || a.index - b.index);
 
   const ordered = ranked.map((row) => row.img);
