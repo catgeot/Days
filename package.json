@@ -184,6 +184,7 @@
     "smoke:curation-image-resolve": "node scripts/smoke-curation-image-resolve.mjs",
     "smoke:globe-face-neighbor-order": "node scripts/smoke-globe-face-neighbor-order.mjs",
     "smoke:globe-country-silhouette-zoom": "node scripts/smoke-globe-country-silhouette-zoom.mjs",
+    "test:e2e:home-globe-country-fly": "DEV_SSL=0 playwright test --config=playwright.config.home-globe-country-fly.js",
     "smoke:globe-region-highlight-opacity": "node scripts/smoke-globe-region-highlight-opacity.mjs",
     "smoke:gyg-activities-query": "node scripts/smoke-gyg-activities-query.mjs",
     "audit:flight-route-gaps": "node scripts/audit-flight-route-gaps.mjs",
