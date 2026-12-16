@@ -59,18 +59,33 @@ test.beforeEach(async ({ page }) => {
 
 async function assertOverviewClearsToolbar(page) {
   const overlap = await page.evaluate(() => {
-    const overview = document.querySelector('[data-place-gallery-mobile-overview]');
-    const card = overview?.firstElementChild;
-    const prose = overview?.querySelector('p');
-    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
-    const textRect = (prose || card)?.getBoundingClientRect();
-    const toolbarRect = toolbar?.getBoundingClientRect();
-    if (!textRect || !toolbarRect) return { ok: false, gap: -1 };
-    const gap = toolbarRect.left - (textRect.left + textRect.width);
-    return { ok: gap >= -1, gap };
+    const intersectArea = (a, b) => {
+      const left = Math.max(a.left, b.left);
+      const top = Math.max(a.top, b.top);
+      const right = Math.min(a.right, b.right);
+      const bottom = Math.min(a.bottom, b.bottom);
+      if (right <= left || bottom <= top) return 0;
+      return (right - left) * (bottom - top);
+    };
+    const prose = document.querySelectorAll(
+      '[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p',
+    );
+    const controls = [...document.querySelectorAll('[data-testid="place-floating-more"]')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    let maxOverlapPx = 0;
+    for (const control of controls) {
+      const cr = control.getBoundingClientRect();
+      for (const el of prose) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) continue;
+        maxOverlapPx = Math.max(maxOverlapPx, intersectArea(cr, rect));
+      }
+    }
+    return { maxOverlapPx: Math.round(maxOverlapPx) };
   });
-  expect(overlap.ok).toBe(true);
-  expect(overlap.gap).toBeGreaterThanOrEqual(-1);
+  expect(overlap.maxOverlapPx).toBe(0);
 }
 
 test('booking core keeps three priced rows and the stay sheet on the place card', async ({ page }) => {
@@ -118,7 +133,7 @@ test('booking core keeps three priced rows and the stay sheet on the place card'
 
 test('prague overview text clears the floating toolbar expanded and collapsed', async ({ page }) => {
   await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('[data-overview-toolbar-inset="1"]')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('[data-place-gallery-mobile-overview]')).toBeVisible({ timeout: 60_000 });
   await assertOverviewClearsToolbar(page);
   const scrollRoot = page.locator('[data-place-gallery-scroll]');
   await scrollRoot.evaluate((el) => {

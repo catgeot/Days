@@ -722,7 +722,7 @@ test('mobile gallery overview uses hydration hook + koreanGuide notice', () => {
   );
 });
 
-test('mobile MOONi overview stays expanded with floating-toolbar right inset; desktop overview unchanged', () => {
+test('mobile MOONi overview stays expanded without floating-toolbar body gutter; desktop overview unchanged', () => {
   const mobile = readFileSync(
     join(root, 'src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx'),
     'utf8',
@@ -741,7 +741,8 @@ test('mobile MOONi overview stays expanded with floating-toolbar right inset; de
     join(root, 'src/components/PlaceCard/common/placeGalleryRowChrome.js'),
     'utf8',
   );
-  assert.match(chrome, /max-lg:pr-14/);
+  assert.doesNotMatch(chrome, /max-lg:pr-14/);
+  assert.match(chrome, /return '';/);
   assert.doesNotMatch(mobile, /max-lg:min-h-\[15\.25rem\]/);
   assert.doesNotMatch(desktopScroll, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(desktopScroll, /line-clamp-3/);

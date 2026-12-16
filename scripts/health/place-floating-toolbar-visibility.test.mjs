@@ -33,9 +33,11 @@ test('measureFloatingToolbarMobileTop returns a number without DOM', () => {
   assert.equal(typeof measureFloatingToolbarMobileTop(), 'number');
 });
 
-test('PlaceFloatingToolbar keeps top dock attribute', () => {
+test('PlaceFloatingToolbar keeps header-tabs and fixed dock modes', () => {
   const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
-  assert.match(toolbar, /data-floating-dock="top"/);
+  assert.match(toolbar, /header-tabs/);
+  assert.match(toolbar, /data-floating-dock=\{dockAttr\}/);
+  assert.match(toolbar, /dock = 'fixed'/);
   assert.doesNotMatch(toolbar, /shouldDockFloatingToolbarMobile/);
   assert.match(toolbar, /max-md:transition-none/);
   assert.match(toolbar, /measureFloatingToolbarMobileTop\(mediaMode/);
