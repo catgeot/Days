@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
 const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
-const FLAG_OFF_HTML_SHA256 = '40825f4958cb1f92bb6036e16aa3ce368e2454784996eb610603fc93f4075145';
+const FLAG_OFF_HTML_SHA256 = '2bc7fe4291157a799af6069d04b6cd5286d264afa653b6e2add913e11f55633e';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {

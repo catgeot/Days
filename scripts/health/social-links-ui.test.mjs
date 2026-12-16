@@ -311,7 +311,7 @@ test('missing photo centers the region or the place name', async () => {
   assert.match(heroFallback.parentElement.className, /aspect-\[16\/10\]/);
   const listFallback = document.querySelector('[data-testid="social-card"] [data-testid="social-photo-fallback"]');
   assert.equal(listFallback.textContent, '해미순교성지');
-  assert.match(listFallback.parentElement.className, /self-stretch/);
+  assert.match(listFallback.parentElement.className, /aspect-\[4\/5\]/);
 });
 
 test('empty region hides the region line', async () => {
