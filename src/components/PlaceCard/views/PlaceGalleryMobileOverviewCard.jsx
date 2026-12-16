@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
@@ -17,9 +17,9 @@ function PlaceGalleryOverviewHydrationSkeleton() {
       data-place-gallery-overview-skeleton=""
       aria-busy="true"
       aria-label="개요 불러오는 중"
-      className="space-y-3.5 py-1 min-h-[8.75rem]"
+      className="space-y-3 py-0.5"
     >
-      {[100, 96, 88, 92, 74, 58].map((widthPct, index) => (
+      {[100, 92, 84, 68].map((widthPct, index) => (
         <div
           key={`sk-${widthPct}-${index}`}
           className="h-4 rounded-md bg-white/10 animate-pulse"
@@ -58,12 +58,39 @@ export default function PlaceGalleryMobileOverviewCard({
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
   const toolbarInsetClass = placeGalleryMobileToolbarInsetClass();
   const toolbarInset = Boolean(toolbarInsetClass);
+  const bodySlotRef = useRef(null);
+  const pendingBodyHeightRef = useRef(0);
+  const [bodySlotHoldPx, setBodySlotHoldPx] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = bodySlotRef.current;
+    if (!el) return undefined;
+    const showingPending = overviewHydrationPending && !fixedOverview;
+    if (showingPending) {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height > 0) pendingBodyHeightRef.current = Math.max(pendingBodyHeightRef.current, height);
+      return undefined;
+    }
+    if (fixedOverview && pendingBodyHeightRef.current > 0) {
+      const natural = Math.ceil(el.getBoundingClientRect().height);
+      const hold = Math.max(pendingBodyHeightRef.current, natural);
+      pendingBodyHeightRef.current = 0;
+      setBodySlotHoldPx(hold);
+      return undefined;
+    }
+    if (!overviewHydrationPending && !fixedOverview) {
+      pendingBodyHeightRef.current = 0;
+      setBodySlotHoldPx(0);
+    }
+    return undefined;
+  }, [overviewHydrationPending, fixedOverview]);
+
   return (
     <div
       data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
-      } ${overviewHydrationPending && !fixedOverview ? 'min-h-[11.5rem]' : ''} ${toolbarInsetClass}`}
+      } ${toolbarInsetClass}`}
       data-place-gallery-overview-pending={overviewHydrationPending && !fixedOverview ? '1' : '0'}
     >
       <PlaceMonthlyReasonBox location={location} />
@@ -85,7 +112,11 @@ export default function PlaceGalleryMobileOverviewCard({
         </div>
       )}
       {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
-        <div className="min-h-[11.5rem]" data-place-gallery-overview-body-slot="">
+        <div
+          ref={bodySlotRef}
+          style={bodySlotHoldPx > 0 ? { minHeight: `${bodySlotHoldPx}px` } : undefined}
+          data-place-gallery-overview-body-slot=""
+        >
           {overviewHydrationPending && !fixedOverview ? (
             <PlaceGalleryOverviewHydrationSkeleton />
           ) : null}

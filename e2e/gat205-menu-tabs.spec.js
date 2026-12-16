@@ -17,6 +17,68 @@ async function seedHomeHintFresh(page) {
   }, HOME_HINT_KEY);
 }
 
+const PRAGUE_SSOT_MARKER = '동유럽 야경의 끝판왕';
+const PRAGUE_MOONI_KO =
+  '체코 프라하는 천년의 역사를 품은 도시로, 블타바 강과 구시가가 여행자를 맞이합니다.';
+
+async function seedPragueMooniIntro(page) {
+  const keys = ['프라하', '체코 프라하', 'Prague'];
+  await page.route(/phdjnbfitvmrguqzverm/i, (route) => route.abort());
+  await page.route(/\/functions\/v1\/tourapi-proxy/i, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, items: [] }),
+    });
+  });
+  await page.addInitScript(
+    ({ summary, storageKeys }) => {
+      const stamp = { savedAt: Date.now() };
+      for (const key of storageKeys) {
+        localStorage.setItem(
+          `days_place_chat_intro:${encodeURIComponent(key)}`,
+          JSON.stringify({ summary, ...stamp }),
+        );
+      }
+    },
+    { summary: PRAGUE_MOONI_KO, storageKeys: keys },
+  );
+  await page.route(/\/rest\/v1\/place_chat_intro/i, async (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    const accept = String(route.request().headers().accept || '');
+    if (accept.includes('application/vnd.pgrst.object')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/vnd.pgrst.object+json',
+        body: JSON.stringify({ summary: PRAGUE_MOONI_KO }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ destination_key: 'mock-prague', summary: PRAGUE_MOONI_KO }]),
+    });
+  });
+}
+
+async function expectPragueMooniOverview(page, width) {
+  const overview =
+    width < 1024
+      ? page.locator('[data-place-gallery-mobile-overview]')
+      : page.locator('[data-place-overview-scroll]');
+  await expect(overview).toBeVisible({ timeout: 60_000 });
+  await expect(overview).toContainText('천년의 역사', { timeout: 45_000 });
+  await expect(overview).not.toContainText(PRAGUE_SSOT_MARKER);
+  if (width < 1024) {
+    const minHeight = await page
+      .locator('[data-place-gallery-overview-body-slot]')
+      .evaluate((el) => window.getComputedStyle(el).minHeight);
+    expect(minHeight === '0px' || minHeight === 'auto').toBe(true);
+  }
+}
+
 async function expectHomeHintDoesNotOverlapChrome(page) {
   const hint = page.getByTestId('place-floating-toolbar-home-hint');
   await expect(hint).toBeVisible({ timeout: 15_000 });
@@ -357,6 +419,23 @@ test.describe('GAT-205 menu · tabs', () => {
     await page.evaluate((shift) => {
       window.__gat205GyeongpoScenicShiftPx = shift;
     }, scenicShiftPx);
+  });
+
+  test('390 prague — SSOT base still hydrates to MOONi intro', async ({ page }) => {
+    await seedPragueMooniIntro(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('place-gallery-overview-skeleton')).toHaveCount(0);
+    await expectPragueMooniOverview(page, 390);
+  });
+
+  test('1280 prague — SSOT base still hydrates to MOONi intro', async ({ page }) => {
+    await seedPragueMooniIntro(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible({ timeout: 60_000 });
+    await expectPragueMooniOverview(page, 1280);
   });
 
   test('1280 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({

@@ -80,13 +80,9 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
       setHydrationPending(false);
       return undefined;
     }
-    if (baseHasBody) {
-      setHydrationPending(false);
-      return undefined;
-    }
 
     let cancelled = false;
-    setHydrationPending(true);
+    if (!baseHasBody) setHydrationPending(true);
     hydratePlaceGalleryOverview(location, { lng: locale })
       .then((summary) => {
         if (!cancelled && summary) setHydratedFixed(summary);
