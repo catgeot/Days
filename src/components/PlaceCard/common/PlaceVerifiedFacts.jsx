@@ -24,7 +24,6 @@ import {
   formatCheckedChipDate,
   freshnessOf,
   getFreshnessToday,
-  isActiveEventNotice,
   mofaOverseasSafetyUrl,
   splitConsularCallCenter,
 } from '../../../data/placeVerifiedFacts/freshness.js';
@@ -460,6 +459,33 @@ const sectionToggleBtnClass = (light) => (light
   ? 'flex w-full min-h-11 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-gray-50 active:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
   : 'flex w-full min-h-11 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300/60');
 
+function PlaceFactsSectionHeader({
+  title,
+  count,
+  light,
+  icon: Icon = Compass,
+}) {
+  return (
+    <div className={`flex w-full min-h-11 items-start gap-2.5 px-1 py-2 ${light ? '' : ''}`}>
+      <Icon
+        size={18}
+        className={`mt-0.5 shrink-0 ${light ? 'text-amber-700' : 'text-amber-200'}`}
+        aria-hidden
+      />
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <h2 className={`text-base font-bold tracking-tight ${light ? 'text-[#111827]' : 'text-white'}`}>
+          {title}
+        </h2>
+        {count ? (
+          <span className={`text-xs font-semibold ${light ? 'text-[#4b5563]' : 'text-white/45'}`}>
+            {count}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
 function PlaceSectionToggleHeader({
   title,
   count,
@@ -541,51 +567,24 @@ function DisclosureHeader({
 function FactTopicRow({ slot, slug, locale, light, location }) {
   const { t } = useTranslation();
   const panelId = useId();
-  const [open, setOpen] = useState(() => isActiveEventNotice(slot, getFreshnessToday()));
   const label = slotHeading(slot, t);
   return (
     <div
       data-fact-slot={slot.id}
       data-local-info-row={slot.id}
-      data-local-info-open={open ? 'true' : 'false'}
-      className={open
-        ? (light
-          ? 'rounded-xl border border-[#b45309] bg-white'
-          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)
-        : (light
-          ? `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS} bg-white`
-          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)}
+      data-local-info-open="true"
+      className={light
+        ? 'rounded-xl border border-[#b45309] bg-white'
+        : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`}
     >
-      <button
-        type="button"
-        className={`flex w-full min-h-11 items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors ${light
-          ? 'hover:bg-gray-50 active:bg-gray-100'
-          : 'hover:bg-white/[0.06] active:bg-white/[0.1]'}`}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={(event) => {
-          event.stopPropagation();
-          setOpen((value) => !value);
-        }}
-      >
-        <span className={`min-w-0 text-[15px] font-semibold ${open
-          ? (light ? 'text-[#92400e]' : 'text-amber-200')
-          : (light ? 'text-[#111827]' : 'text-[#f3f4f6]')}`}
-        >
+      <div className="px-3.5 pt-3">
+        <h3 className={`min-w-0 text-[15px] font-semibold ${light ? 'text-[#92400e]' : 'text-amber-200'}`}>
           {label}
-        </span>
-        <span
-          className={`shrink-0 text-lg leading-none ${light ? 'text-[#6b7280]' : 'text-white/45'}`}
-          aria-hidden
-        >
-          ›
-        </span>
-      </button>
-      {open ? (
-        <div id={panelId} className="px-3.5 pb-3.5">
-          <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} location={location} />
-        </div>
-      ) : null}
+        </h3>
+      </div>
+      <div id={panelId} className="px-3.5 pb-3.5">
+        <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} location={location} />
+      </div>
     </div>
   );
 }
@@ -631,13 +630,10 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
   });
   const card = view.card;
   const filled = card ? verifiedFactSlots(card) : [];
-  const defaultSectionOpen = filled.some(
-    (slot) => isActiveEventNotice(slot, getFreshnessToday()),
-  );
-  const [open, setOpen] = usePlaceGallerySectionOpen(
+  usePlaceGallerySectionOpen(
     PLACE_GALLERY_SECTION.FACTS,
     placeKey,
-    defaultSectionOpen,
+    true,
   );
   if (view.mode === 'empty' || (view.mode === 'loading' && !card)) {
     // Same shell while the toolkit row is still loading. Mounting it only after
@@ -659,28 +655,23 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
       aria-label={t('place.facts.localTitle')}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}
     >
-      <PlaceSectionToggleHeader
+      <PlaceFactsSectionHeader
         title={t('place.facts.localTitle')}
         count={t('place.facts.topicCount', { count: filled.length })}
-        open={open}
-        controls={panelId}
-        onClick={() => setOpen((value) => !value)}
         light={false}
       />
-      {open ? (
-        <div id={panelId} className="mt-2 space-y-2.5 px-0.5 pb-20">
-          {filled.map((slot) => (
-            <FactTopicRow
-              key={slot.id}
-              slot={slot}
-              slug={card.slug}
-              locale={locale}
-              light={false}
-              location={location}
-            />
-          ))}
-        </div>
-      ) : null}
+      <div id={panelId} className="mt-2 space-y-2.5 px-0.5 pb-20">
+        {filled.map((slot) => (
+          <FactTopicRow
+            key={slot.id}
+            slot={slot}
+            slug={card.slug}
+            locale={locale}
+            light={false}
+            location={location}
+          />
+        ))}
+      </div>
     </section>
   );
 }

@@ -91,7 +91,6 @@ import {
 import {
   mergeFestivalNearbySights,
   nearbySightStableKey,
-  mergeNearbyTourAttractionSpots,
   nextNearbySightsBaseline,
   rankMooniNearbySights,
   resolveFestivalNearbySightsPresentation,
@@ -238,19 +237,12 @@ const COURSES_PATH = '/korea/theme/courses';
 const FESTIVAL_RETURN = '/korea';
 const SCENIC_LIST_LIMIT = 8;
 const NEARBY_SIGHTS_RADIUS_KM = 8;
-const NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50;
 const NEARBY_SIGHTS_LIMIT = 8;
-const NEARBY_SIGHTS_LIMIT_EXPANDED = 40;
 const NEARBY_SIGHTS_INITIAL_VISIBLE = FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE;
 const NEARBY_SIGHTS_VISIBLE_STEP = FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP;
 
-function nearbySightsFetchOpts(expanded) {
-  return expanded
-    ? {
-        radiusKm: NEARBY_SIGHTS_RADIUS_EXPANDED_KM,
-        limit: NEARBY_SIGHTS_LIMIT_EXPANDED,
-      }
-    : { radiusKm: NEARBY_SIGHTS_RADIUS_KM, limit: NEARBY_SIGHTS_LIMIT };
+function nearbySightsFetchOpts() {
+  return { radiusKm: NEARBY_SIGHTS_RADIUS_KM, limit: NEARBY_SIGHTS_LIMIT };
 }
 const PHOTO_SWIPE_THRESHOLD_PX = 48;
 const PHOTO_SWIPE_DIRECTION_RATIO = 1.25;
@@ -854,8 +846,6 @@ export default function FestivalDetailSheet({
   const [mooniOpen, setMooniOpen] = useState(false);
   const mooniWasOpenRef = useRef(false);
   const [nearbySpots, setNearbySpots] = useState([]);
-  const nearbySpotsRef = useRef(nearbySpots);
-  nearbySpotsRef.current = nearbySpots;
   const [nearbySightsExpanded, setNearbySightsExpanded] = useState(false);
   const [expandedNearbyBundleIds, setExpandedNearbyBundleIds] = useState(() => new Set());
   const [nearbySightsVisibleCount, setNearbySightsVisibleCount] = useState(
@@ -874,7 +864,7 @@ export default function FestivalDetailSheet({
       ? readNearbyAttractionCache({
         lat: cachedPt.lat,
         lng: cachedPt.lng,
-        ...nearbySightsFetchOpts(false),
+        ...nearbySightsFetchOpts(),
       })
       : null;
     if (cachedSpots) {
@@ -1293,10 +1283,6 @@ export default function FestivalDetailSheet({
     initialFetchLimit: NEARBY_SIGHTS_LIMIT,
     step: NEARBY_SIGHTS_VISIBLE_STEP,
   });
-  const expandNearbySights = useCallback(() => {
-    if (nearbySightsExpanded) return;
-    setNearbySightsExpanded(true);
-  }, [nearbySightsExpanded]);
   const queueNearbyLoadMoreScrollRestore = useCallback(() => {
     const sheet = sheetScrollRef.current;
     if (!sheet) return;
@@ -1346,7 +1332,6 @@ export default function FestivalDetailSheet({
         if (revealStep > 0) {
           setNearbySightsVisibleCount((count) => count + revealStep);
         }
-        if (!nearbySightsExpanded) setNearbySightsExpanded(true);
       });
       const pin = nearbyLoadMoreScrollRestoreRef.current;
       if (sheet && pin && pin.plannedScrollTop != null) {
@@ -2040,28 +2025,20 @@ export default function FestivalDetailSheet({
       setNearbyCultureStatus('nocoords');
     } else {
       let cancelled = false;
-      const fetchOpts = nearbySightsFetchOpts(nearbySightsExpanded);
+      const fetchOpts = nearbySightsFetchOpts();
       const cachedSpots = readNearbyAttractionCache({
         lat: pt.lat,
         lng: pt.lng,
         ...fetchOpts,
       });
       const applyNearbySpots = (spots) => {
-        setNearbySpots((prev) =>
-          nearbySightsExpanded && prev.length
-            ? mergeNearbyTourAttractionSpots(prev, spots)
-            : spots,
-        );
+        setNearbySpots(spots);
         setNearbyStatus(spots.length ? 'ok' : 'empty');
       };
       if (cachedSpots) {
         applyNearbySpots(cachedSpots);
       } else {
-        const retainVisibleList =
-          nearbySightsExpanded && (nearbySpotsRef.current?.length ?? 0) > 0;
-        if (!retainVisibleList) {
-          setNearbyStatus('loading');
-        }
+        setNearbyStatus('loading');
         fetchNearbyTourAttractions({
           lat: pt.lat,
           lng: pt.lng,
@@ -2081,7 +2058,7 @@ export default function FestivalDetailSheet({
       };
     }
     return undefined;
-  }, [item?.contentId, item?.mapx, item?.mapy, nearbySightsExpanded]);
+  }, [item?.contentId, item?.mapx, item?.mapy]);
 
   useEffect(() => {
     if (!item?.contentId) return undefined;
@@ -2715,6 +2692,7 @@ export default function FestivalDetailSheet({
       festivalYear: festivalEditionYear,
       caption: meta.caption,
       credit: meta.credit,
+      url: meta.url,
     });
   };
   const showPriorEditionPosterLabel = priorPosterLabelAt(activeImage);
@@ -3073,8 +3051,6 @@ export default function FestivalDetailSheet({
             <FestivalDetailOverviewCollapse
               text={overview}
               overviewLabel={t('korea.festival.detail.labelOverview')}
-              expandLabel={t('korea.festival.detail.overviewExpand')}
-              collapseLabel={t('korea.festival.detail.overviewCollapse')}
             />
           ) : detailLoading ? (
             <div

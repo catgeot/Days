@@ -502,16 +502,7 @@ test.describe('place onepage', () => {
     const info = page.locator('[data-local-info="gallery"]').filter({ visible: true });
     await expect(info).toBeVisible({ timeout: 60_000 });
     await expect(info).toHaveAttribute('data-local-info-source', 'planner');
-    const sectionToggle = info.getByRole('button', { name: /현지 정보/ });
-    if ((await sectionToggle.getAttribute('aria-expanded')) !== 'true') {
-      await sectionToggle.click();
-    }
-    for (const slotId of ['entry', 'airport', 'stay-area', 'itinerary', 'money-safety', 'safety', 'season']) {
-      const row = info.locator(`[data-local-info-row="${slotId}"]`);
-      if ((await row.getAttribute('data-local-info-open')) !== 'true') {
-        await row.getByRole('button').click();
-      }
-    }
+    await expect(info.getByRole('heading', { name: /현지 정보/ })).toBeVisible();
     await expect(info).toContainText('서울 입국은 무비자');
     await expect(info).toContainText('서울 공항에서 시내는 공항철도');
     await expect(info).toContainText('서울 머물 지역은 종로');

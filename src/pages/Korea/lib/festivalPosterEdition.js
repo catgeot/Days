@@ -71,6 +71,15 @@ export function hasExplicitPriorEditionMarker(text = '') {
 }
 
 /**
+ * TourAPI filenames often carry a festival year; only poster assets get the prior-edition label.
+ * @param {{ caption?: string, credit?: string, url?: string }} meta
+ */
+export function isFestivalGalleryPosterLike(meta = {}) {
+  const blob = `${meta.caption || ''} ${meta.credit || ''} ${meta.url || ''}`;
+  return /포스터/i.test(blob) || /\bposter\b/i.test(blob);
+}
+
+/**
  * Prior-edition label only with positive evidence (dated caption/URL or explicit prior-year copy).
  * Yearless images are never labelled.
  * @param {{
@@ -85,7 +94,10 @@ export function shouldMarkPriorEditionPosterMeta({
   festivalYear = null,
   caption = '',
   credit = '',
+  url = '',
 } = {}) {
+  const meta = { caption, credit, url };
+  if (!isFestivalGalleryPosterLike(meta)) return false;
   if (isPriorEditionPoster(posterYear, festivalYear)) return true;
   return hasExplicitPriorEditionMarker(`${caption} ${credit}`);
 }
