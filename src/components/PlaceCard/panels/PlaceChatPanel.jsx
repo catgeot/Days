@@ -21,6 +21,7 @@ import { resolvePlaceHeaderLocality } from '../../../pages/Home/lib/placeHeaderL
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
+import PlaceFloatingToolbar from '../common/PlaceFloatingToolbar';
 import { dispatchPlaceScrollToTop } from '../common/placeScrollSurface';
 import { relatedPlacePathSuffix, relatedPlaceTabForMediaMode } from '../common/relatedPlaceTab';
 import { mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
@@ -437,9 +438,7 @@ const PlaceChatPanel = React.memo(({
 
          {/* Row 2: 원페이지는 모바일·데스크톱 헤더 탭 3개 — 레거시는 데스크톱만(모바일은 스크롤 안) */}
          <div
-           className={`w-full shrink-0 flex-col min-w-0 ${onepageEnabled ? 'flex' : 'hidden lg:flex'} ${
-             onepageEnabled && floatingToolbarOn ? 'max-lg:pr-[3.75rem]' : ''
-           }`}
+           className={`w-full shrink-0 flex-col min-w-0 ${onepageEnabled ? 'flex' : 'hidden lg:flex'}`}
            data-place-header-secondary-tabs=""
          >
            <PlaceMobileSecondaryNav
@@ -451,6 +450,19 @@ const PlaceChatPanel = React.memo(({
              onOpenPackage={onOpenPackage}
              placeSlug={getPlaceUrlParam(location)}
              showWorldEventsTab={onepageEnabled ? false : showWorldEventsTab}
+             headerFloatingToolbar={
+               onepageEnabled && floatingToolbarOn && mediaMode !== 'PLANNER' ? (
+                 <PlaceFloatingToolbar
+                   dock="header-tabs"
+                   location={location}
+                   placeId={placeSlugKey}
+                   pageType="place"
+                   mediaMode={mediaMode}
+                   onGoHome={handleGoHomeClick}
+                   isMooniChatOpen={isMooniChatOpen}
+                 />
+               ) : null
+             }
            />
          </div>
       </div>

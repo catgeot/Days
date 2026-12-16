@@ -147,7 +147,8 @@ test('booking core mounts in one column and the shortcut replaces the planner bu
   const overview = read('src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx');
   const chrome = read('src/components/PlaceCard/common/placeGalleryRowChrome.js');
   assert.match(overview, /placeGalleryMobileToolbarInsetClass/);
-  assert.match(chrome, /max-lg:pr-14/);
+  assert.doesNotMatch(chrome, /max-lg:pr-14/);
+  assert.match(chrome, /return '';/);
   const panel = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');
   assert.match(panel, /data-place-header-secondary-tabs/);
   assert.match(panel, /onepageEnabled \? 'flex' : 'hidden lg:flex'/);

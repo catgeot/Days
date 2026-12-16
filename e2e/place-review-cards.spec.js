@@ -739,9 +739,15 @@ async function assertProductionOnepageChrome(page, viewportWidth) {
   const headerTabLabels = await page.locator('[data-place-core-tabs-row]').evaluate((row) => (
     [...row.querySelectorAll('button, a')]
       .filter((el) => el.getBoundingClientRect().width > 0)
+      .filter((el) => !el.closest('[data-testid="place-floating-toolbar"]'))
       .map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
   ));
   expect(headerTabLabels).toEqual(['여행 스케치', '유튜브 영상', '리뷰']);
+  const toolbarInTabRow = await page.locator('[data-place-core-tabs-row] [data-testid="place-floating-more"]').count();
+  if (viewportWidth < 1024) {
+    expect(toolbarInTabRow).toBe(1);
+  }
 
   const legacyGalleryChipRow = await page.evaluate(() => {
     const header = document.querySelector('[data-place-header-secondary-tabs]');

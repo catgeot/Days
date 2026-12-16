@@ -1,8 +1,6 @@
-import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
-
-/** 390 플로팅 툴바와 본문 글자 겹침 방지 (개요·현지 정보·명소 카드 등). */
+/** 플로팅 툴바 FAB는 탭 줄에 있어 갤러리 본문 우측 inset 불필요. */
 export function placeGalleryMobileToolbarInsetClass() {
-  return isGateoFloatingToolbarEnabled() ? 'max-lg:pr-14' : '';
+  return '';
 }
 
 /** 펼친 «입국» 행(dark)과 동일 — 접힌 현지 정보·더 보기 모드 링크 테두리 SSOT. */
