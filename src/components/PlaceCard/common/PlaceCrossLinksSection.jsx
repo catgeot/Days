@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, CalendarDays, Landmark, Sparkles } from 'lucide-react';
 import { resolvePlaceCrossLinksIfEnabled } from '../../../pages/Home/lib/placeCrosslinkRollout.js';
+import { placeGalleryMobileToolbarInsetClass } from './placeGalleryRowChrome.js';
 
 export const PLACE_CROSSLINK_VISIBLE_ROW_CAP = 5;
 
@@ -143,7 +144,7 @@ export default function PlaceCrossLinksSection({
 
   return (
     <div
-      className={`space-y-3 pb-24 md:pb-0 ${className}`.trim()}
+      className={`space-y-3 pb-24 md:pb-0 ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
       data-place-crosslinks=""
       aria-label={t('place.crossLinks.aria')}
     >

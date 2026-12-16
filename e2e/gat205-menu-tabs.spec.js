@@ -30,8 +30,11 @@ async function overlapGapPx(page, proseSelector) {
   }, proseSelector || '');
 }
 
-async function expectNoToolbarTextOverlap(page) {
-  const metrics = await overlapGapPx(page);
+const GALLERY_PROSE_OVERLAP_SELECTOR =
+  '[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p, [data-place-gallery-scroll] section[data-local-info] p, [data-place-gallery-scroll] [data-testid="place-local-info-empty"] p, [data-place-gallery-scroll] [data-place-crosslinks] p, [data-place-gallery-scroll] [data-place-scenic-gateway-blurb]';
+
+async function expectNoToolbarTextOverlap(page, proseSelector = '') {
+  const metrics = await overlapGapPx(page, proseSelector || undefined);
   expect(metrics.count).toBeGreaterThan(0);
   expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
 }
@@ -83,6 +86,23 @@ async function openGallery(page, slug, lang = 'ko') {
 }
 
 test.describe('GAT-205 menu · tabs', () => {
+  test('390 gyeongpo-beach — gallery body copy clears toolbar folded and expanded', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/gyeongpo-beach?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expectNoToolbarTextOverlap(page, GALLERY_PROSE_OVERLAP_SELECTOR);
+
+    await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
+      el.scrollTop += 100;
+    });
+    await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
+    await expectNoToolbarTextOverlap(page, GALLERY_PROSE_OVERLAP_SELECTOR);
+
+    await page.getByTestId('place-floating-more').click();
+    await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
+    await expectNoToolbarTextOverlap(page, GALLERY_PROSE_OVERLAP_SELECTOR);
+  });
+
   test('390 chuncheon — overview lines clear toolbar folded and expanded', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openGallery(page, 'chuncheon', 'ko');
