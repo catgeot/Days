@@ -22,6 +22,9 @@ const {
   resolveNarrowCountryFramingBounds,
   nudgeGlobeCenterForChrome,
   shiftLngLatForChromePadding,
+  shouldResolveCountryFocusFlyCamera,
+  clampCountryFocusZoom,
+  countryFocusNeedsSelectionPin,
   GLOBE_FACE_REGION_MAX_ZOOM,
   GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE,
   GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP,
@@ -169,6 +172,20 @@ const viewport = { width: 1200, height: 800 };
     viewport: { width: 1280, height: 800 },
   });
   assert(desktop.zoom === maxZoom && desktop.center[0] === 120.7, 'zoom already at cap is left unchanged');
+
+  assert(shouldResolveCountryFocusFlyCamera(390) === true, '390 may resolve the narrow country fly camera');
+  assert(shouldResolveCountryFocusFlyCamera(767) === true, '767 may resolve the narrow country fly camera');
+  assert(shouldResolveCountryFocusFlyCamera(768) === false, '768 does not resolve the narrow country fly camera');
+  assert(shouldResolveCountryFocusFlyCamera(1280) === false, '1280 does not resolve the narrow country fly camera');
+  assert(clampCountryFocusZoom(0.46) === 1, 'country focus zoom never drops below 1');
+  assert(clampCountryFocusZoom(0.78) === 1, 'china undershoot is clamped to 1');
+  assert(clampCountryFocusZoom(3.42) === 3.42, 'in-range zoom is unchanged');
+
+  assert(countryFocusNeedsSelectionPin(getGlobeCountryById('bn')) === true, 'Brunei gets a selection pin');
+  assert(countryFocusNeedsSelectionPin(getGlobeCountryById('tw')) === false, 'Taiwan keeps the outline without a pin');
+  assert(countryFocusNeedsSelectionPin(getGlobeCountryById('th')) === false, 'Thailand keeps the outline without a pin');
+  assert(countryFocusNeedsSelectionPin(getGlobeCountryById('cn')) === false, 'China keeps the outline without a pin');
+  assert(countryFocusNeedsSelectionPin(getGlobeCountryById('ru')) === false, 'Russia keeps the outline without a pin');
 }
 
 if (failed > 0) {

@@ -33,11 +33,13 @@ import {
   GLOBE_FACE_REGION_DEFAULT_ZOOM,
   GLOBE_FACE_REGION_FLY_MS,
   GLOBE_FACE_REGION_NARROW_MAX_PX,
+  clampCountryFocusZoom,
   nudgeGlobeCenterForChrome,
   resolveCountryFocusFlyCamera,
   resolveFaceRegionCameraBounds,
   resolveFaceRegionCameraPadding,
   resolveNarrowCountryFramingBounds,
+  shouldResolveCountryFocusFlyCamera,
 } from '../lib/globeFaceRegions';
 import {
   clearRegionHighlight,
@@ -2542,12 +2544,11 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       };
     }
 
-    if (isCountryFocusFly) {
+    if (narrowCountryFly) {
       const anchorLng = map.getCenter()?.lng;
-      const narrow = narrowCountryFly;
       const fittedZoom = Number(camera?.zoom);
       const atCap = Number.isFinite(fittedZoom) && Number.isFinite(maxZoom) && fittedZoom >= maxZoom - 0.2;
-      const framing = narrow && !atCap ? resolveNarrowCountryFramingBounds(region) : null;
+      const framing = !atCap ? resolveNarrowCountryFramingBounds(region) : null;
       let framed = false;
       if (framing) {
         try {
@@ -2558,14 +2559,17 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
             ],
             { padding: pad, maxZoom: 5.6, pitch: 0, bearing: 0 },
           );
-          const zoom = Number(framingCam?.zoom);
+          const fittedFrameZoom = Number(framingCam?.zoom);
           const rawCenter = Array.isArray(framingCam?.center)
             ? { lng: Number(framingCam.center[0]), lat: Number(framingCam.center[1]) }
             : { lng: Number(framingCam?.center?.lng), lat: Number(framingCam?.center?.lat) };
-          if (Number.isFinite(zoom) && Number.isFinite(rawCenter.lng) && Number.isFinite(rawCenter.lat)) {
-            const nudged = nudgeGlobeCenterForChrome(rawCenter.lng, rawCenter.lat, zoom, pad);
-            if (zoom < 1) map.setMinZoom?.(Math.max(0.35, zoom - 0.05));
-            else map.setMinZoom?.(1);
+          if (Number.isFinite(fittedFrameZoom) && Number.isFinite(rawCenter.lng) && Number.isFinite(rawCenter.lat)) {
+            const zoom = clampCountryFocusZoom(fittedFrameZoom);
+            // 맞춤 줌이 1 미만이면 중심을 더 밀지 않는다. 줌만 1로 올려 채움이 남게 한다.
+            const nudged = fittedFrameZoom < 1
+              ? { lng: rawCenter.lng, lat: rawCenter.lat }
+              : nudgeGlobeCenterForChrome(rawCenter.lng, rawCenter.lat, zoom, pad);
+            if ((map.getMinZoom?.() ?? 1) < 1) map.setMinZoom?.(1);
             camera = {
               center: [normalizeLngNear(Number(anchorLng) || 0, nudged.lng), nudged.lat],
               zoom,
@@ -2578,7 +2582,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           framed = false;
         }
       }
-      if (!framed) {
+      if (!framed && shouldResolveCountryFocusFlyCamera(viewport.width)) {
         camera = resolveCountryFocusFlyCamera({
           camera,
           bounds,
@@ -2587,6 +2591,9 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
           anchorLng,
           viewport,
         });
+        if (camera && Number.isFinite(Number(camera.zoom))) {
+          camera = { ...camera, zoom: clampCountryFocusZoom(camera.zoom) };
+        }
       }
     }
 

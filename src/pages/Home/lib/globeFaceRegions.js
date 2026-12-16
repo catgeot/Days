@@ -98,6 +98,32 @@ export const GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP = {
 /** Tailwind `md` — 이 폭 이하는 왼쪽 나라 목록·하단 칩 레이아웃 */
 export const GLOBE_FACE_REGION_NARROW_MAX_PX = 767;
 
+/** 강조 레이어 minzoom과 같다. 이보다 낮으면 선택 나라 채움이 그려지지 않는다. */
+export const GLOBE_COUNTRY_FOCUS_MIN_ZOOM = 1;
+
+export function shouldResolveCountryFocusFlyCamera(viewportWidth) {
+  const width = Number(viewportWidth) || 0;
+  return width > 0 && width <= GLOBE_FACE_REGION_NARROW_MAX_PX;
+}
+
+export function clampCountryFocusZoom(zoom) {
+  const z = Number(zoom);
+  if (!Number.isFinite(z)) return GLOBE_COUNTRY_FOCUS_MIN_ZOOM;
+  return Math.max(GLOBE_COUNTRY_FOCUS_MIN_ZOOM, z);
+}
+
+/** 이 경위도 폭보다 작은 나라는 윤곽만으로는 선택이 안 보인다. */
+export const GLOBE_COUNTRY_SELECTION_PIN_MAX_SPAN_DEG = 2.2;
+
+export function countryFocusNeedsSelectionPin(region) {
+  const bbox = region?.bbox;
+  if (!Array.isArray(bbox) || bbox.length !== 4) return false;
+  const [west, south, east, north] = bbox.map(Number);
+  if (![west, south, east, north].every((n) => Number.isFinite(n))) return false;
+  const span = Math.max(Math.abs(east - west), Math.abs(north - south));
+  return span > 0 && span < GLOBE_COUNTRY_SELECTION_PIN_MAX_SPAN_DEG;
+}
+
 /**
  * 카메라 패딩은 뷰포트 폭(레이아웃) 기준. UA만 보면 390으로 줄인 데스크톱이
  * 왼쪽 220px 패딩을 써서 globe fit 줌이 아시아 배율에 남는다.
@@ -248,7 +274,7 @@ export function resolveCountryFocusFlyCamera({
   const shifted = shiftLngLatForChromePadding(centerLng, centerLat, zoom, padding);
   return {
     center: [normalizeLngNear(Number(anchorLng) || 0, shifted.lng), shifted.lat],
-    zoom,
+    zoom: clampCountryFocusZoom(zoom),
     pitch: 0,
     bearing: 0,
   };

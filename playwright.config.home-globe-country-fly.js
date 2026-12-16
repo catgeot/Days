@@ -40,5 +40,15 @@ export default defineConfig({
         hasTouch: true,
       },
     },
+    {
+      name: 'chromium-globe-1280',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+        isMobile: false,
+        hasTouch: false,
+      },
+    },
   ],
 });
