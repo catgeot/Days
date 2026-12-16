@@ -444,13 +444,15 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^\+        \|\| \(navigationType === 'POP' && peekHomeMonthlyPlaceNavigation\(\)\)$/,
     /^\+      \);$/,
     /^\+    if \(monthlyPlaceBackOnExplore\) \{$/,
-    /^\+      queueMicrotask\(\(\) => \{$/,
-    /^\+        setIsCardExpanded\(false\);$/,
-    /^\+      prevPathRef\.current = '\/';$/,
-    /^\+      prevSearchRef\.current = '\?home_monthly_switch=1';$/,
-    /^\+      navigate\(\{ pathname: '\/', search: '\?home_monthly_switch=1' \}, \{ replace: true \}\);$/,
-    /^\+      return;$/,
-    /^\+    \}$/,
+    /^\+      consumeHomeMonthlyPlaceNavigation\(\);$/,
+    /^\+      placeOpenedFromMonthlyCardRef\.current = false;$/,
+    /^[+-].*monthlyPlaceBackOnExplore/,
+    /^-\s*prevPathRef\.current = '\/';$/,
+    /^-\s*prevSearchRef\.current = '\?home_monthly_switch=1';$/,
+    /^-\s*navigate\(\{ pathname: '\/', search: '\?home_monthly_switch=1' \}, \{ replace: true \}\);$/,
+    /^-\s*return;$/,
+    /^-  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate\]\);$/,
+    /^\+  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav\]\);$/,
     /^\+  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate\]\);$/,
     /^-    if \($/,
     /^-      currentPath\.startsWith\('\/explore'\)$/,
@@ -523,8 +525,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
         (/gateo-home-globe-shell/.test(diff) && /home-globe-shell/.test(diff)) ||
         (/buildHomeGlobeSleepScene/.test(diff) && /shouldSleepGlobe/.test(diff)) ||
         (/monthlyPlaceBackOnExplore/.test(diff) &&
-          /peekHomeMonthlyPlaceNavigation/.test(diff) &&
-          /home_monthly_switch/.test(diff)))
+          /peekHomeMonthlyPlaceNavigation/.test(diff)) ||
+        (/prevPathRef\.current = '\/'/.test(diff) && /home_monthly_switch=1/.test(diff)))
     ) {
       return;
     }
@@ -720,7 +722,7 @@ test('mobile gallery overview uses hydration hook + koreanGuide notice', () => {
   );
 });
 
-test('mobile MOONi overview stays expanded; FAB does not reserve right gutter; desktop overview unchanged', () => {
+test('mobile MOONi overview stays expanded with floating-toolbar right inset; desktop overview unchanged', () => {
   const mobile = readFileSync(
     join(root, 'src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx'),
     'utf8',
@@ -733,7 +735,13 @@ test('mobile MOONi overview stays expanded; FAB does not reserve right gutter; d
   assert.doesNotMatch(mobile, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(mobile, /line-clamp-3/);
   assert.doesNotMatch(mobile, /data-place-gallery-overview-toggle/);
-  assert.doesNotMatch(mobile, /max-lg:pr-14/);
+  assert.match(mobile, /placeGalleryMobileToolbarInsetClass/);
+  assert.match(mobile, /data-overview-toolbar-inset/);
+  const chrome = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeGalleryRowChrome.js'),
+    'utf8',
+  );
+  assert.match(chrome, /max-lg:pr-14/);
   assert.doesNotMatch(mobile, /max-lg:min-h-\[15\.25rem\]/);
   assert.doesNotMatch(desktopScroll, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(desktopScroll, /line-clamp-3/);

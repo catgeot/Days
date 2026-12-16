@@ -17,6 +17,7 @@ import {
   rememberPlaceOnepageScroll,
 } from './placeOnepageLocalInfo.js';
 import { WORLD_EVENTS_FACTS_TONE } from './placeWorldEventsTone.js';
+import { placeGalleryMobileToolbarInsetClass } from './placeGalleryRowChrome.js';
 
 /**
  * @param {{ slug?: string | null, location?: { slug?: string, name?: string, name_en?: string } | null, variant?: 'dark' | 'summary', tone?: 'facts' | '', layout?: 'accordion' | 'tab', className?: string }} props
@@ -102,7 +103,10 @@ export default function PlaceWorldEventsSection({
   );
 
   return (
-    <section className={`${shellClass} ${className}`.trim()} aria-label={t('place.worldEvents.title')}>
+    <section
+      className={`${shellClass} ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
+      aria-label={t('place.worldEvents.title')}
+    >
       {isTabLayout ? (
         <div className={headerClass}>{headerInner}</div>
       ) : (

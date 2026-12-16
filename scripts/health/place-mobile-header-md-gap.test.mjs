@@ -43,7 +43,9 @@ test('PlaceChatPanel keeps overlay z-index until lg (768px header not under medi
     /md:relative md:w-\[35%\][\s\S]*md:z-auto/,
     'md sidebar drops chat below media panel while header stays fixed',
   );
-  assert.match(chat, /hidden lg:flex w-full shrink-0 flex-col/);
+  assert.match(chat, /data-place-header-secondary-tabs/);
+  assert.match(chat, /onepageEnabled \? 'flex' : 'hidden lg:flex'/);
+  assert.match(chat, /w-full shrink-0 flex-col/);
 });
 
 const TAB_VIEWS = [

@@ -95,7 +95,10 @@ test.describe('shared review deep link order', () => {
       ).toBe(place.linkedId);
       await expect.poll(async () => (await reviewOrder(page))[0]).toBe(place.linkedId);
 
-      const gallery = page.getByRole('link', { name: '사진 보기' }).first();
+      const gallery = page
+        .getByRole('link', { name: '리뷰' })
+        .or(page.getByRole('button', { name: '리뷰' }))
+        .first();
       await expect(gallery).toBeVisible();
       const isWebkit = test.info().project.name.includes('webkit');
       if (isWebkit) await gallery.tap();

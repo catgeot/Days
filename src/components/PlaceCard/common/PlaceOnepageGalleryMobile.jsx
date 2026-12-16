@@ -7,7 +7,6 @@ import { PlaceEditorialTravelogueCardView } from './PlaceEditorialTravelogueCard
 import PlaceScenicGateway from './PlaceScenicGateway';
 import PlaceCrossLinksSection from './PlaceCrossLinksSection';
 import PlaceBookingCore from './PlaceBookingCore';
-import PlaceMoreFold, { PlaceOnepageModeLinks } from './PlaceMoreFold';
 import { usePlaceEditorialTravelogues } from '../hooks/usePlaceEditorialTravelogues';
 import { computePlaceGalleryPhotoGridReady } from './placeGalleryPhotoGridGate.js';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
@@ -41,8 +40,6 @@ function PlaceOnepageGalleryMobileBody({
     travelogueItemCount: travelogue.items.length,
     travelogueCountHint: travelogue.travelogueCountHint,
   });
-  const slug = String(location?.slug || '').trim().toLowerCase();
-
   return (
     <>
       {showOverview ? (
@@ -50,6 +47,11 @@ function PlaceOnepageGalleryMobileBody({
           {overview}
         </div>
       ) : null}
+      <PlaceScenicGateway
+        location={location}
+        variant="dark"
+        className={`mb-4 ${mobileLandscapeChromeHidden}`}
+      />
       <PlaceGalleryFactsAndStories
         location={location}
         onOpenPlanner={() => openPlacePlanner(location, setMediaMode)}
@@ -69,11 +71,7 @@ function PlaceOnepageGalleryMobileBody({
         />
       ) : null}
       {mountBooking ? <PlaceBookingCore location={location} setMediaMode={setMediaMode} /> : null}
-      <PlaceMoreFold slug={slug} location={location} includeEvents>
-        <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
-        <PlaceScenicGateway location={location} variant="dark" />
-        <PlaceCrossLinksSection location={location} variant="dark" />
-      </PlaceMoreFold>
+      <PlaceCrossLinksSection location={location} variant="dark" />
       {typeof photoGrid === 'function' ? photoGrid(photoGridReady) : null}
     </>
   );

@@ -401,7 +401,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     expect(pushScrollTop).toBeLessThan(40);
   });
 
-  test('사진 보기 from reviews starts gallery at top (armed restore is POP-only)', async ({ page }) => {
+  test('리뷰 탭 토글 from reviews starts gallery at top (armed restore is POP-only)', async ({ page }) => {
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
@@ -420,8 +420,8 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await expect(page).toHaveURL(/\/place\/cairo\/reviews/, { timeout: 30_000 });
     await expect.poll(() => page.url(), { timeout: 15_000 }).not.toContain('review=');
     const galleryBack = page
-      .getByRole('link', { name: /사진 보기|View photos/ })
-      .or(page.getByRole('button', { name: /사진 보기|View photos/ }))
+      .getByRole('link', { name: /^리뷰$|^Reviews$/i })
+      .or(page.getByRole('button', { name: /^리뷰$|^Reviews$/i }))
       .first();
     await expect(galleryBack).toBeVisible({ timeout: 20_000 });
     await galleryBack.click();

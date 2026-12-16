@@ -105,7 +105,9 @@ test.describe('place card local info v2', () => {
     await expect(page).toHaveURL(/\/place\/cairo\/video/);
     await openTab(page, '리뷰');
     await expect(page).toHaveURL(/\/place\/cairo\/reviews/);
-    await expect(page.getByRole('button', { name: '사진 보기' }).first()).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: '리뷰' }).or(page.getByRole('button', { name: '리뷰' })).first(),
+    ).toBeVisible();
 
     await openTab(page, '여행 플래너');
     await expect(page).toHaveURL(/\/place\/cairo\/planner/);
