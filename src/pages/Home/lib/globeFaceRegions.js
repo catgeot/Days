@@ -15,6 +15,7 @@ import {
   getGlobeCountryById,
   resolveGlobeCountryIdFromLabel,
 } from './globeCountryCatalog.js';
+import { normalizeLngNear } from './globeLngUtils.js';
 import { TRAVEL_SPOTS } from '../data/travelSpots.js';
 
 /**
@@ -93,6 +94,165 @@ export const GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP = {
   left: 220,
   right: 64,
 };
+
+/** Tailwind `md` — 이 폭 이하는 왼쪽 나라 목록·하단 칩 레이아웃 */
+export const GLOBE_FACE_REGION_NARROW_MAX_PX = 767;
+
+/**
+ * 카메라 패딩은 뷰포트 폭(레이아웃) 기준. UA만 보면 390으로 줄인 데스크톱이
+ * 왼쪽 220px 패딩을 써서 globe fit 줌이 아시아 배율에 남는다.
+ * @param {{ width?: number, height?: number }} viewport
+ */
+export function resolveFaceRegionCameraPadding(viewport = {}) {
+  const width = Number(viewport.width) || 0;
+  const height = Number(viewport.height) || 0;
+  const narrow = width > 0 && width <= GLOBE_FACE_REGION_NARROW_MAX_PX;
+  const base = {
+    ...(narrow ? GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE : GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP),
+  };
+  if (width > 0) {
+    const maxSum = Math.max(48, Math.floor(width * 0.62));
+    const sum = base.left + base.right;
+    if (sum > maxSum) {
+      const scale = maxSum / sum;
+      base.left = Math.round(base.left * scale);
+      base.right = Math.round(base.right * scale);
+    }
+  }
+  if (height > 0) {
+    const maxSum = Math.max(48, Math.floor(height * 0.62));
+    const sum = base.top + base.bottom;
+    if (sum > maxSum) {
+      const scale = maxSum / sum;
+      base.top = Math.round(base.top * scale);
+      base.bottom = Math.round(base.bottom * scale);
+    }
+  }
+  return base;
+}
+
+/** Mapbox GL world size at zoom 0. */
+const GLOBE_MERCATOR_WORLD_PX = 512;
+
+function mercatorDegreesPerPixel(zoom, lat) {
+  const world = GLOBE_MERCATOR_WORLD_PX * 2 ** zoom;
+  const lng = 360 / world;
+  const cos = Math.cos((lat * Math.PI) / 180);
+  const latScale = lng / Math.max(Math.abs(cos), 0.2);
+  return { lng, lat: latScale };
+}
+
+/**
+ * 패딩이 만든 빈 칸의 가운데에 나라 중심이 오도록 카메라 중심을 옮긴다.
+ * 왼쪽·아래 크롬이 크면 중심은 서쪽·남쪽으로 간다.
+ */
+export function shiftLngLatForChromePadding(lng, lat, zoom, padding = {}) {
+  const left = Number(padding.left) || 0;
+  const right = Number(padding.right) || 0;
+  const top = Number(padding.top) || 0;
+  const bottom = Number(padding.bottom) || 0;
+  const shiftX = (left - right) / 2;
+  const shiftY = (top - bottom) / 2;
+  const scale = mercatorDegreesPerPixel(zoom, lat);
+  const nextLat = lat + (shiftY * scale.lat);
+  return {
+    lng: lng - (shiftX * scale.lng),
+    lat: Math.max(-85, Math.min(85, nextLat)),
+  };
+}
+
+/** 브루나이 칩은 나라 윤곽 대신 보르네오 섬 전체가 보이게 */
+const BRUNEI_BORNEO_BBOX = [106, -4, 121, 9];
+
+function clampFramingLatitude(bbox) {
+  if (!Array.isArray(bbox) || bbox.length !== 4) return bbox;
+  return [bbox[0], Math.max(-85, bbox[1]), bbox[2], Math.min(85, bbox[3])];
+}
+
+/**
+ * 390 나라 찾기용 범위. 14° 최소 박스는 대만·태국을 아시아 배율에 남긴다.
+ * 큰 나라는 나라 전체, 브루나이는 보르네오, 그 외는 윤곽이 화면 너비의 약 2/5가 되는 여백.
+ * @param {{ id?: string, iso?: string, bbox?: number[] }} region
+ * @returns {[number, number, number, number] | null}
+ */
+export function resolveNarrowCountryFramingBounds(region) {
+  if (region?.id === 'bn' || region?.iso === 'BN') {
+    return clampFramingLatitude(expandBboxForSilhouette(BRUNEI_BORNEO_BBOX, 0.18));
+  }
+  const bbox = region?.bbox;
+  if (!Array.isArray(bbox) || bbox.length !== 4) return null;
+  const [west, south, east, north] = bbox;
+  if (![west, south, east, north].every((n) => Number.isFinite(n))) return null;
+  const lngSpan = Math.abs(east - west);
+  const latSpan = Math.abs(north - south);
+  let margin = 0.25;
+  if (lngSpan > 100 || latSpan > 50) margin = 0.08;
+  else if (lngSpan > 45 || latSpan > 30) margin = 0.16;
+  return clampFramingLatitude(expandBboxForSilhouette(bbox, margin));
+}
+
+/**
+ * globe `cameraForBounds`는 비대칭 패딩을 줌에만 반영하고 중심은 화면 한가운데에 둔다.
+ * 왼쪽·아래 크롬만큼 중심을 옮기되, 저줌에서 경위도를 수십 도 밀면 나라가 림으로 빠진다.
+ */
+export function nudgeGlobeCenterForChrome(lng, lat, zoom, padding = {}) {
+  const left = Number(padding.left) || 0;
+  const right = Number(padding.right) || 0;
+  const top = Number(padding.top) || 0;
+  const bottom = Number(padding.bottom) || 0;
+  const limb = zoom < 1.2 ? 1.35 : 1;
+  const shiftX = Math.max(-48, Math.min(48, ((left - right) / 2) * limb));
+  const shiftY = Math.max(-48, Math.min(48, ((top - bottom) / 2) * limb));
+  const scale = mercatorDegreesPerPixel(zoom, lat);
+  const dLng = Math.max(-22, Math.min(22, shiftX * scale.lng));
+  const dLat = Math.max(-8, Math.min(8, shiftY * scale.lat));
+  return {
+    lng: lng - dLng,
+    lat: Math.max(-85, Math.min(85, lat + dLat)),
+  };
+}
+
+/**
+ * 좁은 화면에서 globe `cameraForBounds` 줌이 실루엣 상한보다 낮으면
+ * 그 상한으로 올린다. 1280은 상한에 닿으므로 카메라를 그대로 둔다.
+ */
+export function resolveCountryFocusFlyCamera({
+  camera = null,
+  bounds = null,
+  maxZoom,
+  padding = {},
+  anchorLng = 0,
+  viewport = null,
+} = {}) {
+  const cap = Number(maxZoom);
+  const fittedZoom = Number(camera?.zoom);
+  if (!Number.isFinite(cap)) return camera;
+  if (Number.isFinite(fittedZoom) && fittedZoom >= cap - 0.2) return camera;
+  if (!Array.isArray(bounds) || bounds.length !== 4) return camera;
+  const [west, south, east, north] = bounds;
+  if (![west, south, east, north].every((n) => Number.isFinite(n))) return camera;
+
+  // estimateZoomForBbox never uses a viewport narrower than 320px, so the cap
+  // is too tight on a 390 canvas. Undo that floor before flying.
+  let zoom = cap;
+  const padded = viewport ? resolveSilhouetteViewport(viewport, padding) : null;
+  const paddedWidth = Number(padded?.width) || 0;
+  if (paddedWidth > 0 && paddedWidth < 320) {
+    zoom -= Math.log2(320 / paddedWidth);
+  }
+  if (Number.isFinite(fittedZoom)) zoom = Math.max(zoom, fittedZoom);
+  zoom = Math.min(zoom, cap);
+
+  const centerLng = (west + east) / 2;
+  const centerLat = (south + north) / 2;
+  const shifted = shiftLngLatForChromePadding(centerLng, centerLat, zoom, padding);
+  return {
+    center: [normalizeLngNear(Number(anchorLng) || 0, shifted.lng), shifted.lat],
+    zoom,
+    pitch: 0,
+    bearing: 0,
+  };
+}
 
 /**
  * fitBounds padding을 반영한 실루엣 줌 계산용 뷰포트.

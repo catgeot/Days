@@ -17,6 +17,11 @@ const {
   resolveSilhouetteMaxZoom,
   resolveFaceRegionCameraBounds,
   resolveSilhouetteViewport,
+  resolveFaceRegionCameraPadding,
+  resolveCountryFocusFlyCamera,
+  resolveNarrowCountryFramingBounds,
+  nudgeGlobeCenterForChrome,
+  shiftLngLatForChromePadding,
   GLOBE_FACE_REGION_MAX_ZOOM,
   GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE,
   GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP,
@@ -111,6 +116,59 @@ const viewport = { width: 1200, height: 800 };
     GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE,
   );
   assert(eff.width === 250 && eff.height === 564, 'resolveSilhouetteViewport subtracts mobile padding');
+}
+
+{
+  const narrow = resolveFaceRegionCameraPadding({ width: 390, height: 844 });
+  const wide = resolveFaceRegionCameraPadding({ width: 1280, height: 800 });
+  assert(narrow.left === GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE.left, '390 uses mobile chrome padding');
+  assert(narrow.bottom === GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE.bottom, '390 keeps bottom chrome padding');
+  assert(wide.left === GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP.left, '1280 keeps desktop rail padding');
+}
+
+{
+  const pad = GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE;
+  const shifted = shiftLngLatForChromePadding(101.5, 13.1, 3.8, pad);
+  assert(shifted.lng < 101.5, 'left chrome shifts camera west so the country sits right of center');
+  assert(shifted.lat < 13.1, 'bottom chrome shifts camera south so the country sits above center');
+}
+
+{
+  const tw = getGlobeCountryById('tw');
+  const vp = { width: 390, height: 844 };
+  const pad = resolveFaceRegionCameraPadding(vp);
+  const { bounds, maxZoom } = resolveFaceRegionCameraBounds(tw, vp, pad);
+  const framing = resolveNarrowCountryFramingBounds(tw);
+  const framingSpan = framing[2] - framing[0];
+  const finderSpan = bounds[2] - bounds[0];
+  assert(framingSpan > 3 && framingSpan < 8, `390 TW framing span ${framingSpan} is the island, not the Asia finder`);
+  assert(framingSpan < finderSpan, '390 TW framing is tighter than the 14° finder box');
+  const fitZoom = Math.log2((250 * 360) / (512 * framingSpan));
+  assert(fitZoom > 4.2, `390 TW framing implies zoom ${fitZoom}, above the Asia overview`);
+
+  const bn = resolveNarrowCountryFramingBounds(getGlobeCountryById('bn'));
+  assert(bn[0] <= 106 && bn[2] >= 121 && bn[1] <= -4 && bn[3] >= 9, '390 BN framing shows all of Borneo');
+  const ru = resolveNarrowCountryFramingBounds(getGlobeCountryById('ru'));
+  assert(ru[0] <= 27 && ru[2] >= 180 && ru[1] <= 41.2 && ru[3] >= 81.9, '390 RU framing covers the whole country');
+  assert(ru[3] <= 86, '390 RU framing stays off the pole');
+  const cn = resolveNarrowCountryFramingBounds(getGlobeCountryById('cn'));
+  assert(cn[0] <= 73.5 && cn[2] >= 134.8 && cn[1] <= 18.2 && cn[3] >= 53.6, '390 CN framing covers the whole country');
+
+  const high = nudgeGlobeCenterForChrome(120.7, 23.6, 5.3, pad);
+  assert(Math.abs(high.lng - 120.7) < 1, `high-zoom nudge stays local (${high.lng})`);
+  const low = nudgeGlobeCenterForChrome(103.5, 64.2, 0.46, pad);
+  assert(low.lng < 103.5 - 12 && low.lng > 103.5 - 22, `low-zoom nudge shifts Russia west (${low.lng})`);
+  assert(low.lat < 64.2 && low.lat > 64.2 - 8.1, `low-zoom latitude nudge stays capped (${low.lat})`);
+
+  const desktop = resolveCountryFocusFlyCamera({
+    camera: { center: [120.7, 23.7], zoom: maxZoom, pitch: 0, bearing: 0 },
+    bounds,
+    maxZoom,
+    padding: pad,
+    anchorLng: 126.9,
+    viewport: { width: 1280, height: 800 },
+  });
+  assert(desktop.zoom === maxZoom && desktop.center[0] === 120.7, 'zoom already at cap is left unchanged');
 }
 
 if (failed > 0) {
