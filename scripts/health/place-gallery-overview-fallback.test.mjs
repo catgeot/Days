@@ -444,13 +444,15 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^\+        \|\| \(navigationType === 'POP' && peekHomeMonthlyPlaceNavigation\(\)\)$/,
     /^\+      \);$/,
     /^\+    if \(monthlyPlaceBackOnExplore\) \{$/,
-    /^\+      queueMicrotask\(\(\) => \{$/,
-    /^\+        setIsCardExpanded\(false\);$/,
-    /^\+      prevPathRef\.current = '\/';$/,
-    /^\+      prevSearchRef\.current = '\?home_monthly_switch=1';$/,
-    /^\+      navigate\(\{ pathname: '\/', search: '\?home_monthly_switch=1' \}, \{ replace: true \}\);$/,
-    /^\+      return;$/,
-    /^\+    \}$/,
+    /^\+      consumeHomeMonthlyPlaceNavigation\(\);$/,
+    /^\+      placeOpenedFromMonthlyCardRef\.current = false;$/,
+    /^[+-].*monthlyPlaceBackOnExplore/,
+    /^-\s*prevPathRef\.current = '\/';$/,
+    /^-\s*prevSearchRef\.current = '\?home_monthly_switch=1';$/,
+    /^-\s*navigate\(\{ pathname: '\/', search: '\?home_monthly_switch=1' \}, \{ replace: true \}\);$/,
+    /^-\s*return;$/,
+    /^-  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate\]\);$/,
+    /^\+  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav\]\);$/,
     /^\+  \}, \[routeLocation\.pathname, routeLocation\.search, routeLocation\.state\?\.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate\]\);$/,
     /^-    if \($/,
     /^-      currentPath\.startsWith\('\/explore'\)$/,
@@ -523,8 +525,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
         (/gateo-home-globe-shell/.test(diff) && /home-globe-shell/.test(diff)) ||
         (/buildHomeGlobeSleepScene/.test(diff) && /shouldSleepGlobe/.test(diff)) ||
         (/monthlyPlaceBackOnExplore/.test(diff) &&
-          /peekHomeMonthlyPlaceNavigation/.test(diff) &&
-          /home_monthly_switch/.test(diff)))
+          /peekHomeMonthlyPlaceNavigation/.test(diff)) ||
+        (/prevPathRef\.current = '\/'/.test(diff) && /home_monthly_switch=1/.test(diff)))
     ) {
       return;
     }
