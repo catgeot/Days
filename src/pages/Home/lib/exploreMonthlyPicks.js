@@ -225,6 +225,18 @@ export function partitionExploreMonthlyPickCardsByHero(cards) {
   return { withHero, excluded };
 }
 
+export function monthlyPickEnMonthLong(month) {
+  const m = Number(month);
+  if (!Number.isFinite(m) || m < 1 || m > 12) return '';
+  return new Date(2000, m - 1, 1).toLocaleDateString('en-US', { month: 'long' });
+}
+
+export function monthlyPickEnMonthShort(month) {
+  const m = Number(month);
+  if (!Number.isFinite(m) || m < 1 || m > 12) return '';
+  return new Date(2000, m - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+}
+
 export function exploreV2MonthlyPickHeadline(monthKey) {
   const monthLabel = monthlyPickHeadingMonthLabel(monthKey);
   return `${monthLabel}의 여행지`;
@@ -233,6 +245,16 @@ export function exploreV2MonthlyPickHeadline(monthKey) {
 export function exploreV2MonthlyPickPreviewHeadline(monthKey) {
   const monthLabel = monthlyPickHeadingMonthLabel(monthKey);
   return `${monthLabel}의 여행지 미리 보기`;
+}
+
+export function exploreV2MonthlyPickHeadlineEn(monthKey) {
+  const name = monthlyPickEnMonthLong(monthlyPickHeadingMonthNumber(monthKey));
+  return name ? `${name} destinations` : 'destinations';
+}
+
+export function exploreV2MonthlyPickPreviewHeadlineEn(monthKey) {
+  const name = monthlyPickEnMonthLong(monthlyPickHeadingMonthNumber(monthKey));
+  return name ? `Preview ${name} destinations` : 'Preview destinations';
 }
 
 export function monthlyPickHeadingMonthNumber(monthKey) {
@@ -246,10 +268,16 @@ export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
     .toLowerCase()
     .startsWith('en');
   if (option.isPreview) {
-    if (isEn) return `Preview ${option.month}`;
+    if (isEn) {
+      const name = monthlyPickEnMonthLong(option.month);
+      return name ? `Preview ${name}` : 'Preview';
+    }
     return `${option.month}월 미리 보기`;
   }
-  if (isEn) return String(option.month);
+  if (isEn) {
+    const short = monthlyPickEnMonthShort(option.month);
+    return short || String(option.month);
+  }
   return `${option.month}월`;
 }
 

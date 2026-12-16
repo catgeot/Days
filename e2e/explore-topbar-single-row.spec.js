@@ -121,6 +121,23 @@ test.describe('explore monthly — en labels & scroll-top clearance @gat206', ()
     await expect(sapporo.getByText(/Japan/i)).toBeVisible();
   });
 
+  test('en 390 — monthly heading and picker tabs use month names', async ({ page }) => {
+    await openExplore(page, 390, 844, 'en');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+    const heading = section.getByTestId('explore-v2-monthly-heading');
+    await expect(heading).toHaveText(/^December destinations$/i);
+    await expect(heading).not.toHaveText(/\b12 destinations\b/);
+    const picker = page.getByTestId('explore-v2-monthly-picker');
+    await expect(picker).toBeVisible();
+    await expect(picker).toContainText('Dec');
+    await expect(picker).toContainText('Preview January');
+    await expect(picker.getByRole('button', { name: /^12$/ })).toHaveCount(0);
+    await page.getByTestId('explore-v2-monthly-picker-2027-01').click();
+    await expect(heading).toHaveText(/^Preview January destinations$/i);
+  });
+
   test('390 — ko explore pins lang=ko on monthly place (en browser locale)', async ({ browser }) => {
     const context = await browser.newContext({
       locale: 'en-US',
