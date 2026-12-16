@@ -132,7 +132,13 @@ function gateoStaleTabReloadHtml() {
         `<meta name="gateo-build-id" content="${escapeHtmlAttr(buildId)}" />`,
         `<script data-gateo-stale-tab-reload="">${inline}</script>`,
       ].join('\n    ');
-      return html.replace('<head>', `<head>\n    ${tags}`);
+      // Charset has to come first or the Korean notice is decoded as Latin-1.
+      const charset = html.match(/<meta\s+charset=["']?utf-8["']?\s*\/?>/i);
+      if (charset) {
+        const at = charset.index + charset[0].length;
+        return `${html.slice(0, at)}\n    ${tags}${html.slice(at)}`;
+      }
+      return html.replace('<head>', `<head>\n    <meta charset="utf-8" />\n    ${tags}`);
     },
   };
 }

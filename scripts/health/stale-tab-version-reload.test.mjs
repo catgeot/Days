@@ -161,7 +161,8 @@ describe('staleTabVersionReload', () => {
     const source = staleTabVersionReloadBootstrapSource();
     assert.equal(source.includes('</script>'), false);
     assert.equal(source.includes(STALE_TAB_RELOAD_GUARD_PREFIX), true);
-    assert.equal(source.includes(STALE_TAB_RELOAD_LOCK_KEY), true);
+    assert.equal(source.includes('사이트가 업데이트됐어요'), true);
+    assert.equal(source.includes('min-height:44px'), true);
 
     const listeners = new Map();
     const store = new Map();
@@ -221,6 +222,76 @@ describe('staleTabVersionReload', () => {
     for (const fn of listeners.get('pageshow') || []) fn({ persisted: true });
     await flush();
     assert.equal(reloads, 2);
+  });
+
+  it('a matching build fetches version.json once and a dead entry shows the notice', async () => {
+    const source = staleTabVersionReloadBootstrapSource();
+    const listeners = new Map();
+    const store = new Map();
+    const nodes = new Map();
+    let reloads = 0;
+    let fetches = 0;
+    const meta = { content: 'same' };
+    function listen(type, fn) {
+      const list = listeners.get(type) || [];
+      list.push(fn);
+      listeners.set(type, list);
+    }
+    const document = {
+      visibilityState: 'visible',
+      body: { appendChild(node) { nodes.set(node.id, node); } },
+      querySelector: () => meta,
+      getElementById: (id) => nodes.get(id) || null,
+      createElement: (tag) => {
+        const node = {
+          tag,
+          id: '',
+          style: {},
+          children: [],
+          setAttribute() {},
+          appendChild(child) { this.children.push(child); },
+          addEventListener(type, fn) { this[type] = fn; },
+        };
+        return node;
+      },
+      addEventListener: listen,
+    };
+    const sandbox = {
+      Promise,
+      document,
+      window: {
+        addEventListener: listen,
+        __gateoVersionState: '',
+      },
+      sessionStorage: {
+        getItem: (key) => (store.has(key) ? store.get(key) : null),
+        setItem: (key, value) => store.set(key, String(value)),
+        removeItem: (key) => store.delete(key),
+      },
+      location: { reload: () => { reloads += 1; } },
+      fetch: async () => {
+        fetches += 1;
+        return { ok: true, json: async () => ({ buildId: 'same' }) };
+      },
+      Promise,
+    };
+    vm.runInContext(source, vm.createContext(sandbox));
+    await flush();
+    for (const fn of listeners.get('pageshow') || []) fn({ persisted: false });
+    await flush();
+    assert.equal(reloads, 0);
+    assert.equal(fetches, 1);
+    assert.equal(nodes.has('gateo-stale-bundle-fallback'), false);
+
+    for (const fn of listeners.get('error') || []) {
+      fn({ target: { tagName: 'SCRIPT', src: 'https://www.gateo.kr/assets/index-new.js' } });
+    }
+    await flush();
+    assert.equal(reloads, 0);
+    assert.equal(nodes.has('gateo-stale-bundle-fallback'), true);
+    const card = nodes.get('gateo-stale-bundle-fallback').children[0];
+    assert.equal(card.children[0].textContent, '사이트가 업데이트됐어요');
+    assert.equal(card.children[2].textContent, '새로고침');
   });
 });
 

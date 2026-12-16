@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from './fixtures.js';
+import { staleTabVersionReloadBootstrapSource } from '../src/shared/lib/staleTabVersionReload.js';
 
 async function shot(page, name, width, height) {
   fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
@@ -283,5 +284,97 @@ test.describe('safari tab reload recovery', () => {
     expect(await page.evaluate(() => window.__stay)).toBe('after-one-reload');
     await expect(page).toHaveURL(/\/about/);
     await expect(page.getByRole('button', { name: '새로고침' })).toBeVisible();
+  });
+
+  test('the first load reads version.json once and does not reload', async ({ page }) => {
+    test.setTimeout(90_000);
+    let versionCalls = 0;
+    page.on('request', (req) => {
+      if (req.url().includes('/version.json')) versionCalls += 1;
+    });
+    const docs = countDocumentLoads(page);
+    await page.goto('/about', { waitUntil: 'load' });
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(600);
+    expect(docs.count).toBe(1);
+    expect(versionCalls).toBe(1);
+    await expect(page.locator('[data-site-update-notice]')).toHaveCount(0);
+  });
+
+  test('version.json 500 does not reload a mounted page', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.route('**/version.json**', (route) => route.fulfill({
+      status: 500,
+      contentType: 'text/plain',
+      body: '',
+    }));
+    const docs = countDocumentLoads(page);
+    await page.goto('/about', { waitUntil: 'load' });
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(600);
+    expect(docs.count).toBe(1);
+    await expect(page.locator('[data-site-update-notice]')).toHaveCount(0);
+  });
+
+  test('an offline version.json does not reload a mounted page', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.route('**/version.json**', (route) => route.abort('internetdisconnected'));
+    const docs = countDocumentLoads(page);
+    await page.goto('/about', { waitUntil: 'load' });
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(600);
+    expect(docs.count).toBe(1);
+    await expect(page.locator('[data-site-update-notice]')).toHaveCount(0);
+  });
+
+  test('a new build whose entry chunk is also 404 reloads once and shows the notice', async ({ page }) => {
+    test.setTimeout(90_000);
+    const source = staleTabVersionReloadBootstrapSource();
+    let generation = 0;
+    let versionCalls = 0;
+    await page.route('**/version.json**', async (route) => {
+      versionCalls += 1;
+      const embedded = new URL(route.request().url()).searchParams.get('embedded') || '';
+      const buildId = embedded === 'old' ? 'new' : embedded || 'new';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ buildId }),
+      });
+    });
+    await page.route('**/assets/entry-*.js', (route) => route.fulfill({
+      status: 404,
+      contentType: 'text/plain',
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+      body: 'NOT_FOUND',
+    }));
+    await page.route('**/stale-entry**', async (route) => {
+      if (route.request().resourceType() !== 'document') {
+        await route.fallback();
+        return;
+      }
+      generation += 1;
+      const buildId = generation === 1 ? 'old' : 'new';
+      const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="gateo-build-id" content="${buildId}"><script data-gateo-stale-tab-reload>${source}</script></head><body style="margin:0;background:#000;color:#fff"><script type="module" src="/assets/entry-${buildId}.js"></script></body></html>`;
+      await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+    });
+    const docs = countDocumentLoads(page);
+    await page.goto('/stale-entry', { waitUntil: 'load' });
+    const notice = page.locator('[data-site-update-notice]');
+    await expect(notice).toBeVisible();
+    await expect(page.getByText('사이트가 업데이트됐어요')).toBeVisible();
+    const button = page.getByRole('button', { name: '새로고침' });
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(docs.count).toBe(2);
+    expect(versionCalls).toBe(2);
+    await page.waitForTimeout(700);
+    expect(docs.count).toBe(2);
+    await button.click();
+    await expect.poll(() => docs.count).toBe(3);
+    await expect(notice).toBeVisible();
+    await page.waitForTimeout(700);
+    expect(docs.count).toBe(3);
   });
 });
