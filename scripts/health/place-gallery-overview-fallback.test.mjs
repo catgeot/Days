@@ -521,7 +521,10 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
           /selectedFromSearch\?\.festivalContentId/.test(diff)) ||
         (/handleMooniPlannerHandoff/.test(diff) && /mooniChatPlannerReturn/.test(diff)) ||
         (/gateo-home-globe-shell/.test(diff) && /home-globe-shell/.test(diff)) ||
-        (/buildHomeGlobeSleepScene/.test(diff) && /shouldSleepGlobe/.test(diff)))
+        (/buildHomeGlobeSleepScene/.test(diff) && /shouldSleepGlobe/.test(diff)) ||
+        (/monthlyPlaceBackOnExplore/.test(diff) &&
+          /peekHomeMonthlyPlaceNavigation/.test(diff) &&
+          /home_monthly_switch/.test(diff)))
     ) {
       return;
     }
