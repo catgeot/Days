@@ -1795,10 +1795,6 @@ function Home() {
         setSelectedLocation(null);
         setIsCardExpanded(false);
       });
-      prevPathRef.current = '/';
-      prevSearchRef.current = '?home_monthly_switch=1';
-      navigate({ pathname: '/', search: '?home_monthly_switch=1' }, { replace: true });
-      return;
     }
 
     if (!currentPath.startsWith('/place/')) {
@@ -1865,7 +1861,7 @@ function Home() {
         revealRandomGlobeFace();
       }
     }
-  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate]);
+  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
