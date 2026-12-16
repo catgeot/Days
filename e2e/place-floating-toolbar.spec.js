@@ -449,9 +449,11 @@ test.describe('@floating-toolbar-on', () => {
       el.scrollTop = 120;
     });
     await expect(page.getByTestId('place-floating-share')).toBeHidden({ timeout: 10_000 });
-    await page
-      .locator('[data-place-reviews-scroll-root]')
-      .getByRole('link', { name: /사진 보기|View photos|Gallery/i })
+    const reviewsRoot = page.locator('[data-place-reviews-scroll-root]');
+    await reviewsRoot
+      .getByRole('link', { name: /^리뷰$|^Reviews$/i })
+      .or(reviewsRoot.getByRole('button', { name: /^리뷰$|^Reviews$/i }))
+      .first()
       .click();
     await expect(page).toHaveURL(/\/place\/paris(?:\?|$)/, { timeout: 30_000 });
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });

@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { hasGalleryOverviewBody } from '../common/galleryOverviewLocaleNotices.js';
 import {
   resolveGalleryOverviewFixed,
   shouldFetchGalleryOverviewHydration,
   splitPlaceOverview,
-} from '../common/placeOverviewText';
+} from '../common/placeOverviewText.js';
 import { isGateoPlaceGalleryOverviewFallbackEnabled } from '../../../shared/gateoFeatureFlags.js';
 import {
   hydratePlaceGalleryOverview,
@@ -31,12 +32,31 @@ function locationOverviewKey(location) {
 export function usePlaceGalleryOverviewHydration(location, locale) {
   const flagOn = isGateoPlaceGalleryOverviewFallbackEnabled();
   const base = useMemo(() => splitPlaceOverview(location, locale), [location, locale]);
+  const locKey = locationOverviewKey(location);
   const [hydratedFixed, setHydratedFixed] = useState('');
   const [introSavedTick, setIntroSavedTick] = useState(0);
+  const [hydrationPending, setHydrationPending] = useState(false);
+
+  const willHydrate = flagOn
+    && location
+    && shouldFetchGalleryOverviewHydration({
+      locale,
+      baseFixed: base.fixed,
+      curation: base.curation,
+      location,
+      flagOn,
+    });
+
+  const baseHasBody = hasGalleryOverviewBody({
+    curationOverview: base.curation,
+    fixedOverview: base.fixed,
+    overviewQuery: base.originalQuery,
+  });
 
   useLayoutEffect(() => {
     setHydratedFixed('');
-  }, [locationOverviewKey(location), locale]);
+    setHydrationPending(willHydrate && !baseHasBody);
+  }, [locKey, locale, willHydrate, baseHasBody]);
 
   useEffect(() => {
     if (!flagOn || !location) return undefined;
@@ -56,30 +76,26 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
   }, [flagOn, location]);
 
   useEffect(() => {
-    if (!flagOn) return undefined;
-    if (
-      !shouldFetchGalleryOverviewHydration({
-        locale,
-        baseFixed: base.fixed,
-        curation: base.curation,
-        location,
-        flagOn,
-      })
-    ) {
+    if (!willHydrate) {
+      setHydrationPending(false);
       return undefined;
     }
 
     let cancelled = false;
+    if (!baseHasBody) setHydrationPending(true);
     hydratePlaceGalleryOverview(location, { lng: locale })
       .then((summary) => {
         if (!cancelled && summary) setHydratedFixed(summary);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setHydrationPending(false);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [flagOn, location, locale, base.fixed, base.curation, introSavedTick]);
+  }, [willHydrate, baseHasBody, location, locale, base.fixed, base.curation, introSavedTick, locKey]);
 
   const fixed = resolveGalleryOverviewFixed({
     baseFixed: base.fixed,
@@ -88,6 +104,14 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
     flagOn,
   });
 
+  const hasBody = hasGalleryOverviewBody({
+    curationOverview: base.curation,
+    fixedOverview: fixed,
+    overviewQuery: base.originalQuery,
+  });
+
+  const overviewHydrationPending = hydrationPending && !hasBody;
+
   return useMemo(
     () => ({
       curation: base.curation,
@@ -95,7 +119,8 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
       originalQuery: base.originalQuery,
       showDescriptionInKoreanLabel:
         flagOn && locale === 'en' && overviewTextIsKoreanOnly(fixed),
+      overviewHydrationPending,
     }),
-    [base.curation, base.originalQuery, fixed, flagOn, locale],
+    [base.curation, base.originalQuery, fixed, flagOn, locale, overviewHydrationPending],
   );
 }

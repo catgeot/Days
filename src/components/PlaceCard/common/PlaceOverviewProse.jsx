@@ -38,7 +38,11 @@ export default function PlaceOverviewProse({
   return (
     <div className={`${gapClass} ${className}`.trim()}>
       {paragraphs.map((paragraph, index) => (
-        <p key={`ov-p-${index}`} className={typeClass}>
+        <p
+          key={`ov-p-${index}`}
+          className={typeClass}
+          {...(variant === 'mobile' && index === 0 ? { 'data-place-gallery-overview-lead': '' } : {})}
+        >
           {paragraph}
         </p>
       ))}

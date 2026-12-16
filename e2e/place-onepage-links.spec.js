@@ -58,15 +58,19 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function assertOverviewClearsToolbar(page) {
-  const text = page.locator('[data-place-gallery-overview-clamp]');
-  const toolbar = page.getByTestId('place-floating-toolbar');
-  await expect(text).toBeVisible();
-  await expect(toolbar).toBeVisible();
-  const textBox = await text.boundingBox();
-  const toolbarBox = await toolbar.boundingBox();
-  expect(textBox).toBeTruthy();
-  expect(toolbarBox).toBeTruthy();
-  expect(textBox.x + textBox.width).toBeLessThanOrEqual(toolbarBox.x + 1);
+  const overlap = await page.evaluate(() => {
+    const overview = document.querySelector('[data-place-gallery-mobile-overview]');
+    const card = overview?.firstElementChild;
+    const prose = overview?.querySelector('p');
+    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
+    const textRect = (prose || card)?.getBoundingClientRect();
+    const toolbarRect = toolbar?.getBoundingClientRect();
+    if (!textRect || !toolbarRect) return { ok: false, gap: -1 };
+    const gap = toolbarRect.left - (textRect.left + textRect.width);
+    return { ok: gap >= -1, gap };
+  });
+  expect(overlap.ok).toBe(true);
+  expect(overlap.gap).toBeGreaterThanOrEqual(-1);
 }
 
 test('booking core keeps three priced rows and the stay sheet on the place card', async ({ page }) => {
@@ -112,14 +116,18 @@ test('booking core keeps three priced rows and the stay sheet on the place card'
   }).toBeLessThan(80);
 });
 
-test('prague overview text clears the floating toolbar when folded and open', async ({ page }) => {
+test('prague overview text clears the floating toolbar expanded and collapsed', async ({ page }) => {
   await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-overview-toolbar-inset="1"]')).toBeVisible({ timeout: 60_000 });
   await assertOverviewClearsToolbar(page);
-  const toggle = page.locator('[data-place-gallery-overview-toggle]');
-  await expect(toggle).toBeVisible();
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const scrollRoot = page.locator('[data-place-gallery-scroll]');
+  await scrollRoot.evaluate((el) => {
+    el.scrollTop += 120;
+  });
+  await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
+  await assertOverviewClearsToolbar(page);
+  await page.getByTestId('place-floating-more').click();
+  await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
   await assertOverviewClearsToolbar(page);
 });
 

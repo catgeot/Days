@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { BookOpen, ChevronDown } from 'lucide-react';
 import { usePlaceEditorialTravelogues } from '../hooks/usePlaceEditorialTravelogues';
 import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookDetailBack.js';
+import { placeGalleryMobileToolbarInsetClass } from './placeGalleryRowChrome.js';
 import { publicLogbookDetailPath } from '../../../utils/logbookEditorial';
 import { resolveLogbookDek } from '../../../utils/logbookDek';
 import { logbookHeroImageUrl } from '../../../utils/logbookImageSrc';
@@ -73,7 +74,7 @@ function PlaceEditorialTravelogueCardSkeleton({ variant = 'card', className = ''
       data-place-travelogue-skeleton="card"
       aria-busy="true"
       aria-label="GATEO 기행문"
-      className={`mb-4 ${className}`.trim()}
+      className={`mb-4 ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
     >
       <div className="flex items-center gap-2 px-1 py-2">
         <div className="h-[18px] w-[18px] animate-pulse rounded bg-white/10" />
@@ -154,7 +155,7 @@ export function PlaceEditorialTravelogueCardView({
     <section
       data-place-travelogue-card=""
       aria-label="GATEO 기행문"
-      className={`mb-4 ${className}`.trim()}
+      className={`mb-4 ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
     >
       <button
         type="button"

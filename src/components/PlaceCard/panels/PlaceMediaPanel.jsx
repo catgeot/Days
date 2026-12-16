@@ -9,6 +9,7 @@ import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
 import { isGateoPlaceWorldEventsTabEnabled } from '../../../shared/gateoFeatureFlags';
 import { getWorldEventsForSlug } from '../../../utils/worldEvents';
+import { usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 
 const PlaceMediaPanel = React.memo(({
     galleryData,
@@ -51,6 +52,7 @@ const PlaceMediaPanel = React.memo(({
     onNavigateToPlace,
 }) => {
   const placeSlug = getPlaceUrlParam(location);
+  const { enabled: onepageEnabled } = usePlaceOnepageLayout();
   const worldEventsTabOn = isGateoPlaceWorldEventsTabEnabled();
   const showWorldEventsTab = useMemo(() => {
     if (!worldEventsTabOn) return false;
@@ -61,18 +63,27 @@ const PlaceMediaPanel = React.memo(({
   }, [worldEventsTabOn, placeSlug, location?.slug]);
 
   const mobileSecondaryNav = useMemo(
-    () => (
-      <PlaceMobileSecondaryNav
-        placement="scroll"
-        mediaMode={mediaMode}
-        setMediaMode={setMediaMode}
-        matchedPackage={matchedPackage}
-        onOpenPackage={onOpenPackage}
-        placeSlug={placeSlug}
-        showWorldEventsTab={showWorldEventsTab}
-      />
-    ),
-    [mediaMode, setMediaMode, matchedPackage, onOpenPackage, placeSlug, showWorldEventsTab]
+    () =>
+      onepageEnabled ? null : (
+        <PlaceMobileSecondaryNav
+          placement="scroll"
+          mediaMode={mediaMode}
+          setMediaMode={setMediaMode}
+          matchedPackage={matchedPackage}
+          onOpenPackage={onOpenPackage}
+          placeSlug={placeSlug}
+          showWorldEventsTab={showWorldEventsTab}
+        />
+      ),
+    [
+      onepageEnabled,
+      mediaMode,
+      setMediaMode,
+      matchedPackage,
+      onOpenPackage,
+      placeSlug,
+      showWorldEventsTab,
+    ],
   );
 
   return (

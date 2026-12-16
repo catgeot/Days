@@ -14,7 +14,9 @@ import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDi
 import {
   floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
+  applyFloatingToolbarHomeHintGalleryPadding,
   clampFloatingToolbarTopForYoutube,
+  measureFloatingToolbarHomeHintPosition,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
@@ -73,6 +75,7 @@ export default function PlaceFloatingToolbar({
   const [userExpanded, setUserExpanded] = useState(true);
   const [bubble, setBubble] = useState(null);
   const [homeHint, setHomeHint] = useState(false);
+  const [homeHintPos, setHomeHintPos] = useState({ top: 64, left: 12 });
 
   const placeCoords = readPlaceCoords(location);
   const showLocate = Boolean(placeCoords);
@@ -122,10 +125,11 @@ export default function PlaceFloatingToolbar({
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
+    const headerCoreTabs = document.querySelector('[data-place-header-secondary-tabs]');
     const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
     const tabChrome = tabChromeSel ? document.querySelector(tabChromeSel) : null;
     const reviewsMobileHeader = document.querySelector('[data-place-reviews-mobile-header]');
-    const observeTargets = [chrome, tabChrome, reviewsMobileHeader];
+    const observeTargets = [chrome, headerCoreTabs, tabChrome, reviewsMobileHeader];
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());
@@ -159,6 +163,37 @@ export default function PlaceFloatingToolbar({
     const el = document.querySelector(selector);
     if (el) applyFoldForScrollTop(el.scrollTop);
   }, [mediaMode, placeId, pageType, applyFoldForScrollTop]);
+
+  const updateHomeHintPosition = useCallback(() => {
+    if (!homeHint) {
+      applyFloatingToolbarHomeHintGalleryPadding(0);
+      return;
+    }
+    const pos = measureFloatingToolbarHomeHintPosition();
+    setHomeHintPos({ top: pos.top, left: pos.left });
+    applyFloatingToolbarHomeHintGalleryPadding(pos.galleryScrollPaddingPx);
+  }, [homeHint]);
+
+  useLayoutEffect(() => {
+    if (!homeHint) {
+      applyFloatingToolbarHomeHintGalleryPadding(0);
+      return undefined;
+    }
+    updateHomeHintPosition();
+    const chrome = document.querySelector('[data-place-chrome-hit]');
+    const tabs = document.querySelector('[data-place-header-secondary-tabs]');
+    const gallery = document.querySelector('[data-place-gallery-scroll]');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHomeHintPosition) : null;
+    if (ro && chrome) ro.observe(chrome);
+    if (ro && tabs) ro.observe(tabs);
+    if (ro && gallery) ro.observe(gallery);
+    window.addEventListener('resize', updateHomeHintPosition);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateHomeHintPosition);
+      applyFloatingToolbarHomeHintGalleryPadding(0);
+    };
+  }, [homeHint, updateHomeHintPosition, layoutEpoch, mobileTopPx]);
 
   useEffect(() => {
     if (pageType !== 'place' || mediaMode !== 'GALLERY') {
@@ -341,6 +376,16 @@ export default function PlaceFloatingToolbar({
 
   return (
     <>
+      {homeHint ? (
+        <div
+          className="pointer-events-none fixed z-[171] w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
+          role="status"
+          data-testid="place-floating-toolbar-home-hint"
+          style={{ top: homeHintPos.top, left: homeHintPos.left }}
+        >
+          {t('place.floatingToolbar.homeHint')}
+        </div>
+      ) : null}
       {showExpandedSubTabScrim ? (
         <div
           className="fixed inset-0 z-[169] bg-black/20 pointer-events-none max-lg:landscape-phone:hidden"
@@ -362,15 +407,6 @@ export default function PlaceFloatingToolbar({
         aria-label={t('place.floatingToolbar.ariaLabel')}
       >
         <div className="relative flex flex-col gap-1 md:gap-2 md:flex-row md:flex-wrap md:items-center">
-      {homeHint ? (
-        <div
-          className="pointer-events-none absolute right-0 bottom-full mb-2 z-10 w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
-          role="status"
-          data-testid="place-floating-toolbar-home-hint"
-        >
-          {t('place.floatingToolbar.homeHint')}
-        </div>
-      ) : null}
       {!mobileCollapsed ? (
         <>
           <button

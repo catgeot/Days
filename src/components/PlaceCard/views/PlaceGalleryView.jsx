@@ -1144,6 +1144,7 @@ const PlaceGalleryView = React.memo(({
     fixed: fixedOverview,
     originalQuery: overviewQuery,
     showDescriptionInKoreanLabel,
+    overviewHydrationPending,
   } = usePlaceGalleryOverviewHydration(location, locale);
   const localeNotices = useMemo(
     () =>
@@ -1165,14 +1166,22 @@ const PlaceGalleryView = React.memo(({
   );
   const showMobileGalleryOverview = useMemo(
     () =>
-      hasMonthlyReason ||
-      shouldShowMobileGalleryOverviewSection({
+      overviewHydrationPending
+      || hasMonthlyReason
+      || shouldShowMobileGalleryOverviewSection({
         curationOverview,
         fixedOverview,
         overviewQuery,
         localeNotices,
       }),
-    [hasMonthlyReason, curationOverview, fixedOverview, overviewQuery, localeNotices],
+    [
+      overviewHydrationPending,
+      hasMonthlyReason,
+      curationOverview,
+      fixedOverview,
+      overviewQuery,
+      localeNotices,
+    ],
   );
   const hasPlaceOverview = Boolean(curationOverview || fixedOverview);
   const { mountInGallery, isLg } = usePlaceDesktopLeftInfoLayout();
@@ -1702,6 +1711,7 @@ const PlaceGalleryView = React.memo(({
                     curationOverview={curationOverview}
                     fixedOverview={fixedOverview}
                     showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
+                    overviewHydrationPending={overviewHydrationPending}
                   />
                 )}
                 photoGrid={(photoGridReady) => {
@@ -1823,6 +1833,7 @@ const PlaceGalleryView = React.memo(({
                   curationOverview={curationOverview}
                   fixedOverview={fixedOverview}
                   showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
+                  overviewHydrationPending={overviewHydrationPending}
                 />
               </div>
             )}
