@@ -14,6 +14,7 @@ import {
   resetSearchTypoSuggestForTests,
   suggestionsNeedTypoSuggest,
 } from '../../src/pages/Home/lib/searchTypoSuggest.js';
+import { matchDomesticHubByLiquidChoseongTypo } from '../../src/pages/Home/lib/exploreHubResolve.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const handlersPath = join(root, 'src/pages/Home/hooks/useHomeHandlers.js');
@@ -76,6 +77,24 @@ test('mood query 조용한 바닷가 → search_intent mode mood once (allowAiTy
 test('domestic hangul typo 강능 — allowAiTypo false (search_intent typo blocked, dictionary-only)', () => {
   assert.equal(shouldSkipOverseasAiTypoForQuery('강능'), true);
   assert.equal(smartSearchAllowAiTypo('강능'), false);
+});
+
+test('강능 is the unique ㄴ↔ㄹ choseong typo of domestic hub 강릉', () => {
+  const hub = matchDomesticHubByLiquidChoseongTypo('강능');
+  assert.equal(hub?.name, '강릉');
+  assert.equal(matchDomesticHubByLiquidChoseongTypo('강릉'), null);
+  assert.equal(matchDomesticHubByLiquidChoseongTypo('가미고치'), null);
+  assert.equal(matchDomesticHubByLiquidChoseongTypo('경주'), null);
+  assert.equal(matchDomesticHubByLiquidChoseongTypo('고성'), null);
+});
+
+test('requireChoice resolves a unique liquid-choseong hub before the hybrid wait', () => {
+  const handlers = readFileSync(handlersPath, 'utf8');
+  const curatedAt = handlers.indexOf('const curated = await buildCuratedEnterDisambiguation(query);');
+  const liquidAt = handlers.indexOf('matchDomesticHubByLiquidChoseongTypo(query)');
+  const hybridAt = handlers.indexOf('buildExploreSiteSearchHybridSuggestions(query)');
+  assert.ok(curatedAt > 0 && liquidAt > curatedAt && hybridAt > liquidAt);
+  assert.match(handlers, /buildExploreSubmitParityDisambiguation\(liquidHub\.name\)/);
 });
 
 test('Korean overseas typo 가미고치 — allowAiTypo false (block unchanged)', () => {

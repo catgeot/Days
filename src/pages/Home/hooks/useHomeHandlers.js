@@ -60,7 +60,10 @@ import {
   resolveKoreaDestinationFirstPassSync,
 } from '../lib/resolveKoreaDestinationFirstPass.js';
 import { resolveSettlement, settlementToPlacePin } from '../lib/mapboxSettlementPlaces.js';
-import { resolveExploreCityHubExact } from '../lib/exploreHubResolve.js';
+import {
+  matchDomesticHubByLiquidChoseongTypo,
+  resolveExploreCityHubExact,
+} from '../lib/exploreHubResolve.js';
 import {
   buildExploreSubmitParityBroadDisambiguation,
   buildExploreSubmitParityDisambiguation,
@@ -901,6 +904,17 @@ export function useHomeHandlers({
 
       const curated = await buildCuratedEnterDisambiguation(query);
       if (curated) return curated;
+
+      // 강능처럼 두음(ㄴ↔ㄹ)이 한 곳뿐이면 Mapbox·Tour 대기 전에 그 허브 선택 카드로 끝낸다.
+      const liquidHub = matchDomesticHubByLiquidChoseongTypo(query);
+      if (liquidHub?.name) {
+        if (isGateoExploreSearchSubmitParityEnabled() && resolveExploreCityHubExact(liquidHub.name)) {
+          const liquidParity = await buildExploreSubmitParityDisambiguation(liquidHub.name);
+          if (liquidParity) return liquidParity;
+        }
+        const liquidChoice = await buildCuratedEnterDisambiguation(liquidHub.name);
+        if (liquidChoice) return liquidChoice;
+      }
 
       if (isGateoExploreSearchSubmitParityEnabled()) {
         if (!resolveExploreCityHubExact(query)) {

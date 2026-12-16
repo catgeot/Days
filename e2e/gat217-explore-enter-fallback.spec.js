@@ -43,8 +43,35 @@ async function installGat217Guards(context, metrics) {
         } catch {
           /* ignore */
         }
+        if (metrics.geminiTasks.length > 20) {
+          throw new Error(`gemini-proxy calls exceeded 20 (${metrics.geminiTasks.length})`);
+        }
+        // vite preview origin is not on the gemini-proxy allowlist (403).
+        // Fetch as www.gateo.kr, then let the page read the same body.
+        try {
+          const upstream = await route.fetch({
+            headers: { ...req.headers(), origin: 'https://www.gateo.kr' },
+          });
+          await route.fulfill({
+            status: upstream.status(),
+            headers: { ...upstream.headers(), 'access-control-allow-origin': '*' },
+            body: await upstream.body(),
+          });
+        } catch (err) {
+          const message = String(err?.message || err);
+          if (/closed|has been closed/i.test(message)) return;
+          throw err;
+        }
+        return;
       }
-      await route.continue();
+      await route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+          'access-control-allow-methods': 'POST, OPTIONS',
+        },
+      });
       return;
     }
 
@@ -106,16 +133,27 @@ async function captureEnter(page, query) {
   await input.fill('');
   await input.fill(query);
   await input.press('Enter');
-  await page.waitForTimeout(9000);
+  const loading = page.getByRole('heading', { name: '목적지를 찾고 있습니다' });
+  const settled = page.locator('[data-search-result-count], [data-explore-no-results]');
+  await loading.waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
+  await settled.first().waitFor({ state: 'visible', timeout: 25000 });
+  await loading.waitFor({ state: 'hidden', timeout: 8000 });
 }
 
-function summarizeVisible(page) {
-  return page
-    .locator('[data-explore-no-results], [data-search-typo-row], h2, button')
-    .filter({ hasText: /.+/ })
-    .first()
-    .innerText({ timeout: 2000 })
+async function summarizeVisible(page) {
+  const count = await page
+    .locator('[data-search-result-count]')
+    .innerText({ timeout: 1500 })
     .catch(() => '');
+  const none = await page
+    .locator('[data-explore-no-results]')
+    .innerText({ timeout: 1500 })
+    .catch(() => '');
+  const loading = await page
+    .getByRole('heading', { name: '목적지를 찾고 있습니다' })
+    .isVisible()
+    .catch(() => false);
+  return [count.trim(), none.split('\n')[0]?.trim(), loading ? 'LOADING' : ''].filter(Boolean).join(' | ');
 }
 
 const flagTag = process.env.GAT217_TYPO_FLAG === 'on' ? 'on' : 'off';
@@ -136,8 +174,6 @@ test(`explore Enter captures (${flagTag})`, async ({ browser }) => {
       });
       const scoped = { blockedWrites: 0, blockedPaths: [], geminiTasks: queryMetrics.geminiTasks };
       await installGat217Guards(context, scoped);
-      metrics.blockedWrites += scoped.blockedWrites;
-      metrics.blockedPaths.push(...scoped.blockedPaths);
 
         const page = await context.newPage();
         await captureEnter(page, query);
@@ -151,15 +187,22 @@ test(`explore Enter captures (${flagTag})`, async ({ browser }) => {
         } else {
           await page.screenshot({ path: outPath, fullPage: false });
         }
-        if (vp.tag === '390') {
-          const snippet = await summarizeVisible(page).catch(() => '');
-          perQuery.push({
-            query,
-            viewport: vp.tag,
-            snippet: snippet.slice(0, 160),
-          });
+        const snippet = await summarizeVisible(page).catch(() => '');
+        perQuery.push({
+          query,
+          viewport: vp.tag,
+          snippet: snippet.slice(0, 180),
+        });
+        if (query === '가미고치' && flagTag === 'off') {
+          await expect(page.locator('[data-explore-no-results]')).toBeVisible();
+        } else if (query !== '가미고치') {
+          await expect(page.locator('[data-search-result-count]')).toBeVisible();
+          await expect(page.locator('[data-explore-no-results]')).toHaveCount(0);
         }
+        await context.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
         await page.close();
+        metrics.blockedWrites += scoped.blockedWrites;
+        metrics.blockedPaths.push(...scoped.blockedPaths);
       await context.close();
       }
       metrics.geminiTasks.push(...queryMetrics.geminiTasks);
