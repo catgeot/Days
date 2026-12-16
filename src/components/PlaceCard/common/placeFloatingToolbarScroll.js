@@ -67,6 +67,13 @@ export function measureFloatingToolbarMobileTop(mediaMode = 'GALLERY', opts = {}
   }
 
   let anchorBottom = baseTop;
+  const headerCoreTabs = document.querySelector('[data-place-header-secondary-tabs]');
+  if (headerCoreTabs) {
+    anchorBottom = Math.max(
+      anchorBottom,
+      Math.ceil(headerCoreTabs.getBoundingClientRect().bottom + 4),
+    );
+  }
   const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
   if (tabChromeSel) {
     const tabChrome = document.querySelector(tabChromeSel);

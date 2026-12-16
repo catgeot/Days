@@ -122,10 +122,11 @@ export default function PlaceFloatingToolbar({
     measureHeader();
     window.addEventListener('resize', measureHeader);
     const chrome = document.querySelector('[data-place-chrome-hit]');
+    const headerCoreTabs = document.querySelector('[data-place-header-secondary-tabs]');
     const tabChromeSel = floatingToolbarMobileChromeSelector(mediaMode);
     const tabChrome = tabChromeSel ? document.querySelector(tabChromeSel) : null;
     const reviewsMobileHeader = document.querySelector('[data-place-reviews-mobile-header]');
-    const observeTargets = [chrome, tabChrome, reviewsMobileHeader];
+    const observeTargets = [chrome, headerCoreTabs, tabChrome, reviewsMobileHeader];
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => measureHeader());

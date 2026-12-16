@@ -33,6 +33,7 @@ const PlaceMobileSecondaryNav = ({
   placement = 'scroll',
   placeSlug = '',
   showWorldEventsTab = false,
+  coreTabsHeader = false,
 }) => {
   const { t } = useTranslation();
   const galleryHref = placeSlug ? `/place/${placeSlug}` : '';
@@ -89,10 +90,16 @@ const PlaceMobileSecondaryNav = ({
     ? 'bg-blue-600 text-white font-bold border border-blue-600 shadow-md shadow-blue-600/20'
     : 'bg-blue-600/90 text-white font-bold border border-blue-500/50 shadow-lg shadow-blue-900/20';
 
+  const compactPill = coreTabsHeader;
   const pillClass = (active) =>
-    `px-3 py-1.5 rounded-full transition-all duration-300 flex items-center gap-1.5 group shrink-0 active:scale-95 ${
+    `${
+      compactPill
+        ? 'min-h-11 px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:px-1.5'
+        : 'px-3 py-1.5 gap-1.5 text-xs'
+    } rounded-full transition-all duration-300 flex items-center font-bold group shrink-0 active:scale-95 ${
       active ? activePill : inactivePill
     }`;
+  const iconSize = compactPill ? 14 : 16;
 
   const goCoreTab = (mode) => {
     setMediaMode(mediaMode === mode ? 'GALLERY' : mode);
@@ -112,9 +119,10 @@ const PlaceMobileSecondaryNav = ({
         }}
       >
         <PenTool
-          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
+          size={iconSize}
+          className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
         />
-        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.reviews')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.reviews')}</span>
       </Link>
     ) : (
       <button
@@ -125,16 +133,18 @@ const PlaceMobileSecondaryNav = ({
         aria-current={mediaMode === 'REVIEWS' ? 'page' : undefined}
       >
         <PenTool
-          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
+          size={iconSize}
+          className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
         />
-        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.reviews')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.reviews')}</span>
       </button>
     );
 
-  const rowJustifyClass = worldEventsNavFlagOn ? 'justify-start' : 'justify-center';
+  const rowJustifyClass =
+    coreTabsHeader || worldEventsNavFlagOn ? 'justify-start' : 'justify-center';
   const headerMdChrome =
     placement === 'header'
-      ? worldEventsNavFlagOn && showWorldEventsTab
+      ? coreTabsHeader || (worldEventsNavFlagOn && showWorldEventsTab)
         ? 'md:justify-start md:px-0 md:border-b-0 md:bg-transparent'
         : 'md:justify-end md:px-0 md:border-b-0 md:bg-transparent'
       : '';
@@ -142,10 +152,15 @@ const PlaceMobileSecondaryNav = ({
   return (
     <div
       ref={worldEventsNavFlagOn ? scrollRowRef : undefined}
-      className={`items-center ${rowJustifyClass} gap-2 w-full overflow-x-auto no-scrollbar pb-0.5 px-2 overscroll-contain touch-pan-x flex ${
+      data-place-core-tabs-row=""
+      className={`items-center ${rowJustifyClass} ${
+        compactPill ? 'gap-1 max-lg:gap-0.5 flex-nowrap overflow-visible' : 'gap-2 overflow-x-auto no-scrollbar overscroll-contain touch-pan-x'
+      } w-full min-w-0 pb-0.5 px-2 flex ${
         isLightScrollChrome
           ? 'bg-transparent border-0'
-          : 'border-b border-white/10 bg-[#05070a]/95'
+          : coreTabsHeader
+            ? 'border-0 bg-transparent max-lg:border-b-0'
+            : 'border-b border-white/10 bg-[#05070a]/95'
       } ${headerMdChrome}`}
     >
       <button
@@ -156,9 +171,10 @@ const PlaceMobileSecondaryNav = ({
         aria-current={mediaMode === 'WIKI' ? 'page' : undefined}
       >
         <BookOpen
-          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-emerald-600' : 'text-emerald-400'}`}
+          size={iconSize}
+          className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-emerald-600' : 'text-emerald-400'}`}
         />
-        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.travelSketch')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.travelSketch')}</span>
       </button>
       <button
         ref={worldEventsNavFlagOn ? videoTabRef : undefined}
@@ -167,8 +183,12 @@ const PlaceMobileSecondaryNav = ({
         className={pillClass(mediaMode === 'VIDEO')}
         aria-current={mediaMode === 'VIDEO' ? 'page' : undefined}
       >
-        <Play fill="currentColor" className="w-4 h-4 text-red-500 group-hover:scale-110 transition-transform" />
-        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.youtube')}</span>
+        <Play
+          size={iconSize}
+          fill="currentColor"
+          className="shrink-0 text-red-500 group-hover:scale-110 transition-transform"
+        />
+        <span className="whitespace-nowrap">{t('place.nav.youtube')}</span>
       </button>
       {showWorldEventsTab ? (
         <button

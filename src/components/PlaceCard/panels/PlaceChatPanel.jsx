@@ -437,11 +437,14 @@ const PlaceChatPanel = React.memo(({
 
          {/* Row 2: 원페이지는 모바일·데스크톱 헤더 탭 3개 — 레거시는 데스크톱만(모바일은 스크롤 안) */}
          <div
-           className={`w-full shrink-0 flex-col ${onepageEnabled ? 'flex' : 'hidden lg:flex'}`}
+           className={`w-full shrink-0 flex-col min-w-0 ${onepageEnabled ? 'flex' : 'hidden lg:flex'} ${
+             onepageEnabled && floatingToolbarOn ? 'max-lg:pr-[3.75rem]' : ''
+           }`}
            data-place-header-secondary-tabs=""
          >
            <PlaceMobileSecondaryNav
              placement="header"
+             coreTabsHeader={onepageEnabled}
              mediaMode={mediaMode}
              setMediaMode={setMediaMode}
              matchedPackage={matchedPackage}

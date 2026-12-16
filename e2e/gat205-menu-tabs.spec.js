@@ -36,6 +36,44 @@ async function expectNoToolbarTextOverlap(page) {
   expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
 }
 
+async function tabToolbarGapPx(page) {
+  return page.evaluate(() => {
+    const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
+    const row = document.querySelector('[data-place-core-tabs-row]');
+    if (!toolbar || !row) return { gap: -999, rows: 0 };
+    const toolbarRect = toolbar.getBoundingClientRect();
+    const pills = [...row.querySelectorAll('button, a')];
+    let minGap = Infinity;
+    for (const el of pills) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1) continue;
+      const overlapsY = rect.bottom > toolbarRect.top + 1 && rect.top < toolbarRect.bottom - 1;
+      if (!overlapsY) continue;
+      minGap = Math.min(minGap, toolbarRect.left - rect.right);
+    }
+    const duplicateScrollChrome = document.querySelectorAll(
+      '[data-place-video-scroll-chrome], [data-place-wiki-scroll-chrome], [data-place-reviews-scroll-chrome]',
+    ).length;
+    return {
+      gap: minGap === Infinity ? 999 : minGap,
+      rows: document.querySelectorAll('[data-place-core-tabs-row]').length,
+      duplicateScrollChrome,
+    };
+  });
+}
+
+async function expectTabsClearToolbar(page) {
+  const metrics = await tabToolbarGapPx(page);
+  expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
+}
+
+async function expectOnlyOneTabRow(page) {
+  const metrics = await tabToolbarGapPx(page);
+  expect(metrics.rows).toBe(1);
+  expect(metrics.duplicateScrollChrome).toBe(0);
+  await expect(page.locator('[data-place-header-secondary-tabs]')).toHaveCount(1);
+}
+
 async function openGallery(page, slug, lang = 'ko') {
   await page.goto(`/place/${slug}?lang=${lang}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
@@ -99,9 +137,65 @@ test.describe('GAT-205 menu · tabs', () => {
   test('390 EN — tab labels match travel sketch / YouTube / Reviews', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openGallery(page, 'prague', 'en');
-    const headerTabs = page.locator('[data-place-header-secondary-tabs]');
     for (const label of CORE_TABS_EN) {
       await expect(headerTab(page, label).first()).toBeVisible();
     }
+    await expectTabsClearToolbar(page);
+  });
+
+  test('390 KO·EN — header tabs clear floating toolbar expanded and collapsed', async ({ page }) => {
+    for (const lang of ['ko', 'en']) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openGallery(page, 'chuncheon', lang);
+      await expectTabsClearToolbar(page);
+      await page.locator('[data-place-gallery-scroll]').evaluate((el) => {
+        el.scrollTop += 120;
+      });
+      await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
+      await expectTabsClearToolbar(page);
+      await page.getByTestId('place-floating-more').click();
+      await expectTabsClearToolbar(page);
+    }
+  });
+
+  test('tab screens — single header tab row only', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openGallery(page, 'chuncheon', 'ko');
+    await expectOnlyOneTabRow(page);
+    await headerTab(page, '유튜브 영상').first().click();
+    await expect(page.locator('[data-place-video-scroll-root]').first()).toBeVisible({ timeout: 30_000 });
+    await expectOnlyOneTabRow(page);
+    await expectTabsClearToolbar(page);
+  });
+
+  test('1280 — core tabs align under place title on the left', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible({ timeout: 60_000 });
+    const layout = await page.evaluate(() => {
+      const title = document.querySelector('[data-place-chrome-hit] button[class*="font-black"]');
+      const tabRow = document.querySelector('[data-place-core-tabs-row]');
+      const tabButtons = tabRow
+        ? [...tabRow.querySelectorAll('button, a')].filter((el) => el.getBoundingClientRect().width > 0)
+        : [];
+      const actions = document.querySelector('[data-testid="place-header-chrome-actions"]');
+      if (!title || !tabRow || tabButtons.length < 3 || !actions) return null;
+      const titleBox = title.getBoundingClientRect();
+      const tabRowBox = tabRow.getBoundingClientRect();
+      const firstTab = tabButtons[0].getBoundingClientRect();
+      const lastTab = tabButtons[tabButtons.length - 1].getBoundingClientRect();
+      const actionsBox = actions.getBoundingClientRect();
+      const actionsMidX = (actionsBox.left + actionsBox.right) / 2;
+      return {
+        firstTabLeft: firstTab.left,
+        titleLeft: titleBox.left,
+        tabsBelowTitle: tabRowBox.top >= titleBox.bottom - 4,
+        tabsStartLeftOfActionCluster: firstTab.left < actionsMidX,
+      };
+    });
+    expect(layout).toBeTruthy();
+    expect(layout.firstTabLeft).toBeLessThanOrEqual(layout.titleLeft + 48);
+    expect(layout.tabsBelowTitle).toBe(true);
+    expect(layout.tabsStartLeftOfActionCluster).toBe(true);
   });
 });
