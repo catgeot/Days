@@ -68,7 +68,7 @@ test('pill bottom above MOONi top with 8px gap', () => {
 
 test('explore mobile pill fixed bottom; scroll-to-top sits above with gap', () => {
   const mobileWin = {
-    matchMedia: (q) => ({ matches: String(q).includes('768px') }),
+    matchMedia: () => ({ matches: false }),
     innerHeight: 844,
     innerWidth: 390,
     document: { querySelector: () => null },
