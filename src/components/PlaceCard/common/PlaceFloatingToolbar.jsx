@@ -38,7 +38,7 @@ const FLOATING_OPAQUE_BTN_BASE = `${CIRCLE_BTN_LAYOUT} ${FLOATING_OPAQUE_SHADOW}
 
 const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_SHAPE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
 
-const FLOATING_MORE_OPAQUE_CLASS = `${CIRCLE_BTN_LAYOUT} ${FLOATING_OPAQUE_SHADOW} bg-[#05070a] border-white/30 text-white hover:bg-[#12161c]`;
+const FLOATING_MORE_OPAQUE_CLASS = `${CIRCLE_BTN_LAYOUT} ${FLOATING_OPAQUE_SHADOW} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F]`;
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const BUBBLE_MS = 3000;
