@@ -90,11 +90,11 @@ async function openFirstMonthlyDestination(page, width) {
     .getByTestId('explore-v2-monthly-section')
     .locator('[data-testid^="explore-v2-monthly-card-"]')
     .first();
-  if (!(await link.isVisible().catch(() => false))) {
+  if (!new URL(page.url()).pathname.startsWith('/explore')) {
     await homeMonthlyEntryLink(page).click();
     await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
-    await expect(link).toBeVisible({ timeout: 45_000 });
   }
+  await expect(link).toBeVisible({ timeout: 60_000 });
   if (width < 1280) await link.tap();
   else await link.click();
   await expect.poll(() => new URL(page.url()).pathname.startsWith('/place/')).toBe(true);
