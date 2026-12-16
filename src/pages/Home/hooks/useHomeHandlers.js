@@ -831,7 +831,7 @@ export function useHomeHandlers({
     if (!input) return;
 
     const requireChoice = opts?.requireChoice === true;
-    /** requireChoice Enter: 지명·지도 후보 소진 후 Smart Search 폴백(무드·오타)으로 이어감 */
+    // requireChoice Enter: 지명·지도 후보 소진 후 Smart Search 폴백(무드·오타)으로 이어감
     let requireChoiceEnterNoPlaceHits = false;
     let requireChoiceHybridSuggestions = [];
     let searchIntentInvokedThisEnter = false;
