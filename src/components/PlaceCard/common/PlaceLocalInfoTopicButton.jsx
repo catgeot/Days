@@ -32,7 +32,7 @@ export function PlaceLocalInfoTopicButton({
         className={`shrink-0 text-lg leading-none ${light ? 'text-[#6b7280]' : 'text-white/45'}`}
         aria-hidden
       >
-        ›
+        {open ? '⌄' : '›'}
       </span>
     </button>
   );

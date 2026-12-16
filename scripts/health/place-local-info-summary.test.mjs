@@ -118,7 +118,10 @@ test('topic buttons start collapsed and one press opens only that topic', async 
     button('entry').click();
   });
   assert.equal(button('entry').getAttribute('aria-expanded'), 'true');
+  assert.equal(button('entry').textContent.includes('⌄'), true);
+  assert.equal(button('entry').textContent.includes('›'), false);
   assert.equal(button('airport').getAttribute('aria-expanded'), 'false');
+  assert.equal(button('airport').textContent.includes('›'), true);
   assert.equal(row('entry').getAttribute('data-local-info-open'), 'true');
   assert.equal(row('airport').getAttribute('data-local-info-open'), 'false');
   assert.equal(document.querySelector('#panel-entry')?.textContent, 'body-entry');
