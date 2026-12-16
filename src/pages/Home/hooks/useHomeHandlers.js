@@ -66,6 +66,7 @@ import {
   buildExploreSubmitParityDisambiguation,
 } from '../lib/exploreSearchSubmitParity.js';
 import { isGateoExploreSearchSubmitParityEnabled } from '../../../shared/gateoFeatureFlags.js';
+import { attachSearchTypoNoResults } from '../lib/searchTypoSuggest.js';
 import { pickSeaBasinCurationSpot } from '../lib/seaBasinResolve.js';
 import { findCityBySearchQuery, cityToSuggestion } from '../lib/citiesSearch.js';
 import {
@@ -996,7 +997,7 @@ export function useHomeHandlers({
       } catch {
         // hybrid 실패 — 결과 없음
       }
-      return { __noResults: true, query };
+      return attachSearchTypoNoResults({ __noResults: true, query }, hybridEnterSuggestions);
     } else {
       const querySpot = resolveTravelSpotFromSearchQuery(query);
       if (querySpot) {
@@ -1955,7 +1956,7 @@ export function useHomeHandlers({
           } catch {
             // TourAPI 실패
           }
-          return { __noResults: true, query };
+          return attachSearchTypoNoResults({ __noResults: true, query }, []);
         }
         const wantsAiChat = window.confirm(`정확한 지도 위치를 찾을 수 없습니다.\n대신 AI 가이드에게 '${query}'에 대해 물어보시겠습니까?`);
         if (wantsAiChat) {

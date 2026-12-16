@@ -15,6 +15,7 @@ import SpotThumbnailCard from './SearchDiscovery/SpotThumbnailCard';
 import CurationSection from './SearchDiscovery/CurationSection';
 import SearchSuggestionList, {
   SearchDisambiguationCards,
+  SearchTypoSuggestRow,
 } from './SearchDiscovery/SearchSuggestionList';
 import SearchResultPressButton from './SearchDiscovery/SearchResultPressButton.jsx';
 import TripLinkModal from '../../../components/PlaceCard/modals/TripLinkModal';
@@ -36,6 +37,8 @@ import {
 } from '../lib/exploreRecentHistory';
 import { buildLocalSearchSuggestions } from '../lib/searchSuggestions';
 import { runExploreHybridSuggestUpdate } from '../lib/exploreHybridSuggestUpdate';
+import { scheduleSearchTypoSuggest, suggestionsNeedTypoSuggest } from '../lib/searchTypoSuggest.js';
+import { isSearchTypoSuggestEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { hasUsableVisitedCoords } from '../lib/visitedPlaceSearch';
 import { isSearchDisambiguation } from '../lib/cityAttractionHubs';
 import {
@@ -92,6 +95,21 @@ const HistoryPopoverHeader = ({ title, onClearAll, clearAllLabel }) => (
   </div>
 );
 
+function prependSearchTypoPlace(items, place) {
+  const name = String(place?.name || '').trim();
+  const rest = (Array.isArray(items) ? items : []).filter((item) => {
+    if (!item) return false;
+    if (place?.id && item.id === place.id) return false;
+    return String(item.name || '').trim() !== name;
+  });
+  return place ? [place, ...rest] : rest;
+}
+
+function withSameNamePlace(items, pinned) {
+  if (!pinned?.place) return Array.isArray(items) ? items : [];
+  return prependSearchTypoPlace(items, pinned.place);
+}
+
 const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni, initialQuery = '', isFromPlaceCard = false }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -117,6 +135,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const [disambiguation, setDisambiguation] = useState(null);
   const [searchSubmitError, setSearchSubmitError] = useState(null);
   const [searchNoResultQuery, setSearchNoResultQuery] = useState(null);
+  const [typoHint, setTypoHint] = useState(null);
   const [aiLimitLinks, setAiLimitLinks] = useState([]);
 
   const searchBarRowRefPc = useRef(null);
@@ -125,6 +144,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const quickMenuRowRefMobile = useRef(null);
   const suggestRequestIdRef = useRef(0);
   const suggestQueryRef = useRef('');
+  const sameNamePlaceRef = useRef(null);
   const exploreRestoreAppliedIdRef = useRef(null);
   const pendingExploreScrollRef = useRef(null);
   const suppressSearchHistoryRef = useRef(false);
@@ -276,6 +296,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     const q = query.trim();
     suggestQueryRef.current = q;
     if (!q) {
+      sameNamePlaceRef.current = null;
       // 복원 setQuery 전 첫 렌더의 빈 검색어가 suppress를 지우면 팝오버가 다시 열린다.
       if (exploreRestorePendingRef.current || suppressSearchHistoryRef.current) {
         return undefined;
@@ -287,7 +308,8 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }
 
     // 큐레이션·SSOT는 동기 즉시 → 드롭다운에 바로 표시
-    const local = buildLocalSearchSuggestions(q);
+    if (sameNamePlaceRef.current?.query !== q) sameNamePlaceRef.current = null;
+    const local = withSameNamePlace(buildLocalSearchSuggestions(q), sameNamePlaceRef.current);
     setHybridSuggestions(local);
     if (suppressSearchHistoryRef.current || exploreRestorePendingRef.current) {
       suppressSearchHistoryRef.current = false;
@@ -324,7 +346,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             onPaint: (paint) => {
               if (suggestRequestIdRef.current !== requestId) return;
               if (suggestQueryRef.current !== q) return;
-              setHybridSuggestions(paint);
+              setHybridSuggestions(withSameNamePlace(paint, sameNamePlaceRef.current));
             },
           },
         );
@@ -340,6 +362,31 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }, 120);
     return () => clearTimeout(timer);
   }, [isOpen, query, i18n.language]);
+
+  useEffect(() => {
+    if (!isOpen || !isSearchTypoSuggestEnabled()) return undefined;
+    const q = query.trim();
+    if (!q || suggestionsLoading) return undefined;
+    if (searchNoResultQuery && searchNoResultQuery === q) return undefined;
+    if (!suggestionsNeedTypoSuggest(q, hybridSuggestions)) {
+      setTypoHint(null);
+      return undefined;
+    }
+    return scheduleSearchTypoSuggest(q, (result) => {
+      if (suggestQueryRef.current !== q) return;
+      if (!result || result.status === 'skipped') {
+        setTypoHint(null);
+        return;
+      }
+      if (result.status === 'place' && result.sameAsQuery && result.place) {
+        setTypoHint(null);
+        sameNamePlaceRef.current = { query: q, place: result.place };
+        setHybridSuggestions((prev) => prependSearchTypoPlace(prev, result.place));
+        return;
+      }
+      setTypoHint(result);
+    });
+  }, [isOpen, query, hybridSuggestions, suggestionsLoading, searchNoResultQuery]);
 
   /** 선택 카드·Enter 검색 후 키보드가 남아 리스트를 가리지 않게 */
   useEffect(() => {
@@ -501,6 +548,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     const finalQuery = (submitQuery ?? query).trim();
     if (finalQuery === '' || !onSearch) return;
     // Enter는 항상 requireChoice(onSearch) — 제안 행·최근 방문 탭은 handleSuggestionSelect로 직접 오픈
+    let keepSuggestionsOpen = false;
     dismissSearchKeyboard();
     setQuery(finalQuery);
     setRecentSearches(pushRecentSearch(finalQuery));
@@ -528,7 +576,19 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       if (result?.__noResults) {
         setSearchSubmitError(null);
         setDisambiguation(null);
+        const hint = result.typoSuggest;
+        if (hint?.status === 'place' && hint.place && hint.sameAsQuery) {
+          setSearchNoResultQuery(null);
+          setTypoHint(null);
+          sameNamePlaceRef.current = { query: finalQuery, place: hint.place };
+          setHybridSuggestions((prev) => prependSearchTypoPlace(prev, hint.place));
+          keepSuggestionsOpen = true;
+          setIsSearchHistoryOpen(true);
+          dismissSearchKeyboard();
+          return;
+        }
         setSearchNoResultQuery(finalQuery);
+        setTypoHint(hint && hint.status && hint.status !== 'skipped' ? hint : null);
         setIsSearchHistoryOpen(false);
         dismissSearchKeyboard();
         return;
@@ -567,7 +627,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       );
     } finally {
       setIsAILoading(false);
-      setIsSearchHistoryOpen(false);
+      if (!keepSuggestionsOpen) setIsSearchHistoryOpen(false);
       setActiveQuickSection(null);
     }
   };
@@ -879,12 +939,20 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             {t('home.explore.searchNoResults', { query: searchNoResultQuery })}
           </p>
           <p className="text-sm leading-relaxed text-gray-400">{t('home.explore.searchNoResultsTips')}</p>
+          <SearchTypoSuggestRow
+            hint={typoHint}
+            onSelect={(place) => {
+              setIsSearchHistoryOpen(false);
+              handleSuggestionSelect(place);
+            }}
+          />
           <button
             type="button"
             data-explore-no-results-browse
             onClick={() => {
               setQuery('');
               setSearchNoResultQuery(null);
+              setTypoHint(null);
               setDisambiguation(null);
               setSearchSubmitError(null);
               setHybridSuggestions([]);
@@ -1120,6 +1188,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 setDisambiguation(null);
                 setSearchSubmitError(null);
                 setSearchNoResultQuery(null);
+                setTypoHint(null);
                 setActiveQuickSection(null);
                 // 타이핑 중에는 드롭다운에 제안 리스트를 유지
                 setIsSearchHistoryOpen(true);
@@ -1137,6 +1206,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   setDisambiguation(null);
                   setSearchSubmitError(null);
                   setSearchNoResultQuery(null);
+                  setTypoHint(null);
                   setAiLimitLinks([]);
                   setHybridSuggestions([]);
                   inputRef.current?.focus();
@@ -1474,6 +1544,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 query={query}
                 items={hybridSuggestions}
                 loading={suggestionsLoading}
+                typoHint={typoHint}
+                onTypoSelect={(place) => {
+                  setIsSearchHistoryOpen(false);
+                  handleSuggestionSelect(place);
+                }}
                 onSelect={(item, opts) => {
                   setIsSearchHistoryOpen(false);
                   handleSuggestionSelect(item, opts);
