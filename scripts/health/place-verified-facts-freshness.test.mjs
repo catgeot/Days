@@ -117,7 +117,8 @@ test('freshness UI pins MOFA URL and consular tel in hidden + fact value paths',
   assert.equal(CONSULAR_CALL_CENTER_TEL, 'tel:+82232100404');
   assert.equal(mofaOverseasSafetyUrl(), 'https://www.0404.go.kr/');
   assert.match(factsUi, /usePlaceGallerySectionOpen\(\s*\n?\s*PLACE_GALLERY_SECTION\.FACTS[\s\S]*?\btrue\b/s);
-  assert.match(factsUi, /data-local-info-open="true"/);
+  assert.match(factsUi, /data-local-info-open=\{open \? 'true' : 'false'\}/);
+  assert.match(factsUi, /aria-expanded=\{open\}/);
   assert.match(factsUi, /slot\.kind && !slot\.checkedOn/);
 });
 

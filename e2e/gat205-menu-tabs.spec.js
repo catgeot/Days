@@ -95,7 +95,14 @@ async function maxToolbarProseOverlapPx(page, proseSelector) {
         if (right <= left || bottom <= top) return 0;
         return (right - left) * (bottom - top);
       };
-      const toolbarSelectors = ['[data-testid="place-floating-more"]'];
+      const toolbarSelectors = [
+        '[data-testid="place-floating-share"]',
+        '[data-testid="place-floating-logbook"]',
+        '[data-testid="place-floating-locate"]',
+        '[data-testid="place-floating-home"]',
+        '[data-testid="place-floating-locale"]',
+        '[data-testid="place-floating-more"]',
+      ];
       const controls = toolbarSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]).filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
@@ -130,7 +137,7 @@ async function overlapGapPx(page, proseSelector) {
 }
 
 const GALLERY_PROSE_OVERLAP_SELECTOR =
-  '[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p, [data-place-gallery-scroll] section[data-local-info] p, [data-place-gallery-scroll] [data-testid="place-local-info-empty"] p, [data-place-gallery-scroll] [data-place-crosslinks] p, [data-place-gallery-scroll] [data-place-scenic-gateway-blurb]';
+  '[data-place-overview-prose-block] p, [data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p';
 
 async function expectNoToolbarTextOverlap(page, proseSelector = '') {
   const metrics = await maxToolbarProseOverlapPx(page, proseSelector || undefined);
@@ -155,7 +162,7 @@ async function tabToolbarGapPx(page) {
 
 async function expectTabsClearToolbar(page) {
   const metrics = await tabToolbarGapPx(page);
-  expect(metrics.embedded).toBe(true);
+  expect(metrics.embedded).toBe(false);
 }
 
 async function expectOnlyOneTabRow(page) {
@@ -338,9 +345,10 @@ test.describe('GAT-205 menu · tabs', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/place/gongsanseong?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'header-tabs');
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'overview');
     await expect(page.getByTestId('place-floating-toolbar-home-hint')).toHaveCount(0);
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
   });
 
   test('390 gyeongpo-beach — delayed Tour overview: skeleton, hint, scenic gateway do not overlap', async ({

@@ -5,6 +5,14 @@ const POLL_MS = 10 * 60 * 1000;
 
 async function fetchBuildId() {
   try {
+    if (typeof window !== 'undefined') {
+      const state = window.__gateoVersionState;
+      if (state === 'ready' || state === 'error') return window.__gateoRemoteBuildId || null;
+      if (window.__gateoVersionCheck) {
+        const shared = await window.__gateoVersionCheck;
+        return shared || null;
+      }
+    }
     const res = await fetch(`/version.json?ts=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();

@@ -26,6 +26,16 @@ async function openPlaceFromSearch(page, query, resultText) {
   await row.click();
 }
 
+async function expandLocalInfoRow(page, slotId) {
+  const row = page.locator(`[data-local-info-row="${slotId}"]:visible`);
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  if ((await row.getAttribute('data-local-info-open')) !== 'true') {
+    await row.locator('button').first().click();
+  }
+  await expect(row).toHaveAttribute('data-local-info-open', 'true');
+  return row;
+}
+
 async function openTab(page, name) {
   const button = page.getByRole('button', { name, exact: true }).locator('visible=true').first();
   await expect(button).toBeVisible({ timeout: 20_000 });
@@ -56,11 +66,13 @@ test.describe('place card local info v2', () => {
     await expect(page.locator('[data-local-info-row="season"]:visible')).toHaveCount(0);
 
     const urlBefore = page.url();
+    await expect(page.locator('[data-local-info-row="entry"]:visible')).toHaveAttribute('data-local-info-open', 'false');
+    await expandLocalInfoRow(page, 'entry');
     await expect(page.locator('[data-local-info-row="entry"]:visible [data-fact-source]:visible')).toContainText('visa2egypt.gov.eg');
     await expect(page.locator('[data-fact-checked-at]:visible')).toContainText('2026-10-11');
     await expect(page).toHaveURL(urlBefore);
 
-    const airportRow = page.locator('[data-local-info-row="airport"]:visible');
+    const airportRow = await expandLocalInfoRow(page, 'airport');
     const airportMeta = airportRow.locator('[data-fact-checked-at]');
     await expect(airportMeta).toContainText('카이로국제공항 교통 안내 · 확인일 2026-10-11');
     await expect(airportMeta.locator('a')).toHaveCount(0);
@@ -119,6 +131,7 @@ test.describe('place card local info v2', () => {
     await expect(page.locator('[data-local-info-row="duration"]:visible')).toHaveCount(0);
     await expect(page.locator('[data-local-info-row="nearby-food"]:visible')).toHaveCount(0);
 
+    await expandLocalInfoRow(page, 'hours');
     await expect(page.locator('[data-local-info-row="hours"]:visible [data-fact-checked-at]:visible')).toContainText('2026-10-11');
     await expect(page).toHaveURL(/\/place\/giza-pyramids(?:\/|$|\?)/);
 
@@ -159,7 +172,11 @@ test.describe('place card local info v2', () => {
     await expect(page.getByText('파리').first()).toBeVisible({ timeout: 60_000 });
     const safety = page.locator('[data-local-info-row="safety"]:visible');
     await expect(safety).toBeVisible({ timeout: 30_000 });
+    await expect(safety).toHaveAttribute('data-local-info-open', 'false');
+    await expect(safety.locator('button').first()).toHaveAttribute('aria-expanded', 'false');
+    await safety.locator('button').first().click();
     await expect(safety).toHaveAttribute('data-local-info-open', 'true');
+    await expect(safety.locator('button').first()).toHaveAttribute('aria-expanded', 'true');
     await expect(safety.locator('[data-fact-value]:visible')).toContainText('3차 시위');
   });
 
@@ -182,6 +199,7 @@ test.describe('place card local info v2', () => {
     await expect(page.locator('[data-local-info-row="safety"]:visible')).toContainText('치안');
     await expect(page.locator('[data-local-info-row="season"]:visible')).toContainText('시즌');
 
+    await expandLocalInfoRow(page, 'itinerary');
     const itineraryValue = page.locator('[data-local-info-row="itinerary"]:visible [data-fact-value]:visible');
     await expect(itineraryValue).toContainText('낭통 해변');
     await expect(itineraryValue).toContainText('방삭');
@@ -192,6 +210,7 @@ test.describe('place card local info v2', () => {
     await expect(itineraryValue).toContainText('반남켐 쓰나미 추모공원');
     await expect(itineraryValue).toContainText('따꾸아빠 올드타운');
 
+    await expandLocalInfoRow(page, 'season');
     const seasonValue = page.locator('[data-local-info-row="season"]:visible [data-fact-value]:visible');
     await expect(seasonValue).toContainText('500바트');
     await expect(seasonValue).toContainText('250바트');
@@ -222,6 +241,7 @@ test.describe('place card local info v2', () => {
     await expect(page.getByText('파리').first()).toBeVisible({ timeout: 60_000 });
     const safety = page.locator('[data-local-info-row="safety"]:visible');
     await expect(safety).toBeVisible({ timeout: 30_000 });
-    await expect(safety).toHaveAttribute('data-local-info-open', 'true');
+    await expect(safety).toHaveAttribute('data-local-info-open', 'false');
+    await expect(safety.locator('button').first()).toHaveAttribute('aria-expanded', 'false');
   });
 });
