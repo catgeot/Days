@@ -24,7 +24,6 @@ import {
   formatCheckedChipDate,
   freshnessOf,
   getFreshnessToday,
-  isActiveEventNotice,
   mofaOverseasSafetyUrl,
   splitConsularCallCenter,
 } from '../../../data/placeVerifiedFacts/freshness.js';
