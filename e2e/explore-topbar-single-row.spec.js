@@ -44,7 +44,12 @@ test.describe('explore topbar — close + search one row', () => {
     expect(Math.abs(closeBox.y - searchBox.y)).toBeLessThanOrEqual(4);
     expect(closeBox.width).toBeGreaterThanOrEqual(44);
     expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    expect(closeBox.height).toBeLessThanOrEqual(46);
+    expect(searchBox.height).toBeGreaterThanOrEqual(44);
+    expect(searchBox.height).toBeLessThanOrEqual(46);
+    expect(Math.abs(closeBox.height - searchBox.height)).toBeLessThanOrEqual(2);
     expect(searchBox.x).toBeGreaterThan(closeBox.x + closeBox.width - 4);
+    expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(374);
   });
 
   test('390 — focus search does not overlap close', async ({ page }) => {
@@ -54,6 +59,8 @@ test.describe('explore topbar — close + search one row', () => {
     const input = header.locator('[data-search-bar-anchor] input');
     await input.click();
     await expect(input).toBeFocused();
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+    await expect(close).toBeVisible();
 
     const closeBox = await close.boundingBox();
     const inputBox = await input.boundingBox();
@@ -137,6 +144,62 @@ test.describe('explore monthly — en labels & scroll-top clearance @gat206', ()
     await sapporo.click();
     await expect(page).toHaveURL(/\/place\/sapporo.*lang=ko/, { timeout: 60_000 });
     await context.close();
+  });
+
+  test('390 ko/en — document fits 390px; guide wraps; trending row visible', async ({ page }) => {
+    for (const lang of ['ko', 'en']) {
+      await openExplore(page, 390, 844, lang);
+      const header = page.getByTestId('explore-header-mobile');
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: Math.max(
+          document.documentElement.scrollWidth,
+          document.body?.scrollWidth || 0,
+        ),
+      }));
+      expect(overflow.scrollWidth, `scrollWidth (${lang})`).toBeLessThanOrEqual(390);
+      const searchForm = header.locator('[data-search-bar-anchor] form');
+      const searchBox = await searchForm.boundingBox();
+      expect(searchBox.x + searchBox.width, `search right (${lang})`).toBeLessThanOrEqual(374);
+      const guide = header.locator('p').filter({ hasText: /.+/ }).first();
+      await expect(guide).toBeVisible();
+      const guideBox = await guide.boundingBox();
+      expect(guideBox.height, `guide height (${lang})`).toBeGreaterThan(26);
+      await expect(page.getByTestId('explore-trending-chips-row')).toBeVisible({ timeout: 60_000 });
+      const metric = header.getByText(/누적|Popular|popularity|trending/i).first();
+      await expect(metric).toBeVisible();
+    }
+  });
+
+  test('390 ko — scroll-to-top sits ≥8px above monthly pill', async ({ page }) => {
+    await openExplore(page, 390, 844, 'ko');
+    await monthlySection(page).scrollIntoViewIfNeeded();
+    await exploreScrollArea(page).evaluate((el) => {
+      el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + 400);
+    });
+    await scrollExploreShowScrollTop(page);
+    const pill = page.getByTestId('explore-v2-monthly-picker-pill');
+    await expect(pill).toBeVisible({ timeout: 45_000 });
+    const gap = await page.evaluate(() => {
+      const btn = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      const pillEl = document.querySelector('[data-testid="explore-v2-monthly-picker-pill"]');
+      if (!btn || !pillEl) return -999;
+      const a = btn.getBoundingClientRect();
+      const b = pillEl.getBoundingClientRect();
+      return b.top - a.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(8);
+    const overlapArea = await page.evaluate(() => {
+      const btn = document.querySelector('[data-testid="explore-scroll-to-top"]');
+      const pillEl = document.querySelector('[data-testid="explore-v2-monthly-picker-pill"]');
+      if (!btn || !pillEl) return -1;
+      const a = btn.getBoundingClientRect();
+      const b = pillEl.getBoundingClientRect();
+      const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox <= 0 || oy <= 0) return 0;
+      return ox * oy;
+    });
+    expect(overlapArea).toBe(0);
   });
 
   test('390 ko/en — scroll-to-top does not cover Seoul monthly summary', async ({ page }) => {

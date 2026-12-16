@@ -7,9 +7,12 @@ import {
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
 import { isExploreMonthlySectionInView } from '../../src/pages/Home/lib/exploreMonthlySectionInView.js';
 import {
+  exploreMobileScrollToTopBottomPx,
   exploreMonthlyPillBottomAboveMooni,
   exploreMonthlyPillBottomAlignedToAnchor,
   exploreMonthlyPillExploreAnchorFallback,
+  EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX,
+  measureExploreMonthlyPillExploreAnchor,
   rectsOverlap,
 } from '../../src/pages/Home/lib/exploreMonthlyPillMobileLayout.js';
 
@@ -63,12 +66,18 @@ test('pill bottom above MOONi top with 8px gap', () => {
   );
 });
 
-test('explore pill bottom matches scroll-to-top bottom', () => {
-  const scrollBottomMobile = 844 - 24;
-  assert.equal(
-    exploreMonthlyPillBottomAlignedToAnchor({ viewportHeight: 844, anchorBottom: scrollBottomMobile }),
-    24,
-  );
+test('explore mobile pill fixed bottom; scroll-to-top sits above with gap', () => {
+  const mobileWin = {
+    matchMedia: (q) => ({ matches: String(q).includes('768px') }),
+    innerHeight: 844,
+    innerWidth: 390,
+    document: { querySelector: () => null },
+  };
+  assert.deepEqual(measureExploreMonthlyPillExploreAnchor(mobileWin), {
+    bottom: EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX,
+    right: 24,
+  });
+  assert.equal(exploreMobileScrollToTopBottomPx(), 76);
   const scrollBottomDesktop = 800 - 40;
   assert.equal(
     exploreMonthlyPillBottomAlignedToAnchor({ viewportHeight: 800, anchorBottom: scrollBottomDesktop }),
