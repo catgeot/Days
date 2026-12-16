@@ -16,7 +16,10 @@ import {
   resolveExploreMonthlyPickHeroUrl,
   partitionExploreMonthlyPickCardsByHero,
   exploreV2MonthlyPickHeadline,
+  exploreV2MonthlyPickHeadlineEn,
   exploreV2MonthlyPickPreviewHeadline,
+  exploreV2MonthlyPickPreviewHeadlineEn,
+  exploreMonthlyPickerOptionLabel,
   getExploreMonthlyPickSchedule,
   exploreNextMonthPreviewMinDay,
   isExploreNextMonthPreviewWindowOpen,
@@ -256,6 +259,10 @@ test('monthly row is code default ON; VITE_GATEO_EXPLORE_V2 stays off', () => {
 test('explore_v2 monthly heading is month label only (no spot count)', () => {
   assert.equal(exploreV2MonthlyPickHeadline(MONTH_KEY), '11월의 여행지');
   assert.equal(exploreV2MonthlyPickPreviewHeadline('2026-12'), '12월의 여행지 미리 보기');
+  assert.equal(exploreV2MonthlyPickHeadlineEn(DEC_MONTH_KEY), 'December destinations');
+  assert.equal(exploreV2MonthlyPickPreviewHeadlineEn(JAN_MONTH_KEY), 'Preview January destinations');
+  assert.equal(exploreMonthlyPickerOptionLabel({ month: 12, isPreview: false }, 'en'), 'Dec');
+  assert.equal(exploreMonthlyPickerOptionLabel({ month: 1, isPreview: true }, 'en'), 'Preview January');
 });
 
 test('KST monthly pick schedule: Nov 2026 Dec preview from 20th, then Dec current month', () => {
