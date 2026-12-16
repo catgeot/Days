@@ -293,6 +293,7 @@ export async function attachSearchTypoNoResults(payload, suggestions, deps = {})
   const query = String(payload?.query || '').trim();
   const enabled = deps.enabled ?? isSearchTypoSuggestEnabled();
   if (!payload?.__noResults || !enabled) return payload;
+  if (deps.searchIntentInvokedThisEnter === true) return payload;
   if (!suggestionsNeedTypoSuggest(query, suggestions)) return payload;
   const typoSuggest = await requestSearchTypoSuggest(query, { ...deps, suggestions, enabled });
   if (!typoSuggest || typoSuggest.status === 'skipped') return payload;

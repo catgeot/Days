@@ -60,7 +60,10 @@ import {
   resolveKoreaDestinationFirstPassSync,
 } from '../lib/resolveKoreaDestinationFirstPass.js';
 import { resolveSettlement, settlementToPlacePin } from '../lib/mapboxSettlementPlaces.js';
-import { resolveExploreCityHubExact } from '../lib/exploreHubResolve.js';
+import {
+  matchDomesticHubByLiquidChoseongTypo,
+  resolveExploreCityHubExact,
+} from '../lib/exploreHubResolve.js';
 import {
   buildExploreSubmitParityBroadDisambiguation,
   buildExploreSubmitParityDisambiguation,
@@ -831,6 +834,10 @@ export function useHomeHandlers({
     if (!input) return;
 
     const requireChoice = opts?.requireChoice === true;
+    // requireChoice Enter: 지명·지도 후보 소진 후 Smart Search 폴백(무드·오타)으로 이어감
+    let requireChoiceEnterNoPlaceHits = false;
+    let requireChoiceHybridSuggestions = [];
+    let searchIntentInvokedThisEnter = false;
 
     if (typeof input === 'object' && input.lat !== undefined && input.lng !== undefined) {
       handleLocationSelect(input);
@@ -897,6 +904,17 @@ export function useHomeHandlers({
 
       const curated = await buildCuratedEnterDisambiguation(query);
       if (curated) return curated;
+
+      // 강능처럼 두음(ㄴ↔ㄹ)이 한 곳뿐이면 Mapbox·Tour 대기 전에 그 허브 선택 카드로 끝낸다.
+      const liquidHub = matchDomesticHubByLiquidChoseongTypo(query);
+      if (liquidHub?.name) {
+        if (isGateoExploreSearchSubmitParityEnabled() && resolveExploreCityHubExact(liquidHub.name)) {
+          const liquidParity = await buildExploreSubmitParityDisambiguation(liquidHub.name);
+          if (liquidParity) return liquidParity;
+        }
+        const liquidChoice = await buildCuratedEnterDisambiguation(liquidHub.name);
+        if (liquidChoice) return liquidChoice;
+      }
 
       if (isGateoExploreSearchSubmitParityEnabled()) {
         if (!resolveExploreCityHubExact(query)) {
@@ -995,9 +1013,10 @@ export function useHomeHandlers({
           );
         }
       } catch {
-        // hybrid 실패 — 결과 없음
+        // hybrid 실패 — 무드·오타 Smart Search 폴백
       }
-      return attachSearchTypoNoResults({ __noResults: true, query }, hybridEnterSuggestions);
+      requireChoiceEnterNoPlaceHits = true;
+      requireChoiceHybridSuggestions = hybridEnterSuggestions;
     } else {
       const querySpot = resolveTravelSpotFromSearchQuery(query);
       if (querySpot) {
@@ -1318,7 +1337,7 @@ export function useHomeHandlers({
       return commitLocation(seaSpotBeforeGeocode);
     }
 
-    if (!skipEnterDirectForQa && !shouldSkipGeocodeForMood(query)) {
+    if (!requireChoiceEnterNoPlaceHits && !skipEnterDirectForQa && !shouldSkipGeocodeForMood(query)) {
       try {
         const visitedHits = await lookupVisitedPlacesForSearch(query);
         if (visitedHits.length >= 1) {
@@ -1359,11 +1378,13 @@ export function useHomeHandlers({
       }
     }
 
-    let coords = skipEnterDirectForQa
+    let coords = requireChoiceEnterNoPlaceHits
       ? null
-      : shouldSkipGeocodeForMood(query)
+      : skipEnterDirectForQa
         ? null
-        : await getCoordinatesFromAddress(effectiveExploreSearchQuery(query));
+        : shouldSkipGeocodeForMood(query)
+          ? null
+          : await getCoordinatesFromAddress(effectiveExploreSearchQuery(query));
     if (isWeakGeocodeHitForMood(query, coords)) {
       coords = null;
     }
@@ -1681,6 +1702,7 @@ export function useHomeHandlers({
           // 2. 캐시가 없으면 Proxy를 통해 AI 호출
           try {
             const searchMode = treatAsMoodQuery ? 'mood' : isFacilityQuery(query) ? 'facility' : 'typo';
+            searchIntentInvokedThisEnter = true;
             const aiResponse = await Promise.race([
               apiClient.invokeGeminiTask('search_intent', {
                 mode: searchMode,
@@ -1956,7 +1978,11 @@ export function useHomeHandlers({
           } catch {
             // TourAPI 실패
           }
-          return attachSearchTypoNoResults({ __noResults: true, query }, []);
+          return attachSearchTypoNoResults(
+            { __noResults: true, query },
+            requireChoiceEnterNoPlaceHits ? requireChoiceHybridSuggestions : [],
+            { searchIntentInvokedThisEnter },
+          );
         }
         const wantsAiChat = window.confirm(`정확한 지도 위치를 찾을 수 없습니다.\n대신 AI 가이드에게 '${query}'에 대해 물어보시겠습니까?`);
         if (wantsAiChat) {
