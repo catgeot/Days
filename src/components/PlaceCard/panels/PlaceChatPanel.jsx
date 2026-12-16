@@ -55,7 +55,6 @@ import {
 } from '../../../shared/gateoFeatureFlags';
 import { usePlaceBookingCoreInView, usePlaceOnepageLayout } from '../common/placeOnepageLayout';
 import PlaceBookingCore from '../common/PlaceBookingCore';
-import PlaceMoreFold, { PlaceOnepageModeLinks } from '../common/PlaceMoreFold';
 import { openPlacePlanner } from '../common/placePlannerLaunch.js';
 import PlaceScenicGateway from '../common/PlaceScenicGateway';
 import { trackBookingShortcutClick } from '../../../shared/analytics/placeOnepageEvents';
@@ -436,9 +435,11 @@ const PlaceChatPanel = React.memo(({
              </div>
          </div>
 
-         {/* Row 2: 데스크톱만 고정 — 모바일 2행은 미디어 패널 스크롤 안으로 이동 */}
-         {!onepageEnabled ? (
-         <div className="hidden lg:flex w-full shrink-0 flex-col">
+         {/* Row 2: 원페이지는 모바일·데스크톱 헤더 탭 3개 — 레거시는 데스크톱만(모바일은 스크롤 안) */}
+         <div
+           className={`w-full shrink-0 flex-col ${onepageEnabled ? 'flex' : 'hidden lg:flex'}`}
+           data-place-header-secondary-tabs=""
+         >
            <PlaceMobileSecondaryNav
              placement="header"
              mediaMode={mediaMode}
@@ -446,10 +447,9 @@ const PlaceChatPanel = React.memo(({
              matchedPackage={matchedPackage}
              onOpenPackage={onOpenPackage}
              placeSlug={getPlaceUrlParam(location)}
-             showWorldEventsTab={showWorldEventsTab}
+             showWorldEventsTab={onepageEnabled ? false : showWorldEventsTab}
            />
          </div>
-         ) : null}
       </div>
 
       {/* Body — gallery: fill leftover height; related chips stay above MOONi */}
@@ -538,15 +538,12 @@ const PlaceChatPanel = React.memo(({
                               />
                             ) : null}
                             <PlaceBookingCore location={location} setMediaMode={setMediaMode} />
-                            <PlaceMoreFold slug={placeSlugKey} location={location} includeEvents={false}>
-                              <PlaceScenicGateway location={location} variant="dark" />
-                              <PlaceOnepageModeLinks setMediaMode={setMediaMode} />
-                              <PlaceCrossLinksSection
-                                location={location}
-                                variant="dark"
-                                bucketFilter="festivalsCollections"
-                              />
-                            </PlaceMoreFold>
+                            <PlaceScenicGateway location={location} variant="dark" />
+                            <PlaceCrossLinksSection
+                              location={location}
+                              variant="dark"
+                              bucketFilter="festivalsCollections"
+                            />
                           </>
                         ) : null}
                     />

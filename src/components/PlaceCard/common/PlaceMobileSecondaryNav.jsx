@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ImageIcon, Play, PenTool, BookOpen, Briefcase, ArrowLeft, CalendarDays } from 'lucide-react';
+import { Play, PenTool, BookOpen, Briefcase, CalendarDays } from 'lucide-react';
 import { shouldHandlePlaceSpaNavClick } from './placeSpaNavClick.js';
 import { isGateoPlaceWorldEventsTabEnabled } from '../../../shared/gateoFeatureFlags';
 
@@ -89,64 +89,45 @@ const PlaceMobileSecondaryNav = ({
     ? 'bg-blue-600 text-white font-bold border border-blue-600 shadow-md shadow-blue-600/20'
     : 'bg-blue-600/90 text-white font-bold border border-blue-500/50 shadow-lg shadow-blue-900/20';
 
-  const galleryBackGhostPill = isLightScrollChrome
-    ? 'bg-transparent text-gray-600 font-semibold border border-transparent hover:bg-gray-100 hover:text-gray-900'
-    : 'bg-transparent text-gray-300 font-medium border border-transparent hover:bg-white/10 hover:text-white';
+  const pillClass = (active) =>
+    `px-3 py-1.5 rounded-full transition-all duration-300 flex items-center gap-1.5 group shrink-0 active:scale-95 ${
+      active ? activePill : inactivePill
+    }`;
 
-  const reviewsPillClass = `px-3 py-1.5 rounded-full transition-all duration-300 flex items-center gap-1.5 group shrink-0 active:scale-95 ${
-    mediaMode === 'REVIEWS' ? activePill : inactivePill
-  }`;
+  const goCoreTab = (mode) => {
+    setMediaMode(mediaMode === mode ? 'GALLERY' : mode);
+  };
 
   const reviewsNav =
     reviewsHref && galleryHref ? (
-      mediaMode === 'REVIEWS' ? (
-        <Link
-          ref={worldEventsNavFlagOn ? reviewsTabRef : undefined}
-          to={galleryHref}
-          className={reviewsPillClass}
-          onClick={(event) => {
-            if (!shouldHandlePlaceSpaNavClick(event)) return;
-            event.preventDefault();
-            setMediaMode('GALLERY');
-          }}
-        >
-          <ImageIcon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-          <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.galleryBack')}</span>
-        </Link>
-      ) : (
-        <Link
-          ref={worldEventsNavFlagOn ? reviewsTabRef : undefined}
-          to={reviewsHref}
-          className={reviewsPillClass}
-          onClick={(event) => {
-            if (!shouldHandlePlaceSpaNavClick(event)) return;
-            event.preventDefault();
-            setMediaMode('REVIEWS');
-          }}
-        >
-          <PenTool
-            className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
-          />
-          <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.reviews')}</span>
-        </Link>
-      )
+      <Link
+        ref={worldEventsNavFlagOn ? reviewsTabRef : undefined}
+        to={mediaMode === 'REVIEWS' ? galleryHref : reviewsHref}
+        className={pillClass(mediaMode === 'REVIEWS')}
+        aria-current={mediaMode === 'REVIEWS' ? 'page' : undefined}
+        onClick={(event) => {
+          if (!shouldHandlePlaceSpaNavClick(event)) return;
+          event.preventDefault();
+          goCoreTab('REVIEWS');
+        }}
+      >
+        <PenTool
+          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
+        />
+        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.reviews')}</span>
+      </Link>
     ) : (
       <button
         ref={worldEventsNavFlagOn ? reviewsTabRef : undefined}
         type="button"
-        onClick={() => setMediaMode(mediaMode === 'REVIEWS' ? 'GALLERY' : 'REVIEWS')}
-        className={reviewsPillClass}
+        onClick={() => goCoreTab('REVIEWS')}
+        className={pillClass(mediaMode === 'REVIEWS')}
+        aria-current={mediaMode === 'REVIEWS' ? 'page' : undefined}
       >
-        {mediaMode === 'REVIEWS' ? (
-          <ImageIcon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-        ) : (
-          <PenTool
-            className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
-          />
-        )}
-        <span className="text-xs font-bold whitespace-nowrap">
-          {mediaMode === 'REVIEWS' ? t('place.nav.galleryBack') : t('place.nav.reviews')}
-        </span>
+        <PenTool
+          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
+        />
+        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.reviews')}</span>
       </button>
     );
 
@@ -170,42 +151,24 @@ const PlaceMobileSecondaryNav = ({
       <button
         ref={worldEventsNavFlagOn ? wikiTabRef : undefined}
         type="button"
-        onClick={() => setMediaMode(mediaMode === 'WIKI' ? 'GALLERY' : 'WIKI')}
-        className={`px-3 py-1.5 rounded-full transition-all duration-300 flex items-center gap-1.5 group shrink-0 active:scale-95 ${
-          mediaMode === 'WIKI' ? activePill : inactivePill
-        }`}
+        onClick={() => goCoreTab('WIKI')}
+        className={pillClass(mediaMode === 'WIKI')}
+        aria-current={mediaMode === 'WIKI' ? 'page' : undefined}
       >
-        {mediaMode === 'WIKI' ? (
-          <ImageIcon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-        ) : (
-          <BookOpen
-            className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-emerald-600' : 'text-emerald-400'}`}
-          />
-        )}
-        <span className="text-xs font-bold whitespace-nowrap">
-          {mediaMode === 'WIKI' ? t('place.nav.galleryBack') : t('place.nav.travelSketch')}
-        </span>
+        <BookOpen
+          className={`w-4 h-4 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-emerald-600' : 'text-emerald-400'}`}
+        />
+        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.travelSketch')}</span>
       </button>
       <button
         ref={worldEventsNavFlagOn ? videoTabRef : undefined}
         type="button"
-        onClick={() => setMediaMode(mediaMode === 'VIDEO' ? 'GALLERY' : 'VIDEO')}
-        className={`py-1.5 transition-all duration-300 flex items-center group shrink-0 active:scale-95 ${
-          mediaMode === 'VIDEO'
-            ? `gap-1 rounded-lg px-2.5 ${galleryBackGhostPill}`
-            : `gap-1.5 rounded-full px-3 ${inactivePill}`
-        }`}
+        onClick={() => goCoreTab('VIDEO')}
+        className={pillClass(mediaMode === 'VIDEO')}
+        aria-current={mediaMode === 'VIDEO' ? 'page' : undefined}
       >
-        {mediaMode === 'VIDEO' ? (
-          <ArrowLeft className="w-4 h-4 shrink-0 opacity-90" aria-hidden />
-        ) : (
-          <Play fill="currentColor" className="w-4 h-4 text-red-500 group-hover:scale-110 transition-transform" />
-        )}
-        <span
-          className={`text-xs whitespace-nowrap ${mediaMode === 'VIDEO' ? 'font-medium' : 'font-bold'}`}
-        >
-          {mediaMode === 'VIDEO' ? t('place.nav.galleryBack') : t('place.nav.youtube')}
-        </span>
+        <Play fill="currentColor" className="w-4 h-4 text-red-500 group-hover:scale-110 transition-transform" />
+        <span className="text-xs font-bold whitespace-nowrap">{t('place.nav.youtube')}</span>
       </button>
       {showWorldEventsTab ? (
         <button
