@@ -7,6 +7,7 @@ import {
 } from '../../src/pages/Home/lib/geminiProxyError.js';
 import {
   placeFromTypoSource,
+  attachSearchTypoNoResults,
   requestSearchTypoSuggest,
   resetSearchTypoSuggestForTests,
   scheduleSearchTypoSuggest,
@@ -75,6 +76,22 @@ test('suggestionsNeedTypoSuggest is only for an unconfident name', () => {
   assert.equal(suggestionsNeedTypoSuggest('가미고치', [{ name: '가미코치' }]), false);
   assert.equal(suggestionsNeedTypoSuggest('번아웃', []), false);
   assert.equal(suggestionsNeedTypoSuggest('가', []), false);
+});
+
+test('attachSearchTypoNoResults keeps no-results when the flag is off', async () => {
+  const payload = { __noResults: true, query: '가미고치' };
+  const result = await attachSearchTypoNoResults(payload, [], { enabled: false });
+  assert.equal(result, payload);
+});
+
+test('attachSearchTypoNoResults adds the place on the no-results path', async () => {
+  const result = await attachSearchTypoNoResults(
+    { __noResults: true, query: '가미고치' },
+    [],
+    callDeps(),
+  );
+  assert.equal(result.__noResults, true);
+  assert.equal(result.typoSuggest.place.name, '가미코치');
 });
 
 test('flag off does not call search_intent', async () => {

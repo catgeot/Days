@@ -254,6 +254,23 @@ export async function requestSearchTypoSuggest(query, deps = {}) {
 }
 
 /**
+ * requireChoice가 __noResults로 끝날 때 같은 자리에 교정 결과를 붙인다.
+ * 플래그가 꺼져 있으면 payload를 그대로 돌려준다.
+ * @param {{ __noResults?: boolean, query?: string }} payload
+ * @param {object[] | null | undefined} suggestions
+ * @param {object} [deps]
+ */
+export async function attachSearchTypoNoResults(payload, suggestions, deps = {}) {
+  const query = String(payload?.query || '').trim();
+  const enabled = deps.enabled ?? isSearchTypoSuggestEnabled();
+  if (!payload?.__noResults || !enabled) return payload;
+  if (!suggestionsNeedTypoSuggest(query, suggestions)) return payload;
+  const typoSuggest = await requestSearchTypoSuggest(query, { ...deps, suggestions, enabled });
+  if (!typoSuggest || typoSuggest.status === 'skipped') return payload;
+  return { ...payload, typoSuggest };
+}
+
+/**
  * Typing waits 500ms. Enter should call requestSearchTypoSuggest directly.
  * @param {string} query
  * @param {(result: object) => void} onResult
