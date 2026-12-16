@@ -559,13 +559,13 @@ export const usePlaceGallery = (locationSource, options = {}) => {
 
   const processAndSetImages = useCallback(
     (rawImages) => {
-      const ordered = applyPlaceGalleryPhotoOrderOverrides(galleryOrderSlug, rawImages, {
+      rawImages = applyPlaceGalleryPhotoOrderOverrides(galleryOrderSlug, rawImages, {
         locale,
       });
       // Pexels 보강은 화면에만 있고 place_stats에는 없다. 관리자 제거는 exclusion으로 다시 붙지 않게 한다.
       const storage = capGalleryImages(
         filterOutSinglePersonPortraits(
-          withoutExcludedGalleryImages(ordered, galleryExclusionRef.current),
+          withoutExcludedGalleryImages(rawImages, galleryExclusionRef.current),
         ),
       );
       if (!storage.length) {
