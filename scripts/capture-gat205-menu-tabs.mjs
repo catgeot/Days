@@ -48,12 +48,12 @@ async function galleryStates(browser, slug, width, prefix) {
   const { page, context } = await newPageForWidth(browser, width);
   await openPlace(page, slug, 'ko');
   if (width < 1024) {
-    await page
-      .locator(
-        '[data-place-gallery-mobile-overview], [data-testid="place-scenic-gateway"], [data-place-gallery-scroll] img',
-      )
-      .first()
-      .waitFor({ timeout: 60_000 });
+    const overview = page.locator('[data-place-gallery-mobile-overview]').first();
+    if ((await overview.count()) > 0) {
+      await overview.waitFor({ state: 'visible', timeout: 60_000 });
+    } else {
+      await page.locator('[data-place-gallery-scroll] img').first().waitFor({ state: 'visible', timeout: 60_000 });
+    }
   } else {
     await page.locator('[data-place-overview-scroll], [data-place-gallery-scroll]').first().waitFor({ timeout: 60_000 });
   }
