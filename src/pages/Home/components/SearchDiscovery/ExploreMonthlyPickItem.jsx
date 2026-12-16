@@ -14,6 +14,7 @@ import {
 } from '../../data/exploreMonthlyPickHeroUrls.js';
 import { monthlyPickDisplayName, resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
 import { markHomeMonthlyPlaceNavigation } from '../../lib/homeSummaryRestore.js';
+import { buildPlacePathWithAppLocale } from '../../lib/placeCardHref.js';
 import ExploreMonthlyPickMedia from './ExploreMonthlyPickMedia';
 import MonthlyPhotoFrame from '../MonthlyPhotoFrame';
 
@@ -67,10 +68,13 @@ const ExploreMonthlyPickItem = ({
       minTime: 0,
     },
   );
-  const monthlyQuery = monthPickKey
-    ? `?monthly=${encodeURIComponent(String(monthPickKey).trim())}`
+  const placeHref = slug
+    ? buildPlacePathWithAppLocale(
+        `/place/${getPlaceUrlParam(spot) || slug}`,
+        i18n.language,
+        monthPickKey ? { monthly: String(monthPickKey).trim() } : {},
+      )
     : '';
-  const placeHref = slug ? `/place/${getPlaceUrlParam(spot) || slug}${monthlyQuery}` : '';
 
   const objectPosition = EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION[slug] || '50% 50%';
 

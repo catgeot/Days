@@ -26,7 +26,11 @@ import { useTravelData } from './hooks/useTravelData';
 import { useSearchEngine } from './hooks/useSearchEngine';
 import { useHomeHandlers } from './hooks/useHomeHandlers';
 import { formatUrlName, getPlaceUrlParam, resolvePlaceUrlParamForPath } from './lib/formatUrlName';
-import { resolvePlaceCardHref } from './lib/placeCardHref.js';
+import {
+  buildPlacePathWithAppLocale,
+  resolveExploreUiLocale,
+  resolvePlaceCardHref,
+} from './lib/placeCardHref.js';
 import { cachePlaceLocation, mergeCachedPlaceIfCoordsMatch } from './lib/placeLocationCache';
 import { enrichJoseonRoyalTombsPromoPin } from './lib/joseonRoyalTombsPromoCopy.js';
 import { resolveJoseonRoyalTombsSearchSlugHydratePin } from './lib/joseonRoyalTombsSearch.js';
@@ -100,6 +104,7 @@ import { clearExploreReturn, peekExploreReturn } from './lib/exploreReturnSnapsh
 import {
   consumeHomeMonthlyPlaceNavigation,
   markHomeMonthlyPlaceNavigation,
+  readHomeMonthlyPlaceNavigationKey,
   peekHomeMonthlyPlaceNavigation,
   placeSearchOpenedMonthlyCard,
   shouldRestoreHomeSummaryAfterPlaceBack,
@@ -1238,17 +1243,28 @@ function Home() {
     }
     cachePlaceLocation(prepared);
     const livePath = typeof window !== 'undefined' ? window.location.pathname : routeLocation.pathname;
-    const liveSearch = typeof window !== 'undefined' ? window.location.search : '';
-    const placeHref = resolvePlaceCardHref({
+    const liveSearch = typeof window !== 'undefined' ? window.location.search : routeLocation.search;
+    let placeHref = resolvePlaceCardHref({
       param,
       tab,
       preserveRoute: Boolean(preserveRoute),
       pathname: livePath,
       search: liveSearch,
     });
-    if (routeLocation.pathname.startsWith('/explore') && typeof window !== 'undefined') {
-      window.location.assign(placeHref);
-      return;
+    if (routeLocation.pathname.startsWith('/explore')) {
+      const exploreUiLocale = resolveExploreUiLocale(
+        routeLocation.pathname,
+        liveSearch,
+        locale,
+      );
+      const monthlyKey = readHomeMonthlyPlaceNavigationKey();
+      placeHref = buildPlacePathWithAppLocale(placeHref, exploreUiLocale, {
+        ...(monthlyKey ? { monthly: monthlyKey } : {}),
+      });
+      if (typeof window !== 'undefined') {
+        window.location.assign(placeHref);
+        return;
+      }
     }
     if (preserveRoute && `${livePath}${liveSearch}` === placeHref) return;
     navigate(placeHref, preserveRoute ? { replace: true } : undefined);
@@ -1260,6 +1276,8 @@ function Home() {
     rememberGlobeFocus,
     setSelectedLocation,
     routeLocation.pathname,
+    routeLocation.search,
+    locale,
   ]);
 
   /** 장소카드 헤더 지구본 — URL SSOT 포커스 고정 후 홈 (연관 키워드 점프 후 stale selectedLocation race 방지) */

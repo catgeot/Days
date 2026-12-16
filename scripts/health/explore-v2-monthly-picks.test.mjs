@@ -25,6 +25,7 @@ import {
   resolveExploreV2MonthlyPickKey,
   seoulExploreCalendarParts,
   monthlyPickDisplayName,
+  normalizeMonthlyPickKoPlaceName,
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
 import {
   GATEO_ENV_FLAG_NAMES,
@@ -129,6 +130,14 @@ test('MONTHLY_PICKS 2026-12 has six slugs in TRAVEL_SPOTS with sources and check
     }
     assert.match(String(entry.checked || ''), /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
+  assert.equal(normalizeMonthlyPickKoPlaceName('샷포로'), '삿포로');
+  assert.equal(normalizeMonthlyPickKoPlaceName('삿뽀로'), '삿포로');
+  assert.equal(normalizeMonthlyPickKoPlaceName('삿포로'), '삿포로');
+  const sapporo = TRAVEL_SPOTS.find((s) => s.slug === 'sapporo');
+  assert.equal(monthlyPickDisplayName(sapporo, 'sapporo', 'ko'), '삿포로');
 });
 
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {

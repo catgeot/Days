@@ -88,6 +88,19 @@ test.describe('explore monthly — en labels & scroll-top clearance @gat206', ()
     await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
   });
 
+  test('ko 390 — Sapporo title uses 삿포로 (not 샷포로)', async ({ page }) => {
+    await openExplore(page, 390, 844, 'ko');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+    const sapporo = section.getByTestId('explore-v2-monthly-card-sapporo');
+    await expect(sapporo.locator('h3')).toHaveText(/^삿포로$/);
+    await expect(sapporo.locator('h3')).not.toHaveText(/샷포로/);
+    const title = await sapporo.locator('h3').innerText();
+    expect(title.includes('샷')).toBe(false);
+    expect([...title].map((c) => c.codePointAt(0))).toContain(0xc0bf);
+  });
+
   test('en 390 — December pick card titles are not Korean', async ({ page }) => {
     await openExplore(page, 390, 844, 'en');
     const section = monthlySection(page);
@@ -99,6 +112,31 @@ test.describe('explore monthly — en labels & scroll-top clearance @gat206', ()
     await expect(sapporo.locator('h3')).not.toHaveText(HANGUL);
     await expect(sapporo.locator('h3')).not.toHaveText(/샷포로/);
     await expect(sapporo.getByText(/Japan/i)).toBeVisible();
+  });
+
+  test('390 — ko explore pins lang=ko on monthly place (en browser locale)', async ({ browser }) => {
+    const context = await browser.newContext({
+      locale: 'en-US',
+      timezoneId: 'Asia/Seoul',
+      viewport: { width: 390, height: 844 },
+      ignoreHTTPSErrors: true,
+    });
+    await context.addInitScript(() => {
+      try {
+        window.sessionStorage.setItem('gateo_qa', '1');
+      } catch {
+        /* ignore */
+      }
+    });
+    const page = await context.newPage();
+    await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
+    await openExplore(page, 390, 844, 'ko');
+    const sapporo = monthlySection(page).getByTestId('explore-v2-monthly-card-sapporo');
+    await expect(sapporo).toBeVisible({ timeout: 45_000 });
+    await expect(sapporo).toHaveAttribute('href', /lang=ko/);
+    await sapporo.click();
+    await expect(page).toHaveURL(/\/place\/sapporo.*lang=ko/, { timeout: 60_000 });
+    await context.close();
   });
 
   test('390 ko/en — scroll-to-top does not cover Seoul monthly summary', async ({ page }) => {

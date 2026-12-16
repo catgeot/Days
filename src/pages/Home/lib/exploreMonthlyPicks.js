@@ -170,16 +170,29 @@ export function resolveExploreMonthlyPickHeroUrl(spot) {
   return resolveListImageUrl(raw, { role: 'list', width: 640 });
 }
 
+/** 월별 카드 UI — 잘못된 한글 표기 SSOT (hub alias·레거시 오탈자 정규화) */
+const MONTHLY_PICK_KO_NAME_FIX = {
+  샷포로: '삿포로',
+  삿뽀로: '삿포로',
+};
+
+export function normalizeMonthlyPickKoPlaceName(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return '';
+  return MONTHLY_PICK_KO_NAME_FIX[trimmed] || trimmed;
+}
+
 export function monthlyPickDisplayName(spot, slug = '', language = 'ko') {
   const isEn = String(language || '')
     .trim()
     .toLowerCase()
     .startsWith('en');
   const lang = isEn ? 'en' : 'ko';
-  return (
+  const raw =
     getLocalizedPlaceName(spot, lang) ||
-    String(spot?.name || slug || '').trim()
-  );
+    String(spot?.name || slug || '').trim();
+  if (lang === 'ko') return normalizeMonthlyPickKoPlaceName(raw);
+  return raw;
 }
 
 /** @param {import('../data/spotTraits.js').MonthlyPickEntry | null | undefined} entry */
