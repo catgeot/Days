@@ -46,6 +46,8 @@ import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlag
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
 import { usePlacePlannerGuide } from '../hooks/usePlacePlannerGuide.js';
 import { resolvePlaceLocalInfoView } from '../../../data/placeVerifiedFacts/plannerLocalInfo.js';
+import { nextLocalInfoOpenId } from './placeLocalInfoOpen.js';
+import { PlaceLocalInfoTopicButton } from './PlaceLocalInfoTopicButton.jsx';
 import {
   PlaceVisitStoryCardHeader,
   PlaceVisitStoryCardScroller,
@@ -564,7 +566,7 @@ function DisclosureHeader({
   );
 }
 
-function FactTopicRow({ slot, slug, locale, light, location }) {
+function FactTopicRow({ slot, slug, locale, light, location, open, onToggle }) {
   const { t } = useTranslation();
   const panelId = useId();
   const label = slotHeading(slot, t);
@@ -572,19 +574,27 @@ function FactTopicRow({ slot, slug, locale, light, location }) {
     <div
       data-fact-slot={slot.id}
       data-local-info-row={slot.id}
-      data-local-info-open="true"
-      className={light
-        ? 'rounded-xl border border-[#b45309] bg-white'
-        : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`}
+      data-local-info-open={open ? 'true' : 'false'}
+      className={open
+        ? (light
+          ? 'rounded-xl border border-[#b45309] bg-white'
+          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)
+        : (light
+          ? `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS} bg-white`
+          : `rounded-xl border ${PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS} bg-white/[0.04]`)}
     >
-      <div className="px-3.5 pt-3">
-        <h3 className={`min-w-0 text-[15px] font-semibold ${light ? 'text-[#92400e]' : 'text-amber-200'}`}>
-          {label}
-        </h3>
-      </div>
-      <div id={panelId} className="px-3.5 pb-3.5">
-        <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} location={location} />
-      </div>
+      <PlaceLocalInfoTopicButton
+        label={label}
+        open={open}
+        controls={panelId}
+        light={light}
+        onClick={() => onToggle(slot.id)}
+      />
+      {open ? (
+        <div id={panelId} className="px-3.5 pb-3.5">
+          <FactSlotBody slot={slot} slug={slug} locale={locale} light={light} location={location} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -619,6 +629,8 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
   const { locale } = useLocale();
   const panelId = useId();
   const placeKey = getPlaceStableKey(location) || location?.slug || location?.id || '';
+  const [openState, setOpenState] = useState({ placeKey: '', id: null });
+  const openTopicId = openState.placeKey === placeKey ? openState.id : null;
   const curated = resolveVerifiedFacts(location);
   const planner = usePlacePlannerGuide(location);
   const view = resolvePlaceLocalInfoView({
@@ -635,6 +647,12 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
     placeKey,
     true,
   );
+  const toggleTopic = (slotId) => {
+    setOpenState((current) => {
+      const currentId = current.placeKey === placeKey ? current.id : null;
+      return { placeKey, id: nextLocalInfoOpenId(currentId, slotId) };
+    });
+  };
   if (view.mode === 'empty' || (view.mode === 'loading' && !card)) {
     // Same shell while the toolkit row is still loading. Mounting it only after
     // the fetch returns pushes the gallery loader (프라하 1280 anchor ≤ 28px).
@@ -669,6 +687,8 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
             locale={locale}
             light={false}
             location={location}
+            open={openTopicId === slot.id}
+            onToggle={toggleTopic}
           />
         ))}
       </div>
