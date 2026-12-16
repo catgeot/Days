@@ -57,12 +57,15 @@ const metrics = {};
   });
   await page.getByTestId('place-gallery-overview-skeleton').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByTestId('place-floating-toolbar-home-hint').waitFor({ state: 'visible', timeout: 15_000 });
-  metrics.scenicTopLoading = await page.getByTestId('place-scenic-gateway').evaluate((el) => (
+  const scenicInGallery = page.locator(
+    '[data-place-gallery-scroll] [data-place-gallery-mobile-overview] + [data-testid="place-scenic-gateway"]',
+  );
+  metrics.scenicTopLoading = await scenicInGallery.evaluate((el) => (
     Math.round(el.getBoundingClientRect().top)
   ));
   shots.push(await shot(page, 'gyeongpo-beach-390-overview-loading'));
   await page.locator('[data-place-gallery-overview-lead]').first().waitFor({ state: 'visible', timeout: 90_000 });
-  metrics.scenicTopLoaded = await page.getByTestId('place-scenic-gateway').evaluate((el) => (
+  metrics.scenicTopLoaded = await scenicInGallery.evaluate((el) => (
     Math.round(el.getBoundingClientRect().top)
   ));
   metrics.scenicShiftPx = Math.abs(metrics.scenicTopLoaded - metrics.scenicTopLoading);

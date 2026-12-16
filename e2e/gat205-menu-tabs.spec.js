@@ -332,7 +332,9 @@ test.describe('GAT-205 menu · tabs', () => {
     });
     await expect(page.locator('[data-place-gallery-overview-pending="1"]')).toBeVisible();
     await page.waitForTimeout(250);
-    const scenicInGallery = page.locator('[data-place-gallery-scroll] [data-testid="place-scenic-gateway"]').first();
+    const scenicInGallery = page.locator(
+      '[data-place-gallery-scroll] [data-place-gallery-mobile-overview] + [data-testid="place-scenic-gateway"]',
+    );
     await expect(scenicInGallery).toBeVisible({ timeout: 60_000 });
     await expectHomeHintDoesNotOverlapChrome(page);
 
