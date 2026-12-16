@@ -4044,6 +4044,8 @@ export default function KoreaFestivalHub() {
                       loading={socialPromoPresentation.loading}
                       onSelect={openItem}
                       onDismiss={handleSocialPromoDismiss}
+                      favoriteIds={favoriteIds}
+                      onToggleFavorite={handleToggleFavorite}
                     />
                   ) : null}
                   <FestivalListLoadingSkeletons useGrid={useFestivalGrid} />
@@ -4113,6 +4115,8 @@ export default function KoreaFestivalHub() {
                       loading={socialPromoPresentation.loading}
                       onSelect={openItem}
                       onDismiss={handleSocialPromoDismiss}
+                      favoriteIds={favoriteIds}
+                      onToggleFavorite={handleToggleFavorite}
                     />
                   ) : null}
                   {useFestivalGrid ? (

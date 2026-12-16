@@ -2,6 +2,9 @@
 
 export const FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX = 48;
 
+/** YouTube embed 우측 하단 설정(톱니) 아이콘 높이 여유 */
+export const YOUTUBE_PLAYING_CONTROLS_RESERVE_PX = 56;
+
 const PLACE_SCROLL_BY_MODE = {
   GALLERY: '[data-place-gallery-scroll]',
   REVIEWS: '[data-place-reviews-scroll-root]',
@@ -78,4 +81,24 @@ export function measureFloatingToolbarMobileTop(mediaMode = 'GALLERY', opts = {}
     }
   }
   return anchorBottom;
+}
+
+/**
+ * 유튜브 재생 중 우측 툴바 하단이 iframe 컨트롤과 겹치지 않도록 top 상한.
+ * @param {number} baseTopPx
+ * @param {number} toolbarHeightPx
+ */
+export function clampFloatingToolbarTopForYoutube(baseTopPx, toolbarHeightPx) {
+  if (typeof document === 'undefined') return baseTopPx;
+  const videoRoot = document.querySelector(
+    '[data-place-video-scroll-root][data-place-youtube-playing="true"]',
+  );
+  if (!videoRoot) return baseTopPx;
+  const iframe = videoRoot.querySelector('iframe');
+  const playerWrap = iframe?.closest('.relative') || videoRoot.querySelector('.flex-1');
+  const rect = playerWrap?.getBoundingClientRect?.();
+  if (!rect || rect.height < 80) return baseTopPx;
+  const height = Math.max(Number(toolbarHeightPx) || 0, 48);
+  const maxTop = rect.bottom - height - YOUTUBE_PLAYING_CONTROLS_RESERVE_PX;
+  return Math.min(baseTopPx, Math.max(56, maxTop));
 }

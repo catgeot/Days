@@ -5,7 +5,6 @@ import { useLocale } from '../../i18n/LocaleProvider';
 import { localizedSocialPromoRegionPlaceLabel } from '../../i18n/koreaRegionLabels.js';
 import { festivalListDisplayTitleLines } from './festivalDisplayTitle.js';
 import { formatFestivalDetailDateRange } from './festivalDateFilter.js';
-import { FESTIVAL_HUB_GRID_CLASS } from './festivalHubGridLayout.js';
 import FestivalGridPhotoCard from './components/FestivalGridPhotoCard.jsx';
 
 export function SocialPromoNearLine({ card, onSelect }) {
@@ -46,14 +45,13 @@ export default function SocialPromoFestivalRow({
   loading = false,
   onSelect,
   onDismiss,
+  favoriteIds,
+  onToggleFavorite,
 }) {
   const { t } = useTranslation();
   if (!cards?.length) return null;
 
-  const scrollable = cards.length > 2;
-  const listClass = scrollable
-    ? 'flex w-full gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-    : FESTIVAL_HUB_GRID_CLASS;
+  const listClass = 'flex w-full flex-col gap-1.5';
 
   return (
     <section
@@ -84,15 +82,15 @@ export default function SocialPromoFestivalRow({
           loading || !item ? (
             <SocialPromoCardSkeleton
               key={String(entry?.contentId || `slot-${slotIndex}`)}
-              scrollable={scrollable}
             />
           ) : (
             <SocialPromoCard
               key={String(item.contentId)}
               item={item}
               slotIndex={slotIndex}
-              scrollable={scrollable}
               onSelect={onSelect}
+              favorited={favoriteIds?.has(String(item.contentId))}
+              onToggleFavorite={onToggleFavorite}
             />
           ),
         )}
@@ -101,12 +99,10 @@ export default function SocialPromoFestivalRow({
   );
 }
 
-function SocialPromoCardSkeleton({ scrollable }) {
+function SocialPromoCardSkeleton() {
   return (
     <div
-      className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white ${
-        scrollable ? 'w-[calc((100%-0.375rem)/2)] shrink-0' : ''
-      }`}
+      className="flex min-w-0 w-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white"
       data-social-promo-card-skeleton=""
       aria-hidden="true"
     >
@@ -119,12 +115,18 @@ function SocialPromoCardSkeleton({ scrollable }) {
   );
 }
 
-function SocialPromoCard({ item, onSelect, slotIndex, scrollable }) {
+function SocialPromoCard({
+  item,
+  onSelect,
+  slotIndex,
+  favorited = false,
+  onToggleFavorite,
+}) {
   return (
     <div
       data-social-promo-card=""
       data-festival-id={String(item?.contentId || '')}
-      className={`min-w-0 ${scrollable ? 'w-[calc((100%-0.375rem)/2)] shrink-0' : ''}`}
+      className="min-w-0 w-full"
     >
       <FestivalGridPhotoCard
         item={item}
@@ -134,6 +136,9 @@ function SocialPromoCard({ item, onSelect, slotIndex, scrollable }) {
         slotIndex={slotIndex}
         areaCode="all"
         cityName="all"
+        favorited={favorited}
+        onToggleFavorite={onToggleFavorite}
+        showFullMeta
       />
     </div>
   );

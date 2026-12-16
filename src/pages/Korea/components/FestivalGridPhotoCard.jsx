@@ -27,6 +27,7 @@ import { festivalHubPhotoLayout } from '../festivalHubGridLayout.js';
  *   areaCode?: string,
  *   cityName?: string,
  *   priorityThumb?: boolean,
+ *   showFullMeta?: boolean,
  * }} props
  */
 export default function FestivalGridPhotoCard({
@@ -45,6 +46,7 @@ export default function FestivalGridPhotoCard({
   cityName = 'all',
   priorityThumb = false,
   soonStartsInDays = null,
+  showFullMeta = false,
 }) {
   const { t } = useTranslation();
   const { isEnglish, locale } = useLocale();
@@ -279,7 +281,9 @@ export default function FestivalGridPhotoCard({
             <p
               className={`${
                 isWideCard ? 'text-[11.5px]' : 'text-[11px]'
-              } leading-snug text-stone-600 line-clamp-1 break-keep tabular-nums`}
+              } leading-snug text-stone-600 break-keep tabular-nums ${
+                showFullMeta ? 'whitespace-normal' : 'line-clamp-1'
+              }`}
             >
               {metaLine}
             </p>
