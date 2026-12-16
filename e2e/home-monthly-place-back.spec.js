@@ -150,6 +150,12 @@ test('browser back keeps explore when place URL drops ?monthly=', async ({ page 
   await page.addInitScript(stripMonthlyQueryOnPlace);
   await openMonthlyHome(page, { at: DECEMBER_AT });
   await openFirstMonthlyDestination(page, width);
+  await page.evaluate(() => {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has('monthly')) return;
+    u.searchParams.delete('monthly');
+    window.history.replaceState(null, '', `${u.pathname}${u.search}${u.hash}`);
+  });
   await expect.poll(() => new URL(page.url()).search.includes('monthly=')).toBe(false);
   await page.goBack({ waitUntil: 'domcontentloaded' });
   await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월' });
