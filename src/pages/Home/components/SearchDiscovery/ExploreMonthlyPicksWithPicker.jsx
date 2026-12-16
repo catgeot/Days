@@ -12,8 +12,10 @@ import { getExploreMonthlyPickerSchedule } from '../../lib/homeWatchCardModel';
 import ExploreMonthlyFloatingMonthPill from './ExploreMonthlyFloatingMonthPill';
 import ExploreMonthlyPicker from './ExploreMonthlyPicker';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
+import useExploreMonthlyPickHangulFont from './useExploreMonthlyPickHangulFont.js';
 
 const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
+  useExploreMonthlyPickHangulFont();
   const { t, i18n } = useTranslation();
   const lang = String(i18n.language || 'ko');
   const schedule = useMemo(() => getExploreMonthlyPickerSchedule(), []);

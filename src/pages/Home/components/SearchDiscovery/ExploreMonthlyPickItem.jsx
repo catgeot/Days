@@ -92,6 +92,9 @@ const ExploreMonthlyPickItem = ({
         ? 'text-base font-bold leading-snug sm:text-lg'
         : 'text-sm font-bold leading-snug sm:text-base';
 
+  const koTitleFontClass =
+    uiLang === 'ko' ? "font-['Noto_Sans_KR',sans-serif]" : '';
+
   const reasonClass = desktop
     ? 'mt-1 text-xs leading-snug text-gray-200 sm:text-[13px]'
     : isHero
@@ -165,7 +168,11 @@ const ExploreMonthlyPickItem = ({
           className={`flex min-w-0 shrink-0 flex-col border-t border-white/[0.08] bg-black/75 ${textPanelClass}`}
         >
           <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <h3 className={`break-keep text-white ${titleClass} ${clampClass}`}>{displayName}</h3>
+            <h3
+              className={`break-keep text-white ${titleClass} ${clampClass} ${koTitleFontClass}`}
+            >
+              {displayName}
+            </h3>
             {countryLabel ? (
               <span
                 className={`font-medium text-gray-300 ${
