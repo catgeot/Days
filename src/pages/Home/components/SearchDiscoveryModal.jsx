@@ -1063,14 +1063,22 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   };
 
   const headerContent = (isMobileView) => (
-    <div className={`relative flex flex-col md:flex-row md:items-center gap-4 px-4 md:px-6 py-4 md:py-3 border-b border-amber-950/20 shrink-0 bg-[#1b1410]/85 backdrop-blur-md transition-all duration-300 overflow-visible z-20 ${
+    <div
+      data-testid={isMobileView ? 'explore-header-mobile' : 'explore-header-desktop'}
+      className={`relative flex flex-row items-start md:items-center gap-2 md:gap-4 px-4 md:px-6 py-3 border-b border-amber-950/20 shrink-0 bg-[#1b1410]/85 backdrop-blur-md transition-all duration-300 overflow-visible z-20 ${
       isMobileView
         ? 'md:hidden'
         : 'hidden md:flex md:opacity-100'
-    }`}>
-      <div className="flex items-center justify-between md:justify-start gap-4">
-        <button onClick={onClose} className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors group shrink-0">
-          <div className="w-12 h-12 md:w-9 md:h-9 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.08] group-hover:bg-white/[0.1] transition-all group-hover:scale-105 shadow-lg">
+    }`}
+    >
+      <div className="flex shrink-0 items-center md:justify-start">
+        <button
+          type="button"
+          data-testid="explore-header-close"
+          onClick={onClose}
+          className="flex min-h-11 min-w-11 items-center gap-2.5 text-gray-400 transition-colors hover:text-white group md:min-h-0 md:min-w-0"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1] md:h-9 md:w-9">
             <X size={24} className="md:hidden" />
             <X size={18} className="hidden md:block" />
           </div>
