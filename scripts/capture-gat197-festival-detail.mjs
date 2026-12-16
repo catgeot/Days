@@ -5,7 +5,7 @@
 import { mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit } from 'playwright';
+import { chromium } from 'playwright';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = process.env.GAT197_OUT || '/opt/cursor/artifacts/gat197-festival-detail';
@@ -16,8 +16,8 @@ const festivals = [
 ];
 
 const viewports = [
-  { tag: '390', width: 390, height: 844, browser: webkit },
-  { tag: '1280', width: 1280, height: 800, browser: chromium },
+  { tag: '390', width: 390, height: 844 },
+  { tag: '1280', width: 1280, height: 800 },
 ];
 
 mkdirSync(outDir, { recursive: true });
@@ -121,13 +121,14 @@ async function galleryPosterCaptures(page, sheet, prefix) {
 const report = { baseUrl, captures: [] };
 
 for (const vp of viewports) {
-  const browser = await vp.browser.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
     isMobile: vp.tag === '390',
     hasTouch: vp.tag === '390',
+    ignoreHTTPSErrors: true,
   });
   const page = await context.newPage();
   for (const fest of festivals) {
