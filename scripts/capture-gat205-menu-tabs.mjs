@@ -9,6 +9,7 @@ import { join } from 'node:path';
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:5248';
 const OUT_DIR = process.env.OUT_DIR || '/opt/cursor/artifacts/gat205-menu-tabs/after';
 const LABEL = process.env.LABEL || 'after';
+const SKIP_TAB_SCREENS = process.env.SKIP_TAB_SCREENS === '1';
 
 async function shot(page, filename) {
   const path = join(OUT_DIR, `${LABEL}-${filename}.png`);
@@ -97,15 +98,17 @@ manifest.shots.push(...(await galleryStates(browser, 'chuncheon', 390, 'chuncheo
 manifest.shots.push(...(await galleryStates(browser, 'chuncheon', 1280, 'chuncheon')));
 manifest.shots.push(...(await galleryStates(browser, 'prague', 390, 'prague')));
 manifest.shots.push(...(await galleryStates(browser, 'prague', 1280, 'prague')));
-manifest.shots.push(...(await tabScreens390(browser, 'chuncheon', 'chuncheon')));
-manifest.shots.push(...(await tabScreens390(browser, 'prague', 'prague')));
+if (!SKIP_TAB_SCREENS) {
+  manifest.shots.push(...(await tabScreens390(browser, 'chuncheon', 'chuncheon')));
+  manifest.shots.push(...(await tabScreens390(browser, 'prague', 'prague')));
 
-{
-  const { page, context } = await newPageForWidth(browser, 390);
-  await openPlace(page, 'prague', 'en');
-  await page.locator('[data-place-gallery-mobile-overview]').first().waitFor({ timeout: 60_000 });
-  manifest.shots.push(await shot(page, 'prague-en-390-gallery'));
-  await context.close();
+  {
+    const { page, context } = await newPageForWidth(browser, 390);
+    await openPlace(page, 'prague', 'en');
+    await page.locator('[data-place-gallery-mobile-overview]').first().waitFor({ timeout: 60_000 });
+    manifest.shots.push(await shot(page, 'prague-en-390-gallery'));
+    await context.close();
+  }
 }
 
 await browser.close();
