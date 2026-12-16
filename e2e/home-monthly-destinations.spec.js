@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
+import { assertHomeMapboxFooterGeometry } from './home-mapbox-footer-geometry.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 
@@ -81,70 +83,26 @@ test.describe('home monthly destinations', () => {
     }
   });
 
-  test('flag on switches month, scrolls, and clears bottom chrome', async ({ page }, testInfo) => {
+  test('flag on hides bottom monthly row and keeps bottom chrome clear', async ({ page }, testInfo) => {
     const width = testInfo.project.use.viewport?.width ?? 390;
     const height = testInfo.project.use.viewport?.height ?? 844;
     const project = testInfo.project.name;
     await openHome(page, '/?home_monthly_switch=1', NOVEMBER_AT);
-    const card = page.getByTestId('home-watch-card');
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
-    await expect(card).toHaveAttribute('data-month-key', '2026-11');
-    await expect(card).toContainText('11월 여행지');
-    const link = page.getByTestId('home-monthly-switch');
-    await expect(link).toBeVisible();
-    await expect(link).toHaveText('12월 보기 ▸');
-    await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(link).toHaveCSS('border-radius', '0px');
-    await expect(link).toHaveCSS('border-top-width', '0px');
-    await expectHomeMonthlyPhotoFrame(card);
+    await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
+    await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
+    await expect(page.getByTestId('home-monthly-switch')).toHaveCount(0);
 
-    const hint = page.getByText('여행을 찾아봐요');
-    if (await hint.count()) {
-      await expect(hint).toBeHidden({ timeout: 8_000 });
-    }
-    const closeHint = page.getByRole('button', { name: '말풍선 닫기' });
-    if (await closeHint.count()) {
-      await closeHint.click();
-      await expect(closeHint).toBeHidden({ timeout: 8_000 });
-    }
+    const entry = homeMonthlyEntryLink(page);
+    await expect(entry).toBeVisible({ timeout: 60_000 });
+    await expect(entry).toHaveText('11월 여행지');
+
     await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
-    await expect(page.locator('.mapboxgl-ctrl-logo')).toBeVisible({ timeout: 20_000 });
-    await page.waitForTimeout(2_000);
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(9000);
     await expect(page.getByTestId('mooni-fab-open')).toBeVisible();
-    const about = await visibleBox(page, 'home-about-row');
-    const nav = await visibleBox(page, 'home-category-bar');
-    const mooni = await visibleBox(page, 'mooni-fab-open');
-    const chat = await visibleBox(page, 'home-bottom-chat');
-    const account = await visibleBox(page, 'home-bottom-account');
-    const placed = await box(card);
-    expect(about, 'about row').toBeTruthy();
-    expect(placed.bottom).toBeLessThanOrEqual(about.top + 0.5);
-    expect(overlaps(placed, about)).toBe(false);
-    expect(overlaps(placed, mooni)).toBe(false);
-    for (const obstacle of [nav, chat, account]) {
-      if (!obstacle) continue;
-      expect(overlaps(placed, obstacle)).toBe(false);
-      expect(placed.bottom).toBeLessThanOrEqual(obstacle.top + 0.5);
-    }
-    const named = [about, nav, chat, account].filter(Boolean);
-    const gaps = named
-      .filter((obstacle) => placed.left < obstacle.right && placed.right > obstacle.left)
-      .map((obstacle) => obstacle.top - placed.bottom)
-      .filter((gap) => gap >= -0.5);
-    expect(gaps.length).toBeGreaterThan(0);
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
-    expect(Math.min(...gaps)).toBeLessThanOrEqual(16);
+    await assertHomeMapboxFooterGeometry(page, { width });
 
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
-    if (await hint.count()) {
-      await expect(hint).toBeHidden({ timeout: 8_000 });
-    }
-    await page.evaluate(() => {
-      const btn = document.querySelector('button[aria-label="말풍선 닫기"]');
-      const bubble = btn?.parentElement?.parentElement;
-      if (bubble) bubble.style.display = 'none';
-    });
     if (project === 'chromium-home-monthly-390') {
       await page.screenshot({
         path: '/opt/cursor/artifacts/home-monthly-390.png',
@@ -169,26 +127,10 @@ test.describe('home monthly destinations', () => {
         clip: { x: 0, y: 0, width: 430, height: 932 },
       });
     }
-    await expectCaptionsFit(page);
 
-    const scroller = page.getByTestId('home-monthly-scroller');
-    const before = await scroller.evaluate((el) => ({
-      scrollLeft: el.scrollLeft,
-      scrollWidth: el.scrollWidth,
-      clientWidth: el.clientWidth,
-    }));
-    expect(before.scrollWidth).toBeGreaterThan(before.clientWidth + 8);
-    await expect(page.getByTestId('home-watch-slot-destination')).toHaveCount(6);
-
-    const url = page.url();
-    await link.click();
-    await expect(page).toHaveURL(url);
-    await expect(card).toContainText('12월 여행지');
-    await expect(link).toHaveText('11월 보기 ▸');
-    await expect(card).toHaveAttribute('data-month-key', '2026-12');
-    await expect(page.locator('[data-slug="sapporo"]')).toHaveCount(1);
-    await expect(page.locator('[data-slug="kyoto"]')).toHaveCount(0);
-    await expectCaptionsFit(page);
+    await entry.click();
+    await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
+    await expect(page.getByTestId('explore-v2-monthly-section')).toBeVisible({ timeout: 45_000 });
     if (project === 'chromium-home-monthly-390') {
       await page.screenshot({
         path: '/opt/cursor/artifacts/home-monthly-390-december.png',
@@ -196,72 +138,8 @@ test.describe('home monthly destinations', () => {
       });
     }
 
-    const area = await scroller.boundingBox();
-    expect(area).toBeTruthy();
-    await page.mouse.move(area.x + area.width * 0.75, area.y + area.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(area.x + area.width * 0.25, area.y + area.height / 2, { steps: 8 });
-    if (project === 'chromium-home-monthly-390') {
-      await page.screenshot({
-        path: '/opt/cursor/artifacts/home-monthly-390-swipe.png',
-        clip: { x: 0, y: 0, width: 390, height: 844 },
-      });
-    }
-    await page.mouse.up();
-    const after = await scroller.evaluate((el) => {
-      const tile = el.querySelector('li');
-      const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
-      const step = tile.getBoundingClientRect().width + gap;
-      const max = el.scrollWidth - el.clientWidth;
-      const remainder = step > 0 ? el.scrollLeft % step : 0;
-      return {
-        scrollLeft: el.scrollLeft,
-        step,
-        max,
-        snapError: Math.min(remainder, Math.abs(step - remainder), Math.abs(max - el.scrollLeft)),
-      };
-    });
-    expect(after.scrollLeft).toBeGreaterThan(8);
-    expect(after.snapError).toBeLessThan(3);
-
     expect(width).toBeGreaterThan(0);
     expect(height).toBeGreaterThan(0);
-  });
-
-  test('next-month link is visible only inside the preview window', async ({ page }) => {
-    await openHome(
-      page,
-      '/?home_monthly_switch=1&home_monthly_preview_start=20',
-      '2026-11-19T14:30:00.000Z',
-    );
-    const card = page.getByTestId('home-watch-card');
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toContainText('11월 여행지');
-    await expect(page.getByTestId('home-monthly-switch')).toHaveCount(0);
-    await page.clock.setFixedTime(new Date('2026-11-19T15:00:00.000Z'));
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('home-monthly-switch')).toHaveText('12월 보기 ▸');
-  });
-
-  test('English title and switch link', async ({ page }) => {
-    await page.clock.install({ time: new Date(NOVEMBER_AT) });
-    await page.goto('/?home_monthly_switch=1&lang=en', { waitUntil: 'domcontentloaded' });
-    const card = page.getByTestId('home-watch-card');
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toContainText('November picks');
-    const scroller = page.getByTestId('home-monthly-scroller');
-    const names = scroller.locator('[data-caption-role="name"]');
-    await expect(names.first()).toContainText('Kyoto');
-    await expect(names.nth(1)).toContainText('Chiang Mai');
-    await expect(names.nth(2)).toContainText('Phu Quoc');
-    const link = page.getByTestId('home-monthly-switch');
-    await expect(link).toHaveText('See December ▸');
-    await expectCaptionsFit(page);
-    await link.click();
-    await expect(card).toContainText('December picks');
-    await expect(link).toHaveText('See November ▸');
-    await expectCaptionsFit(page);
   });
 });
 
@@ -466,151 +344,19 @@ function shot390(page, name) {
   });
 }
 
-test.describe('home monthly card gestures (WebKit 390)', () => {
-  test('card still swipes after place back', async ({ page }, testInfo) => {
+test.describe('home monthly entry after explore (WebKit 390)', () => {
+  test('browser back from explore monthly place restores the top entry link', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-home-monthly-390');
     await openMonthlyHome(page);
-    await readyMonthlyCard(page);
-    const scroller = page.getByTestId('home-monthly-scroller');
-    const scrolling = await scroller.evaluate((el) => {
-      const style = getComputedStyle(el);
-      const tile = el.querySelector('li');
-      return {
-        touchAction: style.touchAction,
-        snap: style.scrollSnapType,
-        snapStop: tile ? getComputedStyle(tile).scrollSnapStop : '',
-        overflowX: style.overflowX,
-        scrollWidth: el.scrollWidth,
-        clientWidth: el.clientWidth,
-      };
-    });
-    expect(scrolling.touchAction).toBe('pan-x');
-    expect(scrolling.snap).toContain('x');
-    expect(scrolling.snap).toContain('mandatory');
-    expect(scrolling.snapStop).toBe('normal');
-    expect(scrolling.overflowX).toBe('auto');
-    expect(scrolling.scrollWidth).toBeGreaterThan(scrolling.clientWidth + 8);
-    expect(await visibleDestinationCount(scroller)).toBeGreaterThanOrEqual(3);
-
-    const backs = [
-      ['in-app', async () => {
-        await page.getByRole('button', { name: '뒤로가기' }).click();
-      }],
-      ['browser', async () => {
-        await page.goBack();
-      }],
-    ];
-    for (const [kind, goBack] of backs) {
-      for (let cycle = 1; cycle <= 3; cycle += 1) {
-        await touchSwipeScroller(page, page.getByTestId('home-monthly-scroller'));
-        await expect.poll(() => new URL(page.url()).pathname).toBe('/');
-        await page.locator('[data-testid="home-watch-slot-destination"] a').nth(cycle % 2).tap();
-        await expect.poll(() => new URL(page.url()).pathname.startsWith('/place/')).toBe(true);
-        await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
-        await goBack();
-        await expect.poll(() => new URL(page.url()).pathname).toBe('/');
-        // Monthly-card browser Back and in-app back both leave the summary closed.
-        // A summary that was opened from the pin itself can still come back; close it.
-        const summaryClose = page.getByRole('button', { name: '써머리 닫기' });
-        if (await summaryClose.isVisible()) {
-          await summaryClose.click();
-          await expect(summaryClose).toBeHidden();
-        }
-        const cardAfter = await readyMonthlyCard(page);
-        await expect(cardAfter).toHaveAttribute('data-globe-drag-passthrough', 'false');
-        await touchSwipeScroller(page, page.getByTestId('home-monthly-scroller'));
-        if (kind === 'in-app' && cycle === 3) {
-          await shot390(page, 'home-monthly-390-after-3rd-back');
-        }
-      }
-    }
-  });
-
-  test('dragging MOONi left, center, and right keeps the card width', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'webkit-home-monthly-390');
-    await openMonthlyHome(page);
-    const card = await readyMonthlyCard(page);
-    const before = await box(card);
-    expect(await visibleDestinationCount(page.getByTestId('home-monthly-scroller'))).toBeGreaterThanOrEqual(3);
-    for (const place of ['left', 'center', 'right']) {
-      await dragMooniTo(page, place);
-      await page.evaluate(() => new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }));
-      const after = await box(card);
-      expect(after.width, place).toBe(before.width);
-      expect(after.left, place).toBe(before.left);
-      expect(after.right, place).toBe(before.right);
-      expect(await visibleDestinationCount(page.getByTestId('home-monthly-scroller')), place).toBeGreaterThanOrEqual(3);
-      await touchSwipeScroller(page, page.getByTestId('home-monthly-scroller'));
-      if (place === 'left' || place === 'right') {
-        await shot390(page, `home-monthly-390-mooni-${place}`);
-      }
-    }
-  });
-
-  test('a vertical gesture outside the card leaves the scroller alone', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'webkit-home-monthly-390');
-    await openMonthlyHome(page);
-    const card = await readyMonthlyCard(page);
-    const scroller = page.getByTestId('home-monthly-scroller');
-    await touchSwipeScroller(page, scroller);
-    const beforeScroll = await scroller.evaluate((el) => el.scrollLeft);
-    const beforeBox = await box(card);
-    const start = await page.evaluate(() => {
-      const rect = document.querySelector('[data-testid="home-watch-card"]').getBoundingClientRect();
-      return { x: rect.left + 24, y: Math.max(96, rect.top - 220) };
-    });
-    await page.evaluate(({ x, y }) => {
-      const hit = document.elementFromPoint(x, y);
-      hit.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        pointerId: 41,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-        buttons: 1,
-        clientX: x,
-        clientY: y,
-        view: window,
-      }));
-    }, start);
-    await expect(card).toHaveAttribute('data-globe-drag-passthrough', 'true');
-    await page.evaluate(({ x, y }) => {
-      const hit = document.elementFromPoint(x, y + 80) || document.elementFromPoint(x, y);
-      hit.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        pointerId: 41,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-        buttons: 1,
-        clientX: x,
-        clientY: y + 140,
-        view: window,
-      }));
-      hit.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        pointerId: 41,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-        buttons: 0,
-        clientX: x,
-        clientY: y + 140,
-        view: window,
-      }));
-    }, start);
-    await expect(card).toHaveAttribute('data-globe-drag-passthrough', 'false');
-    expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(beforeScroll);
-    const afterBox = await box(card);
-    expect(afterBox.width).toBe(beforeBox.width);
-    expect(afterBox.top).toBe(beforeBox.top);
+    await homeMonthlyEntryLink(page).click();
+    await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
+    const firstCard = page.getByTestId('explore-v2-monthly-section').locator('[data-testid^="explore-v2-monthly-card-"]').first();
+    await firstCard.click();
+    await expect.poll(() => new URL(page.url()).pathname.startsWith('/place/')).toBe(true);
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
+    await shot390(page, 'home-monthly-390-after-3rd-back');
   });
 });

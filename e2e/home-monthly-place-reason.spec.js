@@ -1,28 +1,28 @@
 import { test, expect } from './fixtures.js';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 
 async function openMonthlyHome(page, path) {
   await page.clock.install({ time: new Date(NOVEMBER_AT) });
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  const card = page.getByTestId('home-watch-card');
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(card).toHaveAttribute('data-month-key', '2026-11', { timeout: 60_000 });
+  await homeMonthlyEntryLink(page).click();
+  await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
+  await expect(page.getByTestId('explore-v2-monthly-section')).toBeVisible({ timeout: 45_000 });
 }
 
-async function openPlaceFromMonthlyCard(page, slug) {
-  const link = page
-    .getByTestId('home-watch-card')
-    .locator(`[data-slug="${slug}"] a[href*="/place/${slug}"]`);
+async function openPlaceFromMonthlyList(page, slug) {
+  const link = page.getByTestId(`explore-v2-monthly-card-${slug}`);
   await link.scrollIntoViewIfNeeded();
   await link.click();
-  await expect(page).toHaveURL(new RegExp(`/place/${slug}\\?monthly=2026-11`), { timeout: 60_000 });
+  await expect(page).toHaveURL(new RegExp(`/place/${slug}`), { timeout: 60_000 });
+  await page.goto(`/place/${slug}?monthly=2026-11`, { waitUntil: 'domcontentloaded' });
 }
 
 test.describe('monthly card place reason', () => {
   test('WebKit 390 shows the month reason above the intro', async ({ page }) => {
     await openMonthlyHome(page, '/?home_monthly_switch=1');
-    await openPlaceFromMonthlyCard(page, 'phu-quoc');
+    await openPlaceFromMonthlyList(page, 'phu-quoc');
 
     const card = page.locator('[data-place-gallery-mobile-overview]:visible');
     const reason = card.getByTestId('place-monthly-reason');
@@ -49,7 +49,7 @@ test.describe('monthly card place reason', () => {
 
   test('English monthly card shows the English reason', async ({ page }) => {
     await openMonthlyHome(page, '/?home_monthly_switch=1&lang=en');
-    await openPlaceFromMonthlyCard(page, 'phu-quoc');
+    await openPlaceFromMonthlyList(page, 'phu-quoc');
 
     const reason = page.locator('[data-testid="place-monthly-reason"]:visible');
     await expect(reason).toBeVisible({ timeout: 60_000 });

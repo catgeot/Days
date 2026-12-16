@@ -52,6 +52,8 @@ import {
   shouldApplyHomeWatchGlobeLift,
   shouldHideHomeWatchCard,
   HOME_WATCH_MOBILE_GLOBE_LIFT_PX,
+  homeMapboxCtrlMarginBottomForBand,
+  HOME_MAPBOX_CTRL_BOTTOM_OFFSET_VAR,
 } from '../../src/pages/Home/lib/homeWatchCardModel.js';
 
 const HOME_WATCH_TASTE_MAX_KO = 16;
@@ -400,6 +402,22 @@ test('continue place photo follows the place-card source and falls back when emp
     }),
     /place_stats down/,
   );
+});
+
+test('home Mapbox ctrl margin clears category bar before About on the left band', () => {
+  const about = { left: 4, right: 256, top: 700, bottom: 724, width: 252, height: 24 };
+  const categoryBar = { left: 4, right: 290, top: 775, bottom: 836, width: 286, height: 61 };
+  const mapBottom = 834;
+  const band = { left: 0, right: 108 };
+  const margin = homeMapboxCtrlMarginBottomForBand({
+    mapBottom,
+    obstacles: [categoryBar, about],
+    band,
+  });
+  assert.ok(margin > 100);
+  assert.equal(Math.round(mapBottom - margin), about.top - 8);
+  const css = fs.readFileSync(new URL('../../src/index.css', import.meta.url), 'utf8');
+  assert.match(css, new RegExp(HOME_MAPBOX_CTRL_BOTTOM_OFFSET_VAR));
 });
 
 test('rectsOverlap measures MOONi clearance', () => {

@@ -431,7 +431,11 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
     'utf8',
   );
   assert.match(item, /from 'react-router-dom'/);
-  assert.match(item, /placeHref = slug \? `\/place\/\$\{getPlaceUrlParam\(spot\) \|\| slug\}`/);
+  assert.match(item, /monthlyQuery = monthPickKey/);
+  assert.match(
+    item,
+    /placeHref = slug \? `\/place\/\$\{getPlaceUrlParam\(spot\) \|\| slug\}\$\{monthlyQuery\}`/,
+  );
   assert.match(item, /<Link[\s\S]*to=\{placeHref\}/);
   assert.doesNotMatch(item, /<article[\s\S]*explore-v2-monthly-card/);
 });

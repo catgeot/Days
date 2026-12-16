@@ -36,6 +36,7 @@ import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/loca
 import TrustLinkBar from '../../../shared/layout/TrustLinkBar';
 import HomeWatchCard from './HomeWatchCard';
 import HomeSocialEntryLink from './HomeSocialEntryLink';
+import HomeMonthlyEntryLink from './HomeMonthlyEntryLink';
 import { REVIEW_HUB_HREF } from '../../../logbookOfficialReviews/logbookReviewHubArrival.js';
 
 const MOBILE_QUICK_LINK_DEFS = [
@@ -433,6 +434,7 @@ const HomeUI = React.memo(({
             {/* self-start·w-max: 가로로 늘리면 z-100 띠가 우측 로그북 펜(z-70) 탭을 먹는다. */}
             {renderQuickLinks()}
             <HomeSocialEntryLink />
+            <HomeMonthlyEntryLink />
           </div>
         ) : null}
 
@@ -473,6 +475,7 @@ const HomeUI = React.memo(({
               <div className="flex flex-col items-start gap-2 pb-1">
                 {renderQuickLinks()}
                 <HomeSocialEntryLink />
+                <HomeMonthlyEntryLink />
               </div>
             ) : null}
           </div>

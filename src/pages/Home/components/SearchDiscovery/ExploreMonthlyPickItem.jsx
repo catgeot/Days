@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getPlaceUrlParam } from '../../lib/formatUrlName';
@@ -13,6 +13,7 @@ import {
   EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
 } from '../../data/exploreMonthlyPickHeroUrls.js';
 import { resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
+import { markHomeMonthlyPlaceNavigation } from '../../lib/homeSummaryRestore.js';
 import ExploreMonthlyPickMedia from './ExploreMonthlyPickMedia';
 import MonthlyPhotoFrame from '../MonthlyPhotoFrame';
 
@@ -26,6 +27,7 @@ const ExploreMonthlyPickItem = ({
   pickIndex = 0,
   desktop = false,
   className = '',
+  monthPickKey = '',
 }) => {
   const { t, i18n } = useTranslation();
   const displayName = getLocalizedPlaceName(spot, 'ko') || String(spot?.name || '').trim();
@@ -42,15 +44,26 @@ const ExploreMonthlyPickItem = ({
   const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[slug];
   const creditTitle = isEnUi ? credit?.en : credit?.ko;
 
+  const selectSpot = useCallback(
+    (picked) => {
+      const normalizedMonth = String(monthPickKey || '').trim();
+      if (normalizedMonth) markHomeMonthlyPlaceNavigation(normalizedMonth);
+      onSelect(picked);
+    },
+    [monthPickKey, onSelect],
+  );
   const { handleStart, handleMove, handleEnd, handleCancel, handleClick } = useClickWithDragPrevention(
-    onSelect,
+    selectSpot,
     {
       threshold: 5,
       timeThreshold: 500,
       minTime: 0,
     },
   );
-  const placeHref = slug ? `/place/${getPlaceUrlParam(spot) || slug}` : '';
+  const monthlyQuery = monthPickKey
+    ? `?monthly=${encodeURIComponent(String(monthPickKey).trim())}`
+    : '';
+  const placeHref = slug ? `/place/${getPlaceUrlParam(spot) || slug}${monthlyQuery}` : '';
 
   const objectPosition = EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION[slug] || '50% 50%';
 

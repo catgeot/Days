@@ -48,7 +48,11 @@ const ExploreMonthlyPickRow = ({
       >
         {headline}
       </h2>
-      <ExploreMonthlyPicksLayoutB cards={withHero} onSelectSpot={onSelectSpot} />
+      <ExploreMonthlyPicksLayoutB
+        cards={withHero}
+        onSelectSpot={onSelectSpot}
+        monthPickKey={monthKey}
+      />
     </section>
   );
 };
