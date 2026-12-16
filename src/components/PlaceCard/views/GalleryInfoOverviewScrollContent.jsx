@@ -14,6 +14,11 @@ import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
+import PlaceGalleryOverviewSkeleton from '../common/PlaceGalleryOverviewSkeleton.jsx';
+import {
+  domesticPendingSkeletonMinPx,
+  guessOverviewContentWidth,
+} from '../common/overviewSkeletonReserve.js';
 import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 
@@ -32,6 +37,8 @@ export default function GalleryInfoOverviewScrollContent({
   includeLeftLocalInfo,
   hideOverviewRails = false,
   onOpenPlanner,
+  overviewHydrationPending = false,
+  overviewReserveText = '',
 }) {
   const { t } = useTranslation();
   const { isLg } = usePlaceDesktopLeftInfoLayout();
@@ -106,6 +113,14 @@ export default function GalleryInfoOverviewScrollContent({
   const restaurantPin = isExploreRestaurantItem(selectedPlace);
 
   const menuSlotOn = isGateoFloatingToolbarEnabled();
+  const showingPending = overviewHydrationPending && !fixedOverview;
+  const measuring = showingPending && Boolean(String(overviewReserveText || '').trim());
+  const pendingMinPx = showingPending
+    ? domesticPendingSkeletonMinPx(
+      selectedPlace,
+      guessOverviewContentWidth(typeof window !== 'undefined' ? window.innerWidth : 1280),
+    )
+    : 0;
 
   return (
     <div className="animate-fade-in space-y-5">
@@ -136,13 +151,24 @@ export default function GalleryInfoOverviewScrollContent({
                 )}
               </div>
             )}
-            {(fixedOverview || !curationOverview) && (
+            {measuring ? (
+              <div className="relative" data-overview-measuring="1">
+                <div className="invisible" aria-hidden data-overview-measure="">
+                  <PlaceOverviewProse text={overviewReserveText} variant="body" />
+                </div>
+                <div className="absolute inset-0 overflow-hidden">
+                  <PlaceGalleryOverviewSkeleton />
+                </div>
+              </div>
+            ) : showingPending ? (
+              <PlaceGalleryOverviewSkeleton minPx={pendingMinPx} />
+            ) : (fixedOverview || !curationOverview) ? (
               <PlaceOverviewProse
                 text={fixedOverview}
                 variant="body"
                 fallback={t('place.fallback.infoUpdating')}
               />
-            )}
+            ) : null}
             {isLg ? (
               <div className="pb-0.5" data-place-gallery-desktop-directions="">
                 <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />

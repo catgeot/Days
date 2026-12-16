@@ -182,7 +182,7 @@ function findNonOverlappingHomeHintTop(left, startTop, height, width) {
     if (!overlaps) return candidate;
     candidate += 4;
   }
-  return candidate;
+  return null;
 }
 
 /**
@@ -222,7 +222,7 @@ export function measureFloatingToolbarHomeHintPosition() {
 
   const top = findNonOverlappingHomeHintTop(left, startTop, height, width);
   const galleryScrollPaddingPx =
-    usesMobileHomeHintLayout() ? height + HOME_HINT_MOBILE_PAD_BELOW_PX : 0;
+    top != null && usesMobileHomeHintLayout() ? height + HOME_HINT_MOBILE_PAD_BELOW_PX : 0;
 
   return { top, left, galleryScrollPaddingPx };
 }

@@ -1134,7 +1134,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
   const headerContent = (isMobileView) => {
     const exploreHeaderClose = (
-      <div className="flex shrink-0 items-center md:justify-start">
+      <div className="flex shrink-0 items-center md:h-10 md:justify-start">
         <button
           type="button"
           data-testid="explore-header-close"
@@ -1169,9 +1169,17 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               if (hasChoiceCards) return;
               setIsSearchHistoryOpen((prev) => !prev);
             }}
-            className="relative flex h-11 min-h-11 max-h-11 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-none"
+            className="relative flex min-h-11 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-10"
           >
             <Search size={20} className="ml-3 shrink-0 text-gray-300 md:ml-3 md:h-[18px] md:w-[18px]" />
+            <div className="relative min-h-11 min-w-0 flex-1 py-2 md:h-full md:min-h-0 md:py-2">
+              <span
+                data-testid="explore-search-hint"
+                aria-hidden="true"
+                className={`pointer-events-none block px-3 text-[16px] font-medium leading-5 text-gray-500 line-clamp-2 break-words md:truncate md:text-base md:leading-6 ${query ? 'invisible absolute inset-x-0 top-0' : ''}`}
+              >
+                {t('home.explore.searchPlaceholder')}
+              </span>
             <input
               ref={inputRef}
               type="text"
@@ -1194,8 +1202,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 setIsSearchHistoryOpen(true);
               }}
               placeholder={t('home.explore.searchPlaceholder')}
-              className="min-w-0 h-full w-full flex-1 bg-transparent px-3 text-[16px] font-medium text-white outline-none placeholder-gray-500 md:px-3 md:text-base"
+              className="absolute inset-0 min-w-0 h-full w-full bg-transparent px-3 text-[16px] font-medium text-white outline-none placeholder:text-transparent md:px-3 md:text-base"
             />
+            </div>
             {query && (
               <button
                 type="button"
@@ -1343,7 +1352,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         className={`relative z-20 shrink-0 overflow-x-hidden border-b border-amber-950/20 bg-[#1b1410]/85 px-4 py-3 backdrop-blur-md transition-all duration-300 md:px-6 ${
           isMobileView
             ? 'flex min-w-0 flex-col gap-2 md:hidden'
-            : 'hidden min-w-0 flex-row items-center gap-4 md:flex md:opacity-100'
+            : 'hidden min-w-0 flex-row items-start gap-4 md:flex md:opacity-100'
         }`}
       >
         {isMobileView ? (

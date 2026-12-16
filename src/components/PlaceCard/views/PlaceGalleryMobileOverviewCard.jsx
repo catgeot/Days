@@ -1,7 +1,12 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import PlaceOverviewProse from '../common/PlaceOverviewProse';
+import PlaceGalleryOverviewSkeleton from '../common/PlaceGalleryOverviewSkeleton.jsx';
+import {
+  domesticPendingSkeletonMinPx,
+  guessOverviewContentWidth,
+} from '../common/overviewSkeletonReserve.js';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
 import {
   hasGalleryOverviewBody,
@@ -11,26 +16,6 @@ import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import { placeGalleryMobileToolbarInsetClass } from '../common/placeGalleryRowChrome.js';
 import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
 import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
-
-function PlaceGalleryOverviewHydrationSkeleton() {
-  return (
-    <div
-      data-testid="place-gallery-overview-skeleton"
-      data-place-gallery-overview-skeleton=""
-      aria-busy="true"
-      aria-label="개요 불러오는 중"
-      className="space-y-3 py-0.5"
-    >
-      {[100, 92, 84, 68].map((widthPct, index) => (
-        <div
-          key={`sk-${widthPct}-${index}`}
-          className="h-4 rounded-md bg-white/10 animate-pulse"
-          style={{ width: `${widthPct}%` }}
-        />
-      ))}
-    </div>
-  );
-}
 
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
@@ -43,6 +28,7 @@ export default function PlaceGalleryMobileOverviewCard({
   fixedOverview,
   showDescriptionInKoreanLabel = false,
   overviewHydrationPending = false,
+  overviewReserveText = '',
 }) {
   const { t } = useTranslation();
   const notices = resolveGalleryOverviewLocaleNotices({
@@ -60,32 +46,14 @@ export default function PlaceGalleryMobileOverviewCard({
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
   const toolbarInsetClass = placeGalleryMobileToolbarInsetClass();
   const menuSlotOn = isGateoFloatingToolbarEnabled();
-  const bodySlotRef = useRef(null);
-  const pendingBodyHeightRef = useRef(0);
-  const [bodySlotHoldPx, setBodySlotHoldPx] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = bodySlotRef.current;
-    if (!el) return undefined;
-    const showingPending = overviewHydrationPending && !fixedOverview;
-    if (showingPending) {
-      const height = Math.ceil(el.getBoundingClientRect().height);
-      if (height > 0) pendingBodyHeightRef.current = Math.max(pendingBodyHeightRef.current, height);
-      return undefined;
-    }
-    if (fixedOverview && pendingBodyHeightRef.current > 0) {
-      const natural = Math.ceil(el.getBoundingClientRect().height);
-      const hold = Math.max(pendingBodyHeightRef.current, natural);
-      pendingBodyHeightRef.current = 0;
-      setBodySlotHoldPx(hold);
-      return undefined;
-    }
-    if (!overviewHydrationPending && !fixedOverview) {
-      pendingBodyHeightRef.current = 0;
-      setBodySlotHoldPx(0);
-    }
-    return undefined;
-  }, [overviewHydrationPending, fixedOverview]);
+  const showingPending = overviewHydrationPending && !fixedOverview;
+  const measuring = showingPending && Boolean(String(overviewReserveText || '').trim());
+  const pendingMinPx = showingPending
+    ? domesticPendingSkeletonMinPx(
+      location,
+      guessOverviewContentWidth(typeof window !== 'undefined' ? window.innerWidth : 390),
+    )
+    : 0;
 
   return (
     <div
@@ -116,14 +84,23 @@ export default function PlaceGalleryMobileOverviewCard({
               {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
             </div>
           )}
-          {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
+          {showingPending || fixedOverview ? (
             <div
-              ref={bodySlotRef}
-              style={bodySlotHoldPx > 0 ? { minHeight: `${bodySlotHoldPx}px` } : undefined}
               data-place-gallery-overview-body-slot=""
+              data-overview-measuring={measuring ? '1' : '0'}
+              className={measuring ? 'relative' : undefined}
             >
-              {overviewHydrationPending && !fixedOverview ? (
-                <PlaceGalleryOverviewHydrationSkeleton />
+              {measuring ? (
+                <>
+                  <div className="invisible" aria-hidden data-overview-measure="">
+                    <PlaceOverviewProse text={overviewReserveText} variant="mobile" />
+                  </div>
+                  <div className="absolute inset-0 overflow-hidden">
+                    <PlaceGalleryOverviewSkeleton />
+                  </div>
+                </>
+              ) : showingPending ? (
+                <PlaceGalleryOverviewSkeleton minPx={pendingMinPx} />
               ) : null}
               {fixedOverview ? (
                 <PlaceOverviewProse text={fixedOverview} variant="mobile" />

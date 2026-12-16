@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookDetailBack.js';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,11 @@ import { isGateoPlaceReviewCardsEnabled } from '../../../shared/gateoFeatureFlag
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
 import { usePlacePlannerGuide } from '../hooks/usePlacePlannerGuide.js';
 import { resolvePlaceLocalInfoView } from '../../../data/placeVerifiedFacts/plannerLocalInfo.js';
-import { nextLocalInfoOpenId } from './placeLocalInfoOpen.js';
+import {
+  alignOpenLocalInfoTopic,
+  nextLocalInfoOpenId,
+  scheduleLocalInfoTopicRealign,
+} from './placeLocalInfoOpen.js';
 import { PlaceLocalInfoTopicButton } from './PlaceLocalInfoTopicButton.jsx';
 import {
   PlaceVisitStoryCardHeader,
@@ -660,6 +664,15 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
       return { placeKey, id: nextLocalInfoOpenId(currentId, slotId) };
     });
   };
+  const previousOpenTopicRef = useRef(null);
+  useLayoutEffect(() => {
+    const previousId = previousOpenTopicRef.current;
+    previousOpenTopicRef.current = openTopicId;
+    if (!openTopicId) return undefined;
+    const alignOptions = { previousId };
+    alignOpenLocalInfoTopic(openTopicId, alignOptions);
+    return scheduleLocalInfoTopicRealign(openTopicId, alignOptions);
+  }, [openTopicId]);
   if (view.mode === 'empty' || (view.mode === 'loading' && !card)) {
     // Same shell while the toolkit row is still loading. Mounting it only after
     // the fetch returns pushes the gallery loader (프라하 1280 anchor ≤ 28px).
@@ -685,7 +698,7 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
         count={t('place.facts.topicCount', { count: filled.length })}
         light={false}
       />
-      <div id={panelId} className="mt-2 space-y-2.5 px-0.5 pb-20">
+      <div id={panelId} className="mt-2 space-y-2.5 px-0.5 pb-0">
         {filled.map((slot) => (
           <FactTopicRow
             key={slot.id}
@@ -778,7 +791,7 @@ export function PlaceVisitStories({
     placeKey,
     cardsOn,
   );
-  if (isLoading && !showLoadingShell) return null;
+  if (isLoading && !showLoadingShell && !(stories?.length > 0)) return null;
   if (!isLoading && !stories?.length) return null;
   const placePath = buildPlacePath(location?.slug || location?.id);
   const countLabel = isLoading && showLoadingShell
@@ -864,7 +877,7 @@ export function PlaceVisitStories({
         <div id={panelId} className="mt-2 space-y-2 px-0.5 pb-1">
           {cardsOn ? (
             <>
-              {isLoading && showLoadingShell ? (
+              {isLoading && showLoadingShell && !(stories?.length > 0) ? (
                 <PlaceVisitStoryCardsSkeleton
                   variant={reviewsCountHint >= 1 ? 'cards' : 'compact'}
                 />

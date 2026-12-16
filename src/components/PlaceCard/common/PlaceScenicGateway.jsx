@@ -261,7 +261,10 @@ export default function PlaceScenicGateway({
             <Compass size={10} className="text-amber-300/70" aria-hidden />
             {t('place.scenicGateway.tagStory', '개요 & 사진')}
           </span>
-          <span className="inline-flex items-center rounded bg-white/5 px-2 py-0.5 text-[10px] font-medium text-gray-300/80">
+          <span
+            data-scenic-gateway-chip="surroundings"
+            className="inline-flex items-center rounded bg-white/5 px-2 py-0.5 text-[10px] font-medium text-gray-300/80"
+          >
             {t('place.scenicGateway.tagSurroundings', '주변 맛집·숙소')}
           </span>
           {scenicInfo.region && (

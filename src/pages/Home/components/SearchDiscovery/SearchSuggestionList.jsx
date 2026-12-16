@@ -16,6 +16,7 @@ import {
 import ExploreRestaurantMapOutboundCue from './ExploreRestaurantMapOutboundCue.jsx';
 import ExploreSearchThumbnailCreditCue from './ExploreSearchThumbnailCreditCue.jsx';
 import { normalizeExploreSearchThumbnailCredit } from '../../lib/exploreSearchThumbnailCredit.js';
+import { localizeExploreResultTitle } from '../../lib/exploreResultTitle.js';
 import {
   fetchPlaceChatIntroSummaryForLocation,
   needsPlaceChatIntroHydration,
@@ -642,7 +643,8 @@ export function SearchDisambiguationCards({
   const heading =
     homonymChoice && homonymQuery
       ? t('home.explore.homonymChoiceTitle', { query: homonymQuery })
-      : title || t('home.explore.disambiguationTitle');
+      : localizeExploreResultTitle(title, query, t, i18n.language)
+        || t('home.explore.disambiguationTitle');
   const body = homonymChoice
     ? t('home.explore.homonymChoiceBody')
     : t('home.explore.disambiguationBody');
@@ -713,7 +715,10 @@ export function SearchDisambiguationCards({
     <div className="w-full pb-16 pt-2 animate-fade-in">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base md:text-lg font-bold text-white break-keep">
+          <h3
+            data-testid="explore-search-result-title"
+            className="text-base md:text-lg font-bold text-white break-keep"
+          >
             {heading}
           </h3>
           <p className="mt-1 text-xs text-white/70 break-keep">

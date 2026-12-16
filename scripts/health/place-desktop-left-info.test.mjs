@@ -88,7 +88,7 @@ test('PlaceVisitStories receives visit stories from PlaceGalleryFactsAndStories 
   assert.match(visibility, /knowsNoReviewCards/);
   assert.match(bundle, /computeGalleryFactsAndStoriesVisibility/);
   assert.match(bundle, /showLoadingShell=\{showStoriesLoadingShell\}/);
-  assert.match(storiesUi, /if \(isLoading && !showLoadingShell\) return null/);
+  assert.match(storiesUi, /if \(isLoading && !showLoadingShell && !\(stories\?\.length > 0\)\) return null/);
   assert.match(storiesUi, /reviewsCountHint >= 1/);
   assert.match(storiesUi, /hideStoriesHeaderDuringZeroReviewFetch/);
   assert.match(storiesUi, /reviewsCountHint !== 1/);

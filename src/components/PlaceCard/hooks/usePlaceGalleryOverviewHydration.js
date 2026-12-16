@@ -34,6 +34,7 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
   const base = useMemo(() => splitPlaceOverview(location, locale), [location, locale]);
   const locKey = locationOverviewKey(location);
   const [hydratedFixed, setHydratedFixed] = useState('');
+  const [reserveText, setReserveText] = useState('');
   const [introSavedTick, setIntroSavedTick] = useState(0);
   const [hydrationPending, setHydrationPending] = useState(false);
 
@@ -55,6 +56,7 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
 
   useLayoutEffect(() => {
     setHydratedFixed('');
+    setReserveText('');
     setHydrationPending(willHydrate && !baseHasBody);
   }, [locKey, locale, willHydrate, baseHasBody]);
 
@@ -85,10 +87,15 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
     if (!baseHasBody) setHydrationPending(true);
     hydratePlaceGalleryOverview(location, { lng: locale })
       .then((summary) => {
-        if (!cancelled && summary) setHydratedFixed(summary);
+        if (cancelled) return;
+        if (summary) {
+          setReserveText(summary);
+          return;
+        }
+        setReserveText('');
+        setHydrationPending(false);
       })
-      .catch(() => {})
-      .finally(() => {
+      .catch(() => {
         if (!cancelled) setHydrationPending(false);
       });
 
@@ -96,6 +103,17 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
       cancelled = true;
     };
   }, [willHydrate, baseHasBody, location, locale, base.fixed, base.curation, introSavedTick, locKey]);
+
+  useEffect(() => {
+    if (!reserveText) return undefined;
+    let raf = 0;
+    raf = requestAnimationFrame(() => {
+      setHydratedFixed(reserveText);
+      setReserveText('');
+      setHydrationPending(false);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [reserveText]);
 
   const fixed = resolveGalleryOverviewFixed({
     baseFixed: base.fixed,
@@ -120,7 +138,8 @@ export function usePlaceGalleryOverviewHydration(location, locale) {
       showDescriptionInKoreanLabel:
         flagOn && locale === 'en' && overviewTextIsKoreanOnly(fixed),
       overviewHydrationPending,
+      overviewReserveText: reserveText,
     }),
-    [base.curation, base.originalQuery, fixed, flagOn, locale, overviewHydrationPending],
+    [base.curation, base.originalQuery, fixed, flagOn, locale, overviewHydrationPending, reserveText],
   );
 }
