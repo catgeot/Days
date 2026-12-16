@@ -5,6 +5,51 @@ import { test, expect } from '@playwright/test';
 
 const CORE_TABS_KO = ['여행 스케치', '유튜브 영상', '리뷰'];
 const CORE_TABS_EN = ['Travel sketches', 'YouTube videos', 'Reviews'];
+const HOME_HINT_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
+
+async function seedHomeHintFresh(page) {
+  await page.addInitScript((key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* private mode */
+    }
+  }, HOME_HINT_KEY);
+}
+
+async function expectHomeHintDoesNotOverlapChrome(page) {
+  const hint = page.getByTestId('place-floating-toolbar-home-hint');
+  await expect(hint).toBeVisible({ timeout: 15_000 });
+  const result = await page.evaluate(() => {
+    const hintEl = document.querySelector('[data-testid="place-floating-toolbar-home-hint"]');
+    if (!hintEl) return { ok: false, reason: 'missing-hint' };
+    const h = hintEl.getBoundingClientRect();
+    const selectors = [
+      '[data-place-chrome-hit] button',
+      '[data-testid="place-header-bookmark"] button',
+      '[data-testid="place-header-bookmark-desktop"] button',
+      '[data-testid="place-header-chrome-actions"] button',
+      '[data-testid="place-header-chrome-actions"] a',
+      '[data-place-core-tabs-row] button',
+      '[data-place-core-tabs-row] a',
+      '[data-testid="place-floating-toolbar"]',
+    ];
+    for (const sel of selectors) {
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const overlap =
+          h.left < r.right - 0.5 &&
+          h.right > r.left + 0.5 &&
+          h.top < r.bottom - 0.5 &&
+          h.bottom > r.top + 0.5;
+        if (overlap) return { ok: false, selector: sel };
+      }
+    }
+    return { ok: true };
+  });
+  expect(result.ok).toBe(true);
+}
 
 function headerTab(page, label) {
   const scope = page.locator('[data-place-header-secondary-tabs]');
@@ -243,5 +288,21 @@ test.describe('GAT-205 menu · tabs', () => {
     expect(layout.firstTabLeft).toBeLessThanOrEqual(layout.titleLeft + 48);
     expect(layout.tabsBelowTitle).toBe(true);
     expect(layout.tabsStartLeftOfActionCluster).toBe(true);
+  });
+
+  test('390 — home hint bubble does not overlap header chrome or tabs', async ({ page }) => {
+    await seedHomeHintFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/gongsanseong?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expectHomeHintDoesNotOverlapChrome(page);
+  });
+
+  test('1280 — home hint bubble does not overlap header chrome or tabs', async ({ page }) => {
+    await seedHomeHintFresh(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/place/chuncheon?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible({ timeout: 60_000 });
+    await expectHomeHintDoesNotOverlapChrome(page);
   });
 });

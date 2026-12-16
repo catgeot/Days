@@ -95,6 +95,78 @@ export function measureFloatingToolbarMobileTop(mediaMode = 'GALLERY', opts = {}
  * @param {number} baseTopPx
  * @param {number} toolbarHeightPx
  */
+const HOME_HINT_GAP_PX = 8;
+const HOME_HINT_MAX_TOP_PX = 420;
+
+function rectsOverlap2d(a, b, pad = 0) {
+  return (
+    a.left < b.right + pad &&
+    a.right > b.left - pad &&
+    a.top < b.bottom + pad &&
+    a.bottom > b.top - pad
+  );
+}
+
+/**
+ * 홈 안내 말풍선 — 헤더·탭·플로팅 툴바와 겹치지 않게 뒤로 버튼 아래 왼쪽에 배치.
+ */
+export function measureFloatingToolbarHomeHintPosition() {
+  if (typeof document === 'undefined') {
+    return { top: 64, left: 12 };
+  }
+  const chrome = document.querySelector('[data-place-chrome-hit]');
+  const backBtn = chrome?.querySelector('button');
+  let left = 12;
+  let top = 64;
+  if (backBtn) {
+    const back = backBtn.getBoundingClientRect();
+    left = Math.max(8, Math.round(back.left));
+    top = Math.round(back.bottom + HOME_HINT_GAP_PX);
+  }
+
+  const protectedSelectors = [
+    '[data-place-chrome-hit] button',
+    '[data-testid="place-header-bookmark"] button',
+    '[data-testid="place-header-bookmark-desktop"] button',
+    '[data-testid="place-header-chrome-actions"] button',
+    '[data-testid="place-header-chrome-actions"] a',
+    '[data-place-core-tabs-row] button',
+    '[data-place-core-tabs-row] a',
+    '[data-testid="place-floating-toolbar"]',
+  ];
+
+  const protectedEls = () =>
+    protectedSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]);
+
+  const measured = document.querySelector('[data-testid="place-floating-toolbar-home-hint"]');
+  const measuredRect = measured?.getBoundingClientRect?.();
+  const height = measuredRect?.height > 0 ? measuredRect.height : 44;
+  const width =
+    measuredRect?.width > 0
+      ? measuredRect.width
+      : Math.min(224, Math.max(160, window.innerWidth - left - 72));
+
+  let candidate = top;
+  while (candidate < HOME_HINT_MAX_TOP_PX) {
+    const hint = {
+      left,
+      top: candidate,
+      right: left + width,
+      bottom: candidate + height,
+    };
+    const overlaps = protectedEls().some((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      return rectsOverlap2d(hint, r, 1);
+    });
+    if (!overlaps) {
+      return { top: candidate, left };
+    }
+    candidate += 4;
+  }
+  return { top: candidate, left };
+}
+
 export function clampFloatingToolbarTopForYoutube(baseTopPx, toolbarHeightPx) {
   if (typeof document === 'undefined') return baseTopPx;
   const videoRoot = document.querySelector(

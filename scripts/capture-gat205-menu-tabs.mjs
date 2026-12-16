@@ -48,7 +48,12 @@ async function galleryStates(browser, slug, width, prefix) {
   const { page, context } = await newPageForWidth(browser, width);
   await openPlace(page, slug, 'ko');
   if (width < 1024) {
-    await page.locator('[data-place-gallery-mobile-overview]').first().waitFor({ timeout: 60_000 });
+    await page
+      .locator(
+        '[data-place-gallery-mobile-overview], [data-testid="place-scenic-gateway"], [data-place-gallery-scroll] img',
+      )
+      .first()
+      .waitFor({ timeout: 60_000 });
   } else {
     await page.locator('[data-place-overview-scroll], [data-place-gallery-scroll]').first().waitFor({ timeout: 60_000 });
   }
@@ -92,8 +97,22 @@ async function tabScreens390(browser, slug, prefix) {
 const browser = await chromium.launch();
 await mkdir(OUT_DIR, { recursive: true });
 
+async function gongsanseongTopFullPage390(browser) {
+  const { page, context } = await newPageForWidth(browser, 390);
+  await openPlace(page, 'gongsanseong', 'ko');
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-place-gallery-scroll]');
+    if (el) el.scrollTop = 0;
+  });
+  await page.waitForTimeout(400);
+  const path = await shot(page, 'gongsanseong-390-top-fullpage');
+  await context.close();
+  return path;
+}
+
 const manifest = { label: LABEL, baseURL: BASE_URL, shots: [] };
 
+manifest.shots.push(await gongsanseongTopFullPage390(browser));
 manifest.shots.push(...(await galleryStates(browser, 'gongsanseong', 390, 'gongsanseong')));
 manifest.shots.push(...(await galleryStates(browser, 'gyeongpo-beach', 390, 'gyeongpo-beach')));
 manifest.shots.push(...(await galleryStates(browser, 'chuncheon', 390, 'chuncheon')));
