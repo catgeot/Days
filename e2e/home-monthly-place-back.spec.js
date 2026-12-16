@@ -3,7 +3,7 @@ import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import fs from 'node:fs';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
-const DECEMBER_AT = '2026-11-28T12:00:00.000Z';
+const DECEMBER_AT = '2026-12-02T03:00:00.000Z';
 
 function keepMonthlyFlagOnHome() {
   const keep = (url) => {

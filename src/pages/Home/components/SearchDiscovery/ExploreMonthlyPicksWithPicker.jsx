@@ -97,7 +97,11 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
             language={lang}
           />
         ) : null}
-        <ExploreMonthlyPicksLayoutB cards={withHero} onSelectSpot={onSelectSpot} />
+        <ExploreMonthlyPicksLayoutB
+          cards={withHero}
+          onSelectSpot={onSelectSpot}
+          monthPickKey={monthKey}
+        />
       </section>
       {pickerOptions.length > 1 ? (
         <ExploreMonthlyFloatingMonthPill
