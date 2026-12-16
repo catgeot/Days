@@ -9,6 +9,8 @@ import {
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import { placeGalleryMobileToolbarInsetClass } from '../common/placeGalleryRowChrome.js';
+import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
+import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
 
 function PlaceGalleryOverviewHydrationSkeleton() {
   return (
@@ -57,7 +59,7 @@ export default function PlaceGalleryMobileOverviewCard({
   });
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
   const toolbarInsetClass = placeGalleryMobileToolbarInsetClass();
-  const toolbarInset = Boolean(toolbarInsetClass);
+  const menuSlotOn = isGateoFloatingToolbarEnabled();
   const bodySlotRef = useRef(null);
   const pendingBodyHeightRef = useRef(0);
   const [bodySlotHoldPx, setBodySlotHoldPx] = useState(0);
@@ -87,44 +89,50 @@ export default function PlaceGalleryMobileOverviewCard({
 
   return (
     <div
-      data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
-      className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
+      data-place-overview-prose-block=""
+      data-overview-toolbar-inset={menuSlotOn ? '1' : '0'}
+      className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
       } ${toolbarInsetClass}`}
       data-place-gallery-overview-pending={overviewHydrationPending && !fixedOverview ? '1' : '0'}
     >
-      <PlaceMonthlyReasonBox location={location} />
-      <PlaceGalleryLocaleNoticeChips
-        showDescriptionInKoreanLabel={notices.showDescriptionInKoreanLabel}
-        showKoreanGuideNotice={notices.showKoreanGuideNotice}
-      />
-      {(overviewQuery || curationOverview) && (
-        <div className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-3">
-          {overviewQuery && (
-            <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-200/95 tracking-wide">
-              <Sparkles size={12} className="shrink-0 text-violet-300" aria-hidden />
-              <span className="min-w-0 line-clamp-2 break-keep">
-                {t('place.overview.fromQuery', { query: overviewQuery })}
-              </span>
-            </p>
+      <div className="flex items-start gap-3">
+        <div className={`min-w-0 flex-1 ${noticeOnly ? 'space-y-3' : 'space-y-3.5'}`}>
+          <PlaceMonthlyReasonBox location={location} />
+          <PlaceGalleryLocaleNoticeChips
+            showDescriptionInKoreanLabel={notices.showDescriptionInKoreanLabel}
+            showKoreanGuideNotice={notices.showKoreanGuideNotice}
+          />
+          {(overviewQuery || curationOverview) && (
+            <div className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-3">
+              {overviewQuery && (
+                <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-200/95 tracking-wide">
+                  <Sparkles size={12} className="shrink-0 text-violet-300" aria-hidden />
+                  <span className="min-w-0 line-clamp-2 break-keep">
+                    {t('place.overview.fromQuery', { query: overviewQuery })}
+                  </span>
+                </p>
+              )}
+              {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
+            </div>
           )}
-          {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
-        </div>
-      )}
-      {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
-        <div
-          ref={bodySlotRef}
-          style={bodySlotHoldPx > 0 ? { minHeight: `${bodySlotHoldPx}px` } : undefined}
-          data-place-gallery-overview-body-slot=""
-        >
-          {overviewHydrationPending && !fixedOverview ? (
-            <PlaceGalleryOverviewHydrationSkeleton />
+          {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
+            <div
+              ref={bodySlotRef}
+              style={bodySlotHoldPx > 0 ? { minHeight: `${bodySlotHoldPx}px` } : undefined}
+              data-place-gallery-overview-body-slot=""
+            >
+              {overviewHydrationPending && !fixedOverview ? (
+                <PlaceGalleryOverviewHydrationSkeleton />
+              ) : null}
+              {fixedOverview ? (
+                <PlaceOverviewProse text={fixedOverview} variant="mobile" />
+              ) : null}
+            </div>
           ) : null}
-          {fixedOverview ? (
-            <PlaceOverviewProse text={fixedOverview} variant="mobile" />
-          ) : null}
         </div>
-      ) : null}
+        {menuSlotOn ? <PlaceOverviewMenuSlot /> : null}
+      </div>
     </div>
   );
 }

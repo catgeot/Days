@@ -2,6 +2,40 @@
 
 export const FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX = 48;
 
+/** 개요 단락 안 세로 메뉴(버튼 5 × 44px + gap)가 들어가는 최소 칸 높이. */
+export const OVERVIEW_MENU_SLOT_MIN_PX = 248;
+
+export function intersectionAreaPx(a, b) {
+  if (!a || !b) return 0;
+  const left = Math.max(a.left, b.left);
+  const top = Math.max(a.top, b.top);
+  const right = Math.min(a.right, b.right);
+  const bottom = Math.min(a.bottom, b.bottom);
+  if (right <= left || bottom <= top) return 0;
+  return (right - left) * (bottom - top);
+}
+
+export function findVisibleOverviewMenuSlot() {
+  if (typeof document === 'undefined') return null;
+  const slots = document.querySelectorAll('[data-place-overview-menu-slot]');
+  for (const el of slots) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width >= 40 && rect.height >= 40) return el;
+  }
+  return null;
+}
+
+/** 1280 왼쪽 개요 스크롤이 보이면 그 루트, 아니면 갤러리 스크롤. */
+export function findGalleryMenuScrollRoot() {
+  if (typeof document === 'undefined') return null;
+  const overview = document.querySelector('[data-place-overview-scroll]');
+  if (overview) {
+    const rect = overview.getBoundingClientRect();
+    if (rect.width >= 40 && rect.height >= 40) return overview;
+  }
+  return document.querySelector('[data-place-gallery-scroll]');
+}
+
 /** YouTube embed 우측 하단 설정(톱니) 아이콘 높이 여유 */
 export const YOUTUBE_PLAYING_CONTROLS_RESERVE_PX = 56;
 
