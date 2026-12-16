@@ -30,8 +30,6 @@ async function openFloatingToolbarMenu(page) {
   const more = page.getByTestId('place-floating-more');
   if (await more.isVisible().catch(() => false)) {
     await more.click();
-    await expect(page.getByTestId('place-floating-toolbar-menu')).toBeVisible({ timeout: 10_000 });
-    return;
   }
   await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
 }
@@ -54,39 +52,49 @@ test.describe('@floating-toolbar-on', () => {
     await expect(page.getByRole('toolbar')).toHaveCount(1);
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'header-tabs');
-    const inTabs = await page.evaluate(() => {
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'overview');
+    const inOverview = await page.evaluate(() => {
+      const slot = document.querySelector('[data-place-overview-menu-slot]');
       const tabs = document.querySelector('[data-place-core-tabs-row]');
       const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
-      return Boolean(tabs && toolbar && tabs.contains(toolbar));
+      return {
+        inSlot: Boolean(slot && toolbar && slot.contains(toolbar)),
+        inTabs: Boolean(tabs && toolbar && tabs.contains(toolbar)),
+      };
     });
-    expect(inTabs).toBe(true);
+    expect(inOverview.inSlot).toBe(true);
+    expect(inOverview.inTabs).toBe(false);
     const box = await toolbar.boundingBox();
     expect(box).toBeTruthy();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('1280 — toolbar row at header band, not collapsed', async ({ page }) => {
+  test('1280 — vertical menu inside the overview block, not collapsed', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'header-tabs');
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
-    await expect(page.getByTestId('place-floating-share')).toHaveCount(0);
-    await page.getByTestId('place-floating-more').click();
-    await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'overview');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
     await expect(page.getByTestId('place-floating-locale')).toBeVisible();
+    const inSlot = await page.evaluate(() => {
+      const slot = document.querySelector('[data-place-overview-prose-block] [data-place-overview-menu-slot]');
+      const toolbarEl = document.querySelector('[data-testid="place-floating-toolbar"]');
+      return Boolean(slot && toolbarEl && slot.contains(toolbarEl));
+    });
+    expect(inSlot).toBe(true);
   });
 
   test('390 — gallery scroll collapses to more only without changing scrollTop', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
-    await expect(page.getByTestId('place-floating-share')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
     const scrollBefore = await page.evaluate(() => {
       const el = document.querySelector('[data-place-gallery-scroll]');
       if (!el) return { top: 0, before: 0 };
@@ -230,7 +238,8 @@ test.describe('@floating-toolbar-on', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-share')).toBeVisible();
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'overview');
     await page
       .locator('[data-place-gallery-scroll]')
       .getByRole('link', { name: /리뷰|Reviews?/i })
@@ -238,8 +247,8 @@ test.describe('@floating-toolbar-on', () => {
     await expect(page).toHaveURL(/\/reviews/, { timeout: 30_000 });
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
-    await expect(toolbar).toHaveAttribute('data-floating-folded', 'true');
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'header-tabs');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
+    await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
     await openFloatingToolbarMenu(page);
     await expect(page.getByTestId('place-floating-share')).toBeVisible();
     await expect(page.getByTestId('place-floating-locale')).toBeVisible();
@@ -319,8 +328,9 @@ test.describe('@floating-toolbar-on', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PARIS, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'true');
-    await expect(page.getByTestId('place-floating-more')).toBeVisible();
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'false');
+    await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+    await expect(page.getByTestId('place-floating-locale')).toBeVisible();
     await openFloatingToolbarMenu(page);
     const localeBtn = page.locator('[data-testid="place-surface-locale-toggle"]:visible button').first();
     await expect(localeBtn).toBeVisible();
@@ -397,7 +407,6 @@ test.describe('@floating-toolbar-on', () => {
       return max;
     });
     expect(overlap).toBe(0);
-    await page.getByTestId('place-floating-more').click();
     await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
     const shareBg = await page.getByTestId('place-floating-share').evaluate((el) => getComputedStyle(el).backgroundColor);
     const localeBg = await page
@@ -450,7 +459,8 @@ test.describe('@floating-toolbar-on', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${PARIS.replace('paris', 'paris/reviews')}`, { waitUntil: 'domcontentloaded' });
     await waitPlaceReady(page, /파리/);
-    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'true');
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-folded', 'false');
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'top');
     await openFloatingToolbarMenu(page);
     const scrollRoot = page.locator('[data-place-reviews-scroll-root]');
     await scrollRoot.evaluate((el) => {

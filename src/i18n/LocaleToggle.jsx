@@ -4,9 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from './LocaleProvider';
 
 /**
- * @param {{ className?: string; compact?: boolean; floatingToolbar?: boolean }} props
+ * @param {{ className?: string; compact?: boolean; floatingToolbar?: boolean; floatingOpaque?: boolean }} props
  */
-export default function LocaleToggle({ className = '', compact = false, floatingToolbar = false }) {
+export default function LocaleToggle({
+  className = '',
+  compact = false,
+  floatingToolbar = false,
+  floatingOpaque = false,
+}) {
   const { t } = useTranslation();
   const { locale, toggleLocale } = useLocale();
   const isEnglish = locale === 'en';
@@ -29,7 +34,11 @@ export default function LocaleToggle({ className = '', compact = false, floating
         type="button"
         onPointerDown={handlePointerDown}
         onClick={handleClick}
-        className={`relative z-20 h-11 w-11 rounded-full border shadow-lg flex items-center justify-center active:scale-95 transition-colors shrink-0 bg-black/55 backdrop-blur-sm hover:bg-black/70 border-white/20 text-[10px] font-bold tracking-wide text-gray-100 touch-manipulation ${className}`}
+        className={`relative z-20 h-11 w-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0 border-white/20 text-[10px] font-bold tracking-wide text-gray-100 touch-manipulation ${
+          floatingOpaque
+            ? 'bg-[#05070a] hover:bg-[#12161c] shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
+            : 'bg-black/55 backdrop-blur-sm hover:bg-black/70 shadow-lg'
+        } ${className}`}
         title={title}
         aria-label={title}
         data-testid="place-floating-locale"

@@ -33,15 +33,16 @@ test('measureFloatingToolbarMobileTop returns a number without DOM', () => {
   assert.equal(typeof measureFloatingToolbarMobileTop(), 'number');
 });
 
-test('PlaceFloatingToolbar keeps header-tabs and fixed dock modes', () => {
+test('PlaceFloatingToolbar docks in the overview slot, then a FAB, and keeps top dock off gallery', () => {
   const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
-  assert.match(toolbar, /header-tabs/);
-  assert.match(toolbar, /data-floating-dock=\{dockAttr\}/);
-  assert.match(toolbar, /dock = 'fixed'/);
+  assert.match(toolbar, /data-floating-dock=\{inOverviewSlot \? 'overview' : galleryAnchor \? 'fab' : 'top'\}/);
+  assert.doesNotMatch(toolbar, /header-tabs/);
   assert.doesNotMatch(toolbar, /shouldDockFloatingToolbarMobile/);
   assert.match(toolbar, /max-md:transition-none/);
   assert.match(toolbar, /measureFloatingToolbarMobileTop\(mediaMode/);
   assert.doesNotMatch(toolbar, /useState\(64\)/);
+  assert.match(toolbar, /findVisibleOverviewMenuSlot/);
+  assert.match(toolbar, /h-11 w-11/);
 });
 
 test('PlaceCardExpanded shows toolbar on all tabs; PlaceFloatingToolbar takes mediaMode', () => {
