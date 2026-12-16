@@ -38,6 +38,7 @@ test.describe('home monthly entry link (GAT-193)', () => {
     const entry = homeMonthlyEntryLink(page);
     await expect(entry).toBeVisible();
     await expect(entry).toHaveText('12월 여행지');
+    await expect(entry).toHaveAttribute('aria-label', '12월 여행지로 이동');
     const entryBox = await box(entry);
     expect(entryBox.height).toBeGreaterThanOrEqual(44);
 
@@ -66,6 +67,10 @@ test.describe('home monthly entry link (GAT-193)', () => {
   test('English month label on entry', async ({ page }) => {
     await openHomeMonthlyEntry(page, '/?home_monthly_switch=1&lang=en', DECEMBER_AT);
     await expect(homeMonthlyEntryLink(page)).toHaveText('December picks');
+    await expect(homeMonthlyEntryLink(page)).toHaveAttribute(
+      'aria-label',
+      'Go to December picks',
+    );
     await homeMonthlyEntryLink(page).click();
     await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('destinations');
   });
