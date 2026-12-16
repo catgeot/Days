@@ -242,6 +242,14 @@ test('place root descriptions use the intro, with the legacy template only as fa
   assert.match(kotaKo.description, /석양/);
   assert.equal(kotaKo.description.includes('GATEO에서 확인하세요'), false);
 
+  const cocosGalleryKo = resolveCrawlerMeta('/place/cocos-islands/gallery', 'ko');
+  assert.equal(cocosGalleryKo.title, '코코스 제도(Cocos Islands) 여행 사진 · 갤러리');
+  assert.match(cocosGalleryKo.description, /^Cocos \(Keeling\) Islands 코코스 제도 여행 사진과 갤러리\./);
+  assert.equal(
+    cocosGalleryKo.canonicalUrl,
+    'https://www.gateo.kr/place/cocos-islands/gallery',
+  );
+
   const fezKo = resolveCrawlerMeta('/place/fez/gallery', 'ko');
   assert.equal(fezKo.title, 'Fez city gallery · 페즈 여행 사진');
   assert.match(fezKo.description, /Fez city gallery/);
