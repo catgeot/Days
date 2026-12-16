@@ -8,7 +8,7 @@ import { isSearchTypoSuggestEnabled } from '../../../shared/gateoFeatureFlags.js
 import { isExploreChoseongQuery } from './exploreChoseongMatch.js';
 import { isGeminiFeatureLimitError } from './geminiProxyError.js';
 import { isLikelyMoodQuery } from './moodSearchIntent.js';
-import { placeNameMatchesSearchQuery } from './searchEnterMatch.js';
+import { normalizeSearchName, placeNameMatchesSearchQuery } from './searchEnterMatch.js';
 
 export const SEARCH_TYPO_SESSION_MAX = 8;
 export const SEARCH_TYPO_DEBOUNCE_MS = 500;
@@ -19,10 +19,30 @@ const SEARCH_TYPO_AI_TIMEOUT_MS = 5500;
 let sessionCalls = 0;
 /** @type {{ key: string, promise: Promise<object> } | null} */
 let active = null;
+/** 같은 검색어의 실패는 세션 안에서 다시 부르지 않는다. 성공 캐시와는 따로 둔다. */
+const failedByKey = new Map();
 
 export function resetSearchTypoSuggestForTests() {
   sessionCalls = 0;
   active = null;
+  failedByKey.clear();
+}
+
+/**
+ * name·name_en이 입력과 같으면 «○○로 찾으셨나요?»가 아니다.
+ * 공백을 빼고 대소문자를 맞춘 뒤 비교한다.
+ * @param {string} query
+ * @param {object | null | undefined} place
+ */
+export function typoPlaceMatchesQuery(query, place) {
+  const q = normalizeSearchName(query);
+  if (!q || !place) return false;
+  return [place.name, place.name_en].some((name) => normalizeSearchName(name) === q);
+}
+
+function tagPlaceResult(query, result) {
+  if (result?.status !== 'place' || !result.place) return result;
+  return { ...result, sameAsQuery: typoPlaceMatchesQuery(query, result.place) };
 }
 
 function normalizeTypoQueryKey(query) {
@@ -187,15 +207,22 @@ async function runSearchTypoCall(raw, key, storage, deps, now) {
   try {
     const response = await invoke(raw);
     const place = parseTypoText(raw, response?.text);
-    if (!place) return { status: 'error', code: 'invalid' };
+    if (!place) {
+      const invalid = { status: 'error', code: 'invalid' };
+      failedByKey.set(key, invalid);
+      return invalid;
+    }
+    failedByKey.delete(key);
     writeCachedPlace(storage, key, place, now);
     Promise.resolve(writeDictionary(raw, place)).catch((err) => {
       console.warn('[search-typo] dictionary write', err);
     });
-    return { status: 'place', place };
+    return tagPlaceResult(raw, { status: 'place', place });
   } catch (err) {
     console.warn('[search-typo] search_intent', err);
-    return errorResult(err);
+    const failed = errorResult(err);
+    failedByKey.set(key, failed);
+    return failed;
   }
 }
 
@@ -214,7 +241,7 @@ export async function requestSearchTypoSuggest(query, deps = {}) {
   const storage = deps.storage ?? defaultStorage();
   const now = typeof deps.now === 'function' ? deps.now() : Date.now();
   const local = readCachedPlace(storage, key, now);
-  if (local) return { status: 'place', place: local, cached: 'local' };
+  if (local) return tagPlaceResult(raw, { status: 'place', place: local, cached: 'local' });
 
   const readDictionary = deps.readDictionary ?? readSearchDictionary;
   let fromDict = null;
@@ -225,8 +252,10 @@ export async function requestSearchTypoSuggest(query, deps = {}) {
   }
   if (fromDict) {
     writeCachedPlace(storage, key, fromDict, now);
-    return { status: 'place', place: fromDict, cached: 'dictionary' };
+    return tagPlaceResult(raw, { status: 'place', place: fromDict, cached: 'dictionary' });
   }
+
+  if (failedByKey.has(key)) return failedByKey.get(key);
 
   if (active?.key === key) return active.promise;
   if (active) {
@@ -236,7 +265,7 @@ export async function requestSearchTypoSuggest(query, deps = {}) {
       /* the owner returns the visible error */
     }
     const afterWait = readCachedPlace(storage, key, typeof deps.now === 'function' ? deps.now() : Date.now());
-    if (afterWait) return { status: 'place', place: afterWait, cached: 'local' };
+    if (afterWait) return tagPlaceResult(raw, { status: 'place', place: afterWait, cached: 'local' });
     if (active?.key === key) return active.promise;
   }
 

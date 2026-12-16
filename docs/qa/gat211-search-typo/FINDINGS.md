@@ -162,6 +162,20 @@ Enter의 `requireChoice`가 `__noResults`를 반환하기 **전에** 이 호출�
 
 ## 4. 하지 않은 것
 
-- 소스 수정, 커밋, PR, Edge 배포, 운영 DB 쓰기, 테이블 변경
+조사 턴에서 하지 않은 일이에요. 1차 구현과 점검 수정은 그 뒤에 같은 브랜치에 들어갔어요.
+
+- 조사 턴의 소스 수정, Edge 배포, 운영 DB 쓰기, 테이블 변경
 - `gemini-proxy` 실제 호출 (한도·과금을 쓰지 않음). 프롬프트와 태스크 계약만 코드에서 확인
 - Photon 지오코더 (SSL로 연결 실패)
+
+## 5. 사전 쓰기 경로
+
+이 PR이 새로 넣는 쓰기는 `src/pages/Home/lib/searchTypoSuggest.js`의 `writeSearchDictionary`예요. 교정에 성공해 장소가 만들어진 뒤에만 `supabase.rpc('upsert_search_dictionary', …)`를 호출해요. 인자 `p_location_data`는 기존 `search_intent` 오타 JSON과 같은 칸(이름, 영문 이름, 나라, 좌표)이에요. 테이블을 만들거나 고치는 SQL은 없어요.
+
+이 함수는 `requestSearchTypoSuggest`가 플래그 `VITE_GATEO_SEARCH_TYPO_SUGGEST`를 통과한 뒤에만 도달해요. 플래그가 꺼져 있으면 그 함수는 사전을 읽기 전에 `{ status: 'skipped' }`를 반환해요. 실패(형식 오류, 한도, 네트워크)는 사전에 쓰지 않아요.
+
+`useHomeHandlers.js` 안에 원래 있던 `upsert_search_dictionary`는 이 PR이 추가한 경로가 아니에요. `requireChoice`가 아닌 기존 스마트 검색이 쓰던 호출이에요.
+
+운영 DB에는 쓰지 않았어요. 프리뷰는 플래그가 꺼져 있어 화면에서 `search_intent`를 부르지 않아요. 플래그를 켜고 실제 응답을 받으면 성공 시 사전에 쓰게 되므로, 상태 코드와 본문은 남기지 않았어요.
+
+플래그 기본값은 꺼짐이에요. 단위 테스트는 환경 값을 지운 기본 경로와 `enabled: false`에서 `writeDictionary`가 0회인 것을 확인해요.

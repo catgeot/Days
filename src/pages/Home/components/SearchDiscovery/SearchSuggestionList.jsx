@@ -177,7 +177,7 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
       </p>
     );
   }
-  const place = hint.status === 'place' ? hint.place : null;
+  const place = hint.status === 'place' && !hint.sameAsQuery ? hint.place : null;
   const label = typoLabel(place, i18n.language);
   if (!place || !label) return null;
   return (
@@ -185,8 +185,8 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
       pressPayload={place}
       onPress={() => onSelect?.(place)}
       data-search-typo-row=""
-      className={`w-full text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
-        isPopover ? 'px-3 py-2.5' : 'px-4 py-3'
+      className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+        isPopover ? 'px-3' : 'px-4'
       }`}
     >
       {t('home.explore.searchTypoDidYouMean', { name: label })}
@@ -469,7 +469,7 @@ export function SearchSuggestionList({
         />
       ) : null}
 
-      {typoHint && typoHint.status !== 'skipped' ? (
+      {typoHint && typoHint.status !== 'skipped' && !(typoHint.status === 'place' && typoHint.sameAsQuery) ? (
         <div className={!homonymChoice ? 'border-b border-white/10' : ''}>
           {typoRow}
         </div>

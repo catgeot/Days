@@ -89,6 +89,10 @@ async function installGemini(context, respond) {
   return calls;
 }
 
+function kamikochiResultRow(page) {
+  return page.getByRole('button', { name: /가미코치/ }).filter({ hasNotText: /MOONi|찾으셨나요/ });
+}
+
 async function openExplore(page, lang) {
   await page.addInitScript((locale) => {
     try {
@@ -240,3 +244,148 @@ async function saveShot(page, filename, shot) {
   await page.screenshot({ path: path.join(ARTIFACTS, filename), clip });
   await page.screenshot({ path: path.join(DOC_SHOTS, filename), clip });
 }
+
+const V2_SHOTS = '/opt/cursor/artifacts/gat211-typo-v2';
+
+async function saveV2(page, filename, shot) {
+  fs.mkdirSync(V2_SHOTS, { recursive: true });
+  await page.screenshot({
+    path: path.join(V2_SHOTS, filename),
+    clip: { x: 0, y: 0, width: shot.width, height: shot.height },
+  });
+}
+
+async function stampHeight(page, height) {
+  await page.evaluate((px) => {
+    document.getElementById('gat211-height')?.remove();
+    const badge = document.createElement('div');
+    badge.id = 'gat211-height';
+    badge.textContent = `제안 줄 높이 ${px}px`;
+    badge.style.cssText = [
+      'position:fixed',
+      'top:12px',
+      'right:12px',
+      'z-index:2147483647',
+      'background:#111827',
+      'color:#fff',
+      'border-radius:8px',
+      'padding:6px 10px',
+      'font:700 16px/1.2 sans-serif',
+    ].join(';');
+    document.body.appendChild(badge);
+  }, height);
+}
+
+test('가미코치 is a result row, the suggestion is at least 44px, and a failed query is not retried', async ({ page, context }) => {
+  const calls = await installGemini(context, async (route) => {
+    const raw = route.request().postData() || '';
+    const failed = raw.includes('가미고치오류');
+    const body = failed
+      ? JSON.stringify({ success: false, error: 'upstream' })
+      : geminiBody(JSON.stringify(KAMIKOCHI));
+    await route.fulfill({
+      status: failed ? 500 : 200,
+      contentType: 'application/json',
+      headers: CORS,
+      body,
+    });
+  });
+  const input = await openExplore(page, 'ko');
+
+  await input.fill('가미코치');
+  const placeRow = kamikochiResultRow(page);
+  await expect(placeRow).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+  await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+  await input.press('Enter');
+  await expect(page.locator('[data-explore-no-results]')).toHaveCount(0);
+  await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+  await expect(placeRow).toBeVisible();
+  await placeRow.click();
+  await expect(page.getByText('가미코치', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+
+  await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
+  const again = page.locator('input[placeholder*="속초"]').locator('visible=true');
+  await again.fill('가미고치');
+  const suggest = page.locator('[data-search-typo-row]');
+  await expect(suggest).toContainText('가미코치로 찾으셨나요?', { timeout: 20_000 });
+  const dropBox = await suggest.boundingBox();
+  expect(dropBox.height).toBeGreaterThanOrEqual(44);
+  await again.press('Enter');
+  const panelRow = page.locator('[data-explore-no-results] [data-search-typo-row]');
+  await expect(panelRow).toBeVisible({ timeout: 20_000 });
+  const panelBox = await panelRow.boundingBox();
+  expect(panelBox.height).toBeGreaterThanOrEqual(44);
+
+  await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
+  const errorInput = page.locator('input[placeholder*="속초"]').locator('visible=true');
+  const before = calls.length;
+  await errorInput.fill('가미고치오류');
+  await expect(page.locator('[data-search-typo-error]')).toBeVisible({ timeout: 20_000 });
+  const afterTyping = calls.length;
+  expect(afterTyping).toBe(before + 1);
+  await errorInput.press('Enter');
+  await expect(page.locator('[data-explore-no-results] [data-search-typo-error]')).toHaveText(
+    '비슷한 지명을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  );
+  expect(calls.length).toBe(afterTyping);
+  await errorInput.press('Enter');
+  expect(calls.length).toBe(afterTyping);
+});
+
+test('captures the v2 ko checks at 390 and 1280', async ({ browser }) => {
+  const shots = [
+    { id: '390', width: 390, height: 844, deviceScaleFactor: 2, isMobile: true },
+    { id: '1280', width: 1280, height: 800, deviceScaleFactor: 1, isMobile: false },
+  ];
+  for (const shot of shots) {
+    const context = await browser.newContext({
+      viewport: { width: shot.width, height: shot.height },
+      deviceScaleFactor: shot.deviceScaleFactor,
+      isMobile: shot.isMobile,
+      hasTouch: shot.isMobile,
+      locale: 'ko-KR',
+      timezoneId: 'Asia/Seoul',
+    });
+    await installReadOnlyGuard(context, []);
+    await installOfflineStubs(context);
+    const calls = await installGemini(context, async (route) => {
+      const raw = route.request().postData() || '';
+      const failed = raw.includes('가미고치오류');
+      await route.fulfill({
+        status: failed ? 500 : 200,
+        contentType: 'application/json',
+        headers: CORS,
+        body: failed
+          ? JSON.stringify({ success: false, error: 'upstream' })
+          : geminiBody(JSON.stringify(KAMIKOCHI)),
+      });
+    });
+    const page = await context.newPage();
+    const input = await openExplore(page, 'ko');
+
+    await input.fill('가미코치');
+    await expect(kamikochiResultRow(page)).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+    await saveV2(page, `ko-${shot.id}-kamikochi.png`, shot);
+
+    await input.fill('가미고치');
+    const row = page.locator('[data-search-typo-row]');
+    await expect(row).toContainText('가미코치로 찾으셨나요?', { timeout: 20_000 });
+    const box = await row.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await stampHeight(page, Math.round(box.height));
+    await saveV2(page, `ko-${shot.id}-gamigochi.png`, shot);
+
+    await page.evaluate(() => document.getElementById('gat211-height')?.remove());
+    const before = calls.length;
+    await input.fill('가미고치오류');
+    await expect(page.locator('[data-search-typo-error]')).toBeVisible({ timeout: 20_000 });
+    expect(calls.length).toBe(before + 1);
+    await input.press('Enter');
+    await expect(page.locator('[data-explore-no-results] [data-search-typo-error]')).toBeVisible();
+    expect(calls.length).toBe(before + 1);
+    await saveV2(page, `ko-${shot.id}-error-enter.png`, shot);
+    await context.close();
+  }
+});

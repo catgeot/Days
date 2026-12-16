@@ -9,6 +9,7 @@ import {
   placeFromTypoSource,
   attachSearchTypoNoResults,
   requestSearchTypoSuggest,
+  typoPlaceMatchesQuery,
   resetSearchTypoSuggestForTests,
   scheduleSearchTypoSuggest,
   SEARCH_TYPO_SESSION_MAX,
@@ -173,8 +174,72 @@ test('invalid JSON is a visible invalid result and is not cached', async () => {
   }));
   assert.equal(first.status, 'error');
   assert.equal(first.code, 'invalid');
-  assert.equal(second.status, 'place');
+  assert.equal(second.code, 'invalid');
+  assert.equal(calls, 0);
+  resetSearchTypoSuggestForTests();
+  const third = await requestSearchTypoSuggest('가미고치', callDeps({
+    storage,
+    invoke: async () => {
+      calls += 1;
+      return successText();
+    },
+  }));
+  assert.equal(third.status, 'place');
   assert.equal(calls, 1);
+});
+
+test('a name that matches the query is a result row, not a did-you-mean line', async () => {
+  assert.equal(typoPlaceMatchesQuery('가미코치', { name: '가미코치', name_en: 'Kamikochi' }), true);
+  assert.equal(typoPlaceMatchesQuery('  Kami Kochi ', { name: '가미코치', name_en: 'Kamikochi' }), true);
+  assert.equal(typoPlaceMatchesQuery('가미고치', { name: '가미코치', name_en: 'Kamikochi' }), false);
+  const result = await requestSearchTypoSuggest('가미코치', callDeps());
+  assert.equal(result.status, 'place');
+  assert.equal(result.sameAsQuery, true);
+  assert.equal(result.place.lat, 36.248);
+  const typo = await requestSearchTypoSuggest('가미고치', callDeps());
+  assert.equal(typo.sameAsQuery, false);
+});
+
+test('the same failed query is not sent to search_intent again', async () => {
+  let calls = 0;
+  const invoke = async () => {
+    calls += 1;
+    throw new Error('network down');
+  };
+  const deps = callDeps({ invoke });
+  const first = await requestSearchTypoSuggest('가미고치', deps);
+  const second = await requestSearchTypoSuggest('가미고치', deps);
+  assert.deepEqual(first, { status: 'error', code: 'failed' });
+  assert.deepEqual(second, { status: 'error', code: 'failed' });
+  assert.equal(calls, 1);
+});
+
+test('flag off never calls upsert_search_dictionary', async () => {
+  let writes = 0;
+  const writeDictionary = async () => {
+    writes += 1;
+  };
+  const key = GATEO_ENV_FLAG_NAMES.SEARCH_TYPO_SUGGEST;
+  const prev = globalThis.__VITE_ENV__?.[key];
+  try {
+    delete globalThis.__VITE_ENV__[key];
+    await requestSearchTypoSuggest('가미고치', {
+      storage: memoryStorage(),
+      readDictionary: async () => null,
+      writeDictionary,
+      invoke: async () => successText(),
+    });
+    await attachSearchTypoNoResults({ __noResults: true, query: '가미고치' }, [], {
+      storage: memoryStorage(),
+      readDictionary: async () => null,
+      writeDictionary,
+      invoke: async () => successText(),
+    });
+    assert.equal(writes, 0);
+  } finally {
+    if (prev === undefined) delete globalThis.__VITE_ENV__[key];
+    else globalThis.__VITE_ENV__[key] = prev;
+  }
 });
 
 test('quota is a limit result', async () => {
