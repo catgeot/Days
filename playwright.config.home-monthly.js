@@ -5,7 +5,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /home-monthly-(destinations|mooni-intro-bubble)\.spec\.js/,
+  testMatch: /home-monthly-(destinations|mooni-intro-bubble|entry-link)\.spec\.js|home-summary-events-row\.spec\.js/,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -28,7 +28,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-home-monthly-390',
-      testMatch: /home-monthly-(destinations|mooni-intro-bubble|mooni-fab-overlap)\.spec\.js/,
+      testMatch: /home-monthly-(destinations|mooni-intro-bubble|mooni-fab-overlap|entry-link)\.spec\.js|home-summary-events-row\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 390, height: 844 },
@@ -47,7 +47,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-home-monthly-390',
-      testMatch: /home-monthly-(destinations|mooni-intro-bubble|mooni-fab-overlap|place-reason)\.spec\.js/,
+      testMatch: /home-monthly-(destinations|mooni-intro-bubble|mooni-fab-overlap|place-reason|entry-link)\.spec\.js|home-summary-events-row\.spec\.js/,
       use: {
         ...devices['Desktop Safari'],
         viewport: { width: 390, height: 844 },

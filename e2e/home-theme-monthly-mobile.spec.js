@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
 
@@ -57,13 +58,11 @@ async function openMonthlyHome(page) {
   await page.goto('/?home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
 }
 
-async function readyMonthlyCard(page) {
-  const card = page.getByTestId('home-watch-card');
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
+async function readyMonthlyEntry(page) {
+  await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
   await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
   await expect(page.locator('.mapboxgl-ctrl-logo')).toBeVisible({ timeout: 20_000 });
-  return card;
 }
 
 async function openParadiseCountryMenu(page) {
@@ -96,15 +95,8 @@ test.describe('home theme monthly mobile layout', () => {
     const vh = 844;
 
     await openMonthlyHome(page);
-    const card = await readyMonthlyCard(page);
-    await expect(page.locator('html')).toHaveAttribute('data-home-watch-globe-lift', '1');
-    const mapTop = await page.locator('.gateo-globe-map').first().evaluate((el) => {
-      const cs = window.getComputedStyle(el);
-      return { top: Number.parseFloat(cs.top), transform: cs.transform };
-    });
-    expect(mapTop.transform === 'none' || mapTop.transform === 'matrix(1, 0, 0, 1, 0, 0)').toBe(true);
-    expect(mapTop.top).toBeLessThanOrEqual(-68);
-    expect(mapTop.top).toBeGreaterThanOrEqual(-72);
+    await readyMonthlyEntry(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-home-watch-globe-lift', '1');
     const toolbar = page.getByRole('toolbar', { name: '지도 도구' });
     if (await toolbar.count()) {
       const search = page.getByRole('button', { name: /여행지 검색|Search on 3D globe/ }).first();
@@ -117,92 +109,31 @@ test.describe('home theme monthly mobile layout', () => {
       expect(shareTop).toBeGreaterThanOrEqual(52);
     }
     await shot(page, 'home-390-watch-bar-map-tools', vw, vh);
-    const cardClosed = await box(card);
-    await expectHomeMonthlyPhotoFrame(card);
-    expect(vw - cardClosed.right).toBeLessThanOrEqual(14);
+    const entry = homeMonthlyEntryLink(page);
+    const entryBox = await box(entry);
 
     const mooni = page.getByTestId('mooni-fab-open');
     await expect(mooni).toBeVisible();
     const mooniDefault = await box(mooni);
-    expect(overlaps(cardClosed, mooniDefault)).toBe(false);
+    expect(overlaps(entryBox, mooniDefault)).toBe(false);
     await shot(page, 'home-theme-390-menu-closed', vw, vh);
 
     const menu = await openParadiseCountryMenu(page);
-    await expect(page.getByTestId('home-watch-card')).toHaveCount(0, { timeout: 10_000 });
-    const intersectsWatchCard = await page.evaluate(() => {
-      const menuEl = document.querySelector('[data-testid="home-globe-country-menu"]');
-      const cardEl = document.querySelector('[data-testid="home-watch-card"]');
-      if (!menuEl || !cardEl) return false;
-      const a = menuEl.getBoundingClientRect();
-      const b = cardEl.getBoundingClientRect();
-      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    });
-    expect(intersectsWatchCard).toBe(false);
+    await expect(entry).toBeVisible({ timeout: 10_000 });
     await shot(page, 'home-theme-390-menu-open', vw, vh);
 
     await closeCountryMenu(page);
-    await expect(card).toBeVisible({ timeout: 15_000 });
+    await expect(entry).toBeVisible({ timeout: 15_000 });
     await shot(page, 'home-theme-390-mooni-default', vw, vh);
 
-    const dragFabTo = async (to, shotName) => {
-      const dragged = await page.evaluate(async ({ target }) => {
-        const fab = document.querySelector('[data-testid="mooni-fab-open"]');
-        const start = fab.getBoundingClientRect();
-        const from = { x: start.left + start.width / 2, y: start.top + start.height / 2 };
-        const pointerId = 21;
-        const dispatch = (type, x, y) => {
-          fab.dispatchEvent(new PointerEvent(type, {
-            bubbles: true,
-            cancelable: true,
-            composed: true,
-            pointerId,
-            pointerType: 'touch',
-            isPrimary: true,
-            button: 0,
-            buttons: type === 'pointerup' ? 0 : 1,
-            clientX: x,
-            clientY: y,
-            view: window,
-          }));
-        };
-        dispatch('pointerdown', from.x, from.y);
-        for (let i = 1; i <= 16; i += 1) {
-          dispatch(
-            'pointermove',
-            from.x + ((target.x - from.x) * i) / 16,
-            from.y + ((target.y - from.y) * i) / 16,
-          );
-        }
-        dispatch('pointerup', target.x, target.y);
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        const cardEl = document.querySelector('[data-testid="home-watch-card"]');
-        const nextFab = fab.getBoundingClientRect();
-        const cardRect = cardEl?.getBoundingClientRect();
-        const hit = cardRect
-          && nextFab.left < cardRect.right
-          && nextFab.right > cardRect.left
-          && nextFab.top < cardRect.bottom
-          && nextFab.bottom > cardRect.top;
-        return { hit: Boolean(hit) };
-      }, { target: to });
-      expect(dragged.hit).toBe(false);
-      if (shotName) await shot(page, shotName, vw, vh);
-    };
-
-    await dragFabTo({ x: vw / 2, y: 430 }, 'home-theme-390-mooni-dragged-center');
-    await dragFabTo({ x: 28, y: vh - 16 }, 'home-theme-390-mooni-dragged-bottom-left');
-    await dragFabTo({ x: vw - 28, y: vh - 16 }, 'home-theme-390-mooni-dragged-bottom-right');
-
-    const scroller = page.getByTestId('home-monthly-scroller');
-    const swipe = await touchSwipeScroller(page);
-    expect(Math.abs(swipe.after - swipe.before)).toBeGreaterThan(8);
-
-    const dest = page.getByTestId('home-watch-slot-destination').first();
-    await dest.locator('a').click({ force: true });
+    await entry.click();
+    await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
+    const firstCard = page.getByTestId('explore-v2-monthly-section').locator('[data-testid^="explore-v2-monthly-card-"]').first();
+    await firstCard.click();
     await page.waitForURL(/\/place\//, { timeout: 60_000 });
   });
 
-  test('390 English monthly tile names match locale', async ({ page }, testInfo) => {
+  test('390 English entry label matches locale', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-theme-monthly-390');
     const vw = 390;
     const vh = 844;
@@ -215,29 +146,22 @@ test.describe('home theme monthly mobile layout', () => {
       }
     });
     await page.goto('/?home_monthly_switch=1&lang=en', { waitUntil: 'domcontentloaded' });
-    const card = await readyMonthlyCard(page);
-    await expect(card).toContainText('November picks');
-    const names = page.getByTestId('home-monthly-scroller').locator('[data-caption-role="name"]');
-    await expect(names.first()).toContainText('Kyoto');
+    await expect(homeMonthlyEntryLink(page)).toHaveText('November picks');
     await shot(page, 'home-theme-390-en-monthly', vw, vh);
   });
 
-  test('1280 desktop monthly geometry unchanged', async ({ page }, testInfo) => {
+  test('1280 desktop entry link visible without bottom monthly row', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-theme-monthly-1280');
     const vw = 1280;
     const vh = 800;
 
     await openMonthlyHome(page);
-    const card = await readyMonthlyCard(page);
-    await expect(card).toHaveAttribute('data-monthly-placed', '1');
-    const placed = await box(card);
-    await expectHomeMonthlyPhotoFrame(card);
-    expect(placed.left).toBeGreaterThanOrEqual(290);
-    expect(placed.left).toBeLessThanOrEqual(310);
-    expect(vw - placed.right).toBeGreaterThanOrEqual(115);
-    expect(vw - placed.right).toBeLessThanOrEqual(125);
-    expect(vh - placed.bottom).toBeGreaterThanOrEqual(65);
-    expect(vh - placed.bottom).toBeLessThanOrEqual(125);
+    await readyMonthlyEntry(page);
+    const entry = homeMonthlyEntryLink(page);
+    const placed = await box(entry);
+    expect(placed.left).toBeGreaterThanOrEqual(8);
+    expect(placed.top).toBeLessThan(vh * 0.35);
+    await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
     await shot(page, 'home-theme-1280-desktop', vw, vh);
   });
 });

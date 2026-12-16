@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 import { MOONI_INTRO_LINES_KO } from './mooniIntroLinesKo.mjs';
 
@@ -83,26 +84,27 @@ test.describe('home monthly card vs MOONi intro bubble', () => {
     await openHomeWithMooniIntro(page, '/?home_monthly_switch=1', NOVEMBER_AT, {
       introIndex: LAYOUT_INTRO_INDEX,
     });
-    const card = page.getByTestId('home-watch-card');
-    await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toHaveAttribute('data-monthly-placed', '1', { timeout: 60_000 });
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
 
     const hint = page.getByTestId('mooni-fab-hint');
     await expect(hint).toBeVisible({ timeout: 30_000 });
     await expect(hint).toContainText(LAYOUT_INTRO_KO);
 
-    const link = page.getByTestId('home-monthly-switch');
-    await expect(link).toHaveText('12월 보기 ▸');
+    const entry = homeMonthlyEntryLink(page);
+    await expect(entry).toHaveText('11월 여행지');
 
     const hintBox = await box(hint);
-    const linkBox = await box(link);
-    const dismissBox = await box(page.getByTestId('home-watch-dismiss'));
+    const entryBox = await box(entry);
 
-    expect(overlaps(hintBox, linkBox)).toBe(false);
-    expect(overlaps(hintBox, dismissBox)).toBe(false);
+    expect(overlaps(hintBox, entryBox)).toBe(false);
 
-    const linkHit = await elementFromPointHit(page, link);
-    expect(linkHit.clickable, `elementFromPoint returned ${linkHit.testId || linkHit.tag}`).toBe(true);
+    const entryHit = await entry.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit === el || el.contains(hit);
+    });
+    expect(entryHit).toBe(true);
 
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
     await page.screenshot({
@@ -115,18 +117,14 @@ test.describe('home monthly card vs MOONi intro bubble', () => {
     test.skip(testInfo.project.name !== 'webkit-home-monthly-1280', 'webkit 1280');
 
     await openHomeWithMooniIntro(page, '/?home_monthly_switch=1&lang=en', NOVEMBER_AT);
-    await expect(page.getByTestId('home-watch-card')).toBeVisible({ timeout: 60_000 });
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('mooni-fab-hint')).toBeVisible({ timeout: 30_000 });
 
     const hint = page.getByTestId('mooni-fab-hint');
-    const link = page.getByTestId('home-monthly-switch');
-    if (await link.isVisible()) {
-      const hintBox = await box(hint);
-      const linkBox = await box(link);
-      expect(overlaps(hintBox, linkBox)).toBe(false);
-      const linkHit = await elementFromPointHit(page, link);
-      expect(linkHit.clickable).toBe(true);
-    }
+    const entry = homeMonthlyEntryLink(page);
+    const hintBox = await box(hint);
+    const entryBox = await box(entry);
+    expect(overlaps(hintBox, entryBox)).toBe(false);
 
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
     await page.screenshot({
@@ -140,9 +138,7 @@ test.describe('home monthly card vs MOONi intro bubble', () => {
     test.skip(width !== 390, '390 only');
 
     await openHomeWithMooniIntro(page, '/?home_monthly_switch=1', NOVEMBER_AT);
-    await expect(page.getByTestId('home-watch-card')).toHaveAttribute('data-monthly-placed', '1', {
-      timeout: 60_000,
-    });
+    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('mooni-fab-hint')).toBeVisible({ timeout: 30_000 });
 
     const targets = [
@@ -155,9 +151,8 @@ test.describe('home monthly card vs MOONi intro bubble', () => {
       await dragMooniFab(page, x, y);
       await expect(page.getByTestId('mooni-fab-hint')).toBeVisible();
       const hintBox = await box(page.getByTestId('mooni-fab-hint'));
-      const linkBox = await box(page.getByTestId('home-monthly-switch'));
-      expect(overlaps(hintBox, linkBox), `hint overlap after drag ${name}`).toBe(false);
-      expect(overlaps(hintBox, await box(page.getByTestId('home-watch-dismiss'))), `dismiss overlap after drag ${name}`).toBe(false);
+      const entryBox = await box(homeMonthlyEntryLink(page));
+      expect(overlaps(hintBox, entryBox), `hint overlap after drag ${name}`).toBe(false);
     }
   });
 

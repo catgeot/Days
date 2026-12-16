@@ -41,15 +41,15 @@ test.describe('home globe intro watch scroll', () => {
         /* ignore */
       }
     });
-    await page.goto('/?globe_intro=1&home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?globe_intro=1', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('home-watch-card')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('home-monthly-scroller')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('home-watch-row-scroller')).toBeVisible({ timeout: 60_000 });
 
     await expect
       .poll(() => page.evaluate(() => Boolean(window.__gateoGlobeIntroWatchQa?.setArrivalSlug)))
       .toBe(true);
 
-    await page.getByTestId('home-monthly-scroller').evaluate((el) => {
+    await page.getByTestId('home-watch-row-scroller').evaluate((el) => {
       el.scrollLeft = 114;
     });
 

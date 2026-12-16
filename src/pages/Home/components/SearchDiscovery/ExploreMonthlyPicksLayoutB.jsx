@@ -8,7 +8,7 @@ import {
 } from './exploreMonthlyGridLayout.js';
 import useExploreMonthlyPickDesktopLayout from './useExploreMonthlyPickDesktopLayout.js';
 
-const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
+const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot, monthPickKey = '' }) => {
   const desktop = useExploreMonthlyPickDesktopLayout();
 
   if (desktop) {
@@ -27,6 +27,7 @@ const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
                 entry={entry}
                 imageUrl={imageUrl}
                 onSelect={onSelectSpot}
+                monthPickKey={monthPickKey}
                 variant="card"
                 pickIndex={index}
                 desktop
@@ -52,6 +53,7 @@ const ExploreMonthlyPicksLayoutB = ({ cards, onSelectSpot }) => {
             entry={entry}
             imageUrl={imageUrl}
             onSelect={onSelectSpot}
+            monthPickKey={monthPickKey}
             variant={resolveExploreMonthlyPickLayoutBVariant(index, slug)}
             pickIndex={index}
             className={resolveExploreMonthlyPickLayoutBGridClass(index, slug)}

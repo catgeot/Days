@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Outlet, useNavigate, useLocation, matchPath, Link } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, useNavigationType, matchPath, Link } from 'react-router-dom';
 
 import HomeGlobe from './components/HomeGlobeAdapter';
 import HomeUI from './components/HomeUI';
@@ -194,6 +194,7 @@ function Home() {
 
   const navigate = useNavigate();
   const routeLocation = useLocation();
+  const navigationType = useNavigationType();
   const { locale } = useLocale();
 
   useEffect(() => {
@@ -1776,6 +1777,30 @@ function Home() {
       placeOpenedFromMonthlyCardRef.current
       || placeSearchOpenedMonthlyCard(prevSearch)
       || peekHomeMonthlyPlaceNavigation();
+
+    const monthlyPlaceBackOnExplore =
+      currentPath.startsWith('/explore')
+      && !routeLocation.state?.fromSearch
+      && (
+        (prevPath.startsWith('/place/') && openedFromMonthlyCard)
+        || (navigationType === 'POP' && peekHomeMonthlyPlaceNavigation())
+      );
+
+    if (monthlyPlaceBackOnExplore) {
+      consumeHomeMonthlyPlaceNavigation();
+      placeOpenedFromMonthlyCardRef.current = false;
+      placeRouteSyncRef.current += 1;
+      selectedLocationRef.current = null;
+      queueMicrotask(() => {
+        setSelectedLocation(null);
+        setIsCardExpanded(false);
+      });
+      prevPathRef.current = '/';
+      prevSearchRef.current = '?home_monthly_switch=1';
+      navigate({ pathname: '/', search: '?home_monthly_switch=1' }, { replace: true });
+      return;
+    }
+
     if (!currentPath.startsWith('/place/')) {
       placeOpenedFromMonthlyCardRef.current = false;
     }
@@ -1840,7 +1865,7 @@ function Home() {
         revealRandomGlobeFace();
       }
     }
-  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav]);
+  }, [routeLocation.pathname, routeLocation.search, routeLocation.state?.fromSearch, navigationType, category, moveToLocation, rememberGlobeFocus, revealRandomGlobeFace, setSelectedLocation, recalibrateHomeChromeAfterNav, navigate]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
