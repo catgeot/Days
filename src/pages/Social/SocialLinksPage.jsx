@@ -117,7 +117,16 @@ function SocialPlaceCta({ card, index, now, className, children }) {
   );
 }
 
-function SocialCardLink({ card, index, now, hero, children, reelPlaybackIndex, onOpenReelFromCard }) {
+function SocialCardLink({
+  card,
+  index,
+  now,
+  hero,
+  dense = false,
+  children,
+  reelPlaybackIndex,
+  onOpenReelFromCard,
+}) {
   const href = socialTargetHref(card.targets[0]);
   const params = socialCardEventParams(card, index, now, 'primary');
   const ref = React.useRef(null);
@@ -162,7 +171,7 @@ function SocialCardLink({ card, index, now, hero, children, reelPlaybackIndex, o
             onOpenReelFromCard(card.campaignId);
           }}
           className={`block cursor-pointer text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            hero ? '' : 'min-h-[88px]'
+            hero || dense ? '' : 'min-h-[88px]'
           }`}
         >
           {children}
@@ -180,7 +189,7 @@ function SocialCardLink({ card, index, now, hero, children, reelPlaybackIndex, o
         data-placement={params.placement}
         onClick={() => trackSocial('social_card_click', params)}
         className={`block text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-          hero ? '' : 'min-h-[88px]'
+          hero || dense ? '' : 'min-h-[88px]'
         }`}
       >
         {children}
@@ -326,9 +335,71 @@ function SocialThumbLink({
   );
 }
 
-function ListCard({ card, index, now, photo, reelPlaybackIndex, onOpenReelFromCard }) {
+function PastGridCardBody({ card, index, now, reelPlaybackIndex }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 px-2 pb-2 pt-1.5">
+      <DateLine card={card} now={now} />
+      <h3 className="break-keep text-[13px] font-semibold leading-snug text-white">{card.title}</h3>
+      {card.region ? (
+        <p data-testid="social-region" className="break-keep text-[11px] leading-snug text-white/60">
+          {card.region}
+        </p>
+      ) : null}
+      {reelPlaybackIndex !== undefined ? (
+        <SocialPlaceCta
+          card={card}
+          index={index}
+          now={now}
+          className="mt-0.5 inline-block text-[11px] text-white/75"
+        >
+          보기 ›
+        </SocialPlaceCta>
+      ) : null}
+    </div>
+  );
+}
+
+function ListCard({ card, index, now, photo, reelPlaybackIndex, onOpenReelFromCard, layout = 'list' }) {
   const ended = socialCardState(card, now) === 'ended';
   const together = togetherTargets(card).length > 0;
+  const gridLayout = layout === 'grid' && !together;
+
+  if (gridLayout) {
+    return (
+      <div
+        data-testid="social-card-shell"
+        data-campaign={card.campaignId}
+        className={`min-w-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] ${
+          ended ? 'opacity-60' : ''
+        }`}
+      >
+        <SocialCardLink
+          card={card}
+          index={index}
+          now={now}
+          dense
+          reelPlaybackIndex={reelPlaybackIndex}
+          onOpenReelFromCard={onOpenReelFromCard}
+        >
+          <SocialPhoto
+            url={photo.url}
+            fallback={card.region || card.title}
+            credit={photo.credit}
+            alt={socialPhotoAlt(card.title, card.region)}
+            className="aspect-[4/5] w-full"
+            onBroken={photo.onBroken}
+          />
+          <PastGridCardBody
+            card={card}
+            index={index}
+            now={now}
+            reelPlaybackIndex={reelPlaybackIndex}
+          />
+        </SocialCardLink>
+      </div>
+    );
+  }
+
   const body = (
     <div className="flex min-w-0 flex-1 flex-col justify-center py-2 pr-3">
       <DateLine card={card} now={now} />
@@ -561,9 +632,9 @@ export default function SocialLinksPage({ cards, now, reels }) {
               />
             ) : null}
             {past.length ? (
-              <section>
+              <section data-testid="social-past-posts">
                 <h2 className="mb-3 text-sm font-semibold text-white/80">지난 게시물</h2>
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
                   {past.map((card) => (
                     <ListCard
                       key={card.campaignId}
@@ -573,6 +644,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
                       photo={bindPhoto(card)}
                       reelPlaybackIndex={reelIndexByCampaign.get(card.campaignId)}
                       onOpenReelFromCard={openReelFromCard}
+                      layout="grid"
                     />
                   ))}
                 </div>

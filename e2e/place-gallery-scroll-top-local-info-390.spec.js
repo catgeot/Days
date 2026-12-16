@@ -29,17 +29,14 @@ async function openKhaoLakSafetyExpanded(page, lang) {
   const title = lang === 'en' ? /Khao Lak/i : /카오락/;
   await expect(page.getByText(title).first()).toBeVisible({ timeout: 60_000 });
 
-  const factsHeader = page.getByRole('button', { name: lang === 'en' ? /Local info/i : /현지 정보/ }).first();
-  await expect(factsHeader).toBeVisible({ timeout: 30_000 });
-  if ((await factsHeader.getAttribute('aria-expanded')) !== 'true') {
-    await factsHeader.click();
-  }
+  const gallery = page.locator('[data-local-info="gallery"]:visible');
+  await expect(gallery.getByRole('heading', { name: lang === 'en' ? /Local info/i : /현지 정보/ })).toBeVisible({
+    timeout: 30_000,
+  });
 
   const safety = page.locator('[data-local-info-row="safety"]:visible');
   await expect(safety).toBeVisible({ timeout: 30_000 });
-  if ((await safety.getAttribute('data-local-info-open')) !== 'true') {
-    await safety.locator('button').first().click();
-  }
+  await expect(safety).toHaveAttribute('data-local-info-open', 'true');
   await expect(safety.locator('[data-fact-value]:visible')).toBeVisible({ timeout: 15_000 });
   return safety;
 }

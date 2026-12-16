@@ -9,6 +9,7 @@ import {
   reorderFestivalGallerySlides,
   shouldDemoteFestivalGallerySlide,
   shouldMarkPriorEditionPosterMeta,
+  isFestivalGalleryPosterLike,
 } from '../../src/pages/Korea/lib/festivalPosterEdition.js';
 
 const FIXTURE_1095732_POSTER = {
@@ -40,6 +41,36 @@ test('poster edition year from caption / filename', () => {
     2024,
   );
   assert.equal(detectPosterEditionYear({ url: 'https://cdn.example/no-year.jpg' }), null);
+});
+
+test('507599-shaped prior-year scene photos are not labelled as posters', () => {
+  const festivalYear = 2027;
+  const sceneCaptions = [
+    '2026 얼음나라화천 산천어축제 (9).jpg',
+    '2026 얼음나라화천 산천어축제 얼음궁전.jpg',
+    '2025 얼음나라화천 산천어축제 현장.jpg',
+  ];
+  for (const caption of sceneCaptions) {
+    assert.equal(isFestivalGalleryPosterLike({ caption }), false);
+    assert.equal(
+      shouldMarkPriorEditionPosterMeta({
+        posterYear: detectPosterEditionYear({ caption }),
+        festivalYear,
+        caption,
+      }),
+      false,
+    );
+  }
+  const posterCaption = '2025 얼음나라화천 산천어축제 포스터.jpg';
+  assert.equal(isFestivalGalleryPosterLike({ caption: posterCaption }), true);
+  assert.equal(
+    shouldMarkPriorEditionPosterMeta({
+      posterYear: detectPosterEditionYear({ caption: posterCaption }),
+      festivalYear,
+      caption: posterCaption,
+    }),
+    true,
+  );
 });
 
 test('prior edition label gate', () => {

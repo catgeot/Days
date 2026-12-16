@@ -1054,12 +1054,12 @@ const PlaceGalleryView = React.memo(({
   }, []);
 
   useEffect(() => {
-    if (selectedImg) {
+    if (!isGalleryPanelActive || selectedImg) {
       setShowScrollToTop(false);
-      return;
+      return undefined;
     }
     const el = scrollContainerRef.current;
-    if (!el) return;
+    if (!el) return undefined;
     const threshold = 280;
     const onScroll = () => {
       rememberPlaceGalleryScroll(galleryPlaceKeyRef.current, el.scrollTop);
@@ -1068,7 +1068,7 @@ const PlaceGalleryView = React.memo(({
     el.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => el.removeEventListener('scroll', onScroll);
-  }, [selectedImg, images.length, isImgLoading, galleryPlaceKey]);
+  }, [isGalleryPanelActive, selectedImg, images.length, isImgLoading, galleryPlaceKey]);
 
   const handlePrev = useCallback((e) => {
     e?.stopPropagation();
@@ -2019,7 +2019,7 @@ const PlaceGalleryView = React.memo(({
           </div>,
           document.body,
         )}
-      {showScrollToTop && !selectedImg && createPortal(
+      {isGalleryPanelActive && showScrollToTop && !selectedImg && createPortal(
         <button
           type="button"
           onClick={scrollGalleryToTop}

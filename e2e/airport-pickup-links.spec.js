@@ -34,11 +34,8 @@ async function shot(page, name, width) {
 async function openAirportFact(page) {
   await page.goto('/place/khao-lak?lang=ko', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('카오락').first()).toBeVisible({ timeout: 60_000 });
-  const factsHeader = page.getByRole('button', { name: /현지 정보/ }).first();
-  await factsHeader.click();
   const airport = page.locator('[data-local-info-row="airport"]:visible');
   await expect(airport).toBeVisible();
-  await airport.locator('button').click();
   const row = airport.locator('[data-airport-pickup-row]');
   await expect(row).toBeVisible({ timeout: 30_000 });
   await expect(row).toContainText('푸켓국제공항(HKT)');

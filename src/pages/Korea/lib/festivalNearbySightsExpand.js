@@ -25,12 +25,8 @@ export function nearbySightsRemainingOrdinary(visibleCount, totalOrdinary, step 
  */
 export function shouldShowFestivalNearbySightsMoreButton(input) {
   const step = input.step ?? FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP;
-  if (nearbySightsRemainingOrdinary(input.visibleCount, input.totalOrdinary, step) > 0) {
-    return true;
-  }
-  if (input.nearbySightsExpanded || !input.hasFestivalCoords) return false;
-  const cap = Math.max(0, Number(input.initialFetchLimit) || 0);
-  return cap > 0 && input.totalOrdinary >= cap;
+  if (!input.hasFestivalCoords) return false;
+  return nearbySightsRemainingOrdinary(input.visibleCount, input.totalOrdinary, step) > 0;
 }
 
 /**
@@ -42,11 +38,8 @@ export function shouldShowFestivalNearbySightsMoreButton(input) {
 export function nearbySightsMoreButtonRevealCount(
   visibleCount,
   totalOrdinary,
-  nearbySightsExpanded,
+  _nearbySightsExpanded,
   step = FESTIVAL_NEARBY_SIGHTS_VISIBLE_STEP,
 ) {
-  const fromList = nearbySightsRemainingOrdinary(visibleCount, totalOrdinary, step);
-  if (fromList > 0) return fromList;
-  if (!nearbySightsExpanded) return step;
-  return 0;
+  return nearbySightsRemainingOrdinary(visibleCount, totalOrdinary, step);
 }

@@ -693,10 +693,13 @@ test('hub wires session pin, promo row, and merge', () => {
   );
   assert.match(promoRow, /data-social-promo-loading/);
   assert.match(promoRow, /data-social-promo-card/);
-  assert.match(promoRow, /data-social-promo-scroll/);
   assert.match(promoRow, /data-social-promo-dismiss/);
   assert.match(promoRow, /FestivalGridPhotoCard/);
-  assert.match(promoRow, /FESTIVAL_HUB_GRID_CLASS/);
+  assert.match(promoRow, /flex-col/);
+  assert.match(promoRow, /showFullMeta/);
+  assert.match(promoRow, /onToggleFavorite/);
+  assert.match(hub, /favoriteIds=\{favoriteIds\}/);
+  assert.match(hub, /onToggleFavorite=\{handleToggleFavorite\}/);
   assert.match(hub, /dismissed: socialPromoDismissed/);
   assert.match(hub, /handleSocialPromoDismiss/);
   const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');

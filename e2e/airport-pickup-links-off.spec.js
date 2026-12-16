@@ -10,10 +10,8 @@ test.describe('airport pickup row (flag off)', () => {
   test('Khao Lak place card and MOONi answer omit the row', async ({ page }) => {
     await page.goto('/place/khao-lak?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('카오락').first()).toBeVisible({ timeout: 60_000 });
-    await page.getByRole('button', { name: /현지 정보/ }).first().click();
     const airport = page.locator('[data-local-info-row="airport"]:visible');
     await expect(airport).toBeVisible();
-    await airport.locator('button').click();
     await expect(airport).toContainText('푸켓');
     await expect(page.locator('[data-airport-pickup-row]')).toHaveCount(0);
 

@@ -132,13 +132,17 @@ test('load-more scroll pin releases on navigation keys', () => {
   assert.equal(isNearbyLoadMoreScrollPinInterruptKey('Enter'), false);
 });
 
-test('load-more expanded fetch keeps list mounted (no loading gate flash)', () => {
+test('nearby sights load-more does not widen TourAPI radius on expand', () => {
   const sheetSrc = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), '../../src/pages/Korea/FestivalDetailSheet.jsx'),
     'utf8',
   );
-  assert.match(sheetSrc, /retainVisibleList/);
-  assert.match(sheetSrc, /nearbySightsExpanded && \(nearbySpotsRef\.current/);
+  assert.match(sheetSrc, /NEARBY_SIGHTS_RADIUS_KM = 8/);
+  assert.doesNotMatch(sheetSrc, /NEARBY_SIGHTS_RADIUS_EXPANDED_KM/);
+  assert.match(
+    sheetSrc,
+    /fetchNearbyTourAttractions\([\s\S]*?\}\)\.then\([\s\S]*?\}, \[item\?\.contentId, item\?\.mapx, item\?\.mapy\]\);/,
+  );
 });
 
 test('load-more pin does not fight user scroll via scroll listener', () => {
@@ -1004,7 +1008,7 @@ test('settled no-photo nearby ids use landmark icon not grey pending', () => {
   );
   assert.match(sheet, /rememberKoreaTourAttractionFirstImageMiss/);
   assert.match(sheet, /nearbySightIdsWithoutDisplayableThumb/);
-  assert.match(sheet, /NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50/);
+  assert.doesNotMatch(sheet, /NEARBY_SIGHTS_RADIUS_EXPANDED_KM = 50/);
   assert.match(sheet, /NEARBY_SIGHTS_INITIAL_VISIBLE = FESTIVAL_NEARBY_SIGHTS_COLLAPSE_VISIBLE/);
   assert.match(sheet, /data-festival-nearby-sights-expand/);
   assert.doesNotMatch(sheet, /nearbySightsViewAll/);

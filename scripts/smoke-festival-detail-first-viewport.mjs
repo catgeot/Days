@@ -49,7 +49,8 @@ assert.deepEqual(getVisibleBookingLinks('506708', { uiLang: 'ko' }), []);
 assert.match(sheet, /FestivalDetailFirstSummary/);
 assert.match(summaryComponent, /data-festival-detail-summary/);
 assert.match(sheet, /FestivalDetailOverviewCollapse/);
-assert.match(overviewComponent, /line-clamp-3/);
+assert.doesNotMatch(overviewComponent, /line-clamp-3/);
+assert.doesNotMatch(overviewComponent, /overviewExpand|expandLabel/);
 assert.doesNotMatch(sheet, /예매 없음/);
 
 const summaryAt = sheet.indexOf('<FestivalDetailFirstSummary');
