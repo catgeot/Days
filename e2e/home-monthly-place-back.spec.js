@@ -26,7 +26,7 @@ function stripMonthlyQueryOnPlace() {
   history.replaceState = (state, title, url) => replace(state, title, strip(url));
 }
 
-async function openMonthlyHome(page, { at = DECEMBER_AT } = {}) {
+async function openMonthlyHome(page, { at = DECEMBER_AT, lang = '' } = {}) {
   await page.addInitScript((iso) => {
     sessionStorage.setItem('gateo_qa', '1');
     localStorage.setItem('gateo_mooni_intro_seen', '1');
@@ -43,7 +43,8 @@ async function openMonthlyHome(page, { at = DECEMBER_AT } = {}) {
       }
     };
   }, at);
-  await page.goto('/?home_monthly_switch=1', { waitUntil: 'domcontentloaded' });
+  const langQuery = lang ? `&lang=${lang}` : '';
+  await page.goto(`/?home_monthly_switch=1${langQuery}`, { waitUntil: 'domcontentloaded' });
   await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 60_000 });
 }
 
@@ -68,13 +69,23 @@ async function openExploreDirect(page, { at = DECEMBER_AT } = {}) {
   await expect(page.getByTestId('explore-v2-monthly-section')).toBeVisible({ timeout: 60_000 });
 }
 
-async function assertExploreAfterPlaceBack(page, { width, monthFragment }) {
+async function assertExploreAfterPlaceBack(page, { width, monthFragment, lang = 'ko' }) {
   await expect.poll(() => new URL(page.url()).pathname).toBe('/explore');
   const afterBack = new URL(page.url());
   expect(afterBack.searchParams.has('home_monthly_switch')).toBe(false);
+  if (lang === 'en') {
+    expect(afterBack.searchParams.get('lang')).toBe('en');
+  } else if (lang === 'ko') {
+    expect(afterBack.searchParams.get('lang')).toBe('ko');
+  }
   await expect(page.getByTestId('explore-v2-monthly-section')).toBeVisible({ timeout: 30_000 });
   if (monthFragment) {
     await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText(monthFragment);
+  }
+  if (lang === 'en') {
+    await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('destinations');
+  } else {
+    await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('여행지');
   }
   await expect(page.getByRole('button', { name: '써머리 닫기' })).toHaveCount(0);
   await expect(page.locator('.place-summary-card')).toHaveCount(0);
@@ -110,7 +121,27 @@ test('browser back from a monthly explore pick returns explore at monthly row', 
   await expect(page).toHaveURL(/\/explore/, { timeout: 30_000 });
   await openFirstMonthlyDestination(page, width);
   await page.goBack({ waitUntil: 'domcontentloaded' });
-  await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월' });
+  await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월', lang: 'ko' });
+});
+
+test('browser back keeps Korean explore chrome when home uses lang=ko', async ({ page }, testInfo) => {
+  const width = testInfo.project.use.viewport?.width ?? 390;
+  await openMonthlyHome(page, { lang: 'ko' });
+  await homeMonthlyEntryLink(page).click();
+  await expect(page).toHaveURL(/\/explore.*lang=ko/, { timeout: 30_000 });
+  await openFirstMonthlyDestination(page, width);
+  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월', lang: 'ko' });
+});
+
+test('browser back keeps English explore chrome when home uses lang=en', async ({ page }, testInfo) => {
+  const width = testInfo.project.use.viewport?.width ?? 390;
+  await openMonthlyHome(page, { lang: 'en' });
+  await homeMonthlyEntryLink(page).click();
+  await expect(page).toHaveURL(/\/explore.*lang=en/, { timeout: 30_000 });
+  await openFirstMonthlyDestination(page, width);
+  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await assertExploreAfterPlaceBack(page, { width, monthFragment: 'destinations', lang: 'en' });
 });
 
 test('browser back keeps explore when place URL drops ?monthly=', async ({ page }, testInfo) => {
@@ -129,6 +160,6 @@ test('direct explore entry: back from monthly pick stays on explore', async ({ p
   await openExploreDirect(page);
   await openFirstMonthlyDestination(page, width);
   await page.goBack({ waitUntil: 'domcontentloaded' });
-  await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월' });
+  await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월', lang: null });
   expect(new URL(page.url()).pathname).toBe('/explore');
 });
