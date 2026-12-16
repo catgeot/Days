@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
+import { staleTabVersionReloadBootstrapSource } from './src/shared/lib/staleTabVersionReload.js';
 import { execSync } from 'child_process';
 import { resolve } from 'path';
 
@@ -73,23 +74,65 @@ function isMooniChatMarkdownDep(id) {
   );
 }
 
+function resolveGateoBuildId() {
+  try {
+    const buildId = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+    if (/^[0-9a-f]+$/i.test(buildId)) return buildId;
+  } catch {
+    // git missing: keep meta and version.json on the same fallback
+  }
+  return 'dev';
+}
+
+const gateoBuildId = resolveGateoBuildId();
+
+function readDevDocumentBuildId() {
+  try {
+    const parsed = JSON.parse(readFileSync(resolve(__dirname, 'public/version.json'), 'utf8'));
+    if (typeof parsed?.buildId === 'string' && parsed.buildId.trim()) return parsed.buildId.trim();
+  } catch {
+    // public/version.json is the dev server's /version.json
+  }
+  return 'dev';
+}
+
+function escapeHtmlAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
 function gateoEmitVersionJson() {
   return {
     name: 'gateo-emit-version-json',
     closeBundle() {
-      let buildId = String(Date.now());
-      try {
-        buildId = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
-          .toString()
-          .trim();
-      } catch {
-        // fallback to timestamp when git is unavailable
-      }
-
       writeFileSync(
         'dist/version.json',
-        `${JSON.stringify({ buildId, builtAt: new Date().toISOString() })}\n`,
+        `${JSON.stringify({ buildId: gateoBuildId, builtAt: new Date().toISOString() })}\n`,
       );
+    },
+  };
+}
+
+function gateoStaleTabReloadHtml() {
+  const inline = staleTabVersionReloadBootstrapSource();
+  let command = 'serve';
+  return {
+    name: 'gateo-stale-tab-reload-html',
+    configResolved(config) {
+      command = config.command;
+    },
+    transformIndexHtml(html) {
+      if (html.includes('name="gateo-build-id"')) return html;
+      const buildId = command === 'build' ? gateoBuildId : readDevDocumentBuildId();
+      const tags = [
+        `<meta name="gateo-build-id" content="${escapeHtmlAttr(buildId)}" />`,
+        `<script data-gateo-stale-tab-reload="">${inline}</script>`,
+      ].join('\n    ');
+      return html.replace('<head>', `<head>\n    ${tags}`);
     },
   };
 }
@@ -116,6 +159,7 @@ export default defineConfig({
     react(),
     ...(devSsl ? [basicSsl()] : []),
     gateoEmitVersionJson(),
+    gateoStaleTabReloadHtml(),
   ],
   server: {
     // 모바일·다른 기기에서 LAN IP(예: 192.168.219.106)로 접속할 때 사용

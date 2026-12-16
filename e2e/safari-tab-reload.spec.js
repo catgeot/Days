@@ -147,4 +147,141 @@ test.describe('safari tab reload recovery', () => {
     expect(await page.evaluate(() => window.__boot)).toBe('second');
     await expect(page.locator('[data-site-update-notice]')).toBeVisible();
   });
+
+  async function routeVersionJson(page) {
+    let mismatch = false;
+    await page.route('**/version.json**', async (route) => {
+      const url = new URL(route.request().url());
+      const embedded = url.searchParams.get('embedded') || '';
+      const buildId = mismatch && embedded ? `${embedded}-next` : embedded;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'cache-control': 'no-store' },
+        body: JSON.stringify({ buildId }),
+      });
+    });
+    return {
+      setMismatch(value) {
+        mismatch = value;
+      },
+    };
+  }
+
+  function countDocumentLoads(page) {
+    let docs = 0;
+    page.on('request', (req) => {
+      if (req.isNavigationRequest() && req.resourceType() === 'document') docs += 1;
+    });
+    return {
+      get count() {
+        return docs;
+      },
+    };
+  }
+
+  test('a stale document reloads once when version.json is newer', async ({ page }) => {
+    test.setTimeout(90_000);
+    const version = await routeVersionJson(page);
+    version.setMismatch(true);
+    // Same-document history updates also emit framenavigated. Count documents.
+    const docs = countDocumentLoads(page);
+    await page.goto('/about', { waitUntil: 'load' });
+    await expect.poll(() => docs.count, { timeout: 20_000 }).toBe(2);
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('meta[name="gateo-build-id"]')).toHaveAttribute('content', 'dev');
+    await page.waitForTimeout(800);
+    expect(docs.count).toBe(2);
+    await expect(page).toHaveURL(/\/about/);
+  });
+
+  test('pageshow persisted reloads a stale open tab once', async ({ page }) => {
+    test.setTimeout(90_000);
+    const version = await routeVersionJson(page);
+    const docs = countDocumentLoads(page);
+    await page.goto('/about');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    const base = docs.count;
+    version.setMismatch(true);
+    const reloaded = page.waitForRequest(
+      (req) => req.isNavigationRequest() && req.resourceType() === 'document',
+    );
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await reloaded;
+    await page.waitForLoadState('load');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    expect(docs.count).toBe(base + 1);
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await page.waitForTimeout(700);
+    expect(docs.count).toBe(base + 1);
+  });
+
+  test('visibilitychange reloads a stale open tab once', async ({ page }) => {
+    test.setTimeout(90_000);
+    const version = await routeVersionJson(page);
+    const docs = countDocumentLoads(page);
+    await page.goto('/about');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    const base = docs.count;
+    version.setMismatch(true);
+    const reloaded = page.waitForRequest(
+      (req) => req.isNavigationRequest() && req.resourceType() === 'document',
+    );
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await reloaded;
+    await page.waitForLoadState('load');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    expect(docs.count).toBe(base + 1);
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(700);
+    expect(docs.count).toBe(base + 1);
+  });
+
+  test('a dynamic import failure on a stale open tab reloads once, then shows the banner', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const version = await routeVersionJson(page);
+    const docs = countDocumentLoads(page);
+    await page.goto('/about');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    const base = docs.count;
+    version.setMismatch(true);
+    const reloaded = page.waitForRequest(
+      (req) => req.isNavigationRequest() && req.resourceType() === 'document',
+    );
+    await page.evaluate(() => {
+      const reason = new Error('Failed to fetch dynamically imported module: /assets/old-chunk.js');
+      window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', {
+        promise: Promise.resolve(),
+        reason,
+      }));
+    });
+    await reloaded;
+    await page.waitForFunction(
+      () => performance.getEntriesByType('navigation')[0]?.type === 'reload',
+    );
+    await page.waitForLoadState('load');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 60_000 });
+    expect(docs.count).toBe(base + 1);
+    await page.evaluate(() => {
+      window.__stay = 'after-one-reload';
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
+    const notice = page.locator('[data-site-update-notice]');
+    await expect(notice).toBeVisible();
+    await expect(page.getByText('사이트가 업데이트됐어요')).toBeVisible();
+    expect(docs.count).toBe(base + 1);
+    expect(await page.evaluate(() => window.__stay)).toBe('after-one-reload');
+    await expect(page).toHaveURL(/\/about/);
+    await expect(page.getByRole('button', { name: '새로고침' })).toBeVisible();
+  });
 });
