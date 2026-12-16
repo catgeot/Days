@@ -1134,7 +1134,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
   const headerContent = (isMobileView) => {
     const exploreHeaderClose = (
-      <div className="flex shrink-0 items-center md:justify-start">
+      <div className="flex shrink-0 items-center md:h-10 md:justify-start">
         <button
           type="button"
           data-testid="explore-header-close"
@@ -1343,7 +1343,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         className={`relative z-20 shrink-0 overflow-x-hidden border-b border-amber-950/20 bg-[#1b1410]/85 px-4 py-3 backdrop-blur-md transition-all duration-300 md:px-6 ${
           isMobileView
             ? 'flex min-w-0 flex-col gap-2 md:hidden'
-            : 'hidden min-w-0 flex-row items-center gap-4 md:flex md:opacity-100'
+            : 'hidden min-w-0 flex-row items-start gap-4 md:flex md:opacity-100'
         }`}
       >
         {isMobileView ? (

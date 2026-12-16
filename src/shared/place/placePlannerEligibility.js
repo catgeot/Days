@@ -24,6 +24,12 @@ const BOT_UA =
 
 /** 크롤러 프리뷰·자동화 브라우저 — 툴킷·intro Edge 생성 호출 금지 */
 export function isClientAutomatedSession() {
+  try {
+    if (globalThis.__GATEO_FORCE_HUMAN_SESSION__ === true) return false;
+    if (globalThis.__GATEO_FORCE_BOT_SESSION__ === true) return true;
+  } catch {
+    /* ignore */
+  }
   if (typeof window === 'undefined') return false;
   try {
     const params = new URLSearchParams(window.location.search);

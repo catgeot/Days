@@ -2,10 +2,13 @@ import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
 import { fetchDomesticTourOverviewForLocation } from '../../../utils/tourKeywordPick.js';
 import { shouldUsePlaceGalleryReadonlyOverview } from './placeDescText.js';
 import {
+  didPlaceChatIntroEnsureFail,
   discardPlaceChatIntroLocalForLocation,
   fetchPlaceChatIntroSummaryForLocation,
   isPlaceChatIntroReadableForLocation,
+  waitForPlaceChatIntroEnsureSettlement,
 } from './placeChatIntro.js';
+import { shouldAutoGeneratePlaceChatIntro } from '../../../shared/place/placeChatIntroEligibility.js';
 import { resolveCitiesDataGalleryIntroForHub } from './hubCitiesDataGalleryIntro.js';
 
 /** @type {Map<string, string>} */
@@ -39,6 +42,18 @@ export function onPlaceChatIntroSaved(listener) {
 export function invalidatePlaceGalleryOverviewCache(location, lng = 'ko') {
   if (!location) return;
   overviewMemory.delete(overviewCacheKey(location, lng));
+}
+
+/**
+ * 사람 세션에서 국내 무니 개요를 만드는 동안 Tour 대체 글을 보여 주지 않는다.
+ * SSR·봇(생성 안 함)·생성 실패는 Tour 대체 글을 유지한다.
+ */
+export function shouldWithholdDomesticTourOverview(location) {
+  if (typeof window === 'undefined') return false;
+  if (!location || !isDomesticKoreaLocation(location)) return false;
+  if (!shouldAutoGeneratePlaceChatIntro(location)) return false;
+  if (didPlaceChatIntroEnsureFail(location)) return false;
+  return true;
 }
 
 export function notifyPlaceChatIntroSaved(location, lng = 'ko') {
@@ -105,10 +120,24 @@ export async function hydratePlaceGalleryOverview(location, options = {}) {
       }
 
       if (readonly && isDomesticKoreaLocation(location)) {
-        const tourOverview = await readTour(location);
-        if (tourOverview) {
-          overviewMemory.set(key, tourOverview);
-          return tourOverview;
+        let showTourFallback = !shouldWithholdDomesticTourOverview(location);
+        if (!showTourFallback) {
+          const status = await waitForPlaceChatIntroEnsureSettlement(location, lng);
+          const introAfter = await readIntro(location, lng);
+          if (introAfter && isPlaceChatIntroReadableForLocation(location, introAfter, lng)) {
+            overviewMemory.set(key, introAfter);
+            return introAfter;
+          }
+          showTourFallback = status === 'failed' || status === 'skipped'
+            || !shouldWithholdDomesticTourOverview(location);
+          if (!showTourFallback) return '';
+        }
+        if (showTourFallback) {
+          const tourOverview = await readTour(location);
+          if (tourOverview) {
+            overviewMemory.set(key, tourOverview);
+            return tourOverview;
+          }
         }
       }
 

@@ -1145,6 +1145,7 @@ const PlaceGalleryView = React.memo(({
     originalQuery: overviewQuery,
     showDescriptionInKoreanLabel,
     overviewHydrationPending,
+    overviewReserveText,
   } = usePlaceGalleryOverviewHydration(location, locale);
   const localeNotices = useMemo(
     () =>
@@ -1712,6 +1713,7 @@ const PlaceGalleryView = React.memo(({
                     fixedOverview={fixedOverview}
                     showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
                     overviewHydrationPending={overviewHydrationPending}
+                    overviewReserveText={overviewReserveText}
                   />
                 )}
                 photoGrid={(photoGridReady) => {
@@ -1834,6 +1836,7 @@ const PlaceGalleryView = React.memo(({
                   fixedOverview={fixedOverview}
                   showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
                   overviewHydrationPending={overviewHydrationPending}
+                  overviewReserveText={overviewReserveText}
                 />
               </div>
             )}

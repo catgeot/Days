@@ -46,6 +46,8 @@ const GalleryInfoView = React.memo(({
         fixed: fixedOverview,
         originalQuery: overviewQuery,
         showDescriptionInKoreanLabel,
+        overviewHydrationPending,
+        overviewReserveText,
     } = usePlaceGalleryOverviewHydration(selectedPlace, locale);
 
     const localeNotices = useMemo(
@@ -77,6 +79,8 @@ const GalleryInfoView = React.memo(({
         curationOverview,
         fixedOverview,
         overviewKeywords,
+        overviewHydrationPending,
+        overviewReserveText,
         includeLeftLocalInfo: mountInLeftOverview && !isPhotoMode,
         hideOverviewRails: hideOverviewRails && !isPhotoMode,
         onOpenPlanner,

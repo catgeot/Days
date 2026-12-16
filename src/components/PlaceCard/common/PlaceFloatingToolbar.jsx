@@ -87,7 +87,7 @@ export default function PlaceFloatingToolbar({
   const [userExpanded, setUserExpanded] = useState(true);
   const [bubble, setBubble] = useState(null);
   const [homeHint, setHomeHint] = useState(false);
-  const [homeHintPos, setHomeHintPos] = useState({ top: 64, left: 12 });
+  const [homeHintPos, setHomeHintPos] = useState({ top: null, left: 12 });
   const [menuSlot, setMenuSlot] = useState(null);
   const [fabAnchor, setFabAnchor] = useState(null);
 
@@ -436,7 +436,7 @@ export default function PlaceFloatingToolbar({
 
   const toolbarNode = (
     <>
-      {homeHint ? (
+      {homeHint && homeHintPos.top != null ? (
         <div
           className="pointer-events-none fixed z-[171] w-max max-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-xs text-white shadow-lg backdrop-blur-sm"
           role="status"

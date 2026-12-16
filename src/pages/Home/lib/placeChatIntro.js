@@ -525,12 +525,63 @@ export function placeChatIntroFallbackOnlyKeys(locOrName, lng = i18n.language) {
 const introEnsureInflight = new Map();
 /** 생성 실패 키 — 세션 내 재시도 폭주 방지 (캐시 hit는 계속 조회) */
 const introEnsureFailed = new Set();
+/** @type {Map<string, 'saved' | 'failed' | 'skipped'>} */
+const introEnsureSettlement = new Map();
+/** @type {Map<string, Array<(status: string) => void>>} */
+const introEnsureSettlementWaiters = new Map();
+
+export function resolvePlaceChatIntroEnsureSettlementForTests(locOrName, status, lng = i18n.language) {
+  resolveIntroEnsureSettlement(placeChatIntroEnsureInflightKey(locOrName, lng), status);
+}
 
 export function resetPlaceChatIntroEnsureStateForTests() {
   introEnsureInflight.clear();
   introEnsureFailed.clear();
+  introEnsureSettlement.clear();
+  introEnsureSettlementWaiters.clear();
   bareIntroExactMissCache.clear();
   rejectedStoredIntroKeys.clear();
+}
+
+export function placeChatIntroEnsureInflightKey(locOrName, lng = i18n.language) {
+  const keys = buildPlaceChatIntroKeys(locOrName, lng);
+  if (!keys.length) return '';
+  return `${introLocaleKey(lng)}:${keys[0]}`;
+}
+
+export function didPlaceChatIntroEnsureFail(locOrName, lng = i18n.language) {
+  const key = placeChatIntroEnsureInflightKey(locOrName, lng);
+  return Boolean(key && introEnsureFailed.has(key));
+}
+
+function resolveIntroEnsureSettlement(inflightKey, status) {
+  if (!inflightKey) return;
+  introEnsureSettlement.set(inflightKey, status);
+  const waiters = introEnsureSettlementWaiters.get(inflightKey);
+  if (!waiters?.length) return;
+  introEnsureSettlementWaiters.delete(inflightKey);
+  for (const resolve of waiters) resolve(status);
+}
+
+/**
+ * 갤러리 hydrate가 Tour 대체 글을 보여 주기 전에 생성이 끝났는지 기다린다.
+ * @returns {Promise<'saved' | 'failed' | 'skipped' | 'pending'>}
+ */
+export function waitForPlaceChatIntroEnsureSettlement(locOrName, lng = i18n.language) {
+  const key = placeChatIntroEnsureInflightKey(locOrName, lng);
+  if (!key) return Promise.resolve('skipped');
+  if (introEnsureFailed.has(key)) return Promise.resolve('failed');
+  const settled = introEnsureSettlement.get(key);
+  if (settled) return Promise.resolve(settled);
+  const inflight = introEnsureInflight.get(key);
+  if (inflight) {
+    return inflight.then((summary) => (summary ? 'saved' : 'failed'));
+  }
+  return new Promise((resolve) => {
+    const list = introEnsureSettlementWaiters.get(key) || [];
+    list.push(resolve);
+    introEnsureSettlementWaiters.set(key, list);
+  });
 }
 
 /**
@@ -544,16 +595,29 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
   const keys = buildPlaceChatIntroKeys(locOrName, lng);
   if (!keys.length) return null;
 
-  const cached = await fetchPlaceChatIntroSummaryForLocation(locOrName, lng);
-  if (cached) return cached;
-  if (!generateIfMissing) return null;
-
-  const locObj = typeof locOrName === 'object' && locOrName ? locOrName : { name: String(locOrName || '') };
-  if (!shouldAutoGeneratePlaceChatIntro(locObj)) return null;
-
   const primaryKey = keys[0];
   const inflightKey = `${introLocaleKey(lng)}:${primaryKey}`;
-  if (introEnsureFailed.has(inflightKey)) return null;
+
+  const cached = await fetchPlaceChatIntroSummaryForLocation(locOrName, lng);
+  if (cached) {
+    resolveIntroEnsureSettlement(inflightKey, 'saved');
+    return cached;
+  }
+  if (!generateIfMissing) {
+    resolveIntroEnsureSettlement(inflightKey, 'skipped');
+    return null;
+  }
+
+  const locObj = typeof locOrName === 'object' && locOrName ? locOrName : { name: String(locOrName || '') };
+  if (!shouldAutoGeneratePlaceChatIntro(locObj)) {
+    resolveIntroEnsureSettlement(inflightKey, 'skipped');
+    return null;
+  }
+
+  if (introEnsureFailed.has(inflightKey)) {
+    resolveIntroEnsureSettlement(inflightKey, 'failed');
+    return null;
+  }
 
   const existing = introEnsureInflight.get(inflightKey);
   if (existing) return existing;
@@ -567,10 +631,18 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
         locOrName?.name ||
         primaryKey;
   const generateLabel = resolvePlaceChatIntroPersistKey(locOrName, lng);
-  if (!generateLabel) return null;
-  if (rejectedStoredIntroKeys.has(rejectedStoredIntroId(generateLabel, lng))) return null;
+  if (!generateLabel) {
+    resolveIntroEnsureSettlement(inflightKey, 'skipped');
+    return null;
+  }
+  if (rejectedStoredIntroKeys.has(rejectedStoredIntroId(generateLabel, lng))) {
+    resolveIntroEnsureSettlement(inflightKey, 'skipped');
+    return null;
+  }
 
   const identity = identityNamesForIntro(locOrName, lng);
+
+  introEnsureSettlement.delete(inflightKey);
 
   const promise = (async () => {
     try {
@@ -606,6 +678,12 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
       return null;
     } finally {
       introEnsureInflight.delete(inflightKey);
+      if (!introEnsureSettlement.has(inflightKey)) {
+        resolveIntroEnsureSettlement(
+          inflightKey,
+          introEnsureFailed.has(inflightKey) ? 'failed' : 'saved',
+        );
+      }
     }
   })();
 
