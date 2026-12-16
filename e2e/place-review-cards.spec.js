@@ -735,19 +735,31 @@ async function openStories(page, slug, mockOptions) {
 
 /** Production mirror (VERCEL_ENV=production) bakes onepage + floating toolbar on. */
 async function assertProductionOnepageChrome(page, viewportWidth) {
-  const legacyChipRow = await page.evaluate(() => {
-    const sketch = [...document.querySelectorAll('button, a')].find((el) => (
-      el.innerText.replace(/\s+/g, ' ').trim() === '여행 스케치' && el.offsetParent
-    ));
+  await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible();
+  const headerTabLabels = await page.locator('[data-place-core-tabs-row]').evaluate((row) => (
+    [...row.querySelectorAll('button, a')]
+      .filter((el) => el.getBoundingClientRect().width > 0)
+      .map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+  ));
+  expect(headerTabLabels).toEqual(['여행 스케치', '유튜브 영상', '리뷰']);
+
+  const legacyGalleryChipRow = await page.evaluate(() => {
+    const header = document.querySelector('[data-place-header-secondary-tabs]');
+    const sketch = [...document.querySelectorAll('button, a')].find((el) => {
+      if (!el.offsetParent) return false;
+      if (header?.contains(el)) return false;
+      return el.innerText.replace(/\s+/g, ' ').trim() === '여행 스케치';
+    });
     const row = sketch?.parentElement;
     if (!row) return [];
     return [...row.querySelectorAll('button, a')]
       .filter((el) => el.offsetParent)
       .map((el) => el.innerText.replace(/\s+/g, ' ').trim());
   });
-  expect(legacyChipRow).toEqual([]);
+  expect(legacyGalleryChipRow).toEqual([]);
+
   if (viewportWidth < 1024) {
-    await expect(page.getByTestId('place-more-fold').first()).toBeVisible();
+    await expect(page.getByTestId('place-floating-toolbar')).toBeVisible();
   } else {
     await expect(page.locator('#place-booking-core')).toBeVisible();
   }
