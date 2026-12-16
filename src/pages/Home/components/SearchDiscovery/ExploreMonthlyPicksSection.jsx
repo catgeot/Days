@@ -4,9 +4,10 @@ import { isGateoExploreMonthlyPickerEnabled } from '../../../../shared/gateoFeat
 import {
   buildVisibleMonthlyPickCards,
   exploreV2MonthlyPickHeadline,
+  exploreV2MonthlyPickHeadlineEn,
+  exploreV2MonthlyPickPreviewHeadlineEn,
   exploreV2MonthlyPickPreviewHeadline,
   getExploreMonthlyPickSchedule,
-  monthlyPickHeadingMonthNumber,
   partitionExploreMonthlyPickCardsByHero,
 } from '../../lib/exploreMonthlyPicks';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
@@ -58,32 +59,30 @@ const ExploreMonthlyPickRow = ({
 };
 
 const ExploreMonthlyPicksDualRowSection = ({ onSelectSpot }) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const schedule = useMemo(() => getExploreMonthlyPickSchedule(), []);
 
   const currentHeadline = useMemo(() => {
     if (!schedule.currentPickKey) return '';
-    const monthNum = monthlyPickHeadingMonthNumber(schedule.currentPickKey);
     const isEnUi = String(i18n.language || '')
       .toLowerCase()
       .startsWith('en');
-    if (isEnUi && monthNum) {
-      return t('home.explore.monthlyPickHeadline', { month: monthNum });
+    if (isEnUi) {
+      return exploreV2MonthlyPickHeadlineEn(schedule.currentPickKey);
     }
     return exploreV2MonthlyPickHeadline(schedule.currentPickKey);
-  }, [schedule.currentPickKey, i18n.language, t]);
+  }, [schedule.currentPickKey, i18n.language]);
 
   const previewHeadline = useMemo(() => {
     if (!schedule.previewPickKey) return '';
-    const monthNum = monthlyPickHeadingMonthNumber(schedule.previewPickKey);
     const isEnUi = String(i18n.language || '')
       .toLowerCase()
       .startsWith('en');
-    if (isEnUi && monthNum) {
-      return t('home.explore.monthlyPickPreviewHeadline', { month: monthNum });
+    if (isEnUi) {
+      return exploreV2MonthlyPickPreviewHeadlineEn(schedule.previewPickKey);
     }
     return exploreV2MonthlyPickPreviewHeadline(schedule.previewPickKey);
-  }, [schedule.previewPickKey, i18n.language, t]);
+  }, [schedule.previewPickKey, i18n.language]);
 
   return (
     <>

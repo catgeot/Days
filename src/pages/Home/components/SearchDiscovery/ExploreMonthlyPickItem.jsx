@@ -12,8 +12,9 @@ import {
   EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION,
   EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
 } from '../../data/exploreMonthlyPickHeroUrls.js';
-import { resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
+import { monthlyPickDisplayName, resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
 import { markHomeMonthlyPlaceNavigation } from '../../lib/homeSummaryRestore.js';
+import { buildPlacePathWithAppLocale } from '../../lib/placeCardHref.js';
 import ExploreMonthlyPickMedia from './ExploreMonthlyPickMedia';
 import MonthlyPhotoFrame from '../MonthlyPhotoFrame';
 
@@ -30,13 +31,20 @@ const ExploreMonthlyPickItem = ({
   monthPickKey = '',
 }) => {
   const { t, i18n } = useTranslation();
-  const displayName = getLocalizedPlaceName(spot, 'ko') || String(spot?.name || '').trim();
-  const photoAlt = t('home.explore.monthlyPickPhotoAlt', {
-    name: getLocalizedPlaceName(spot, i18n.language) || displayName,
-  });
-  const rawCountry = getLocalizedCountryName(spot, 'ko') || String(spot?.country || '').trim();
-  const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
   const slug = String(spot?.slug || entry?.slug || '').toLowerCase();
+  const uiLang = String(i18n.language || '')
+    .toLowerCase()
+    .startsWith('en')
+    ? 'en'
+    : 'ko';
+  const displayName =
+    monthlyPickDisplayName(spot, slug, i18n.language) || String(spot?.name || '').trim();
+  const photoAlt = t('home.explore.monthlyPickPhotoAlt', {
+    name: getLocalizedPlaceName(spot, uiLang) || displayName,
+  });
+  const rawCountry =
+    getLocalizedCountryName(spot, uiLang) || String(spot?.country || '').trim();
+  const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
   const isEnUi = String(i18n.language || '')
     .toLowerCase()
     .startsWith('en');
@@ -60,10 +68,13 @@ const ExploreMonthlyPickItem = ({
       minTime: 0,
     },
   );
-  const monthlyQuery = monthPickKey
-    ? `?monthly=${encodeURIComponent(String(monthPickKey).trim())}`
+  const placeHref = slug
+    ? buildPlacePathWithAppLocale(
+        `/place/${getPlaceUrlParam(spot) || slug}`,
+        i18n.language,
+        monthPickKey ? { monthly: String(monthPickKey).trim() } : {},
+      )
     : '';
-  const placeHref = slug ? `/place/${getPlaceUrlParam(spot) || slug}${monthlyQuery}` : '';
 
   const objectPosition = EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION[slug] || '50% 50%';
 

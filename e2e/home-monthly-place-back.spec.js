@@ -109,7 +109,7 @@ async function openFirstMonthlyDestination(page, width) {
   if (width < 1280) await link.tap();
   else await link.click();
   await expect.poll(() => new URL(page.url()).pathname.startsWith('/place/')).toBe(true);
-  await expect(page.getByRole('button', { name: '뒤로가기' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /^(뒤로가기|Back)$/i })).toBeVisible({ timeout: 30_000 });
 }
 
 test('browser back from a monthly explore pick returns explore at monthly row', async ({ page }, testInfo) => {
@@ -150,6 +150,12 @@ test('browser back keeps explore when place URL drops ?monthly=', async ({ page 
   await page.addInitScript(stripMonthlyQueryOnPlace);
   await openMonthlyHome(page, { at: DECEMBER_AT });
   await openFirstMonthlyDestination(page, width);
+  await page.evaluate(() => {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has('monthly')) return;
+    u.searchParams.delete('monthly');
+    window.history.replaceState(null, '', `${u.pathname}${u.search}${u.hash}`);
+  });
   await expect.poll(() => new URL(page.url()).search.includes('monthly=')).toBe(false);
   await page.goBack({ waitUntil: 'domcontentloaded' });
   await assertExploreAfterPlaceBack(page, { width, monthFragment: '12월' });

@@ -170,16 +170,29 @@ export function resolveExploreMonthlyPickHeroUrl(spot) {
   return resolveListImageUrl(raw, { role: 'list', width: 640 });
 }
 
+/** 월별 카드 UI — 잘못된 한글 표기 SSOT (hub alias·레거시 오탈자 정규화) */
+const MONTHLY_PICK_KO_NAME_FIX = {
+  샷포로: '삿포로',
+  삿뽀로: '삿포로',
+};
+
+export function normalizeMonthlyPickKoPlaceName(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return '';
+  return MONTHLY_PICK_KO_NAME_FIX[trimmed] || trimmed;
+}
+
 export function monthlyPickDisplayName(spot, slug = '', language = 'ko') {
   const isEn = String(language || '')
     .trim()
     .toLowerCase()
     .startsWith('en');
   const lang = isEn ? 'en' : 'ko';
-  return (
+  const raw =
     getLocalizedPlaceName(spot, lang) ||
-    String(spot?.name || slug || '').trim()
-  );
+    String(spot?.name || slug || '').trim();
+  if (lang === 'ko') return normalizeMonthlyPickKoPlaceName(raw);
+  return raw;
 }
 
 /** @param {import('../data/spotTraits.js').MonthlyPickEntry | null | undefined} entry */
@@ -212,6 +225,18 @@ export function partitionExploreMonthlyPickCardsByHero(cards) {
   return { withHero, excluded };
 }
 
+export function monthlyPickEnMonthLong(month) {
+  const m = Number(month);
+  if (!Number.isFinite(m) || m < 1 || m > 12) return '';
+  return new Date(2000, m - 1, 1).toLocaleDateString('en-US', { month: 'long' });
+}
+
+export function monthlyPickEnMonthShort(month) {
+  const m = Number(month);
+  if (!Number.isFinite(m) || m < 1 || m > 12) return '';
+  return new Date(2000, m - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+}
+
 export function exploreV2MonthlyPickHeadline(monthKey) {
   const monthLabel = monthlyPickHeadingMonthLabel(monthKey);
   return `${monthLabel}의 여행지`;
@@ -220,6 +245,16 @@ export function exploreV2MonthlyPickHeadline(monthKey) {
 export function exploreV2MonthlyPickPreviewHeadline(monthKey) {
   const monthLabel = monthlyPickHeadingMonthLabel(monthKey);
   return `${monthLabel}의 여행지 미리 보기`;
+}
+
+export function exploreV2MonthlyPickHeadlineEn(monthKey) {
+  const name = monthlyPickEnMonthLong(monthlyPickHeadingMonthNumber(monthKey));
+  return name ? `${name} destinations` : 'destinations';
+}
+
+export function exploreV2MonthlyPickPreviewHeadlineEn(monthKey) {
+  const name = monthlyPickEnMonthLong(monthlyPickHeadingMonthNumber(monthKey));
+  return name ? `Preview ${name} destinations` : 'Preview destinations';
 }
 
 export function monthlyPickHeadingMonthNumber(monthKey) {
@@ -233,10 +268,16 @@ export function exploreMonthlyPickerOptionLabel(option, language = 'ko') {
     .toLowerCase()
     .startsWith('en');
   if (option.isPreview) {
-    if (isEn) return `Preview ${option.month}`;
+    if (isEn) {
+      const name = monthlyPickEnMonthLong(option.month);
+      return name ? `Preview ${name}` : 'Preview';
+    }
     return `${option.month}월 미리 보기`;
   }
-  if (isEn) return String(option.month);
+  if (isEn) {
+    const short = monthlyPickEnMonthShort(option.month);
+    return short || String(option.month);
+  }
   return `${option.month}월`;
 }
 

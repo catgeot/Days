@@ -16,7 +16,10 @@ import {
   resolveExploreMonthlyPickHeroUrl,
   partitionExploreMonthlyPickCardsByHero,
   exploreV2MonthlyPickHeadline,
+  exploreV2MonthlyPickHeadlineEn,
   exploreV2MonthlyPickPreviewHeadline,
+  exploreV2MonthlyPickPreviewHeadlineEn,
+  exploreMonthlyPickerOptionLabel,
   getExploreMonthlyPickSchedule,
   exploreNextMonthPreviewMinDay,
   isExploreNextMonthPreviewWindowOpen,
@@ -25,6 +28,7 @@ import {
   resolveExploreV2MonthlyPickKey,
   seoulExploreCalendarParts,
   monthlyPickDisplayName,
+  normalizeMonthlyPickKoPlaceName,
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
 import {
   GATEO_ENV_FLAG_NAMES,
@@ -129,6 +133,14 @@ test('MONTHLY_PICKS 2026-12 has six slugs in TRAVEL_SPOTS with sources and check
     }
     assert.match(String(entry.checked || ''), /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
+  assert.equal(normalizeMonthlyPickKoPlaceName('샷포로'), '삿포로');
+  assert.equal(normalizeMonthlyPickKoPlaceName('삿뽀로'), '삿포로');
+  assert.equal(normalizeMonthlyPickKoPlaceName('삿포로'), '삿포로');
+  const sapporo = TRAVEL_SPOTS.find((s) => s.slug === 'sapporo');
+  assert.equal(monthlyPickDisplayName(sapporo, 'sapporo', 'ko'), '삿포로');
 });
 
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {
@@ -247,6 +259,10 @@ test('monthly row is code default ON; VITE_GATEO_EXPLORE_V2 stays off', () => {
 test('explore_v2 monthly heading is month label only (no spot count)', () => {
   assert.equal(exploreV2MonthlyPickHeadline(MONTH_KEY), '11월의 여행지');
   assert.equal(exploreV2MonthlyPickPreviewHeadline('2026-12'), '12월의 여행지 미리 보기');
+  assert.equal(exploreV2MonthlyPickHeadlineEn(DEC_MONTH_KEY), 'December destinations');
+  assert.equal(exploreV2MonthlyPickPreviewHeadlineEn(JAN_MONTH_KEY), 'Preview January destinations');
+  assert.equal(exploreMonthlyPickerOptionLabel({ month: 12, isPreview: false }, 'en'), 'Dec');
+  assert.equal(exploreMonthlyPickerOptionLabel({ month: 1, isPreview: true }, 'en'), 'Preview January');
 });
 
 test('KST monthly pick schedule: Nov 2026 Dec preview from 20th, then Dec current month', () => {
@@ -431,11 +447,9 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
     'utf8',
   );
   assert.match(item, /from 'react-router-dom'/);
-  assert.match(item, /monthlyQuery = monthPickKey/);
-  assert.match(
-    item,
-    /placeHref = slug \? `\/place\/\$\{getPlaceUrlParam\(spot\) \|\| slug\}\$\{monthlyQuery\}`/,
-  );
+  assert.match(item, /buildPlacePathWithAppLocale/);
+  assert.match(item, /getPlaceUrlParam\(spot\) \|\| slug/);
+  assert.match(item, /monthPickKey \? \{ monthly:/);
   assert.match(item, /<Link[\s\S]*to=\{placeHref\}/);
   assert.doesNotMatch(item, /<article[\s\S]*explore-v2-monthly-card/);
 });

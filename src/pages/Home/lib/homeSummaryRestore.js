@@ -27,6 +27,15 @@ export function peekHomeMonthlyPlaceNavigation() {
   }
 }
 
+export function readHomeMonthlyPlaceNavigationKey() {
+  if (typeof sessionStorage === 'undefined') return '';
+  try {
+    return String(sessionStorage.getItem(HOME_MONTHLY_PLACE_NAV_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
 /** Clears the sticky monthly-place marker (browser Back handled). */
 export function consumeHomeMonthlyPlaceNavigation() {
   if (typeof sessionStorage === 'undefined') return false;

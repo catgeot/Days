@@ -536,8 +536,8 @@
     "explore": {
       "backHome": "Home",
       "monthlyPickPhotoAlt": "Featured photo of {{name}}",
-      "monthlyPickHeadline": "{{month}} destinations",
-      "monthlyPickPreviewHeadline": "Preview: {{month}} destinations",
+      "monthlyPickHeadline": "{{monthName}} destinations",
+      "monthlyPickPreviewHeadline": "Preview {{monthName}} destinations",
       "filterTheme": "Theme",
       "filterContinent": "Region",
       "filterThemePc": "By theme",
