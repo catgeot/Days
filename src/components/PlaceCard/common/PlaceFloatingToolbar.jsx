@@ -25,12 +25,20 @@ import {
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
 
-const GLOBE_MAP_BTN_SHAPE =
-  'h-11 w-11 rounded-full border shadow-lg flex items-center justify-center active:scale-95 transition-colors shrink-0';
+const CIRCLE_BTN_LAYOUT =
+  'h-11 w-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0';
+
+const GLOBE_MAP_BTN_SHAPE = `${CIRCLE_BTN_LAYOUT} shadow-lg`;
 
 const GLOBE_MAP_BTN_BASE = `${GLOBE_MAP_BTN_SHAPE} bg-black/55 backdrop-blur-sm hover:bg-black/70`;
 
+const FLOATING_OPAQUE_SHADOW = 'shadow-[0_2px_6px_rgba(0,0,0,0.45)]';
+
+const FLOATING_OPAQUE_BTN_BASE = `${CIRCLE_BTN_LAYOUT} ${FLOATING_OPAQUE_SHADOW} bg-[#05070a] hover:bg-[#12161c]`;
+
 const FLOATING_MORE_BTN_CLASS = `${GLOBE_MAP_BTN_SHAPE} bg-[#E53935] border-[#E53935] text-white hover:bg-[#D32F2F] shadow-[0_4px_14px_rgba(229,57,53,0.45)]`;
+
+const FLOATING_MORE_OPAQUE_CLASS = `${CIRCLE_BTN_LAYOUT} ${FLOATING_OPAQUE_SHADOW} bg-[#05070a] border-white/30 text-white hover:bg-[#12161c]`;
 
 const HOME_HINT_STORAGE_KEY = 'gateo.floatingToolbar.homeHintShown.v1';
 const BUBBLE_MS = 3000;
@@ -351,6 +359,9 @@ export default function PlaceFloatingToolbar({
   const galleryAnchor = pageType === 'place' && mediaMode === 'GALLERY' && Boolean(menuSlot);
   const atScrollTop = scrollTopPx < FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX;
   const inOverviewSlot = galleryAnchor && atScrollTop;
+  const floatingOverContent = galleryAnchor && !inOverviewSlot;
+  const actionBtnClass = floatingOverContent ? FLOATING_OPAQUE_BTN_BASE : GLOBE_MAP_BTN_BASE;
+  const moreBtnClass = floatingOverContent ? FLOATING_MORE_OPAQUE_CLASS : FLOATING_MORE_BTN_CLASS;
   const folded = galleryAnchor
     ? !atScrollTop && !userExpanded
     : mobileCollapsed;
@@ -475,7 +486,7 @@ export default function PlaceFloatingToolbar({
           <button
             type="button"
             onClick={handleShare}
-            className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-gray-100`}
+            className={`${actionBtnClass} border-white/20 text-gray-100`}
             aria-label={t('place.floatingToolbar.sharePlace')}
             title={t('place.floatingToolbar.sharePlace')}
             data-testid="place-floating-share"
@@ -496,7 +507,7 @@ export default function PlaceFloatingToolbar({
           <Link
             to="/blog"
             data-testid="place-floating-logbook"
-            className={`${GLOBE_MAP_BTN_BASE} border-white/20 text-emerald-300 ${galleryAnchor ? '' : 'md:hidden'}`}
+            className={`${actionBtnClass} border-white/20 text-emerald-300 ${galleryAnchor ? '' : 'md:hidden'}`}
             aria-label={t('place.floatingToolbar.logbook')}
             title={t('place.floatingToolbar.logbook')}
             onClick={() => trackToolbarClick('logbook', pageType)}
@@ -508,7 +519,7 @@ export default function PlaceFloatingToolbar({
               <button
                 type="button"
                 onClick={handleLocate}
-                className={`${GLOBE_MAP_BTN_BASE} border-emerald-400/35 text-emerald-400`}
+                className={`${actionBtnClass} border-emerald-400/35 text-emerald-400`}
                 aria-label={t('place.floatingToolbar.locate')}
                 title={t('place.floatingToolbar.locate')}
                 data-testid="place-floating-locate"
@@ -523,7 +534,7 @@ export default function PlaceFloatingToolbar({
           <button
             type="button"
             onClick={handleHome}
-            className={`${GLOBE_MAP_BTN_BASE} border-blue-400/35 text-blue-400`}
+            className={`${actionBtnClass} border-blue-400/35 text-blue-400`}
             aria-label={t('place.floatingToolbar.homeSpace')}
             title={t('place.floatingToolbar.homeSpace')}
             data-testid="place-floating-home"
@@ -543,13 +554,14 @@ export default function PlaceFloatingToolbar({
           <PlaceSurfaceLocaleToggle
             isMooniChatOpen={isMooniChatOpen}
             floatingToolbar
+            floatingOpaque={floatingOverContent}
           />
         </>
       ) : (
         <button
           type="button"
           onClick={handleMore}
-          className={FLOATING_MORE_BTN_CLASS}
+          className={moreBtnClass}
           aria-label={t('place.floatingToolbar.more')}
           title={t('place.floatingToolbar.more')}
           data-testid="place-floating-more"

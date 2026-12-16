@@ -100,12 +100,17 @@ async function measure(page) {
       };
     });
     const hit = controls.map((c) => ({ w: Math.round(c.width), h: Math.round(c.height) }));
+    const sampleBtn = document.querySelector(
+      '[data-testid="place-floating-share"], [data-testid="place-floating-more"]',
+    );
+    const buttonBackground = sampleBtn ? getComputedStyle(sampleBtn).backgroundColor : null;
     const dock = toolbar?.getAttribute('data-floating-dock') || null;
     const folded = toolbar?.getAttribute('data-floating-folded') || null;
     const moreInTabs = Boolean(document.querySelector('[data-place-core-tabs-row] [data-testid="place-floating-more"]'));
     return {
       dock,
       folded,
+      buttonBackground,
       overviewOverlapPx: Math.round(overviewOverlapPx),
       bodyTextOverlapPx: Math.round(bodyTextOverlapPx),
       proseCount: prose.length,
@@ -144,21 +149,26 @@ async function openPlace(page, slug) {
     const el = document.querySelector('[data-testid="place-floating-toolbar"]');
     return el && el.getAttribute('data-floating-dock') === 'overview';
   }, { timeout: 20_000 });
+  await page.evaluate(() => document.fonts?.ready);
   let last = '';
   let stable = 0;
   const started = Date.now();
   while (Date.now() - started < 12_000) {
-    const text = await page.evaluate(() => {
+    const snap = await page.evaluate(() => {
       const block = [...document.querySelectorAll('[data-place-overview-prose-block]')]
         .find((el) => el.getBoundingClientRect().height > 40);
-      return (block?.innerText || '').replace(/\s+/g, ' ').trim();
+      return {
+        text: (block?.innerText || '').replace(/\s+/g, ' ').trim(),
+        height: block ? Math.round(block.getBoundingClientRect().height) : 0,
+      };
     });
-    if (text.length > 40 && text === last) {
+    const key = `${snap.height}|${snap.text}`;
+    if (snap.text.length > 40 && key === last) {
       stable += 1;
-      if (stable >= 3) break;
+      if (stable >= 4) break;
     } else {
       stable = 0;
-      last = text;
+      last = key;
     }
     await page.waitForTimeout(400);
   }

@@ -56,6 +56,14 @@ test('overview paragraph keeps the vertical menu; body gutter and tab-row ••
   assert.match(toolbar, /aria-label=\{t\('place\.floatingToolbar\.more'\)\}/);
   assert.match(toolbar, /h-11 w-11/);
   assert.doesNotMatch(toolbar, /header-tabs/);
+  assert.match(toolbar, /bg-black\/55 backdrop-blur-sm/);
+  assert.match(toolbar, /floatingOverContent \? FLOATING_OPAQUE_BTN_BASE : GLOBE_MAP_BTN_BASE/);
+  assert.match(toolbar, /bg-\[#05070a\]/);
+  assert.match(toolbar, /shadow-\[0_2px_6px_rgba\(0,0,0,0\.45\)\]/);
+  const locale = read('src/i18n/LocaleToggle.jsx');
+  assert.match(locale, /floatingOpaque/);
+  assert.match(locale, /bg-\[#05070a\]/);
+  assert.match(locale, /bg-black\/55 backdrop-blur-sm/);
 
   assert.match(nav, /whitespace-nowrap/);
   assert.doesNotMatch(nav, /headerFloatingToolbar/);
