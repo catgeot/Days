@@ -11,7 +11,6 @@ import {
 } from '../../lib/exploreMonthlyPicks';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
 import ExploreMonthlyPicksWithPicker from './ExploreMonthlyPicksWithPicker';
-import useExploreMonthlyPickHangulFont from './useExploreMonthlyPickHangulFont.js';
 
 const ExploreMonthlyPickRow = ({
   monthKey,
@@ -59,7 +58,6 @@ const ExploreMonthlyPickRow = ({
 };
 
 const ExploreMonthlyPicksDualRowSection = ({ onSelectSpot }) => {
-  useExploreMonthlyPickHangulFont();
   const { t, i18n } = useTranslation();
   const schedule = useMemo(() => getExploreMonthlyPickSchedule(), []);
 
