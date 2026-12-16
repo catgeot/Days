@@ -96,6 +96,11 @@ export const GATEO_ENV_FLAG_NAMES = {
    * Local/e2e: set `VITE_GATEO_PLACE_ONEPAGE=1` or rely on default off.
    */
   PLACE_ONEPAGE: 'VITE_GATEO_PLACE_ONEPAGE',
+  /**
+   * Explore typo line («가미코치로 찾으셨나요?») via one search_intent call.
+   * Default off. Set `VITE_GATEO_SEARCH_TYPO_SUGGEST=1` for preview/e2e.
+   */
+  SEARCH_TYPO_SUGGEST: 'VITE_GATEO_SEARCH_TYPO_SUGGEST',
 };
 
 /**
@@ -145,6 +150,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
   VITE_GATEO_FLOATING_TOOLBAR: () => import.meta.env.VITE_GATEO_FLOATING_TOOLBAR,
   VITE_GATEO_PLACE_ONEPAGE: () => import.meta.env.VITE_GATEO_PLACE_ONEPAGE,
+  VITE_GATEO_SEARCH_TYPO_SUGGEST: () => import.meta.env.VITE_GATEO_SEARCH_TYPO_SUGGEST,
 };
 
 /** @param {string} name */
@@ -573,6 +579,11 @@ export function isGateoFloatingToolbarEnabled() {
 /** Place onepage gallery home. Vercel production/preview default on; local/e2e off unless `=1`. */
 export function isGateoPlaceOnepageEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.PLACE_ONEPAGE);
+}
+
+/** Explore typo suggestion line. Default off. Only `VITE_GATEO_SEARCH_TYPO_SUGGEST=1` enables it. */
+export function isSearchTypoSuggestEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SEARCH_TYPO_SUGGEST);
 }
 
 /** Google Maps directions CTA on place surfaces. Default off. Env `'1'` or `?place_directions=1` enables. */

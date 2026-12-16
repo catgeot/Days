@@ -152,6 +152,48 @@ function resolveCardDesc(item, locationLine, locale = 'ko', t, isPopover = false
   return desc;
 }
 
+function typoLabel(place, language) {
+  const en = String(language || '').toLowerCase().startsWith('en');
+  if (en) return String(place?.name_en || place?.name || '').trim();
+  return String(place?.name || place?.name_en || '').trim();
+}
+
+export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
+  const { t, i18n } = useTranslation();
+  if (!hint || hint.status === 'skipped') return null;
+  if (hint.status === 'error') {
+    const key = hint.code === 'limit'
+      ? 'home.explore.searchTypoLimit'
+      : hint.code === 'invalid'
+        ? 'home.explore.searchTypoInvalid'
+        : 'home.explore.searchTypoFailed';
+    return (
+      <p
+        role="alert"
+        data-search-typo-error=""
+        className={`text-sm text-red-200 break-keep ${isPopover ? 'px-3 py-2.5' : 'px-4 py-3'}`}
+      >
+        {t(key)}
+      </p>
+    );
+  }
+  const place = hint.status === 'place' ? hint.place : null;
+  const label = typoLabel(place, i18n.language);
+  if (!place || !label) return null;
+  return (
+    <SearchResultPressButton
+      pressPayload={place}
+      onPress={() => onSelect?.(place)}
+      data-search-typo-row=""
+      className={`w-full text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+        isPopover ? 'px-3 py-2.5' : 'px-4 py-3'
+      }`}
+    >
+      {t('home.explore.searchTypoDidYouMean', { name: label })}
+    </SearchResultPressButton>
+  );
+}
+
 function MooniAskRow({ query, isPopover, onAsk }) {
   const { t } = useTranslation();
   return (
@@ -366,6 +408,8 @@ export function SearchSuggestionList({
   query = '',
   onSelect,
   onAskMooni,
+  onTypoSelect,
+  typoHint = null,
   title,
   variant = 'panel',
 }) {
@@ -387,6 +431,13 @@ export function SearchSuggestionList({
   const mooniRow = showMooni ? (
     <MooniAskRow query={query.trim()} isPopover={isPopover} onAsk={onAskMooni} />
   ) : null;
+  const typoRow = (
+    <SearchTypoSuggestRow
+      hint={typoHint}
+      isPopover={isPopover}
+      onSelect={onTypoSelect || onSelect}
+    />
+  );
 
   return (
     <div className={shellClass}>
@@ -416,6 +467,12 @@ export function SearchSuggestionList({
           compact={isPopover}
           showPrompt={false}
         />
+      ) : null}
+
+      {typoHint && typoHint.status !== 'skipped' ? (
+        <div className={!homonymChoice ? 'border-b border-white/10' : ''}>
+          {typoRow}
+        </div>
       ) : null}
 
       {showMooni ? (

@@ -15,6 +15,7 @@ import SpotThumbnailCard from './SearchDiscovery/SpotThumbnailCard';
 import CurationSection from './SearchDiscovery/CurationSection';
 import SearchSuggestionList, {
   SearchDisambiguationCards,
+  SearchTypoSuggestRow,
 } from './SearchDiscovery/SearchSuggestionList';
 import SearchResultPressButton from './SearchDiscovery/SearchResultPressButton.jsx';
 import TripLinkModal from '../../../components/PlaceCard/modals/TripLinkModal';
@@ -36,6 +37,8 @@ import {
 } from '../lib/exploreRecentHistory';
 import { buildLocalSearchSuggestions } from '../lib/searchSuggestions';
 import { runExploreHybridSuggestUpdate } from '../lib/exploreHybridSuggestUpdate';
+import { scheduleSearchTypoSuggest, suggestionsNeedTypoSuggest } from '../lib/searchTypoSuggest.js';
+import { isSearchTypoSuggestEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { hasUsableVisitedCoords } from '../lib/visitedPlaceSearch';
 import { isSearchDisambiguation } from '../lib/cityAttractionHubs';
 import {
@@ -117,6 +120,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const [disambiguation, setDisambiguation] = useState(null);
   const [searchSubmitError, setSearchSubmitError] = useState(null);
   const [searchNoResultQuery, setSearchNoResultQuery] = useState(null);
+  const [typoHint, setTypoHint] = useState(null);
   const [aiLimitLinks, setAiLimitLinks] = useState([]);
 
   const searchBarRowRefPc = useRef(null);
@@ -341,6 +345,25 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     return () => clearTimeout(timer);
   }, [isOpen, query, i18n.language]);
 
+  useEffect(() => {
+    if (!isOpen || !isSearchTypoSuggestEnabled()) return undefined;
+    const q = query.trim();
+    if (!q || suggestionsLoading) return undefined;
+    if (searchNoResultQuery && searchNoResultQuery === q) return undefined;
+    if (!suggestionsNeedTypoSuggest(q, hybridSuggestions)) {
+      setTypoHint(null);
+      return undefined;
+    }
+    return scheduleSearchTypoSuggest(q, (result) => {
+      if (suggestQueryRef.current !== q) return;
+      if (!result || result.status === 'skipped') {
+        setTypoHint(null);
+        return;
+      }
+      setTypoHint(result);
+    });
+  }, [isOpen, query, hybridSuggestions, suggestionsLoading, searchNoResultQuery]);
+
   /** 선택 카드·Enter 검색 후 키보드가 남아 리스트를 가리지 않게 */
   useEffect(() => {
     if (!hasChoiceCards) return undefined;
@@ -529,6 +552,8 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         setSearchSubmitError(null);
         setDisambiguation(null);
         setSearchNoResultQuery(finalQuery);
+        const hint = result.typoSuggest;
+        setTypoHint(hint && hint.status && hint.status !== 'skipped' ? hint : null);
         setIsSearchHistoryOpen(false);
         dismissSearchKeyboard();
         return;
@@ -879,12 +904,20 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             {t('home.explore.searchNoResults', { query: searchNoResultQuery })}
           </p>
           <p className="text-sm leading-relaxed text-gray-400">{t('home.explore.searchNoResultsTips')}</p>
+          <SearchTypoSuggestRow
+            hint={typoHint}
+            onSelect={(place) => {
+              setIsSearchHistoryOpen(false);
+              handleSuggestionSelect(place);
+            }}
+          />
           <button
             type="button"
             data-explore-no-results-browse
             onClick={() => {
               setQuery('');
               setSearchNoResultQuery(null);
+              setTypoHint(null);
               setDisambiguation(null);
               setSearchSubmitError(null);
               setHybridSuggestions([]);
@@ -1120,6 +1153,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 setDisambiguation(null);
                 setSearchSubmitError(null);
                 setSearchNoResultQuery(null);
+                setTypoHint(null);
                 setActiveQuickSection(null);
                 // 타이핑 중에는 드롭다운에 제안 리스트를 유지
                 setIsSearchHistoryOpen(true);
@@ -1137,6 +1171,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   setDisambiguation(null);
                   setSearchSubmitError(null);
                   setSearchNoResultQuery(null);
+                  setTypoHint(null);
                   setAiLimitLinks([]);
                   setHybridSuggestions([]);
                   inputRef.current?.focus();
@@ -1474,6 +1509,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 query={query}
                 items={hybridSuggestions}
                 loading={suggestionsLoading}
+                typoHint={typoHint}
+                onTypoSelect={(place) => {
+                  setIsSearchHistoryOpen(false);
+                  handleSuggestionSelect(place);
+                }}
                 onSelect={(item, opts) => {
                   setIsSearchHistoryOpen(false);
                   handleSuggestionSelect(item, opts);
