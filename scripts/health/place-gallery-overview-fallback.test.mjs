@@ -733,8 +733,13 @@ test('mobile MOONi overview stays expanded with floating-toolbar right inset; de
   assert.doesNotMatch(mobile, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(mobile, /line-clamp-3/);
   assert.doesNotMatch(mobile, /data-place-gallery-overview-toggle/);
-  assert.match(mobile, /max-lg:pr-14/);
+  assert.match(mobile, /placeGalleryMobileToolbarInsetClass/);
   assert.match(mobile, /data-overview-toolbar-inset/);
+  const chrome = readFileSync(
+    join(root, 'src/components/PlaceCard/common/placeGalleryRowChrome.js'),
+    'utf8',
+  );
+  assert.match(chrome, /max-lg:pr-14/);
   assert.doesNotMatch(mobile, /max-lg:min-h-\[15\.25rem\]/);
   assert.doesNotMatch(desktopScroll, /PlaceGalleryOverviewClamp/);
   assert.doesNotMatch(desktopScroll, /line-clamp-3/);

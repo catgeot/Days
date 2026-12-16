@@ -150,7 +150,10 @@ export default function PlaceScenicGateway({
     });
 
     return (
-      <div className={`animate-fade-in ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}>
+      <div
+        data-testid="place-scenic-gateway"
+        className={`animate-fade-in ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
+      >
         <div className={shellClass}>
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
@@ -212,7 +215,10 @@ export default function PlaceScenicGateway({
   }
 
   return (
-    <div className={`animate-fade-in ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}>
+    <div
+      data-testid="place-scenic-gateway"
+      className={`animate-fade-in ${placeGalleryMobileToolbarInsetClass()} ${className}`.trim()}
+    >
       <Link
         to={scenicInfo.deepPath}
         state={returnPath ? { returnTo: returnPath } : undefined}

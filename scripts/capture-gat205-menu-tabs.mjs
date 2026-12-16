@@ -94,6 +94,7 @@ await mkdir(OUT_DIR, { recursive: true });
 
 const manifest = { label: LABEL, baseURL: BASE_URL, shots: [] };
 
+manifest.shots.push(...(await galleryStates(browser, 'gongsanseong', 390, 'gongsanseong')));
 manifest.shots.push(...(await galleryStates(browser, 'gyeongpo-beach', 390, 'gyeongpo-beach')));
 manifest.shots.push(...(await galleryStates(browser, 'chuncheon', 390, 'chuncheon')));
 manifest.shots.push(...(await galleryStates(browser, 'chuncheon', 1280, 'chuncheon')));

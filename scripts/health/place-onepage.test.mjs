@@ -141,9 +141,13 @@ test('booking core mounts in one column and the shortcut replaces the planner bu
   const mobile = read('src/components/PlaceCard/common/PlaceOnepageGalleryMobile.jsx');
   assert.doesNotMatch(mobile, /place-onepage-hero/);
   assert.doesNotMatch(mobile, /<PlaceMoreFold/);
+  const scenicIdx = mobile.indexOf('<PlaceScenicGateway');
+  const factsIdx = mobile.indexOf('<PlaceGalleryFactsAndStories');
+  assert.ok(scenicIdx >= 0 && factsIdx > scenicIdx, 'scenic gateway sits above local info on onepage mobile');
   const overview = read('src/components/PlaceCard/views/PlaceGalleryMobileOverviewCard.jsx');
-  assert.match(overview, /max-lg:pr-14/);
-  assert.match(overview, /isGateoFloatingToolbarEnabled/);
+  const chrome = read('src/components/PlaceCard/common/placeGalleryRowChrome.js');
+  assert.match(overview, /placeGalleryMobileToolbarInsetClass/);
+  assert.match(chrome, /max-lg:pr-14/);
   const panel = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');
   assert.match(panel, /data-place-header-secondary-tabs/);
   assert.match(panel, /onepageEnabled \? 'flex' : 'hidden lg:flex'/);

@@ -86,6 +86,32 @@ async function openGallery(page, slug, lang = 'ko') {
 }
 
 test.describe('GAT-205 menu · tabs', () => {
+  test('390 gongsanseong — scenic gateway visible without 더 보기 fold', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/gongsanseong?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('place-more-fold')).toHaveCount(0);
+    const scenic = page.locator('[data-place-gallery-scroll] [data-testid="place-scenic-gateway"]').first();
+    await expect(scenic).toBeVisible({ timeout: 30_000 });
+    await expect(scenic.getByText(/공산성/)).toBeVisible();
+    await expect(scenic.getByText(/상세 해설/)).toBeVisible();
+    const inView = await scenic.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= 0 && rect.top < window.innerHeight && rect.height > 0;
+    });
+    expect(inView).toBe(true);
+  });
+
+  test('390 gyeongpo-beach — scenic gateway visible without 더 보기 fold', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/gyeongpo-beach?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('place-more-fold')).toHaveCount(0);
+    await expect(
+      page.locator('[data-place-gallery-scroll] [data-testid="place-scenic-gateway"]').first(),
+    ).toBeVisible({ timeout: 30_000 });
+  });
+
   test('390 gyeongpo-beach — gallery body copy clears toolbar folded and expanded', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/place/gyeongpo-beach?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });

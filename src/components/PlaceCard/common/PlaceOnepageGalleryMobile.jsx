@@ -47,6 +47,11 @@ function PlaceOnepageGalleryMobileBody({
           {overview}
         </div>
       ) : null}
+      <PlaceScenicGateway
+        location={location}
+        variant="dark"
+        className={`mb-4 ${mobileLandscapeChromeHidden}`}
+      />
       <PlaceGalleryFactsAndStories
         location={location}
         onOpenPlanner={() => openPlacePlanner(location, setMediaMode)}
@@ -66,7 +71,6 @@ function PlaceOnepageGalleryMobileBody({
         />
       ) : null}
       {mountBooking ? <PlaceBookingCore location={location} setMediaMode={setMediaMode} /> : null}
-      <PlaceScenicGateway location={location} variant="dark" />
       <PlaceCrossLinksSection location={location} variant="dark" />
       {typeof photoGrid === 'function' ? photoGrid(photoGridReady) : null}
     </>
