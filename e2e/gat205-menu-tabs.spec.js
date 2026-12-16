@@ -33,6 +33,9 @@ async function expectHomeHintDoesNotOverlapChrome(page) {
       '[data-place-core-tabs-row] button',
       '[data-place-core-tabs-row] a',
       '[data-testid="place-floating-toolbar"]',
+      '[data-place-gallery-overview-lead]',
+      '[data-place-gallery-mobile-overview] p',
+      '[data-place-overview-scroll] p',
     ];
     for (const sel of selectors) {
       for (const el of document.querySelectorAll(sel)) {
@@ -290,19 +293,29 @@ test.describe('GAT-205 menu · tabs', () => {
     expect(layout.tabsStartLeftOfActionCluster).toBe(true);
   });
 
-  test('390 — home hint bubble does not overlap header chrome or tabs', async ({ page }) => {
+  test('390 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({
+    page,
+  }) => {
     await seedHomeHintFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/place/gongsanseong?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await expect(page.locator('[data-place-gallery-scroll]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[data-place-gallery-overview-lead]').first()).toBeVisible({
+      timeout: 60_000,
+    });
     await expectHomeHintDoesNotOverlapChrome(page);
   });
 
-  test('1280 — home hint bubble does not overlap header chrome or tabs', async ({ page }) => {
+  test('1280 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({
+    page,
+  }) => {
     await seedHomeHintFresh(page);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/place/chuncheon?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page.locator('[data-place-overview-scroll] p, [data-place-gallery-overview-lead]').first(),
+    ).toBeVisible({ timeout: 60_000 });
     await expectHomeHintDoesNotOverlapChrome(page);
   });
 });

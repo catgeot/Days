@@ -96,7 +96,30 @@ export function measureFloatingToolbarMobileTop(mediaMode = 'GALLERY', opts = {}
  * @param {number} toolbarHeightPx
  */
 const HOME_HINT_GAP_PX = 8;
+const HOME_HINT_MOBILE_PAD_BELOW_PX = 10;
 const HOME_HINT_MAX_TOP_PX = 420;
+export const HOME_HINT_DESKTOP_MIN_WIDTH_PX = 1024;
+
+export function usesMobileHomeHintLayout() {
+  return typeof window !== 'undefined' && window.innerWidth < HOME_HINT_DESKTOP_MIN_WIDTH_PX;
+}
+
+function collectHomeHintProtectedElements() {
+  const protectedSelectors = [
+    '[data-place-chrome-hit] button',
+    '[data-testid="place-header-bookmark"] button',
+    '[data-testid="place-header-bookmark-desktop"] button',
+    '[data-testid="place-header-chrome-actions"] button',
+    '[data-testid="place-header-chrome-actions"] a',
+    '[data-place-core-tabs-row] button',
+    '[data-place-core-tabs-row] a',
+    '[data-testid="place-floating-toolbar"]',
+    '[data-place-gallery-overview-lead]',
+    '[data-place-gallery-mobile-overview] p',
+    '[data-place-overview-scroll] p',
+  ];
+  return protectedSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]);
+}
 
 function rectsOverlap2d(a, b, pad = 0) {
   return (
@@ -107,64 +130,78 @@ function rectsOverlap2d(a, b, pad = 0) {
   );
 }
 
+function measureHomeHintBox(left, top, height, width) {
+  return { left, top, right: left + width, bottom: top + height, width, height };
+}
+
+function findNonOverlappingHomeHintTop(left, startTop, height, width) {
+  let candidate = startTop;
+  while (candidate < HOME_HINT_MAX_TOP_PX) {
+    const hint = measureHomeHintBox(left, candidate, height, width);
+    const overlaps = collectHomeHintProtectedElements().some((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      return rectsOverlap2d(hint, r, 1);
+    });
+    if (!overlaps) return candidate;
+    candidate += 4;
+  }
+  return candidate;
+}
+
 /**
- * 홈 안내 말풍선 — 헤더·탭·플로팅 툴바와 겹치지 않게 뒤로 버튼 아래 왼쪽에 배치.
+ * 1280+: 뒤로 버튼 아래(기존). 390: 헤더 탭 아래 + 갤러리 scroll padding으로 본문 밀기.
  */
 export function measureFloatingToolbarHomeHintPosition() {
   if (typeof document === 'undefined') {
-    return { top: 64, left: 12 };
+    return { top: 64, left: 12, galleryScrollPaddingPx: 0 };
   }
-  const chrome = document.querySelector('[data-place-chrome-hit]');
-  const backBtn = chrome?.querySelector('button');
-  let left = 12;
-  let top = 64;
-  if (backBtn) {
-    const back = backBtn.getBoundingClientRect();
-    left = Math.max(8, Math.round(back.left));
-    top = Math.round(back.bottom + HOME_HINT_GAP_PX);
-  }
-
-  const protectedSelectors = [
-    '[data-place-chrome-hit] button',
-    '[data-testid="place-header-bookmark"] button',
-    '[data-testid="place-header-bookmark-desktop"] button',
-    '[data-testid="place-header-chrome-actions"] button',
-    '[data-testid="place-header-chrome-actions"] a',
-    '[data-place-core-tabs-row] button',
-    '[data-place-core-tabs-row] a',
-    '[data-testid="place-floating-toolbar"]',
-  ];
-
-  const protectedEls = () =>
-    protectedSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]);
-
   const measured = document.querySelector('[data-testid="place-floating-toolbar-home-hint"]');
   const measuredRect = measured?.getBoundingClientRect?.();
   const height = measuredRect?.height > 0 ? measuredRect.height : 44;
+  let left = 12;
+  let startTop = 64;
+
+  if (usesMobileHomeHintLayout()) {
+    const headerTabs = document.querySelector('[data-place-header-secondary-tabs]');
+    if (headerTabs) {
+      const tabs = headerTabs.getBoundingClientRect();
+      left = Math.max(8, Math.round(tabs.left));
+      startTop = Math.round(tabs.bottom + HOME_HINT_GAP_PX);
+    }
+  } else {
+    const chrome = document.querySelector('[data-place-chrome-hit]');
+    const backBtn = chrome?.querySelector('button');
+    if (backBtn) {
+      const back = backBtn.getBoundingClientRect();
+      left = Math.max(8, Math.round(back.left));
+      startTop = Math.round(back.bottom + HOME_HINT_GAP_PX);
+    }
+  }
+
   const width =
     measuredRect?.width > 0
       ? measuredRect.width
       : Math.min(224, Math.max(160, window.innerWidth - left - 72));
 
-  let candidate = top;
-  while (candidate < HOME_HINT_MAX_TOP_PX) {
-    const hint = {
-      left,
-      top: candidate,
-      right: left + width,
-      bottom: candidate + height,
-    };
-    const overlaps = protectedEls().some((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) return false;
-      return rectsOverlap2d(hint, r, 1);
-    });
-    if (!overlaps) {
-      return { top: candidate, left };
-    }
-    candidate += 4;
+  const top = findNonOverlappingHomeHintTop(left, startTop, height, width);
+  const galleryScrollPaddingPx =
+    usesMobileHomeHintLayout() ? height + HOME_HINT_MOBILE_PAD_BELOW_PX : 0;
+
+  return { top, left, galleryScrollPaddingPx };
+}
+
+export function applyFloatingToolbarHomeHintGalleryPadding(paddingPx) {
+  if (typeof document === 'undefined') return;
+  const scroll = document.querySelector('[data-place-gallery-scroll]');
+  if (!scroll) return;
+  if (paddingPx > 0) {
+    scroll.style.paddingTop = `${paddingPx}px`;
+    scroll.dataset.placeHomeHintPad = '1';
+  } else if (scroll.dataset.placeHomeHintPad) {
+    scroll.style.paddingTop = '';
+    delete scroll.dataset.placeHomeHintPad;
   }
-  return { top: candidate, left };
 }
 
 export function clampFloatingToolbarTopForYoutube(baseTopPx, toolbarHeightPx) {

@@ -14,6 +14,7 @@ import { distanceKmToPlace, formatPlaceDistanceKm } from '../../../utils/placeDi
 import {
   floatingToolbarMobileChromeSelector,
   floatingToolbarScrollSelector,
+  applyFloatingToolbarHomeHintGalleryPadding,
   clampFloatingToolbarTopForYoutube,
   measureFloatingToolbarHomeHintPosition,
   measureFloatingToolbarMobileTop,
@@ -164,22 +165,33 @@ export default function PlaceFloatingToolbar({
   }, [mediaMode, placeId, pageType, applyFoldForScrollTop]);
 
   const updateHomeHintPosition = useCallback(() => {
-    if (!homeHint) return;
-    setHomeHintPos(measureFloatingToolbarHomeHintPosition());
+    if (!homeHint) {
+      applyFloatingToolbarHomeHintGalleryPadding(0);
+      return;
+    }
+    const pos = measureFloatingToolbarHomeHintPosition();
+    setHomeHintPos({ top: pos.top, left: pos.left });
+    applyFloatingToolbarHomeHintGalleryPadding(pos.galleryScrollPaddingPx);
   }, [homeHint]);
 
   useLayoutEffect(() => {
-    if (!homeHint) return undefined;
+    if (!homeHint) {
+      applyFloatingToolbarHomeHintGalleryPadding(0);
+      return undefined;
+    }
     updateHomeHintPosition();
     const chrome = document.querySelector('[data-place-chrome-hit]');
     const tabs = document.querySelector('[data-place-header-secondary-tabs]');
+    const gallery = document.querySelector('[data-place-gallery-scroll]');
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHomeHintPosition) : null;
     if (ro && chrome) ro.observe(chrome);
     if (ro && tabs) ro.observe(tabs);
+    if (ro && gallery) ro.observe(gallery);
     window.addEventListener('resize', updateHomeHintPosition);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', updateHomeHintPosition);
+      applyFloatingToolbarHomeHintGalleryPadding(0);
     };
   }, [homeHint, updateHomeHintPosition, layoutEpoch, mobileTopPx]);
 
