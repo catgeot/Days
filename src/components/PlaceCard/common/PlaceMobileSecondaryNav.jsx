@@ -34,7 +34,6 @@ const PlaceMobileSecondaryNav = ({
   placeSlug = '',
   showWorldEventsTab = false,
   coreTabsHeader = false,
-  headerFloatingToolbar = null,
 }) => {
   const { t } = useTranslation();
   const galleryHref = placeSlug ? `/place/${placeSlug}` : '';
@@ -95,9 +94,9 @@ const PlaceMobileSecondaryNav = ({
   const pillClass = (active) =>
     `${
       compactPill
-        ? 'min-h-11 min-w-0 max-w-[32%] px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:px-1.5'
+        ? 'min-h-11 px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:px-1.5'
         : 'px-3 py-1.5 gap-1.5 text-xs'
-    } rounded-full transition-all duration-300 flex items-center font-bold group shrink active:scale-95 ${
+    } rounded-full transition-all duration-300 flex items-center font-bold group shrink-0 active:scale-95 ${
       active ? activePill : inactivePill
     }`;
   const iconSize = compactPill ? 14 : 16;
@@ -123,7 +122,7 @@ const PlaceMobileSecondaryNav = ({
           size={iconSize}
           className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
         />
-        <span className="min-w-0 truncate">{t('place.nav.reviews')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.reviews')}</span>
       </Link>
     ) : (
       <button
@@ -137,7 +136,7 @@ const PlaceMobileSecondaryNav = ({
           size={iconSize}
           className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-purple-600' : 'text-purple-400'}`}
         />
-        <span className="min-w-0 truncate">{t('place.nav.reviews')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.reviews')}</span>
       </button>
     );
 
@@ -155,9 +154,7 @@ const PlaceMobileSecondaryNav = ({
       ref={worldEventsNavFlagOn ? scrollRowRef : undefined}
       data-place-core-tabs-row=""
       className={`items-center ${rowJustifyClass} ${
-        compactPill
-          ? `gap-1 max-lg:gap-0.5 flex-nowrap ${headerFloatingToolbar ? 'overflow-hidden' : 'overflow-visible'}`
-          : 'gap-2 overflow-x-auto no-scrollbar overscroll-contain touch-pan-x'
+        compactPill ? 'gap-1 max-lg:gap-0.5 flex-nowrap overflow-visible' : 'gap-2 overflow-x-auto no-scrollbar overscroll-contain touch-pan-x'
       } w-full min-w-0 pb-0.5 px-2 flex ${
         isLightScrollChrome
           ? 'bg-transparent border-0'
@@ -177,7 +174,7 @@ const PlaceMobileSecondaryNav = ({
           size={iconSize}
           className={`shrink-0 group-hover:scale-110 transition-transform ${isLightScrollChrome ? 'text-emerald-600' : 'text-emerald-400'}`}
         />
-        <span className="min-w-0 truncate">{t('place.nav.travelSketch')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.travelSketch')}</span>
       </button>
       <button
         ref={worldEventsNavFlagOn ? videoTabRef : undefined}
@@ -191,7 +188,7 @@ const PlaceMobileSecondaryNav = ({
           fill="currentColor"
           className="shrink-0 text-red-500 group-hover:scale-110 transition-transform"
         />
-        <span className="min-w-0 truncate">{t('place.nav.youtube')}</span>
+        <span className="whitespace-nowrap">{t('place.nav.youtube')}</span>
       </button>
       {showWorldEventsTab ? (
         <button
@@ -217,7 +214,6 @@ const PlaceMobileSecondaryNav = ({
         </button>
       ) : null}
       {reviewsNav}
-      {headerFloatingToolbar}
     </div>
   );
 };

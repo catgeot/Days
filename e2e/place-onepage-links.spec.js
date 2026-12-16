@@ -70,7 +70,9 @@ async function assertOverviewClearsToolbar(page) {
     const prose = document.querySelectorAll(
       '[data-place-gallery-mobile-overview] p, [data-place-overview-scroll] p',
     );
-    const controls = [...document.querySelectorAll('[data-testid="place-floating-more"]')].filter((el) => {
+    const controls = [...document.querySelectorAll(
+      '[data-testid="place-floating-share"], [data-testid="place-floating-logbook"], [data-testid="place-floating-locate"], [data-testid="place-floating-home"], [data-testid="place-floating-locale"], [data-testid="place-floating-more"]',
+    )].filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     });

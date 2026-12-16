@@ -13,6 +13,8 @@ import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
+import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
+import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 
 export default function GalleryInfoOverviewScrollContent({
@@ -103,42 +105,52 @@ export default function GalleryInfoOverviewScrollContent({
 
   const restaurantPin = isExploreRestaurantItem(selectedPlace);
 
+  const menuSlotOn = isGateoFloatingToolbarEnabled();
+
   return (
     <div className="animate-fade-in space-y-5">
-      <PlaceMonthlyReasonBox location={selectedPlace} />
       {restaurantPin ? <PlaceRestaurantMapOutbound location={selectedPlace} /> : null}
-      <div className="space-y-4">
-        <PlaceGalleryLocaleNoticeChips
-          showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
-          showKoreanGuideNotice={showKoreanGuideNotice}
-        />
-        {(overviewQuery || curationOverview) && (
-          <div className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3.5 py-3.5">
-            {overviewQuery && (
-              <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-200/90 tracking-wide">
-                <Sparkles size={12} className="shrink-0 text-violet-300" aria-hidden />
-                <span className="min-w-0 line-clamp-2 break-keep">
-                  {t('place.overview.fromQuery', { query: overviewQuery })}
-                </span>
-              </p>
+      <div
+        data-place-overview-prose-block=""
+        className="rounded-2xl border border-white/10 bg-black/35 px-4 py-4 shadow-inner"
+      >
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1 space-y-4">
+            <PlaceMonthlyReasonBox location={selectedPlace} />
+            <PlaceGalleryLocaleNoticeChips
+              showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
+              showKoreanGuideNotice={showKoreanGuideNotice}
+            />
+            {(overviewQuery || curationOverview) && (
+              <div className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3.5 py-3.5">
+                {overviewQuery && (
+                  <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-200/90 tracking-wide">
+                    <Sparkles size={12} className="shrink-0 text-violet-300" aria-hidden />
+                    <span className="min-w-0 line-clamp-2 break-keep">
+                      {t('place.overview.fromQuery', { query: overviewQuery })}
+                    </span>
+                  </p>
+                )}
+                {curationOverview && (
+                  <PlaceOverviewProse text={curationOverview} variant="curation" />
+                )}
+              </div>
             )}
-            {curationOverview && (
-              <PlaceOverviewProse text={curationOverview} variant="curation" />
+            {(fixedOverview || !curationOverview) && (
+              <PlaceOverviewProse
+                text={fixedOverview}
+                variant="body"
+                fallback={t('place.fallback.infoUpdating')}
+              />
             )}
+            {isLg ? (
+              <div className="pb-0.5" data-place-gallery-desktop-directions="">
+                <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
+              </div>
+            ) : null}
           </div>
-        )}
-        {(fixedOverview || !curationOverview) && (
-          <PlaceOverviewProse
-            text={fixedOverview}
-            variant="body"
-            fallback={t('place.fallback.infoUpdating')}
-          />
-        )}
-        {isLg ? (
-          <div className="pb-0.5" data-place-gallery-desktop-directions="">
-            <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
-          </div>
-        ) : null}
+          {menuSlotOn ? <PlaceOverviewMenuSlot /> : null}
+        </div>
       </div>
 
       {hideOverviewRails || restaurantPin ? null : <PlaceScenicGateway location={selectedPlace} variant="dark" />}

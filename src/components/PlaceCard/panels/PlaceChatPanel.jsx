@@ -21,7 +21,6 @@ import { resolvePlaceHeaderLocality } from '../../../pages/Home/lib/placeHeaderL
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
-import PlaceFloatingToolbar from '../common/PlaceFloatingToolbar';
 import { dispatchPlaceScrollToTop } from '../common/placeScrollSurface';
 import { relatedPlacePathSuffix, relatedPlaceTabForMediaMode } from '../common/relatedPlaceTab';
 import { mobileLandscapeChromeHidden } from '../common/mobilePlaceHeaderInset';
@@ -450,19 +449,6 @@ const PlaceChatPanel = React.memo(({
              onOpenPackage={onOpenPackage}
              placeSlug={getPlaceUrlParam(location)}
              showWorldEventsTab={onepageEnabled ? false : showWorldEventsTab}
-             headerFloatingToolbar={
-               onepageEnabled && floatingToolbarOn && mediaMode !== 'PLANNER' ? (
-                 <PlaceFloatingToolbar
-                   dock="header-tabs"
-                   location={location}
-                   placeId={placeSlugKey}
-                   pageType="place"
-                   mediaMode={mediaMode}
-                   onGoHome={handleGoHomeClick}
-                   isMooniChatOpen={isMooniChatOpen}
-                 />
-               ) : null
-             }
            />
          </div>
       </div>
