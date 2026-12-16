@@ -2,6 +2,11 @@
 
 export const FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX = 48;
 
+export const FLOATING_TOOLBAR_BTN_PX = 44;
+
+const FLOATING_TOOLBAR_FAB_EDGE_INSET_PX = 8;
+const FLOATING_TOOLBAR_FAB_AFTER_TAB_GAP_PX = 6;
+
 /** 개요 단락 안 세로 메뉴(버튼 5 × 44px + gap)가 들어가는 최소 칸 높이. */
 export const OVERVIEW_MENU_SLOT_MIN_PX = 248;
 
@@ -26,6 +31,61 @@ export function findVisibleOverviewMenuSlot() {
 }
 
 /** 1280 왼쪽 개요 스크롤이 보이면 그 루트, 아니면 갤러리 스크롤. */
+/**
+ * Gallery scroll — collapsed red … FAB beside the header core tab chips (right end, same row).
+ * @param {{ menuSlot?: Element | null }} [opts]
+ */
+export function measureFloatingToolbarGalleryFabAnchor(opts = {}) {
+  if (typeof document === 'undefined') {
+    return { top: 64, left: FLOATING_TOOLBAR_FAB_EDGE_INSET_PX };
+  }
+  const btn = FLOATING_TOOLBAR_BTN_PX;
+  const tabRow = document.querySelector('[data-place-core-tabs-row]');
+  const headerTabs = document.querySelector('[data-place-header-secondary-tabs]');
+  const tabRowRect = tabRow?.getBoundingClientRect();
+  const headerRect = headerTabs?.getBoundingClientRect();
+  const rowVisible = tabRowRect && tabRowRect.width >= 40 && tabRowRect.height >= 16;
+
+  if (rowVisible) {
+    const top = Math.round(tabRowRect.top + (tabRowRect.height - btn) / 2);
+    const containerRight =
+      headerRect && headerRect.width >= 40 ? headerRect.right : tabRowRect.right;
+    const containerLeft =
+      headerRect && headerRect.width >= 40 ? headerRect.left : tabRowRect.left;
+    let left = Math.round(containerRight - btn - FLOATING_TOOLBAR_FAB_EDGE_INSET_PX);
+    const tabButtons = tabRow
+      ? [...tabRow.querySelectorAll('button, a')].filter((el) => {
+          if (el.closest('[data-testid="place-floating-toolbar"]')) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        })
+      : [];
+    const lastTab = tabButtons[tabButtons.length - 1];
+    if (lastTab) {
+      const minLeft = Math.round(
+        lastTab.getBoundingClientRect().right + FLOATING_TOOLBAR_FAB_AFTER_TAB_GAP_PX,
+      );
+      left = Math.max(left, minLeft);
+    }
+    const viewportW = typeof window !== 'undefined' ? window.innerWidth : containerRight;
+    const maxLeft = Math.round(viewportW - btn - FLOATING_TOOLBAR_FAB_EDGE_INSET_PX);
+    left = Math.min(left, maxLeft);
+    left = Math.max(FLOATING_TOOLBAR_FAB_EDGE_INSET_PX, containerLeft + FLOATING_TOOLBAR_FAB_EDGE_INSET_PX, left);
+    return { top: Math.max(8, top), left };
+  }
+
+  const menuSlot = opts.menuSlot ?? null;
+  if (menuSlot) {
+    const rect = menuSlot.getBoundingClientRect();
+    const tabsBottom = headerRect?.bottom ?? 64;
+    return {
+      top: Math.round(Math.max(8, tabsBottom + FLOATING_TOOLBAR_FAB_EDGE_INSET_PX)),
+      left: Math.round(rect.left),
+    };
+  }
+  return { top: 64, left: FLOATING_TOOLBAR_FAB_EDGE_INSET_PX };
+}
+
 export function findGalleryMenuScrollRoot() {
   if (typeof document === 'undefined') return null;
   const overview = document.querySelector('[data-place-overview-scroll]');

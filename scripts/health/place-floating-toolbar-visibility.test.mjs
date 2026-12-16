@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   floatingToolbarScrollSelector,
+  measureFloatingToolbarGalleryFabAnchor,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
 } from '../../src/components/PlaceCard/common/placeFloatingToolbarScroll.js';
@@ -33,6 +34,12 @@ test('measureFloatingToolbarMobileTop returns a number without DOM', () => {
   assert.equal(typeof measureFloatingToolbarMobileTop(), 'number');
 });
 
+test('measureFloatingToolbarGalleryFabAnchor returns fallback without DOM', () => {
+  const anchor = measureFloatingToolbarGalleryFabAnchor();
+  assert.equal(typeof anchor.top, 'number');
+  assert.equal(typeof anchor.left, 'number');
+});
+
 test('PlaceFloatingToolbar docks in the overview slot, then a FAB, and keeps top dock off gallery', () => {
   const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
   assert.match(toolbar, /data-floating-dock=\{inOverviewSlot \? 'overview' : galleryAnchor \? 'fab' : 'top'\}/);
@@ -42,6 +49,7 @@ test('PlaceFloatingToolbar docks in the overview slot, then a FAB, and keeps top
   assert.match(toolbar, /measureFloatingToolbarMobileTop\(mediaMode/);
   assert.doesNotMatch(toolbar, /useState\(64\)/);
   assert.match(toolbar, /findVisibleOverviewMenuSlot/);
+  assert.match(toolbar, /measureFloatingToolbarGalleryFabAnchor/);
   assert.match(toolbar, /h-11 w-11/);
 });
 
