@@ -36,6 +36,7 @@ import {
   resolveHomeWatchReelsPoster,
   shouldHideHomeWatchCard,
   syncHomeWatchGlobeLift,
+  syncHomeMapboxMobileCtrlInset,
 } from '../lib/homeWatchCardModel.js';
 import MonthlyPhotoFrame from './MonthlyPhotoFrame.jsx';
 import { markHomeMonthlyPlaceNavigation } from '../lib/homeSummaryRestore.js';
@@ -431,12 +432,16 @@ const HomeWatchCard = ({
   }, [introArrivalSlug, shown, slots, scrollerEl]);
 
   useLayoutEffect(() => {
-    const apply = () => syncHomeWatchGlobeLift({ shown, viewportWidth: window.innerWidth });
+    const apply = () => {
+      syncHomeWatchGlobeLift({ shown, viewportWidth: window.innerWidth });
+      syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
+    };
     apply();
     window.addEventListener('resize', apply);
     return () => {
       window.removeEventListener('resize', apply);
       syncHomeWatchGlobeLift({ shown: false });
+      syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
     };
   }, [shown]);
 
@@ -449,6 +454,7 @@ const HomeWatchCard = ({
         card.style.bottom = '';
         delete card.dataset.monthlyPlaced;
       }
+      syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
       return undefined;
     }
     let frame = 0;
@@ -487,6 +493,7 @@ const HomeWatchCard = ({
         }
       }
       card.dataset.monthlyPlaced = '1';
+      syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
     };
     const schedule = () => {
       if (frame) return;
@@ -565,6 +572,12 @@ const HomeWatchCard = ({
     dismissHomeWatchCard();
     setDismissed(true);
     trackEvent('home_watch_card_dismiss', homeWatchDismissParams());
+    window.requestAnimationFrame(() => {
+      syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
+      window.setTimeout(() => {
+        syncHomeMapboxMobileCtrlInset({ viewportWidth: window.innerWidth });
+      }, 400);
+    });
   };
 
   return (

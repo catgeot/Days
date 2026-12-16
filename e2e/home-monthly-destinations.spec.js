@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { homeMonthlyEntryLink } from './home-monthly-entry.js';
 import { test, expect } from './fixtures.js';
 import { expectHomeMonthlyPhotoFrame } from './home-monthly-frame.js';
+import { assertHomeMapboxFooterGeometry } from './home-mapbox-footer-geometry.js';
 
 const NOVEMBER_AT = '2026-11-25T03:00:00.000Z';
 
@@ -96,14 +97,10 @@ test.describe('home monthly destinations', () => {
     await expect(entry).toHaveText('11월 여행지');
 
     await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
-    await expect(page.locator('.mapboxgl-ctrl-logo')).toBeVisible({ timeout: 20_000 });
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(9000);
     await expect(page.getByTestId('mooni-fab-open')).toBeVisible();
-    if (width < 1280) {
-      const about = await visibleBox(page, 'home-about-row');
-      const logo = await box(page.locator('.mapboxgl-ctrl-logo'));
-      expect(about, 'about row').toBeTruthy();
-      expect(about.bottom).toBeLessThanOrEqual(logo.top + 1);
-    }
+    await assertHomeMapboxFooterGeometry(page, { width });
 
     fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
     if (project === 'chromium-home-monthly-390') {

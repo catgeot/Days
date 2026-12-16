@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.js';
 import { homeMonthlyEntryLink } from './home-monthly-entry.js';
+import { assertHomeMapboxFooterGeometry } from './home-mapbox-footer-geometry.js';
 
 const DECEMBER_AT = '2026-12-02T03:00:00.000Z';
 
@@ -14,7 +15,8 @@ async function openHomeMonthlyEntry(page, path = '/?home_monthly_switch=1', time
   });
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.mapboxgl-canvas')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('.mapboxgl-ctrl-logo')).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForTimeout(9000);
 }
 
 async function box(locator) {
@@ -50,12 +52,7 @@ test.describe('home monthly entry link (GAT-193)', () => {
       expect(Math.abs(entryBox.left - socialBox.left)).toBeLessThan(4);
     }
 
-    if (width < 1280) {
-      const logo = page.locator('.mapboxgl-ctrl-logo');
-      const logoBox = await box(logo);
-      const aboutBox = await box(about);
-      expect(aboutBox.bottom).toBeLessThanOrEqual(logoBox.top + 1);
-    }
+    await assertHomeMapboxFooterGeometry(page, { width });
   });
 
   test('entry opens explore monthly list', async ({ page }) => {
