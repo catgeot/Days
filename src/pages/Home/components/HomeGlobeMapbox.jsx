@@ -32,9 +32,14 @@ import {
 import {
   GLOBE_FACE_REGION_DEFAULT_ZOOM,
   GLOBE_FACE_REGION_FLY_MS,
-  GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP,
-  GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE,
+  GLOBE_FACE_REGION_NARROW_MAX_PX,
+  clampCountryFocusZoom,
+  nudgeGlobeCenterForChrome,
+  resolveCountryFocusFlyCamera,
   resolveFaceRegionCameraBounds,
+  resolveFaceRegionCameraPadding,
+  resolveNarrowCountryFramingBounds,
+  shouldResolveCountryFocusFlyCamera,
 } from '../lib/globeFaceRegions';
 import {
   clearRegionHighlight,
@@ -518,6 +523,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   const immerseActiveRef = useRef(false);
   /** @type {React.MutableRefObject<{ iso?: string, iso3166_2?: string, bbox?: number[], settleZoom?: number } | null>} */
   const focusedFaceRegionRef = useRef(null);
+  const countryRotatePinRef = useRef(false);
   /**
    * 항공 시네마 레이어가 한 번이라도 확인되면 latch.
    * 줌 중 setLayoutProperty 등으로 isStyleLoaded/getLayer가 순간 false여도
@@ -698,6 +704,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   const tryResumeAutoRotate = useCallback((map) => {
     if (!map || map._removed) return;
+    if (countryRotatePinRef.current) {
+      autoRotateRef.current = false;
+      return;
+    }
     const zoomOk = (live) => {
       const zoom = live.getZoom?.();
       return canResumeRotate(live)
@@ -2453,6 +2463,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
 
   const clearRegionFocus = useCallback(() => {
     focusedFaceRegionRef.current = null;
+    countryRotatePinRef.current = false;
     const map = mapRef.current?.getMap();
     if (map) clearRegionHighlight(map);
   }, []);
@@ -2489,10 +2500,12 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       width: container?.clientWidth ?? visualViewport?.width ?? window.innerWidth,
       height: container?.clientHeight ?? visualViewport?.height ?? window.innerHeight,
     };
-    const pad = isMobileDevice
-      ? GLOBE_FACE_REGION_CAMERA_PADDING_MOBILE
-      : GLOBE_FACE_REGION_CAMERA_PADDING_DESKTOP;
+    const pad = resolveFaceRegionCameraPadding(viewport);
     const isCountryFocusFly = Boolean(region.iso || region.iso3166_2);
+    const narrowCountryFly = isCountryFocusFly
+      && viewport.width > 0
+      && viewport.width <= GLOBE_FACE_REGION_NARROW_MAX_PX;
+    countryRotatePinRef.current = narrowCountryFly;
     const { bounds, maxZoom } = resolveFaceRegionCameraBounds(region, viewport, pad);
 
     let camera = null;
@@ -2529,6 +2542,59 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
         pitch: 0,
         bearing: 0,
       };
+    }
+
+    if (narrowCountryFly) {
+      const anchorLng = map.getCenter()?.lng;
+      const fittedZoom = Number(camera?.zoom);
+      const atCap = Number.isFinite(fittedZoom) && Number.isFinite(maxZoom) && fittedZoom >= maxZoom - 0.2;
+      const framing = !atCap ? resolveNarrowCountryFramingBounds(region) : null;
+      let framed = false;
+      if (framing) {
+        try {
+          const framingCam = map.cameraForBounds(
+            [
+              [framing[0], framing[1]],
+              [framing[2], framing[3]],
+            ],
+            { padding: pad, maxZoom: 5.6, pitch: 0, bearing: 0 },
+          );
+          const fittedFrameZoom = Number(framingCam?.zoom);
+          const rawCenter = Array.isArray(framingCam?.center)
+            ? { lng: Number(framingCam.center[0]), lat: Number(framingCam.center[1]) }
+            : { lng: Number(framingCam?.center?.lng), lat: Number(framingCam?.center?.lat) };
+          if (Number.isFinite(fittedFrameZoom) && Number.isFinite(rawCenter.lng) && Number.isFinite(rawCenter.lat)) {
+            const zoom = clampCountryFocusZoom(fittedFrameZoom);
+            // 맞춤 줌이 1 미만이면 중심을 더 밀지 않는다. 줌만 1로 올려 채움이 남게 한다.
+            const nudged = fittedFrameZoom < 1
+              ? { lng: rawCenter.lng, lat: rawCenter.lat }
+              : nudgeGlobeCenterForChrome(rawCenter.lng, rawCenter.lat, zoom, pad);
+            if ((map.getMinZoom?.() ?? 1) < 1) map.setMinZoom?.(1);
+            camera = {
+              center: [normalizeLngNear(Number(anchorLng) || 0, nudged.lng), nudged.lat],
+              zoom,
+              pitch: 0,
+              bearing: 0,
+            };
+            framed = true;
+          }
+        } catch {
+          framed = false;
+        }
+      }
+      if (!framed && shouldResolveCountryFocusFlyCamera(viewport.width)) {
+        camera = resolveCountryFocusFlyCamera({
+          camera,
+          bounds,
+          maxZoom,
+          padding: pad,
+          anchorLng,
+          viewport,
+        });
+        if (camera && Number.isFinite(Number(camera.zoom))) {
+          camera = { ...camera, zoom: clampCountryFocusZoom(camera.zoom) };
+        }
+      }
     }
 
     const settleZoom = Number.isFinite(camera?.zoom) ? camera.zoom : GLOBE_FACE_REGION_DEFAULT_ZOOM;
@@ -3176,7 +3242,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   useEffect(() => {
     if (isTourMode(globeMode)) return;
     if (tourActiveRef.current) return;
-    if (globeIntroActiveRef.current) {
+    if (globeIntroActiveRef.current || countryRotatePinRef.current) {
       autoRotateRef.current = false;
       return;
     }
@@ -3252,6 +3318,10 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
     let movingSince = 0;
 
     const spinOnce = (map, now) => {
+      if (countryRotatePinRef.current) {
+        autoRotateRef.current = false;
+        return;
+      }
       const zoom = map.getZoom?.();
       const zoomOk = Number.isFinite(zoom) && zoom <= GLOBE_VIEW.rotateZoomThreshold;
       const snap = buildRotateResumeSnapshot(map);

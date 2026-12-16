@@ -19,12 +19,16 @@ import {
 import { isGlobeMapStyleReady } from './globeMapStyleGuard.js';
 import { raiseLayersToTopIfNeeded } from './globeMapLayerOrder.js';
 import { FLIGHT_CINEMA_ARC_LAYER_IDS } from './globeFlightCinemaEngine.js';
+import { countryFocusNeedsSelectionPin, shouldResolveCountryFocusFlyCamera } from './globeFaceRegions.js';
 
 export const REGION_HIGHLIGHT_COUNTRIES_SOURCE_ID = 'gateo-region-highlight-countries';
 export const REGION_HIGHLIGHT_FILL_ID = 'gateo-region-highlight-fill';
 export const REGION_HIGHLIGHT_LINE_ID = 'gateo-region-highlight-line';
 export const REGION_HIGHLIGHT_HALO_ID = 'gateo-region-highlight-halo';
 export const REGION_HIGHLIGHT_DISPUTED_ID = 'gateo-region-highlight-disputed';
+export const REGION_HIGHLIGHT_PIN_SOURCE_ID = 'gateo-region-highlight-pin';
+export const REGION_HIGHLIGHT_PIN_ID = 'gateo-region-highlight-pin-circle';
+
 export const REGION_HIGHLIGHT_SUBDIVISION_SOURCE_ID = 'gateo-region-highlight-subdivision';
 export const REGION_HIGHLIGHT_SUBDIVISION_FILL_ID = 'gateo-region-highlight-subdivision-fill';
 export const REGION_HIGHLIGHT_SUBDIVISION_LINE_ID = 'gateo-region-highlight-subdivision-line';
@@ -54,6 +58,7 @@ export const REGION_HIGHLIGHT_LAYER_IDS = [
   REGION_HIGHLIGHT_HALO_ID,
   REGION_HIGHLIGHT_LINE_ID,
   REGION_HIGHLIGHT_DISPUTED_ID,
+  REGION_HIGHLIGHT_PIN_ID,
   REGION_HIGHLIGHT_SUBDIVISION_FILL_ID,
   REGION_HIGHLIGHT_SUBDIVISION_HALO_ID,
   REGION_HIGHLIGHT_SUBDIVISION_LINE_ID,
@@ -101,6 +106,69 @@ const HIGHLIGHT_HALO = 'rgba(251, 191, 36, 0.5)';
 /** 나라 포커스 — Map minZoom(1)과 맞춤. 1.8이면 RU 등 저줌 fit에서 fill 미렌더 */
 const HIGHLIGHT_MIN_ZOOM = 1;
 const HIGHLIGHT_MAX_ZOOM = 22;
+
+export { countryFocusNeedsSelectionPin } from './globeFaceRegions.js';
+
+function selectionPinPoint(region) {
+  const lng = Number(region?.lng);
+  const lat = Number(region?.lat);
+  if (Number.isFinite(lng) && Number.isFinite(lat)) return { lng, lat };
+  const bbox = region?.bbox;
+  if (!Array.isArray(bbox) || bbox.length !== 4) return null;
+  const [west, south, east, north] = bbox.map(Number);
+  if (![west, south, east, north].every((n) => Number.isFinite(n))) return null;
+  return { lng: (west + east) / 2, lat: (south + north) / 2 };
+}
+
+function ensureSelectionPinLayer(map) {
+  if (!map.getSource(REGION_HIGHLIGHT_PIN_SOURCE_ID)) {
+    try {
+      map.addSource(REGION_HIGHLIGHT_PIN_SOURCE_ID, {
+        type: 'geojson',
+        data: pointToFeatureCollection(NaN, NaN),
+      });
+    } catch {
+      return false;
+    }
+  }
+  if (!map.getLayer(REGION_HIGHLIGHT_PIN_ID)) {
+    try {
+      map.addLayer({
+        id: REGION_HIGHLIGHT_PIN_ID,
+        type: 'circle',
+        source: REGION_HIGHLIGHT_PIN_SOURCE_ID,
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': 12,
+          'circle-color': HIGHLIGHT_FILL,
+          'circle-opacity': 0.92,
+          'circle-stroke-width': 4,
+          'circle-stroke-color': '#ddd6fe',
+          'circle-stroke-opacity': 1,
+        },
+      });
+    } catch {
+      return false;
+    }
+  }
+  return Boolean(map.getLayer(REGION_HIGHLIGHT_PIN_ID));
+}
+
+function syncSelectionPin(map, region) {
+  if (!ensureSelectionPinLayer(map)) return;
+  const width = map.getCanvas?.()?.clientWidth || map.getContainer?.()?.clientWidth || 0;
+  const show = shouldResolveCountryFocusFlyCamera(width) && countryFocusNeedsSelectionPin(region);
+  const point = show ? selectionPinPoint(region) : null;
+  const source = map.getSource(REGION_HIGHLIGHT_PIN_SOURCE_ID);
+  try {
+    source?.setData(point
+      ? pointToFeatureCollection(point.lng, point.lat, region?.labelKo || region?.iso || '')
+      : pointToFeatureCollection(NaN, NaN));
+  } catch {
+    // ignore
+  }
+  setVisibility(map, REGION_HIGHLIGHT_PIN_ID, point ? 'visible' : 'none');
+}
 
 export function isRegionHighlightLayer(layerId = '') {
   const id = String(layerId);
@@ -501,6 +569,7 @@ export function setRegionHighlight(map, region) {
       for (const layerId of SUBDIVISION_HIGHLIGHT_LAYER_IDS) {
         setVisibility(map, layerId, 'visible');
       }
+      syncSelectionPin(map, region);
       raiseHighlightLayers(map);
       return;
     }
@@ -546,11 +615,13 @@ export function setRegionHighlight(map, region) {
       setVisibility(map, REGION_HIGHLIGHT_DISPUTED_ID, 'visible');
     }
 
+    syncSelectionPin(map, region);
     raiseHighlightLayers(map);
     return;
   }
 
   // Mapbox Standard — 국가 단위 필터 불가, 행정경계 on만
+  syncSelectionPin(map, region);
   setStandardAdminBoundaries(map, true);
 }
 
@@ -748,7 +819,7 @@ export function setSeaBasinHighlight(map, basin) {
     return;
   }
 
-  hideHighlightLayers(map, [...COUNTRY_HIGHLIGHT_LAYER_IDS, ...SUBDIVISION_HIGHLIGHT_LAYER_IDS]);
+  hideHighlightLayers(map, [...COUNTRY_HIGHLIGHT_LAYER_IDS, ...SUBDIVISION_HIGHLIGHT_LAYER_IDS, REGION_HIGHLIGHT_PIN_ID]);
   setStandardAdminBoundaries(map, false);
 
   if (!ensureSeaBasinHighlightLayers(map)) return;
