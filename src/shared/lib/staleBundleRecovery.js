@@ -1,3 +1,8 @@
+import {
+  maybeReloadForNewBuild,
+  readDocumentBuildId,
+} from './staleTabVersionReload.js';
+
 export const STALE_BUNDLE_RELOAD_COOLDOWN_MS = 30_000;
 export const STALE_BUNDLE_BOOT_CLEAR_MS = 4_000;
 export const STALE_BUNDLE_GUARD_PREFIX = 'gateo:stale-bundle-reload:';
@@ -137,7 +142,7 @@ export function showStaleBundleFallback(doc = typeof document !== 'undefined' ? 
     <div style="max-width:320px;">
       <p style="margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.4;">사이트가 업데이트됐어요</p>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.5;opacity:0.92;">새로고침하면 이어서 볼 수 있어요.</p>
-      <button type="button" id="gateo-stale-bundle-fallback-btn" style="margin:0;padding:10px 18px;border:0;border-radius:999px;background:#38bdf8;color:#0f172a;font-size:15px;font-weight:600;cursor:pointer;">새로고침</button>
+      <button type="button" id="gateo-stale-bundle-fallback-btn" style="margin:0;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 18px;border:0;border-radius:999px;background:#38bdf8;color:#0f172a;font-size:15px;font-weight:600;cursor:pointer;">새로고침</button>
     </div>
   `;
   root.appendChild(panel);
@@ -356,17 +361,32 @@ export function installStaleBundleRecovery(opts = {}) {
     return pendingTarget;
   };
 
-  const onFailure = (reason) => {
-    if (shouldIgnoreStaleBundleSignal({ now: now(), leavingUntil })) return;
-    // A chunk failed before the boot grace elapsed. Keep the one-shot assign guard.
-    cancelStaleBundleBootClear();
-    if (handling) return;
+  // Same-deploy WebKit aborts still use the banner. A new version.json build id
+  // reloads the open tab once; the sessionStorage guard blocks a second try.
+  const reloadOpenTabIfNewBuild = ({ fresh = false } = {}) => {
+    const local = readDocumentBuildId(target.document);
+    if (!local || !storage) return Promise.resolve('unknown');
+    const fetchImpl = opts.fetchImpl
+      ?? (typeof target.fetch === 'function' ? target.fetch.bind(target) : null);
+    if (typeof fetchImpl !== 'function') return Promise.resolve('unknown');
+    return maybeReloadForNewBuild({
+      storage,
+      documentBuildId: local,
+      fetchImpl,
+      reload: opts.reload ?? (() => target.location?.reload?.()),
+      now,
+      fresh,
+      sharedWindow: target,
+    });
+  };
+
+  const showRecovery = (reason, navTarget) => {
     handling = true;
     try {
       handleStaleBundleLoadFailure(reason, storage, getBundleId(), {
         assign: opts.assign,
         showBanner: opts.showBanner,
-        target: resolveTarget(),
+        target: navTarget,
         now: now(),
       });
     } finally {
@@ -374,12 +394,44 @@ export function installStaleBundleRecovery(opts = {}) {
     }
   };
 
-  const onPageShow = () => {
+  const onFailure = (reason) => {
+    if (shouldIgnoreStaleBundleSignal({ now: now(), leavingUntil })) return;
+    // A chunk failed before the boot grace elapsed. Keep the one-shot assign guard.
+    cancelStaleBundleBootClear();
+    if (handling) return;
+    const navTarget = resolveTarget();
+    if (navTarget || !readDocumentBuildId(target.document)) {
+      showRecovery(reason, navTarget);
+      return;
+    }
+    handling = true;
+    const showOpenTabRecovery = () => {
+      handleStaleBundleLoadFailure(reason, storage, getBundleId(), {
+        assign: opts.assign,
+        showBanner: opts.showBanner,
+        target: '',
+        now: now(),
+      });
+    };
+    void reloadOpenTabIfNewBuild({ fresh: true }).then((decision) => {
+      if (decision !== 'reload') showOpenTabRecovery();
+    }, () => {
+      showOpenTabRecovery();
+    }).finally(() => {
+      handling = false;
+    });
+  };
+
+  const onPageShow = (event) => {
     clearLeave();
     pendingTarget = '';
     const landed = canonicalAppTarget(target.location?.href || bootHref, bootHref);
     const landedPath = appPathname(landed);
     if (landedPath) herePath = landedPath;
+    // The inline script already checked this document. A non-persisted
+    // pageshow is the first paint, not a resumed tab.
+    if (!event?.persisted) return;
+    void reloadOpenTabIfNewBuild({ fresh: true }).catch(() => {});
   };
 
   const onVisibility = () => {
@@ -387,7 +439,10 @@ export function installStaleBundleRecovery(opts = {}) {
       ? opts.getVisibilityState()
       : target.document?.visibilityState;
     if (state === 'hidden') armLeave();
-    else if (state === 'visible') clearLeave();
+    else if (state === 'visible') {
+      clearLeave();
+      void reloadOpenTabIfNewBuild({ fresh: true }).catch(() => {});
+    }
   };
 
   const onClick = (event) => {
@@ -425,8 +480,9 @@ export function installStaleBundleRecovery(opts = {}) {
   // Vite 7 rethrows inside __vitePreload when this event is not cancelled, and
   // fulfills the import with undefined when it is. React.lazy then reads
   // _result.default and WebKit reports y._result.default. lazyDefault keeps that
-  // undefined fulfillment pending. Cancel here. An open tab shows the update
-  // banner; a navigation whose chunk 404s hard-loads that target once.
+  // undefined fulfillment pending. Cancel here. An open tab on the same deploy
+  // shows the update banner. A new version.json build id reloads that tab once.
+  // A navigation whose chunk 404s hard-loads that target once.
   const onPreloadError = (event) => {
     event?.preventDefault?.();
     onFailure(event?.payload ?? event);
@@ -475,6 +531,14 @@ export function installStaleBundleRecovery(opts = {}) {
 
 /** Call after React root mounts. The guard stays until tracked lazy chunks settle. */
 export function notifyStaleBundleBootSuccess(doc = typeof document !== 'undefined' ? document : null) {
+  if (typeof window !== 'undefined') {
+    window.__GATEO_APP_BOOTED__ = true;
+    try {
+      (doc || window.document)?.getElementById?.('gateo-stale-bundle-fallback')?.remove();
+    } catch {
+      /* the entry script ran; the inline notice is only for a dead document */
+    }
+  }
   if (!doc || typeof window === 'undefined') return;
   if (lazyPending > 0 || !lazyChunkSettled) return;
   try {
