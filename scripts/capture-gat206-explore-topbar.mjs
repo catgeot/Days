@@ -5,6 +5,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices } from 'playwright';
+import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 
 const outDir = process.env.GAT206_OUT || '/opt/cursor/artifacts/gat206-explore-topbar';
 const baseUrl = (process.env.BASE_URL || 'https://127.0.0.1:4173').replace(/\/$/, '');
@@ -27,11 +28,20 @@ async function shot(page, name) {
   return path;
 }
 
-async function openExplore(page) {
-  await page.goto(`${baseUrl}/explore?lang=ko`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+async function openExplore(page, lang = 'ko') {
+  await page.goto(`${baseUrl}/explore?lang=${lang}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await dismissHints(page);
   await page.locator('.modal-scroll-area').first().waitFor({ state: 'visible', timeout: 90_000 });
 }
+
+async function shotMonthlyEnRow(page, tag) {
+  const section = page.getByTestId('explore-v2-monthly-section');
+  await section.waitFor({ state: 'visible', timeout: 90_000 });
+  await section.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await shot(page, `${phase}-${tag}-en-monthly-row.png`);
+}
+
 
 async function capture390(browser) {
   const context = await browser.newContext({
@@ -43,8 +53,20 @@ async function capture390(browser) {
     ignoreHTTPSErrors: true,
   });
   const page = await context.newPage();
+  await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
   await openExplore(page);
   await shot(page, `${phase}-390-explore.png`);
+
+  await openExplore(page, 'en');
+  await shotMonthlyEnRow(page, '390');
+  const section = page.getByTestId('explore-v2-monthly-section');
+  const seoul = section.getByTestId('explore-v2-monthly-card-seoul');
+  await seoul.scrollIntoViewIfNeeded();
+  await page.locator('.modal-scroll-area').first().evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await page.waitForTimeout(500);
+  await shot(page, `${phase}-390-en-seoul-scrolltop.png`);
 
   if (phase === 'after') {
     const header = page.getByTestId('explore-header-mobile');
@@ -73,8 +95,11 @@ async function capture1280(browser) {
     ignoreHTTPSErrors: true,
   });
   const page = await context.newPage();
+  await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
   await openExplore(page);
   await shot(page, `${phase}-1280-explore.png`);
+  await openExplore(page, 'en');
+  await shotMonthlyEnRow(page, '1280');
   await context.close();
 }
 

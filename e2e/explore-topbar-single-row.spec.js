@@ -1,12 +1,28 @@
 // GAT-206 — /explore 모바일·데스크톱 상단: X + 검색바 한 줄 (테마/대륙 토글 없음)
 import { test, expect } from './fixtures.js';
+import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 
 test.use({ ignoreHTTPSErrors: true });
 
-async function openExplore(page, width, height) {
+const HANGUL = /[\u3131-\u318e\uac00-\ud7a3]/;
+const monthlySection = (page) => page.getByTestId('explore-v2-monthly-section');
+const exploreScrollArea = (page) => page.locator('.modal-scroll-area').first();
+
+async function openExplore(page, width, height, lang = 'ko') {
   await page.setViewportSize({ width, height });
-  await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await expect(page.locator('.modal-scroll-area').first()).toBeVisible({ timeout: 45_000 });
+  await page.goto(`/explore?lang=${lang}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await expect(exploreScrollArea(page)).toBeVisible({ timeout: 45_000 });
+}
+
+async function scrollExploreShowScrollTop(page) {
+  await exploreScrollArea(page).evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="explore-scroll-to-top"]');
+    return el && !el.classList.contains('pointer-events-none');
+  });
+  await page.waitForTimeout(300);
 }
 
 test.describe('explore topbar — close + search one row', () => {
@@ -64,5 +80,50 @@ test.describe('explore topbar — close + search one row', () => {
       searchBox.y < closeBox.y + closeBox.height
       && searchBox.y + searchBox.height > closeBox.y;
     expect(rowOverlap).toBe(true);
+  });
+});
+
+test.describe('explore monthly — en labels & scroll-top clearance @gat206', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
+  });
+
+  test('en 390 — December pick card titles are not Korean', async ({ page }) => {
+    await openExplore(page, 390, 844, 'en');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    await section.scrollIntoViewIfNeeded();
+
+    const sapporo = section.getByTestId('explore-v2-monthly-card-sapporo');
+    await expect(sapporo.locator('h3')).toHaveText(/Sapporo/i);
+    await expect(sapporo.locator('h3')).not.toHaveText(HANGUL);
+    await expect(sapporo.locator('h3')).not.toHaveText(/샷포로/);
+    await expect(sapporo.getByText(/Japan/i)).toBeVisible();
+  });
+
+  test('390 ko/en — scroll-to-top does not cover Seoul monthly summary', async ({ page }) => {
+    for (const lang of ['ko', 'en']) {
+      await openExplore(page, 390, 844, lang);
+      const section = monthlySection(page);
+      await expect(section).toBeVisible({ timeout: 45_000 });
+      const seoul = section.getByTestId('explore-v2-monthly-card-seoul');
+      await seoul.scrollIntoViewIfNeeded();
+      await scrollExploreShowScrollTop(page);
+
+      const area = await page.evaluate(() => {
+        const btn = document.querySelector('[data-testid="explore-scroll-to-top"]');
+        const summary = document.querySelector(
+          '[data-testid="explore-v2-monthly-card-seoul"] [data-testid="explore-v2-monthly-summary"]',
+        );
+        if (!btn || !summary) return 0;
+        const a = btn.getBoundingClientRect();
+        const b = summary.getBoundingClientRect();
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox <= 0 || oy <= 0) return 0;
+        return ox * oy;
+      });
+      expect(area, `scroll-top overlap Seoul summary (${lang})`).toBe(0);
+    }
   });
 });
