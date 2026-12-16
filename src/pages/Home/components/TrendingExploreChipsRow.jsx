@@ -31,11 +31,11 @@ export default function TrendingExploreChipsRow({ active, onSpotSelect }) {
 
   return (
     <div
-      className="mt-3 md:hidden"
+      className="mt-3 min-w-0 w-full max-w-full md:hidden"
       data-testid="explore-trending-chips-row"
     >
-      <div className="flex items-end justify-between gap-2 px-1 mb-2">
-        <h3 className="text-[13px] font-bold text-white leading-tight">
+      <div className="mb-2 flex min-w-0 max-w-full items-end justify-between gap-2 px-1">
+        <h3 className="min-w-0 text-[13px] font-bold leading-tight text-white">
           {t('home.explore.trendingTitle')}
         </h3>
         <span className="shrink-0 text-[10px] font-medium text-gray-400">

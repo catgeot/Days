@@ -4,7 +4,9 @@ import {
   buildVisibleMonthlyPickCards,
   exploreMonthlyPickerOptionLabel,
   exploreV2MonthlyPickHeadline,
+  exploreV2MonthlyPickHeadlineEn,
   exploreV2MonthlyPickPreviewHeadline,
+  exploreV2MonthlyPickPreviewHeadlineEn,
   monthlyPickHeadingMonthNumber,
   partitionExploreMonthlyPickCardsByHero,
 } from '../../lib/exploreMonthlyPicks';
@@ -57,18 +59,17 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
 
   const headline = useMemo(() => {
     if (!monthKey) return '';
-    const monthNum = monthlyPickHeadingMonthNumber(monthKey);
     const isEnUi = lang.toLowerCase().startsWith('en');
     const isPreviewRow = selectedOption?.isPreview === true;
-    if (isEnUi && monthNum) {
+    if (isEnUi) {
       return isPreviewRow
-        ? t('home.explore.monthlyPickPreviewHeadline', { month: monthNum })
-        : t('home.explore.monthlyPickHeadline', { month: monthNum });
+        ? exploreV2MonthlyPickPreviewHeadlineEn(monthKey)
+        : exploreV2MonthlyPickHeadlineEn(monthKey);
     }
     return isPreviewRow
       ? exploreV2MonthlyPickPreviewHeadline(monthKey)
       : exploreV2MonthlyPickHeadline(monthKey);
-  }, [monthKey, lang, selectedOption?.isPreview, t]);
+  }, [monthKey, lang, selectedOption?.isPreview]);
 
   if (!monthKey || cards.length === 0 || withHero.length === 0) {
     return null;

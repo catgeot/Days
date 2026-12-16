@@ -1,5 +1,18 @@
 export const EXPLORE_MONTHLY_PILL_MOONI_GAP_PX = 8;
 export const EXPLORE_SCROLL_TO_TOP_TEST_ID = 'explore-scroll-to-top';
+/** Explore 모바일: 월 선택 알약 고정 위치 */
+export const EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX = 24;
+export const EXPLORE_MOBILE_MONTHLY_PILL_HEIGHT_PX = 44;
+export const EXPLORE_SCROLL_TO_TOP_ABOVE_MONTHLY_PILL_GAP_PX = 8;
+
+/** 스크롤-to-top 버튼 `bottom` (px) — 알약 위 8px 간격 */
+export function exploreMobileScrollToTopBottomPx() {
+  return (
+    EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX
+    + EXPLORE_MOBILE_MONTHLY_PILL_HEIGHT_PX
+    + EXPLORE_SCROLL_TO_TOP_ABOVE_MONTHLY_PILL_GAP_PX
+  );
+}
 
 /**
  * CSS `bottom` for a fixed pill whose bottom edge sits `gap` px above the MOONi FAB top.
@@ -68,6 +81,12 @@ export function measureExploreMonthlyPillMobileAnchor(win = typeof window !== 'u
 export function measureExploreMonthlyPillExploreAnchor(win = typeof window !== 'undefined' ? window : undefined) {
   if (!win) return null;
   const isDesktop = win.matchMedia('(min-width: 768px)').matches;
+  if (!isDesktop) {
+    return {
+      bottom: EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX,
+      right: 24,
+    };
+  }
   const btn = win.document.querySelector(`[data-testid="${EXPLORE_SCROLL_TO_TOP_TEST_ID}"]`);
   if (btn) {
     const shown =
