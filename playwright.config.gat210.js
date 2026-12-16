@@ -20,6 +20,8 @@ export default defineConfig({
       VITE_SUPABASE_URL: 'https://example.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'e2e-anon-placeholder',
       VITE_MAPBOX_TOKEN: '',
+      VITE_GATEO_PLACE_ONEPAGE: '1',
+      VITE_GATEO_FLOATING_TOOLBAR: '1',
     },
     url: `${baseURL}/`,
     reuseExistingServer: false,

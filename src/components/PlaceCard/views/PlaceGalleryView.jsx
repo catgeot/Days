@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Maximize2, Minimize2, ChevronLeft, ChevronRight, X, ImageIcon, Download, RefreshCw, ArrowUp, Trash2, EyeOff, Flag } from 'lucide-react';
 import { i18n } from '../../../i18n/config';
 import {
-  mobilePlaceHeaderSpacerClass,
   mobilePlaceGalleryFooterScrollPadding,
   placeGalleryScrollToTopBottomSpacerClass,
   mobileLandscapeChromeHidden,
 } from '../common/mobilePlaceHeaderInset';
+import PlaceMobileHeaderSpacer from '../common/PlaceMobileHeaderSpacer.jsx';
 import { placeScrollSurfaceClass, resetPlaceMediaScrollInstant } from '../common/placeScrollSurface';
 import {
   consumeGalleryAttributionReturnState,
@@ -1655,7 +1655,7 @@ const PlaceGalleryView = React.memo(({
       className={`flex-1 h-full bg-[#05070a]/80 backdrop-blur-xl rounded-[2rem] border border-white/5 overflow-hidden relative shadow-2xl transition-all duration-500 ${isFullScreen ? 'fixed inset-0 z-[200] w-screen h-screen rounded-none border-none' : ''}`}
     >
       <div className="w-full h-full flex flex-col min-h-0 relative">
-          {!selectedImg && <div className={mobilePlaceHeaderSpacerClass} aria-hidden="true" />}
+          {!selectedImg && <PlaceMobileHeaderSpacer />}
           <div
             ref={scrollContainerRef}
             data-place-gallery-scroll=""

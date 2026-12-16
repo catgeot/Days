@@ -1,8 +1,8 @@
 import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
 import { shouldUsePlaceGalleryReadonlyOverview } from '../../../pages/Home/lib/placeDescText.js';
 
-/** 국내 Tour·무니 개요의 흔한 길이. 로딩 상자를 이 글자 수에 가깝게 잡아 카드가 크게 밀리지 않게 한다. */
-export const DOMESTIC_OVERVIEW_ASSUMED_CHARS = 430;
+/** 국내 개요 로딩 줄 수. 흔한 개요 길이(5–6줄)에 맞춘다. */
+export const DOMESTIC_OVERVIEW_TYPICAL_LINES = 6;
 
 const CHAR_PX = 14;
 const LINE_PX = 25;
@@ -19,7 +19,7 @@ export function estimateOverviewBodyPx(text, contentWidthPx) {
   const width = Math.max(120, Number(contentWidthPx) || 250);
   const perLine = Math.max(8, Math.floor(width / CHAR_PX));
   const raw = String(text || '').trim();
-  const source = raw || '가'.repeat(DOMESTIC_OVERVIEW_ASSUMED_CHARS);
+  const source = raw || '가'.repeat(DOMESTIC_OVERVIEW_TYPICAL_LINES * 16);
   const parts = source
     .split(/(?<=[.!?。…])\s+/)
     .map((part) => part.trim())
@@ -38,10 +38,10 @@ export function estimateOverviewBodyPx(text, contentWidthPx) {
  * 국내 읽기 전용 개요가 아직 없을 때 로딩 상자 높이.
  * 이미 본문이 있는 장소(프라하 등)는 0 — 스켈레톤을 키우지 않는다.
  */
-export function domesticPendingSkeletonMinPx(location, contentWidthPx) {
+export function domesticPendingSkeletonMinPx(location, _contentWidthPx) {
   if (!location || !isDomesticKoreaLocation(location)) return 0;
   if (!shouldUsePlaceGalleryReadonlyOverview(location)) return 0;
-  return estimateOverviewBodyPx('', contentWidthPx);
+  return DOMESTIC_OVERVIEW_TYPICAL_LINES * LINE_PX;
 }
 
 /**

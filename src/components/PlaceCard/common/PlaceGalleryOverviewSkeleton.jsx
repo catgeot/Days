@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function PlaceGalleryOverviewSkeleton({ minPx = 0 } = {}) {
-  const bars = minPx > 0 ? Math.max(4, Math.round(minPx / 28)) : 4;
+  const bars = minPx > 0 ? Math.min(6, Math.max(5, Math.round(minPx / 25))) : 4;
   return (
     <div
       data-testid="place-gallery-overview-skeleton"

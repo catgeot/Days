@@ -664,10 +664,14 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
       return { placeKey, id: nextLocalInfoOpenId(currentId, slotId) };
     });
   };
+  const previousOpenTopicRef = useRef(null);
   useLayoutEffect(() => {
+    const previousId = previousOpenTopicRef.current;
+    previousOpenTopicRef.current = openTopicId;
     if (!openTopicId) return undefined;
-    alignOpenLocalInfoTopic(openTopicId);
-    return scheduleLocalInfoTopicRealign(openTopicId);
+    const alignOptions = { previousId };
+    alignOpenLocalInfoTopic(openTopicId, alignOptions);
+    return scheduleLocalInfoTopicRealign(openTopicId, alignOptions);
   }, [openTopicId]);
   if (view.mode === 'empty' || (view.mode === 'loading' && !card)) {
     // Same shell while the toolkit row is still loading. Mounting it only after

@@ -11,6 +11,7 @@ const artifactDir = '/opt/cursor/artifacts';
 const TOUR = 'GAT210_TOUR_OVERVIEW_MARKER 이 문장은 투어 대체 글입니다. 생성에 실패했을 때만 보여야 합니다.';
 const MOONY_SHORT = '공산성은 백제 웅진 도읍의 산성으로 금강이 한눈에 들어오는 자리에 남아 있습니다.';
 const MOONY_LONG = '경포해수욕장은 강릉 앞바다에 길게 놓인 모래밭으로, 솔숲과 호수가 해변 바로 뒤에 이어집니다. '.repeat(6).trim();
+const MOONY_TYPICAL = '경포해수욕장은 강릉 앞바다에 길게 놓인 모래밭으로, 솔숲과 호수가 해변 바로 뒤에 이어진다. 겨울 바람에도 산책길이 남아 있고, 해 질 무렵의 바다는 한낮보다 고요해서 잠깐 걷기 좋다.';
 
 function guideFor(placeId) {
   return {
@@ -158,7 +159,7 @@ test.describe('GAT-210 place QA', () => {
 
   test('390 경포 로딩 상자와 본문의 카드 위치 차이, 말풍선은 칩과 겹치지 않는다', async ({ page }) => {
     test.skip(page.viewportSize().width > 500, '390 only');
-    const geminiCalls = { count: 0, text: MOONY_LONG };
+    const geminiCalls = { count: 0, text: MOONY_TYPICAL };
     await page.addInitScript(() => {
       window.__GATEO_FORCE_HUMAN_SESSION__ = true;
       localStorage.removeItem('gateo.floatingToolbar.homeHintShown.v1');
@@ -228,8 +229,12 @@ test.describe('GAT-210 place QA', () => {
   test('390 사이판 치안 아래 간격과 아래 주제 펼침 위치', async ({ page }) => {
     test.skip(page.viewportSize().width > 500, '390 only');
     const geminiCalls = { count: 0, text: MOONY_SHORT };
+    await page.addInitScript(() => {
+      localStorage.setItem('gateo.floatingToolbar.homeHintShown.v1', '1');
+    });
     await installGat210Routes(page, { mode: 'fail', geminiCalls });
     await openPlace(page, 'saipan');
+    await expect.poll(async () => Math.abs((await overviewGap(page)).gap - 8)).toBeLessThanOrEqual(4);
     const safety = page.locator('[data-local-info-row="safety"]').first();
     await expect(safety).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('[data-visit-story-skeleton="compact"]')).toHaveCount(0);
@@ -255,8 +260,12 @@ test.describe('GAT-210 place QA', () => {
     writeFileSync(`${shotsDir}/saipan-gaps.json`, JSON.stringify(gaps, null, 2));
 
     const entry = page.locator('[data-local-info-row="entry"]').first();
+    const scrollBeforeTop = await page.locator('[data-place-gallery-scroll]').first().evaluate((el) => el.scrollTop);
     await entry.locator('button').first().click();
     await expect(entry).toHaveAttribute('data-local-info-open', 'true');
+    await page.waitForTimeout(280);
+    const scrollAfterTop = await page.locator('[data-place-gallery-scroll]').first().evaluate((el) => el.scrollTop);
+    expect(Math.abs(scrollAfterTop - scrollBeforeTop)).toBeLessThanOrEqual(8);
     await shot(page, 'saipan-390-before-lower-topic');
     await safety.locator('button').first().click();
     await expect(safety).toHaveAttribute('data-local-info-open', 'true');
@@ -282,12 +291,20 @@ test.describe('GAT-210 place QA', () => {
   test('390 아이투타키 아래 주제를 열면 제목이 헤더 아래에 온다', async ({ page }) => {
     test.skip(page.viewportSize().width > 500, '390 only');
     const geminiCalls = { count: 0, text: MOONY_SHORT };
+    await page.addInitScript(() => {
+      localStorage.setItem('gateo.floatingToolbar.homeHintShown.v1', '1');
+    });
     await installGat210Routes(page, { mode: 'fail', geminiCalls });
     await openPlace(page, 'aitutaki');
+    await expect.poll(async () => Math.abs((await overviewGap(page)).gap - 8)).toBeLessThanOrEqual(4);
     const entry = page.locator('[data-local-info-row="entry"]').first();
     const safety = page.locator('[data-local-info-row="safety"]').first();
     await expect(safety).toBeVisible({ timeout: 30_000 });
+    const scrollBeforeTop = await page.locator('[data-place-gallery-scroll]').first().evaluate((el) => el.scrollTop);
     await entry.locator('button').first().click();
+    await page.waitForTimeout(280);
+    const scrollAfterTop = await page.locator('[data-place-gallery-scroll]').first().evaluate((el) => el.scrollTop);
+    expect(Math.abs(scrollAfterTop - scrollBeforeTop)).toBeLessThanOrEqual(8);
     await shot(page, 'aitutaki-390-before-lower-topic');
     await safety.locator('button').first().click();
     await page.waitForTimeout(280);
@@ -321,16 +338,27 @@ test.describe('GAT-210 place QA', () => {
     await page.goto('/explore?lang=en', { waitUntil: 'domcontentloaded' });
     const input = page.locator('[data-testid="explore-header-mobile"] input').first();
     await expect(input).toBeVisible({ timeout: 30_000 });
-    await expect(input).toHaveAttribute('placeholder', 'e.g. Paris, Sokcho, Eiffel');
-    const fits = await input.evaluate((el) => {
+    const fullHint = 'e.g. Sokcho, Paris, Eiffel Tower, burnout';
+    await expect(input).toHaveAttribute('placeholder', fullHint);
+    const hint = page.locator('[data-testid="explore-header-mobile"] [data-testid="explore-search-hint"]').first();
+    await expect(hint).toHaveText(fullHint);
+    const fits = await hint.evaluate((el) => {
       const style = getComputedStyle(el);
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const width = ctx.measureText(el.placeholder).width;
-      return { width, client: el.clientWidth, fits: width <= el.clientWidth - 4 };
+      const width = ctx.measureText(el.textContent || '').width;
+      const lineHeight = parseFloat(style.lineHeight) || 20;
+      const contentWidth = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const lines = el.getBoundingClientRect().height / lineHeight;
+      return {
+        width,
+        contentWidth,
+        lines,
+        fits: width <= contentWidth * 2 - 4 && lines > 0 && lines <= 2.25,
+      };
     });
-    expect(fits.fits).toBe(true);
+    expect(fits.fits, JSON.stringify(fits)).toBe(true);
     await shot(page, 'explore-390-en-placeholder');
     await input.fill('Paris');
     await input.press('Enter');
@@ -356,16 +384,63 @@ async function visibleTop(page, selector) {
   }, selector);
 }
 
+async function stickyAnchor(page) {
+  return page.evaluate(() => {
+    const visibleBottom = (el) => {
+      if (!el) return 0;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return 0;
+      return rect.bottom;
+    };
+    return Math.max(
+      visibleBottom(document.querySelector('[data-place-sticky-header]')),
+      visibleBottom(document.querySelector('[data-place-header-secondary-tabs]')),
+      visibleBottom(document.querySelector('[data-place-chrome-hit]')),
+    );
+  });
+}
+
+async function overviewGap(page) {
+  return page.evaluate(() => {
+    const pick = (selector) => [...document.querySelectorAll(selector)].find((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return rect.width > 10 && rect.height > 10 && style.display !== 'none' && style.visibility !== 'hidden';
+    }) || null;
+    const card = pick('[data-place-overview-prose-block]');
+    const header = pick('[data-place-sticky-header]');
+    const tabs = pick('[data-place-header-secondary-tabs]');
+    const anchor = Math.max(
+      header?.getBoundingClientRect().bottom ?? 0,
+      tabs?.getBoundingClientRect().bottom ?? 0,
+    );
+    const top = card ? card.getBoundingClientRect().top : null;
+    const spacer = document.querySelector('[data-place-header-spacer]');
+    return {
+      gap: top == null ? null : top - anchor,
+      top,
+      anchor,
+      spacer: spacer ? Math.round(spacer.getBoundingClientRect().height) : null,
+    };
+  });
+}
+
 async function topicDelta(page, slotId) {
   return page.evaluate((id) => {
     const row = document.querySelector(`[data-local-info-row="${id}"]`);
-    const chrome = document.querySelector('[data-place-chrome-hit]');
-    const tabs = document.querySelector('[data-place-header-secondary-tabs]');
+    const button = row?.querySelector('[data-local-info-topic]') || row?.querySelector('button') || row;
+    const visibleBottom = (el) => {
+      if (!el) return 0;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return 0;
+      return rect.bottom;
+    };
     const anchor = Math.max(
-      chrome?.getBoundingClientRect().bottom ?? 0,
-      tabs?.getBoundingClientRect().bottom ?? 0,
+      visibleBottom(document.querySelector('[data-place-sticky-header]')),
+      visibleBottom(document.querySelector('[data-place-header-secondary-tabs]')),
+      visibleBottom(document.querySelector('[data-place-chrome-hit]')),
     );
-    const top = row.getBoundingClientRect().top;
-    return { delta: top - (anchor + 4), top, anchor };
+    const top = button.getBoundingClientRect().top;
+    return { delta: top - (anchor + 8), top, anchor };
   }, slotId);
 }

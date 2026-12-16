@@ -1,3 +1,5 @@
+import { placeStickyClearanceTop } from './placeStickyHeader.js';
+
 /** One open topic. Pressing the open topic closes it. */
 export function nextLocalInfoOpenId(openId, slotId) {
   const id = String(slotId || '');
@@ -6,29 +8,57 @@ export function nextLocalInfoOpenId(openId, slotId) {
 }
 
 const LOCAL_INFO_CHEVRON_MS = 220;
+const LOCAL_INFO_HEADER_SETTLE_MS = 520;
 const LOCAL_INFO_ALIGN_SLACK_PX = 8;
 
-function localInfoStickyAnchorBottom() {
-  const chrome = document.querySelector('[data-place-chrome-hit]');
-  const tabs = document.querySelector('[data-place-header-secondary-tabs]');
-  const chromeBottom = chrome?.getBoundingClientRect().bottom ?? 0;
-  const tabsBottom = tabs?.getBoundingClientRect().bottom ?? 0;
-  return Math.max(chromeBottom, tabsBottom, 0);
+function localInfoRows() {
+  const galleries = [...document.querySelectorAll('[data-local-info="gallery"]')];
+  const gallery = galleries.find((el) => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return rect.width > 8 && rect.height > 8 && style.display !== 'none' && style.visibility !== 'hidden';
+  }) || galleries[0];
+  if (!gallery) return [];
+  return [...gallery.querySelectorAll('[data-local-info-row]')];
+}
+
+function localInfoTopicIndex(slotId) {
+  return localInfoRows().findIndex((row) => row.getAttribute('data-local-info-row') === slotId);
+}
+
+function topicTitleButton(row) {
+  return row.querySelector('[data-local-info-topic]') || row.querySelector('button') || row;
 }
 
 /**
- * Puts the open topic title just under the fixed header and tab row.
- * Collapse of a topic above is already in layout when this runs.
+ * Opening a lower topic, or a topic from one below it, pins the title under
+ * the header. The top topic opened from closed stays put unless it is tucked
+ * under the header.
+ */
+function shouldPinOpenLocalInfoTopic(slotId, previousId, delta) {
+  const nextIdx = localInfoTopicIndex(slotId);
+  if (nextIdx < 0) return false;
+  const prevIdx = previousId ? localInfoTopicIndex(previousId) : -1;
+  const openedLower = prevIdx >= 0 ? nextIdx > prevIdx : nextIdx > 0;
+  const openedFromBelow = prevIdx > nextIdx;
+  if (openedLower || openedFromBelow) return true;
+  return delta < -LOCAL_INFO_ALIGN_SLACK_PX;
+}
+
+/**
+ * Puts the open topic title button just under the fixed header and tab row.
+ * @param {string} slotId
+ * @param {{ previousId?: string | null }} [options]
  * @returns {boolean}
  */
-export function alignOpenLocalInfoTopic(slotId) {
+export function alignOpenLocalInfoTopic(slotId, options = {}) {
   if (!slotId || typeof document === 'undefined') return false;
-  const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(slotId) : slotId;
-  const row = document.querySelector(`[data-local-info-row="${escaped}"]`);
+  const row = localInfoRows().find((item) => item.getAttribute('data-local-info-row') === slotId);
   if (!row) return false;
-  const anchor = localInfoStickyAnchorBottom();
-  const delta = row.getBoundingClientRect().top - (anchor + 4);
+  const button = topicTitleButton(row);
+  const delta = button.getBoundingClientRect().top - placeStickyClearanceTop();
   if (Math.abs(delta) <= LOCAL_INFO_ALIGN_SLACK_PX) return false;
+  if (!shouldPinOpenLocalInfoTopic(slotId, options.previousId ?? null, delta)) return false;
   const scroller = row.closest('[data-place-gallery-scroll], [data-place-overview-scroll]');
   if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) {
     scroller.scrollTop += delta;
@@ -38,10 +68,14 @@ export function alignOpenLocalInfoTopic(slotId) {
   return true;
 }
 
-export function scheduleLocalInfoTopicRealign(slotId) {
+export function scheduleLocalInfoTopicRealign(slotId, options = {}) {
   if (typeof window === 'undefined' || !slotId) return () => {};
-  const timer = window.setTimeout(() => {
-    alignOpenLocalInfoTopic(slotId);
-  }, LOCAL_INFO_CHEVRON_MS);
-  return () => window.clearTimeout(timer);
+  const timers = [LOCAL_INFO_CHEVRON_MS, LOCAL_INFO_HEADER_SETTLE_MS].map((ms) => (
+    window.setTimeout(() => {
+      alignOpenLocalInfoTopic(slotId, options);
+    }, ms)
+  ));
+  return () => {
+    timers.forEach((timer) => window.clearTimeout(timer));
+  };
 }

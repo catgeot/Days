@@ -545,7 +545,7 @@
       "sidebarTitle": "Refine",
       "scrollTop": "Scroll to top",
       "clearAll": "Clear all",
-      "searchPlaceholder": "e.g. Paris, Sokcho, Eiffel",
+      "searchPlaceholder": "e.g. Sokcho, Paris, Eiffel Tower, burnout",
       "guideEmpty": "No destination in mind? Type a mood, vibe, or word and AI will suggest places.",
       "guideTyping": "Pick a city or sight from suggestions, or keep typing and press Enter.",
       "guideQuery": "Pick from suggestions or press Enter to search \"{{query}}\". Ambiguous names open a picker.",

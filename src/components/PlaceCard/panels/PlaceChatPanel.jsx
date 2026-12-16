@@ -234,6 +234,7 @@ const PlaceChatPanel = React.memo(({
 
       {/* Header — 갤러리·위키·리뷰·플래너: 지명 영역 탭 시 스크롤 맨 위 (뒤로/홈 버튼과 분리) */}
       <div
+        data-place-sticky-header=""
         className={`shrink-0 px-3 lg:border-b lg:border-white/5 bg-transparent z-20 py-2 lg:py-3 flex flex-col items-stretch justify-between gap-2 lg:gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-[180] max-lg:bg-[#05070a] max-lg:backdrop-blur-none max-lg:border-b max-lg:border-white/10 max-lg:pb-1.5 ${mobileLandscapeChromeHidden}`}
       >
          {/* Row 1: Home, Location Info, Bookmark, Toolkit (Killer Tab) */}

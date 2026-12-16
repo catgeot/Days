@@ -142,7 +142,7 @@ test('shorter overview does not keep the loading height', () => {
   assert.equal(overviewBodyHoldPx(40, 400), 0);
   const pin = gongsanPin();
   const minPx = domesticPendingSkeletonMinPx(pin, 250);
-  assert.ok(minPx >= 400, `domestic pending skeleton should be tall, got ${minPx}`);
+  assert.ok(minPx >= 125 && minPx <= 150, `domestic pending skeleton should be about 5-6 lines, got ${minPx}`);
   assert.equal(domesticPendingSkeletonMinPx({ name: '프라하', country: '체코', desc: MOONY }, 250), 0);
 });
 
