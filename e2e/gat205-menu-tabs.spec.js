@@ -36,6 +36,8 @@ async function expectHomeHintDoesNotOverlapChrome(page) {
       '[data-place-gallery-overview-lead]',
       '[data-place-gallery-mobile-overview] p',
       '[data-place-overview-scroll] p',
+      '[data-place-gallery-overview-skeleton]',
+      '[data-testid="place-scenic-gateway"]',
     ];
     for (const sel of selectors) {
       for (const el of document.querySelectorAll(sel)) {
@@ -304,6 +306,55 @@ test.describe('GAT-205 menu · tabs', () => {
       timeout: 60_000,
     });
     await expectHomeHintDoesNotOverlapChrome(page);
+  });
+
+  test('390 gyeongpo-beach — delayed Tour overview: skeleton, hint, scenic gateway do not overlap', async ({
+    page,
+  }) => {
+    const delayedOverview =
+      '경포해변은 강릉 동해안을 대표하는 백사장으로 넓은 해변과 소나무 숲이 어우러진 휴양지입니다.';
+    const delayMs = 12_000;
+    await seedHomeHintFresh(page);
+    await page.addInitScript(
+      ({ overview, waitMs }) => {
+        globalThis.__GAT205_TEST_OVERVIEW__ = { delayMs: waitMs, text: overview };
+      },
+      { overview: delayedOverview, waitMs: delayMs },
+    );
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/place/gyeongpo-beach?lang=ko', {
+      waitUntil: 'domcontentloaded',
+      timeout: 90_000,
+    });
+    await expect(page.getByTestId('place-gallery-overview-skeleton')).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.locator('[data-place-gallery-overview-pending="1"]')).toBeVisible();
+    await page.waitForTimeout(250);
+    const scenicInGallery = page.locator('[data-place-gallery-scroll] [data-testid="place-scenic-gateway"]').first();
+    await expect(scenicInGallery).toBeVisible({ timeout: 60_000 });
+    await expectHomeHintDoesNotOverlapChrome(page);
+
+    const scenicTopLoading = await scenicInGallery.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return Math.round(r.top);
+    });
+
+    await expect(page.locator('[data-place-gallery-overview-lead]').first()).toBeVisible({
+      timeout: 90_000,
+    });
+    await expect(page.getByTestId('place-gallery-overview-skeleton')).toHaveCount(0);
+
+    const scenicTopLoaded = await scenicInGallery.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return Math.round(r.top);
+    });
+    const scenicShiftPx = Math.abs(scenicTopLoaded - scenicTopLoading);
+    expect(scenicShiftPx).toBeLessThanOrEqual(8);
+    await page.evaluate((shift) => {
+      window.__gat205GyeongpoScenicShiftPx = shift;
+    }, scenicShiftPx);
   });
 
   test('1280 — home hint bubble does not overlap header chrome, tabs, or overview lead', async ({

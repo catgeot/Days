@@ -117,6 +117,8 @@ function collectHomeHintProtectedElements() {
     '[data-place-gallery-overview-lead]',
     '[data-place-gallery-mobile-overview] p',
     '[data-place-overview-scroll] p',
+    '[data-place-gallery-overview-skeleton]',
+    '[data-testid="place-scenic-gateway"]',
   ];
   return protectedSelectors.flatMap((sel) => [...document.querySelectorAll(sel)]);
 }

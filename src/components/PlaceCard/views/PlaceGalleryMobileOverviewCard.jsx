@@ -9,6 +9,27 @@ import {
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import { placeGalleryMobileToolbarInsetClass } from '../common/placeGalleryRowChrome.js';
+
+function PlaceGalleryOverviewHydrationSkeleton() {
+  return (
+    <div
+      data-testid="place-gallery-overview-skeleton"
+      data-place-gallery-overview-skeleton=""
+      aria-busy="true"
+      aria-label="개요 불러오는 중"
+      className="space-y-3.5 py-1 min-h-[8.75rem]"
+    >
+      {[100, 96, 88, 92, 74, 58].map((widthPct, index) => (
+        <div
+          key={`sk-${widthPct}-${index}`}
+          className="h-4 rounded-md bg-white/10 animate-pulse"
+          style={{ width: `${widthPct}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
  */
@@ -19,6 +40,7 @@ export default function PlaceGalleryMobileOverviewCard({
   curationOverview,
   fixedOverview,
   showDescriptionInKoreanLabel = false,
+  overviewHydrationPending = false,
 }) {
   const { t } = useTranslation();
   const notices = resolveGalleryOverviewLocaleNotices({
@@ -41,7 +63,8 @@ export default function PlaceGalleryMobileOverviewCard({
       data-overview-toolbar-inset={toolbarInset ? '1' : '0'}
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner space-y-3.5 ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
-      } ${toolbarInsetClass}`}
+      } ${overviewHydrationPending && !fixedOverview ? 'min-h-[11.5rem]' : ''} ${toolbarInsetClass}`}
+      data-place-gallery-overview-pending={overviewHydrationPending && !fixedOverview ? '1' : '0'}
     >
       <PlaceMonthlyReasonBox location={location} />
       <PlaceGalleryLocaleNoticeChips
@@ -61,8 +84,15 @@ export default function PlaceGalleryMobileOverviewCard({
           {curationOverview && <PlaceOverviewProse text={curationOverview} variant="curation" />}
         </div>
       )}
-      {fixedOverview ? (
-        <PlaceOverviewProse text={fixedOverview} variant="mobile" />
+      {(overviewHydrationPending && !fixedOverview) || fixedOverview ? (
+        <div className="min-h-[11.5rem]" data-place-gallery-overview-body-slot="">
+          {overviewHydrationPending && !fixedOverview ? (
+            <PlaceGalleryOverviewHydrationSkeleton />
+          ) : null}
+          {fixedOverview ? (
+            <PlaceOverviewProse text={fixedOverview} variant="mobile" />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

@@ -82,6 +82,19 @@ export async function hydratePlaceGalleryOverview(location, options = {}) {
 
   const promise = (async () => {
     try {
+      const testCfg =
+        typeof globalThis !== 'undefined' ? globalThis.__GAT205_TEST_OVERVIEW__ : null;
+      if (testCfg && Number(testCfg.delayMs) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, Number(testCfg.delayMs));
+        });
+      }
+      if (testCfg && String(testCfg.text || '').trim()) {
+        const text = String(testCfg.text).trim();
+        overviewMemory.set(key, text);
+        return text;
+      }
+
       const cachedIntro = await readIntro(location, lng);
       if (cachedIntro && isPlaceChatIntroReadableForLocation(location, cachedIntro, lng)) {
         overviewMemory.set(key, cachedIntro);
