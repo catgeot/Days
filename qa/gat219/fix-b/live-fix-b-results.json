@@ -1,0 +1,46 @@
+{
+  "buildId": "8721cc1",
+  "builtAt": "2026-12-17T01:00:04.913Z",
+  "blockedPosts": {
+    "count": 2,
+    "paths": [
+      "POST /rest/v1/rpc/increment_place_stats",
+      "POST /rest/v1/rpc/record_place_visit"
+    ]
+  },
+  "webkit390": {
+    "explore": {
+      "popoverVisible": false,
+      "closedAfterOutsideTap": null
+    },
+    "festival": {
+      "scrollBefore": 0,
+      "scrollAfter": 0,
+      "inViewport": {
+        "ratio": 1,
+        "rect": {
+          "top": 276.25,
+          "bottom": 533.28125
+        }
+      }
+    },
+    "reviewRome": {
+      "box": {
+        "x": 16,
+        "y": 68,
+        "width": 150.34375,
+        "height": 30.5
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "role": null,
+        "testid": null,
+        "text": "여행 스케치",
+        "className": "min-h-11 px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:p"
+      },
+      "urlAfterTap": "https://www.gateo.kr/place/rome/wiki",
+      "onReviews": false
+    }
+  },
+  "capturedAt": "2026-12-17T02:39:32.541Z"
+}

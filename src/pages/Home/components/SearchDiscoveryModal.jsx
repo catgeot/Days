@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { Search, X, Compass, Globe2, Layers, ArrowUp, Users, Palmtree, Waves, Landmark } from 'lucide-react';
@@ -414,26 +415,35 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     scrollContainerRef.current?.scrollTo({ top: pending });
   }, [isOpen, hasChoiceCards, query]);
 
-  /** 검색/섹션 확장 패널 바깥 클릭 시 닫기 (앵커·패널 내부는 유지) */
-  useEffect(() => {
-    if (!isOpen || (!isSearchHistoryOpen && !activeQuickSection)) return;
-
-    const handlePointerDown = (event) => {
+  const dismissSearchPanelsOnPointerDown = useCallback(
+    (event) => {
+      if (!isOpen || (!isSearchHistoryOpen && !activeQuickSection)) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (target.closest('[data-search-popover]') || target.closest('[data-quick-section-popover]')) return;
       if (target.closest('[data-search-bar-anchor]') || target.closest('[data-quick-menu-root]')) return;
-      setIsSearchHistoryOpen(false);
-      setActiveQuickSection(null);
-    };
+      flushSync(() => {
+        setIsSearchHistoryOpen(false);
+        setActiveQuickSection(null);
+      });
+    },
+    [isOpen, isSearchHistoryOpen, activeQuickSection],
+  );
 
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
+  /** 검색/섹션 확장 패널 바깥 클릭 시 닫기 (앵커·패널 내부는 유지) */
+  useEffect(() => {
+    if (!isOpen || (!isSearchHistoryOpen && !activeQuickSection)) return;
+
+    const opts = { capture: true };
+    document.addEventListener('mousedown', dismissSearchPanelsOnPointerDown, opts);
+    document.addEventListener('touchstart', dismissSearchPanelsOnPointerDown, opts);
+    document.addEventListener('pointerdown', dismissSearchPanelsOnPointerDown, opts);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('mousedown', dismissSearchPanelsOnPointerDown, opts);
+      document.removeEventListener('touchstart', dismissSearchPanelsOnPointerDown, opts);
+      document.removeEventListener('pointerdown', dismissSearchPanelsOnPointerDown, opts);
     };
-  }, [isOpen, isSearchHistoryOpen, activeQuickSection]);
+  }, [isOpen, isSearchHistoryOpen, activeQuickSection, dismissSearchPanelsOnPointerDown]);
 
   // 선택 카드와 타이핑 드롭다운을 동시에 띄우면 같은 후보가 두 겹으로 중첩됨 (옹진 등).
   const showSearchDropdown =
@@ -1379,7 +1389,10 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
+    <div
+      className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}
+      onPointerDownCapture={dismissSearchPanelsOnPointerDown}
+    >
       {/* 글로벌 스크롤바 상시 노출을 위한 인라인 스타일 */}
       <style dangerouslySetInnerHTML={{__html: `
         .custom-scrollbar::-webkit-scrollbar { display: none; }

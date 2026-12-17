@@ -1069,7 +1069,7 @@ function FestivalEntries({
   const uniqueItems = dedupeFestivalItems(items).filter(hasFestivalCardContent);
   const columnCount = useFestivalHubMasonryColumnCount();
   const [photoSizesByKey, setPhotoSizesByKey] = useState(() => new Map());
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPhotoSizesByKey(new Map());
   }, [thumbListEpoch]);
   const handlePhotoSize = useCallback((item, size) => {
@@ -2155,8 +2155,10 @@ export default function KoreaFestivalHub() {
       resolveSocialPromoPresentation(socialPromoRow, {
         searchActive,
         dismissed: socialPromoDismissed,
+        areaCode,
+        cityName,
       }),
-    [socialPromoRow, searchActive, socialPromoDismissed],
+    [socialPromoRow, searchActive, socialPromoDismissed, areaCode, cityName],
   );
 
   const showSocialPromoRow = socialPromoPresentation.show;

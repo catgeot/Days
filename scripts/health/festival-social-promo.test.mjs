@@ -232,8 +232,9 @@ test('session pin hidden when festival is already on promo row; promo hidden on 
   const promoCards = [{ item: { contentId: '638576' } }];
   assert.equal(shouldShowSessionPinnedRow('638576', promoCards), false);
   assert.equal(shouldShowSessionPinnedRow('638576', []), true);
-  assert.equal(shouldShowSocialPromoHomeRow(false), true);
-  assert.equal(shouldShowSocialPromoHomeRow(true), false);
+  assert.equal(shouldShowSocialPromoHomeRow(false, 'all', 'all'), true);
+  assert.equal(shouldShowSocialPromoHomeRow(true, 'all', 'all'), false);
+  assert.equal(shouldShowSocialPromoHomeRow(false, '5', 'all'), false);
   assert.equal(shouldShowSessionPinnedHomeRow(false, 'all', 'all'), true);
   assert.equal(shouldShowSessionPinnedHomeRow(true, 'all', 'all'), false);
   assert.equal(shouldShowSessionPinnedHomeRow(false, '32', 'all'), false);
