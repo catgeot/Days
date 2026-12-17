@@ -1,0 +1,112 @@
+{
+  "liveBuildId": "32ab29a",
+  "liveBuiltAt": "2026-12-16T22:05:57.381Z",
+  "nightlySha": "32ab29a7a6df01f2a9d64c70c686007c92397533",
+  "blockedPostCount": 20,
+  "blockedPostPaths": [
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit",
+    "POST /rest/v1/rpc/increment_place_stats",
+    "POST /rest/v1/rpc/record_place_visit"
+  ],
+  "runs": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "exploreOutside": {
+        "popoverOpen": false,
+        "closedAfterOutsideTap": null
+      },
+      "parisToolbar": {
+        "dock": "overview",
+        "inSlot": false,
+        "galleryImgCount": 0
+      },
+      "khaoPickup": {
+        "airportVisible": true,
+        "pickupRowCount": 0
+      },
+      "homeMonthlyBack": {
+        "pathnameAfterBack": "/explore",
+        "matchesStaleTest": false
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1280,
+      "exploreOutside": {
+        "popoverOpen": false,
+        "closedAfterOutsideTap": null
+      },
+      "parisToolbar": {
+        "dock": "overview",
+        "inSlot": true,
+        "galleryImgCount": 1
+      },
+      "khaoPickup": {
+        "airportVisible": true,
+        "pickupRowCount": 0
+      },
+      "homeMonthlyBack": {
+        "skipped": "webkit-390-only in nightly assertion"
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "exploreOutside": {
+        "popoverOpen": false,
+        "closedAfterOutsideTap": null
+      },
+      "parisToolbar": {
+        "dock": "overview",
+        "inSlot": false,
+        "galleryImgCount": 0
+      },
+      "khaoPickup": {
+        "airportVisible": true,
+        "pickupRowCount": 0
+      },
+      "homeMonthlyBack": {
+        "pathnameAfterBack": "/explore",
+        "matchesStaleTest": false
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1280,
+      "exploreOutside": {
+        "popoverOpen": false,
+        "closedAfterOutsideTap": null
+      },
+      "parisToolbar": {
+        "dock": "overview",
+        "inSlot": true,
+        "galleryImgCount": 0
+      },
+      "khaoPickup": {
+        "airportVisible": true,
+        "pickupRowCount": 0
+      },
+      "homeMonthlyBack": {
+        "skipped": "webkit-390-only in nightly assertion"
+      }
+    }
+  ]
+}
