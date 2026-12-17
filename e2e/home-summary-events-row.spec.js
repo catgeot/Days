@@ -17,12 +17,32 @@ async function box(locator) {
 }
 
 async function waitGlobe(page) {
+  const map = page.locator('.mapboxgl-map').first();
+  await expect(map).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle').catch(() => {});
-  await page.waitForTimeout(9000);
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(async () => {
+          const api = window.__gateoGlobeApi;
+          if (!api) return 'pending';
+          if (typeof api.whenGlobeFocusReady === 'function') {
+            const ok = await api.whenGlobeFocusReady({ timeoutMs: 4_000 });
+            if (ok) return 'ready';
+          }
+          if (api.isGlobeFocusReady?.()) return 'ready';
+          if (typeof api.flyToAndPin === 'function') return 'ready';
+          return 'pending';
+        }),
+      { timeout: 90_000, intervals: [500, 1000, 2000] },
+    )
+    .toBe('ready');
 }
 
 async function openIcelandSummaryOnHome(page) {
-  await page.waitForFunction(() => typeof window.__gateoGlobeApi?.flyToAndPin === 'function');
+  await expect
+    .poll(() => page.evaluate(() => typeof window.__gateoGlobeApi?.flyToAndPin === 'function'))
+    .toBe(true);
   await page.evaluate(({ lat, lng }) => {
     window.__gateoGlobeApi.flyToAndPin(lat, lng, '아이슬란드', 'travel', {
       placeCardOffset: false,

@@ -133,6 +133,27 @@ async function scrollMetrics(page, scenicDialog) {
   }, await scenicDialog.elementHandle());
 }
 
+async function readStableSheet(page, spotDialog, consecutive = 2) {
+  const readings = [];
+  let stable = null;
+  await expect
+    .poll(
+      async () => {
+        const { sheet } = await scrollMetrics(page, spotDialog);
+        readings.push(sheet);
+        if (readings.length > consecutive) readings.shift();
+        if (readings.length >= consecutive && readings.every((v) => v === readings[0])) {
+          stable = readings[0];
+          return stable;
+        }
+        return null;
+      },
+      { timeout: 15_000 },
+    )
+    .not.toBeNull();
+  return stable;
+}
+
 test.describe('Place scenic course detail modal @390 WebKit mock', () => {
   test.setTimeout(300_000);
 
@@ -216,7 +237,7 @@ test.describe('Place scenic course detail modal @390 WebKit mock', () => {
 
     const courseModal = page.locator('[data-korea-course-modal]');
     await expect(courseModal).toBeVisible({ timeout: 30_000 });
-    const beforeScroll = await scrollMetrics(page, spotDialog);
+    const beforeScrollSheet = await readStableSheet(page, spotDialog);
 
     const scrollPane = courseModal.locator('[data-korea-course-modal-scroll]');
     const scrollBefore = await scrollPane.evaluate((el) => el.scrollTop);
@@ -228,8 +249,9 @@ test.describe('Place scenic course detail modal @390 WebKit mock', () => {
       .toBeGreaterThan(scrollBefore);
 
     const afterScroll = await scrollMetrics(page, spotDialog);
+    const afterScrollSheet = await readStableSheet(page, spotDialog);
     expect(afterScroll.winY).toBe(beforeOpenWinY);
-    expect(afterScroll.sheet).toBe(beforeScroll.sheet);
+    expect(afterScrollSheet).toBe(beforeScrollSheet);
 
     const modalHit = await page.evaluate(() => {
       const modal = document.querySelector('[data-korea-course-modal]');

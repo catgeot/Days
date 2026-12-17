@@ -31,11 +31,20 @@ async function shot(page, name, width) {
   });
 }
 
+async function expandLocalInfoRow(page, slotId) {
+  const row = page.locator(`[data-local-info-row="${slotId}"]:visible`);
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  if ((await row.getAttribute('data-local-info-open')) !== 'true') {
+    await row.locator('button').first().click();
+  }
+  await expect(row).toHaveAttribute('data-local-info-open', 'true');
+  return row;
+}
+
 async function openAirportFact(page) {
   await page.goto('/place/khao-lak?lang=ko', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('카오락').first()).toBeVisible({ timeout: 60_000 });
-  const airport = page.locator('[data-local-info-row="airport"]:visible');
-  await expect(airport).toBeVisible();
+  const airport = await expandLocalInfoRow(page, 'airport');
   const row = airport.locator('[data-airport-pickup-row]');
   await expect(row).toBeVisible({ timeout: 30_000 });
   await expect(row).toContainText('푸켓국제공항(HKT)');
