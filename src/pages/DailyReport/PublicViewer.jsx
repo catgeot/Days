@@ -29,12 +29,8 @@ import LogbookOwnerEditButton from './components/LogbookOwnerEditButton';
 import { isLogbookReportOwner } from './utils/logbookReportOwner';
 import { buildEditorialLogbookJsonLd } from './lib/logbookEditorialJsonLd';
 import SEO from '../../components/SEO';
-import {
-  LOGBOOK_ARTICLE_END_CLEARANCE,
-  LOGBOOK_ARTICLE_PAGE_PAD,
-  LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD,
-  LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS,
-} from './logbookArticleClearance.js';
+import { LOGBOOK_ARTICLE_END_CLEARANCE, LOGBOOK_ARTICLE_PAGE_PAD } from './logbookArticleClearance.js';
+import EditorialTraveloguePublicBack from './components/EditorialTraveloguePublicBack.jsx';
 import { resolveLogbookFeedExcerpt } from '../../utils/logbookDek';
 import { getAppHistoryPath } from '../../shared/navigation/appHistoryPathIndex.js';
 import {
@@ -327,13 +323,20 @@ const PublicViewer = () => {
         </Helmet>
       )}
 
-      <AppOutlineBackButton
-        onClick={handleBack}
-        ariaLabel={t('logbook.public.backTitle')}
-        title={t('logbook.public.backTitle')}
-        logbookDetailBack
-        className={editorial ? LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS : ''}
-      />
+      {editorial ? (
+        <EditorialTraveloguePublicBack
+          onClick={handleBack}
+          ariaLabel={t('logbook.public.backTitle')}
+          title={t('logbook.public.backTitle')}
+        />
+      ) : (
+        <AppOutlineBackButton
+          onClick={handleBack}
+          ariaLabel={t('logbook.public.backTitle')}
+          title={t('logbook.public.backTitle')}
+          logbookDetailBack
+        />
+      )}
 
       {showDecorativeHeroBlur && (
         <div className="absolute inset-0 z-0 opacity-10 transition-opacity duration-700 pointer-events-none hidden md:block" aria-hidden>
@@ -470,13 +473,7 @@ const PublicViewer = () => {
             </div>
           )}
 
-          <div
-            className={
-              editorial
-                ? `mt-2 sm:mt-8 ${LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD}`
-                : 'mt-8'
-            }
-          >
+          <div className={editorial ? 'mt-2 sm:mt-8' : 'mt-8'}>
             <LogbookBody
               content={report.content}
               images={report.images || []}

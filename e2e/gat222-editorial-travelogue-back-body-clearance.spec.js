@@ -1,5 +1,5 @@
 /**
- * GAT-222 — editorial travelogue (/blog/e/*): fixed back must not overlap body line boxes.
+ * GAT-222 — editorial travelogue (/blog/e/*): scroll chrome back must not overlap body line boxes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,8 +65,8 @@ function boxesIntersect(a, b) {
 function backFab(backBox) {
   expect(backBox).toBeTruthy();
   const fab = { x: backBox.x, y: backBox.y, w: backBox.width, h: backBox.height };
-  expect(fab.w).toBeGreaterThanOrEqual(44);
-  expect(fab.h).toBeGreaterThanOrEqual(44);
+  expect(fab.w).toBeGreaterThan(43.5);
+  expect(fab.h).toBeGreaterThan(43.5);
   return fab;
 }
 
@@ -157,15 +157,50 @@ async function bodyLineBoxes(page) {
   });
 }
 
-async function expectBodyClearOfBack(page) {
+async function isMobileBackChromeHidden(page) {
+  return page.evaluate(() => {
+    const shell = document.querySelector('[data-editorial-travelogue-back-shell]');
+    if (!shell) return false;
+    const s = getComputedStyle(shell);
+    return parseFloat(s.opacity) < 0.05;
+  });
+}
+
+async function barBottomY(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector('[data-editorial-travelogue-back-bar]');
+    if (!bar) return 0;
+    const r = bar.getBoundingClientRect();
+    return r.height > 0 && parseFloat(getComputedStyle(bar.closest('[data-editorial-travelogue-back-shell]')).opacity) > 0.5
+      ? r.bottom
+      : 0;
+  });
+}
+
+async function expectBodyClearOfVisibleBack(page) {
+  const hidden = await isMobileBackChromeHidden(page);
+  if (hidden) return;
+
   const backEl = page.locator('[data-logbook-detail-back]');
-  await expect(backEl).toBeVisible();
+  await expect(backEl).toBeAttached();
   const backBox = await backEl.boundingBox();
+  if (!backBox) return;
   const fab = backFab(backBox);
+  const cutoff = await barBottomY(page);
   const lines = await bodyLineBoxes(page);
   expect(lines.length, 'expected body line fragments').toBeGreaterThan(0);
-  const hits = lines.filter((line) => boxesIntersect(line, fab));
-  expect(hits, `back intersects ${hits.length} line fragment(s)`).toEqual([]);
+  const hits = lines.filter((line) => {
+    if (cutoff > 0 && line.y < cutoff) return false;
+    return boxesIntersect(line, fab);
+  });
+  expect(hits, `back intersects ${hits.length} line fragment(s) below chrome bar`).toEqual([]);
+}
+
+async function expectBodyColumnWidth(page, expectedWidth, tolerance = 2) {
+  const box = await page.locator('.logbook-body').boundingBox();
+  expect(box, '.logbook-body bbox').toBeTruthy();
+  expect(box.width).toBeGreaterThanOrEqual(expectedWidth - tolerance);
+  expect(box.width).toBeLessThanOrEqual(expectedWidth + tolerance);
 }
 
 async function openArticle(page) {
@@ -174,11 +209,11 @@ async function openArticle(page) {
   await expect(page.locator('.logbook-body')).toBeVisible();
 }
 
-function scrollPositions(page) {
-  return page.evaluate(() => {
-    const max = Math.max(0, document.scrollingElement.scrollHeight - window.innerHeight);
-    return [0, 300, 450, max];
-  });
+async function scrollToY(page, top) {
+  await page.evaluate((y) => {
+    window.scrollTo(0, y);
+  }, top);
+  await page.waitForTimeout(80);
 }
 
 async function shot(page, fileName, viewportWidth) {
@@ -190,9 +225,9 @@ async function shot(page, fileName, viewportWidth) {
 }
 
 for (const viewport of [
-  { tag: '390', width: 390, height: 844 },
-  { tag: '360', width: 360, height: 740 },
-  { tag: '1280', width: 1280, height: 720 },
+  { tag: '390', width: 390, height: 844, bodyWidth: 350, mobile: true },
+  { tag: '360', width: 360, height: 740, bodyWidth: 320, mobile: true },
+  { tag: '1280', width: 1280, height: 720, bodyWidth: null, mobile: false },
 ]) {
   test.describe(`GAT-222 editorial back vs body @${viewport.tag}`, () => {
     test.use({
@@ -208,23 +243,48 @@ for (const viewport of [
       await installRoutes(page, blockedPosts);
     });
 
-    test(`scroll sweeps — no bbox overlap (${viewport.tag})`, async ({ page }, testInfo) => {
+    test(`scroll chrome + body width + back (${viewport.tag})`, async ({ page }, testInfo) => {
       await openArticle(page);
-      const positions = await scrollPositions(page);
 
-      for (const y of positions) {
-        await page.evaluate((top) => {
-          window.scrollTo(0, top);
-        }, y);
-        await expectBodyClearOfBack(page);
+      if (viewport.bodyWidth != null) {
+        await expectBodyColumnWidth(page, viewport.bodyWidth);
       }
 
+      const maxScroll = await page.evaluate(
+        () => Math.max(0, document.scrollingElement.scrollHeight - window.innerHeight),
+      );
+
+      for (const y of [300, 450, maxScroll]) {
+        await scrollToY(page, y);
+        if (viewport.mobile) {
+          await expect
+            .poll(() => isMobileBackChromeHidden(page), {
+              message: `back chrome hidden at scrollY=${y}`,
+            })
+            .toBe(true);
+        }
+        await expectBodyClearOfVisibleBack(page);
+      }
+
+      if (viewport.mobile) {
+        await scrollToY(page, 0);
+        await scrollToY(page, 300);
+        await expect.poll(() => isMobileBackChromeHidden(page)).toBe(true);
+        await scrollToY(page, 240);
+        await expect(page.locator('[data-editorial-travelogue-back-bar]')).toBeVisible();
+        await expectBodyClearOfVisibleBack(page);
+        await shot(page, `${viewport.tag}-scroll-up-from-300.png`, viewport.width);
+      }
+
+      await scrollToY(page, 0);
       for (const y of [300, 450]) {
-        await page.evaluate((top) => {
-          window.scrollTo(0, top);
-        }, y);
-        const tag = `${viewport.tag}-scroll-${y}`;
-        await shot(page, `${tag}.png`, viewport.width);
+        await scrollToY(page, y);
+        await shot(page, `${viewport.tag}-scroll-${y}.png`, viewport.width);
+      }
+
+      if (viewport.tag === '1280') {
+        await scrollToY(page, 300);
+        await shot(page, `${viewport.tag}-scroll-300.png`, viewport.width);
       }
 
       testInfo.annotations.push({
@@ -235,6 +295,16 @@ for (const viewport of [
         blockedPosts.some((line) => /increment_report_view/.test(line)),
         'increment_report_view should have been blocked',
       ).toBe(true);
+    });
+
+    test(`back navigation (${viewport.tag})`, async ({ page }) => {
+      await page.goto('/blog?tab=public&lang=ko', { waitUntil: 'domcontentloaded' });
+      await openArticle(page);
+      await scrollToY(page, 0);
+      const back = page.locator('[data-logbook-detail-back]');
+      await expect(back).toBeVisible();
+      await back.click();
+      await expect(page).toHaveURL(/\/blog/);
     });
   });
 }

@@ -15,13 +15,6 @@ export const LOGBOOK_ARTICLE_CREDIT_CLEARANCE =
 export const LOGBOOK_ARTICLE_END_CLEARANCE =
   'max-md:mx-[calc(2.75rem+max(0.75rem,env(safe-area-inset-right,0px)))]';
 
-/** Editorial travelogue narrow: solid back plate over long-scrolled body copy. */
-export const LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS =
-  'max-md:!border-stone-200 max-md:!bg-white max-md:!text-stone-800 max-md:hover:!bg-stone-50 max-md:shadow-[0_2px_10px_rgba(28,25,23,0.22)] max-md:backdrop-blur-none';
-
-/**
- * Body column below md: line boxes stop before the fixed back without card-wide !pr
- * (symmetric mx-auto; lines still read to the column’s right edge).
- */
-export const LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD =
-  'max-md:[&_.logbook-body]:mx-auto max-md:[&_.logbook-body]:w-full max-md:[&_.logbook-body]:max-w-[calc(100%-(2.75rem+max(1.25rem,env(safe-area-inset-right,0px))+1.25rem))]';
+/** Solid back plate inside the editorial travelogue scroll-up chrome bar (max-md). */
+export const LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_SOLID =
+  'border-stone-200 bg-white text-stone-800 shadow-[0_2px_10px_rgba(28,25,23,0.22)] hover:bg-stone-50 hover:border-stone-300 backdrop-blur-none';
