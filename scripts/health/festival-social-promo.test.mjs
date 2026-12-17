@@ -400,7 +400,7 @@ test('promo strip visible without utm until dismiss', () => {
   assert.equal(shouldShowSocialPromoStrip({ storage: session }), false);
 });
 
-test('promo strip on every region chip; filterSocialPromoCardsByRegion still filters', () => {
+test('promo strip on nationwide chip only; filterSocialPromoCardsByRegion still filters', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -433,8 +433,7 @@ test('promo strip on every region chip; filterSocialPromoCardsByRegion still fil
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(gangwon.show, true);
-  assert.equal(gangwon.cards.length, 2);
+  assert.equal(gangwon.show, false);
 
   const withoutUtm = resolveSocialPromoPresentation(ready, {
     searchActive: false,
@@ -471,8 +470,7 @@ test('promo strip on every region chip; filterSocialPromoCardsByRegion still fil
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(liveLike.show, true);
-  assert.equal(liveLike.cards.length, 2);
+  assert.equal(liveLike.show, false);
   assert.equal(socialPromoPlaceLabel(GUKHYANG), '함평');
   assert.equal(socialPromoRegionPlaceLabel(GUKHYANG), '전남 함평');
   assert.equal(
@@ -484,7 +482,7 @@ test('promo strip on every region chip; filterSocialPromoCardsByRegion still fil
   );
 });
 
-test('promo strip hidden on search; weekend and 내 주변 still show strip', () => {
+test('promo strip hidden on search; weekend on nationwide still shows strip', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -520,16 +518,14 @@ test('promo strip hidden on search; weekend and 내 주변 still show strip', ()
   assert.equal(searching.show, false);
   assert.equal(searching.nearLine, null);
 
-  const nearActive = resolveSocialPromoPresentation(ready, {
+  const nearWithSidoChip = resolveSocialPromoPresentation(ready, {
     searchActive: false,
     nearActive: true,
     areaCode: '32',
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(nearActive.show, true);
-  assert.equal(nearActive.cards.length, 2);
-  assert.equal(nearActive.nearLine, null);
+  assert.equal(nearWithSidoChip.show, false);
 
   const dismissed = resolveSocialPromoPresentation(ready, {
     searchActive: false,
