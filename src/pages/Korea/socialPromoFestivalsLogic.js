@@ -224,10 +224,9 @@ export function resolveSocialPromoRow(
   return { status: 'ready', cards };
 }
 
-/** Promo strip only on default festival home (not search · not sido/city chip). */
-export function shouldShowSocialPromoHomeRow(searchActive, areaCode, cityName) {
-  if (searchActive) return false;
-  return isNationwideRegionFilter(areaCode, cityName);
+/** Promo strip only on default festival home (not search results). */
+export function shouldShowSocialPromoHomeRow(searchActive) {
+  return !searchActive;
 }
 
 /**
@@ -340,10 +339,7 @@ function hiddenPromo() {
 export function resolveSocialPromoPresentation(row, ctx = {}) {
   const searchActive = Boolean(ctx.searchActive);
   const dismissed = Boolean(ctx.dismissed);
-  if (
-    dismissed
-    || !shouldShowSocialPromoHomeRow(searchActive, ctx.areaCode, ctx.cityName)
-  ) {
+  if (dismissed || !shouldShowSocialPromoHomeRow(searchActive)) {
     return hiddenPromo();
   }
   if (!row || row.status === 'empty') return hiddenPromo();

@@ -232,9 +232,8 @@ test('session pin hidden when festival is already on promo row; promo hidden on 
   const promoCards = [{ item: { contentId: '638576' } }];
   assert.equal(shouldShowSessionPinnedRow('638576', promoCards), false);
   assert.equal(shouldShowSessionPinnedRow('638576', []), true);
-  assert.equal(shouldShowSocialPromoHomeRow(false, 'all', 'all'), true);
-  assert.equal(shouldShowSocialPromoHomeRow(true, 'all', 'all'), false);
-  assert.equal(shouldShowSocialPromoHomeRow(false, '5', 'all'), false);
+  assert.equal(shouldShowSocialPromoHomeRow(false), true);
+  assert.equal(shouldShowSocialPromoHomeRow(true), false);
   assert.equal(shouldShowSessionPinnedHomeRow(false, 'all', 'all'), true);
   assert.equal(shouldShowSessionPinnedHomeRow(true, 'all', 'all'), false);
   assert.equal(shouldShowSessionPinnedHomeRow(false, '32', 'all'), false);
@@ -400,7 +399,7 @@ test('promo strip visible without utm until dismiss', () => {
   assert.equal(shouldShowSocialPromoStrip({ storage: session }), false);
 });
 
-test('promo strip on nationwide chip only; filterSocialPromoCardsByRegion still filters', () => {
+test('promo strip on every region chip; filterSocialPromoCardsByRegion still filters', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -433,7 +432,8 @@ test('promo strip on nationwide chip only; filterSocialPromoCardsByRegion still 
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(gangwon.show, false);
+  assert.equal(gangwon.show, true);
+  assert.equal(gangwon.cards.length, 2);
 
   const withoutUtm = resolveSocialPromoPresentation(ready, {
     searchActive: false,
@@ -470,7 +470,8 @@ test('promo strip on nationwide chip only; filterSocialPromoCardsByRegion still 
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(liveLike.show, false);
+  assert.equal(liveLike.show, true);
+  assert.equal(liveLike.cards.length, 2);
   assert.equal(socialPromoPlaceLabel(GUKHYANG), '함평');
   assert.equal(socialPromoRegionPlaceLabel(GUKHYANG), '전남 함평');
   assert.equal(
@@ -482,7 +483,7 @@ test('promo strip on nationwide chip only; filterSocialPromoCardsByRegion still 
   );
 });
 
-test('promo strip hidden on search; weekend on nationwide still shows strip', () => {
+test('promo strip hidden on search; weekend and 내 주변 still show strip', () => {
   const ready = resolveSocialPromoRow(
     PROMO_LEGACY_FIXTURE,
     new Map([
@@ -518,14 +519,16 @@ test('promo strip hidden on search; weekend on nationwide still shows strip', ()
   assert.equal(searching.show, false);
   assert.equal(searching.nearLine, null);
 
-  const nearWithSidoChip = resolveSocialPromoPresentation(ready, {
+  const nearActive = resolveSocialPromoPresentation(ready, {
     searchActive: false,
     nearActive: true,
     areaCode: '32',
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(nearWithSidoChip.show, false);
+  assert.equal(nearActive.show, true);
+  assert.equal(nearActive.cards.length, 2);
+  assert.equal(nearActive.nearLine, null);
 
   const dismissed = resolveSocialPromoPresentation(ready, {
     searchActive: false,
