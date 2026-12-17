@@ -12,9 +12,15 @@ import {
   typoPlaceMatchesQuery,
   resetSearchTypoSuggestForTests,
   scheduleSearchTypoSuggest,
+  classifySearchTypoOpening,
+  buildSearchTypoNotice,
+  armSearchTypoOriginal,
+  isSearchTypoOriginalArmed,
+  clearSearchTypoOriginal,
   SEARCH_TYPO_SESSION_MAX,
   suggestionsNeedTypoSuggest,
 } from '../../src/pages/Home/lib/searchTypoSuggest.js';
+import { classifySupabaseRequest } from '../../e2e/readOnlyGuard.js';
 import { GATEO_ENV_FLAG_NAMES, isSearchTypoSuggestEnabled } from '../../src/shared/gateoFeatureFlags.js';
 
 const PLACE_JSON = {
@@ -351,6 +357,73 @@ test('local cache expires after 30 days', async () => {
   }));
   assert.equal(again.status, 'place');
   assert.equal(calls, 1);
+});
+
+test('one confirmed place opens, two places stay a choice, and none stays put', async () => {
+  const one = await requestSearchTypoSuggest('가미고치', callDeps());
+  assert.equal(classifySearchTypoOpening(one).action, 'open');
+  assert.equal(buildSearchTypoNotice('가미고치', one.place).correctedName, '가미코치');
+  assert.equal(buildSearchTypoNotice('가미코치', one.place), null);
+  assert.equal(classifySearchTypoOpening({ status: 'place', place: one.place, places: [one.place], sameAsQuery: true }).action, 'same');
+
+  resetSearchTypoSuggestForTests();
+  let writes = 0;
+  const two = await requestSearchTypoSuggest('가미후보', callDeps({
+    invoke: async () => ({
+      text: JSON.stringify({
+        intent_type: 'typo',
+        candidates: [
+          PLACE_JSON,
+          { ...PLACE_JSON, name: '가미코우치', name_en: 'Kamikouchi', lat: 36.25, lng: 137.64 },
+        ],
+      }),
+    }),
+    writeDictionary: async () => {
+      writes += 1;
+    },
+  }));
+  const choice = classifySearchTypoOpening(two);
+  assert.equal(choice.action, 'choose');
+  assert.equal(choice.places.length, 2);
+  assert.equal(writes, 0);
+  assert.equal(classifySearchTypoOpening({ status: 'error', code: 'failed' }).action, 'keep');
+  assert.equal(classifySearchTypoOpening({ status: 'place', places: [] }).action, 'keep');
+});
+
+test('original-term arm matches only that query', () => {
+  const store = new Map();
+  const previous = globalThis.sessionStorage;
+  globalThis.sessionStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  };
+  try {
+    armSearchTypoOriginal('가미고치');
+    assert.equal(isSearchTypoOriginalArmed('가미고치'), true);
+    assert.equal(isSearchTypoOriginalArmed('가미코치'), false);
+    clearSearchTypoOriginal('가미고치');
+    assert.equal(isSearchTypoOriginalArmed('가미고치'), false);
+  } finally {
+    if (previous === undefined) delete globalThis.sessionStorage;
+    else globalThis.sessionStorage = previous;
+  }
+});
+
+test('place-stat and dictionary writes stay outside the read-only allowlist', () => {
+  for (const rpc of [
+    'increment_place_stats',
+    'record_place_visit',
+    'increment_report_view',
+    'upsert_search_dictionary',
+    'bump_search_dictionary_served',
+  ]) {
+    assert.equal(
+      classifySupabaseRequest('POST', `https://example.supabase.co/rest/v1/rpc/${rpc}`),
+      'reject',
+      rpc,
+    );
+  }
 });
 
 test('schedule waits for the debounce and cancel drops the result', async () => {

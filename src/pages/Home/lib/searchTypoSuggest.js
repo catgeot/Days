@@ -41,8 +41,101 @@ export function typoPlaceMatchesQuery(query, place) {
 }
 
 function tagPlaceResult(query, result) {
-  if (result?.status !== 'place' || !result.place) return result;
-  return { ...result, sameAsQuery: typoPlaceMatchesQuery(query, result.place) };
+  if (result?.status !== 'place') return result;
+  const places = Array.isArray(result.places) && result.places.length
+    ? result.places
+    : result.place
+      ? [result.place]
+      : [];
+  const place = places[0] || null;
+  if (!place) return { status: 'error', code: 'invalid' };
+  return {
+    ...result,
+    place,
+    places,
+    sameAsQuery: places.length === 1 && typoPlaceMatchesQuery(query, place),
+  };
+}
+
+/**
+ * 무니 오타를 바로 열지, 고르게 둘지.
+ * 하나로 확정: status가 place이고, 이름·좌표가 있는 곳이 정확히 하나이며, 그 이름이 입력과 같지 않을 때.
+ * 둘 이상이면 고르는 줄. 오류·건너뜀·0곳은 기존 결과 없음.
+ * @param {object | null | undefined} hint
+ * @returns {{ action: 'open' | 'choose' | 'same' | 'keep', place?: object, places?: object[] }}
+ */
+export function classifySearchTypoOpening(hint) {
+  if (!hint || hint.status !== 'place') return { action: 'keep' };
+  const places = (Array.isArray(hint.places) && hint.places.length ? hint.places : hint.place ? [hint.place] : [])
+    .filter((place) => {
+      const lat = Number(place?.lat);
+      const lng = Number(place?.lng);
+      return Boolean(place?.name) && Number.isFinite(lat) && Number.isFinite(lng);
+    });
+  if (places.length >= 2) return { action: 'choose', places };
+  if (places.length === 1 && hint.sameAsQuery === true) return { action: 'same', place: places[0] };
+  if (places.length === 1) return { action: 'open', place: places[0] };
+  return { action: 'keep' };
+}
+
+/**
+ * 입력과 교정 지명이 다를 때만 카드 위 안내.
+ * @param {string} query
+ * @param {object | null | undefined} place
+ */
+export function buildSearchTypoNotice(query, place) {
+  const originalQuery = String(query || '').trim();
+  const correctedName = String(place?.name || '').trim();
+  const correctedNameEn = String(place?.name_en || '').trim();
+  if (!originalQuery || !correctedName) return null;
+  if (typoPlaceMatchesQuery(originalQuery, place)) return null;
+  return { originalQuery, correctedName, correctedNameEn };
+}
+
+/**
+ * @param {string} query
+ * @param {object | null | undefined} place
+ */
+export function placeWithSearchTypoNotice(query, place) {
+  if (!place) return place;
+  const searchTypoNotice = buildSearchTypoNotice(query, place);
+  if (!searchTypoNotice) return place;
+  return { ...place, searchTypoNotice, originalQuery: place.originalQuery || String(query || '').trim() };
+}
+
+const SKIP_TYPO_ORIGINAL_KEY = 'gateo:search-typo-original';
+
+/** «원래 검색어로 찾기» — 다음 검색 한 번은 교정 없이. */
+export function armSearchTypoOriginal(query) {
+  const q = String(query || '').trim();
+  try {
+    sessionStorage.setItem(SKIP_TYPO_ORIGINAL_KEY, q);
+  } catch {
+    /* private mode */
+  }
+  return q;
+}
+
+export function readSearchTypoOriginal() {
+  try {
+    return String(sessionStorage.getItem(SKIP_TYPO_ORIGINAL_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function isSearchTypoOriginalArmed(query) {
+  const q = String(query || '').trim();
+  return Boolean(q) && readSearchTypoOriginal() === q;
+}
+
+export function clearSearchTypoOriginal(query) {
+  try {
+    const current = String(sessionStorage.getItem(SKIP_TYPO_ORIGINAL_KEY) || '').trim();
+    if (!query || current === String(query).trim()) sessionStorage.removeItem(SKIP_TYPO_ORIGINAL_KEY);
+  } catch {
+    /* private mode */
+  }
 }
 
 function normalizeTypoQueryKey(query) {
@@ -125,13 +218,25 @@ export function placeFromTypoSource(query, source, fallbackName = '') {
   };
 }
 
+function placesFromTypoPayload(query, parsed) {
+  if (!parsed || typeof parsed !== 'object') return [];
+  if (Array.isArray(parsed.candidates) && parsed.candidates.length > 0) {
+    if (parsed.intent_type && parsed.intent_type !== 'typo') return [];
+    return parsed.candidates
+      .map((item) => placeFromTypoSource(query, { ...item, intent_type: 'typo' }))
+      .filter(Boolean);
+  }
+  const one = placeFromTypoSource(query, parsed);
+  return one ? [one] : [];
+}
+
 function parseTypoText(query, text) {
   const clean = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
-  if (!clean) return null;
+  if (!clean) return [];
   try {
-    return placeFromTypoSource(query, JSON.parse(clean));
+    return placesFromTypoPayload(query, JSON.parse(clean));
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -206,18 +311,21 @@ async function runSearchTypoCall(raw, key, storage, deps, now) {
   const writeDictionary = deps.writeDictionary ?? writeSearchDictionary;
   try {
     const response = await invoke(raw);
-    const place = parseTypoText(raw, response?.text);
-    if (!place) {
+    const places = parseTypoText(raw, response?.text);
+    if (!places.length) {
       const invalid = { status: 'error', code: 'invalid' };
       failedByKey.set(key, invalid);
       return invalid;
     }
     failedByKey.delete(key);
-    writeCachedPlace(storage, key, place, now);
-    Promise.resolve(writeDictionary(raw, place)).catch((err) => {
-      console.warn('[search-typo] dictionary write', err);
-    });
-    return tagPlaceResult(raw, { status: 'place', place });
+    const place = places[0];
+    if (places.length === 1) {
+      writeCachedPlace(storage, key, place, now);
+      Promise.resolve(writeDictionary(raw, place)).catch((err) => {
+        console.warn('[search-typo] dictionary write', err);
+      });
+    }
+    return tagPlaceResult(raw, { status: 'place', place, places });
   } catch (err) {
     console.warn('[search-typo] search_intent', err);
     const failed = errorResult(err);

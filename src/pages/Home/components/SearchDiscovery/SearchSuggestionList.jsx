@@ -178,20 +178,28 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
       </p>
     );
   }
-  const place = hint.status === 'place' && !hint.sameAsQuery ? hint.place : null;
-  const label = typoLabel(place, i18n.language);
-  if (!place || !label) return null;
+  const places = Array.isArray(hint.places) ? hint.places.filter((place) => place?.name) : [];
+  if (places.length < 2) return null;
   return (
-    <SearchResultPressButton
-      pressPayload={place}
-      onPress={() => onSelect?.(place)}
-      data-search-typo-row=""
-      className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
-        isPopover ? 'px-3' : 'px-4'
-      }`}
-    >
-      {t('home.explore.searchTypoDidYouMean', { name: label })}
-    </SearchResultPressButton>
+    <div data-search-typo-choices="" className="flex flex-col">
+      {places.map((place) => {
+        const label = typoLabel(place, i18n.language);
+        if (!label) return null;
+        return (
+          <button
+            key={`${place.lat}-${place.lng}-${label}`}
+            type="button"
+            data-search-typo-choice=""
+            onClick={() => onSelect?.(place)}
+            className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+              isPopover ? 'px-3' : 'px-4'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -419,7 +427,8 @@ export function SearchSuggestionList({
   if (!query.trim()) return null;
 
   const isPopover = variant === 'popover';
-  const showMooni = Boolean(onAskMooni);
+  const typoChoices = Array.isArray(typoHint?.places) && typoHint.places.length >= 2;
+  const showMooni = !typoChoices && Boolean(onAskMooni);
   const homonymChoice = isKoreaHomonymChoiceSet(items);
   const homonymQuery = koreaHomonymChoiceQuery(items, query);
   const headerTitle = homonymChoice
@@ -486,11 +495,11 @@ export function SearchSuggestionList({
         </div>
       ) : null}
 
-      {!homonymChoice && items.length === 0 && !loading && !showMooni ? (
+      {!homonymChoice && !typoChoices && items.length === 0 && !loading && !showMooni ? (
         <p className={`text-sm text-white/70 text-center break-keep ${isPopover ? 'px-3 py-4' : 'px-4 py-6'}`}>
           {t('home.explore.suggestionsEmpty')}
         </p>
-      ) : !homonymChoice && (items.length > 0 || loading) ? (
+      ) : !homonymChoice && !typoChoices && (items.length > 0 || loading) ? (
         <ul
           className={`divide-y divide-white/10 ${
             isPopover ? '' : 'max-h-[min(52vh,420px)] overflow-y-auto'

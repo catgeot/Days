@@ -586,6 +586,8 @@
       "searchNoResultsTips": "Check the spelling, or search a city or region name.",
       "searchNoResultsBrowse": "Browse recommended places",
       "searchTypoDidYouMean": "Did you mean {{name}}?",
+      "searchTypoInstead": "Showing '{{corrected}}' instead of '{{original}}'",
+      "searchTypoOriginal": "Search the original term",
       "searchTypoFailed": "We couldn't check a similar place name. Please try again in a moment.",
       "searchTypoInvalid": "We couldn't confirm that correction.",
       "searchTypoLimit": "Today's AI limit has been reached. Please try again in a moment.",

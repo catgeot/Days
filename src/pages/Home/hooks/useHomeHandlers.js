@@ -69,7 +69,7 @@ import {
   buildExploreSubmitParityDisambiguation,
 } from '../lib/exploreSearchSubmitParity.js';
 import { isGateoExploreSearchSubmitParityEnabled } from '../../../shared/gateoFeatureFlags.js';
-import { attachSearchTypoNoResults } from '../lib/searchTypoSuggest.js';
+import { attachSearchTypoNoResults, buildSearchTypoNotice, isSearchTypoOriginalArmed } from '../lib/searchTypoSuggest.js';
 import { pickSeaBasinCurationSpot } from '../lib/seaBasinResolve.js';
 import { findCityBySearchQuery, cityToSuggestion } from '../lib/citiesSearch.js';
 import {
@@ -845,6 +845,7 @@ export function useHomeHandlers({
     }
 
     const query = input.trim();
+    const skipTypoCorrection = opts?.skipTypoCorrection === true || isSearchTypoOriginalArmed(query);
     setDraftInput(query);
     processSearchKeywords(query);
 
@@ -1175,7 +1176,9 @@ export function useHomeHandlers({
       const nameForLookup = candidate?.name_en || candidate?.name || "";
       if (!nameForLookup) return null;
 
+      // 사전 적중(Cache)만 해외 한글 지명 막음을 건너뛴다. AI 교정은 그대로 막는다.
       if (
+        sourceLabel !== "Cache" &&
         shouldSkipOverseasAiTypoForQuery(originalQuery) &&
         !isDomesticKoreaLocation({
           country: candidate?.country,
@@ -1602,6 +1605,7 @@ export function useHomeHandlers({
         }
 
         if (
+          !skipTypoCorrection &&
           cachedDict &&
           cachedDict.location_data &&
           !cacheLooksLikeAdminCollapse &&
@@ -1679,11 +1683,14 @@ export function useHomeHandlers({
             const verifiedCachedLoc = await verifyAndNormalizeCandidate(parsedData, query, "Cache");
             if (verifiedCachedLoc) {
               verifiedCachedLoc.desc = `"${query}" 검색에 실패하여 "${verifiedCachedLoc.name}"(으)로 교정하여 탐색합니다. (캐시 기반)`;
+              const searchTypoNotice = buildSearchTypoNotice(query, verifiedCachedLoc);
+              if (searchTypoNotice) verifiedCachedLoc.searchTypoNotice = searchTypoNotice;
               if (!requireChoice) {
                 setDraftInput(verifiedCachedLoc.name);
                 processSearchKeywords(verifiedCachedLoc);
               }
               isCorrected = true;
+              if (requireChoice) return verifiedCachedLoc;
               return commitLocation(
                 verifiedCachedLoc,
                 `'${query}' → 원하는 장소를 선택하세요`,
@@ -1977,6 +1984,9 @@ export function useHomeHandlers({
             }
           } catch {
             // TourAPI 실패
+          }
+          if (skipTypoCorrection) {
+            return { __noResults: true, query };
           }
           return attachSearchTypoNoResults(
             { __noResults: true, query },
