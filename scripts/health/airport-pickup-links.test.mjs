@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import travelSpotList from '../../src/pages/Home/data/travelSpots-list.json';
 import { GATEO_ENV_FLAG_NAMES } from '../../src/shared/gateoFeatureFlags.js';
-import { TRIPCOM_KR_PARTNER } from '../../src/utils/affiliate.js';
+import {
+  KLOOK_AID,
+  KLOOK_DEFAULT_AD_ID,
+  TRIPCOM_KR_PARTNER,
+  getKlookAirportTransferUrl,
+  getKlookRentalUrlByLocation,
+} from '../../src/utils/affiliate.js';
+import { buildTripcomPlannerNavigationUrl } from '../../src/components/PlaceCard/common/partnerNavigation.js';
 import {
   airportPickupRowForPlace,
   buildAirportPickupUrl,
@@ -50,24 +58,27 @@ test('Korean airports return null', () => {
   assert.equal(buildAirportPickupUrl('CJU'), null);
 });
 
-test('Don Mueang has no verified Trip.com listing and uses MyRealTrip search', () => {
+test('Don Mueang has no verified Trip.com listing and uses the planner Klook airport-transfer home', () => {
   const href = buildAirportPickupUrl('DMK');
-  assert.ok(href);
+  assert.equal(href, getKlookAirportTransferUrl());
   const url = new URL(href);
-  assert.equal(url.hostname, 'www.myrealtrip.com');
-  assert.equal(url.pathname, '/search');
-  assert.equal(url.searchParams.get('q'), 'DMK 공항 픽업');
+  assert.equal(url.hostname, 'www.klook.com');
+  assert.equal(url.pathname, '/ko/airport-transfers/');
+  assert.equal(href.includes('myrealtrip.com'), false);
 });
 
-test('overseas hub without a verified Trip.com listing uses MyRealTrip search', () => {
+test('overseas hub without a verified Trip.com listing uses the planner Klook airport-transfer home', () => {
   const href = buildAirportPickupUrl('NRT');
-  assert.ok(href);
+  assert.equal(href, getKlookAirportTransferUrl());
   const url = new URL(href);
-  assert.equal(url.hostname, 'www.myrealtrip.com');
-  assert.equal(url.pathname, '/search');
-  assert.equal(url.searchParams.get('q'), 'NRT 공항 픽업');
-  assert.equal(url.searchParams.get('mylink_id'), '2640202');
-  assert.equal(url.searchParams.get('utm_source'), 'mktpartner');
+  assert.equal(url.hostname, 'www.klook.com');
+  assert.equal(url.pathname, '/ko/airport-transfers/');
+  assert.equal(url.searchParams.get('aid'), KLOOK_AID);
+  assert.equal(url.searchParams.get('aff_adid'), KLOOK_DEFAULT_AD_ID);
+  assert.equal(url.searchParams.get('utm_medium'), 'affiliate-alwayson');
+  assert.equal(url.searchParams.get('utm_source'), 'non-network');
+  assert.equal(url.searchParams.get('utm_campaign'), KLOOK_AID);
+  assert.equal(href.includes('myrealtrip.com'), false);
 });
 
 test('pickup row is absent when the flag is off', () => {
@@ -97,9 +108,63 @@ test('flag on shows Khao Lak HKT and hides a Korean place', () => {
     assert.equal(tokyo?.iata, 'HND');
     assert.equal(tokyo?.partner, 'mrt');
     assert.equal(tokyo?.placeKo, '도쿄');
-    assert.match(tokyo?.href || '', /myrealtrip\.com\/search/);
-    assert.match(tokyo?.href || '', /HND/);
+    assert.equal(tokyo?.href, getKlookAirportTransferUrl());
+    assert.equal((tokyo?.href || '').includes('myrealtrip.com'), false);
     assert.equal(airportPickupRowForPlace({ slug: 'seoul' }), null);
     assert.equal(airportPickupRowForPlace({ lat: 35.17, lng: 129.07, country: '대한민국' }), null);
   });
+});
+
+const LOCAL_INFO_PICKUP_PLACES = ['cape-verde', 'tokyo', 'sydney'];
+
+test('local-info pickup URL matches the planner Klook airport-transfer home', () => {
+  const planner = getKlookAirportTransferUrl();
+  withFlag('1', () => {
+    for (const slug of LOCAL_INFO_PICKUP_PLACES) {
+      const row = airportPickupRowForPlace({ slug });
+      assert.ok(row?.href, slug);
+      assert.equal(row.href, planner, slug);
+      assert.equal(row.href.includes('myrealtrip.com'), false, slug);
+    }
+  });
+});
+
+test('MyRealTrip pickup search URL is no longer used', () => {
+  for (const code of ['SID', 'HND', 'SYD', 'DMK', 'NRT', 'FCO']) {
+    const href = buildAirportPickupUrl(code);
+    assert.equal(href, getKlookAirportTransferUrl(), code);
+    assert.equal(href.includes('myrealtrip.com'), false, code);
+    assert.equal(new URL(href).searchParams.has('q'), false, code);
+  }
+});
+
+function flightUrlWithoutDates(location) {
+  const url = new URL(buildTripcomPlannerNavigationUrl(location));
+  url.searchParams.delete('ddate');
+  url.searchParams.delete('rdate');
+  return url.toString();
+}
+
+test('rental and flight URLs stay the same', () => {
+  const places = {
+    'cape-verde': {
+      rental: 'https://www.klook.com/ko/search/result/?query=%EC%B9%B4%EB%B3%B4%EB%B2%A0%EB%A5%B4%EB%8D%B0+%EB%A0%8C%ED%84%B0%EC%B9%B4&aid=118544&aff_adid=1256120&utm_medium=affiliate-alwayson&utm_source=non-network&utm_campaign=118544',
+      flight: 'https://kr.trip.com/flights/icn-to-sid/tickets-icn-sid?Allianceid=8182427&SID=309563143&trip_sub1=%ED%94%8C%EB%9E%98%EB%84%88+%ED%95%AD%EA%B3%B5%EA%B6%8C&locale=ko-KR&curr=KRW&trip_sub3=D17104488&dAirportCode=ICN&dcity=icn&aAirportCode=SID&acity=sid&tripType=RT&triptype=rt&adult=1&quantity=1&class=y',
+    },
+    tokyo: {
+      rental: 'https://www.klook.com/ko/car-rentals/?city_id=28&aid=118544&aff_adid=1256101&utm_medium=affiliate-alwayson&utm_source=non-network&utm_campaign=118544',
+      flight: 'https://kr.trip.com/flights/icn-to-hnd/tickets-icn-hnd?Allianceid=8182427&SID=309563143&trip_sub1=%ED%94%8C%EB%9E%98%EB%84%88+%ED%95%AD%EA%B3%B5%EA%B6%8C&locale=ko-KR&curr=KRW&trip_sub3=D17104488&dAirportCode=ICN&dcity=icn&aAirportCode=HND&acity=hnd&tripType=RT&triptype=rt&adult=1&quantity=1&class=y',
+    },
+    sydney: {
+      rental: 'https://www.klook.com/ko/search/result/?query=%EC%8B%9C%EB%93%9C%EB%8B%88+%EB%A0%8C%ED%84%B0%EC%B9%B4&aid=118544&aff_adid=1256120&utm_medium=affiliate-alwayson&utm_source=non-network&utm_campaign=118544',
+      flight: 'https://kr.trip.com/flights/icn-to-syd/tickets-icn-syd?Allianceid=8182427&SID=309563143&trip_sub1=%ED%94%8C%EB%9E%98%EB%84%88+%ED%95%AD%EA%B3%B5%EA%B6%8C&locale=ko-KR&curr=KRW&trip_sub3=D17104488&dAirportCode=ICN&dcity=icn&aAirportCode=SYD&acity=syd&tripType=RT&triptype=rt&adult=1&quantity=1&class=y',
+    },
+  };
+  for (const [slug, expected] of Object.entries(places)) {
+    const spot = travelSpotList.find((row) => row.slug === slug);
+    assert.ok(spot, slug);
+    const location = { slug: spot.slug, name: spot.name, name_en: spot.name_en };
+    assert.equal(getKlookRentalUrlByLocation(location), expected.rental, slug);
+    assert.equal(flightUrlWithoutDates(location), expected.flight, slug);
+  }
 });
