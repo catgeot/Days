@@ -32061,7 +32061,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/gallery"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "뉴욕",
         "countryName": "미국",
         "slug": "new-york",
@@ -32070,7 +32070,7 @@ export default {
         "galleryImages": [
           {
             "urls": {
-              "regular": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80"
+              "regular": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80"
             },
             "alt_description": "뉴욕 여행 사진"
           }
@@ -32095,7 +32095,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/gallery"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "New York",
         "countryName": "USA",
         "slug": "new-york",
@@ -32104,7 +32104,7 @@ export default {
         "galleryImages": [
           {
             "urls": {
-              "regular": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80"
+              "regular": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80"
             },
             "alt_description": "New York travel photo"
           }
@@ -32131,7 +32131,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/planner"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "뉴욕",
         "countryName": "미국",
         "slug": "new-york",
@@ -32157,7 +32157,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/planner"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "New York",
         "countryName": "USA",
         "slug": "new-york",
@@ -32185,7 +32185,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/wiki"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "뉴욕",
         "countryName": "미국",
         "slug": "new-york",
@@ -32211,7 +32211,7 @@ export default {
             "href": "https://www.gateo.kr/place/new-york/wiki"
           }
         ],
-        "ogImage": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&h=630&q=80",
+        "ogImage": "https://images.unsplash.com/photo-1661564728515-52b7c51da9cd?auto=format&fit=crop&w=1200&h=630&q=80",
         "placeName": "New York",
         "countryName": "USA",
         "slug": "new-york",
