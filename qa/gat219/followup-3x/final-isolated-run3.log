@@ -1,0 +1,51 @@
+=== final isolated run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:22794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:22794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1) [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - waiting for getByTestId('place-floating-home')[22m
+    [2m    - locator resolved to <button type="button" title="홈으로 — 우주 보기" aria-label="홈으로 — 우주 보기" data-testid="place-floating-home" class="h-11 w-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0 shadow-lg bg-black/55 backdrop-blur-sm hover:bg-black/70 border-blue-400/35 text-blue-400">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    [2m    - element is visible, enabled and stable[22m
+    [2m    - scrolling into view if needed[22m
+    [2m  - element was detached from the DOM, retrying[22m
+
+
+      349 |     await expect(home).toBeAttached();
+      350 |     await expect(home).toBeVisible({ timeout: 10_000 });
+    > 351 |     await home.click({ noWaitAfter: true });
+          |                ^
+      352 |     await expect
+      353 |       .poll(async () => {
+      354 |         const events = await readFloatingToolbarGa(page);
+        at /agent/repos/Days/e2e/place-floating-toolbar.spec.js:351:16
+
+    Error Context: test-results/place-floating-toolbar--fl-c51c3-r-click-—-planner-page-type-chromium-place-header-on/error-context.md
+
+
+[1A[2K  1 failed
+    [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+PLAYWRIGHT_EXIT:1

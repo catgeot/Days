@@ -1,0 +1,46 @@
+=== fix isolated run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:19658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:19658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1) [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"stable"[39m
+    Received: [31m"pending"[39m
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      358 |         { timeout: 15_000, intervals: [200, 400, 800] },
+      359 |       )
+    > 360 |       .toBe('stable');
+          |        ^
+      361 |     await expect
+      362 |       .poll(
+      363 |         async () => {
+        at /agent/repos/Days/e2e/place-floating-toolbar.spec.js:360:8
+
+    Error Context: test-results/place-floating-toolbar--fl-c51c3-r-click-—-planner-page-type-chromium-place-header-on/error-context.md
+
+
+[1A[2K  1 failed
+    [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+PLAYWRIGHT_EXIT:1

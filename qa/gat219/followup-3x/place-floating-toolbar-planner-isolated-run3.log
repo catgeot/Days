@@ -1,0 +1,15 @@
+=== place-floating-toolbar-planner-isolated run 3 ===
+
+Running 1 test using 1 worker
+
+[1A[2K(node:27241) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:27241) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1 passed (4.8s)
+PLAYWRIGHT_EXIT:0

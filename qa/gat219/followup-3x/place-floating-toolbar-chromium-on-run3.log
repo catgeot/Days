@@ -1,0 +1,33 @@
+=== place-floating-toolbar-chromium-on run 3 ===
+
+Running 19 tests using 1 worker
+
+[1A[2K(node:28300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:28300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:56:3 › @floating-toolbar-on › 390 — single toolbar under measured header
+[1A[2K[2/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:92:3 › @floating-toolbar-on › 1280 — vertical menu inside the overview block, not collapsed
+[1A[2K[3/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:111:3 › @floating-toolbar-on › 390 — gallery scroll collapses to more only without changing scrollTop
+[1A[2K[4/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:130:3 › @floating-toolbar-on › 390 — planner scroll collapses via data-planner-scroll-root
+[1A[2K[5/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:158:3 › @floating-toolbar-on › locate shows distance bubble with mocked geolocation
+[1A[2K[6/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:176:3 › @floating-toolbar-on › header globe home button absent
+[1A[2K[7/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 390 — home tap navigates immediately (fresh localStorage)
+[1A[2K[8/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 390 — home tap navigates immediately (hint already seen)
+[1A[2K[9/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (fresh localStorage)
+[1A[2K[10/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (hint already seen)
+[1A[2K[11/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:221:3 › @floating-toolbar-on › 390 — toolbar hidden when gallery lightbox is open
+[1A[2K[12/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:230:3 › @floating-toolbar-on › floating_toolbar_click — place gallery page_type
+[1A[2K[13/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:256:3 › @floating-toolbar-on › 390 — reviews tab enters expanded at top (no bottom dock)
+[1A[2K[14/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:310:3 › @floating-toolbar-on › 390 — reviews scroll collapses toolbar like gallery
+[1A[2K[15/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:370:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
+[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:414:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
+[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:461:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
+[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:501:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
+[1A[2K  19 passed (1.1m)
+PLAYWRIGHT_EXIT:0
