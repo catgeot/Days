@@ -32,6 +32,8 @@ import SEO from '../../components/SEO';
 import {
   LOGBOOK_ARTICLE_END_CLEARANCE,
   LOGBOOK_ARTICLE_PAGE_PAD,
+  LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD,
+  LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS,
 } from './logbookArticleClearance.js';
 import { resolveLogbookFeedExcerpt } from '../../utils/logbookDek';
 import { getAppHistoryPath } from '../../shared/navigation/appHistoryPathIndex.js';
@@ -330,6 +332,7 @@ const PublicViewer = () => {
         ariaLabel={t('logbook.public.backTitle')}
         title={t('logbook.public.backTitle')}
         logbookDetailBack
+        className={editorial ? LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS : ''}
       />
 
       {showDecorativeHeroBlur && (
@@ -467,7 +470,13 @@ const PublicViewer = () => {
             </div>
           )}
 
-          <div className={editorial ? 'mt-2 sm:mt-8' : 'mt-8'}>
+          <div
+            className={
+              editorial
+                ? `mt-2 sm:mt-8 ${LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD}`
+                : 'mt-8'
+            }
+          >
             <LogbookBody
               content={report.content}
               images={report.images || []}

@@ -26,6 +26,10 @@ test('PublicViewer editorial header clears fixed back on narrow viewports', () =
   assert.doesNotMatch(clearance, /LOGBOOK_ARTICLE_INLINE_CLEARANCE/);
   assert.match(clearance, /LOGBOOK_ARTICLE_CREDIT_CLEARANCE/);
   assert.match(clearance, /LOGBOOK_ARTICLE_END_CLEARANCE/);
+  assert.match(clearance, /LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS/);
+  assert.match(clearance, /LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD/);
+  assert.match(publicViewer, /LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_CLASS/);
+  assert.match(publicViewer, /LOGBOOK_EDITORIAL_BODY_COLUMN_MAX_MD/);
   assert.match(clearance, /safe-area-inset-bottom/);
   assert.match(clearance, /safe-area-inset-right/);
   assert.match(clearance, /pb-\[calc\(max\(6\.5rem,env\(safe-area-inset-bottom,0px\)\+5\.5rem\)\)\]/);
