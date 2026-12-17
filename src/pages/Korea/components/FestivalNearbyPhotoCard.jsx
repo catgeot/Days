@@ -137,7 +137,7 @@ export default function FestivalNearbyPhotoCard({
               }}
             />
             <span
-              className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-0.5rem)] rounded-lg bg-stone-900/80 px-2 py-1 text-[11px] font-bold leading-snug text-white line-clamp-2 break-words"
+              className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-0.5rem)] rounded-lg bg-stone-900/80 px-2 py-1 text-[11px] font-bold leading-snug text-white line-clamp-2 break-words min-[1280px]:max-w-[calc(100%-1rem)] min-[1280px]:line-clamp-3"
             >
               {title}
             </span>
@@ -148,7 +148,9 @@ export default function FestivalNearbyPhotoCard({
                 <p className="truncate tabular-nums">{dist}</p>
               ) : null}
               {subtitles.length ? (
-                <p className="min-w-0 truncate">{subtitles.join(' · ')}</p>
+                <p className="min-w-0 truncate min-[1280px]:overflow-visible min-[1280px]:whitespace-normal min-[1280px]:break-keep">
+                  {subtitles.join(' · ')}
+                </p>
               ) : null}
             </div>
           ) : (

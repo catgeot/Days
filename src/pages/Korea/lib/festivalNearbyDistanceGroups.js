@@ -198,10 +198,60 @@ export function flattenNearbyDisplayGroups(groups) {
 }
 
 /**
+ * Viewport width → nearby photo column count.
+ * Below 1280 stays 2 (390 masonry unchanged). 1280–1535 is 3. 1536+ is 4.
+ * @param {number} width
+ */
+export function nearbyMasonryColumnCountForWidth(width) {
+  const w = Number(width);
+  if (!Number.isFinite(w)) return 2;
+  if (w >= 1536) return 4;
+  if (w >= 1280) return 3;
+  return 2;
+}
+
+const NEARBY_MASONRY_DESKTOP_ASPECTS = [
+  'aspect-[3/4]',
+  'aspect-[4/3]',
+  'aspect-[5/4]',
+  'aspect-[4/5]',
+];
+
+/**
+ * Desktop 3–4 column reading order (row-wise = input order). No full-bleed wide rows.
+ * @param {object[]} entries
+ * @param {number} columnCount
+ */
+function partitionNearbyPhotoMasonryDesktop(entries, columnCount) {
+  const list = Array.isArray(entries) ? entries : [];
+  const count = columnCount >= 4 ? 4 : 3;
+  if (!list.length) return [];
+  const columns = Array.from({ length: count }, () => []);
+  const built = list.map((item, index) => {
+    const entry = {
+      item,
+      index,
+      thumbAspectClass: NEARBY_MASONRY_DESKTOP_ASPECTS[index % NEARBY_MASONRY_DESKTOP_ASPECTS.length],
+      wide: false,
+    };
+    columns[index % count].push(entry);
+    return entry;
+  });
+  return [{ type: 'columns', entries: built, columns }];
+}
+
+/**
  * Partition photo card entries into staggered 2-column masonry segments and standalone wide rows
  * while keeping column counts even so no lone half-width card is left next to an empty column.
+ * `columnCount` 3 or 4 is the desktop track count. Omitted or 2 keeps the 390 layout.
+ * @param {object[]} entries
+ * @param {number} [columnCount]
  */
-export function partitionNearbyPhotoMasonrySegments(entries) {
+export function partitionNearbyPhotoMasonrySegments(entries, columnCount = 2) {
+  const requested = Number(columnCount);
+  if (Number.isFinite(requested) && requested >= 3) {
+    return partitionNearbyPhotoMasonryDesktop(entries, requested);
+  }
   const list = Array.isArray(entries) ? entries : [];
   const total = list.length;
   const segments = [];

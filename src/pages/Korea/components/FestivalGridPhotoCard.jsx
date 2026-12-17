@@ -6,6 +6,7 @@ import { koreanApiTextProps } from '../../../i18n/koreanApiText.js';
 import { formatFestivalDetailDateRange } from '../festivalDateFilter.js';
 import {
   festivalItemThumbCandidateUrls,
+  festivalThumbCandidatesPreferLarger,
 } from '../festivalListThumb.js';
 import { FestivalListThumbFallback } from '../festivalListThumbBox.jsx';
 import { FestivalPhotoFrame } from '../festivalPhotoFrame.js';
@@ -47,11 +48,15 @@ export default function FestivalGridPhotoCard({
   priorityThumb = false,
   soonStartsInDays = null,
   showFullMeta = false,
+  preferLargeThumb = false,
 }) {
   const { t } = useTranslation();
   const { isEnglish, locale } = useLocale();
   const koText = koreanApiTextProps(isEnglish);
   const [urlIndex, setUrlIndex] = useState(0);
+  useEffect(() => {
+    setUrlIndex(0);
+  }, [preferLargeThumb, item?.contentId]);
   const [loadedPhoto, setLoadedPhoto] = useState(null);
   const [scrollportEager, setScrollportEager] = useState(() => priorityThumb);
   const cardRef = useRef(null);
@@ -77,10 +82,10 @@ export default function FestivalGridPhotoCard({
     setScrollportEager(priorityThumb);
   }, [priorityThumb]);
 
-  const thumbCandidates = React.useMemo(
-    () => festivalItemThumbCandidateUrls(item),
-    [item],
-  );
+  const thumbCandidates = React.useMemo(() => {
+    const urls = festivalItemThumbCandidateUrls(item);
+    return preferLargeThumb ? festivalThumbCandidatesPreferLarger(urls) : urls;
+  }, [item, preferLargeThumb]);
   const canTryImage =
     hasFestivalThumbnail(item) && thumbCandidates.length > 0;
   const activeUrl =

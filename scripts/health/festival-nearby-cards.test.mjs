@@ -18,6 +18,7 @@ import {
   groupFestivalNearbyItems,
   nearbyBandCountsTotal,
   nearbyDistanceBand,
+  nearbyMasonryColumnCountForWidth,
   partitionNearbyPhotoMasonrySegments,
   sortNearbyBandItemsPhotoFirst,
   summarizeNearbyListItems,
@@ -202,4 +203,64 @@ test('partitionNearbyPhotoMasonrySegments produces irregular staggered columns a
       { type: 'wide', index: 7 },
     ],
   );
+});
+
+test('nearby masonry column count is 2 below 1280, 3 at 1280, 4 from 1536', () => {
+  assert.equal(nearbyMasonryColumnCountForWidth(390), 2);
+  assert.equal(nearbyMasonryColumnCountForWidth(1279), 2);
+  assert.equal(nearbyMasonryColumnCountForWidth(1280), 3);
+  assert.equal(nearbyMasonryColumnCountForWidth(1535), 3);
+  assert.equal(nearbyMasonryColumnCountForWidth(1536), 4);
+  assert.equal(nearbyMasonryColumnCountForWidth(1920), 4);
+});
+
+test('desktop nearby masonry is 3 or 4 columns in distance order without a full-bleed row', () => {
+  for (const cols of [3, 4]) {
+    for (let count = 1; count <= 12; count += 1) {
+      const items = Array.from({ length: count }, (_, i) => ({ id: `d-${i}`, distKm: i }));
+      const segs = partitionNearbyPhotoMasonrySegments(items, cols);
+      assert.equal(segs.length, 1);
+      assert.equal(segs[0].type, 'columns');
+      assert.equal(segs[0].columns.length, cols);
+      assert.equal(segs[0].entries.length, count);
+      const reading = [];
+      const rows = Math.ceil(count / cols);
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          const cell = segs[0].columns[col][row];
+          if (cell) reading.push(cell.index);
+        }
+      }
+      assert.deepEqual(
+        reading,
+        items.map((_, i) => i),
+        `cols=${cols} count=${count} should keep distance order`,
+      );
+      assert.ok(segs[0].entries.every((entry) => entry.wide === false));
+    }
+  }
+});
+
+test('column count 2 matches the mobile partition exactly', () => {
+  const items = Array.from({ length: 8 }, (_, i) => ({ id: `m-${i}` }));
+  assert.deepEqual(
+    partitionNearbyPhotoMasonrySegments(items, 2),
+    partitionNearbyPhotoMasonrySegments(items),
+  );
+});
+
+test('sights masonry class switches only at desktop column counts', () => {
+  const source = readFileSync(
+    join(rootDir, 'src/pages/Korea/components/FestivalNearbyCardsSection.jsx'),
+    'utf8',
+  );
+  assert.match(source, /variant === 'sights' \? viewportColumns : 2/);
+  assert.match(source, /grid w-full grid-cols-2 items-start gap-2/);
+  assert.match(source, /grid w-full grid-cols-3 items-start gap-2/);
+  assert.match(source, /grid w-full grid-cols-4 items-start gap-2/);
+  assert.match(source, /data-nearby-compact-grid/);
+  const compactAt = source.indexOf('data-nearby-compact-grid');
+  const compactClass = source.slice(compactAt - 160, compactAt);
+  assert.match(compactClass, /grid-cols-2/);
+  assert.doesNotMatch(compactClass, /grid-cols-3|grid-cols-4/);
 });

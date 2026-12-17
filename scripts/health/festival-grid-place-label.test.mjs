@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { festivalItemThumbCandidateUrls } from '../../src/pages/Korea/festivalListThumb.js';
+import {
+  festivalItemThumbCandidateUrls,
+  festivalThumbCandidatesPreferLarger,
+  visitKoreaSamePhotoLargerUrl,
+} from '../../src/pages/Korea/festivalListThumb.js';
 import { festivalGridPlaceLabel } from '../../src/pages/Korea/festivalGridPlaceLabel.js';
 import {
   FESTIVAL_HUB_COLUMN_LANDSCAPE_ASPECT_RATIOS,
@@ -208,6 +212,24 @@ test('festivalItemThumbCandidateUrls upgrades http and dedupes', () => {
   assert.equal(urls.length, 2);
   assert.equal(urls[0], 'https://example.com/a.jpg');
   assert.equal(urls[1], 'https://example.com/b.jpg');
+});
+
+test('visitKorea larger url is the same photo _image1_1, not a different file', () => {
+  const small = 'https://tong.visitkorea.or.kr/cms/resource/46/4071246_image2_1.jpg';
+  assert.equal(
+    visitKoreaSamePhotoLargerUrl(small),
+    'https://tong.visitkorea.or.kr/cms/resource/46/4071246_image1_1.jpg',
+  );
+  assert.equal(visitKoreaSamePhotoLargerUrl('https://example.com/a_image2_1.jpg'), '');
+  assert.equal(visitKoreaSamePhotoLargerUrl(small.replace('_image2_1', '_image1_1')), '');
+  const list = festivalItemThumbCandidateUrls({ firstimage: small });
+  assert.equal(list[0], small);
+  const preferred = festivalThumbCandidatesPreferLarger(list);
+  assert.equal(preferred[0], visitKoreaSamePhotoLargerUrl(small));
+  assert.equal(preferred[1], small);
+  assert.deepEqual(festivalThumbCandidatesPreferLarger(['https://example.com/a.jpg']), [
+    'https://example.com/a.jpg',
+  ]);
 });
 
 test('festival hub list view session — grid default, legacy round-trip', () => {

@@ -696,6 +696,10 @@ test('hub wires session pin, promo row, and merge', () => {
   assert.match(promoRow, /data-social-promo-dismiss/);
   assert.match(promoRow, /FestivalGridPhotoCard/);
   assert.match(promoRow, /flex-col/);
+  assert.match(promoRow, /flex w-full flex-col gap-1\.5/);
+  assert.match(promoRow, /grid w-full grid-cols-4 items-start gap-2\.5/);
+  assert.match(promoRow, /min-width: 1280px/);
+  assert.match(promoRow, /preferLargeThumb/);
   assert.match(promoRow, /showFullMeta/);
   assert.match(promoRow, /onToggleFavorite/);
   assert.match(hub, /favoriteIds=\{favoriteIds\}/);
