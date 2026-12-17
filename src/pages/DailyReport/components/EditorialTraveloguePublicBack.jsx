@@ -5,6 +5,7 @@ import AppOutlineBackButton from '../../../shared/navigation/AppOutlineBackButto
 import { LOGBOOK_EDITORIAL_TRAVELOGUE_BACK_SOLID } from '../logbookArticleClearance.js';
 
 const TOP_SCROLL_Y = 80;
+const HISTORY_SCROLL_GUARD_MS = 120;
 
 const BTN_CLASS =
   'flex items-center justify-center min-w-11 min-h-11 w-11 h-11 rounded-full border-2 backdrop-blur-[2px] shadow-sm transition-colors touch-manipulation';
@@ -48,6 +49,7 @@ export default function EditorialTraveloguePublicBack({ onClick, ariaLabel, titl
   const [mode, setMode] = useState('top');
   const lastY = useRef(0);
   const focusHold = useRef(false);
+  const ignoreScrollUntil = useRef(0);
 
   useEffect(() => {
     setMounted(true);
@@ -56,11 +58,18 @@ export default function EditorialTraveloguePublicBack({ onClick, ariaLabel, titl
   useEffect(() => {
     if (isMdUp) return undefined;
 
+    const syncModeForY = (y) => {
+      setMode(y < TOP_SCROLL_Y ? 'top' : 'bar');
+    };
+
     const applyScroll = (y, delta) => {
       if (focusHold.current) return;
+      if (performance.now() < ignoreScrollUntil.current) return;
       if (y < TOP_SCROLL_Y) {
         setMode('top');
-      } else if (delta > 0) {
+        return;
+      }
+      if (delta > 0) {
         setMode('hidden');
       } else if (delta < 0) {
         setMode('bar');
@@ -79,16 +88,22 @@ export default function EditorialTraveloguePublicBack({ onClick, ariaLabel, titl
       applyScroll(y, delta);
     };
 
-    const onPageShow = () => {
-      lastY.current = window.scrollY;
-      applyScroll(lastY.current, 0);
+    const onHistory = () => {
+      ignoreScrollUntil.current = performance.now() + HISTORY_SCROLL_GUARD_MS;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        lastY.current = y;
+        syncModeForY(y);
+      });
     };
 
     document.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('popstate', onHistory);
+    window.addEventListener('pageshow', onHistory);
     return () => {
       document.removeEventListener('scroll', onScroll, { capture: true });
-      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('popstate', onHistory);
+      window.removeEventListener('pageshow', onHistory);
     };
   }, [isMdUp]);
 
