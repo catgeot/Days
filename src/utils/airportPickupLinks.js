@@ -1,5 +1,5 @@
 import { isAccessRouteQuery } from './resolveDestinationFromChat.js';
-import { buildTripcomAirportTransferUrl, getMrtSearchUrl } from './affiliate.js';
+import { buildTripcomAirportTransferUrl, getKlookAirportTransferUrl } from './affiliate.js';
 import { KOREA_AIRPORT_IATAS } from './koreaAirportIatas.js';
 import { RENTAL_AIRPORT_HUBS } from './rentalAirportHubs.js';
 import { resolveRentalAirport } from './rentalAirportMatch.js';
@@ -9,7 +9,8 @@ import travelSpotList from '../pages/Home/data/travelSpots-list.json';
 /**
  * Trip.com paths that stayed on the airport URL and whose title named that city's
  * pickup (WebKit, 2026-11-25). DMK hit the verification wall and is not listed.
- * Unlisted overseas hubs use MyRealTrip search.
+ * Unlisted overseas hubs use the planner Klook airport-transfer home
+ * (`getKlookAirportTransferUrl`). The row partner is `klook`.
  */
 const TRIP_AIRPORT_TRANSFER_CITY = {
   HKT: 'phuket',
@@ -51,14 +52,14 @@ function describeAirportPickup(code) {
   }
   const hub = hubForIata(code);
   if (!hub) return null;
-  const href = getMrtSearchUrl(`${code} 공항 픽업`);
-  return href ? { href, partner: 'mrt' } : null;
+  const href = getKlookAirportTransferUrl();
+  return href ? { href, partner: 'klook' } : null;
 }
 
 /**
  * Airport pickup listing URL. Korean airports and unknown codes return null.
- * Trip.com listing when the city path is verified; otherwise MyRealTrip search
- * (`getMrtSearchUrl`) keyed by the airport code.
+ * Trip.com listing when the city path is verified; otherwise the planner
+ * Klook airport-transfer home (`getKlookAirportTransferUrl`).
  *
  * @param {string} iata
  * @returns {string | null}
@@ -72,7 +73,7 @@ export function buildAirportPickupUrl(iata) {
 
 /**
  * @param {Record<string, unknown> | null | undefined} location
- * @returns {{ href: string, iata: string, partner: 'trip' | 'mrt', placeKo: string, placeEn: string } | null}
+ * @returns {{ href: string, iata: string, partner: 'trip' | 'klook', placeKo: string, placeEn: string } | null}
  */
 export function airportPickupRowForPlace(location) {
   if (!isGateoAirportPickupLinksEnabled()) return null;
@@ -83,7 +84,7 @@ export function airportPickupRowForPlace(location) {
   return {
     href,
     iata,
-    partner: TRIP_AIRPORT_TRANSFER_CITY[iata] ? 'trip' : 'mrt',
+    partner: TRIP_AIRPORT_TRANSFER_CITY[iata] ? 'trip' : 'klook',
     ...placeNames(location),
   };
 }

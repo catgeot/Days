@@ -172,13 +172,19 @@ test.describe('airport pickup row (flag on)', () => {
     const tokyoPickup = await expectLegAfterFlight(tokyoReply, {
       title: '하네다공항(HND)',
       place: '도쿄',
-      partner: '마이리얼트립에서 보기',
-      hrefPart: 'myrealtrip.com/search',
+      partner: '클룩에서 보기',
+      hrefPart: '/ko/airport-transfers/',
     });
     const tokyoHref = await tokyoPickup.getAttribute('href');
-    expect(new URL(tokyoHref).searchParams.get('q')).toBe('HND 공항 픽업');
-    expect(tokyoHref).toContain('mylink_id=2640202');
-    expect(tokyoHref).toContain('utm_source=mktpartner');
+    const tokyoUrl = new URL(tokyoHref);
+    expect(tokyoUrl.hostname).toBe('www.klook.com');
+    expect(tokyoUrl.pathname).toBe('/ko/airport-transfers/');
+    expect(tokyoUrl.searchParams.get('aid')).toBe('118544');
+    expect(tokyoUrl.searchParams.get('aff_adid')).toBe('1256120');
+    expect(tokyoUrl.searchParams.get('utm_medium')).toBe('affiliate-alwayson');
+    expect(tokyoUrl.searchParams.get('utm_source')).toBe('non-network');
+    expect(tokyoUrl.searchParams.get('utm_campaign')).toBe('118544');
+    expect(tokyoHref).not.toContain('myrealtrip.com');
     await frameTransport(page, tokyoPickup, 390);
     await shot(page, 'tokyo-mooni-mrt', 390);
     await frame(page, 390);
