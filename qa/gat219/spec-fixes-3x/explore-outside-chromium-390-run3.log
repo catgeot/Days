@@ -1,0 +1,56 @@
+=== explore-outside-chromium-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaSigunguByHub.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:15378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[2/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[3/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  4 passed (1.5m)
+PLAYWRIGHT_EXIT:0

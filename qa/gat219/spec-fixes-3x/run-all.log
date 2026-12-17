@@ -1,0 +1,738 @@
+=== airport-pickup-webkit-390 run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 3 tests using 1 worker
+
+[1A[2K(node:5939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:5939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/3] [webkit-390] › e2e/airport-pickup-links.spec.js:132:3 › airport pickup row (flag on) › Khao Lak place card and MOONi show HKT pickup; Seoul does not
+[1A[2K[2/3] [webkit-390] › e2e/airport-pickup-links.spec.js:197:3 › airport pickup row (flag on) › domestic festival access answer has no pickup row
+[1A[2K[3/3] [webkit-390] › e2e/airport-pickup-links.spec.js:212:3 › airport pickup row (flag on) › overseas my-location answer places the pickup row after the flight button
+[1A[2K  3 passed (55.3s)
+PLAYWRIGHT_EXIT:0
+=== airport-pickup-webkit-390 run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 3 tests using 1 worker
+
+[1A[2K(node:6357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:6357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/3] [webkit-390] › e2e/airport-pickup-links.spec.js:132:3 › airport pickup row (flag on) › Khao Lak place card and MOONi show HKT pickup; Seoul does not
+[1A[2K[2/3] [webkit-390] › e2e/airport-pickup-links.spec.js:197:3 › airport pickup row (flag on) › domestic festival access answer has no pickup row
+[1A[2K[3/3] [webkit-390] › e2e/airport-pickup-links.spec.js:212:3 › airport pickup row (flag on) › overseas my-location answer places the pickup row after the flight button
+[1A[2K  3 passed (56.1s)
+PLAYWRIGHT_EXIT:0
+=== airport-pickup-webkit-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 3 tests using 1 worker
+
+[1A[2K(node:6784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:6784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/3] [webkit-390] › e2e/airport-pickup-links.spec.js:132:3 › airport pickup row (flag on) › Khao Lak place card and MOONi show HKT pickup; Seoul does not
+[1A[2K[2/3] [webkit-390] › e2e/airport-pickup-links.spec.js:197:3 › airport pickup row (flag on) › domestic festival access answer has no pickup row
+[1A[2K[3/3] [webkit-390] › e2e/airport-pickup-links.spec.js:212:3 › airport pickup row (flag on) › overseas my-location answer places the pickup row after the flight button
+[1A[2K  3 passed (55.9s)
+PLAYWRIGHT_EXIT:0
+=== place-floating-toolbar-chromium-on run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 19 tests using 1 worker
+
+[1A[2K(node:7278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:7278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:56:3 › @floating-toolbar-on › 390 — single toolbar under measured header
+[1A[2K[2/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:92:3 › @floating-toolbar-on › 1280 — vertical menu inside the overview block, not collapsed
+[1A[2K[3/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:111:3 › @floating-toolbar-on › 390 — gallery scroll collapses to more only without changing scrollTop
+[1A[2K[4/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:130:3 › @floating-toolbar-on › 390 — planner scroll collapses via data-planner-scroll-root
+[1A[2K[5/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:158:3 › @floating-toolbar-on › locate shows distance bubble with mocked geolocation
+[1A[2K[6/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:176:3 › @floating-toolbar-on › header globe home button absent
+[1A[2K[7/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 390 — home tap navigates immediately (fresh localStorage)
+[1A[2K[8/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 390 — home tap navigates immediately (hint already seen)
+[1A[2K[9/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (fresh localStorage)
+[1A[2K[10/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (hint already seen)
+[1A[2K[11/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:221:3 › @floating-toolbar-on › 390 — toolbar hidden when gallery lightbox is open
+[1A[2K[12/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:230:3 › @floating-toolbar-on › floating_toolbar_click — place gallery page_type
+[1A[2K[13/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:256:3 › @floating-toolbar-on › 390 — reviews tab enters expanded at top (no bottom dock)
+[1A[2K[14/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:310:3 › @floating-toolbar-on › 390 — reviews scroll collapses toolbar like gallery
+[1A[2K[15/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1) [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      341 |     const events = await readFloatingToolbarGa(page);
+      342 |     expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
+    > 343 |     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
+          |                                                                                                  ^
+      344 |   });
+      345 |
+      346 |   test('390 — expanded locale FAB (no …), collapsed red … only', async ({ page }) => {
+        at /agent/repos/Days/e2e/place-floating-toolbar.spec.js:343:98
+
+    Error Context: test-results/place-floating-toolbar--fl-c51c3-r-click-—-planner-page-type-chromium-place-header-on/error-context.md
+
+
+[1A[2K(node:7660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:7660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:346:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
+[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:390:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
+[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:437:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
+[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:477:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
+[1A[2K  1 failed
+    [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+  18 passed (1.5m)
+PLAYWRIGHT_EXIT:1
+=== place-floating-toolbar-chromium-on run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 19 tests using 1 worker
+
+[1A[2K(node:7915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:7915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:56:3 › @floating-toolbar-on › 390 — single toolbar under measured header
+[1A[2K[2/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:92:3 › @floating-toolbar-on › 1280 — vertical menu inside the overview block, not collapsed
+[1A[2K[3/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:111:3 › @floating-toolbar-on › 390 — gallery scroll collapses to more only without changing scrollTop
+[1A[2K[4/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:130:3 › @floating-toolbar-on › 390 — planner scroll collapses via data-planner-scroll-root
+[1A[2K[5/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:158:3 › @floating-toolbar-on › locate shows distance bubble with mocked geolocation
+[1A[2K[6/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:176:3 › @floating-toolbar-on › header globe home button absent
+[1A[2K[7/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 390 — home tap navigates immediately (fresh localStorage)
+[1A[2K[8/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 390 — home tap navigates immediately (hint already seen)
+[1A[2K[9/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (fresh localStorage)
+[1A[2K[10/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (hint already seen)
+[1A[2K[11/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:221:3 › @floating-toolbar-on › 390 — toolbar hidden when gallery lightbox is open
+[1A[2K[12/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:230:3 › @floating-toolbar-on › floating_toolbar_click — place gallery page_type
+[1A[2K[13/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:256:3 › @floating-toolbar-on › 390 — reviews tab enters expanded at top (no bottom dock)
+[1A[2K[14/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:310:3 › @floating-toolbar-on › 390 — reviews scroll collapses toolbar like gallery
+[1A[2K[15/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1) [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - waiting for getByTestId('place-floating-home')[22m
+
+
+      338 |     await expect(page).toHaveURL(/\/planner/, { timeout: 30_000 });
+      339 |     await page.getByTestId('place-floating-more').click();
+    > 340 |     await page.getByTestId('place-floating-home').click();
+          |                                                   ^
+      341 |     const events = await readFloatingToolbarGa(page);
+      342 |     expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
+      343 |     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
+        at /agent/repos/Days/e2e/place-floating-toolbar.spec.js:340:51
+
+    Error Context: test-results/place-floating-toolbar--fl-c51c3-r-click-—-planner-page-type-chromium-place-header-on/error-context.md
+
+
+[1A[2K(node:8434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:8434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:346:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
+[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:390:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
+[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:437:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
+[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:477:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
+[1A[2K  1 failed
+    [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+  18 passed (3.4m)
+PLAYWRIGHT_EXIT:1
+=== place-floating-toolbar-chromium-on run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 19 tests using 1 worker
+
+[1A[2K(node:8690) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:8690) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:56:3 › @floating-toolbar-on › 390 — single toolbar under measured header
+[1A[2K[2/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:92:3 › @floating-toolbar-on › 1280 — vertical menu inside the overview block, not collapsed
+[1A[2K[3/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:111:3 › @floating-toolbar-on › 390 — gallery scroll collapses to more only without changing scrollTop
+[1A[2K[4/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:130:3 › @floating-toolbar-on › 390 — planner scroll collapses via data-planner-scroll-root
+[1A[2K[5/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:158:3 › @floating-toolbar-on › locate shows distance bubble with mocked geolocation
+[1A[2K[6/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:176:3 › @floating-toolbar-on › header globe home button absent
+[1A[2K[7/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 390 — home tap navigates immediately (fresh localStorage)
+[1A[2K[8/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 390 — home tap navigates immediately (hint already seen)
+[1A[2K[9/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:187:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (fresh localStorage)
+[1A[2K[10/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:204:5 › @floating-toolbar-on › 1280 — home tap navigates immediately (hint already seen)
+[1A[2K[11/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:221:3 › @floating-toolbar-on › 390 — toolbar hidden when gallery lightbox is open
+[1A[2K[12/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:230:3 › @floating-toolbar-on › floating_toolbar_click — place gallery page_type
+[1A[2K[13/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:256:3 › @floating-toolbar-on › 390 — reviews tab enters expanded at top (no bottom dock)
+[1A[2K[14/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:310:3 › @floating-toolbar-on › 390 — reviews scroll collapses toolbar like gallery
+[1A[2K[15/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
+[1A[2K  1) [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      341 |     const events = await readFloatingToolbarGa(page);
+      342 |     expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
+    > 343 |     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
+          |                                                                                                  ^
+      344 |   });
+      345 |
+      346 |   test('390 — expanded locale FAB (no …), collapsed red … only', async ({ page }) => {
+        at /agent/repos/Days/e2e/place-floating-toolbar.spec.js:343:98
+
+    Error Context: test-results/place-floating-toolbar--fl-c51c3-r-click-—-planner-page-type-chromium-place-header-on/error-context.md
+
+
+[1A[2K(node:9053) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:9053) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:346:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
+[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:390:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
+[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:437:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
+[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:477:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
+[1A[2K  1 failed
+    [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type 
+  18 passed (1.4m)
+PLAYWRIGHT_EXIT:1
+=== home-monthly-webkit-390 run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 4 tests using 1 worker
+
+[1A[2K(node:9301) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:9301) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:57:3 › home monthly destinations › flag off keeps the current card
+[1A[2K[2/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:86:3 › home monthly destinations › flag on hides bottom monthly row and keeps bottom chrome clear
+[1A[2K[3/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:348:3 › home monthly entry after explore (WebKit 390) › browser back from explore monthly place restores the top entry link
+[1A[2K[4/4] [webkit-home-monthly-390] › e2e/home-summary-events-row.spec.js:61:3 › home summary events row (GAT-194) › iceland summary has four CTAs and no below-card events fold
+[1A[2K  4 passed (41.8s)
+PLAYWRIGHT_EXIT:0
+=== home-monthly-webkit-390 run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 4 tests using 1 worker
+
+[1A[2K(node:9733) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:9733) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:57:3 › home monthly destinations › flag off keeps the current card
+[1A[2K[2/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:86:3 › home monthly destinations › flag on hides bottom monthly row and keeps bottom chrome clear
+[1A[2K[3/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:348:3 › home monthly entry after explore (WebKit 390) › browser back from explore monthly place restores the top entry link
+[1A[2K[4/4] [webkit-home-monthly-390] › e2e/home-summary-events-row.spec.js:61:3 › home summary events row (GAT-194) › iceland summary has four CTAs and no below-card events fold
+[1A[2K  4 passed (42.6s)
+PLAYWRIGHT_EXIT:0
+=== home-monthly-webkit-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 4 tests using 1 worker
+
+[1A[2K(node:10160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:10160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:57:3 › home monthly destinations › flag off keeps the current card
+[1A[2K[2/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:86:3 › home monthly destinations › flag on hides bottom monthly row and keeps bottom chrome clear
+[1A[2K[3/4] [webkit-home-monthly-390] › e2e/home-monthly-destinations.spec.js:348:3 › home monthly entry after explore (WebKit 390) › browser back from explore monthly place restores the top entry link
+[1A[2K[4/4] [webkit-home-monthly-390] › e2e/home-summary-events-row.spec.js:61:3 › home summary events row (GAT-194) › iceland summary has four CTAs and no below-card events fold
+[1A[2K  4 passed (40.9s)
+PLAYWRIGHT_EXIT:0
+=== place-course-modal-webkit-390 run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:10616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:10616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [webkit] › e2e/place-course-modal-webkit-390.spec.js:198:3 › Place scenic course detail modal @390 WebKit mock › from /place: modal scroll, background winY, chrome under overlay
+[1A[2K  1 passed (17.2s)
+PLAYWRIGHT_EXIT:0
+=== place-course-modal-webkit-390 run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:10823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:10823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [webkit] › e2e/place-course-modal-webkit-390.spec.js:198:3 › Place scenic course detail modal @390 WebKit mock › from /place: modal scroll, background winY, chrome under overlay
+[1A[2K  1 passed (16.6s)
+PLAYWRIGHT_EXIT:0
+=== place-course-modal-webkit-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:11036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:11036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] [webkit] › e2e/place-course-modal-webkit-390.spec.js:198:3 › Place scenic course detail modal @390 WebKit mock › from /place: modal scroll, background winY, chrome under overlay
+[1A[2K  1 passed (16.5s)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-webkit-390 run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaSigunguByHub.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:11412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:11411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:11411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:11412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[2/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[3/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  1 skipped
+  3 passed (1.6m)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-webkit-390 run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaAdminRegionMatch.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:12300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:12301) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:12300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:12301) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[2/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[3/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  1 skipped
+  3 passed (1.6m)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-webkit-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaSigunguByHub.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:13216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:13217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:13216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:13217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[2/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[3/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [webkit-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  1 skipped
+  3 passed (1.6m)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-chromium-390 run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaSigunguByHub.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:14141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14142) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14142) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[2/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[3/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  4 passed (1.5m)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-chromium-390 run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaAdminRegionMatch.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:14772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[2/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[3/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  4 passed (1.5m)
+PLAYWRIGHT_EXIT:0
+=== explore-outside-chromium-390 run 3 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Module "src/utils/worldEvents.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/koreaSigunguByHub.js" tried to import "src/pages/Home/data/koreaSigunguByHub.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/resolvePlaceCrossLinks.js" tried to import "src/pages/Korea/data/manualFestivalEntries.json" with "type": "json" attributes, but it was already imported elsewhere with no attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/utils/airportPickupLinks.js" tried to import "src/pages/Home/data/travelSpots-list.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] Module "src/pages/Home/lib/globeTourResolve.js" tried to import "src/pages/Home/data/travelSpotAirports.json" with no attributes, but it was already imported elsewhere with "type": "json" attributes. Please ensure that import attributes for the same module are always consistent.
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/placeStatsSlugHydrate.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx but also statically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/placeRouteResolvePolicy.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] [plugin vite:reporter] 
+[WebServer] (!) /agent/repos/Days/src/pages/Home/lib/koreaTourAttractions.js is dynamically imported by /agent/repos/Days/src/pages/Home/index.jsx, /agent/repos/Days/src/pages/Home/lib/explorePlaceNav.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/resolveKoreaDestinationFirstPass.js but also statically imported by /agent/repos/Days/src/components/PlaceCard/hooks/usePlaceGallery.js, /agent/repos/Days/src/pages/Home/components/SearchDiscovery/SearchSuggestionList.jsx, /agent/repos/Days/src/pages/Home/lib/exploreKoreaTourTitleCandidates.js, /agent/repos/Days/src/pages/Home/lib/koreaPoiTypeSearch.js, /agent/repos/Days/src/pages/Home/lib/tourRestaurantExploreSuggestion.js, /agent/repos/Days/src/pages/Korea/FestivalDetailSheet.jsx, /agent/repos/Days/src/pages/KoreaTheme/ScenicPage.jsx, /agent/repos/Days/src/pages/KoreaTheme/ThemeSpotDetailModal.jsx, /agent/repos/Days/src/pages/Social/socialLinksTargetPhoto.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[1A[2K[WebServer] 
+[WebServer] (!) Some chunks are larger than 1500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[1A[2K[WebServer] generate:crawler-place-meta warn — expected 275 TRAVEL_SPOTS, got 276
+
+
+Running 4 tests using 2 workers
+
+[1A[2K(node:15378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:15377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:184:3 › explore outside tap then card › 장소 ← 로 돌아오면 팝오버는 닫혀 있고 스크롤이 남는다
+[1A[2K[2/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:142:3 › explore outside tap then card › 바깥 탭 직후 카드 탭은 /place 문서 1번이고 /explore를 다시 로드하지 않는다
+[1A[2K[3/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:227:3 › explore outside tap then card › 취소된 이동 뒤 청크 오류는 새로고침하지 않고 업데이트 배너를 보여 준다
+[1A[2K[4/4] [chromium-explore-outside-tap-390] › e2e/explore-outside-tap-card.spec.js:258:3 › explore outside tap then card › 브라우저 뒤로가기도 팝오버를 다시 열지 않는다
+[1A[2K  4 passed (1.5m)
+PLAYWRIGHT_EXIT:0
+DONE — logs in /agent/repos/Days/qa/gat219/spec-fixes-3x

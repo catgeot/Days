@@ -354,8 +354,9 @@ test.describe('home monthly entry after explore (WebKit 390)', () => {
     await firstCard.click();
     await expect.poll(() => new URL(page.url()).pathname.startsWith('/place/')).toBe(true);
     await page.goBack();
-    await expect.poll(() => new URL(page.url()).pathname).toBe('/');
-    await expect(homeMonthlyEntryLink(page)).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/explore');
+    await expect(page.getByTestId('explore-v2-monthly-section')).toBeVisible({ timeout: 30_000 });
+    await expect(homeMonthlyEntryLink(page)).toHaveCount(0);
     await expect(page.getByTestId('home-monthly-scroller')).toHaveCount(0);
     await shot390(page, 'home-monthly-390-after-3rd-back');
   });

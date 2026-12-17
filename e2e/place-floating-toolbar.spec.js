@@ -35,8 +35,16 @@ async function openFloatingToolbarMenu(page) {
 }
 
 async function openFirstGalleryLightbox(page) {
-  const tile = page.locator('[data-place-gallery-scroll] img').first();
+  const scroll = page.locator('[data-place-gallery-scroll]').first();
+  await expect(scroll).toBeVisible({ timeout: 60_000 });
+  await expect.poll(async () => scroll.locator('[data-place-gallery-photo-grid]').count()).toBeGreaterThan(0);
+  const tile = scroll.locator('[data-place-gallery-photo-grid] img[alt^="place-img"]').first();
   await expect(tile).toBeVisible({ timeout: 60_000 });
+  await expect
+    .poll(async () =>
+      tile.evaluate((img) => (img.complete && img.naturalWidth > 10 ? img.naturalWidth : 0)),
+    )
+    .toBeGreaterThan(10);
   await tile.evaluate((img) => {
     const tileRoot = img.closest('.break-inside-avoid') || img;
     tileRoot.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -53,17 +61,28 @@ test.describe('@floating-toolbar-on', () => {
     const toolbar = page.getByTestId('place-floating-toolbar');
     await expect(toolbar).toBeVisible();
     await expect(toolbar).toHaveAttribute('data-floating-dock', 'overview');
-    const inOverview = await page.evaluate(() => {
-      const slot = document.querySelector('[data-place-overview-menu-slot]');
-      const tabs = document.querySelector('[data-place-core-tabs-row]');
-      const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
-      return {
-        inSlot: Boolean(slot && toolbar && slot.contains(toolbar)),
-        inTabs: Boolean(tabs && toolbar && tabs.contains(toolbar)),
-      };
-    });
-    expect(inOverview.inSlot).toBe(true);
-    expect(inOverview.inTabs).toBe(false);
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const toolbar = document.querySelector('[data-testid="place-floating-toolbar"]');
+          const tabs = document.querySelector('[data-place-core-tabs-row]');
+          let inSlot = false;
+          if (toolbar) {
+            for (const slot of document.querySelectorAll('[data-place-overview-menu-slot]')) {
+              const rect = slot.getBoundingClientRect();
+              if (rect.width >= 40 && rect.height >= 40 && slot.contains(toolbar)) {
+                inSlot = true;
+                break;
+              }
+            }
+          }
+          return {
+            inSlot,
+            inTabs: Boolean(tabs && toolbar && tabs.contains(toolbar)),
+          };
+        }),
+      )
+      .toEqual({ inSlot: true, inTabs: false });
     const box = await toolbar.boundingBox();
     expect(box).toBeTruthy();
     expect(box.width).toBeGreaterThanOrEqual(44);

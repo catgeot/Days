@@ -90,14 +90,32 @@ async function showRomeCard(page, input) {
   return card;
 }
 
+// 입력창 3px 위(예: 동적 (265,10) 근처)는 WebKit 터치 보정으로 mousedown이 검색 INPUT에 잡혀 패널이 다시 열린다.
+const OUTSIDE_TAP = Object.freeze({ x: 16, y: 120 });
+
 async function outsideTapPoint(page) {
-  return page.evaluate(() => {
+  const layout = await page.evaluate(() => {
     const input = [...document.querySelectorAll('input[placeholder]')].find(
       (el) => el.getBoundingClientRect().width > 0,
     );
-    const rect = input.getBoundingClientRect();
-    return [rect.x + rect.width * 0.72, Math.max(10, rect.y - 18)];
+    const inputRect = input?.getBoundingClientRect();
+    const headerHit = document.querySelector('[data-explore-chrome-hit]') || document.querySelector('header');
+    const headerBottom = headerHit?.getBoundingClientRect().bottom ?? 0;
+    return {
+      inputTop: inputRect?.top ?? 0,
+      inputBottom: inputRect?.bottom ?? 0,
+      inputLeft: inputRect?.left ?? 0,
+      inputRight: inputRect?.right ?? 0,
+      headerBottom,
+    };
   });
+  const { x, y } = OUTSIDE_TAP;
+  expect(layout.inputBottom, '검색 입력 DOM 필요').toBeGreaterThan(0);
+  expect(y, '바깥 탭은 헤더 아래(입력·콘텐츠 영역)').toBeGreaterThan(layout.headerBottom + 4);
+  const inInputX = x >= layout.inputLeft - 10 && x <= layout.inputRight + 10;
+  const inInputYBand = y >= layout.inputTop - 12 && y <= layout.inputBottom + 8;
+  expect(inInputX && inInputYBand, 'WebKit 터치 보정: 입력창 근처(특히 3px 위) 금지').toBe(false);
+  return [x, y];
 }
 
 async function cardTapPoint(page) {
