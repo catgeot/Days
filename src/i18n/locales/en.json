@@ -1045,6 +1045,7 @@
       "airportPickupLegNoPlace": "{{airport}} ({{iata}}) pickup",
       "airportPickupPartnerTrip": "View on Trip.com",
       "airportPickupPartnerMrt": "View on MyRealTrip",
+      "airportPickupPartnerKlook": "View on Klook",
       "slots": {
         "entry": "Entry",
         "airport": "Airport to city",

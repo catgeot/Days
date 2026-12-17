@@ -810,6 +810,7 @@
       "airportPickupLegNoPlace": "{{airport}}({{iata}}) 픽업·차량 예약",
       "airportPickupPartnerTrip": "Trip.com에서 보기",
       "airportPickupPartnerMrt": "마이리얼트립에서 보기",
+      "airportPickupPartnerKlook": "클룩에서 보기",
       "slots": {
         "entry": "입국",
         "airport": "공항→시내",

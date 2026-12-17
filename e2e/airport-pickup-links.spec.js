@@ -50,11 +50,20 @@ async function openAirportFact(page) {
   await expect(row).toContainText('푸켓국제공항(HKT)');
   await expect(row).toContainText('카오락');
   await expect(row).toContainText('픽업·차량 예약');
-  await expect(row).toContainText('Trip.com에서 보기');
+  await expect(row).toContainText('클룩에서 보기');
+  await expect(row).not.toContainText('Trip.com');
   const href = await row.getAttribute('href');
-  expect(href).toContain('/airport-transfers/phuket/airport-hkt/');
-  expect(href).toContain('Allianceid=8182427');
-  expect(href).toContain('SID=309563143');
+  const url = new URL(href);
+  expect(url.hostname).toBe('www.klook.com');
+  expect(url.pathname).toBe('/ko/airport-transfers/');
+  expect(url.searchParams.get('aid')).toBe('118544');
+  expect(url.searchParams.get('aff_adid')).toBe('1256120');
+  expect(url.searchParams.get('utm_medium')).toBe('affiliate-alwayson');
+  expect(url.searchParams.get('utm_source')).toBe('non-network');
+  expect(url.searchParams.get('utm_campaign')).toBe('118544');
+  expect(href).not.toContain('trip.com');
+  expect(href).not.toContain('myrealtrip.com');
+  expect(href).not.toContain('/airport-hkt/');
     await reveal(row);
   return row;
 }
@@ -145,9 +154,13 @@ test.describe('airport pickup row (flag on)', () => {
     const khaoPickup = await expectLegAfterFlight(khaoReply, {
       title: '푸켓국제공항(HKT)',
       place: '카오락',
-      partner: 'Trip.com에서 보기',
-      hrefPart: '/airport-hkt/',
+      partner: '클룩에서 보기',
+      hrefPart: '/ko/airport-transfers/',
     });
+    const khaoHref = await khaoPickup.getAttribute('href');
+    expect(khaoHref).toContain('aid=118544');
+    expect(khaoHref).not.toContain('trip.com');
+    expect(khaoHref).not.toContain('/airport-hkt/');
     await expect(khaoReply.getByRole('link', { name: /코레일|버스타고|Korail|BUSTAGO/ })).toHaveCount(0);
     await frameTransport(page, khaoPickup, 390);
     await shot(page, 'khao-lak-mooni-pickup', 390);
@@ -159,9 +172,13 @@ test.describe('airport pickup row (flag on)', () => {
     const bangkokPickup = await expectLegAfterFlight(bangkokReply, {
       title: '수완나품국제공항(BKK)',
       place: '방콕',
-      partner: 'Trip.com에서 보기',
-      hrefPart: '/airport-transfers/bangkok/airport-bkk/',
+      partner: '클룩에서 보기',
+      hrefPart: '/ko/airport-transfers/',
     });
+    const bangkokHref = await bangkokPickup.getAttribute('href');
+    expect(bangkokHref).toContain('aid=118544');
+    expect(bangkokHref).not.toContain('trip.com');
+    expect(bangkokHref).not.toContain('/airport-bkk/');
     await frameTransport(page, bangkokPickup, 390);
     await shot(page, 'bangkok-mooni-pickup', 390);
     await frameTransport(page, bangkokPickup, 1280);
@@ -172,13 +189,19 @@ test.describe('airport pickup row (flag on)', () => {
     const tokyoPickup = await expectLegAfterFlight(tokyoReply, {
       title: '하네다공항(HND)',
       place: '도쿄',
-      partner: '마이리얼트립에서 보기',
-      hrefPart: 'myrealtrip.com/search',
+      partner: '클룩에서 보기',
+      hrefPart: '/ko/airport-transfers/',
     });
     const tokyoHref = await tokyoPickup.getAttribute('href');
-    expect(new URL(tokyoHref).searchParams.get('q')).toBe('HND 공항 픽업');
-    expect(tokyoHref).toContain('mylink_id=2640202');
-    expect(tokyoHref).toContain('utm_source=mktpartner');
+    const tokyoUrl = new URL(tokyoHref);
+    expect(tokyoUrl.hostname).toBe('www.klook.com');
+    expect(tokyoUrl.pathname).toBe('/ko/airport-transfers/');
+    expect(tokyoUrl.searchParams.get('aid')).toBe('118544');
+    expect(tokyoUrl.searchParams.get('aff_adid')).toBe('1256120');
+    expect(tokyoUrl.searchParams.get('utm_medium')).toBe('affiliate-alwayson');
+    expect(tokyoUrl.searchParams.get('utm_source')).toBe('non-network');
+    expect(tokyoUrl.searchParams.get('utm_campaign')).toBe('118544');
+    expect(tokyoHref).not.toContain('myrealtrip.com');
     await frameTransport(page, tokyoPickup, 390);
     await shot(page, 'tokyo-mooni-mrt', 390);
     await frame(page, 390);
@@ -243,12 +266,16 @@ test.describe('airport pickup row (flag on)', () => {
     const bubble = page.getByTestId('mooni-user-bubble').last();
     await expect(bubble).toHaveText('내 위치에서 이 여행지까지 가는 법을 알려줘');
     const reply = page.getByTestId('mooni-model-reply').last();
-    await expectLegAfterFlight(reply, {
+    const locatedPickup = await expectLegAfterFlight(reply, {
       title: '푸켓국제공항(HKT)',
       place: '카오락',
-      partner: 'Trip.com에서 보기',
-      hrefPart: '/airport-hkt/',
+      partner: '클룩에서 보기',
+      hrefPart: '/ko/airport-transfers/',
     });
+    const locatedHref = await locatedPickup.getAttribute('href');
+    expect(locatedHref).toContain('aid=118544');
+    expect(locatedHref).not.toContain('trip.com');
+    expect(locatedHref).not.toContain('/airport-hkt/');
     await expect(reply.getByRole('link', { name: /코레일|버스타고|Korail|BUSTAGO/ })).toHaveCount(0);
   });
 });
