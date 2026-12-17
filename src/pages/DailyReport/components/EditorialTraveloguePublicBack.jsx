@@ -55,22 +55,41 @@ export default function EditorialTraveloguePublicBack({ onClick, ariaLabel, titl
 
   useEffect(() => {
     if (isMdUp) return undefined;
-    lastY.current = window.scrollY;
-    const onScroll = () => {
+
+    const applyScroll = (y, delta) => {
       if (focusHold.current) return;
-      const y = window.scrollY;
-      const delta = y - lastY.current;
-      lastY.current = y;
       if (y < TOP_SCROLL_Y) {
         setMode('top');
       } else if (delta > 0) {
         setMode('hidden');
       } else if (delta < 0) {
         setMode('bar');
+      } else {
+        setMode('bar');
       }
     };
+
+    lastY.current = window.scrollY;
+    applyScroll(lastY.current, 0);
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+      lastY.current = y;
+      applyScroll(y, delta);
+    };
+
+    const onPageShow = () => {
+      lastY.current = window.scrollY;
+      applyScroll(lastY.current, 0);
+    };
+
     document.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('pageshow', onPageShow);
+    };
   }, [isMdUp]);
 
   if (isMdUp) {
