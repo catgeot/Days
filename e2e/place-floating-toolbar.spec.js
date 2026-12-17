@@ -342,8 +342,11 @@ test.describe('@floating-toolbar-on', () => {
       { timeout: 30_000 },
     );
     await expect(page.locator('[data-planner-scroll-root]').first()).toBeAttached({ timeout: 60_000 });
-    const more = page.getByTestId('place-floating-more');
-    if (await more.isVisible().catch(() => false)) {
+    const toolbar = page.getByTestId('place-floating-toolbar');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', /^(true|false)$/);
+    if ((await toolbar.getAttribute('data-floating-folded')) === 'true') {
+      const more = page.getByTestId('place-floating-more');
+      await expect(more).toBeVisible({ timeout: 10_000 });
       await more.click();
     }
     const home = page.getByTestId('place-floating-home');

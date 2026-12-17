@@ -24,7 +24,7 @@
 | 번호 | 항목 | spec 파일:줄 | 판정 | 근거 한 줄 | 라이브 390 재현 | 라이브 1280 재현 | 관련 PR |
 |:---:|---|---|:---:|---|:---:|:---:|:---:|
 | 1 | Airport pickup row (WebKit, flag on) | `e2e/airport-pickup-links.spec.js:40` | **기준이 낡음** | CI: `[data-airport-pickup-row]` 미탐; #1123 이후 현지정보 주제 **전부 닫힘** — 라이브에서 공항 주제 펼치면 픽업 1건 표시(`before:0 → after:1`), 행 삭제 아님 | 부분(플래그 off면 0건; 주제 펼치면 1건) | 동일 | #1123 |
-| 2 | Explore outside-tap popover | `e2e/explore-outside-tap-card.spec.js:150` | **테스트 좌표(WebKit 보정)** | WebKit이 (265,10) 근처 탭을 검색 입력 클릭으로 보정해 mocked 팝오버가 다시 열림; **live-probe는 바깥 탭 후 닫힘 유지**(`closedAfterOutsideTap:null`) — 제품 회귀 아님 | **아니오**(probe·Chromium 닫힘) | **아니오** | #1129 좌표 보정 |
+| 2 | Explore outside-tap popover | `e2e/explore-outside-tap-card.spec.js:150` | **테스트 좌표(WebKit 보정)** | 디오 964383d0 측정: (265,10)은 WebKit에서 검색 INPUT으로 보정돼 3/3 열린 채, (16,120)은 3/3 닫힘. #1129에서 좌표 보정. live-probe 결과는 **측정 안 됨(팝오버 미개방)** — 제품 회귀 아님 | **아니오**(probe·Chromium 닫힘) | **아니오** | #1129 좌표 보정 |
 | 3 | Festival region chip scroll | `e2e/korea-festival-region-chip-scroll.spec.js:155` | **실제 고장** | 지역 전환 뒤 첫 카드 `toBeInViewport` → **viewport ratio 0** (전일 동일) | 해당 없음(mock) | 해당 없음 | — |
 | 4 | Place review deep link · 갤러리 탭 | `e2e/place-review-deeplink-order.spec.js:104` | **실제 고장** | WebKit 6건 `gallery.tap()` **120s 타임아웃** — #1122 개요 임베드 메뉴·겹침과 시기 일치(전일 동일) | 미실시(딥링크+목 픽스처) | 미실시 | #1122 |
 | 5 | Place header · inSlot / lightbox | `e2e/place-floating-toolbar.spec.js:65` · `:39` | **혼합**(inSlot **흔들림**, lightbox **기준이 낡음**) | CI: `inOverview.inSlot === false`; 라이브 390도 `inSlot:false`·1280 `true`. 갤러리 lightbox는 `[data-place-gallery-scroll] img` **0건 타임아웃** | 부분(inSlot false; img lazy) | inSlot true | #1122 |

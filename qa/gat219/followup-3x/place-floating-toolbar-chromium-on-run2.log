@@ -1,12 +1,20 @@
 === place-floating-toolbar-chromium-on run 2 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
 
 Running 19 tests using 1 worker
 
-[1A[2K(node:27822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[1A[2K(node:4098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-[1A[2K(node:27822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[1A[2K(node:4098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
@@ -25,9 +33,9 @@ Running 19 tests using 1 worker
 [1A[2K[13/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:256:3 › @floating-toolbar-on › 390 — reviews tab enters expanded at top (no bottom dock)
 [1A[2K[14/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:310:3 › @floating-toolbar-on › 390 — reviews scroll collapses toolbar like gallery
 [1A[2K[15/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
-[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:370:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
-[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:414:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
-[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:461:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
-[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:501:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
-[1A[2K  19 passed (1.1m)
+[1A[2K[16/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:373:3 › @floating-toolbar-on › 390 — expanded locale FAB (no …), collapsed red … only
+[1A[2K[17/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:417:3 › @floating-toolbar-on › 1280 fez reviews — desktop header text does not overlap floating toolbar
+[1A[2K[18/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:464:3 › @floating-toolbar-on › 390 — reviews tab toolbar top stable at 0ms · 300ms · 1500ms
+[1A[2K[19/19] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:504:3 › @floating-toolbar-on › 390 — gallery home restores expanded toolbar from reviews
+[1A[2K  19 passed (1.4m)
 PLAYWRIGHT_EXIT:0

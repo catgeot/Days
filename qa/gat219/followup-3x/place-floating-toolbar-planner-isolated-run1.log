@@ -1,15 +1,23 @@
 === place-floating-toolbar-planner-isolated run 1 ===
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+[1A[2K[WebServer] Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+[WebServer]   npx update-browserslist-db@latest
+[WebServer]   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
 
 Running 1 test using 1 worker
 
-[1A[2K(node:27009) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[1A[2K(node:5169) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-[1A[2K(node:27009) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[1A[2K(node:5169) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
 [1A[2K[1/1] [chromium-place-header-on] › e2e/place-floating-toolbar.spec.js:332:3 › @floating-toolbar-on › floating_toolbar_click — planner page_type
-[1A[2K  1 passed (5.4s)
+[1A[2K  1 passed (18.0s)
 PLAYWRIGHT_EXIT:0
