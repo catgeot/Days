@@ -172,7 +172,7 @@ test.describe('airport pickup row (flag on)', () => {
     const tokyoPickup = await expectLegAfterFlight(tokyoReply, {
       title: '하네다공항(HND)',
       place: '도쿄',
-      partner: '마이리얼트립에서 보기',
+      partner: '클룩에서 보기',
       hrefPart: '/ko/airport-transfers/',
     });
     const tokyoHref = await tokyoPickup.getAttribute('href');

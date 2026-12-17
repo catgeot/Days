@@ -2,6 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { getRentalAirportDisplayName } from '../../utils/rentalAirportMatch.js';
 
+export function airportPickupPartnerLabelKey(partner) {
+  if (partner === 'klook') return 'place.facts.airportPickupPartnerKlook';
+  if (partner === 'mrt') return 'place.facts.airportPickupPartnerMrt';
+  return 'place.facts.airportPickupPartnerTrip';
+}
+
 /**
  * Secondary booking row for an overseas arrival-airport → lodging leg.
  * Light (MOONi): slate-900 / slate-800 on slate-100.
@@ -17,9 +23,7 @@ export default function AirportPickupLegRow({ row, light = true, className = '' 
   const title = place
     ? t('place.facts.airportPickupLeg', { airport, iata: row.iata, place })
     : t('place.facts.airportPickupLegNoPlace', { airport, iata: row.iata });
-  const partner = row.partner === 'mrt'
-    ? t('place.facts.airportPickupPartnerMrt')
-    : t('place.facts.airportPickupPartnerTrip');
+  const partner = t(airportPickupPartnerLabelKey(row.partner));
   const shell = light
     ? 'flex w-full flex-col items-start gap-0.5 rounded-lg border border-slate-700 bg-slate-100 px-3 py-2.5 text-left'
     : 'flex w-full flex-col items-start gap-0.5 rounded-lg border border-sky-100/35 bg-slate-800 px-3 py-2.5 text-left';

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 
 import travelSpotList from '../../src/pages/Home/data/travelSpots-list.json';
 import { GATEO_ENV_FLAG_NAMES } from '../../src/shared/gateoFeatureFlags.js';
@@ -106,7 +109,7 @@ test('flag on shows Khao Lak HKT and hides a Korean place', () => {
     assert.match(bangkok?.href || '', /\/airport-transfers\/bangkok\/airport-bkk\//);
     const tokyo = airportPickupRowForPlace({ slug: 'tokyo' });
     assert.equal(tokyo?.iata, 'HND');
-    assert.equal(tokyo?.partner, 'mrt');
+    assert.equal(tokyo?.partner, 'klook');
     assert.equal(tokyo?.placeKo, '도쿄');
     assert.equal(tokyo?.href, getKlookAirportTransferUrl());
     assert.equal((tokyo?.href || '').includes('myrealtrip.com'), false);
@@ -166,5 +169,101 @@ test('rental and flight URLs stay the same', () => {
     const location = { slug: spot.slug, name: spot.name, name_en: spot.name_en };
     assert.equal(getKlookRentalUrlByLocation(location), expected.rental, slug);
     assert.equal(flightUrlWithoutDates(location), expected.flight, slug);
+  }
+});
+
+test('klook pickup rows say 클룩에서 보기 and HKT stays Trip.com', async () => {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+    url: 'https://www.gateo.kr/',
+  });
+  const { window } = dom;
+  const globalNames = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'IS_REACT_ACT_ENVIRONMENT'];
+  const prevGlobals = new Map(globalNames.map((name) => [name, globalThis[name]]));
+  function setGlobal(name, value) {
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  }
+  setGlobal('window', window);
+  setGlobal('document', window.document);
+  setGlobal('navigator', window.navigator);
+  setGlobal('HTMLElement', window.HTMLElement);
+  setGlobal('Element', window.Element);
+  setGlobal('Node', window.Node);
+  setGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+  let i18n;
+  let root;
+  const prevFlag = globalThis.__VITE_ENV__[FLAG];
+  globalThis.__VITE_ENV__[FLAG] = '1';
+  try {
+    ({ i18n } = await import('../../src/i18n/config.js'));
+    const { default: AirportPickupLegRow } = await import(
+      '../../src/shared/affiliate/AirportPickupLegRow.jsx'
+    );
+    const container = window.document.getElementById('root');
+    root = createRoot(container);
+    await i18n.changeLanguage('ko');
+    const klookPlaces = [
+      ['cape-verde', 'SID'],
+      ['tokyo', 'HND'],
+      ['sydney', 'SYD'],
+    ];
+    for (const [slug, iata] of klookPlaces) {
+      const row = airportPickupRowForPlace({ slug });
+      assert.equal(row?.iata, iata, slug);
+      assert.equal(row?.partner, 'klook', slug);
+      assert.equal(row?.href, getKlookAirportTransferUrl(), slug);
+      await act(async () => {
+        root.render(React.createElement(AirportPickupLegRow, { row }));
+      });
+      const link = container.querySelector('[data-airport-pickup-row]');
+      assert.ok(link, slug);
+      assert.equal(link.getAttribute('data-airport-pickup-partner'), 'klook', slug);
+      assert.equal(link.getAttribute('href'), getKlookAirportTransferUrl(), slug);
+      assert.match(link.textContent || '', /클룩에서 보기/, slug);
+      assert.equal((link.textContent || '').includes('마이리얼트립'), false, slug);
+      assert.equal((link.getAttribute('href') || '').includes('klook.com'), true, slug);
+    }
+
+    const hkt = airportPickupRowForPlace({ slug: 'khao-lak' });
+    assert.equal(hkt?.iata, 'HKT');
+    assert.equal(hkt?.partner, 'trip');
+    const hktUrl = new URL(hkt.href);
+    assert.equal(hktUrl.hostname, 'kr.trip.com');
+    assert.equal(hktUrl.pathname, '/airport-transfers/phuket/airport-hkt/');
+    assert.equal(hktUrl.searchParams.get('Allianceid'), TRIPCOM_KR_PARTNER.allianceId);
+    assert.equal(hktUrl.searchParams.get('SID'), TRIPCOM_KR_PARTNER.sid);
+    await act(async () => {
+      root.render(React.createElement(AirportPickupLegRow, { row: hkt }));
+    });
+    const hktLink = container.querySelector('[data-airport-pickup-row]');
+    assert.match(hktLink?.textContent || '', /Trip\.com에서 보기/);
+    assert.equal((hktLink?.textContent || '').includes('클룩'), false);
+    assert.equal((hktLink?.textContent || '').includes('마이리얼트립'), false);
+    assert.equal(hktLink?.getAttribute('href'), hkt.href);
+
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+    const tokyo = airportPickupRowForPlace({ slug: 'tokyo' });
+    await act(async () => {
+      root.render(React.createElement(AirportPickupLegRow, { row: tokyo }));
+    });
+    const enLink = container.querySelector('[data-airport-pickup-row]');
+    assert.match(enLink?.textContent || '', /View on Klook/);
+    assert.equal((enLink?.textContent || '').includes('MyRealTrip'), false);
+    assert.equal((enLink?.getAttribute('href') || '').includes('klook.com'), true);
+  } finally {
+    if (root) {
+      await act(async () => {
+        root.unmount();
+      });
+    }
+    if (i18n) await i18n.changeLanguage('ko');
+    globalThis.__VITE_ENV__[FLAG] = prevFlag;
+    for (const name of globalNames) {
+      const value = prevGlobals.get(name);
+      if (value === undefined) delete globalThis[name];
+      else setGlobal(name, value);
+    }
   }
 });

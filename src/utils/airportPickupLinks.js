@@ -10,8 +10,7 @@ import travelSpotList from '../pages/Home/data/travelSpots-list.json';
  * Trip.com paths that stayed on the airport URL and whose title named that city's
  * pickup (WebKit, 2026-11-25). DMK hit the verification wall and is not listed.
  * Unlisted overseas hubs use the planner Klook airport-transfer home
- * (`getKlookAirportTransferUrl`). The row partner stays `mrt` so the
- * existing partner line is unchanged.
+ * (`getKlookAirportTransferUrl`). The row partner is `klook`.
  */
 const TRIP_AIRPORT_TRANSFER_CITY = {
   HKT: 'phuket',
@@ -54,7 +53,7 @@ function describeAirportPickup(code) {
   const hub = hubForIata(code);
   if (!hub) return null;
   const href = getKlookAirportTransferUrl();
-  return href ? { href, partner: 'mrt' } : null;
+  return href ? { href, partner: 'klook' } : null;
 }
 
 /**
@@ -74,7 +73,7 @@ export function buildAirportPickupUrl(iata) {
 
 /**
  * @param {Record<string, unknown> | null | undefined} location
- * @returns {{ href: string, iata: string, partner: 'trip' | 'mrt', placeKo: string, placeEn: string } | null}
+ * @returns {{ href: string, iata: string, partner: 'trip' | 'klook', placeKo: string, placeEn: string } | null}
  */
 export function airportPickupRowForPlace(location) {
   if (!isGateoAirportPickupLinksEnabled()) return null;
@@ -85,7 +84,7 @@ export function airportPickupRowForPlace(location) {
   return {
     href,
     iata,
-    partner: TRIP_AIRPORT_TRANSFER_CITY[iata] ? 'trip' : 'mrt',
+    partner: TRIP_AIRPORT_TRANSFER_CITY[iata] ? 'trip' : 'klook',
     ...placeNames(location),
   };
 }
