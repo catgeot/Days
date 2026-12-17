@@ -1,9 +1,13 @@
 const META_DESCRIPTION_MAX = 150;
 const SITE_ORIGIN = 'https://www.gateo.kr';
+import { PLACE_SEO_OG_IMAGE_OVERRIDES } from '../data/placeSeoOgImageOverrides.js';
 import { DEFAULT_SITE_OG_IMAGE, resolveSocialShareImageUrl } from '../shared/seo/socialOgImage.js';
 
 const DEFAULT_OG_IMAGE = DEFAULT_SITE_OG_IMAGE;
 const UNSPLASH_HOST = 'images.unsplash.com';
+
+/** Live editorial OG may use place SEO override only for these slugs (wrong-pool risk elsewhere). */
+const LIVE_EDITORIAL_PLACE_OG_OVERRIDE_SLUGS = new Set(['new-york']);
 
 function buildEditorialPageUrl(slug, locale) {
   const path = `/blog/e/${slug}`;
@@ -91,6 +95,14 @@ function resolveLiveEditorialOgImage(row) {
       const shareUrl = resolveSocialShareImageUrl(sized, '');
       if (shareUrl) return shareUrl;
     }
+  }
+  const placeSlug = String(row?.place_slug || '').trim();
+  if (
+    placeSlug &&
+    LIVE_EDITORIAL_PLACE_OG_OVERRIDE_SLUGS.has(placeSlug) &&
+    PLACE_SEO_OG_IMAGE_OVERRIDES[placeSlug]
+  ) {
+    return PLACE_SEO_OG_IMAGE_OVERRIDES[placeSlug];
   }
   return DEFAULT_OG_IMAGE;
 }
