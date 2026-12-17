@@ -21,6 +21,7 @@ import {
   applyFloatingToolbarHomeHintGalleryPadding,
   clampFloatingToolbarTopForYoutube,
   measureFloatingToolbarHomeHintPosition,
+  measureFloatingToolbarGalleryFabAnchor,
   measureFloatingToolbarMobileTop,
   shouldCollapseFloatingToolbar,
 } from './placeFloatingToolbarScroll.js';
@@ -372,11 +373,7 @@ export default function PlaceFloatingToolbar({
       return undefined;
     }
     const measure = () => {
-      const rect = menuSlot.getBoundingClientRect();
-      const tabs = document.querySelector('[data-place-header-secondary-tabs]');
-      const tabsBottom = tabs ? tabs.getBoundingClientRect().bottom : 64;
-      const top = Math.round(Math.max(8, tabsBottom + 8));
-      const left = Math.round(rect.left);
+      const { top, left } = measureFloatingToolbarGalleryFabAnchor({ menuSlot });
       setFabAnchor((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
     };
     measure();

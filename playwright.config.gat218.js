@@ -1,0 +1,48 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const port = 5249;
+const baseURL = `http://127.0.0.1:${port}`;
+
+const viteEnv = {
+  BROWSER: 'none',
+  DEV_SSL: '0',
+  VITE_GATEO_PLACE_ONEPAGE: '1',
+  VITE_GATEO_FLOATING_TOOLBAR: '1',
+  VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || 'https://example.supabase.co',
+  VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || 'e2e-anon-placeholder',
+  ...(process.env.VITE_MAPBOX_TOKEN ? { VITE_MAPBOX_TOKEN: process.env.VITE_MAPBOX_TOKEN } : {}),
+};
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: /gat218-floating-more-tabs-row\.spec\.js/,
+  fullyParallel: false,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  workers: 1,
+  timeout: 120_000,
+  expect: { timeout: 45_000 },
+  reporter: process.env.CI ? [['line']] : [['list']],
+  webServer: {
+    command: `npx vite --host 127.0.0.1 --port ${port} --strictPort`,
+    env: viteEnv,
+    url: `${baseURL}/`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+  use: {
+    baseURL,
+    ignoreHTTPSErrors: true,
+    trace: 'off',
+    locale: 'ko-KR',
+    timezoneId: 'Asia/Seoul',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+  },
+  projects: [
+    {
+      name: 'chromium-gat218',
+      use: { ...devices['Desktop Chrome'], deviceScaleFactor: 1 },
+    },
+  ],
+});
