@@ -58,8 +58,9 @@ function tagPlaceResult(query, result) {
 }
 
 /**
- * 무니 오타를 바로 열지, 고르게 둘지.
- * 하나로 확정: status가 place이고, 이름·좌표가 있는 곳이 정확히 하나이며, 그 이름이 입력과 같지 않을 때.
+ * 무니 오타를 확정할지, 고르게 둘지.
+ * 하나로 확정(action open): status가 place이고, 이름·좌표가 있는 곳이 정확히 하나이며, 그 이름이 입력과 같지 않을 때.
+ * 카드는 Enter·제안 클릭에서만 연다. 입력 디바운스는 그 교정명을 목록 맨 위에 둔다.
  * 둘 이상이면 고르는 줄. 오류·건너뜀·0곳은 기존 결과 없음.
  * @param {object | null | undefined} hint
  * @returns {{ action: 'open' | 'choose' | 'same' | 'keep', place?: object, places?: object[] }}

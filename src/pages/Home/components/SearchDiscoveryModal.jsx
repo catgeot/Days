@@ -392,9 +392,14 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       }
       const opening = classifySearchTypoOpening(result);
       if (opening.action === 'open') {
-        setTypoHint(null);
-        setIsSearchHistoryOpen(false);
-        void handleSuggestionSelectRef.current?.(placeWithSearchTypoNotice(q, opening.place));
+        setTypoHint({
+          ...result,
+          status: 'place',
+          place: opening.place,
+          places: [opening.place],
+          sameAsQuery: false,
+        });
+        setIsSearchHistoryOpen(true);
         return;
       }
       if (opening.action === 'choose') {

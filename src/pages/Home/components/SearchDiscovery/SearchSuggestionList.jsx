@@ -178,7 +178,24 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
       </p>
     );
   }
-  const places = Array.isArray(hint.places) ? hint.places.filter((place) => place?.name) : [];
+  const places = (Array.isArray(hint.places) ? hint.places : hint.place ? [hint.place] : [])
+    .filter((place) => place?.name);
+  if (places.length === 1) {
+    const label = typoLabel(places[0], i18n.language);
+    if (!label) return null;
+    return (
+      <button
+        type="button"
+        data-search-typo-suggestion=""
+        onClick={() => onSelect?.(places[0])}
+        className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+          isPopover ? 'px-3' : 'px-4'
+        }`}
+      >
+        {label}
+      </button>
+    );
+  }
   if (places.length < 2) return null;
   return (
     <div data-search-typo-choices="" className="flex flex-col">
