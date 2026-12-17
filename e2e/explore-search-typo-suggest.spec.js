@@ -312,6 +312,7 @@ test('captures the opened card, the choice buttons, and loading without overlap'
     await expect(notice).toContainText("'가미고치' 대신 '가미코치'를 보여 드려요");
     await expect(page.getByText('가미코치', { exact: true }).first()).toBeVisible();
     await expect(loading).toHaveCount(0);
+    await expectTypoNoticeSeparator(page, shot);
     await saveShot(page, `search-direct-open-${shot.id}-card.png`, shot);
 
     await page.locator('[data-search-typo-original]').click();
@@ -344,6 +345,46 @@ test('captures the opened card, the choice buttons, and loading without overlap'
     );
   }
 });
+
+async function expectTypoNoticeSeparator(page, shot) {
+  await page.evaluate(() => document.fonts.ready);
+  const shell = page.locator('.place-summary-shell-enter');
+  if (await shell.count()) {
+    await shell.first().evaluate((el) => Promise.all(el.getAnimations().map((anim) => anim.finished)));
+  }
+  const layout = await page.locator('[data-search-typo-notice]').evaluate((el) => {
+    const sentence = el.querySelector('[data-search-typo-sentence]');
+    const dot = el.querySelector('[data-search-typo-dot]');
+    const link = el.querySelector('[data-search-typo-original]');
+    const clip = el.querySelector('[data-search-typo-clip]');
+    const cr = clip.getBoundingClientRect();
+    const sr = sentence.getBoundingClientRect();
+    const dr = dot.getBoundingClientRect();
+    const lr = link.getBoundingClientRect();
+    const visibleWidth = Math.min(dr.right, cr.right) - Math.max(dr.left, cr.left);
+    const sentenceMid = (sr.top + sr.bottom) / 2;
+    const linkMid = (lr.top + lr.bottom) / 2;
+    return {
+      linkHeight: lr.height,
+      sameLine: Math.abs(sentenceMid - linkMid) < 8,
+      dotVisible: visibleWidth > 1 && dr.bottom > cr.top && dr.top < cr.bottom,
+      sentenceLeft: sr.left,
+      linkLeft: lr.left,
+      sentenceRight: sr.right,
+      dotLeft: dr.left,
+      dotRight: dr.right,
+    };
+  });
+  expect(layout.linkHeight).toBeGreaterThanOrEqual(44);
+  if (layout.sameLine) {
+    expect(layout.dotVisible).toBe(true);
+    expect(layout.dotLeft).toBeGreaterThanOrEqual(layout.sentenceRight - 1);
+    expect(layout.linkLeft).toBeGreaterThanOrEqual(layout.dotRight - 1);
+    return;
+  }
+  expect(layout.dotVisible).toBe(false);
+  expect(Math.abs(layout.linkLeft - layout.sentenceLeft)).toBeLessThanOrEqual(1);
+}
 
 async function saveShot(page, filename, shot) {
   const clip = { x: 0, y: 0, width: shot.width, height: shot.height };

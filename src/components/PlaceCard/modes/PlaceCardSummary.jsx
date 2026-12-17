@@ -260,28 +260,39 @@ const PlaceCardSummary = ({
             data-search-typo-notice=""
             className="relative z-20 mb-2 rounded-2xl border border-white/15 bg-black/80 px-3 py-1 text-sm text-white break-keep"
           >
-            <p className="flex flex-wrap items-center gap-x-1">
-              <span>
-                {t('home.explore.searchTypoInstead', {
-                  original: searchTypoNotice.originalQuery,
-                  corrected: correctedNoticeName,
-                })}
-              </span>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                data-search-typo-original=""
-                className="inline-flex min-h-[44px] items-center font-semibold text-sky-200 underline"
-                onClick={() => {
-                  const original = String(searchTypoNotice.originalQuery || '').trim();
-                  if (!original) return;
-                  armSearchTypoOriginal(original);
-                  navigate('/explore', { state: { searchOriginalQuery: original } });
-                }}
-              >
-                {t('home.explore.searchTypoOriginal')}
-              </button>
-            </p>
+            <div data-search-typo-clip="" className="overflow-x-clip">
+              {/* ·는 링크와 같은 줄의 간격에만 있다. 링크만 줄바꿈되면 클립 박스 왼쪽으로 나가 안 보인다. */}
+              <p className="flex flex-wrap items-center gap-x-[var(--typo-sep)] [--typo-sep:calc(0.25rem+0.5em+0.25rem)]">
+                <span data-search-typo-sentence="">
+                  {t('home.explore.searchTypoInstead', {
+                    original: searchTypoNotice.originalQuery,
+                    corrected: correctedNoticeName,
+                  })}
+                </span>
+                <span className="inline-flex min-h-[44px] shrink-0 items-center">
+                  <span
+                    aria-hidden="true"
+                    data-search-typo-dot=""
+                    className="-ml-[var(--typo-sep)] inline-flex w-[var(--typo-sep)] shrink-0 items-center justify-center overflow-hidden"
+                  >
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    data-search-typo-original=""
+                    className="inline-flex min-h-[44px] items-center font-semibold text-sky-200 underline"
+                    onClick={() => {
+                      const original = String(searchTypoNotice.originalQuery || '').trim();
+                      if (!original) return;
+                      armSearchTypoOriginal(original);
+                      navigate('/explore', { state: { searchOriginalQuery: original } });
+                    }}
+                  >
+                    {t('home.explore.searchTypoOriginal')}
+                  </button>
+                </span>
+              </p>
+            </div>
           </div>
         ) : null}
 
