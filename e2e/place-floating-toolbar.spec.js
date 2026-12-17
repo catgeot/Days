@@ -336,8 +336,35 @@ test.describe('@floating-toolbar-on', () => {
     await waitPlaceReady(page, /파리/);
     await page.getByRole('button', { name: /여행 플래너|Planner/i }).first().click();
     await expect(page).toHaveURL(/\/planner/, { timeout: 30_000 });
-    await page.getByTestId('place-floating-more').click();
-    await page.getByTestId('place-floating-home').click();
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute(
+      'data-floating-page-type',
+      'planner',
+      { timeout: 30_000 },
+    );
+    await expect(page.locator('[data-planner-scroll-root]').first()).toBeAttached({ timeout: 60_000 });
+    const toolbar = page.getByTestId('place-floating-toolbar');
+    await expect(toolbar).toHaveAttribute('data-floating-folded', /^(true|false)$/);
+    if ((await toolbar.getAttribute('data-floating-folded')) === 'true') {
+      const more = page.getByTestId('place-floating-more');
+      await expect(more).toBeVisible({ timeout: 10_000 });
+      await more.click();
+    }
+    const home = page.getByTestId('place-floating-home');
+    await expect(home).toBeAttached();
+    await expect(home).toBeVisible({ timeout: 10_000 });
+    await Promise.all([
+      page.waitForFunction(
+        () => {
+          const events = (window.__gateoGaEvents || []).filter((entry) => entry?.name === 'floating_toolbar_click');
+          const moreOk = events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner');
+          const homeOk = events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner');
+          return moreOk && homeOk;
+        },
+        null,
+        { timeout: 15_000 },
+      ),
+      home.click(),
+    ]);
     const events = await readFloatingToolbarGa(page);
     expect(events.some((e) => e.params?.button === 'more' && e.params?.page_type === 'planner')).toBe(true);
     expect(events.some((e) => e.params?.button === 'home' && e.params?.page_type === 'planner')).toBe(true);
