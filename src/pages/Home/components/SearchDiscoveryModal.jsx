@@ -37,7 +37,15 @@ import {
 } from '../lib/exploreRecentHistory';
 import { buildLocalSearchSuggestions } from '../lib/searchSuggestions';
 import { runExploreHybridSuggestUpdate } from '../lib/exploreHybridSuggestUpdate';
-import { scheduleSearchTypoSuggest, suggestionsNeedTypoSuggest } from '../lib/searchTypoSuggest.js';
+import {
+  scheduleSearchTypoSuggest,
+  suggestionsNeedTypoSuggest,
+  classifySearchTypoOpening,
+  placeWithSearchTypoNotice,
+  readSearchTypoOriginal,
+  isSearchTypoOriginalArmed,
+  clearSearchTypoOriginal,
+} from '../lib/searchTypoSuggest.js';
 import { isSearchTypoSuggestEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { hasUsableVisitedCoords } from '../lib/visitedPlaceSearch';
 import { isSearchDisambiguation } from '../lib/cityAttractionHubs';
@@ -145,6 +153,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const suggestRequestIdRef = useRef(0);
   const suggestQueryRef = useRef('');
   const sameNamePlaceRef = useRef(null);
+  const handleSuggestionSelectRef = useRef(null);
+  const submitSearchRef = useRef(null);
+  const originalSearchStartedRef = useRef('');
   const exploreRestoreAppliedIdRef = useRef(null);
   const pendingExploreScrollRef = useRef(null);
   const suppressSearchHistoryRef = useRef(false);
@@ -364,10 +375,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   }, [isOpen, query, i18n.language]);
 
   useEffect(() => {
-    if (!isOpen || !isSearchTypoSuggestEnabled()) return undefined;
+    if (!isOpen || !isSearchTypoSuggestEnabled() || isAILoading) return undefined;
     const q = query.trim();
     if (!q || suggestionsLoading) return undefined;
     if (searchNoResultQuery && searchNoResultQuery === q) return undefined;
+    if (isSearchTypoOriginalArmed(q)) return undefined;
     if (!suggestionsNeedTypoSuggest(q, hybridSuggestions)) {
       setTypoHint(null);
       return undefined;
@@ -378,15 +390,32 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         setTypoHint(null);
         return;
       }
-      if (result.status === 'place' && result.sameAsQuery && result.place) {
+      const opening = classifySearchTypoOpening(result);
+      if (opening.action === 'open') {
+        setTypoHint({
+          ...result,
+          status: 'place',
+          place: opening.place,
+          places: [opening.place],
+          sameAsQuery: false,
+        });
+        setIsSearchHistoryOpen(true);
+        return;
+      }
+      if (opening.action === 'choose') {
+        setTypoHint({ ...result, places: opening.places });
+        setIsSearchHistoryOpen(true);
+        return;
+      }
+      if (opening.action === 'same' && opening.place) {
         setTypoHint(null);
-        sameNamePlaceRef.current = { query: q, place: result.place };
-        setHybridSuggestions((prev) => prependSearchTypoPlace(prev, result.place));
+        sameNamePlaceRef.current = { query: q, place: opening.place };
+        setHybridSuggestions((prev) => prependSearchTypoPlace(prev, opening.place));
         return;
       }
       setTypoHint(result);
     });
-  }, [isOpen, query, hybridSuggestions, suggestionsLoading, searchNoResultQuery]);
+  }, [isOpen, query, hybridSuggestions, suggestionsLoading, searchNoResultQuery, isAILoading]);
 
   /** 선택 카드·Enter 검색 후 키보드가 남아 리스트를 가리지 않게 */
   useEffect(() => {
@@ -439,6 +468,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const showSearchDropdown =
     isSearchHistoryOpen &&
     !hasChoiceCards &&
+    !isAILoading &&
     (trimmedQuery.length > 0 || recentSearches.length > 0);
 
   useLayoutEffect(() => {
@@ -577,11 +607,28 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         setSearchSubmitError(null);
         setDisambiguation(null);
         const hint = result.typoSuggest;
-        if (hint?.status === 'place' && hint.place && hint.sameAsQuery) {
+        const opening = classifySearchTypoOpening(hint);
+        if (opening.action === 'open') {
           setSearchNoResultQuery(null);
           setTypoHint(null);
-          sameNamePlaceRef.current = { query: finalQuery, place: hint.place };
-          setHybridSuggestions((prev) => prependSearchTypoPlace(prev, hint.place));
+          setIsSearchHistoryOpen(false);
+          await handleSuggestionSelectRef.current?.(placeWithSearchTypoNotice(finalQuery, opening.place));
+          dismissSearchKeyboard();
+          return;
+        }
+        if (opening.action === 'choose') {
+          setSearchNoResultQuery(null);
+          setTypoHint({ ...hint, places: opening.places });
+          keepSuggestionsOpen = true;
+          setIsSearchHistoryOpen(true);
+          dismissSearchKeyboard();
+          return;
+        }
+        if (opening.action === 'same' && opening.place) {
+          setSearchNoResultQuery(null);
+          setTypoHint(null);
+          sameNamePlaceRef.current = { query: finalQuery, place: opening.place };
+          setHybridSuggestions((prev) => prependSearchTypoPlace(prev, opening.place));
           keepSuggestionsOpen = true;
           setIsSearchHistoryOpen(true);
           dismissSearchKeyboard();
@@ -697,6 +744,28 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
     handleSpotSelect({ ...place, lat, lng });
   };
+
+  handleSuggestionSelectRef.current = handleSuggestionSelect;
+  submitSearchRef.current = handleSearchSubmit;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const fromState = String(location.state?.searchOriginalQuery || '').trim();
+    const original = fromState || readSearchTypoOriginal();
+    if (!original || originalSearchStartedRef.current === original) return;
+    originalSearchStartedRef.current = original;
+    if (fromState) {
+      navigate('/explore', { replace: true, state: null });
+    }
+    void (async () => {
+      try {
+        await submitSearchRef.current?.(original);
+      } finally {
+        clearSearchTypoOriginal(original);
+        if (originalSearchStartedRef.current === original) originalSearchStartedRef.current = '';
+      }
+    })();
+  }, [isOpen, location.state, navigate]);
 
   /** AI 검색 없이 최근 방문지·키워드 매칭지로 직연결 */
   const openDestinationDirect = (destination) => {
@@ -943,7 +1012,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             hint={typoHint}
             onSelect={(place) => {
               setIsSearchHistoryOpen(false);
-              handleSuggestionSelect(place);
+              handleSuggestionSelect(placeWithSearchTypoNotice(searchNoResultQuery || query, place));
             }}
           />
           <button
@@ -1556,7 +1625,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 typoHint={typoHint}
                 onTypoSelect={(place) => {
                   setIsSearchHistoryOpen(false);
-                  handleSuggestionSelect(place);
+                  handleSuggestionSelect(placeWithSearchTypoNotice(query, place));
                 }}
                 onSelect={(item, opts) => {
                   setIsSearchHistoryOpen(false);
@@ -1751,7 +1820,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
       {/* 검색 진행 로딩 오버레이 */}
       {isAILoading && (
-        <div className="absolute inset-0 z-[300] bg-[#1b1410]/80 backdrop-blur-sm flex items-center justify-center animate-fade-in">
+        <div data-search-ai-loading="" className="absolute inset-0 z-[300] bg-[#1b1410]/80 backdrop-blur-sm flex items-center justify-center animate-fade-in">
            <div className="flex flex-col items-center">
              <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mb-4"></div>
              <h3 className="text-xl font-bold text-white mb-2">{t('home.explore.aiLoadingTitle')}</h3>

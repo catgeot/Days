@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './fixtures.js';
-import { installReadOnlyGuard } from './readOnlyGuard.js';
+import { classifySupabaseRequest, installReadOnlyGuard } from './readOnlyGuard.js';
 import { buildGeminiProxyMockBody } from './gemini-proxy-mock-response.js';
 
 const KAMIKOCHI = {
@@ -23,7 +23,6 @@ const KAMIKOCHI = {
 };
 
 const ARTIFACTS = '/opt/cursor/artifacts';
-const DOC_SHOTS = path.join('docs', 'qa', 'gat211-search-typo', 'phase1');
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -35,7 +34,7 @@ function geminiBody(text) {
   return JSON.stringify(buildGeminiProxyMockBody(text, { modelUsed: 'mock-e2e-search-typo' }));
 }
 
-async function installOfflineStubs(context) {
+async function installOfflineStubs(context, { blockWrites = false, dictionary = null } = {}) {
   await context.route(/\.supabase\.co\//i, async (route) => {
     const req = route.request();
     if (req.method() === 'OPTIONS') {
@@ -46,7 +45,12 @@ async function installOfflineStubs(context) {
       await route.fallback();
       return;
     }
-    const body = req.method() === 'GET' && /search_dictionary/i.test(req.url()) ? '[]' : '{}';
+    if (blockWrites && req.method() !== 'GET' && req.method() !== 'HEAD') {
+      await route.fallback();
+      return;
+    }
+    const dictionaryHit = req.method() === 'GET' && /search_dictionary/i.test(req.url());
+    const body = dictionaryHit ? JSON.stringify(dictionary ?? []) : '{}';
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -113,7 +117,46 @@ test.beforeEach(async ({ context }) => {
   await installOfflineStubs(context);
 });
 
-test('가미고치 shows the Kamikochi line and opens the card', async ({ page, context }) => {
+test('write RPCs stay outside the read-only allowlist', () => {
+  for (const rpc of [
+    'increment_place_stats',
+    'record_place_visit',
+    'increment_report_view',
+    'upsert_search_dictionary',
+    'bump_search_dictionary_served',
+  ]) {
+    expect(
+      classifySupabaseRequest('POST', `https://example.supabase.co/rest/v1/rpc/${rpc}`),
+      rpc,
+    ).toBe('reject');
+  }
+});
+
+test('a dictionary row opens the card on Enter without search_intent', async ({ page, context }) => {
+  const calls = await installGemini(context, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: CORS,
+      body: geminiBody(JSON.stringify(KAMIKOCHI)),
+    });
+  });
+  await installOfflineStubs(context, {
+    dictionary: {
+      corrected_query: '가미코치',
+      location_data: KAMIKOCHI,
+    },
+  });
+  const input = await openExplore(page, 'ko');
+  await input.fill('가미고치');
+  await page.keyboard.press('Enter');
+  const notice = page.locator('[data-search-typo-notice]');
+  await expect(notice).toContainText("'가미고치' 대신 '가미코치'를 보여 드려요", { timeout: 20_000 });
+  await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
+
+test('가미고치 shows the corrected name while typing and opens the card on Enter', async ({ page, context }) => {
   const calls = await installGemini(context, async (route, task) => {
     expect(task).toBe('search_intent');
     await route.fulfill({
@@ -124,13 +167,26 @@ test('가미고치 shows the Kamikochi line and opens the card', async ({ page, 
     });
   });
   const input = await openExplore(page, 'ko');
+  const started = Date.now();
   await input.fill('가미고치');
-  const row = page.locator('[data-search-typo-row]');
-  await expect(row).toContainText('가미코치로 찾으셨나요?', { timeout: 20_000 });
-  expect(calls).toEqual(['search_intent']);
-  await row.click();
+  const suggestion = page.locator('[data-search-typo-suggestion]');
+  await expect(suggestion).toBeVisible({ timeout: 20_000 });
+  await expect(suggestion).toHaveText('가미코치');
+  const box = await suggestion.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  const remain = 4000 - (Date.now() - started);
+  if (remain > 0) await page.waitForTimeout(remain);
+  await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+  await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+  await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/explore/);
+  await input.press('Enter');
+  const notice = page.locator('[data-search-typo-notice]');
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  await expect(notice).toContainText("'가미고치' 대신 '가미코치'를 보여 드려요");
+  await expect(notice).toContainText('원래 검색어로 찾기');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('가미코치', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('가미코치', { exact: true }).first()).toBeVisible();
   expect(calls).toEqual(['search_intent']);
 });
 
@@ -192,30 +248,57 @@ test('an upstream error stays visible', async ({ page, context }) => {
   );
 });
 
-test('captures the suggestion and the opened card in ko and en', async ({ browser }) => {
-  fs.mkdirSync(ARTIFACTS, { recursive: true });
-  fs.mkdirSync(DOC_SHOTS, { recursive: true });
-  const shots = [
-    { id: 'ko-390', lang: 'ko', width: 390, height: 844, deviceScaleFactor: 2, isMobile: true },
-    { id: 'en-390', lang: 'en', width: 390, height: 844, deviceScaleFactor: 2, isMobile: true },
-    { id: 'ko-1280', lang: 'ko', width: 1280, height: 800, deviceScaleFactor: 1, isMobile: false },
-    { id: 'en-1280', lang: 'en', width: 1280, height: 800, deviceScaleFactor: 1, isMobile: false },
-  ];
+const SHOTS = [
+  { id: '390', width: 390, height: 844, deviceScaleFactor: 1, isMobile: true },
+  { id: '1280', width: 1280, height: 844, deviceScaleFactor: 1, isMobile: false },
+];
 
-  for (const shot of shots) {
+test('captures the opened card, the choice buttons, and loading without overlap', async ({ browser }) => {
+  test.setTimeout(180_000);
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  for (const shot of SHOTS) {
     const blocked = [];
     const context = await browser.newContext({
       viewport: { width: shot.width, height: shot.height },
       deviceScaleFactor: shot.deviceScaleFactor,
       isMobile: shot.isMobile,
       hasTouch: shot.isMobile,
-      locale: shot.lang === 'en' ? 'en-US' : 'ko-KR',
+      locale: 'ko-KR',
       timezoneId: 'Asia/Seoul',
     });
     await installReadOnlyGuard(context, blocked);
-    await installOfflineStubs(context);
+    await installOfflineStubs(context, { blockWrites: true });
+    let releaseSearch;
+    const searchGate = new Promise((resolve) => {
+      releaseSearch = resolve;
+    });
     await installGemini(context, async (route, task) => {
       expect(task).toBe('search_intent');
+      const raw = route.request().postData() || '';
+      if (raw.includes('가미후보')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: CORS,
+          body: geminiBody(JSON.stringify({
+            intent_type: 'typo',
+            candidates: [
+              KAMIKOCHI,
+              {
+                name: '가미코우치',
+                name_en: 'Kamikouchi',
+                country: '일본',
+                country_en: 'Japan',
+                lat: 36.25,
+                lng: 137.64,
+                reason: '다른 후보',
+              },
+            ],
+          })),
+        });
+        return;
+      }
+      await searchGate;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -224,25 +307,99 @@ test('captures the suggestion and the opened card in ko and en', async ({ browse
       });
     });
     const page = await context.newPage();
-    const input = await openExplore(page, shot.lang);
+    const input = await openExplore(page, 'ko');
     await input.fill('가미고치');
-    const row = page.locator('[data-search-typo-row]');
-    const line = shot.lang === 'en' ? 'Did you mean Kamikochi?' : '가미코치로 찾으셨나요?';
-    await expect(row).toContainText(line, { timeout: 20_000 });
-    await saveShot(page, `gat211-typo-${shot.id}-suggest.png`, shot);
-    await row.click();
-    const cardName = shot.lang === 'en' ? 'Kamikochi' : '가미코치';
-    await expect(page.getByText(cardName, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
-    await saveShot(page, `gat211-typo-${shot.id}-card.png`, shot);
-    expect(blocked.filter((entry) => /gemini-proxy|search_dictionary/i.test(entry))).toEqual([]);
+    await page.keyboard.press('Enter');
+    const loading = page.locator('[data-search-ai-loading]');
+    await expect(loading).toBeVisible({ timeout: 20_000 });
+    await expect(loading).toContainText('목적지를 찾고 있습니다');
+    await expect(page.locator('[data-search-popover]')).toHaveCount(0);
+    await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+    await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+    await saveShot(page, `search-direct-open-${shot.id}-loading.png`, shot);
+    releaseSearch();
+    const notice = page.locator('[data-search-typo-notice]');
+    await expect(notice).toBeVisible({ timeout: 20_000 });
+    await expect(notice).toContainText("'가미고치' 대신 '가미코치'를 보여 드려요");
+    await expect(page.getByText('가미코치', { exact: true }).first()).toBeVisible();
+    await expect(loading).toHaveCount(0);
+    await expectTypoNoticeSeparator(page, shot);
+    await saveShot(page, `search-direct-open-${shot.id}-card.png`, shot);
+
+    await page.locator('[data-search-typo-original]').click();
+    await expect(page.locator('[data-explore-no-results]')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+    await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+
+    await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
+    const choiceInput = page.locator('input[placeholder*="속초"]').locator('visible=true');
+    await choiceInput.fill('가미후보');
+    const choices = page.locator('[data-search-typo-choice]');
+    await expect(choices).toHaveCount(2, { timeout: 20_000 });
+    await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+    for (const choice of await choices.all()) {
+      const box = await choice.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    await saveShot(page, `search-direct-open-${shot.id}-choices.png`, shot);
+    await choices.first().click();
+    await expect(page.locator('[data-search-typo-notice]')).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => blocked.some((line) => line.includes('upsert_search_dictionary'))).toBe(true);
     await context.close();
+
+    const joined = blocked.join('\n');
+    expect(joined).not.toMatch(/gemini-proxy/);
+    expect(joined).toMatch(/upsert_search_dictionary/);
+    fs.writeFileSync(
+      path.join(ARTIFACTS, `search-direct-open-${shot.id}-blocked.txt`),
+      `blocked ${blocked.length}\n${joined}\n`,
+    );
   }
 });
+
+async function expectTypoNoticeSeparator(page, shot) {
+  await page.evaluate(() => document.fonts.ready);
+  const shell = page.locator('.place-summary-shell-enter');
+  if (await shell.count()) {
+    await shell.first().evaluate((el) => Promise.all(el.getAnimations().map((anim) => anim.finished)));
+  }
+  const layout = await page.locator('[data-search-typo-notice]').evaluate((el) => {
+    const sentence = el.querySelector('[data-search-typo-sentence]');
+    const dot = el.querySelector('[data-search-typo-dot]');
+    const link = el.querySelector('[data-search-typo-original]');
+    const clip = el.querySelector('[data-search-typo-clip]');
+    const cr = clip.getBoundingClientRect();
+    const sr = sentence.getBoundingClientRect();
+    const dr = dot.getBoundingClientRect();
+    const lr = link.getBoundingClientRect();
+    const visibleWidth = Math.min(dr.right, cr.right) - Math.max(dr.left, cr.left);
+    const sentenceMid = (sr.top + sr.bottom) / 2;
+    const linkMid = (lr.top + lr.bottom) / 2;
+    return {
+      linkHeight: lr.height,
+      sameLine: Math.abs(sentenceMid - linkMid) < 8,
+      dotVisible: visibleWidth > 1 && dr.bottom > cr.top && dr.top < cr.bottom,
+      sentenceLeft: sr.left,
+      linkLeft: lr.left,
+      sentenceRight: sr.right,
+      dotLeft: dr.left,
+      dotRight: dr.right,
+    };
+  });
+  expect(layout.linkHeight).toBeGreaterThanOrEqual(44);
+  if (layout.sameLine) {
+    expect(layout.dotVisible).toBe(true);
+    expect(layout.dotLeft).toBeGreaterThanOrEqual(layout.sentenceRight - 1);
+    expect(layout.linkLeft).toBeGreaterThanOrEqual(layout.dotRight - 1);
+    return;
+  }
+  expect(layout.dotVisible).toBe(false);
+  expect(Math.abs(layout.linkLeft - layout.sentenceLeft)).toBeLessThanOrEqual(1);
+}
 
 async function saveShot(page, filename, shot) {
   const clip = { x: 0, y: 0, width: shot.width, height: shot.height };
   await page.screenshot({ path: path.join(ARTIFACTS, filename), clip });
-  await page.screenshot({ path: path.join(DOC_SHOTS, filename), clip });
 }
 
 const V2_SHOTS = '/opt/cursor/artifacts/gat211-typo-v2';
@@ -297,6 +454,7 @@ test('가미코치 is a result row, the suggestion is at least 44px, and a faile
   await expect(placeRow).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
   await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+  await expect(page.locator('[data-search-typo-suggestion]')).toHaveCount(0);
   await input.press('Enter');
   await expect(page.locator('[data-explore-no-results]')).toHaveCount(0);
   await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
@@ -307,15 +465,16 @@ test('가미코치 is a result row, the suggestion is at least 44px, and a faile
   await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
   const again = page.locator('input[placeholder*="속초"]').locator('visible=true');
   await again.fill('가미고치');
-  const suggest = page.locator('[data-search-typo-row]');
-  await expect(suggest).toContainText('가미코치로 찾으셨나요?', { timeout: 20_000 });
-  const dropBox = await suggest.boundingBox();
-  expect(dropBox.height).toBeGreaterThanOrEqual(44);
-  await again.press('Enter');
-  const panelRow = page.locator('[data-explore-no-results] [data-search-typo-row]');
-  await expect(panelRow).toBeVisible({ timeout: 20_000 });
-  const panelBox = await panelRow.boundingBox();
-  expect(panelBox.height).toBeGreaterThanOrEqual(44);
+  const suggestion = page.locator('[data-search-typo-suggestion]');
+  await expect(suggestion).toHaveText('가미코치', { timeout: 20_000 });
+  await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+  await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
+  await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
+  await suggestion.click();
+  await expect(page.locator('[data-search-typo-notice]')).toContainText(
+    "'가미고치' 대신 '가미코치'를 보여 드려요",
+    { timeout: 20_000 },
+  );
 
   await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
   const errorInput = page.locator('input[placeholder*="속초"]').locator('visible=true');
@@ -370,22 +529,96 @@ test('captures the v2 ko checks at 390 and 1280', async ({ browser }) => {
     await saveV2(page, `ko-${shot.id}-kamikochi.png`, shot);
 
     await input.fill('가미고치');
-    const row = page.locator('[data-search-typo-row]');
-    await expect(row).toContainText('가미코치로 찾으셨나요?', { timeout: 20_000 });
-    const box = await row.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    await stampHeight(page, Math.round(box.height));
+    const suggestion = page.locator('[data-search-typo-suggestion]');
+    await expect(suggestion).toHaveText('가미코치', { timeout: 20_000 });
+    await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+    await expect(page.locator('[data-search-typo-row]')).toHaveCount(0);
     await saveV2(page, `ko-${shot.id}-gamigochi.png`, shot);
 
-    await page.evaluate(() => document.getElementById('gat211-height')?.remove());
+    await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
+    const errorInput = page.locator('input[placeholder*="속초"]').locator('visible=true');
+    await expect(errorInput).toBeVisible({ timeout: 20_000 });
     const before = calls.length;
-    await input.fill('가미고치오류');
+    await errorInput.fill('가미고치오류');
     await expect(page.locator('[data-search-typo-error]')).toBeVisible({ timeout: 20_000 });
     expect(calls.length).toBe(before + 1);
-    await input.press('Enter');
+    await page.keyboard.press('Enter');
     await expect(page.locator('[data-explore-no-results] [data-search-typo-error]')).toBeVisible();
     expect(calls.length).toBe(before + 1);
     await saveV2(page, `ko-${shot.id}-error-enter.png`, shot);
     await context.close();
+  }
+});
+
+test('typing a typo for 4s keeps the card closed until Enter or the suggestion click', async ({ browser }) => {
+  test.setTimeout(180_000);
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  for (const shot of SHOTS) {
+    const blocked = [];
+    const context = await browser.newContext({
+      viewport: { width: shot.width, height: shot.height },
+      deviceScaleFactor: shot.deviceScaleFactor,
+      isMobile: shot.isMobile,
+      hasTouch: shot.isMobile,
+      locale: 'ko-KR',
+      timezoneId: 'Asia/Seoul',
+    });
+    await installReadOnlyGuard(context, blocked);
+    await installOfflineStubs(context, { blockWrites: true });
+    await installGemini(context, async (route, task) => {
+      expect(task).toBe('search_intent');
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: CORS,
+        body: geminiBody(JSON.stringify(KAMIKOCHI)),
+      });
+    });
+    const page = await context.newPage();
+    const input = await openExplore(page, 'ko');
+    const started = Date.now();
+    await input.fill('가미고치');
+    const suggestion = page.locator('[data-search-typo-suggestion]');
+    await expect(suggestion).toBeVisible({ timeout: 20_000 });
+    await expect(suggestion).toHaveText('가미코치');
+    const box = await suggestion.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    const mooni = page.locator('[data-search-mooni-row]');
+    if (await mooni.count()) {
+      const mooniBox = await mooni.boundingBox();
+      expect(box.y).toBeLessThan(mooniBox.y);
+    }
+    const remain = 4000 - (Date.now() - started);
+    if (remain > 0) await page.waitForTimeout(remain);
+    await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/explore/);
+    await saveShot(page, `search-typing-${shot.id}.png`, shot);
+
+    await input.press('Enter');
+    const notice = page.locator('[data-search-typo-notice]');
+    await expect(notice).toBeVisible({ timeout: 20_000 });
+    await expect(notice).toContainText("'가미고치' 대신 '가미코치'를 보여 드려요");
+    await expect(notice).toContainText('원래 검색어로 찾기');
+    await saveShot(page, `search-direct-open-${shot.id}-card.png`, shot);
+
+    await page.goto('/explore?lang=ko', { waitUntil: 'domcontentloaded' });
+    const again = page.locator('input[placeholder*="속초"]').locator('visible=true');
+    await again.fill('가미고치');
+    const againRow = page.locator('[data-search-typo-suggestion]');
+    await expect(againRow).toHaveText('가미코치', { timeout: 20_000 });
+    await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
+    await againRow.click();
+    await expect(page.locator('[data-search-typo-notice]')).toContainText(
+      "'가미고치' 대신 '가미코치'를 보여 드려요",
+      { timeout: 20_000 },
+    );
+    await context.close();
+
+    const joined = blocked.join('\n');
+    expect(joined).not.toMatch(/gemini-proxy/);
+    fs.writeFileSync(
+      path.join(ARTIFACTS, `search-typing-${shot.id}-blocked.txt`),
+      `blocked ${blocked.length}\n${joined}\n`,
+    );
   }
 });

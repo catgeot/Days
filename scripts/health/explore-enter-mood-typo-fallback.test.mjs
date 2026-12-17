@@ -109,6 +109,16 @@ test('Latin typo Kamikochi — allowAiTypo true for Smart Search fallback', () =
   assert.equal(smartSearchAllowAiTypo('Kamikochi'), true);
 });
 
+test('dictionary Cache hit skips only the overseas hangul block and requireChoice opens the place', () => {
+  const handlers = readFileSync(handlersPath, 'utf8');
+  assert.match(handlers, /sourceLabel !== "Cache" &&\s*shouldSkipOverseasAiTypoForQuery\(originalQuery\)/);
+  assert.match(handlers, /buildSearchTypoNotice\(query, verifiedCachedLoc\)/);
+  assert.match(handlers, /if \(requireChoice\) return verifiedCachedLoc;/);
+  assert.match(handlers, /!skipTypoCorrection &&\s*cachedDict &&/);
+  assert.match(handlers, /if \(skipTypoCorrection\) \{\s*return \{ __noResults: true, query \};/);
+  assert.equal(smartSearchAllowAiTypo('가미고치'), false);
+});
+
 test('fallback failure → __noResults still uses attachSearchTypoNoResults on requireChoice path', () => {
   const handlers = readFileSync(handlersPath, 'utf8');
   const tail = handlers.slice(handlers.indexOf('if (requireChoice) {'), handlers.indexOf('const wantsAiChat'));

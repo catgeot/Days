@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X, Sparkles, Maximize2, Cuboid, Plane, Loader2, ChevronRight, ScanSearch, ScanEye, LayoutList } from 'lucide-react';
 import BookmarkButton from '../common/BookmarkButton';
@@ -22,6 +22,7 @@ import { isSyntheticOrEmptyPlaceDesc } from '../../../pages/Home/lib/placeDescTe
 import { getLocalizedPlaceDesc } from '../../../pages/Home/lib/placeSeoText.js';
 import PlaceDirectionsLink from '../common/PlaceDirectionsLink.jsx';
 import { directionsInputFromLocation } from '../../../utils/placeDirectionsUrl.js';
+import { armSearchTypoOriginal } from '../../../pages/Home/lib/searchTypoSuggest.js';
 
 const PlaceCardSummary = ({
   location,
@@ -58,6 +59,12 @@ const PlaceCardSummary = ({
 }) => {
   const { t } = useTranslation();
   const { locale } = useLocale();
+  const navigate = useNavigate();
+  const searchTypoNotice = location?.searchTypoNotice;
+  const enNotice = String(locale || '').toLowerCase().startsWith('en');
+  const correctedNoticeName = enNotice
+    ? (searchTypoNotice?.correctedNameEn || searchTypoNotice?.correctedName)
+    : (searchTypoNotice?.correctedName || searchTypoNotice?.correctedNameEn);
   const [isLoading, setIsLoading] = useState(true);
   const [glowPhase, setGlowPhase] = useState('enter');
   const [originExpanded, setOriginExpanded] = useState(initialOriginExpanded);
@@ -247,6 +254,47 @@ const PlaceCardSummary = ({
             )}
           </>
         )}
+
+        {searchTypoNotice && correctedNoticeName ? (
+          <div
+            data-search-typo-notice=""
+            className="relative z-20 mb-2 rounded-2xl border border-white/15 bg-black/80 px-3 py-1 text-sm text-white break-keep"
+          >
+            <div data-search-typo-clip="" className="overflow-x-clip">
+              {/* ·는 링크와 같은 줄의 간격에만 있다. 링크만 줄바꿈되면 클립 박스 왼쪽으로 나가 안 보인다. */}
+              <p className="flex flex-wrap items-center gap-x-[var(--typo-sep)] [--typo-sep:calc(0.25rem+0.5em+0.25rem)]">
+                <span data-search-typo-sentence="">
+                  {t('home.explore.searchTypoInstead', {
+                    original: searchTypoNotice.originalQuery,
+                    corrected: correctedNoticeName,
+                  })}
+                </span>
+                <span className="inline-flex min-h-[44px] shrink-0 items-center">
+                  <span
+                    aria-hidden="true"
+                    data-search-typo-dot=""
+                    className="-ml-[var(--typo-sep)] inline-flex w-[var(--typo-sep)] shrink-0 items-center justify-center overflow-hidden"
+                  >
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    data-search-typo-original=""
+                    className="inline-flex min-h-[44px] items-center font-semibold text-sky-200 underline"
+                    onClick={() => {
+                      const original = String(searchTypoNotice.originalQuery || '').trim();
+                      if (!original) return;
+                      armSearchTypoOriginal(original);
+                      navigate('/explore', { state: { searchOriginalQuery: original } });
+                    }}
+                  >
+                    {t('home.explore.searchTypoOriginal')}
+                  </button>
+                </span>
+              </p>
+            </div>
+          </div>
+        ) : null}
 
         <div
           className={`place-summary-card relative z-[1] border border-white/10 rounded-3xl shadow-2xl group max-md:bg-[#0a0a0a] max-md:backdrop-blur-none md:bg-black/80 md:backdrop-blur-xl ${
