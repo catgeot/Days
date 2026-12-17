@@ -1,5 +1,5 @@
 import { isAccessRouteQuery } from './resolveDestinationFromChat.js';
-import { buildTripcomAirportTransferUrl, getKlookAirportTransferUrl } from './affiliate.js';
+import { getKlookAirportTransferUrl } from './affiliate.js';
 import { KOREA_AIRPORT_IATAS } from './koreaAirportIatas.js';
 import { RENTAL_AIRPORT_HUBS } from './rentalAirportHubs.js';
 import { resolveRentalAirport } from './rentalAirportMatch.js';
@@ -7,22 +7,10 @@ import { isGateoAirportPickupLinksEnabled } from '../shared/gateoFeatureFlags.js
 import travelSpotList from '../pages/Home/data/travelSpots-list.json';
 
 /**
- * Trip.com paths that stayed on the airport URL and whose title named that city's
- * pickup (WebKit, 2026-11-25). DMK hit the verification wall and is not listed.
- * Unlisted overseas hubs use the planner Klook airport-transfer home
- * (`getKlookAirportTransferUrl`). The row partner is `klook`.
+ * Overseas hubs use the planner Klook airport-transfer home
+ * (`getKlookAirportTransferUrl`). Trip.com city listings opened an empty
+ * first screen on device, so every hub shares that URL. The row partner is `klook`.
  */
-const TRIP_AIRPORT_TRANSFER_CITY = {
-  HKT: 'phuket',
-  BKK: 'bangkok',
-  CAI: 'cairo',
-  KIX: 'osaka',
-  SIN: 'singapore',
-  CDG: 'paris',
-  JFK: 'new-york',
-  DXB: 'dubai',
-  CNX: 'chiang-mai',
-};
 
 function normalizeIata(value) {
   return String(value ?? '').trim().toUpperCase();
@@ -45,21 +33,16 @@ function placeNames(location) {
 }
 
 function describeAirportPickup(code) {
-  const citySlug = TRIP_AIRPORT_TRANSFER_CITY[code];
-  if (citySlug) {
-    const href = buildTripcomAirportTransferUrl(citySlug, code, { campaign: 'airport-pickup' });
-    return href ? { href, partner: 'trip' } : null;
-  }
   const hub = hubForIata(code);
   if (!hub) return null;
   const href = getKlookAirportTransferUrl();
-  return href ? { href, partner: 'klook' } : null;
+  return href ? { href } : null;
 }
 
 /**
  * Airport pickup listing URL. Korean airports and unknown codes return null.
- * Trip.com listing when the city path is verified; otherwise the planner
- * Klook airport-transfer home (`getKlookAirportTransferUrl`).
+ * Overseas hubs use the planner Klook airport-transfer home
+ * (`getKlookAirportTransferUrl`).
  *
  * @param {string} iata
  * @returns {string | null}
@@ -73,7 +56,7 @@ export function buildAirportPickupUrl(iata) {
 
 /**
  * @param {Record<string, unknown> | null | undefined} location
- * @returns {{ href: string, iata: string, partner: 'trip' | 'klook', placeKo: string, placeEn: string } | null}
+ * @returns {{ href: string, iata: string, partner: 'klook', placeKo: string, placeEn: string } | null}
  */
 export function airportPickupRowForPlace(location) {
   if (!isGateoAirportPickupLinksEnabled()) return null;
@@ -84,7 +67,7 @@ export function airportPickupRowForPlace(location) {
   return {
     href,
     iata,
-    partner: TRIP_AIRPORT_TRANSFER_CITY[iata] ? 'trip' : 'klook',
+    partner: 'klook',
     ...placeNames(location),
   };
 }

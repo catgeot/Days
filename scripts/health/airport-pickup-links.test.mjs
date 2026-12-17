@@ -9,7 +9,6 @@ import { GATEO_ENV_FLAG_NAMES } from '../../src/shared/gateoFeatureFlags.js';
 import {
   KLOOK_AID,
   KLOOK_DEFAULT_AD_ID,
-  TRIPCOM_KR_PARTNER,
   getKlookAirportTransferUrl,
   getKlookRentalUrlByLocation,
 } from '../../src/utils/affiliate.js';
@@ -31,22 +30,28 @@ function withFlag(value, fn) {
   }
 }
 
-test('HKT builds a Trip.com airport-transfer listing with affiliate params', () => {
-  const href = buildAirportPickupUrl('hkt');
-  assert.ok(href);
+function assertKlookAirportTransferHome(href, label) {
+  assert.equal(href, getKlookAirportTransferUrl(), label);
   const url = new URL(href);
-  assert.equal(url.hostname, 'kr.trip.com');
-  assert.equal(url.pathname, '/airport-transfers/phuket/airport-hkt/');
-  assert.equal(url.searchParams.get('Allianceid'), TRIPCOM_KR_PARTNER.allianceId);
-  assert.equal(url.searchParams.get('SID'), TRIPCOM_KR_PARTNER.sid);
-  assert.equal(url.searchParams.get('trip_sub1'), 'airport-pickup');
-  assert.equal(href.includes('25000'), false);
+  assert.equal(url.hostname, 'www.klook.com', label);
+  assert.equal(url.pathname, '/ko/airport-transfers/', label);
+  assert.equal(url.searchParams.get('aid'), KLOOK_AID, label);
+  assert.equal(url.searchParams.get('aff_adid'), KLOOK_DEFAULT_AD_ID, label);
+  assert.equal(url.searchParams.get('utm_medium'), 'affiliate-alwayson', label);
+  assert.equal(url.searchParams.get('utm_source'), 'non-network', label);
+  assert.equal(url.searchParams.get('utm_campaign'), KLOOK_AID, label);
+  assert.equal(href.includes('trip.com'), false, label);
+  assert.equal(href.includes('myrealtrip.com'), false, label);
+  assert.equal(href.includes('/airport-hkt/'), false, label);
+  assert.equal(href.includes('/airport-bkk/'), false, label);
+}
+
+test('HKT uses the planner Klook airport-transfer home with affiliate params', () => {
+  assertKlookAirportTransferHome(buildAirportPickupUrl('hkt'), 'HKT');
 });
 
-test('BKK builds the Bangkok airport-transfer listing', () => {
-  const url = new URL(buildAirportPickupUrl('BKK'));
-  assert.equal(url.pathname, '/airport-transfers/bangkok/airport-bkk/');
-  assert.equal(url.searchParams.get('Allianceid'), TRIPCOM_KR_PARTNER.allianceId);
+test('BKK uses the same planner Klook airport-transfer home', () => {
+  assertKlookAirportTransferHome(buildAirportPickupUrl('BKK'), 'BKK');
 });
 
 test('unknown airport returns null', () => {
@@ -98,15 +103,15 @@ test('flag on shows Khao Lak HKT and hides a Korean place', () => {
   withFlag('1', () => {
     const khaoLak = airportPickupRowForPlace({ slug: 'khao-lak' });
     assert.equal(khaoLak?.iata, 'HKT');
-    assert.equal(khaoLak?.partner, 'trip');
+    assert.equal(khaoLak?.partner, 'klook');
     assert.equal(khaoLak?.placeKo, '카오락');
     assert.equal(khaoLak?.placeEn, 'Khao Lak');
-    assert.match(khaoLak?.href || '', /\/airport-transfers\/phuket\/airport-hkt\//);
+    assertKlookAirportTransferHome(khaoLak?.href, 'khao-lak');
     const bangkok = airportPickupRowForPlace({ slug: 'bangkok' });
     assert.equal(bangkok?.iata, 'BKK');
-    assert.equal(bangkok?.partner, 'trip');
+    assert.equal(bangkok?.partner, 'klook');
     assert.equal(bangkok?.placeKo, '방콕');
-    assert.match(bangkok?.href || '', /\/airport-transfers\/bangkok\/airport-bkk\//);
+    assertKlookAirportTransferHome(bangkok?.href, 'bangkok');
     const tokyo = airportPickupRowForPlace({ slug: 'tokyo' });
     assert.equal(tokyo?.iata, 'HND');
     assert.equal(tokyo?.partner, 'klook');
@@ -133,10 +138,9 @@ test('local-info pickup URL matches the planner Klook airport-transfer home', ()
 });
 
 test('MyRealTrip pickup search URL is no longer used', () => {
-  for (const code of ['SID', 'HND', 'SYD', 'DMK', 'NRT', 'FCO']) {
+  for (const code of ['SID', 'HND', 'SYD', 'DMK', 'NRT', 'FCO', 'HKT', 'BKK', 'CAI', 'KIX', 'SIN', 'CDG', 'JFK', 'DXB', 'CNX']) {
     const href = buildAirportPickupUrl(code);
-    assert.equal(href, getKlookAirportTransferUrl(), code);
-    assert.equal(href.includes('myrealtrip.com'), false, code);
+    assertKlookAirportTransferHome(href, code);
     assert.equal(new URL(href).searchParams.has('q'), false, code);
   }
 });
@@ -172,7 +176,7 @@ test('rental and flight URLs stay the same', () => {
   }
 });
 
-test('klook pickup rows say 클룩에서 보기 and HKT stays Trip.com', async () => {
+test('klook pickup rows say 클룩에서 보기 including former Trip.com airports', async () => {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url: 'https://www.gateo.kr/',
   });
@@ -206,6 +210,8 @@ test('klook pickup rows say 클룩에서 보기 and HKT stays Trip.com', async (
       ['cape-verde', 'SID'],
       ['tokyo', 'HND'],
       ['sydney', 'SYD'],
+      ['khao-lak', 'HKT'],
+      ['bangkok', 'BKK'],
     ];
     for (const [slug, iata] of klookPlaces) {
       const row = airportPickupRowForPlace({ slug });
@@ -220,26 +226,12 @@ test('klook pickup rows say 클룩에서 보기 and HKT stays Trip.com', async (
       assert.equal(link.getAttribute('data-airport-pickup-partner'), 'klook', slug);
       assert.equal(link.getAttribute('href'), getKlookAirportTransferUrl(), slug);
       assert.match(link.textContent || '', /클룩에서 보기/, slug);
+      assert.match(link.textContent || '', /픽업·차량 예약/, slug);
       assert.equal((link.textContent || '').includes('마이리얼트립'), false, slug);
+      assert.equal((link.textContent || '').includes('Trip.com'), false, slug);
       assert.equal((link.getAttribute('href') || '').includes('klook.com'), true, slug);
+      assert.equal((link.getAttribute('href') || '').includes('trip.com'), false, slug);
     }
-
-    const hkt = airportPickupRowForPlace({ slug: 'khao-lak' });
-    assert.equal(hkt?.iata, 'HKT');
-    assert.equal(hkt?.partner, 'trip');
-    const hktUrl = new URL(hkt.href);
-    assert.equal(hktUrl.hostname, 'kr.trip.com');
-    assert.equal(hktUrl.pathname, '/airport-transfers/phuket/airport-hkt/');
-    assert.equal(hktUrl.searchParams.get('Allianceid'), TRIPCOM_KR_PARTNER.allianceId);
-    assert.equal(hktUrl.searchParams.get('SID'), TRIPCOM_KR_PARTNER.sid);
-    await act(async () => {
-      root.render(React.createElement(AirportPickupLegRow, { row: hkt }));
-    });
-    const hktLink = container.querySelector('[data-airport-pickup-row]');
-    assert.match(hktLink?.textContent || '', /Trip\.com에서 보기/);
-    assert.equal((hktLink?.textContent || '').includes('클룩'), false);
-    assert.equal((hktLink?.textContent || '').includes('마이리얼트립'), false);
-    assert.equal(hktLink?.getAttribute('href'), hkt.href);
 
     await act(async () => {
       await i18n.changeLanguage('en');
