@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useLocale } from '../../i18n/LocaleProvider';
@@ -40,6 +40,24 @@ export function SocialPromoNearLine({ card, onSelect }) {
   );
 }
 
+function useDesktopFestivalCardLayout() {
+  const query = '(min-width: 1280px)';
+  const read = () =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia(query).matches
+      : false;
+  const [desktop, setDesktop] = useState(read);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(query);
+    const sync = () => setDesktop(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+  return desktop;
+}
+
 export default function SocialPromoFestivalRow({
   cards,
   loading = false,
@@ -49,9 +67,12 @@ export default function SocialPromoFestivalRow({
   onToggleFavorite,
 }) {
   const { t } = useTranslation();
+  const desktopCards = useDesktopFestivalCardLayout();
   if (!cards?.length) return null;
 
-  const listClass = 'flex w-full flex-col gap-1.5';
+  const listClass = desktopCards
+    ? 'grid w-full grid-cols-4 items-start gap-2.5'
+    : 'flex w-full flex-col gap-1.5';
 
   return (
     <section
@@ -91,6 +112,7 @@ export default function SocialPromoFestivalRow({
               onSelect={onSelect}
               favorited={favoriteIds?.has(String(item.contentId))}
               onToggleFavorite={onToggleFavorite}
+              preferLargeThumb={desktopCards}
             />
           ),
         )}
@@ -121,6 +143,7 @@ function SocialPromoCard({
   slotIndex,
   favorited = false,
   onToggleFavorite,
+  preferLargeThumb = false,
 }) {
   return (
     <div
@@ -139,6 +162,7 @@ function SocialPromoCard({
         favorited={favorited}
         onToggleFavorite={onToggleFavorite}
         showFullMeta
+        preferLargeThumb={preferLargeThumb}
       />
     </div>
   );

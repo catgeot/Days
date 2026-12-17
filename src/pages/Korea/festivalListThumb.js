@@ -15,6 +15,43 @@ function visitKoreaListThumbAlternateUrl(resolved) {
 }
 
 /**
+ * Larger VisitKorea CMS file of the same photo (`_image2_1` 940px → `_image1_1` 1620px).
+ * Other hosts and other filenames stay empty so the caller keeps the current URL.
+ * @param {string | null | undefined} resolved
+ * @returns {string}
+ */
+export function visitKoreaSamePhotoLargerUrl(resolved) {
+  const raw = String(resolved || '').trim();
+  if (!raw || !/_image2_1\./i.test(raw)) return '';
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return '';
+  }
+  const host = parsed.hostname;
+  const visitKorea =
+    host === 'tong.visitkorea.or.kr'
+    || host === 'cdn.visitkorea.or.kr'
+    || host.endsWith('.visitkorea.or.kr');
+  if (!visitKorea) return '';
+  parsed.pathname = parsed.pathname.replace(/_image2_1\./gi, '_image1_1.');
+  const next = parsed.toString();
+  return next === raw ? '' : next;
+}
+
+/**
+ * @param {string[]} urls
+ * @returns {string[]}
+ */
+export function festivalThumbCandidatesPreferLarger(urls) {
+  const list = Array.isArray(urls) ? urls.filter(Boolean) : [];
+  const larger = visitKoreaSamePhotoLargerUrl(list[0]);
+  if (!larger || list.includes(larger)) return list;
+  return [larger, ...list];
+}
+
+/**
  * List/promo thumbnail src — normalizes TourAPI fields and http(s) for <img>.
  * @param {Record<string, unknown> | null | undefined} item
  */

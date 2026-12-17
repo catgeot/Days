@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatFestivalDistKm } from '../lib/formatFestivalDistKm.js';
@@ -8,6 +8,7 @@ import {
   groupFestivalNearbyBlocks,
   groupFestivalNearbyItems,
   nearbyBandCountsTotal,
+  nearbyMasonryColumnCountForWidth,
   partitionNearbyPhotoMasonrySegments,
   summarizeNearbyListItems,
 } from '../lib/festivalNearbyDistanceGroups.js';
@@ -15,6 +16,34 @@ import FestivalNearbyPhotoCard, { nearbyCardThumbUrls } from './FestivalNearbyPh
 import { nearbySightStableKey } from '../lib/festivalNearbySights.js';
 
 const BAND_KEYS = ['walk', 'drive', 'far'];
+
+function nearbyMasonryColumnsClass(columnCount) {
+  if (columnCount >= 4) return 'grid w-full grid-cols-4 items-start gap-2';
+  if (columnCount === 3) return 'grid w-full grid-cols-3 items-start gap-2';
+  return 'grid w-full grid-cols-2 items-start gap-2';
+}
+
+function useNearbyMasonryColumnCount() {
+  const read = () =>
+    nearbyMasonryColumnCountForWidth(
+      typeof window === 'undefined' ? 0 : window.innerWidth,
+    );
+  const [columnCount, setColumnCount] = useState(read);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const wide = window.matchMedia('(min-width: 1536px)');
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const sync = () => setColumnCount(nearbyMasonryColumnCountForWidth(window.innerWidth));
+    sync();
+    wide.addEventListener?.('change', sync);
+    desktop.addEventListener?.('change', sync);
+    return () => {
+      wide.removeEventListener?.('change', sync);
+      desktop.removeEventListener?.('change', sync);
+    };
+  }, []);
+  return columnCount;
+}
 
 function nearbyGroupHasVisibleSpot(group, hiddenSpotKeys) {
   if (group.kind === 'heading') return true;
@@ -58,6 +87,8 @@ export default function FestivalNearbyCardsSection({
   afterGeneralSlot = null,
 }) {
   const { t } = useTranslation();
+  const viewportColumns = useNearbyMasonryColumnCount();
+  const masonryColumns = variant === 'sights' ? viewportColumns : 2;
   const [highlightBand, setHighlightBand] = useState(null);
   const [exhaustedPhotoKeys, setExhaustedPhotoKeys] = useState(() => new Set());
   const sectionRootRef = useRef(null);
@@ -347,7 +378,10 @@ export default function FestivalNearbyCardsSection({
                 });
                 const photoEntries = entries.filter((entry) => entry.hasPhoto);
                 const compactEntries = entries.filter((entry) => !entry.hasPhoto);
-                const photoSegments = partitionNearbyPhotoMasonrySegments(photoEntries);
+                const photoSegments = partitionNearbyPhotoMasonrySegments(
+                  photoEntries,
+                  masonryColumns,
+                );
 
                 const renderEntryCard = (entry, { thumbAspectClass = 'aspect-[4/3]', wide = false } = {}) => {
                   const spotHidden =
@@ -393,8 +427,9 @@ export default function FestivalNearbyCardsSection({
                       return (
                         <div
                           key={`cols-${segIdx}-${seg.entries[0]?.item.key ?? 0}`}
-                          className="grid w-full grid-cols-2 items-start gap-2"
+                          className={nearbyMasonryColumnsClass(masonryColumns)}
                           data-nearby-masonry-columns=""
+                          data-nearby-masonry-column-count={String(masonryColumns)}
                         >
                           {seg.columns.map((colEntries, colIdx) => (
                             <div key={`col-${colIdx}`} className="flex min-w-0 flex-col gap-2">
