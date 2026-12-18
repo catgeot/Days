@@ -55,6 +55,7 @@
 | 2026-12-07 | FB | https://www.facebook.com/reel/1465324381821184 | reel-18 | place:jeungdo | 신안 갯벌 | 전남 신안 | live |
 | 2026-12-09 | IG | https://www.instagram.com/gateo_travel/reel/DgtmP-KSlwz/ | reel-19 | place:tour-126200 | 안동 도산서원 | 경북 안동 | live |
 | 2026-12-09 | FB | https://www.facebook.com/reel/1677403127163165 | reel-19 | place:tour-126200 | 안동 도산서원 | 경북 안동 | live |
+| 2026-12-18 | IG | https://www.instagram.com/gateo_travel/reel/DhExmHtTR0b/ | reel-20 | place:gongsanseong | 공주 공산성 | 충남 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 

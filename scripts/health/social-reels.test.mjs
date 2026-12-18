@@ -367,6 +367,7 @@ after(async () => {
 });
 
 const SHIPPED_REEL_IDS = [
+  'reel-20',
   'reel-19',
   'reel-18',
   'reel-17',
@@ -388,6 +389,7 @@ const SHIPPED_REEL_IDS = [
 
 /** Playlist follows latest post day (card order), not the manifest file order. */
 const SHIPPED_PLAYLIST_IDS = [
+  'reel-20',
   'reel-19',
   'reel-18',
   'reel-17',
@@ -407,7 +409,7 @@ const SHIPPED_PLAYLIST_IDS = [
   'reel-01',
 ];
 
-test('shipped manifest is the 17 live reels and resolves the public base', () => {
+test('shipped manifest is the 18 live reels and resolves the public base', () => {
   const playback = fs.readFileSync(
     fileURLToPath(new URL('../../src/pages/Social/socialReelPlayback.js', import.meta.url)),
     'utf8',
@@ -440,6 +442,7 @@ test('shipped manifest is the 17 live reels and resolves the public base', () =>
   assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-17'), true);
   assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-18'), true);
   assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-19'), true);
+  assert.equal(catalog.default.reels.some((reel) => reel.campaignId === 'reel-20'), true);
   for (const reel of catalog.default.reels) {
     assert.equal(reel.kind, 'mp4');
     assert.match(reel.src, /^site\/reels\/reel-\d+\.mp4$/);
@@ -479,19 +482,22 @@ test('shipped manifest is the 17 live reels and resolves the public base', () =>
     playlist.map((item) => item.campaignId),
     SHIPPED_PLAYLIST_IDS,
   );
-  assert.equal(playlist[0].campaignId, 'reel-19');
-  assert.equal(playlist[0].href, '/place/tour-126200');
-  assert.equal(playlist[0].placeName, '안동 도산서원');
+  assert.equal(playlist[0].campaignId, 'reel-20');
+  assert.equal(playlist[0].href, '/place/gongsanseong');
+  assert.equal(playlist[0].placeName, '공주 공산성');
   assert.equal(playlist[0].placeLabel, '이 여행지 보기');
   assert.match(playlist[0].creditText, /^출처: 국가유산청/);
-  assert.equal(playlist[1].campaignId, 'reel-18');
-  assert.equal(playlist[1].href, '/place/jeungdo');
-  assert.equal(playlist[1].placeName, '신안 갯벌');
-  assert.equal(playlist[2].campaignId, 'reel-17');
-  assert.equal(playlist[2].href, '/place/suncheon-bay-wetland');
-  assert.equal(playlist[3].campaignId, 'reel-16');
-  assert.equal(playlist[4].campaignId, 'reel-08');
-  assert.equal(playlist[4].href, '/place/hwaseong-fortress');
+  assert.equal(playlist[1].campaignId, 'reel-19');
+  assert.equal(playlist[1].href, '/place/tour-126200');
+  assert.equal(playlist[1].placeName, '안동 도산서원');
+  assert.equal(playlist[2].campaignId, 'reel-18');
+  assert.equal(playlist[2].href, '/place/jeungdo');
+  assert.equal(playlist[2].placeName, '신안 갯벌');
+  assert.equal(playlist[3].campaignId, 'reel-17');
+  assert.equal(playlist[3].href, '/place/suncheon-bay-wetland');
+  assert.equal(playlist[4].campaignId, 'reel-16');
+  assert.equal(playlist[5].campaignId, 'reel-08');
+  assert.equal(playlist[5].href, '/place/hwaseong-fortress');
 });
 
 test('live reel cards and socialReels.json manifest stay in sync', () => {
@@ -551,7 +557,7 @@ test('shipped playlist order matches visible cards that have mp4', () => {
   const ordered = orderSocialCards(generated.cards, SHIPPED_NOW);
   const firstReelCard = ordered.find((card) => playlistIds.includes(card.campaignId));
   assert.equal(playlistIds[0], firstReelCard?.campaignId);
-  assert.equal(playlistIds[0], 'reel-19');
+  assert.equal(playlistIds[0], 'reel-20');
 });
 
 test('playlist follows card order, keeps the first row, and prefixes 출처', () => {

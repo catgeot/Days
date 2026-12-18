@@ -263,11 +263,11 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    'fc821ca04b1951efcba8d646a11791d5d71e97ada31d7e974bd744a6929fc33a',
+    'e447f7278ead4d5609f043f6b9eb3ad78c0b93710a236df2127df95d741ac045',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.rows.length, 51);
+  assert.equal(parsed.rows.length, 52);
   const built = buildSocialLinkCards(parsed.rows);
   assert.equal(built.ok, true);
   const catalog = loadSocialPlaceCatalog(root);
@@ -277,6 +277,7 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.deepEqual(
     cards.map((card) => card.campaignId),
     [
+      'reel-20',
       'fest-507599',
       'reel-19',
       'reel-18',
@@ -308,6 +309,12 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.equal(reel08.region, '경기 수원');
   assert.equal(reel08.firstPostedAt, '2026-11-09');
   assert.equal(reel08.latestPostedAt, '2026-11-30');
+  const reel20 = cards.find((card) => card.campaignId === 'reel-20');
+  assert.equal(reel20.title, '공주 공산성');
+  assert.equal(reel20.latestPostedAt, '2026-12-18');
+  assert.equal(reel20.targets[0].slug, 'gongsanseong');
+  assert.equal(reel20.region, '충남');
+  assert.match(reel20.photoUrl, /visitkorea\.or\.kr/);
   const fest507599 = cards.find((card) => card.campaignId === 'fest-507599');
   assert.equal(fest507599.title, '얼음나라화천 산천어축제');
   assert.equal(fest507599.latestPostedAt, '2026-12-13');
@@ -354,13 +361,14 @@ test('posted-links.md matches the published file and builds the live cards', () 
     assert.equal(cards.some((card) => card.campaignId === unposted), false);
   }
   const ordered = orderSocialCards(cards, new Date('2026-12-13T12:00:00+09:00'));
-  assert.equal(ordered[0].campaignId, 'fest-507599');
-  assert.equal(ordered[1].campaignId, 'reel-19');
-  assert.equal(ordered[2].campaignId, 'reel-18');
-  assert.equal(ordered[3].campaignId, 'reel-17');
-  assert.equal(ordered[4].campaignId, 'reel-16');
-  assert.equal(ordered[5].campaignId, 'reel-08');
-  assert.equal(ordered[5].title, '수원 화성');
+  assert.equal(ordered[0].campaignId, 'reel-20');
+  assert.equal(ordered[1].campaignId, 'fest-507599');
+  assert.equal(ordered[2].campaignId, 'reel-19');
+  assert.equal(ordered[3].campaignId, 'reel-18');
+  assert.equal(ordered[4].campaignId, 'reel-17');
+  assert.equal(ordered[5].campaignId, 'reel-16');
+  assert.equal(ordered[6].campaignId, 'reel-08');
+  assert.equal(ordered[6].title, '수원 화성');
   const generated = JSON.parse(
     readFileSync(join(root, 'src/pages/Social/data/socialLinks.generated.json'), 'utf8'),
   );
