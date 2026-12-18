@@ -1,6 +1,14 @@
 {
   "reels": [
     {
+      "campaignId": "reel-20",
+      "kind": "mp4",
+      "src": "site/reels/reel-20.mp4",
+      "poster": "site/reels/reel-20.jpg",
+      "durationSec": 18.5,
+      "credit": "출처: 국가유산청 '012. 백제역사유적지구_①(공주)공산성'(2025) | 저작자: 국가유산청 | 라이선스: 공공누리 제1유형 | GATEO 편집"
+    },
+    {
       "campaignId": "reel-19",
       "kind": "mp4",
       "src": "site/reels/reel-19.mp4",

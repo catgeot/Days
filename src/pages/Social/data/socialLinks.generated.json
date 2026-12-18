@@ -3,6 +3,25 @@
   "missingSource": false,
   "cards": [
     {
+      "campaignId": "reel-20",
+      "status": "live",
+      "firstPostedAt": "2026-12-18",
+      "latestPostedAt": "2026-12-18",
+      "title": "공주 공산성",
+      "region": "충남",
+      "photoUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/41/3404541_image2_1.jpg",
+      "photoCredit": {
+        "kind": "kto",
+        "label": "한국관광공사"
+      },
+      "targets": [
+        {
+          "type": "place",
+          "slug": "gongsanseong"
+        }
+      ]
+    },
+    {
       "campaignId": "fest-507599",
       "status": "live",
       "firstPostedAt": "2026-12-13",
