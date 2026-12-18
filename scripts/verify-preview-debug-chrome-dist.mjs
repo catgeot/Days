@@ -10,7 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { isGateoVercelPreviewBuild } from './lib/gateo-vercel-build-env.mjs';
 import { needleHitContexts } from './lib/preview-debug-chrome-dist-diag.mjs';
 
-// «작업 로그» is also travelogue body copy. The chip's data attribute is debug-only and survives minify.
+// Do not forbid the bare phrase «작업 로그».
+// #1007 added it and production index-*.js failed: placeIntroLocked imported the full
+// synced logbookEditorialPublished.json (only place_slug is needed) so article bodies
+// landed in the entry chunk. A sentence such as «현장 작업 로그를 남겼다» matches that
+// needle and does not match «작업 로그 닫기». The chip attribute is debug-only and survives minify.
 const FORBIDDEN = ['모바일 위젯 로그', 'data-cloud-preview-work-log', '작업 로그 닫기', 'cloud-preview-work-log-panel'];
 
 if (isGateoVercelPreviewBuild()) {
