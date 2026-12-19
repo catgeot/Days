@@ -179,8 +179,9 @@ withFlag(true, () => {
     now: NOW,
     scopedFestivalEnabled: true,
   });
-  assert.match(hint, /속초와/);
+  assert.match(hint, /속초/);
   assert.doesNotMatch(hint, /속초과/);
+  assert.doesNotMatch(hint, /겹치는 행사가 없습니다|목록에 있는 축제만/);
 
   const merged = mergeMooniKoreaFestivalReply('모델이 지어낸 축제 답변', {
     candidates: [],
@@ -189,8 +190,10 @@ withFlag(true, () => {
     now: NOW,
     scopedFestivalEnabled: true,
   });
+  assert.match(merged, /모델이 지어낸 축제 답변/);
+  assert.match(merged, /GATEO가 날짜를 확인한 축제/);
   assert.match(merged, /https:\/\/www\.gateo\.kr\/korea\//);
-  assert.doesNotMatch(merged, /모델이 지어낸/);
+  assert.doesNotMatch(merged, /겹치는 행사는 없어요/);
 
   const mergedEn = mergeMooniKoreaFestivalReply('Model reply', {
     candidates: [],
@@ -199,7 +202,8 @@ withFlag(true, () => {
     now: NOW,
     scopedFestivalEnabled: true,
   });
-  assert.match(mergedEn, /GATEO has no verified festivals overlapping Sokcho for this week/i);
+  assert.match(mergedEn, /Model reply/);
+  assert.match(mergedEn, /Festivals with GATEO-confirmed dates/);
   assert.doesNotMatch(mergedEn, /[가-힣]/);
   assert.match(mergedEn, /https:\/\/www\.gateo\.kr\/korea\//);
 

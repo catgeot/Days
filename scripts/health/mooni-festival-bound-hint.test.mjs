@@ -4,7 +4,6 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  NO_MATCH_KO,
   NO_MATCH_KO_DETAIL,
   buildMooniKoreaFestivalSystemHint,
   mergeMooniKoreaFestivalReply,
@@ -84,7 +83,7 @@ test('790124 festivalContext — 어느 턴에도 #394 매칭 없음 힌트 없�
   }
 });
 
-test('비축제 세션 — #394 매칭 없음 힌트 유지', () => {
+test('비축제 세션 — 0건이어도 축제 소개를 가두지 않는 힌트', () => {
   const NOW = new Date(2026, 9, 5);
   const hint = buildMooniKoreaFestivalSystemHint({
     userText: '이번 주말 제주도 축제 뭐 있어?',
@@ -93,8 +92,12 @@ test('비축제 세션 — #394 매칭 없음 힌트 유지', () => {
     locale: 'ko',
     now: NOW,
   });
-  assert.ok(hint.includes(NO_MATCH_KO) || hint.includes('매칭 없음'));
-  assert.ok(hint.includes(NO_MATCH_KO_DETAIL) || hint.includes('겹치는 행사가 없습니다'));
+  assert.match(hint, /아는 범위에서 축제와 분위기를 자유롭게 소개/);
+  assert.match(hint, /올해 날짜·연도는 단정하지 말고/);
+  assert.match(hint, /없는 URL을 지어내지 않는다/);
+  assert.ok(!hint.includes(NO_MATCH_KO_DETAIL));
+  assert.ok(!hint.includes('겹치는 행사가 없습니다'));
+  assert.ok(!hint.includes('목록에 있는 축제만'));
 });
 
 const HAEUNDAE_SCHEDULE_ASK =
@@ -130,7 +133,7 @@ test('bound 축제 상세 — 기간 중 토요일 일정 질문은 0건 덮어�
   assert.ok(!/겹치는\s*행사는\s*없어요/.test(merged));
 });
 
-test('bound 축제 상세 — 이번 주 다른 축제 찾기는 0건 덮어쓰기 유지', () => {
+test('bound 축제 상세 — 이번 주 다른 축제 찾기는 AI 답변을 살리고 후속 목록을 붙인다', () => {
   assert.equal(
     shouldMooniScopedFestivalReplaceEmptyCandidates('이번 주말 부산 다른 축제 있어?', {
       boundFestivalSession: true,
@@ -144,7 +147,10 @@ test('bound 축제 상세 — 이번 주 다른 축제 찾기는 0건 덮어쓰�
     scopedFestivalEnabled: true,
     boundFestivalSession: true,
   });
-  assert.match(merged, /겹치는 행사는 없어요|GATEO 축제 목록/);
+  assert.match(merged, /모델 본문/);
+  assert.match(merged, /GATEO가 날짜를 확인한 축제/);
+  assert.match(merged, /GATEO 축제 목록/);
+  assert.doesNotMatch(merged, /겹치는 행사는 없어요/);
 });
 
 test('1095732 style — 일정을 짜 줘 is itinerary intent', () => {

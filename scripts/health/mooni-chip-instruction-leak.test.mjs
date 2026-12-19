@@ -254,7 +254,7 @@ test('place chips for 경복궁 and 파리 are not festival-search regions', () 
   }
 });
 
-test('real festival searches still use the no-overlap sentence', () => {
+test('real festival searches keep the AI reply and add a verified follow-up', () => {
   assert.equal(
     shouldMooniScopedFestivalReplaceEmptyCandidates('이번 주말 부산 다른 축제 있어?', {
       boundFestivalSession: true,
@@ -269,7 +269,10 @@ test('real festival searches still use the no-overlap sentence', () => {
     boundFestivalSession: true,
     boundPlaceName: '해운대 빛축제',
   });
-  assert.match(merged, /겹치는 행사는 없어요/);
+  assert.match(merged, /모델 본문/);
+  assert.match(merged, /GATEO가 날짜를 확인한 축제/);
+  assert.match(merged, /https:\/\/www\.gateo\.kr\/korea\//);
+  assert.doesNotMatch(merged, /겹치는 행사는 없어요/);
   assertNoInstruction(merged, '부산 이번 주말 축제');
   assert.doesNotMatch(merged, /다른과/);
   const polishedSearch = polishFestivalModelReply(merged, {
@@ -280,7 +283,10 @@ test('real festival searches still use the no-overlap sentence', () => {
     timeText: '18:00~23:00',
     contentId: '2048902',
   });
-  assert.match(polishedSearch, /겹치는 행사는 없어요/);
+  assert.match(polishedSearch, /모델 본문/);
+  assert.match(polishedSearch, /GATEO가 날짜를 확인한 축제/);
+  assert.match(polishedSearch, /https:\/\/www\.gateo\.kr\/korea\//);
+  assert.doesNotMatch(polishedSearch, /겹치는 행사는 없어요/);
   assert.doesNotMatch(polishedSearch, /볼 수 있는 프로그램은/);
 
   const other = buildMooniKoreaFestivalZeroCandidateUserReply({

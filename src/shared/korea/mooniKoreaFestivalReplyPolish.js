@@ -12,6 +12,10 @@ import { ensureItineraryMarkdownLineBreaks } from '../../utils/mooniTruncatedCon
 import { haversineKm as stayHaversineKm, parseStayCoordPair } from '../../utils/mrtStayDistance.js';
 import { filterBySearchQuery, normalizeFestivalQuery } from '../../pages/Korea/festivalSearch.js';
 import {
+  resolveFestivalItemSidoCode,
+  SIDO_ADDR_HINTS,
+} from '../../pages/Korea/koreaAreaFilter.js';
+import {
   compareFestivalsByOpenDate,
   rangesOverlap,
   todayYmd,
@@ -4424,6 +4428,28 @@ export function extractMooniFestivalLocationQuery(userText, boundPlaceName = '',
   return extractMooniFestivalLocationQueryText(userText, boundPlaceName, boundSpot);
 }
 
+function resolveMooniFestivalLocationSidoCode(locationQuery) {
+  const q = normalizeFestivalQuery(locationQuery);
+  if (!q) return '';
+  for (const [code, hints] of Object.entries(SIDO_ADDR_HINTS)) {
+    for (const hint of hints) {
+      if (normalizeFestivalQuery(hint) === q) return String(code);
+    }
+  }
+  return '';
+}
+
+function filterMooniFestivalItemsByLocationQuery(items, locationQuery) {
+  const list = Array.isArray(items) ? items : [];
+  const q = String(locationQuery || '').trim();
+  if (!q) return list;
+  const sidoCode = resolveMooniFestivalLocationSidoCode(q);
+  if (sidoCode) {
+    return list.filter((item) => resolveFestivalItemSidoCode(item) === sidoCode);
+  }
+  return filterBySearchQuery(list, q);
+}
+
 /**
  * @param {object[]} items
  * @param {{
@@ -4445,7 +4471,7 @@ export function selectMooniKoreaFestivalCandidates(items, opts) {
   );
   let list = Array.isArray(items) ? items : [];
   if (locationQuery) {
-    list = filterBySearchQuery(list, locationQuery);
+    list = filterMooniFestivalItemsByLocationQuery(list, locationQuery);
   }
 
   const today = kstTodayYmd(now);
@@ -4498,7 +4524,7 @@ export function selectMooniKoreaFestivalUpcomingFallback(items, opts) {
   );
   let list = Array.isArray(items) ? items : [];
   if (locationQuery) {
-    list = filterBySearchQuery(list, locationQuery);
+    list = filterMooniFestivalItemsByLocationQuery(list, locationQuery);
   }
 
   const today = kstTodayYmd(now);
@@ -4912,7 +4938,6 @@ export function buildMooniKoreaFestivalSystemHint(input) {
 
   const locale = String(input.locale || 'ko').slice(0, 2);
   const isEn = locale === 'en';
-  const scopedFestival = input.scopedFestivalEnabled === true;
   const genericRegion = isEn ? 'the area' : '해당 지역';
   const boundPlace = String(input.boundPlaceName || '').trim();
   let regionLabel = scrubMooniFestivalTemplatePlace(
@@ -4924,37 +4949,32 @@ export function buildMooniKoreaFestivalSystemHint(input) {
     boundPlace || genericRegion,
   ) || genericRegion;
   if (isMooniInstructionFragment(regionLabel)) regionLabel = genericRegion;
-  const regionWa = koreanTopicWaOrGwa(regionLabel);
+
+  const urlRule = isEn
+    ? '- Use only URLs that appear in the provided context (hints, session, conversation). Never invent a URL. If none is provided, give the name only.'
+    : '- URL은 제공된 맥락(힌트·세션·대화)에 있는 주소만 쓴다. 없는 URL을 지어내지 않는다. 주소가 없으면 이름만 적는다.';
+  const freeIntro = isEn
+    ? '- Introduce festivals and their atmosphere freely from what you know. Do not assert this year’s dates or year; they can change every year, so invite the user to check official notices.'
+    : '- 아는 범위에서 축제와 분위기를 자유롭게 소개한다. 올해 날짜·연도는 단정하지 말고, 매년 달라질 수 있으니 공식 안내 확인을 권한다.';
 
   if (!candidates.length) {
-    if (scopedFestival) {
-      return isEn
-        ? `\n[GATEO Korea festivals — no matches]\n- The user is looking for festivals they can actually attend ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}).\n- GATEO has no verified festivals overlapping ${regionLabel} in that window. Say that briefly in a helpful tone, then point them to upcoming verified festivals or the GATEO festival list (${GATEO_KOREA_FESTIVAL_BASE}).\n- The user wants festivals they can actually attend, so introducing only verified festivals from GATEO—with dates and links when you have them—will help them most.`
-        : `\n[GATEO 한국 축제 — 매칭 없음]\n- GATEO가 확인한 축제 중에는 ${window.label} ${regionLabel}${regionWa} 겹치는 행사가 없어요. 사용자는 실제로 갈 수 있는 곳을 원하니, 그 사실을 짧게 알려 주고 가까운 날짜의 확인된 축제나 GATEO 축제 목록(${GATEO_KOREA_FESTIVAL_BASE})을 안내해 주시면 가장 도움이 돼요.`;
+    if (isEn) {
+      return `\n[GATEO Korea festivals]\n- Question window: ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}). Place: ${regionLabel}.\n${freeIntro}\n${urlRule}`;
     }
-    return isEn
-      ? `\n[GATEO Korea festivals — no matches]\n- The user asked about Korean festivals for: ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}).\n- No festivals in GATEO data overlap this window and place filter. Say so briefly; do not invent festivals or URLs.`
-      : `\n[GATEO 한국 축제 — 매칭 없음]\n- 사용자가 물은 기간: ${window.label}(${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}).\n- GATEO 축제 데이터에 이 기간·지역과 겹치는 행사가 없습니다. 짧게 안내하고, 목록에 없는 축제명·링크를 만들지 마세요.`;
+    return `\n[GATEO 한국 축제]\n- 사용자가 물은 기간: ${window.label}(${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}). 지역: ${regionLabel}.\n${freeIntro}\n${urlRule}`;
   }
 
   const lines = candidates.map(
     (c) =>
       `- ${c.title} · 기간 ${c.periodLabel}${c.addr ? ` · ${c.addr}` : ''} · contentId ${c.contentId} · ${c.url}`,
   );
+  const windowWa = koreanTopicWaOrGwa(window.label);
 
   if (isEn) {
-    if (scopedFestival) {
-      return `\n[GATEO Korea festivals — verified list]\n- The user wants festivals they can attend ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}).\n- Recommend only the verified festivals below (GATEO-checked dates). Each line must appear in the answer with its period and the exact https://www.gateo.kr/korea/?festival= URL as a markdown link.\n${lines.join('\n')}`;
-    }
-    return `\n[GATEO Korea festivals — use ONLY this list]\n- Question window: ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}). Exclude anything not listed.\n- Recommend only festivals below. Each line must appear in the answer with its period and the exact https://www.gateo.kr/korea/?festival= URL as a markdown link.\n- Do not recommend ended festivals or events outside this window.\n${lines.join('\n')}`;
+    return `\n[GATEO Korea festivals — verified dates]\n- Question window: ${window.label} (${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}).\n${freeIntro}\n- GATEO has confirmed dates for the festivals below. You may use those periods and the exact https://www.gateo.kr/korea/?festival= URLs as markdown links.\n${urlRule}\n${lines.join('\n')}`;
   }
 
-  if (scopedFestival) {
-    const windowWa = koreanTopicWaOrGwa(window.label);
-    return `\n[GATEO 한국 축제 — 확인된 목록]\n- 사용자는 ${window.label}(${formatFestivalPeriodLabel(window.startYmd, window.endYmd)})에 실제로 갈 수 있는 축제를 찾고 있어요. 아래 목록은 GATEO가 날짜를 확인한, ${window.label}${windowWa} 겹치는 축제예요. 이 목록에 있는 축제를 기간과 링크와 함께 소개해 주시면 사용자가 바로 일정을 잡을 수 있어요.\n${lines.join('\n')}`;
-  }
-
-  return `\n[GATEO 한국 축제 — 아래 목록만 추천]\n- 사용자가 물은 기간: ${window.label}(${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}). 이 기간과 겹치지 않거나 이미 끝난 행사는 추천하지 않는다.\n- **아래 목록에 있는 축제만** 추천한다. 각 축제는 **행사 기간**과 **정확한 GATEO 상세 URL**(https://www.gateo.kr/korea/?festival=…)을 마크다운 링크로 넣는다.\n- 목록에 없는 축제명·URL을 지어내지 않는다.\n${lines.join('\n')}`;
+  return `\n[GATEO 한국 축제 — 확인된 날짜]\n- 사용자가 물은 기간: ${window.label}(${formatFestivalPeriodLabel(window.startYmd, window.endYmd)}). 아래 목록은 GATEO가 날짜를 확인한, ${window.label}${windowWa} 겹치는 축제예요.\n${freeIntro}\n- 아래 축제의 기간과 정확한 GATEO 상세 URL(https://www.gateo.kr/korea/?festival=…)을 마크다운 링크로 참고할 수 있다.\n${urlRule}\n${lines.join('\n')}`;
 }
 
 /**
@@ -4969,11 +4989,30 @@ export function buildMooniKoreaFestivalSystemHint(input) {
  *   isFestivalQuestion?: boolean,
  * }} ctx
  */
+function buildMooniKoreaFestivalVerifiedFollowUp(ctx) {
+  const isEn = mooniReplyLocaleIsEn(ctx?.locale);
+  const candidates = Array.isArray(ctx?.candidates) ? ctx.candidates : [];
+  const upcoming = Array.isArray(ctx?.upcomingFallback) ? ctx.upcomingFallback : [];
+  const list = candidates.length ? candidates : upcoming;
+  const koreaUrl = GATEO_KOREA_FESTIVAL_BASE;
+  const heading = isEn ? 'Festivals with GATEO-confirmed dates' : 'GATEO가 날짜를 확인한 축제';
+  const lines = list.map((c) => {
+    const label = mergeCandidateDisplayTitle(c, ctx?.locale);
+    const period = String(c.periodLabel || '').trim();
+    return period ? `- [${label}](${c.url}) (${period})` : `- [${label}](${c.url})`;
+  });
+  const link = isEn
+    ? `[GATEO festival list](${koreaUrl})`
+    : `[GATEO 축제 목록](${koreaUrl})`;
+  return [heading, ...lines, '', link].join('\n').trim();
+}
+
 export function mergeMooniKoreaFestivalReply(aiReply, ctx) {
   const candidates = ctx?.candidates || [];
   const userText = String(ctx?.userText || '');
   const festivalQuestion =
     ctx?.isFestivalQuestion === true || isMooniKoreaFestivalQuery(userText);
+  const reply = String(aiReply ?? '');
 
   if (
     ctx?.scopedFestivalEnabled === true &&
@@ -4984,20 +5023,16 @@ export function mergeMooniKoreaFestivalReply(aiReply, ctx) {
       chipId: ctx?.chipId,
     })
   ) {
-    const window = parseMooniFestivalTimeWindow(userText, ctx?.now);
-    const replacement = buildMooniKoreaFestivalZeroCandidateUserReply({
-      locale: ctx?.locale,
-      userText,
-      chipId: ctx?.chipId,
-      boundPlaceName: ctx?.boundPlaceName,
-      window,
-      upcoming: ctx?.upcomingFallback,
-    });
-    if (String(replacement || '').trim()) return replacement;
+    const followUp = buildMooniKoreaFestivalVerifiedFollowUp(ctx);
+    const body = reply.trim();
+    if (!followUp) return body;
+    if (body.includes('GATEO가 날짜를 확인한 축제') || body.includes('Festivals with GATEO-confirmed dates')) {
+      return body;
+    }
+    return body ? `${body}\n\n${followUp}` : followUp;
   }
 
-  if (!candidates.length) return aiReply ?? '';
-  const reply = String(aiReply ?? '');
+  if (!candidates.length) return reply;
   const hasGateoFestivalLink = candidates.some(
     (c) => reply.includes(c.url) || reply.includes(`?festival=${c.contentId}`),
   );
