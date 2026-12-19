@@ -883,10 +883,19 @@ function chipLabelDecoratedLine(line) {
     .trim();
 }
 
+/** `**[축제명]**`처럼 굵게 감싼 제목은 칩 라벨이 아니다. 대괄호만 벗겨 `****`가 남지 않게 한다. */
+function unwrapBoldUnlinkedBracketTitles(text) {
+  return String(text || '').replace(/\*\*\[([^\]\n]+)\](?!\()\*\*/g, '**$1**');
+}
+
+function stripUnlinkedBracketPhrases(text) {
+  return unwrapBoldUnlinkedBracketTitles(text).replace(/\[([^\]\n]+)\](?!\()/g, '');
+}
+
 function stripCtaLine(line) {
   const raw = String(line || '');
   if (isMooniGfmTableLine(raw)) return raw.trim();
-  let s = raw.replace(/\[([^\]\n]+)\](?!\()/g, '');
+  let s = stripUnlinkedBracketPhrases(raw);
   if (isCtaSequence(normalizeCta(chipLabelDecoratedLine(s)))) return '';
   s = s.replace(/(^|\s)#{1,6}[ \t]*([^#\n]*)/g, (_full, lead, body) => (
     isCtaSequence(body) ? lead : `${lead}${String(body || '').trim()}`
@@ -1077,8 +1086,7 @@ export function stripTrailingBracketChipHeaders(text) {
 
 /** Chip headings, CTA labels, separator leftovers, and bracket phrases with no URL. */
 export function stripMooniUiChipLabels(text) {
-  const lines = promoteDashListMarkers(text)
-    .replace(/\[([^\]\n]+)\](?!\()/g, '')
+  const lines = stripUnlinkedBracketPhrases(promoteDashListMarkers(text))
     .split('\n')
     .map((line) => {
       if (isMooniGfmTableLine(line)) return line;
@@ -5007,6 +5015,32 @@ function buildMooniKoreaFestivalVerifiedFollowUp(ctx) {
   return [heading, ...lines, '', link].join('\n').trim();
 }
 
+function mooniKoreaFestivalHubLinkMarkdown(locale) {
+  return mooniReplyLocaleIsEn(locale)
+    ? `[GATEO festival list](${GATEO_KOREA_FESTIVAL_BASE})`
+    : `[GATEO 축제 목록](${GATEO_KOREA_FESTIVAL_BASE})`;
+}
+
+/** `/korea/` 목록 홈만. `?festival=` 상세 링크는 홈 안내로 치지 않는다. */
+function replyHasGateoKoreaFestivalHubLink(text) {
+  const raw = String(text || '');
+  const re = /https?:\/\/(?:www\.)?gateo\.kr\/korea\/?/gi;
+  let match = re.exec(raw);
+  while (match) {
+    const after = raw.slice(match.index + match[0].length);
+    if (!after.startsWith('?') && !/^\/?\?/.test(after)) return true;
+    match = re.exec(raw);
+  }
+  return false;
+}
+
+function ensureMooniKoreaFestivalHubLink(reply, locale) {
+  const body = String(reply || '').trim();
+  if (replyHasGateoKoreaFestivalHubLink(body)) return body;
+  const link = mooniKoreaFestivalHubLinkMarkdown(locale);
+  return body ? `${body}\n\n${link}` : link;
+}
+
 export function mergeMooniKoreaFestivalReply(aiReply, ctx) {
   const candidates = ctx?.candidates || [];
   const userText = String(ctx?.userText || '');
@@ -5036,7 +5070,11 @@ export function mergeMooniKoreaFestivalReply(aiReply, ctx) {
   const hasGateoFestivalLink = candidates.some(
     (c) => reply.includes(c.url) || reply.includes(`?festival=${c.contentId}`),
   );
-  if (hasGateoFestivalLink) return reply;
+  if (hasGateoFestivalLink) {
+    return festivalQuestion
+      ? ensureMooniKoreaFestivalHubLink(reply, ctx?.locale)
+      : reply;
+  }
 
   const blocks = candidates.map((c) => {
     const place = c.addr ? ` · ${c.addr}` : '';
@@ -5046,7 +5084,10 @@ export function mergeMooniKoreaFestivalReply(aiReply, ctx) {
   const intro = mooniReplyLocaleIsEn(ctx?.locale)
     ? 'Here are GATEO-verified festivals only. Tap a name for details and dates.\n\n'
     : 'GATEO에 등록된 축제만 모았어요. 이름을 누르면 상세·일정으로 바로 갈 수 있어요.\n\n';
-  return `${reply.trim()}\n\n${intro}${blocks.join('\n')}`.trim();
+  const merged = `${reply.trim()}\n\n${intro}${blocks.join('\n')}`.trim();
+  return festivalQuestion
+    ? ensureMooniKoreaFestivalHubLink(merged, ctx?.locale)
+    : merged;
 }
 
 /**
