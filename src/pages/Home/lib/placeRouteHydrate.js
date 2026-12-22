@@ -13,7 +13,7 @@ import {
   isSameCanonicalPlace,
 } from '../../../utils/travelSpotResolve.js';
 import { isSyntheticOrEmptyPlaceDesc } from './placeDescText.js';
-import { readCachedPlaceBySlug, readCachedPlaceLocation } from './placeLocationCache.js';
+import { readCachedPlaceBySlug, readCachedPlaceLocation, readLastCachedPlaceForSlug } from './placeLocationCache.js';
 import { resolveLegacyMishealPlace } from './legacyMishealPlaceSlugs.js';
 import { resolveExploreAliasPlaceFromSlug } from './koreaPlaceMatchDictionary.js';
 import { resolveKoreaScenicCatalogPlacePinFromTourContentId } from './placeScenicGateway.js';
@@ -292,6 +292,9 @@ export function resolvePlaceTargetFromSlug(slug, options = {}) {
 
   const cached = readCachedPlaceBySlug(normalized);
   if (cached) return overlaySessionCuration(cached, options);
+
+  const lastCached = readLastCachedPlaceForSlug(normalized);
+  if (lastCached) return overlaySessionCuration(lastCached, options);
 
   const tripMatch = findSavedTripByPlaceSlug(savedTrips, normalized);
   if (tripMatch) {
