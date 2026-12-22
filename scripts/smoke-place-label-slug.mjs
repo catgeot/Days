@@ -91,6 +91,9 @@ async function main() {
   const { getPlaceUrlParam, isEphemeralSlug } = await load(
     'src/pages/Home/lib/formatUrlName.js'
   );
+  const { isReloadSafePlaceSlug } = await load(
+    'src/pages/Home/lib/uiPlaceReloadSafeSlug.js'
+  );
   const { resolveDestinationFromChat, normalizeAccessDepartureUserText } = await load(
     'src/utils/resolveDestinationFromChat.js'
   );
@@ -114,6 +117,8 @@ async function main() {
       const url = getPlaceUrlParam({
         ...fields,
         id: `label-${c.lat}-${c.lng}`,
+        lat: c.lat,
+        lng: c.lng,
         uiPlace: true,
       });
 
@@ -122,7 +127,10 @@ async function main() {
         fields.name_en === c.expect.name_en,
         `name_en ${fields.name_en} !== ${c.expect.name_en}`
       );
-      assert(url === c.expect.slug, `url ${url} !== ${c.expect.slug}`);
+      const expectedUrl = isReloadSafePlaceSlug(c.expect.slug)
+        ? c.expect.slug
+        : `search-${c.lat}-${c.lng}`;
+      assert(url === expectedUrl, `url ${url} !== ${expectedUrl}`);
       assert(!isEphemeralSlug(fields.slug), `ephemeral slug ${fields.slug}`);
       assert(
         !/[\uAC00-\uD7A3]/.test(fields.name_en),
