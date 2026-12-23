@@ -64,6 +64,26 @@ test('T-61 — place back and festival close restore chat origin', () => {
   assert.match(home, /handleMooniDetailHandoff/);
 });
 
+test('T-61 — detail return restores scrollTop after messages paint and skips auto-scroll', () => {
+  const chat = readFileSync(join(root, 'src/pages/Home/components/ChatModal.jsx'), 'utf8');
+  assert.match(chat, /pendingScrollRestoreRef/);
+  assert.match(chat, /if \(messages\.length === 0\) return undefined/);
+  assert.match(chat, /if \(pendingScrollRestoreRef\.current != null\) \{\s*return undefined;/);
+  assert.match(chat, /if \(pendingScrollRestoreRef\.current != null\) return;/);
+  const restore = chat.slice(
+    chat.indexOf('pendingScrollRestoreRef.current = Math.max'),
+    chat.indexOf('const introDestinationRaw'),
+  );
+  assert.match(restore, /messages\.length === 0/);
+  assert.match(restore, /requestAnimationFrame/);
+  assert.match(restore, /onScrollRestoreConsumed/);
+  const autoScroll = chat.slice(
+    chat.indexOf('if (pendingScrollRestoreRef.current != null)'),
+    chat.indexOf('scrollIntoView'),
+  );
+  assert.match(autoScroll, /suppressMessageScrollRef/);
+});
+
 test('T-61 — chat detail hrefs stay in-app for place, festival, and event', () => {
   assert.deepEqual(resolveMooniChatDetailNavigation('/place/eiffel-tower'), {
     kind: 'place',

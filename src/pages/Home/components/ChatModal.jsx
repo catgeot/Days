@@ -273,6 +273,7 @@ const ChatModal = ({
   if (!sendGateRef.current) sendGateRef.current = createMooniSendGate();
   const messagesScrollRef = useRef(null);
   const suppressMessageScrollRef = useRef(false);
+  const pendingScrollRestoreRef = useRef(null);
   const lastSentOriginRef = useRef('');
 
   const collapseMobileDockInput = useCallback(() => {
@@ -346,12 +347,38 @@ const ChatModal = ({
   );
 
   useLayoutEffect(() => {
-    if (!isOpen || restoreScrollTop == null) return undefined;
+    if (!isOpen) {
+      pendingScrollRestoreRef.current = null;
+      return undefined;
+    }
+    if (restoreScrollTop != null) {
+      pendingScrollRestoreRef.current = Math.max(0, Number(restoreScrollTop) || 0);
+    }
+    const pending = pendingScrollRestoreRef.current;
+    if (pending == null) return undefined;
+    // Chat reopen hydrates messages after the first paint; restoring earlier clamps to 0.
+    if (messages.length === 0) return undefined;
     const el = messagesScrollRef.current;
     if (!el) return undefined;
-    el.scrollTop = Math.max(0, Number(restoreScrollTop) || 0);
-    onScrollRestoreConsumed?.();
-    return undefined;
+    const apply = () => {
+      const node = messagesScrollRef.current;
+      if (!node || pendingScrollRestoreRef.current == null) return;
+      node.scrollTop = pendingScrollRestoreRef.current;
+    };
+    apply();
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      apply();
+      raf2 = requestAnimationFrame(() => {
+        apply();
+        pendingScrollRestoreRef.current = null;
+        onScrollRestoreConsumed?.();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
   }, [isOpen, restoreScrollTop, messages.length, onScrollRestoreConsumed]);
 
   const introDestinationRaw = useMemo(() => {
@@ -921,6 +948,9 @@ const ChatModal = ({
   }, [isOpen]);
 
   useEffect(() => {
+    if (pendingScrollRestoreRef.current != null) {
+      return undefined;
+    }
     if (suppressMessageScrollRef.current) {
       suppressMessageScrollRef.current = false;
       return undefined;
@@ -940,6 +970,7 @@ const ChatModal = ({
 
   useLayoutEffect(() => {
     if (!isOpen) return;
+    if (pendingScrollRestoreRef.current != null) return;
     if (window.matchMedia('(min-width: 768px)').matches) return;
     const scroller = messagesScrollRef.current;
     if (!scroller) return;
