@@ -186,6 +186,28 @@ test('unknown slug stays missing at the catalog edge', () => {
   assert.equal(inferInitialPlaceRouteResolve('not-a-real-slug', {}).status, 'pending');
 });
 
+test('representative canonical routes keep 308 aliases and 404 for missing slugs', () => {
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/chuncheon-si'), '/place/chuncheon');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/gangwon-do'), '/place/gangwon');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/jeju-do'), '/place/jeju');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/jeju-si'), '/place/jeju');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/seogwipo'), null);
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/kangwon'), null);
+  assert.equal(resolvePlaceTargetFromSlug('seogwipo')?.slug, 'seogwipo');
+  assert.equal(resolveCanonicalPlace('akureyri').slug, 'akureyri');
+  assert.equal(resolveCanonicalPlace('ostersund').slug, 'ostersund');
+  assert.equal(getPlaceUrlParam({
+    name: '외스테르순드',
+    name_en: 'Östersund',
+    lat: 63.1792,
+    lng: 14.6357,
+    country_en: 'Sweden',
+    uiPlace: true,
+  }), 'ostersund');
+  assert.equal(isConfirmedMissingPlaceSlug('not-a-real-slug'), true);
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/not-a-real-slug'), null);
+});
+
 test('review reads keep the canonical eq query and legacy keys', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../src/hooks/usePlaceReviews.js', import.meta.url), 'utf8');

@@ -7,7 +7,6 @@ import {
 import { uiPlacePoiCollidesWithCatalogParam } from './explorePlaceSlugGuard.js';
 import { resolveCityAttractionHub } from './cityAttractionHubs.js';
 import { resolveUniqueKoreaScenicPlaceSlugForContentId } from './placeScenicGateway.js';
-import { isReloadSafePlaceSlug } from './uiPlaceReloadSafeSlug.js';
 import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
 import { canonicalPlaceSlug } from './resolveCanonicalPlace.js';
 
@@ -119,22 +118,6 @@ export function resolvePlaceUrlParamForPath(loc, pathSlug) {
 }
 
 /**
- * 미등록 uiPlace 라틴 slug(`chuncheon-si` 등)는 전체 로드 때 엣지·클라 모두 404다.
- * 좌표 런타임 URL로 바꿔 외부 링크 뒤로가기·새로고침이 핀을 복구하게 한다.
- */
-function stabilizeUiPlaceUrlParam(loc, param) {
-  const raw = String(param ?? '').trim();
-  if (!raw || !loc || typeof loc !== 'object' || loc.uiPlace !== true) return raw;
-  const source = String(loc.source ?? '').trim().toLowerCase();
-  if (source === 'hub' || source === 'ssot' || source === 'tourapi') return raw;
-  const lat = Number(loc.lat);
-  const lng = Number(loc.lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return raw;
-  if (isReloadSafePlaceSlug(raw)) return raw;
-  return `search-${lat}-${lng}`;
-}
-
-/**
  * `/place/...` 라우팅용. SSOT slug(canonical) 우선 — 숫자 id(700)·지오코딩 보조지명(ruul) URL 통일.
  */
 function canonicalizeResolvedParam(loc, param) {
@@ -158,9 +141,7 @@ function canonicalizeResolvedParam(loc, param) {
 }
 
 export function getPlaceUrlParam(loc) {
-  const param = canonicalizeResolvedParam(loc, resolvePlaceUrlParam(loc));
-  const merged = loc && typeof loc === 'object' ? mergeCanonicalTravelSpot(loc) : loc;
-  return stabilizeUiPlaceUrlParam(merged, param);
+  return canonicalizeResolvedParam(loc, resolvePlaceUrlParam(loc));
 }
 
 function resolvePlaceUrlParam(loc) {

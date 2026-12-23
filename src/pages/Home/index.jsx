@@ -1562,16 +1562,10 @@ function Home() {
           );
 
           const canonicalParam = resolvePlaceUrlParamForPath(focusTarget, normalizedTargetSlug);
-          const preserveSearchCoordUrl =
-            normalizedTargetSlug.startsWith('search-') &&
-            focusTarget?.uiPlace &&
-            canonicalParam &&
-            !String(canonicalParam).startsWith('search-');
           if (
             canonicalParam &&
             canonicalParam.toLowerCase() !== normalizedTargetSlug &&
-            (!isHangulPlaceStatsSlug(targetSlug) || !isHangulPlaceStatsSlug(canonicalParam)) &&
-            !preserveSearchCoordUrl
+            (!isHangulPlaceStatsSlug(targetSlug) || !isHangulPlaceStatsSlug(canonicalParam))
           ) {
             const tabSuffix = match.params.tab ? `/${match.params.tab}` : '';
             const deeplinkSearch = preserveServiceModalDeeplinkSearch(routeLocation.search);
