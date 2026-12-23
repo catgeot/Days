@@ -14,7 +14,10 @@ import { formatFestivalDistKm } from '../lib/formatFestivalDistKm.js';
 import { festivalListDisplayTitleLines } from '../festivalDisplayTitle.js';
 import { festivalGridPlaceLabel } from '../festivalGridPlaceLabel.js';
 import { hasFestivalThumbnail } from '../socialPromoFestivalsLogic.js';
-import { festivalHubPhotoLayout } from '../festivalHubGridLayout.js';
+import {
+  festivalHubPhotoLayout,
+  FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS,
+} from '../festivalHubGridLayout.js';
 
 /**
  * @param {{
@@ -49,6 +52,7 @@ export default function FestivalGridPhotoCard({
   soonStartsInDays = null,
   showFullMeta = false,
   preferLargeThumb = false,
+  compactSplit = false,
 }) {
   const { t } = useTranslation();
   const { isEnglish, locale } = useLocale();
@@ -151,6 +155,110 @@ export default function FestivalGridPhotoCard({
 
   if (!titleLines?.primary) return null;
 
+  if (compactSplit) {
+    return (
+      <article
+        ref={cardRef}
+        className={`relative mb-2 flex w-full min-w-0 overflow-hidden rounded-xl border bg-white text-left shadow-sm ${
+          active
+            ? 'border-amber-400 ring-1 ring-amber-200'
+            : 'border-stone-200 [@media(hover:hover)]:hover:border-amber-300'
+        }`}
+        data-festival-grid-card=""
+        data-festival-map-split-card=""
+        data-festival-grid-card-viewed={viewed ? 'true' : undefined}
+      >
+        <button
+          type="button"
+          data-festival-id={String(item?.contentId || '')}
+          onClick={() => onSelect(item)}
+          className="flex min-w-0 flex-1 items-stretch gap-2.5 p-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/90"
+        >
+          <div
+            className="relative h-[4.75rem] w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-amber-100 to-stone-200"
+            data-festival-grid-thumb-frame=""
+          >
+            {showStaticFallback ? (
+              <span className="absolute inset-0" data-festival-grid-thumb-fallback="">
+                <FestivalListThumbFallback size="lg" />
+              </span>
+            ) : (
+              <FestivalPhotoFrame
+                src={activeUrl}
+                alt=""
+                loading={priorityThumb || scrollportEager ? 'eager' : 'lazy'}
+                fetchPriority={priorityThumb || scrollportEager ? 'high' : 'low'}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 z-[1] h-full w-full object-contain"
+                pendingShimmer={false}
+                fallback={
+                  <span className="absolute inset-0" data-festival-grid-thumb-fallback="">
+                    <FestivalListThumbFallback size="lg" />
+                  </span>
+                }
+                onLoaded={(img) => {
+                  const nextSize =
+                    img?.naturalWidth > 0 && img?.naturalHeight > 0
+                      ? { width: img.naturalWidth, height: img.naturalHeight }
+                      : null;
+                  setLoadedPhoto({
+                    url: activeUrl,
+                    decoded: true,
+                    size: nextSize,
+                  });
+                  if (nextSize) onPhotoSize?.(item, nextSize);
+                }}
+                onFailed={() => {
+                  if (urlIndex + 1 < thumbCandidates.length) {
+                    setUrlIndex((i) => i + 1);
+                  }
+                }}
+              />
+            )}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-7">
+            <p
+              className="text-[13px] font-bold leading-[1.32] line-clamp-2 break-keep text-stone-900"
+              {...koText}
+            >
+              {titleLines.primary}
+            </p>
+            {metaLine ? (
+              <p className="text-[11px] leading-snug text-stone-600 break-keep tabular-nums line-clamp-2">
+                {metaLine}
+              </p>
+            ) : null}
+          </div>
+        </button>
+        {onToggleFavorite ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(item);
+            }}
+            aria-label={
+              favorited
+                ? t('korea.common.favoriteRemove')
+                : t('korea.common.favoriteAdd')
+            }
+            aria-pressed={favorited}
+            className="absolute right-1.5 top-1.5 z-[2] flex h-7 w-7 items-center justify-center rounded-full border border-stone-200/90 bg-white/95 text-stone-500 shadow-sm hover:border-amber-300 hover:bg-amber-50"
+          >
+            <Star
+              size={14}
+              className={
+                favorited ? 'fill-amber-400 text-amber-500' : 'text-stone-400'
+              }
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
+      </article>
+    );
+  }
+
   return (
     <article
       ref={cardRef}
@@ -173,7 +281,7 @@ export default function FestivalGridPhotoCard({
         className="flex min-w-0 flex-1 flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/90 focus-visible:ring-offset-1"
       >
         <div
-          className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-amber-100 to-stone-200"
+          className={`relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-amber-100 to-stone-200 ${FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS}`}
           style={photoLayout.aspectRatio ? { aspectRatio: photoLayout.aspectRatio } : undefined}
           data-festival-grid-thumb-frame=""
         >

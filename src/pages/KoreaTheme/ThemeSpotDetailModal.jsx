@@ -2092,7 +2092,7 @@ export default function ThemeSpotDetailModal({
                 fetchPriority="high"
                 decoding="async"
                 onError={() => markGalleryImageBroken(hero)}
-                className="aspect-[16/9] w-full object-cover pointer-events-none select-none md:aspect-[3/2]"
+                className="aspect-[16/9] w-full object-cover pointer-events-none select-none md:aspect-auto md:h-[min(400px,45vh)] md:max-h-[min(400px,45vh)] md:object-contain md:bg-stone-100"
               />
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-stone-900/55 px-2.5 py-1 text-[11px] font-bold text-white opacity-95 group-hover:bg-stone-900/70">
                 <Expand size={13} aria-hidden="true" />
@@ -2106,7 +2106,7 @@ export default function ThemeSpotDetailModal({
             </button>
           ) : (
             <div
-              className={`flex aspect-[16/9] w-full items-center justify-center md:aspect-[3/2] ${
+              className={`flex aspect-[16/9] w-full items-center justify-center md:aspect-[3/2] md:max-h-[min(400px,45vh)] ${
                 isRestaurant
                   ? 'bg-orange-50 text-orange-800'
                   : 'bg-amber-50 text-amber-800'
@@ -2660,14 +2660,14 @@ export default function ThemeSpotDetailModal({
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-stone-200 bg-white px-3 text-xs font-bold text-stone-700 shadow-md hover:bg-stone-100"
+            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
           >
             {t('korea.common.scrollToTop')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/90 bg-amber-50 px-3 text-xs font-bold text-amber-950 shadow-md hover:bg-amber-100"
+            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
           >
             {t('korea.theme.spotDetail.close')}
           </button>

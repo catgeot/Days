@@ -8,7 +8,7 @@ import {
 import { invokeSupabaseFunctionDeduped } from '../shared/api/invokeSupabaseFunctionDeduped';
 
 const INVOKE_TIMEOUT_MS = 15_000;
-export const FESTIVAL_VIDEOS_PAGE = 5;
+export const FESTIVAL_VIDEOS_PAGE = 10;
 export const FESTIVAL_VIDEOS_MAX = 10;
 
 /**

@@ -88,7 +88,7 @@ export default function FestivalNearbyCardsSection({
 }) {
   const { t } = useTranslation();
   const viewportColumns = useNearbyMasonryColumnCount();
-  const masonryColumns = variant === 'sights' ? viewportColumns : 2;
+  const masonryColumns = viewportColumns;
   const [highlightBand, setHighlightBand] = useState(null);
   const [exhaustedPhotoKeys, setExhaustedPhotoKeys] = useState(() => new Set());
   const sectionRootRef = useRef(null);
@@ -384,6 +384,14 @@ export default function FestivalNearbyCardsSection({
                 );
 
                 const renderEntryCard = (entry, { thumbAspectClass = 'aspect-[4/3]', wide = false } = {}) => {
+                  const compactPcNearbyCard =
+                    masonryColumns >= 3 &&
+                    (variant === 'food' ||
+                      sectionId === 'nearLeports' ||
+                      sectionId === 'nearCulture');
+                  const aspectClass = compactPcNearbyCard
+                    ? 'aspect-[4/3] min-[1280px]:max-h-[10.5rem]'
+                    : thumbAspectClass;
                   const spotHidden =
                     group.kind === 'distance' &&
                     hiddenSpotKeys?.has(nearbySightStableKey(entry.spot));
@@ -402,7 +410,7 @@ export default function FestivalNearbyCardsSection({
                       clickable={entry.meta.clickable}
                       variant={variant}
                       eagerImage={entry.eagerImage}
-                      thumbAspectClass={thumbAspectClass}
+                      thumbAspectClass={aspectClass}
                       wide={wide}
                       onPhotoExhausted={() => markPhotoExhausted(entry.key)}
                       onActivate={() => onSpotActivate?.(entry.spot)}

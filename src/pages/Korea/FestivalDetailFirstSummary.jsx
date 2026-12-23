@@ -34,7 +34,10 @@ function SummaryRow({ label, children, dataKey, singleLine = false }) {
 }
 
 const officialLinkClass =
-  'flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-bold text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-100';
+  'flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-bold text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-100 min-[1280px]:h-11 min-[1280px]:w-auto min-[1280px]:shrink-0';
+
+const lodgingCtaClass =
+  'flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500 bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-600 min-[1280px]:h-11 min-[1280px]:w-auto min-[1280px]:shrink-0';
 
 /**
  * @param {{
@@ -72,7 +75,7 @@ export function FestivalDetailFirstSummary({
   homepage,
   hideOfficialHomepage,
   officialLabel,
-  officialHttpNotice = null,
+  officialHttpNotice: _officialHttpNotice = null,
   onOfficialHomeClick,
   bookingSlot,
   mooniSlot,
@@ -138,12 +141,25 @@ export function FestivalDetailFirstSummary({
       ) : null}
       {reserveSlack ? <div className="h-2.5" data-festival-summary-slack="" aria-hidden="true" /> : null}
       {footnote}
-      {(bookingSlot || mooniSlot || showOfficial || reserveOfficial) && (
+      {(bookingSlot || mooniSlot || showOfficial || reserveOfficial || (lodgingJumpLabel && onLodgingJump)) && (
         <div className="mt-3 flex flex-col gap-2">
           {bookingSlot}
-          {mooniSlot}
-          {showOfficial ? (
-            <div className="flex flex-col gap-1.5">
+          <div
+            className="flex flex-col gap-2 min-[1280px]:flex-row min-[1280px]:flex-wrap min-[1280px]:items-center"
+            data-festival-detail-action-row=""
+          >
+            {mooniSlot}
+            {lodgingJumpLabel && onLodgingJump ? (
+              <button
+                type="button"
+                onClick={onLodgingJump}
+                data-festival-lodging-jump=""
+                className={lodgingCtaClass}
+              >
+                {lodgingJumpLabel}
+              </button>
+            ) : null}
+            {showOfficial ? (
               <a
                 href={homepage}
                 target="_blank"
@@ -157,31 +173,13 @@ export function FestivalDetailFirstSummary({
                 <ExternalLink size={14} aria-hidden="true" />
                 {officialLabel}
               </a>
-              {officialHttpNotice ? (
-                <p
-                  className="px-1 text-[11px] font-medium leading-snug text-stone-500"
-                  data-festival-official-home-http-notice=""
-                >
-                  {officialHttpNotice}
-                </p>
-              ) : null}
-              {lodgingJumpLabel && onLodgingJump ? (
-                <button
-                  type="button"
-                  onClick={onLodgingJump}
-                  data-festival-lodging-jump=""
-                  className="self-center text-xs font-medium text-amber-800 underline underline-offset-2 hover:text-amber-950"
-                >
-                  {lodgingJumpLabel}
-                </button>
-              ) : null}
-            </div>
-          ) : reserveOfficial ? (
-            <div className={`${officialLinkClass} text-transparent`} aria-hidden="true">
-              <ExternalLink size={14} aria-hidden="true" />
-              {officialLabel}
-            </div>
-          ) : null}
+            ) : reserveOfficial ? (
+              <div className={`${officialLinkClass} text-transparent`} aria-hidden="true">
+                <ExternalLink size={14} aria-hidden="true" />
+                {officialLabel}
+              </div>
+            ) : null}
+          </div>
         </div>
       )}
     </section>

@@ -254,7 +254,8 @@ test('sights masonry class switches only at desktop column counts', () => {
     join(rootDir, 'src/pages/Korea/components/FestivalNearbyCardsSection.jsx'),
     'utf8',
   );
-  assert.match(source, /variant === 'sights' \? viewportColumns : 2/);
+  assert.match(source, /const masonryColumns = viewportColumns;/);
+  assert.doesNotMatch(source, /variant === 'sights' \? viewportColumns : 2/);
   assert.match(source, /grid w-full grid-cols-2 items-start gap-2/);
   assert.match(source, /grid w-full grid-cols-3 items-start gap-2/);
   assert.match(source, /grid w-full grid-cols-4 items-start gap-2/);

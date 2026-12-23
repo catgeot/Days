@@ -28,10 +28,21 @@ export function FestivalHeroPhoto({ src, onLoaded, onFailed, fallback = null, de
           createElement(FestivalDetailPhotoFallback, { size: 'lg' }),
         )
       : null,
+    src
+      ? createElement('img', {
+          src,
+          alt: '',
+          'aria-hidden': 'true',
+          draggable: false,
+          className:
+            'pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl select-none',
+          'data-festival-hero-blur': '',
+        })
+      : null,
     createElement(FestivalPhotoFrame, {
       src,
       alt: '',
-      className: 'pointer-events-none absolute inset-0 h-full w-full object-contain select-none',
+      className: 'pointer-events-none absolute inset-0 z-[1] h-full w-full object-contain select-none',
       draggable: false,
       fetchPriority: 'high',
       decoding: 'async',
