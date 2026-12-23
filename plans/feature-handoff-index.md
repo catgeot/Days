@@ -14,6 +14,28 @@
 
 ## 활성 목록
 
+### 무니 닫기 — T-60·T-61
+
+| | |
+|--|--|
+| **상태** | **코드 PR** · `96d246268` · PR [#1149](https://github.com/catgeot/Days/pull/1149) · 병합 전 |
+| **브랜치** | `cursor/mooni-close-intro-eac0` |
+| **일지** | [`2026-12-23-project-log.md`](./2026-12-23-project-log.md) |
+| **Preview** | git `https://days-git-cursor-mooni-close-intro-eac0-catgeots-projects.vercel.app/place/eiffel-tower` |
+| **VERIFY** | `test:health` 2474 pass · `e2e/mooni-close-detail-return.spec.js` 3 pass · lint · build PASS |
+| **금지** | 운영 DB 쓰기 · feature에 `plans/**` 커밋 · 일반 경로 장소 닫기 동작 변경 |
+
+**다음 제시어**
+
+```
+무니 닫기 #2, Preview 확인 후속
+@plans/feature-handoff-index.md
+@plans/2026-12-23-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/mooni-close-intro-eac0 · PR #1149 · Preview /place/eiffel-tower
+금지: 운영 DB 쓰기 · 새 브랜치 난발 · 일반 경로 닫기 변경
+```
+
 ### T-73 캐노니컬 슬러그 — Phase 2-1
 
 | | |

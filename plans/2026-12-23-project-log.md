@@ -2,6 +2,13 @@
 
 이전: [`2026-12-12-project-log.md`](./2026-12-12-project-log.md)
 
+## 무니 닫기 #1, T-60·T-61
+
+- 장소 카드에서 무니를 연 뒤 나침반으로 일반 탐색을 켜고 닫으면 `/`와 3D 지구본으로 돌아간다. 채팅 링크 상세를 닫으면 직전 무니 대화와 스크롤로 복귀한다.
+- 에펠탑 채팅 intro는 bound spot의 `parentCity`를 유지해 운영 키 `파리 에펠탑`을 조회한다. 운영 DB 쓰기는 하지 않았다.
+- 코드 `96d246268` · `cursor/mooni-close-intro-eac0` · PR [#1149](https://github.com/catgeot/Days/pull/1149). `test:health` 2474 pass · E2E 3 pass · lint · build PASS.
+- 다음: Preview에서 나침반 후 닫기, 채팅 링크 상세 닫기, `/place/eiffel-tower` intro를 사람이 확인.
+
 ## T-73 Phase 2-1, 캐노니컬 슬러그
 
 - `resolveCanonicalPlace()` SSOT. 춘천·강원·제주는 대표 슬러그, 서귀포는 `seogwipo`. 북한 `kangwon`(약 39.17, 127.43)은 국가·좌표 가드로 비병합.
