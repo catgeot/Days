@@ -64,12 +64,17 @@ test.describe('MOONi close and detail return', () => {
         await route.continue();
         return;
       }
+      const longBody = Array.from(
+        { length: 18 },
+        (_, i) =>
+          `문단 ${i + 1}: 에펠탑에서 세느강을 따라 걸으면 광장과 전망이 이어지고, 근처 명소를 자세히 안내합니다.`,
+      ).join('\n\n');
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify(
           buildGeminiProxyMockBody(
-            `${MOCK_MARKER} 근처 명소는 [루브르 박물관](https://www.gateo.kr/place/${LINK_SLUG}) 입니다.`,
+            `${MOCK_MARKER}\n\n${longBody}\n\n근처 명소는 [루브르 박물관](https://www.gateo.kr/place/${LINK_SLUG}) 입니다.`,
           ),
         ),
       });
@@ -91,10 +96,16 @@ test.describe('MOONi close and detail return', () => {
     await expect(page.getByText(MOCK_MARKER)).toBeVisible({ timeout: 90_000 });
 
     const scroll = page.getByTestId('mooni-message-scroll');
+    await expect
+      .poll(async () => scroll.evaluate((el) => el.scrollHeight - el.clientHeight), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThanOrEqual(300);
     await scroll.evaluate((el) => {
-      el.scrollTop = 160;
+      el.scrollTop = Math.max(320, el.scrollHeight - el.clientHeight - 24);
     });
     const savedScroll = await scroll.evaluate((el) => el.scrollTop);
+    expect(savedScroll).toBeGreaterThanOrEqual(300);
 
     const detailLink = page.getByRole('link', { name: /루브르 박물관/ });
     await expect(detailLink).toBeVisible({ timeout: 30_000 });
@@ -109,7 +120,10 @@ test.describe('MOONi close and detail return', () => {
     await expect(page).toHaveURL(new RegExp(`/place/${PLACE_SLUG}`), { timeout: 60_000 });
     await expect(page.getByTestId('mooni-chat-close')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText(MOCK_MARKER)).toBeVisible({ timeout: 30_000 });
+    // Auto-scroll to the last question runs ~100ms after messages paint.
+    await page.waitForTimeout(800);
     const restored = await page.getByTestId('mooni-message-scroll').evaluate((el) => el.scrollTop);
-    expect(restored).toBeGreaterThanOrEqual(Math.max(0, savedScroll - 12));
+    expect(restored).toBeGreaterThanOrEqual(300);
+    expect(restored).toBeGreaterThanOrEqual(Math.max(0, savedScroll - 24));
   });
 });
