@@ -1,6 +1,12 @@
 import { resolveCanonicalPlace } from '../../pages/Home/lib/resolveCanonicalPlace.js';
 import { isPublishedPlaceSlug } from '../../edge/publishedPlaceSlugs.js';
-import { gatePlaceWriteKey, splitPlaceWriteLocaleKey } from './placeWriteGate.js';
+import {
+  gatePlaceWriteKey,
+  hasPlaceWriteControlChars,
+  isGeoCoordWriteKey,
+  isNonStringPlaceWriteInput,
+  splitPlaceWriteLocaleKey,
+} from './placeWriteGate.js';
 
 function isKnownCanonicalSlug(slug) {
   const key = String(slug ?? '').trim().toLowerCase();
@@ -10,9 +16,34 @@ function isKnownCanonicalSlug(slug) {
   return Boolean(resolved?.slug) && resolved.slug === key;
 }
 
+function rejectedCanonicalGate() {
+  return {
+    ok: false,
+    key: '',
+    slug: '',
+    suffix: '',
+    reason: 'irregular_place_write_key',
+    status: 400,
+  };
+}
+
 /** Catalog + published slug write gate for client RPC and Edge functions. */
 export function gateCanonicalPlaceWriteKey(raw, ctx = {}, opts = {}) {
+  if (isNonStringPlaceWriteInput(raw) || hasPlaceWriteControlChars(raw)) {
+    return rejectedCanonicalGate();
+  }
   const { base, suffix } = splitPlaceWriteLocaleKey(raw);
+  if (isGeoCoordWriteKey(base)) {
+    const gated = gatePlaceWriteKey(raw, ctx, {
+      ...opts,
+      isKnownCanonicalSlug,
+    });
+    if (!gated.ok) return gated;
+    return {
+      ...gated,
+      key: suffix ? `${gated.slug}${suffix}` : gated.slug,
+    };
+  }
   const catalog = resolveCanonicalPlace(opts.aliasCanonical || base, ctx);
   const preferred = String(opts.aliasCanonical || catalog?.slug || base || '').trim();
   const gated = gatePlaceWriteKey(preferred || base, ctx, {
@@ -27,6 +58,7 @@ export function gateCanonicalPlaceWriteKey(raw, ctx = {}, opts = {}) {
 }
 
 export async function lookupPlaceAliasCanonical(supabase, raw) {
+  if (isNonStringPlaceWriteInput(raw) || hasPlaceWriteControlChars(raw)) return '';
   const alias = String(raw ?? '').trim();
   if (!alias || !supabase?.from) return '';
   const candidates = [...new Set([alias, alias.toLowerCase()])];
@@ -44,6 +76,9 @@ export async function lookupPlaceAliasCanonical(supabase, raw) {
 }
 
 export async function gateCanonicalPlaceWriteKeyWithAlias(supabase, raw, ctx = {}) {
+  if (isNonStringPlaceWriteInput(raw) || hasPlaceWriteControlChars(raw)) {
+    return rejectedCanonicalGate();
+  }
   const { base, suffix } = splitPlaceWriteLocaleKey(raw);
   const aliasCanonical = await lookupPlaceAliasCanonical(supabase, base);
   const gated = gateCanonicalPlaceWriteKey(base, ctx, { aliasCanonical });
@@ -52,4 +87,14 @@ export async function gateCanonicalPlaceWriteKeyWithAlias(supabase, raw, ctx = {
     ...gated,
     key: suffix ? `${gated.slug}${suffix}` : gated.slug,
   };
+}
+
+/** recordInteraction: never stringify a place object into the write gate. */
+export function recordInteractionWriteRaw(placeIdOrLocation, rawPlaceId) {
+  if (placeIdOrLocation != null && typeof placeIdOrLocation === 'object') {
+    const slug = String(resolveCanonicalPlace(placeIdOrLocation)?.slug || rawPlaceId || '').trim();
+    if (slug) return slug;
+  }
+  if (isNonStringPlaceWriteInput(rawPlaceId)) return '';
+  return rawPlaceId;
 }

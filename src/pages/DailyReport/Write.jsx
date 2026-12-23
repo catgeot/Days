@@ -42,6 +42,7 @@ const Write = () => {
   const [dek, setDek] = useState('');
   const [content, setContent] = useState('');
   const [mapLocation, setMapLocation] = useState('');
+  const [existingPlaceSlug, setExistingPlaceSlug] = useState('');
   const [uploading, setUploading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
@@ -83,6 +84,7 @@ const Write = () => {
           setDek(data.dek || '');
           setContent(data.content);
           setMapLocation(data.location);
+          setExistingPlaceSlug(String(data.place_slug ?? '').trim());
           setDate(data.date);
           setExistingImages(data.images || []);
         } else {
@@ -178,7 +180,9 @@ const Write = () => {
         place_slug: await (async () => {
           const raw = canonicalPlaceWriteSlug(canonical?.slug ? canonical : locationLabel) || '';
           const gated = raw ? await gateCanonicalPlaceWriteKeyWithAlias(supabase, raw) : { ok: false };
-          return gated.ok ? gated.slug : null;
+          if (gated.ok) return gated.slug;
+          if (isEditMode && existingPlaceSlug) return existingPlaceSlug;
+          return null;
         })(),
         date,
         images: finalImageUrls,

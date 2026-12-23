@@ -9,6 +9,7 @@ import { splitPlaceWriteLocaleKey } from '../place/placeWriteGate.js';
 import {
   gateCanonicalPlaceWriteKey,
   lookupPlaceAliasCanonical,
+  recordInteractionWriteRaw,
 } from '../place/placeWriteGateLookup.js';
 import { browserAuthStorage, gateoAuthOptions } from './authSession.js';
 
@@ -42,10 +43,8 @@ export const recordInteraction = async (placeIdOrLocation, type) => {
   if (!rawPlaceId || rawPlaceId === "New Session" || rawPlaceId === "Scanning...") {
       return;
   }
-  const gateInput = typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
-    ? placeIdOrLocation
-    : rawPlaceId;
-  const { base: aliasLookupKey } = splitPlaceWriteLocaleKey(rawPlaceId);
+  const gateInput = recordInteractionWriteRaw(placeIdOrLocation, rawPlaceId);
+  const { base: aliasLookupKey } = splitPlaceWriteLocaleKey(gateInput);
   const aliasCanonical = await lookupPlaceAliasCanonical(supabase, aliasLookupKey);
   const gated = gateCanonicalPlaceWriteKey(gateInput, {}, { aliasCanonical });
   if (!gated.ok) return;
@@ -63,7 +62,7 @@ export const recordInteraction = async (placeIdOrLocation, type) => {
     if (typeof placeIdOrLocation !== 'object' || !placeIdOrLocation) return;
     const identity = buildPlaceStatsIdentityPayload(placeIdOrLocation);
     if (!identity) return;
-    const identityGate = gateCanonicalPlaceWriteKey(placeIdOrLocation, {}, { aliasCanonical });
+    const identityGate = gateCanonicalPlaceWriteKey(placeId, {}, { aliasCanonical });
     if (!identityGate.ok) return;
     supabase
       .rpc('record_place_visit', {

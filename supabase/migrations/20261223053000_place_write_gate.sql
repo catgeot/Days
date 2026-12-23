@@ -15,12 +15,25 @@ AS $function$
   SELECT p IS NULL
      OR btrim(p) = ''
      OR p ~ '[[:cntrl:]]'
+     OR p ~ '[\x00-\x1f\x7f]'
      OR p ~ '[[:space:]]'
      OR p ~ '[A-Z]'
-     OR p ~* '^(search|loc|label|city)-'
-     OR p ~* '^geo-0+(\.0+)?-0+(\.0+)?$'
+     OR p ~* '^(search|loc|label)-'
+     OR p ~* '^city--?[0-9]+(\.[0-9]+)?--?[0-9]+(\.[0-9]+)?$'
      OR (
-       p ~ '(-?[0-9]+(\.[0-9]+)?)-(-?[0-9]+(\.[0-9]+)?)$'
+       p ~* '^geo-(-?[0-9]+(\.[0-9]+)?)-(-?[0-9]+(\.[0-9]+)?)$'
+       AND (
+         abs((regexp_match(p, '^geo-(-?[0-9]+(?:\.[0-9]+)?)-', 'i'))[1]::double precision) > 90
+         OR abs((regexp_match(p, '-(-?[0-9]+(?:\.[0-9]+)?)$'))[1]::double precision) > 180
+         OR (
+           abs((regexp_match(p, '^geo-(-?[0-9]+(?:\.[0-9]+)?)-', 'i'))[1]::double precision) < 0.000001
+           AND abs((regexp_match(p, '-(-?[0-9]+(?:\.[0-9]+)?)$'))[1]::double precision) < 0.000001
+         )
+       )
+     )
+     OR (
+       p !~* '^geo-'
+       AND p ~ '(-?[0-9]+(\.[0-9]+)?)-(-?[0-9]+(\.[0-9]+)?)$'
        AND abs((regexp_match(p, '(-?[0-9]+(?:\.[0-9]+)?)$'))[1]::double precision) > 180
      );
 $function$;
@@ -32,12 +45,16 @@ CREATE OR REPLACE FUNCTION public.canonicalize_place_write_key(p text)
  SET search_path TO ''
 AS $function$
 DECLARE
-  v_raw text := btrim(coalesce(p, ''));
+  v_raw text := coalesce(p, '');
   v_suffix text := '';
   v_key text;
   v_alias text;
   v_stripped text;
 BEGIN
+  IF v_raw ~ '[[:cntrl:]]' OR v_raw ~ '[\x00-\x1f\x7f]' THEN
+    RETURN '';
+  END IF;
+  v_raw := btrim(v_raw);
   IF v_raw = '' THEN
     RETURN '';
   END IF;
@@ -45,6 +62,14 @@ BEGIN
   IF v_raw ~* '@en$' THEN
     v_suffix := '@en';
     v_raw := btrim(regexp_replace(v_raw, '@en$', '', 'i'));
+  END IF;
+
+  IF v_raw ~* '^geo-(-?[0-9]+(\.[0-9]+)?)-(-?[0-9]+(\.[0-9]+)?)$' THEN
+    v_key := lower(v_raw);
+    IF v_suffix <> '' THEN
+      RETURN v_key || v_suffix;
+    END IF;
+    RETURN v_key;
   END IF;
 
   v_key := v_raw;
@@ -100,9 +125,13 @@ CREATE OR REPLACE FUNCTION public.place_stats_write_key(p text)
  SET search_path TO ''
 AS $function$
 DECLARE
-  v_raw text := btrim(coalesce(p, ''));
+  v_raw text := coalesce(p, '');
   v_canon text;
 BEGIN
+  IF v_raw ~ '[[:cntrl:]]' OR v_raw ~ '[\x00-\x1f\x7f]' THEN
+    RETURN NULL;
+  END IF;
+  v_raw := btrim(v_raw);
   v_canon := public.canonicalize_place_write_key(v_raw);
   IF v_canon <> '' AND NOT public.place_write_key_irregular(v_canon) THEN
     RETURN v_canon;
@@ -127,7 +156,6 @@ BEGIN
   IF i_type IS NULL OR i_type NOT IN ('view', 'chat', 'save') THEN
     RAISE EXCEPTION 'increment_place_stats: i_type must be view, chat or save' USING ERRCODE = '22023';
   END IF;
-
   v_id := public.place_stats_write_key(p_id);
   IF v_id IS NULL OR NOT public.place_stats_id_ok(v_id) THEN
     RAISE EXCEPTION 'increment_place_stats: invalid place id' USING ERRCODE = '22023';
@@ -312,12 +340,16 @@ CREATE OR REPLACE FUNCTION public.save_place_chat_intro(p_destination_key text, 
  SET search_path TO ''
 AS $function$
 DECLARE
-  v_key text := btrim(coalesce(p_destination_key, ''));
+  v_key text := coalesce(p_destination_key, '');
   v_base text;
   v_sum text := btrim(coalesce(p_summary, ''));
   v_recent integer;
   v_id uuid;
 BEGIN
+  IF v_key ~ '[[:cntrl:]]' OR v_key ~ '[\x00-\x1f\x7f]' THEN
+    RAISE EXCEPTION 'place_chat_intro: invalid destination_key' USING ERRCODE = '22023';
+  END IF;
+  v_key := btrim(v_key);
   IF char_length(v_key) NOT BETWEEN 1 AND 120
      OR v_key ~ '[[:cntrl:]<>\\]'
      OR v_key ~* '(https?:|www\.|://)' THEN
@@ -326,8 +358,9 @@ BEGIN
 
   v_base := CASE WHEN v_key ~* '@en$' THEN btrim(regexp_replace(v_key, '@en$', '', 'i')) ELSE v_key END;
   IF v_base = ''
-     OR v_base ~* '^(search|loc|label|city)-'
-     OR v_base ~* '^geo-0+(\.0+)?-0+(\.0+)?$' THEN
+     OR v_base ~* '^(search|loc|label)-'
+     OR v_base ~* '^city--?[0-9]+(\.[0-9]+)?--?[0-9]+(\.[0-9]+)?$'
+     OR public.place_write_key_irregular(v_base) AND v_base ~* '^geo-' THEN
     RAISE EXCEPTION 'place_chat_intro: invalid destination_key' USING ERRCODE = '22023';
   END IF;
 
@@ -370,9 +403,9 @@ GRANT EXECUTE ON FUNCTION public.canonicalize_place_write_key(text) TO anon, aut
 GRANT EXECUTE ON FUNCTION public.place_stats_write_key(text) TO anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.increment_place_stats(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.increment_place_stats(text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.increment_place_stats(text, text) TO postgres, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.record_place_visit(text, double precision, double precision, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.record_place_visit(text, double precision, double precision, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.record_place_visit(text, double precision, double precision, text, text) TO postgres, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.persist_place_gallery(text, text, jsonb, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.persist_place_gallery(text, text, jsonb, text) TO anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.save_place_chat_intro(text, text) FROM PUBLIC;
