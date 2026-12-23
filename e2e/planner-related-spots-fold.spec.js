@@ -132,7 +132,7 @@ test.describe('Planner stage tabs — related region fold @mocked', () => {
     const bottom = await tabRowBottom(page);
     expect(bottom).toBeLessThan(height);
     if (testInfo.project.name.includes('390')) {
-      expect(bottom).toBeGreaterThan(400);
+      expect(bottom).toBeGreaterThan(240);
       expect(bottom).toBeLessThan(700);
     }
   });
@@ -152,5 +152,27 @@ test.describe('Planner stage tabs — related region fold @mocked', () => {
     await expect(page.getByTestId('related-spots-mobile-toggle')).toHaveCount(0);
     const bottom = await tabRowBottom(page);
     expect(bottom).toBeLessThan(900);
+  });
+
+  test('planner keeps a short footer notice and collapsed visited agencies', async ({ page }) => {
+    await openPlanner(page, 'paris');
+    await expect(page.getByText('하이브리드 정보 안내')).toHaveCount(0);
+    const agenciesToggle = page.getByTestId('planner-visited-agencies-toggle');
+    await expect(agenciesToggle).toBeVisible();
+    await expect(agenciesToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(agenciesToggle).toContainText('방문한 여행사');
+    await expect(page.locator('#planner-connected-agencies')).toHaveCount(0);
+
+    const notice = page.getByTestId('planner-hybrid-notice');
+    await notice.scrollIntoViewIfNeeded();
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText('일부 링크는 제휴광고이며, AI가 만든 팁은 시기에 따라 달라질 수 있습니다.');
+
+    await agenciesToggle.click();
+    await expect(agenciesToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#planner-connected-agencies')).toBeVisible();
+    await agenciesToggle.click();
+    await expect(agenciesToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#planner-connected-agencies')).toHaveCount(0);
   });
 });

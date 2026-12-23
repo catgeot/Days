@@ -177,6 +177,18 @@ test('visited agencies stay in the catalog and the home control does not rewrite
 
   for (const variant of ['panel', 'explore', 'planner']) {
     await mount(variant);
+    if (variant === 'planner') {
+      const toggle = document.querySelector('[data-testid="planner-visited-agencies-toggle"]');
+      assert.ok(toggle, 'planner visited agencies toggle');
+      assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+      await act(async () => {
+        toggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+      });
+      assert.equal(
+        document.querySelector('[data-testid="planner-visited-agencies-toggle"]')?.getAttribute('aria-expanded'),
+        'true',
+      );
+    }
     const catalog = catalogRoot(variant);
     assert.ok(catalog, `${variant} catalog`);
     const catalogLinks = [...catalog.querySelectorAll('a[href]')];
@@ -226,6 +238,11 @@ test('visited agencies stay in the catalog and the home control does not rewrite
   }
 
   await mount('planner');
+  const plannerToggle = document.querySelector('[data-testid="planner-visited-agencies-toggle"]');
+  assert.ok(plannerToggle, 'planner toggle before home click');
+  await act(async () => {
+    plannerToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
   const homeLink = document.querySelector(`[${TRAVEL_AGENCY_HOME_LINK_ATTR}="mrt"]`);
   const before = loadTravelAgencyVisits().find((item) => item.agencyId === 'mrt');
   await act(async () => {

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, MapPin, FileText, Train, Smartphone, Wifi, Plane, Bed, ShieldAlert, AlertCircle, Sparkles, Loader2, Car, Ship, ArrowUp } from 'lucide-react';
+import { Briefcase, MapPin, FileText, Train, Smartphone, Wifi, Plane, Bed, ShieldAlert, Sparkles, Loader2, Car, Ship, ArrowUp } from 'lucide-react';
 import { supabase } from '../../../shared/api/supabase';
 
 import { LOADING_MESSAGES_NEW, LOADING_MESSAGES_UPDATE } from './planner/constants';
@@ -392,15 +392,13 @@ const PlannerTab = ({
         />
     );
 
-    const renderHybridNotice = (className = 'mb-5') => (
-        <div
-            className={`flex items-start gap-2 bg-blue-50/50 p-4 rounded-xl border border-blue-100 shrink-0 ${className}`}
+    const renderHybridNotice = (className = 'mt-2 mb-4') => (
+        <p
+            data-testid="planner-hybrid-notice"
+            className={`${plannerCaption} shrink-0 break-keep text-gray-500 ${className}`}
         >
-            <AlertCircle size={16} className="text-blue-500 shrink-0 mt-0.5" aria-hidden />
-            <p className={`${plannerCaption} md:text-sm text-gray-600`}>
-                {t('place.planner.hybridNotice')}
-            </p>
-        </div>
+            {t('place.planner.hybridNotice')}
+        </p>
     );
 
     const isEssentialStage = plannerStage === PLANNER_STAGE.ESSENTIAL;
@@ -630,8 +628,6 @@ const PlannerTab = ({
                         ) : null}
                     </div>
 
-                    {isEssentialStage ? renderHybridNotice() : null}
-
                     {isEssentialStage ? (
                         <RelatedTravelSpots location={toolkitLocation} className="mb-5 shrink-0" />
                     ) : null}
@@ -750,7 +746,7 @@ const PlannerTab = ({
                 </div>
                 ) : null}
 
-                    {!isEssentialStage ? renderHybridNotice('mt-2 mb-4') : null}
+                    {renderHybridNotice()}
 
                     <PlannerStageNav
                         variant="footer"

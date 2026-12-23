@@ -196,6 +196,7 @@ const TravelAgencyDirectory = ({ variant = 'panel', className = '', children = n
   const styles = VARIANT[variant] || VARIANT.panel;
   const lang = i18n.language;
   const catalog = TRAVEL_AGENCIES;
+  const [plannerOpen, setPlannerOpen] = useState(false);
 
   const catalogRows = catalog.map((agency) => {
     const href = getTravelAgencyHomeUrl(agency.id);
@@ -297,6 +298,34 @@ const TravelAgencyDirectory = ({ variant = 'panel', className = '', children = n
             {body}
           </div>
         </details>
+      </section>
+    );
+  }
+
+  if (variant === 'planner') {
+    return (
+      <section className={`${styles.wrap} ${className}`.trim()} aria-label={t('home.agencies.title')}>
+        <button
+          type="button"
+          data-testid="planner-visited-agencies-toggle"
+          aria-expanded={plannerOpen}
+          onClick={() => setPlannerOpen((value) => !value)}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left"
+        >
+          <span className={styles.heading}>
+            <Building2 size={16} className={styles.headingIcon} />
+            {t('home.agencies.plannerToggle', { count: visits.length })}
+          </span>
+          <span className="shrink-0 text-sm text-gray-500" aria-hidden>
+            {plannerOpen ? '▴' : '▾'}
+          </span>
+        </button>
+        {plannerOpen ? (
+          <div className="space-y-3">
+            {clearButton ? <div className="flex justify-end">{clearButton}</div> : null}
+            {body}
+          </div>
+        ) : null}
       </section>
     );
   }

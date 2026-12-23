@@ -64,16 +64,19 @@ assert.doesNotMatch(logo, /from '\.\/FooterModal'/, '로고 패널 FooterModal �
 const planner = read('src/components/PlaceCard/tabs/PlannerTab.jsx');
 const noticeIdx = planner.indexOf("t('place.planner.hybridNotice')");
 const titleIdx = planner.indexOf("t('place.planner.title')");
-const essentialHybridIdx = planner.indexOf('isEssentialStage ? renderHybridNotice()');
 const checklistIdx = planner.indexOf('planner-pre-travel-checklist');
+const footerNavIdx = planner.indexOf('variant="footer"');
 const adminIdx = planner.indexOf('planner-admin-force-update');
+const noticeCallIdx = planner.lastIndexOf('{renderHybridNotice()}');
 assert.ok(noticeIdx >= 0, 'hybridNotice 존재');
-assert.ok(essentialHybridIdx >= 0, '1단계 상단 hybridNotice');
-assert.ok(titleIdx >= 0 && essentialHybridIdx > titleIdx, '1단계 hybridNotice가 플래너 제목 아래');
-assert.ok(checklistIdx >= 0 && essentialHybridIdx < checklistIdx, '1단계 hybridNotice가 체크리스트보다 위');
-assert.match(planner, /!isEssentialStage \? renderHybridNotice/, '2·3단계 하단 hybridNotice');
+assert.doesNotMatch(planner, /isEssentialStage \? renderHybridNotice/, '1단계 상단 hybridNotice 제거');
+assert.doesNotMatch(planner, /!isEssentialStage \? renderHybridNotice/, '단계별 분기 hybridNotice 제거');
+assert.ok(titleIdx >= 0 && noticeCallIdx > titleIdx, 'hybridNotice가 플래너 제목 아래(하단)');
+assert.ok(checklistIdx >= 0 && noticeCallIdx > checklistIdx, 'hybridNotice가 체크리스트보다 아래');
+assert.ok(footerNavIdx >= 0 && noticeCallIdx < footerNavIdx, 'hybridNotice가 하단 단계 내비 위');
 assert.ok(adminIdx >= 0 && noticeIdx < adminIdx, 'hybridNotice 정의가 관리 버튼보다 위');
 assert.equal(planner.split("t('place.planner.hybridNotice')").length - 1, 1, 'hybridNotice 1회만');
+assert.match(planner, /data-testid="planner-hybrid-notice"/, '하단 짧은 안내 testid');
 
 const checklist = read('src/components/PlaceCard/tabs/planner/components/PreTravelChecklist.jsx');
 assert.equal(
