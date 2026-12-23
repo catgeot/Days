@@ -96,6 +96,27 @@ test('migration SQL gates stats RPCs without ALTER/DROP', () => {
   assert.doesNotMatch(ddl, /\bDROP\b/i);
 });
 
+test('edge shared placeWriteGate re-exports load as functions', async () => {
+  const edgeGate = await import('../../supabase/functions/_shared/placeWriteGate.js');
+  const names = Object.keys(edgeGate);
+  assert.ok(names.length > 0);
+  for (const name of names) {
+    assert.equal(typeof edgeGate[name], 'function', name);
+  }
+  for (const name of [
+    'canonicalizePlaceWriteKey',
+    'gateCanonicalPlaceWriteKey',
+    'gateCanonicalPlaceWriteKeyWithAlias',
+    'gatePlaceChatIntroWriteKey',
+    'gatePlaceWriteKey',
+    'isIrregularPlaceWriteKey',
+    'lookupPlaceAliasCanonical',
+    'splitPlaceWriteLocaleKey',
+  ]) {
+    assert.equal(typeof edgeGate[name], 'function', name);
+  }
+});
+
 test('edge write entry points call the canonical write gate', () => {
   for (const rel of [
     '../../supabase/functions/update-place-toolkit/index.ts',
