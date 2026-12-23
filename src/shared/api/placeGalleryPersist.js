@@ -1,5 +1,7 @@
 /** place_stats 갤러리 단일 writer. 직접 upsert/update/insert 금지. */
 
+import { gateCanonicalPlaceWriteKey } from '../place/placeWriteGateLookup.js';
+
 export const GALLERY_PERSIST_MODES = Object.freeze([
   'replace',
   'merge_keep_hero',
@@ -212,7 +214,9 @@ export function buildPersistPlaceGalleryArgs({ placeId, mode, images, imageUrl }
 /** Single persist_place_gallery call. `rpc` is supabase.rpc or a test double. */
 export function commitGalleryPersistRpc(rpc, args) {
   if (!rpc || !args) return Promise.resolve(null);
-  return rpc('persist_place_gallery', args);
+  const gated = gateCanonicalPlaceWriteKey(args.p_place_id);
+  if (!gated.ok) return Promise.resolve(null);
+  return rpc('persist_place_gallery', { ...args, p_place_id: gated.slug });
 }
 
 export function droppedGalleryIds(data) {

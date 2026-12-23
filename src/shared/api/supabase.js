@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { getPlaceStatsId } from '../../utils/travelSpotResolve';
 import { buildPlaceStatsIdentityPayload } from '../../pages/Home/lib/visitedPlaceSearch.js';
+import { gateCanonicalPlaceWriteKey } from '../place/placeWriteGateLookup.js';
 import { browserAuthStorage, gateoAuthOptions } from './authSession.js';
 
 // 1. 비밀 금고(.env)에서 열쇠 꺼내기
@@ -30,13 +31,20 @@ export const supabase = createClient(
  * 랭킹 시스템: 사용자 인터랙션 기록 (Fire-and-Forget)
  */
 export const recordInteraction = async (placeIdOrLocation, type) => {
-  const placeId = typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
+  const rawPlaceId = typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
     ? getPlaceStatsId(placeIdOrLocation)
     : placeIdOrLocation;
   // 1. 데이터 오염 방지: 추상적 대화 차단
-  if (!placeId || placeId === "New Session" || placeId === "Scanning...") {
+  if (!rawPlaceId || rawPlaceId === "New Session" || rawPlaceId === "Scanning...") {
       return;
   }
+  const gated = gateCanonicalPlaceWriteKey(
+    typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
+      ? placeIdOrLocation
+      : rawPlaceId,
+  );
+  if (!gated.ok) return;
+  const placeId = gated.slug;
   
   // 🚨 [Fix] 타입에 따라 검문소 분리: view는 단기 기억(sessionStorage), 나머지는 장기 기억(localStorage)
   const storage = type === 'view' ? sessionStorage : localStorage;
@@ -50,9 +58,11 @@ export const recordInteraction = async (placeIdOrLocation, type) => {
     if (typeof placeIdOrLocation !== 'object' || !placeIdOrLocation) return;
     const identity = buildPlaceStatsIdentityPayload(placeIdOrLocation);
     if (!identity) return;
+    const identityGate = gateCanonicalPlaceWriteKey(placeIdOrLocation);
+    if (!identityGate.ok) return;
     supabase
       .rpc('record_place_visit', {
-        p_place_id: identity.place_id,
+        p_place_id: identityGate.slug,
         p_lat: identity.lat,
         p_lng: identity.lng,
         p_name_ko: identity.name_ko ?? null,

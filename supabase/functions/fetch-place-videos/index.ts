@@ -19,6 +19,7 @@ import {
   filterRelevantPlaceVideos,
   placeVideoSearchLocale,
 } from "../_shared/placeVideoRelevance.mjs";
+import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 
 const corsBase = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -550,9 +551,14 @@ serve(async (req) => {
     return json(req, { success: false, error: "cache_unavailable" }, 503);
   }
 
-  const placeId = resolved?.placeId
+  let placeId = resolved?.placeId
     || (festivalId ? `festival:${festivalId}` : scenicId ? `scenic:${scenicId}` : "");
   if (!placeId) return json(req, { success: false, error: "bad_place_id" }, 400);
+  if (!placeId.includes(":")) {
+    const writeGate = await gateCanonicalPlaceWriteKeyWithAlias(supabaseAdmin, placeId);
+    if (!writeGate.ok) return json(req, { success: false, error: "bad_place_id" }, 400);
+    placeId = writeGate.slug;
+  }
 
   const pageToken = typeof body.pageToken === "string" && body.pageToken.trim()
     ? body.pageToken.trim()

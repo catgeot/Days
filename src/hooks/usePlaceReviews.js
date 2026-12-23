@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '../shared/api/supabase';
 import { incrementPlaceReviewViewOnce } from '../shared/placeReviewViewIncrement.js';
 import { computePlaceReviewStats } from '../utils/placeReviewStats';
+import { gateCanonicalPlaceWriteKey } from '../shared/place/placeWriteGateLookup.js';
 
 function mapReviewRows(data, user) {
   return (data || []).map((review) => ({
@@ -130,11 +131,17 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
 
     setIsLoading(true);
     try {
+      const slugGate = gateCanonicalPlaceWriteKey(placeSlug);
+      if (!slugGate.ok) {
+        setIsLoading(false);
+        return { error: '장소 키를 저장할 수 없습니다.' };
+      }
+
       const { data, error: insertError } = await supabase
         .from('place_reviews')
         .insert([{
           ...reviewData,
-          place_slug: placeSlug,
+          place_slug: slugGate.slug,
           user_id: user.id
         }])
         .select(`

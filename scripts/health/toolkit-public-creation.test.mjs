@@ -20,8 +20,8 @@ test('unregistered uiPlace (Khao Lak) is allowed for any user', () => {
     { ok: true, mode: 'unregistered', placeId: '카오락' },
   );
   assert.deepEqual(
-    resolveToolkitCreationGate({ slug: '', canonicalPlaceId: 'search-123', isKnownSlug: false }),
-    { ok: true, mode: 'unregistered', placeId: 'search-123' },
+    resolveToolkitCreationGate({ slug: '', canonicalPlaceId: 'khao-lak', isKnownSlug: false }),
+    { ok: true, mode: 'unregistered', placeId: 'khao-lak' },
   );
 });
 

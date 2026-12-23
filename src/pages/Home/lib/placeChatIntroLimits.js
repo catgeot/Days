@@ -1,6 +1,7 @@
 /** save_place_chat_intro 와 같은 검사. Postgres char_length = 유니코드 코드포인트. */
 
 import { detectMooniReplyLeak } from '../../../../supabase/functions/_shared/gemini/answerSanitize.mjs';
+import { gatePlaceChatIntroWriteKey } from '../../../shared/place/placeWriteGate.js';
 import {
   isPlaceChatIntroSentenceComplete,
   pgBtrimSpaces,
@@ -40,6 +41,7 @@ export function isPlaceChatIntroKeyAccepted(destinationKey) {
   if (n < 1 || n > PLACE_CHAT_INTRO_KEY_MAX_CHARS) return false;
   if (KEY_CONTROL_RE.test(key)) return false;
   if (KEY_URL_RE.test(key)) return false;
+  if (!gatePlaceChatIntroWriteKey(key).ok) return false;
   return true;
 }
 

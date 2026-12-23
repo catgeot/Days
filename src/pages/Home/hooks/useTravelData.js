@@ -10,6 +10,8 @@ import { useState, useCallback } from 'react';
 import { supabase, recordInteraction } from '../../../shared/api/supabase';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
 import { isFreeSearchPlaceId } from '../lib/freeSearchYouTubeLink.js';
+import { gateSavedTripPlaceFields } from '../../../shared/place/placeWriteGate.js';
+import { gateCanonicalPlaceWriteKey } from '../../../shared/place/placeWriteGateLookup.js';
 
 const LOCAL_STORAGE_KEY = 'days_guest_trips';
 
@@ -55,6 +57,7 @@ export const useTravelData = (user) => {
   }, [effectiveUser]);
 
   const saveNewTrip = useCallback(async (newTrip) => {
+    if (!gateSavedTripPlaceFields(newTrip).ok) return null;
     if (effectiveUser) {
       const tripWithUser = { ...newTrip, user_id: effectiveUser.id };
       const { data, error } = await supabase.from('saved_trips').insert([tripWithUser]).select();
@@ -129,6 +132,9 @@ export const useTravelData = (user) => {
         return data;
       }
     } else {
+      if (!gateSavedTripPlaceFields({ destination: targetDest, curation_data: curationData }).ok) {
+        return null;
+      }
       const newTrip = {
         user_id: targetUser.id,
         destination: targetDest,
@@ -297,6 +303,9 @@ export const useTravelData = (user) => {
         }
     } 
     else if (locationObj) {
+        const slugGate = locationObj.slug
+          ? gateCanonicalPlaceWriteKey(locationObj)
+          : { ok: true, slug: undefined };
         const newTrip = {
             destination: locationObj.name,
             lat: locationObj.lat,
@@ -308,7 +317,7 @@ export const useTravelData = (user) => {
             category: locationObj.category || 'general',
             curation_data: {
               locationEn: locationObj.name_en || locationObj.name,
-              slug: locationObj.slug || undefined,
+              slug: slugGate.ok ? (slugGate.slug || undefined) : undefined,
               placeId: isFreeSearchPlaceId(locationObj.id) ? String(locationObj.id) : undefined,
               country: locationObj.country,
               country_en: locationObj.country_en,
@@ -318,6 +327,10 @@ export const useTravelData = (user) => {
         };
 
         recordInteraction(locationObj, 'save');
+
+        if (!gateSavedTripPlaceFields(newTrip).ok) {
+          return;
+        }
 
         if (user) {
           const tripWithUser = { ...newTrip, user_id: user.id };

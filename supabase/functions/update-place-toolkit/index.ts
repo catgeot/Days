@@ -9,6 +9,7 @@ import { parseGeminiJsonText } from "../_shared/parseGeminiJson.ts";
 import { GEMINI_WRITE_TRY_ORDER } from "../_shared/geminiModels.ts";
 import { thinkingConfigForBodyText } from "../_shared/gemini/thinkingConfig.js";
 import { resolveToolkitCreationGate } from "../_shared/toolkitCreationGate.js";
+import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
 
 const corsHeaders = {
@@ -455,20 +456,12 @@ serve(async (req) => {
       console.warn('[update-place-toolkit] Unknown slug (place_id not normalized):', slugNorm);
     }
 
-    const canonicalPlaceId = resolveCanonicalPlaceId({
+    const hintedPlaceId = resolveCanonicalPlaceId({
       slug: slugNorm || null,
       placeId: String(placeId),
       locationName: String(locationName),
       canonicalPlaceId: canonicalPlaceIdHint != null ? String(canonicalPlaceIdHint) : null,
     });
-
-    if (canonicalPlaceId !== String(placeId)) {
-      console.log('[update-place-toolkit] Normalized place_id:', {
-        requested: placeId,
-        canonical: canonicalPlaceId,
-        slug: slugNorm || null,
-      });
-    }
 
     const destLat = typeof lat === 'number' ? lat : Number(lat);
     const destLng = typeof lng === 'number' ? lng : Number(lng);
@@ -482,6 +475,28 @@ serve(async (req) => {
         Deno.env.get('SUPABASE_URL') ?? '',
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
+
+    const writeGate = await gateCanonicalPlaceWriteKeyWithAlias(
+      supabaseAdmin,
+      slugNorm || hintedPlaceId,
+      {
+        country,
+        lat: Number.isFinite(destLat) ? destLat : undefined,
+        lng: Number.isFinite(destLng) ? destLng : undefined,
+      },
+    );
+    if (!writeGate.ok) {
+      return jsonResponse({ success: false, error: 'irregular place_id' }, 400);
+    }
+    const canonicalPlaceId = writeGate.slug;
+
+    if (canonicalPlaceId !== String(placeId)) {
+      console.log('[update-place-toolkit] Normalized place_id:', {
+        requested: placeId,
+        canonical: canonicalPlaceId,
+        slug: slugNorm || null,
+      });
+    }
 
     // ----- caller auth / overwrite guard / first-creation cost guard (before any Gemini call) -----
     const caller = await resolveCaller(req, supabaseAdmin);
