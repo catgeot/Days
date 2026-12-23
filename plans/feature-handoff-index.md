@@ -14,6 +14,24 @@
 
 ## 활성 목록
 
+### T-73 캐노니컬 슬러그 — Phase 2-1
+
+| | |
+|--|--|
+| **상태** | **Phase 2-1 코드 PR** · `a7e4c191d` · PR [#1145](https://github.com/catgeot/Days/pull/1145) · 병합 전 |
+| **브랜치** | `cursor/canonical-place-slug-61a7` |
+| **일지** | [`2026-12-23-project-log.md`](./2026-12-23-project-log.md) |
+| **금지** | 운영 DB 쓰기 · `#1144` `search-lat-lng`/`LAST_PLACE_KEY` 제거(Phase 2-3) · `sitemap-core.xml` 수정(Phase 2-4) · 북한 `kangwon`을 `gangwon`에 병합 |
+
+**다음 제시어**
+
+```
+T-73 Phase 2-2, 캐노니컬 슬러그 후속
+@plans/feature-handoff-index.md
+@plans/2026-12-23-project-log.md
+@plans/docs-on-main-workflow.md
+```
+
 ### 장소 카드 원페이지 — PR-4
 
 | | |
