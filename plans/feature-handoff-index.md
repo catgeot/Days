@@ -14,6 +14,32 @@
 
 ## 활성 목록
 
+### T-74 PC 축제·명소 카드·모달
+
+| | |
+|--|--|
+| **상태** | **#1 PC 레이아웃** · tip `21c33fcc9` · PR [#1155](https://github.com/catgeot/Days/pull/1155) · **병합 금지(사람 Preview 전)** |
+| **브랜치** | `cursor/korea-pc-cards-modals-75d1` |
+| **플랜** | 신규 기획서 없음 · 일지 핸드오프 |
+| **일지** | [`2026-12-23-project-log.md`](./2026-12-23-project-log.md) |
+| **Preview** | git `https://days-git-cursor-korea-pc-cards-modals-75d1-catgeots-projects.vercel.app/korea` |
+| **금지** | PR 병합(사람 Preview 전) · 홈/장소 카드 디자인 변경 · feature에 `plans/**` 커밋 |
+| **VERIFY** | `test:health` 2491 pass · lint · build PASS · grid/hero-credit/home-festival E2E PASS |
+| **남은 일** | 사람이 Preview에서 목록 4열, 지도 보기, 축제 상세, 명소 모달을 본다 |
+
+**다음 제시어**
+
+```
+T-74 PC 카드 #2, Preview 피드백 반영
+@plans/feature-handoff-index.md
+@plans/2026-12-23-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/korea-pc-cards-modals-75d1 · PR #1155 · Preview git /korea
+금지: PR 병합(사람 Preview OK 전) · 홈/장소 카드 디자인 변경 · feature에 plans 커밋
+작업: Preview 피드백만 같은 브랜치에서 조정
+검증: npm run test:health · npm run lint · npm run build
+```
+
 ### 무니 닫기 — T-60·T-61
 
 | | |
