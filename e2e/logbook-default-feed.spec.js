@@ -116,6 +116,8 @@ test.describe('logbook default explore feed', () => {
     await expect(writeCta).toHaveClass(/border-gray-200/);
     await expect(writeCta).toHaveClass(/bg-white/);
     await expect(writeCta).not.toHaveClass(/from-blue-600/);
+    await expect(page.getByRole('button', { name: '달력' })).toHaveCount(0);
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
     const writeBox = await writeCta.boundingBox();
     expect(writeBox?.height ?? 0).toBeGreaterThanOrEqual(44);
 
@@ -156,12 +158,14 @@ test.describe('logbook default explore feed', () => {
     await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
     await expect(mine).toHaveClass(/text-blue-600/);
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-calendar-toggle')).toBeVisible();
     await shot(page, 'mine');
 
     await page.goBack();
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
     await expect(page.getByRole('button', { name: '탐험 피드' })).toHaveClass(/text-blue-600/);
     await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
   });
 
   test('flag off sidebar login does not return to tab=mine', async ({ page }) => {
@@ -229,7 +233,8 @@ test.describe('logbook my records flag on', () => {
     await expect(page.getByTestId('logbook-feed-branch-review')).toBeVisible();
     await expect(page.getByTestId('logbook-feed-branch-travelogue')).toBeVisible();
     await expect(page.getByRole('button', { name: '추천' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '달력' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '달력' })).toHaveCount(0);
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
 
     await page.evaluate(() => {
       const el = document.querySelector('[data-logbook-main-scroll]');
@@ -255,6 +260,7 @@ test.describe('logbook my records flag on', () => {
     await expect(myRecordsCta).toHaveClass(/text-white/);
     await expect(page.getByRole('heading', { name: '메롱' }).or(page.getByText('메롱'))).toBeVisible();
     await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
+    await expect(page.getByTestId('logbook-calendar-toggle')).toBeVisible();
     await shot(page, 'my-records-selected');
     await expect(page.getByTestId('logbook-my-records-write')).toHaveText(/기록 남기기/);
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
@@ -276,6 +282,27 @@ test.describe('logbook my records flag on', () => {
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
     await expect(page.getByTestId('logbook-official-review-hub-toggle')).toBeVisible();
     await expect(page.getByTestId('logbook-view-explore-feed')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
+  });
+
+  test('calendar stays on my records and closes when leaving that tab', async ({ page }) => {
+    await openLoggedInBlog(page);
+    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
+
+    await page.getByTestId('logbook-my-records-cta').click();
+    await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+    const calendarToggle = page.getByTestId('logbook-calendar-toggle');
+    await expect(calendarToggle).toBeVisible();
+    await calendarToggle.click();
+    await expect(calendarToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('logbook-calendar-card')).toBeVisible();
+
+    await page.getByTestId('logbook-view-explore-feed').click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
+    await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-calendar-card')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '추천' })).toBeVisible();
   });
 
   test('zero records stays on the list and does not open write', async ({ page }) => {

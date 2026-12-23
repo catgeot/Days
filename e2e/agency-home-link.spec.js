@@ -71,6 +71,11 @@ test('planner keeps a visited agency in the catalog and the home link preserves 
   });
 
   await page.goto('/place/khao-lak/planner?lang=ko', { waitUntil: 'domcontentloaded' });
+  const agenciesToggle = page.getByTestId('planner-visited-agencies-toggle');
+  await expect(agenciesToggle).toBeVisible();
+  await expect(agenciesToggle).toHaveAttribute('aria-expanded', 'false');
+  await agenciesToggle.click();
+  await expect(agenciesToggle).toHaveAttribute('aria-expanded', 'true');
   const catalog = page.locator('#planner-connected-agencies');
   await expect(catalog).toBeVisible();
   await catalog.locator('summary').click();

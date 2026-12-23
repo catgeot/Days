@@ -56,6 +56,13 @@ const Dashboard = () => {
 
   const [showCuration, setShowCuration] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
+  const {
+    loading, reports, viewYear, viewMonth,
+    calendarDays,
+    handlePrevMonth, handleNextMonth, isPublicMode, user
+  } = useDashboardData() || {};
+  const showMineCalendar = !isPublicMode;
+  if (isPublicMode && showCalendar) setShowCalendar(false);
 
   const isMobileViewport = () => window.matchMedia('(max-width: 1023px)').matches;
 
@@ -74,12 +81,6 @@ const Dashboard = () => {
       return next;
     });
   };
-
-  const {
-    loading, reports, viewYear, viewMonth,
-    calendarDays,
-    handlePrevMonth, handleNextMonth, isPublicMode, user
-  } = useDashboardData() || {};
 
   const {
     enabled: officialReviewHubEnabled,
@@ -306,7 +307,10 @@ const Dashboard = () => {
               <span className="text-xs sm:text-sm">{t('logbook.dashboard.curation')}</span>
             </button>
 
+            {showMineCalendar ? (
             <button
+              type="button"
+              data-testid="logbook-calendar-toggle"
               onClick={handleCalendarToggle}
               aria-pressed={showCalendar}
               className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
@@ -318,23 +322,27 @@ const Dashboard = () => {
               <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="text-xs sm:text-sm">{t('logbook.dashboard.calendar')}</span>
             </button>
+            ) : null}
           </div>
         </div>
 
-        {(showCuration || showCalendar) && (
+        {(showCuration || (showCalendar && showMineCalendar)) && (
           <div
             className={`grid gap-4 sm:gap-6 mb-6 items-stretch animate-fade-in ${
-              showCuration && showCalendar ? 'grid-cols-1 lg:grid-cols-3' : 'grid-cols-1'
+              showCuration && showCalendar && showMineCalendar ? 'grid-cols-1 lg:grid-cols-3' : 'grid-cols-1'
             }`}
           >
             {showCuration && (
-              <div className={showCalendar ? 'col-span-1 lg:col-span-2 h-full' : 'h-full'}>
+              <div className={showCalendar && showMineCalendar ? 'col-span-1 lg:col-span-2 h-full' : 'h-full'}>
                 <AICurationCard />
               </div>
             )}
 
-            {showCalendar && (
-              <div className={`h-full ${showCuration ? 'col-span-1' : 'max-w-md'}`}>
+            {showCalendar && showMineCalendar && (
+              <div
+                data-testid="logbook-calendar-card"
+                className={`h-full ${showCuration ? 'col-span-1' : 'max-w-md'}`}
+              >
                 <CalendarCard
                   viewYear={viewYear} viewMonth={viewMonth}
                   calendarDays={calendarDays}

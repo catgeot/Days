@@ -828,6 +828,7 @@
     },
     "agencies": {
       "title": "Visited agencies",
+      "plannerToggle": "Visited agencies ({{count}})",
       "visitedTitle": "Agencies I opened",
       "visitedEmpty": "No agencies opened on this device yet. Stay and tour links you open will show up here.",
       "catalogTitle": "Connected agencies",
@@ -1242,7 +1243,7 @@
         "errorSafetyLink": "MOFA travel safety",
         "errorMapLink": "Map"
       },
-      "hybridNotice": "Hybrid info notice: This toolkit mixes objective public info (visas, safety, etc.) with partner links (stays, eSIM, etc.) to help you prepare. Using partner links supports the site. Tips are AI-generated and may change over time.",
+      "hybridNotice": "Some links are partner ads. AI-generated tips may change over time.",
       "preTravel": {
         "title": "Must-do before departure",
         "goLink": "Open",
