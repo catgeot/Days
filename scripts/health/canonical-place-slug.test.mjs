@@ -176,6 +176,14 @@ test('unknown slug stays missing at the catalog edge', () => {
   assert.equal(inferInitialPlaceRouteResolve('not-a-real-slug', {}).status, 'pending');
 });
 
+test('review reads keep the canonical eq query and legacy keys', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/hooks/usePlaceReviews.js', import.meta.url), 'utf8');
+  assert.match(src, /fetchPlaceReviewRows\(\[placeSlug\]\)/);
+  assert.match(src, /\.eq\('place_slug', slugs\[0\]\)/);
+  assert.match(src, /\.in\('place_slug', slugs\)/);
+});
+
 test('client write keys use the canonical slug', () => {
   assert.equal(canonicalPlaceWriteSlug({
     slug: 'chuncheon-si',
