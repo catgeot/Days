@@ -17,7 +17,7 @@ import {
 import LogbookStoryEditor from './components/LogbookStoryEditor';
 import { canonicalPlaceWriteSlug } from '../Home/lib/placeSlugReadKeys.js';
 import { resolveCanonicalPlace } from '../Home/lib/resolveCanonicalPlace.js';
-import { gateCanonicalPlaceWriteKey } from '../../shared/place/placeWriteGateLookup.js';
+import { gateCanonicalPlaceWriteKeyWithAlias } from '../../shared/place/placeWriteGateLookup.js';
 
 const Write = () => {
   const { t } = useTranslation();
@@ -175,9 +175,9 @@ const Write = () => {
         dek: trimmedDek || null,
         content,
         location: locationLabel,
-        place_slug: (() => {
+        place_slug: await (async () => {
           const raw = canonicalPlaceWriteSlug(canonical?.slug ? canonical : locationLabel) || '';
-          const gated = raw ? gateCanonicalPlaceWriteKey(raw) : { ok: false };
+          const gated = raw ? await gateCanonicalPlaceWriteKeyWithAlias(supabase, raw) : { ok: false };
           return gated.ok ? gated.slug : null;
         })(),
         date,

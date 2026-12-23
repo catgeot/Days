@@ -1003,7 +1003,9 @@ export const usePlaceGallery = (locationSource, options = {}) => {
       commitGalleryPersistRpc(
         (name, rpcArgs) => supabase.rpc(name, rpcArgs),
         args,
-      ).then(({ data, error }) => {
+        supabase,
+      ).then((result) => {
+        const { data, error } = result || {};
         if (error) {
           if (runAtCall === galleryLoadSeqRef.current) {
             console.error('⚠️ persist_place_gallery', payloadMode, error);

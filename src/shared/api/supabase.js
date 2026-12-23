@@ -5,7 +5,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { getPlaceStatsId } from '../../utils/travelSpotResolve';
 import { buildPlaceStatsIdentityPayload } from '../../pages/Home/lib/visitedPlaceSearch.js';
-import { gateCanonicalPlaceWriteKey } from '../place/placeWriteGateLookup.js';
+import { splitPlaceWriteLocaleKey } from '../place/placeWriteGate.js';
+import {
+  gateCanonicalPlaceWriteKey,
+  lookupPlaceAliasCanonical,
+} from '../place/placeWriteGateLookup.js';
 import { browserAuthStorage, gateoAuthOptions } from './authSession.js';
 
 // 1. 비밀 금고(.env)에서 열쇠 꺼내기
@@ -38,11 +42,12 @@ export const recordInteraction = async (placeIdOrLocation, type) => {
   if (!rawPlaceId || rawPlaceId === "New Session" || rawPlaceId === "Scanning...") {
       return;
   }
-  const gated = gateCanonicalPlaceWriteKey(
-    typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
-      ? placeIdOrLocation
-      : rawPlaceId,
-  );
+  const gateInput = typeof placeIdOrLocation === 'object' && placeIdOrLocation !== null
+    ? placeIdOrLocation
+    : rawPlaceId;
+  const { base: aliasLookupKey } = splitPlaceWriteLocaleKey(rawPlaceId);
+  const aliasCanonical = await lookupPlaceAliasCanonical(supabase, aliasLookupKey);
+  const gated = gateCanonicalPlaceWriteKey(gateInput, {}, { aliasCanonical });
   if (!gated.ok) return;
   const placeId = gated.slug;
   
@@ -58,7 +63,7 @@ export const recordInteraction = async (placeIdOrLocation, type) => {
     if (typeof placeIdOrLocation !== 'object' || !placeIdOrLocation) return;
     const identity = buildPlaceStatsIdentityPayload(placeIdOrLocation);
     if (!identity) return;
-    const identityGate = gateCanonicalPlaceWriteKey(placeIdOrLocation);
+    const identityGate = gateCanonicalPlaceWriteKey(placeIdOrLocation, {}, { aliasCanonical });
     if (!identityGate.ok) return;
     supabase
       .rpc('record_place_visit', {

@@ -11,7 +11,7 @@ import { supabase, recordInteraction } from '../../../shared/api/supabase';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
 import { isFreeSearchPlaceId } from '../lib/freeSearchYouTubeLink.js';
 import { gateSavedTripPlaceFields } from '../../../shared/place/placeWriteGate.js';
-import { gateCanonicalPlaceWriteKey } from '../../../shared/place/placeWriteGateLookup.js';
+import { gateCanonicalPlaceWriteKeyWithAlias } from '../../../shared/place/placeWriteGateLookup.js';
 
 const LOCAL_STORAGE_KEY = 'days_guest_trips';
 
@@ -304,7 +304,7 @@ export const useTravelData = (user) => {
     } 
     else if (locationObj) {
         const slugGate = locationObj.slug
-          ? gateCanonicalPlaceWriteKey(locationObj)
+          ? await gateCanonicalPlaceWriteKeyWithAlias(supabase, locationObj.slug, locationObj)
           : { ok: true, slug: undefined };
         const newTrip = {
             destination: locationObj.name,

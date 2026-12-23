@@ -102,3 +102,17 @@ test('edge write entry points call the canonical write gate', () => {
     assert.match(src, /gateCanonicalPlaceWriteKeyWithAlias/, rel);
   }
 });
+
+test('client write entry points look up place_alias before save', () => {
+  const files = {
+    '../../src/shared/api/supabase.js': /lookupPlaceAliasCanonical/,
+    '../../src/shared/api/placeGalleryPersist.js': /gateCanonicalPlaceWriteKeyWithAlias/,
+    '../../src/hooks/usePlaceReviews.js': /gateCanonicalPlaceWriteKeyWithAlias/,
+    '../../src/pages/DailyReport/Write.jsx': /gateCanonicalPlaceWriteKeyWithAlias/,
+    '../../src/pages/Home/hooks/useTravelData.js': /gateCanonicalPlaceWriteKeyWithAlias/,
+  };
+  for (const [rel, re] of Object.entries(files)) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.match(src, re, rel);
+  }
+});
