@@ -1324,7 +1324,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
-          VITE_MAPBOX_TOKEN: pk.e2e-home-monthly-placeholder
+          VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
           CI: true
           DEV_SSL: '0'
         # e2e/home-monthly-mooni-fab-overlap.spec.js runs on the WebKit 390 and Chromium 390 projects.
