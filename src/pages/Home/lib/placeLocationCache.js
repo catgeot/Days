@@ -6,7 +6,6 @@
  */
 const KEY_PREFIX = 'gateo_place_loc_v2:';
 const LEGACY_KEY_PREFIX = 'gateo_place_loc_v1:';
-const LAST_PLACE_KEY = `${KEY_PREFIX}last`;
 
 let legacyCachePurged = false;
 
@@ -70,38 +69,8 @@ export function cachePlaceLocation(loc) {
     if (Number.isFinite(lat) && Number.isFinite(lng)) {
       sessionStorage.setItem(`${KEY_PREFIX}search-${lat}-${lng}`, JSON.stringify(loc));
     }
-    sessionStorage.setItem(LAST_PLACE_KEY, JSON.stringify(loc));
   } catch {
     // quota / private mode
-  }
-}
-
-function lastCachedPlaceMatchesSlug(loc, slug) {
-  if (!loc || typeof loc !== 'object') return false;
-  const normalized = String(slug ?? '').trim().toLowerCase();
-  if (!normalized) return false;
-  const slugKey = String(loc.slug ?? '').trim().toLowerCase();
-  const canonical = String(loc.canonical_slug ?? '').trim().toLowerCase();
-  const id = String(loc.id ?? '').trim().toLowerCase();
-  if (slugKey === normalized || canonical === normalized || id === normalized) return true;
-  const lat = Number(loc.lat);
-  const lng = Number(loc.lng);
-  if (Number.isFinite(lat) && Number.isFinite(lng) && normalized === `search-${lat}-${lng}`) {
-    return true;
-  }
-  return false;
-}
-
-/** 직전 장소카드 — `/place/chuncheon-si`처럼 slug 키가 비어도 같은 탭 뒤로가기를 복구 */
-export function readLastCachedPlaceForSlug(slug) {
-  purgeLegacyPlaceCacheOnce();
-  try {
-    const raw = sessionStorage.getItem(LAST_PLACE_KEY);
-    if (!raw) return null;
-    const loc = sanitizeCachedLocation(JSON.parse(raw));
-    return lastCachedPlaceMatchesSlug(loc, slug) ? loc : null;
-  } catch {
-    return null;
   }
 }
 

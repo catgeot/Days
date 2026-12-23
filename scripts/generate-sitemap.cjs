@@ -18,6 +18,11 @@ if (!travelSpotsMatch) {
 }
 
 const travelSpotsData = JSON.parse(`[${travelSpotsMatch[1]}]`);
+const cityAttractionHubs = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../src/pages/Home/data/cityAttractionHubs.json'), 'utf-8'),
+);
+const URL_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PLACE_TAB_SEO_ROUTES = ['', '/gallery', '/planner', '/wiki'];
 
 const baseUrl = 'https://www.gateo.kr';
 const today = new Date().toISOString().split('T')[0];
@@ -84,8 +89,47 @@ const koreaHubRoutes = [
   { path: '/korea/theme/courses', changefreq: 'weekly', priority: '0.7' },
 ];
 
+function hubCanonicalSitemapSlug(hub, formatPlaceSlug, resolveCanonicalPlace) {
+  const ctx = {
+    country: hub?.country,
+    country_en: hub?.country_en,
+    lat: hub?.lat,
+    lng: hub?.lng,
+  };
+  const candidates = [];
+  const hubId = String(hub?.hubId || '').trim().toLowerCase();
+  if (URL_SLUG_RE.test(hubId)) candidates.push(hubId);
+  const fromEn = formatPlaceSlug(hub?.name_en || '');
+  if (fromEn) candidates.push(fromEn);
+  for (const raw of candidates) {
+    const canon = String(resolveCanonicalPlace(raw, ctx)?.slug || raw).trim().toLowerCase();
+    if (URL_SLUG_RE.test(canon)) return canon;
+  }
+  return '';
+}
+
+function pushPlaceTabUrls(urls, slug, basePriority) {
+  for (const suffix of PLACE_TAB_SEO_ROUTES) {
+    const isGallery = suffix === '/gallery';
+    const isPlanner = suffix === '/planner';
+    const isWiki = suffix === '/wiki';
+    urls.push({
+      loc: `${baseUrl}/place/${slug}${suffix}`,
+      lastmod: today,
+      changefreq: 'weekly',
+      priority: isGallery
+        ? Math.max(basePriority - 0.05, 0.65).toFixed(2)
+        : isPlanner
+          ? Math.max(basePriority - 0.1, 0.6).toFixed(2)
+          : isWiki
+            ? Math.max(basePriority - 0.12, 0.58).toFixed(2)
+            : String(basePriority),
+    });
+  }
+}
+
 // Sitemap 생성
-function generateSitemap() {
+function generateSitemap(hubSlugs = []) {
   const urls = [];
 
   // 메인 페이지
@@ -137,27 +181,19 @@ function generateSitemap() {
   // Editorial /blog/e/* → dynamic sitemap-blog.xml (Edge middleware + Supabase)
 
   // 각 여행지 — 기본·갤러리·플래너·위키 (외부 검색 「지명+여행/갤러리/플래너/스케치」)
-  const placeTabSeoRoutes = ['', '/gallery', '/planner', '/wiki'];
-
+  const seenPlaceSlugs = new Set();
   travelSpotsData.forEach((spot) => {
+    const slug = String(spot.slug || '').trim().toLowerCase();
+    if (!slug || seenPlaceSlugs.has(slug)) return;
+    seenPlaceSlugs.add(slug);
     const basePriority = spot.tier === 1 ? 0.9 : spot.tier === 2 ? 0.8 : 0.7;
-    for (const suffix of placeTabSeoRoutes) {
-      const isGallery = suffix === '/gallery';
-      const isPlanner = suffix === '/planner';
-      const isWiki = suffix === '/wiki';
-      urls.push({
-        loc: `${baseUrl}/place/${spot.slug}${suffix}`,
-        lastmod: today,
-        changefreq: 'weekly',
-        priority: isGallery
-          ? Math.max(basePriority - 0.05, 0.65).toFixed(2)
-          : isPlanner
-            ? Math.max(basePriority - 0.1, 0.6).toFixed(2)
-            : isWiki
-              ? Math.max(basePriority - 0.12, 0.58).toFixed(2)
-              : String(basePriority),
-      });
-    }
+    pushPlaceTabUrls(urls, slug, basePriority);
+  });
+
+  hubSlugs.forEach((slug) => {
+    if (!slug || seenPlaceSlugs.has(slug)) return;
+    seenPlaceSlugs.add(slug);
+    pushPlaceTabUrls(urls, slug, 0.7);
   });
 
   // 카테고리별 탐색 페이지
@@ -323,8 +359,19 @@ function generateSitemapIndex(coreLastmod) {
 
 async function main() {
   const { PLACE_SEO_EN_OVERRIDES } = await import('../src/data/placeSeoEnOverrides.js');
+  const { formatPlaceSlug } = await import('../src/shared/place/formatPlaceSlug.js');
+  const { resolveCanonicalPlace } = await import('../src/shared/place/resolveCanonicalPlace.js');
 
-  const sitemapCore = generateSitemap();
+  const hubSlugs = [];
+  const seenHubSlugs = new Set();
+  for (const hub of Array.isArray(cityAttractionHubs) ? cityAttractionHubs : []) {
+    const slug = hubCanonicalSitemapSlug(hub, formatPlaceSlug, resolveCanonicalPlace);
+    if (!slug || seenHubSlugs.has(slug)) continue;
+    seenHubSlugs.add(slug);
+    hubSlugs.push(slug);
+  }
+
+  const sitemapCore = generateSitemap(hubSlugs);
   const sitemapIndex = generateSitemapIndex(today);
   const rssKo = generateRSS('ko', PLACE_SEO_EN_OVERRIDES);
   const rssEn = generateRSS('en', PLACE_SEO_EN_OVERRIDES);
