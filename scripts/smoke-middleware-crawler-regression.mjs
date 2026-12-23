@@ -30,6 +30,9 @@ globalThis.fetch = async (input, init) => {
   if (url.includes('/index.html') && init?.headers?.['x-middleware-subrequest'] === '1') {
     return new Response(indexHtml, { status: 200 });
   }
+  if (url.includes('/rest/v1/place_alias') || url.includes('/rest/v1/place_stats')) {
+    return new Response('[]', { status: 200 });
+  }
   if (url.includes('/rest/v1/reports')) {
     if (url.includes(LIVE_ONLY_SLUG) && url.includes('slug%2Ctitle')) {
       return new Response(

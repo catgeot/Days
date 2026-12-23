@@ -51,8 +51,8 @@ test('hydrate attempts — normal empty response → missing', () => {
 test('bogus slug is missing when not async', () => {
   const slug = 'not-a-real-slug';
   assert.equal(resolvePlaceTargetFromSlug(slug), null);
-  assert.equal(isAsyncPlaceSlugHydration(slug, {}), false);
-  assert.deepEqual(inferInitialPlaceRouteResolve(slug, {}), { slug, status: 'missing' });
+  assert.equal(isAsyncPlaceSlugHydration(slug, {}), true);
+  assert.deepEqual(inferInitialPlaceRouteResolve(slug, {}), { slug, status: 'pending' });
 });
 
 test('tour slug without cache stays pending until async', () => {

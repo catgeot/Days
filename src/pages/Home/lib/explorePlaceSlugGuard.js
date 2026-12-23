@@ -89,7 +89,16 @@ export function pinNameOwnsPlace(pin, place) {
   ]
     .map(normalizePlaceToken)
     .filter(Boolean);
-  return names.some((token) => known.includes(token));
+  if (names.some((token) => known.includes(token))) return true;
+  const adminName = String(pin?.name_ko || pin?.name || '').trim();
+  if (adminName && isKoreaProvinceLevelName(adminName)) {
+    const provinceHub = resolveKoreaProvinceCatalogHub(adminName);
+    const placeSlug = String(place?.slug || place?.hubId || '').trim().toLowerCase();
+    if (provinceHub?.hubId && String(provinceHub.hubId).toLowerCase() === placeSlug) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function knownPlaceSlug(param) {

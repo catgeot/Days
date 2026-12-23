@@ -57,6 +57,9 @@ function createEditorialReportsFetchImpl() {
     if (url.includes('/index.html') && init?.headers?.['x-middleware-subrequest'] === '1') {
       return new Response(indexHtml, { status: 200 });
     }
+    if (url.includes('/rest/v1/place_alias') || url.includes('/rest/v1/place_stats')) {
+      return new Response('[]', { status: 200 });
+    }
     if (!url.includes('/rest/v1/reports')) {
       if (prevFetch) return prevFetch(input, init);
       throw new Error(`unexpected fetch ${url}`);
@@ -196,6 +199,29 @@ test('published places outside the crawler bundle stay 200 pass-through', async 
   }
 });
 
+test('hangul catalog names 308 to the latin canonical slug', async () => {
+  for (const path of [`/place/${encodeURIComponent('부산')}`, '/place/부산']) {
+    const out = await run(path);
+    assert.equal(out.status, 308, path);
+    assert.equal(out.location, 'https://www.gateo.kr/place/busan', path);
+  }
+});
+
+test('canonical place aliases 308 and keep tab plus query', async () => {
+  const cases = [
+    ['/place/chuncheon-si', '/place/chuncheon'],
+    ['/place/chuncheon-si/planner', '/place/chuncheon/planner'],
+    ['/place/gangwon-do', '/place/gangwon'],
+    ['/place/jeju-si', '/place/jeju'],
+    ['/place/춘천시', '/place/chuncheon'],
+  ];
+  for (const [from, to] of cases) {
+    const out = await run(`${from}?lang=en`);
+    assert.equal(out.status, 308, from);
+    assert.equal(out.location, `https://www.gateo.kr${to}?lang=en`, from);
+  }
+});
+
 test('unknown place slugs are 404 with noindex', async () => {
   for (const path of ['/place/zzz-no-such-place', '/place/not-a-real-slug', '/place/not-a-real-slug/gallery', '/place/this-slug-does-not-exist-zz/reviews']) {
     for (const ua of [GOOGLEBOT, CHROME]) {
@@ -267,8 +293,6 @@ test('encoded hangul and runtime slugs pass through; confirmed missing latin slu
   const paths = [
     `/place/${encodedHangul}`,
     '/place/대성동',
-    `/place/${encodeURIComponent('부산')}`,
-    '/place/부산',
     `/place/${encodeURIComponent('tour-127128')}`,
     `/place/${encodeURIComponent('city-seoul-37.5665-126.9780')}`,
     '/place/bad%ZZslug',

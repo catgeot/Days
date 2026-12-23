@@ -9,6 +9,8 @@ import {
 import { placeNamesConflict } from './freeSearchPlaceVideo.js';
 import { canonTravelCountryKey } from './travelRegionCountry.js';
 import { resolveTourPlaceQuery } from '../../../shared/serviceRegion/tourHomonymGuard.js';
+import { resolveCanonicalPlace } from './resolveCanonicalPlace.js';
+import { matchNearbyCatalogPlace } from './nearbyCatalogPlace.js';
 
 /**
  * @param {{
@@ -48,6 +50,28 @@ export function resolveGlobeLabelPinFields({
   const countryEn = String(address?.country_en || '').trim();
   const countryKo = String(address?.country || '').trim();
 
+  const nearby = matchNearbyCatalogPlace({
+    lat,
+    lng,
+    label,
+    labelEn: clickedLabelEn,
+    nameKo: address?.name_ko,
+    nameEn: address?.name_en,
+  });
+  if (nearby?.pin?.slug) {
+    const pin = nearby.pin;
+    return {
+      slug: pin.slug,
+      name: pin.name,
+      name_en: pin.name_en,
+      name_ko: pin.name_ko || pin.name,
+      country: pin.country || countryKo || 'Explore',
+      country_en: pin.country_en || countryEn || 'Explore',
+      display_name: pin.name,
+      labelMatchesCountry: false,
+    };
+  }
+
   const labelCountryKey = canonTravelCountryKey(label) || canonTravelCountryKey(clickedLabelEn);
   const geoCountryKey = canonTravelCountryKey(countryKo) || canonTravelCountryKey(countryEn);
   const labelMatchesCountry =
@@ -81,18 +105,20 @@ export function resolveGlobeLabelPinFields({
   const countryEnglish = labelMatchesCountry && isUrlSafeEnglishLabel(countryEn)
     ? countryEn
     : '';
-  const slugBase = tappedEn || countryEnglish || '';
+  const slugBase = tappedEn || countryEnglish || reverseEn || '';
   const slug = formatUrlName(slugBase) || `label-${lat}-${lng}`;
   const displayName = labelMatchesCountry ? countryKo || label : label;
 
+  const reverseKo = String(address?.name_ko || '').trim();
+  const hangulLabel = /[\uAC00-\uD7A3]/.test(label) ? label : '';
   const drafted = {
     slug,
-    name: displayName,
+    name: hangulLabel || reverseKo || displayName,
     name_en: slugBase,
-    name_ko: displayName,
+    name_ko: hangulLabel || reverseKo || displayName,
     country: countryKo || 'Explore',
     country_en: countryEn || 'Explore',
-    display_name: displayName,
+    display_name: hangulLabel || reverseKo || displayName,
     labelMatchesCountry,
     lat,
     lng,
@@ -109,6 +135,16 @@ export function resolveGlobeLabelPinFields({
       drafted.display_name = planned.displayEn;
     }
     drafted.slug = formatUrlName(planned.displayEn) || drafted.slug;
+  }
+  const canon = resolveCanonicalPlace(drafted);
+  if (canon?.slug) {
+    drafted.slug = canon.slug;
+    if (canon.name_en) drafted.name_en = canon.name_en;
+    if (canon.name) drafted.name = canon.name;
+    if (canon.name_ko) drafted.name_ko = canon.name_ko;
+    drafted.display_name = drafted.name;
+  } else if (drafted.name_en) {
+    drafted.slug = formatUrlName(drafted.name_en) || drafted.slug;
   }
   delete drafted.lat;
   delete drafted.lng;

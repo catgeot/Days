@@ -53,6 +53,9 @@ globalThis.fetch = async (input, init) => {
   if (url.includes('/index.html') && init?.headers?.['x-middleware-subrequest'] === '1') {
     return new Response(indexHtml, { status: 200 });
   }
+  if (url.includes('/rest/v1/place_alias') || url.includes('/rest/v1/place_stats')) {
+    return new Response('[]', { status: 200 });
+  }
   if (prevFetch) return prevFetch(input, init);
   throw new Error(`unexpected fetch: ${url}`);
 };

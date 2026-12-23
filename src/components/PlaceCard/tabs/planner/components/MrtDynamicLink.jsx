@@ -7,6 +7,7 @@ import {
     PLACE_BOOKING_PLACEMENTS,
     trackPlaceBookingClick,
 } from '../../../../../shared/analytics/placeBookingClick.js';
+import { canonicalPlaceWriteSlug } from '../../../../../pages/Home/lib/placeSlugReadKeys.js';
 
 const MrtDynamicLink = ({
     mrtQuery,
@@ -34,7 +35,7 @@ const MrtDynamicLink = ({
             aria-label={`${text} 검색`}
             onClick={() => {
                 trackPlaceBookingClick({
-                    placeSlug: location?.slug,
+                    placeSlug: canonicalPlaceWriteSlug(location) || location?.slug,
                     service: 'stay',
                     provider: 'mrt',
                     placement: PLACE_BOOKING_PLACEMENTS.place_planner,

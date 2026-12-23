@@ -4,6 +4,7 @@ import {
   TRAVEL_SPOT_PLACE_ID_ALIASES,
   TRAVEL_SPOT_PLACE_ID_BLOCKLIST,
 } from '../../scripts/data/travel-spot-place-id-aliases.mjs';
+import { canonicalPlaceSlug } from '../shared/place/resolveCanonicalPlace.js';
 
 function loadSearchKeysBySlug() {
   const bySlug = new Map();
@@ -585,6 +586,10 @@ export function getPlaceStableKey(location) {
 
   const merged = typeof location === 'object' ? mergeCanonicalTravelSpot(location) : location;
   let canonical = merged.canonical_slug ?? merged.slug;
+  if (canonical && typeof canonical === 'string' && !/^\d+$/.test(canonical.trim())) {
+    const ruled = canonicalPlaceSlug(merged);
+    if (ruled) canonical = ruled;
+  }
   if (canonical && /^\d+$/.test(String(canonical).trim())) {
     const spot = TRAVEL_SPOTS.find((s) => String(s.id) === String(canonical).trim());
     if (spot) canonical = spotSlug(spot);

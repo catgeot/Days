@@ -8,6 +8,8 @@ import { uiPlacePoiCollidesWithCatalogParam } from './explorePlaceSlugGuard.js';
 import { resolveCityAttractionHub } from './cityAttractionHubs.js';
 import { resolveUniqueKoreaScenicPlaceSlugForContentId } from './placeScenicGateway.js';
 import { isReloadSafePlaceSlug } from './uiPlaceReloadSafeSlug.js';
+import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
+import { canonicalPlaceSlug } from './resolveCanonicalPlace.js';
 
 /** slug·name_en용 — 한글/CJK만 있으면 false (레소토·에스와티니 라벨 등) */
 export function isUrlSafeEnglishLabel(value) {
@@ -17,17 +19,7 @@ export function isUrlSafeEnglishLabel(value) {
   return /[A-Za-z\u00C0-\u024F]/.test(s);
 }
 
-export const formatUrlName = (nameEn) => {
-  if (!nameEn) return '';
-  return nameEn
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[\s_]+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-};
+export const formatUrlName = (nameEn) => formatPlaceSlug(nameEn);
 
 /** uiPlace URL용 영문 라벨 — name_en → country_en → (영문일 때만) name */
 export function pickUrlSafeEnglishName(loc) {
@@ -145,8 +137,28 @@ function stabilizeUiPlaceUrlParam(loc, param) {
 /**
  * `/place/...` 라우팅용. SSOT slug(canonical) 우선 — 숫자 id(700)·지오코딩 보조지명(ruul) URL 통일.
  */
+function canonicalizeResolvedParam(loc, param) {
+  const raw = String(param ?? '').trim();
+  if (!raw || isEphemeralSlug(raw) || raw.startsWith('tour-')) return raw;
+  const ctx = {
+    country: loc?.country,
+    country_en: loc?.country_en,
+    lat: loc?.lat,
+    lng: loc?.lng,
+  };
+  if (/[\uAC00-\uD7A3]/.test(raw)) {
+    const fromHangul = canonicalPlaceSlug(raw, ctx);
+    if (fromHangul && fromHangul !== raw.toLowerCase() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fromHangul)) {
+      return fromHangul;
+    }
+    return raw;
+  }
+  const canon = canonicalPlaceSlug(loc && typeof loc === 'object' ? { ...loc, slug: raw } : raw, ctx);
+  return canon || raw;
+}
+
 export function getPlaceUrlParam(loc) {
-  const param = resolvePlaceUrlParam(loc);
+  const param = canonicalizeResolvedParam(loc, resolvePlaceUrlParam(loc));
   const merged = loc && typeof loc === 'object' ? mergeCanonicalTravelSpot(loc) : loc;
   return stabilizeUiPlaceUrlParam(merged, param);
 }

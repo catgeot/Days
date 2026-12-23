@@ -19,6 +19,7 @@ import { resolveExploreAliasPlaceFromSlug } from './koreaPlaceMatchDictionary.js
 import { resolveKoreaScenicCatalogPlacePinFromTourContentId } from './placeScenicGateway.js';
 import { resolveJoseonRoyalTombsCatalogSlugPin } from './joseonRoyalTombsSearch.js';
 import { isFreeSearchPlaceId } from './freeSearchYouTubeLink.js';
+import { resolveCanonicalPlace, gangwonCanonicalPin } from './resolveCanonicalPlace.js';
 
 function hasReusableSessionDesc(loc) {
   if (!loc || typeof loc !== 'object') return false;
@@ -203,8 +204,15 @@ export function reopenSavedPlaceLocation(loc) {
  */
 export function resolvePlaceTargetFromSlug(slug, options = {}) {
   const { savedTrips = [], category = 'paradise', selectedLocation = null } = options;
-  const normalized = String(slug ?? '').trim().toLowerCase();
-  if (!normalized) return null;
+  const rawNormalized = String(slug ?? '').trim().toLowerCase();
+  if (!rawNormalized) return null;
+
+  const canonical = resolveCanonicalPlace(slug);
+  const normalized = String(canonical?.slug || rawNormalized).trim().toLowerCase() || rawNormalized;
+
+  if (normalized === 'gangwon' || rawNormalized === 'gangwon') {
+    return overlaySessionCuration(gangwonCanonicalPin(), options);
+  }
 
   const tourMatch = normalized.match(/^tour-(\d{1,32})$/);
   if (tourMatch) {
@@ -290,10 +298,10 @@ export function resolvePlaceTargetFromSlug(slug, options = {}) {
     return selectedLocation;
   }
 
-  const cached = readCachedPlaceBySlug(normalized);
+  const cached = readCachedPlaceBySlug(normalized) || readCachedPlaceBySlug(rawNormalized);
   if (cached) return overlaySessionCuration(cached, options);
 
-  const lastCached = readLastCachedPlaceForSlug(normalized);
+  const lastCached = readLastCachedPlaceForSlug(normalized) || readLastCachedPlaceForSlug(rawNormalized);
   if (lastCached) return overlaySessionCuration(lastCached, options);
 
   const tripMatch = findSavedTripByPlaceSlug(savedTrips, normalized);

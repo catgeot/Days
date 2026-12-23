@@ -11,13 +11,63 @@ function mapReviewRows(data, user) {
   }));
 }
 
-export const usePlaceReviews = (placeSlug, user) => {
+const PLACE_REVIEW_SELECT = `
+          *,
+          user:profiles(
+            id,
+            display_name,
+            avatar_url
+          ),
+          likes:place_review_likes(user_id)
+        `;
+
+function placeReviewReadKeys(placeSlug, placeSlugReadKeys) {
+  return [...new Set(
+    [placeSlug, ...(placeSlugReadKeys || [])]
+      .map((value) => String(value ?? '').trim())
+      .filter(Boolean),
+  )];
+}
+
+function mergeReviewRows(primary, extra) {
+  const seen = new Set();
+  const out = [];
+  for (const row of [...(primary || []), ...(extra || [])]) {
+    const id = row?.id;
+    if (id != null) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+    }
+    out.push(row);
+  }
+  out.sort((a, b) => {
+    const byCreated = String(b?.created_at || '').localeCompare(String(a?.created_at || ''));
+    if (byCreated) return byCreated;
+    return String(a?.id || '').localeCompare(String(b?.id || ''));
+  });
+  return out;
+}
+
+function fetchPlaceReviewRows(slugs) {
+  const query = supabase
+    .from('place_reviews')
+    .select(PLACE_REVIEW_SELECT);
+  const filtered = slugs.length === 1
+    ? query.eq('place_slug', slugs[0])
+    : query.in('place_slug', slugs);
+  return filtered
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: true });
+}
+
+export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
   const [allReviews, setAllReviews] = useState([]);
   const [loadedSlug, setLoadedSlug] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('all'); // 'all' | 'mine'
   const lastStatsRef = useRef(null);
+  const readKeysKey = placeReviewReadKeys(placeSlug, placeSlugReadKeys).join('\u0001');
 
   const fetchReviews = useCallback(async () => {
     if (!placeSlug) {
@@ -30,24 +80,18 @@ export const usePlaceReviews = (placeSlug, user) => {
     setIsLoading(true);
     setError(null);
     try {
-      const { data, error: fetchError } = await supabase
-        .from('place_reviews')
-        .select(`
-          *,
-          user:profiles(
-            id,
-            display_name,
-            avatar_url
-          ),
-          likes:place_review_likes(user_id)
-        `)
-        .eq('place_slug', placeSlug)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: true });
-
+      const readKeys = readKeysKey ? readKeysKey.split('\u0001') : [placeSlug];
+      const { data, error: fetchError } = await fetchPlaceReviewRows([placeSlug]);
       if (fetchError) throw fetchError;
 
-      setAllReviews(mapReviewRows(data, user));
+      const extraKeys = readKeys.filter((key) => key !== placeSlug);
+      let extraRows = [];
+      if (extraKeys.length) {
+        const extra = await fetchPlaceReviewRows(extraKeys);
+        if (!extra.error) extraRows = extra.data || [];
+      }
+
+      setAllReviews(mapReviewRows(mergeReviewRows(data, extraRows), user));
       setLoadedSlug(placeSlug);
     } catch (err) {
       console.error('Error fetching place reviews:', err);
@@ -55,7 +99,7 @@ export const usePlaceReviews = (placeSlug, user) => {
     } finally {
       setIsLoading(false);
     }
-  }, [placeSlug, user]);
+  }, [placeSlug, user, readKeysKey]);
 
   useEffect(() => {
     setAllReviews([]);

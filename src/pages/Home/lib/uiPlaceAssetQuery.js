@@ -2,6 +2,7 @@ import { formatUrlName, isEphemeralSlug, isUrlSafeEnglishLabel } from './formatU
 import { inferPlaceMatchCategory, PLACE_MATCH_CATEGORY } from './placeMatchCategory.js';
 import { resolveLegacyMishealGalleryQuery } from './legacyMishealPlaceSlugs.js';
 import { resolveCityAttractionHub } from './cityAttractionHubs.js';
+import { applyCanonicalPlaceIdentity } from './resolveCanonicalPlace.js';
 
 const PLACEHOLDER_COUNTRY = new Set([
   'Explore',
@@ -165,15 +166,16 @@ export function ensureLatinPlaceSlug(place) {
     };
   }
   const latin = picked;
-  if (!latin) return place;
+  if (!latin) return applyCanonicalPlaceIdentity(place);
   const next = { ...place, name_en: latin };
   const slug = formatUrlName(latin);
-  if (!slug) return next;
+  if (!slug) return applyCanonicalPlaceIdentity(next);
   const current = String(place.slug || '').trim();
-  if (current && !isEphemeralSlug(current) && !/[\uAC00-\uD7A3]/.test(current)) {
-    return next;
-  }
-  return { ...next, slug };
+  const withSlug =
+    current && !isEphemeralSlug(current) && !/[\uAC00-\uD7A3]/.test(current)
+      ? next
+      : { ...next, slug };
+  return applyCanonicalPlaceIdentity(withSlug);
 }
 
 export function mergeSearchBoxEnglishHits(koHits, enHits) {

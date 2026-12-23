@@ -9,6 +9,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { PenSquare, Star, MessageSquare, Image as ImageIcon, MoreVertical, Trash2, Edit, X, ChevronLeft, ChevronRight, Heart, Eye, BookOpen } from 'lucide-react';
 import { usePlaceReviews } from '../../../hooks/usePlaceReviews';
+import { buildPlaceSlugReadKeys, canonicalPlaceWriteSlug } from '../../../pages/Home/lib/placeSlugReadKeys.js';
 import { useRelatedBlogs } from '../hooks/useRelatedBlogs';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
 import ReviewEditorModal from '../modals/ReviewEditorModal';
@@ -631,10 +632,12 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
 
   // 좌표·검색 기반 장소는 id(search-/loc-)가 리뷰·URL의 단일 키. 지오코딩 slug가 유명 도시와 겹칠 수 있어 id 우선.
   const idStr = location?.id != null ? String(location.id) : '';
-  const placeSlug =
+  const placeSlug = canonicalPlaceWriteSlug(location) || (
     idStr.startsWith('search-') || idStr.startsWith('loc-')
       ? idStr
-      : (location.slug || idStr);
+      : (location.slug || idStr)
+  );
+  const placeSlugReadKeys = buildPlaceSlugReadKeys(location);
 
   const historyFocusId = readPlaceReviewFocusIdFromHistory(routeLocation.state, placeSlug)
     || readPlaceReviewFocusIdFromBrowser(placeSlug);
@@ -674,7 +677,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
     toggleLike,
     incrementView,
     refetch
-  } = usePlaceReviews(placeSlug, user);
+  } = usePlaceReviews(placeSlug, user, placeSlugReadKeys);
 
   useLayoutEffect(() => {
     if (!articleScrollHoldRef.current) return undefined;

@@ -9,6 +9,7 @@ import {
   isHiddenKoreaScenicSpotId,
   isScenicSpotHidden,
 } from './koreaScenicSpotVisibility.js';
+import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
 
 const normalizeKey = (s) =>
   String(s ?? '')
@@ -16,17 +17,7 @@ const normalizeKey = (s) =>
     .toLowerCase()
     .replace(/\s+/g, '');
 
-const toUrlSlug = (nameEn) => {
-  if (!nameEn) return '';
-  return String(nameEn)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[\s_]+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-};
+const toUrlSlug = (nameEn) => formatPlaceSlug(nameEn);
 
 const KOREA_COUNTRY_SET = new Set([
   '대한민국',

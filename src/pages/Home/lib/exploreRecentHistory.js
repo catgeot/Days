@@ -409,7 +409,11 @@ function resolveSearchResultSelectCore(spot) {
     return { type: 'home', spot: spotForOpen };
   }
   if (param && !(countyMismatch && isDomesticExploreUiPoiPinForRouting(pin))) {
-    return { type: 'place', spot: pin, param };
+    const spot =
+      String(pin.slug || '').trim().toLowerCase() === param
+        ? pin
+        : { ...pin, slug: param, canonical_slug: param };
+    return { type: 'place', spot, param };
   }
   if (rawParam && (pin.contentId || pin.source === 'tourapi')) {
     return { type: 'place', spot: pin, param: rawParam };

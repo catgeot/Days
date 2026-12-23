@@ -23,6 +23,8 @@ import {
   shouldOfferKoreaHomonymDisambiguation,
 } from '../lib/detectHomonymLocation.js';
 import { formatUrlName, pickUrlSafeEnglishName, isUrlSafeEnglishLabel, isEphemeralSlug, getPlaceUrlParam } from '../lib/formatUrlName';
+import { applyCanonicalPlaceIdentity } from '../lib/resolveCanonicalPlace.js';
+import { matchNearbyCatalogPlace } from '../lib/nearbyCatalogPlace.js';
 import {
   AI_FEATURE_LIMIT_MESSAGE,
   isGeminiFeatureLimitError,
@@ -387,7 +389,7 @@ export function useHomeHandlers({
           lng,
         });
 
-        const labelPin = finalizeUiPlacePin({
+        const labelPin = finalizeUiPlacePin(applyCanonicalPlaceIdentity({
           id: `label-${lat}-${lng}`,
           slug: fields.slug,
           lat,
@@ -405,7 +407,7 @@ export function useHomeHandlers({
           ...(addressFromLabelPoint?.stayAdmin
             ? { stayAdmin: addressFromLabelPoint.stayAdmin }
             : {}),
-        }, lat, lng);
+        }), lat, lng);
 
         addScoutPin(labelPin);
         setSelectedLocation(labelPin);
@@ -427,24 +429,32 @@ export function useHomeHandlers({
         const domesticKo =
           isDomesticKoreaLocation({ country: addressData?.country, lat, lng }) && name_ko;
         const cardName = domesticKo || display_name;
-        const slug = formatUrlName(name_en) || fallbackId;
+        const nearbyCatalog = matchNearbyCatalogPlace({
+          lat,
+          lng,
+          label: cardName,
+          nameKo: name_ko,
+          nameEn: name_en,
+        });
+        const slug = nearbyCatalog?.pin?.slug || formatUrlName(name_en) || fallbackId;
 
-        const realPin = finalizeUiPlacePin({
+        const realPin = finalizeUiPlacePin(applyCanonicalPlaceIdentity({
           id: !name_en ? fallbackId : Date.now(),
           slug,
           lat,
           lng,
-          name: cardName,
-          name_en: name_en,
-          name_ko: addressData?.name_ko || '',
+          name: nearbyCatalog?.pin?.name || cardName,
+          name_en: nearbyCatalog?.pin?.name_en || name_en,
+          name_ko: nearbyCatalog?.pin?.name_ko || addressData?.name_ko || '',
           type: 'temp-base',
           category: category,
-          country: addressData?.country || 'Explore',
-          country_en: addressData?.country_en || 'Explore',
-          display_name: display_name,
+          country: nearbyCatalog?.pin?.country || addressData?.country || 'Explore',
+          country_en: nearbyCatalog?.pin?.country_en || addressData?.country_en || 'Explore',
+          display_name: nearbyCatalog?.pin?.name || display_name,
           uiPlace: true,
+          ...(nearbyCatalog?.pin?.hubId ? { hubId: nearbyCatalog.pin.hubId, source: 'hub' } : {}),
           ...(addressData?.stayAdmin ? { stayAdmin: addressData.stayAdmin } : {}),
-        }, lat, lng);
+        }), lat, lng);
 
         addScoutPin(realPin);
         setSelectedLocation(realPin);
