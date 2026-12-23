@@ -19,7 +19,7 @@ export default function FestivalMooniInlineButton({ onClick, disabled = false, i
       data-festival-mooni-inline=""
       disabled={disabled}
       onClick={onClick}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-teal-700 active:bg-teal-800 disabled:opacity-50"
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-teal-700 active:bg-teal-800 disabled:opacity-50 min-[1280px]:h-11 min-[1280px]:w-auto min-[1280px]:shrink-0"
     >
       <img
         src={mooniChar}

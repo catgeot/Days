@@ -104,15 +104,35 @@ export function partitionFestivalHubSegments(
   return segments;
 }
 
-export function distributeFestivalHubMasonryColumns(entries, columnCount = 2) {
+export function distributeFestivalHubMasonryColumns(
+  entries,
+  columnCount = 2,
+  estimateHeight,
+) {
   const count = Math.max(1, Number(columnCount) || 2);
   const cols = Array.from({ length: count }, () => []);
   const list = entries || [];
+  if (typeof estimateHeight !== 'function') {
+    for (let i = 0; i < list.length; i += 1) {
+      cols[i % count].push(list[i]);
+    }
+    return cols.filter((col) => col.length > 0);
+  }
+  const heights = Array.from({ length: count }, () => 0);
   for (let i = 0; i < list.length; i += 1) {
-    cols[i % count].push(list[i]);
+    let best = 0;
+    for (let c = 1; c < count; c += 1) {
+      if (heights[c] < heights[best]) best = c;
+    }
+    cols[best].push(list[i]);
+    heights[best] += Math.max(0.1, Number(estimateHeight(list[i], i)) || 1);
   }
   return cols.filter((col) => col.length > 0);
 }
+
+/** PC hub cards — keep photo+title+date on the first screen. */
+export const FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS =
+  'lg:max-h-[15.5rem]';
 
 /**
  * At 4-col desktop, pair each wide card with up to two list cards in the remaining columns.

@@ -40,7 +40,7 @@ test('festival nearby empty copy has no TourAPI and uses traveler-friendly Korea
   assert.match(String(detail.nearCultureEmpty), /문화시설이 없어요/);
 });
 
-test('festival detail culture rows use NearbyRowThumb pin fallback', () => {
+test('festival detail culture rows use nearby photo cards', () => {
   const sheet = readFileSync(join(root, 'src/pages/Korea/FestivalDetailSheet.jsx'), 'utf8');
   assert.match(
     sheet,
@@ -50,7 +50,8 @@ test('festival detail culture rows use NearbyRowThumb pin fallback', () => {
     sheet.indexOf('data-festival-section="nearCulture"'),
     sheet.indexOf('data-festival-section="nearCourses"'),
   );
-  assert.match(cultureBlock, /<NearbyRowThumb spot=\{spot\} \/>/);
+  assert.match(cultureBlock, /FestivalNearbyCardsSection/);
+  assert.match(cultureBlock, /sectionId="nearCulture"/);
   assert.doesNotMatch(cultureBlock, /Building2/);
 });
 

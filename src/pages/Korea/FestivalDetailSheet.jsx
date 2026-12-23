@@ -46,7 +46,6 @@ import {
   fetchFestivalVideos,
   fetchFestivalVideosCacheOnly,
   FESTIVAL_VIDEOS_MAX,
-  FESTIVAL_VIDEOS_PAGE,
 } from '../../utils/fetchFestivalVideos';
 import { decodeHtmlEntities } from '../../utils/decodeHtmlEntities';
 import { fetchNearbyTourAttractions } from '../../utils/fetchNearbyTourAttractions';
@@ -222,7 +221,6 @@ import {
 import { formatFestivalEditionDateRange } from './festivalDateFilter.js';
 import { scrollFestivalOverviewToTop } from './festivalSheetOverviewScroll.js';
 import {
-  isHttpOnlyHomepage,
   markFestivalSheetExternalReturn,
 } from './lib/festivalHomepageProtocol.js';
 import { useFestivalSheetInteractionRestore } from './useFestivalSheetInteractionRestore.js';
@@ -841,7 +839,6 @@ export default function FestivalDetailSheet({
   const [videosKnownEmptyFromCache, setVideosKnownEmptyFromCache] = useState(false);
   const [videosUserEmptyOnTab, setVideosUserEmptyOnTab] = useState(false);
   const [videosInvokeFailed, setVideosInvokeFailed] = useState(false);
-  const [videosExpanded, setVideosExpanded] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [mooniOpen, setMooniOpen] = useState(false);
   const mooniWasOpenRef = useRef(false);
@@ -1210,7 +1207,9 @@ export default function FestivalDetailSheet({
     '';
   const showFestivalStayStrip = Boolean(festivalCross?.stay?.location);
   const scrollToFestivalLodgingSection = useCallback(() => {
-    const el = document.getElementById(FESTIVAL_LODGING_SECTION_ID);
+    const el =
+      document.getElementById(FESTIVAL_LODGING_SECTION_ID) ||
+      document.querySelector('[data-festival-stay-tour-anchor]');
     if (!el) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -1431,7 +1430,6 @@ export default function FestivalDetailSheet({
       setVideosKnownEmptyFromCache(false);
       setVideosUserEmptyOnTab(false);
       setVideosInvokeFailed(false);
-      setVideosExpanded(false);
       setNearbySpots([]);
       setNearbyStatus('idle');
       setNearbyFood([]);
@@ -1464,7 +1462,6 @@ export default function FestivalDetailSheet({
     setVideosKnownEmptyFromCache(false);
     setVideosUserEmptyOnTab(false);
     setVideosInvokeFailed(false);
-    setVideosExpanded(false);
     setSelectedNearby(null);
     setSelectedScenic(null);
     setSelectedCourse(null);
@@ -2469,7 +2466,6 @@ export default function FestivalDetailSheet({
       const result = await fetchFestivalVideosCacheOnly({ contentId: id });
       if (cancelled) return;
       setVideosCacheCheckedFor(id);
-      setVideosExpanded(false);
       if (result.cacheMiss) {
         setVideos([]);
         setVideosKnownEmptyFromCache(false);
@@ -2509,7 +2505,6 @@ export default function FestivalDetailSheet({
       if (cancelled) return;
       setVideosFullFetchFor(id);
       setVideosLoading(false);
-      setVideosExpanded(false);
       setVideosLoadSettled(true);
       if (!result.ok) {
         setVideos([]);
@@ -2742,13 +2737,7 @@ export default function FestivalDetailSheet({
     });
   };
 
-  const visibleVideos = videosExpanded
-    ? videos
-    : videos.slice(0, FESTIVAL_VIDEOS_PAGE);
-  const canLoadMoreVideos =
-    !videosLoading &&
-    !videosExpanded &&
-    videos.length > FESTIVAL_VIDEOS_PAGE;
+  const visibleVideos = videos.slice(0, FESTIVAL_VIDEOS_MAX);
 
   const showViewportClose =
     !lightboxOpen &&
@@ -2963,28 +2952,20 @@ export default function FestivalDetailSheet({
             placeText={summaryFields.placeText}
             homepage={homepage}
             hideOfficialHomepage={hideOfficialHomepage}
-            officialLabel={
-              isHttpOnlyHomepage(homepage)
-                ? t('korea.festival.detail.officialSiteHttp')
-                : t('korea.festival.detail.officialSite')
-            }
-            officialHttpNotice={
-              isHttpOnlyHomepage(homepage)
-                ? t('korea.festival.detail.officialSiteHttpNotice')
-                : null
-            }
+            officialLabel={t('korea.festival.detail.officialSite')}
+            officialHttpNotice={null}
             onOfficialHomeClick={() => {
               if (item?.contentId) {
                 markFestivalSheetExternalReturn(String(item.contentId));
               }
             }}
             lodgingJumpLabel={
-              !festivalEnded && showFestivalStayStrip
+              !festivalEnded && (showFestivalStayStrip || showFestivalTnaStrip)
                 ? t('korea.festival.detail.lodgingJump')
                 : undefined
             }
             onLodgingJump={
-              !festivalEnded && showFestivalStayStrip
+              !festivalEnded && (showFestivalStayStrip || showFestivalTnaStrip)
                 ? scrollToFestivalLodgingSection
                 : undefined
             }
@@ -3272,7 +3253,7 @@ export default function FestivalDetailSheet({
               ) : null}
 
               {!festivalEnded && showFestivalTnaStrip ? (
-                <div className="pt-1" data-festival-section="packages">
+                <div className="pt-1" data-festival-section="packages" data-festival-stay-tour-anchor="">
                   <FestivalTnaStrip
                     item={item}
                     festivalCross={festivalCross}
@@ -3285,7 +3266,7 @@ export default function FestivalDetailSheet({
 
               {!festivalEnded &&
               ((!showFestivalTnaStrip && festivalTnaHref) || festivalCross?.packageCta?.url) && (
-                <div className="space-y-3 pt-1" data-festival-section="packages">
+                <div className="space-y-3 pt-1" data-festival-section="packages" data-festival-stay-tour-anchor="">
                   {!showFestivalTnaStrip && festivalTnaHref ? (
                     <div className="space-y-2">
                       <p className="text-[11px] font-bold tracking-widest text-stone-400 uppercase">
@@ -3659,9 +3640,11 @@ export default function FestivalDetailSheet({
 
               {shouldShowFestivalNearbyListSection(nearbyLeportsStatus, nearbyLeports.length) && (
                   <div className="space-y-2 pt-1" data-festival-section="nearLeports">
+                    {nearbyLeports.length === 0 ? (
                     <p className="text-[11px] font-bold tracking-widest text-stone-400 uppercase">
                       {t('korea.festival.detail.nearLeports')}
                     </p>
+                    ) : null}
                     {nearbyLeportsStatus === 'error' &&
                       nearbyLeports.length === 0 && (
                         <p className="text-xs text-stone-500">
@@ -3669,53 +3652,39 @@ export default function FestivalDetailSheet({
                         </p>
                       )}
                     {nearbyLeports.length > 0 && (
-                      <ul
-                        className="space-y-2"
-                        aria-label={t('korea.festival.detail.nearLeportsAria')}
-                      >
-                        {nearbyLeports.map((spot) => {
+                      <FestivalNearbyCardsSection
+                        sectionId="nearLeports"
+                        title={t('korea.festival.detail.nearLeports')}
+                        ariaLabel={t('korea.festival.detail.nearLeportsAria')}
+                        variant="sights"
+                        items={nearbyLeports}
+                        spotHasPhoto={(spot) =>
+                          Boolean(String(spot?.firstImage || spot?.imageUrl || '').trim())
+                        }
+                        onSpotActivate={(spot) => setSelectedNearby(spot)}
+                        renderSpotMeta={(spot) => {
                           const thumb = toHttps(spot.firstImage);
-                          const dist = formatDistKm(spot.distKm);
                           const place = nearbyPlaceLabel(spot);
-                          return (
-                            <li key={`leports-${spot.contentId || spot.id}`}>
-                              <button
-                                type="button"
-                                onClick={() => setSelectedNearby(spot)}
-                                className="flex w-full gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-2.5 text-left hover:bg-amber-50 hover:border-amber-300 transition-colors"
-                              >
-                                <FestivalPhotoFrame
-                                  src={thumb}
-                                  alt=""
-                                  className="h-14 w-14 shrink-0 rounded-xl object-cover bg-stone-200"
-                                  fallback={
-                                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                                      <FestivalDetailPhotoFallback size="sm" />
-                                    </div>
-                                  }
-                                />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-bold text-stone-800 leading-snug line-clamp-2 break-keep">
-                                    {spot.name}
-                                  </span>
-                                  <span className="mt-0.5 block text-[11px] text-stone-500 tabular-nums break-keep">
-                                    {[place, dist].filter(Boolean).join(' · ')}
-                                  </span>
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                          return {
+                            title: String(spot.name || ''),
+                            subtitleLines: place ? [place] : [],
+                            thumbUrls: thumb ? [thumb] : [],
+                            imagePending: false,
+                            clickable: true,
+                          };
+                        }}
+                      />
                     )}
                   </div>
                 )}
 
               {shouldShowFestivalNearbyListSection(nearbyCultureStatus, nearbyCulture.length) && (
                   <div className="space-y-2 pt-1" data-festival-section="nearCulture">
+                    {nearbyCulture.length === 0 ? (
                     <p className="text-[11px] font-bold tracking-widest text-stone-400 uppercase">
                       {t('korea.festival.detail.nearCulture')}
                     </p>
+                    ) : null}
                     {nearbyCultureStatus === 'error' &&
                       nearbyCulture.length === 0 && (
                         <p className="text-xs text-stone-500">
@@ -3723,34 +3692,28 @@ export default function FestivalDetailSheet({
                         </p>
                       )}
                     {nearbyCulture.length > 0 && (
-                      <ul
-                        className="space-y-2"
-                        aria-label={t('korea.festival.detail.nearCultureAria')}
-                      >
-                        {nearbyCulture.map((spot) => {
-                          const dist = formatDistKm(spot.distKm);
+                      <FestivalNearbyCardsSection
+                        sectionId="nearCulture"
+                        title={t('korea.festival.detail.nearCulture')}
+                        ariaLabel={t('korea.festival.detail.nearCultureAria')}
+                        variant="sights"
+                        items={nearbyCulture}
+                        spotHasPhoto={(spot) =>
+                          Boolean(String(spot?.firstImage || spot?.imageUrl || '').trim())
+                        }
+                        onSpotActivate={(spot) => setSelectedNearby(spot)}
+                        renderSpotMeta={(spot) => {
+                          const thumb = toHttps(spot.firstImage || spot.imageUrl);
                           const place = nearbyPlaceLabel(spot);
-                          return (
-                            <li key={`culture-${spot.contentId || spot.id}`}>
-                              <button
-                                type="button"
-                                onClick={() => setSelectedNearby(spot)}
-                                className="flex w-full gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-2.5 text-left hover:bg-amber-50 hover:border-amber-300 transition-colors"
-                              >
-                                <NearbyRowThumb spot={spot} />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-bold text-stone-800 leading-snug line-clamp-2 break-keep">
-                                    {spot.name}
-                                  </span>
-                                  <span className="mt-0.5 block text-[11px] text-stone-500 tabular-nums break-keep">
-                                    {[place, dist].filter(Boolean).join(' · ')}
-                                  </span>
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                          return {
+                            title: String(spot.name || ''),
+                            subtitleLines: place ? [place] : [],
+                            thumbUrls: thumb ? [thumb] : nearbyCardThumbUrls(spot),
+                            imagePending: false,
+                            clickable: true,
+                          };
+                        }}
+                      />
                     )}
                   </div>
                 )}
@@ -3928,7 +3891,10 @@ export default function FestivalDetailSheet({
                   )}
                 {!videosLoading && videos.length > 0 && (
                   <>
-                    <ul className="space-y-2">
+                    <ul
+                      className="grid grid-cols-1 gap-2 min-[1280px]:grid-cols-2"
+                      data-festival-video-grid=""
+                    >
                       {visibleVideos.map((video) => {
                         const id = String(video?.id || '').trim();
                         if (!id) return null;
@@ -3940,13 +3906,13 @@ export default function FestivalDetailSheet({
                               href={href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-2.5 hover:bg-amber-50 hover:border-amber-300 transition-colors"
+                              className="flex gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-2.5 hover:bg-amber-50 hover:border-amber-300 transition-colors min-[1280px]:flex-col"
                             >
                               <FestivalPhotoFrame
                                 src={thumb}
                                 alt=""
-                                className="h-16 w-28 shrink-0 rounded-xl object-cover bg-stone-200"
-                                fallback={<div className="h-16 w-28 shrink-0 rounded-xl bg-stone-200" />}
+                                className="h-16 w-28 shrink-0 rounded-xl object-cover bg-stone-200 min-[1280px]:h-auto min-[1280px]:w-full min-[1280px]:aspect-video"
+                                fallback={<div className="h-16 w-28 shrink-0 rounded-xl bg-stone-200 min-[1280px]:h-auto min-[1280px]:w-full min-[1280px]:aspect-video" />}
                               />
                               <span className="min-w-0 flex-1 text-sm font-bold text-stone-800 leading-snug line-clamp-3 break-keep">
                                 {decodeHtmlEntities(video.title || '') ||
@@ -3957,15 +3923,15 @@ export default function FestivalDetailSheet({
                         );
                       })}
                     </ul>
-                    {canLoadMoreVideos && (
-                      <button
-                        type="button"
-                        onClick={() => setVideosExpanded(true)}
-                        className="w-full py-2.5 rounded-2xl text-sm font-bold border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100"
-                      >
-                        {t('korea.festival.detail.videosMore')}
-                      </button>
-                    )}
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(String(displayTitle || item?.title || '').trim())}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-festival-videos-youtube-more=""
+                      className="flex w-full items-center justify-center py-2.5 rounded-2xl text-sm font-bold border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100"
+                    >
+                      {t('korea.festival.detail.videosMore')}
+                    </a>
                   </>
                 )}
               </div>

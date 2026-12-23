@@ -1067,6 +1067,19 @@ function useFestivalHubMasonryColumnCount() {
   return columnCount;
 }
 
+function estimateFestivalHubMasonryHeight(photoSizesByKey, item, index) {
+  const key = festivalCardDedupeKey(item) || festivalKey(item);
+  const size = key ? photoSizesByKey.get(key) : null;
+  const layout = festivalHubPhotoLayout(size?.width, size?.height, {
+    inColumn: true,
+    slotIndex: index,
+  });
+  const raw = String(layout.aspectRatio || '4 / 5');
+  const parts = raw.split('/').map((part) => Number(String(part).trim()));
+  const ratio = parts[0] > 0 && parts[1] > 0 ? parts[0] / parts[1] : 0.8;
+  return 1 / Math.max(0.45, ratio) + 0.35;
+}
+
 function FestivalEntries({
   useGrid,
   items,
@@ -1079,9 +1092,11 @@ function FestivalEntries({
   areaCode,
   cityName,
   thumbListEpoch = '',
+  compactSplit = false,
 }) {
   const uniqueItems = dedupeFestivalItems(items).filter(hasFestivalCardContent);
-  const columnCount = useFestivalHubMasonryColumnCount();
+  const viewportColumnCount = useFestivalHubMasonryColumnCount();
+  const columnCount = compactSplit ? 1 : viewportColumnCount;
   const [photoSizesByKey, setPhotoSizesByKey] = useState(() => new Map());
   useEffect(() => {
     setPhotoSizesByKey(new Map());
@@ -1138,6 +1153,7 @@ function FestivalEntries({
           onToggleFavorite={onToggleFavorite}
           initialPhotoSize={photoSizesByKey.get(dedupeKey) ?? null}
           onPhotoSize={handlePhotoSize}
+          compactSplit={compactSplit}
           inColumn={Boolean(layoutOpts.inColumn)}
           slotIndex={layoutOpts.slotIndex ?? index}
           onSelect={onSelect}
@@ -1147,6 +1163,19 @@ function FestivalEntries({
         />
       );
     };
+    if (compactSplit) {
+      return (
+        <div
+          className="flex w-full flex-col"
+          data-festival-grid=""
+          data-festival-map-split-list=""
+        >
+          {uniqueItems.map((item, index) =>
+            renderGridCard(item, index, { inColumn: false, slotIndex: index }),
+          )}
+        </div>
+      );
+    }
     const renderPlan = planFestivalHubGridRender(segments, columnCount);
     return (
       <div className="w-full" data-festival-grid="">
@@ -1224,6 +1253,8 @@ function FestivalEntries({
           const cols = distributeFestivalHubMasonryColumns(
             seg.entries,
             columnCount,
+            ({ item, index }) =>
+              estimateFestivalHubMasonryHeight(photoSizesByKey, item, index),
           );
           return (
             <div
@@ -4017,7 +4048,7 @@ export default function KoreaFestivalHub() {
             <div
               className={`flex ${
                 mapSplitActive
-                  ? 'min-h-0 flex-1 flex-col lg:flex-row'
+                  ? 'min-h-0 flex-1 flex-col lg:flex-row-reverse'
                   : mapOpen
                     ? 'min-h-0 flex-1 flex-col'
                     : 'flex-col md:min-h-0 md:flex-1'
@@ -4033,7 +4064,7 @@ export default function KoreaFestivalHub() {
                   useFestivalGrid ? 'px-2.5 pt-1' : 'px-3 pt-3'
                 } ${
                   mapSplitActive
-                    ? 'hidden lg:block lg:custom-scrollbar lg:min-h-0 lg:w-[min(26rem,38%)] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-stone-200'
+                    ? 'hidden lg:block lg:custom-scrollbar lg:min-h-0 lg:w-[min(26rem,38%)] lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-stone-200'
                     : mapOpen
                       ? 'hidden'
                       : 'md:custom-scrollbar md:min-h-0 md:flex-1 md:overflow-y-auto'
@@ -4069,6 +4100,7 @@ export default function KoreaFestivalHub() {
                         areaCode={areaCode}
                         cityName={cityName}
                         thumbListEpoch={listFilterScrollKey}
+                        compactSplit={mapSplitActive}
                       />
                     </div>
                   ))
@@ -4143,6 +4175,7 @@ export default function KoreaFestivalHub() {
                         areaCode={areaCode}
                         cityName={cityName}
                         thumbListEpoch={listFilterScrollKey}
+                        compactSplit={mapSplitActive}
                       />
                     </div>
                   ) : null}
@@ -4168,6 +4201,7 @@ export default function KoreaFestivalHub() {
                       areaCode={areaCode}
                       cityName={cityName}
                       thumbListEpoch={listFilterScrollKey}
+                      compactSplit={mapSplitActive}
                     />
                   ) : (
                     <>
@@ -4238,7 +4272,10 @@ export default function KoreaFestivalHub() {
               )}
               </div>
               {mapSplitActive && (
-                <div className="relative min-h-0 flex-1 overflow-hidden bg-[#1b1410]">
+                <div
+                  className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-[#1b1410] lg:min-h-[20rem]"
+                  data-festival-map-pane=""
+                >
                   <KoreaFestivalMap
                     className="absolute inset-0 h-full w-full"
                     items={mapItems}

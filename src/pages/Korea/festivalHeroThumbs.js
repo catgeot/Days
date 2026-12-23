@@ -249,7 +249,7 @@ export function FestivalHeroThumbStrip({
                   onOpen?.(index);
                 },
                 className: [
-                  'relative h-14 w-14 md:h-16 md:w-16 shrink-0 overflow-hidden rounded-xl border bg-stone-200 transition-colors',
+                  'relative h-14 w-14 md:h-16 md:w-16 min-[1280px]:h-32 min-[1280px]:w-32 shrink-0 overflow-hidden rounded-xl border bg-stone-200 transition-colors',
                   selected
                     ? 'border-amber-500 ring-2 ring-amber-200'
                     : 'border-stone-200 opacity-85 hover:opacity-100',

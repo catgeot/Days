@@ -304,6 +304,7 @@ export default function KoreaFestivalMap({
 }) {
   const { t } = useTranslation();
   const mapRef = useRef(null);
+  const mapRootRef = useRef(null);
   const viewStackRef = useRef([]);
   const focusViewRef = useRef(focusView);
   focusViewRef.current = focusView;
@@ -354,16 +355,30 @@ export default function KoreaFestivalMap({
   }, [historyKey]);
 
   useEffect(() => {
-    const map = resolveMapInstance(mapRef.current);
-    if (!map || typeof map.resize !== 'function') return;
-    const id = window.requestAnimationFrame(() => {
+    const resizeMap = () => {
+      const map = resolveMapInstance(mapRef.current);
+      if (!map || typeof map.resize !== 'function') return;
       try {
         map.resize();
       } catch {
         /* ignore */
       }
-    });
-    return () => window.cancelAnimationFrame(id);
+    };
+    const id = window.requestAnimationFrame(resizeMap);
+    const t1 = window.setTimeout(resizeMap, 80);
+    const t2 = window.setTimeout(resizeMap, 280);
+    const root = mapRootRef.current;
+    const observer =
+      root && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => resizeMap())
+        : null;
+    if (observer && root) observer.observe(root);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      observer?.disconnect();
+    };
   }, [layoutKey, fullscreen]);
 
   const popCameraBack = () => {
@@ -407,6 +422,11 @@ export default function KoreaFestivalMap({
   const handleMapLoad = (e) => {
     const map = e?.target;
     applyMapPlaceLabels(map, locale);
+    try {
+      map?.resize?.();
+    } catch {
+      /* ignore */
+    }
     const focus = focusViewRef.current;
     if (isValidFocusView(focus)) {
       applyFocusCamera(map, focus, { pushHistory: false });
@@ -491,7 +511,11 @@ export default function KoreaFestivalMap({
   }
 
   return (
-    <div className={`relative h-full w-full overflow-hidden ${className}`}>
+    <div
+      ref={mapRootRef}
+      className={`relative h-full w-full overflow-hidden ${className}`}
+      data-festival-map-root=""
+    >
       <Map
         ref={mapRef}
         mapboxAccessToken={MAPBOX_TOKEN}

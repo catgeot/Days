@@ -110,6 +110,18 @@ test('partitionFestivalHubSegments and distributeFestivalHubMasonryColumns avoid
       ['w2', 'p4'],
     ],
   );
+  const balanced = distributeFestivalHubMasonryColumns(
+    segs[1].entries,
+    2,
+    (entry) => (entry.item.id === 'p1' ? 3 : 1),
+  );
+  assert.deepEqual(
+    balanced.map((col) => col.map((e) => e.item.id)),
+    [
+      ['p1'],
+      ['w2', 'p3', 'p4'],
+    ],
+  );
 });
 
 test('festival hub masonry — layout follows each photo, enlarges column landscape cards with staggered ratios', () => {
