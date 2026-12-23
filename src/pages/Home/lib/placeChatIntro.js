@@ -37,6 +37,7 @@ import { notifyPlaceChatIntroSaved } from './hydratePlaceGalleryOverview.js';
 import { settlementIntroUsesParentCityKeyOnly } from './settlementIntroParentOnly.js';
 import { shouldAutoGeneratePlaceChatIntro } from '../../../shared/place/placeChatIntroEligibility.js';
 import { resolveCanonicalPlaceName } from '../../../data/placeNameAliases.js';
+import { gatePlaceChatIntroWriteKey } from '../../../shared/place/placeWriteGate.js';
 import {
   PLACE_CHAT_INTRO_GUARD_MAX_ATTEMPTS,
   assessPlaceChatIntroSummary,
@@ -461,6 +462,7 @@ export async function persistPlaceChatIntroSummary(destinationDisplayName, summa
   const text = sanitizeGeminiUserText(String(summary ?? '').trim());
   if (!isValidIntroDestination(destinationKey) || !text) return;
   if (!isPlaceChatIntroKeyAccepted(storageKey) || !isPlaceChatIntroSummaryAccepted(text)) return;
+  if (!gatePlaceChatIntroWriteKey(storageKey).ok) return;
 
   const { data, error } = await supabase.rpc('save_place_chat_intro', {
     p_destination_key: storageKey,

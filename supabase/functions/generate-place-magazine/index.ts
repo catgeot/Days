@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { GEMINI_WRITE_FALLBACK, GEMINI_WRITE_TRY_ORDER } from "../_shared/geminiModels.ts";
 import { thinkingConfigForBodyText } from "../_shared/gemini/thinkingConfig.js";
 import { resolveCanonicalPlaceId } from "../_shared/resolveCanonicalPlaceId.ts";
+import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import { parseGeminiJsonText } from "../_shared/parseGeminiJson.ts";
 import {
   buildMagazineJsonStabilityAppendix,
@@ -211,13 +212,24 @@ serve(async (req) => {
       locationName,
       canonicalPlaceId,
     });
-    const storageId = magazineStorageId(String(canonicalId), locale === "en" ? "en" : "ko");
-    requestedPlaceId = storageId;
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
+
+    const writeGate = await gateCanonicalPlaceWriteKeyWithAlias(
+      supabaseAdmin,
+      slug || canonicalId,
+    );
+    if (!writeGate.ok) {
+      return new Response(
+        JSON.stringify({ success: false, error: "irregular place_id" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 },
+      );
+    }
+    const storageId = magazineStorageId(String(writeGate.slug), locale === "en" ? "en" : "ko");
+    requestedPlaceId = storageId;
 
     const { data: existingData } = await supabaseAdmin
       .from("place_wiki")

@@ -17,6 +17,7 @@ import {
 import LogbookStoryEditor from './components/LogbookStoryEditor';
 import { canonicalPlaceWriteSlug } from '../Home/lib/placeSlugReadKeys.js';
 import { resolveCanonicalPlace } from '../Home/lib/resolveCanonicalPlace.js';
+import { gateCanonicalPlaceWriteKeyWithAlias } from '../../shared/place/placeWriteGateLookup.js';
 
 const Write = () => {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ const Write = () => {
   const [dek, setDek] = useState('');
   const [content, setContent] = useState('');
   const [mapLocation, setMapLocation] = useState('');
+  const [existingPlaceSlug, setExistingPlaceSlug] = useState('');
   const [uploading, setUploading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
@@ -82,6 +84,7 @@ const Write = () => {
           setDek(data.dek || '');
           setContent(data.content);
           setMapLocation(data.location);
+          setExistingPlaceSlug(String(data.place_slug ?? '').trim());
           setDate(data.date);
           setExistingImages(data.images || []);
         } else {
@@ -174,7 +177,13 @@ const Write = () => {
         dek: trimmedDek || null,
         content,
         location: locationLabel,
-        place_slug: canonicalPlaceWriteSlug(canonical?.slug ? canonical : locationLabel) || null,
+        place_slug: await (async () => {
+          const raw = canonicalPlaceWriteSlug(canonical?.slug ? canonical : locationLabel) || '';
+          const gated = raw ? await gateCanonicalPlaceWriteKeyWithAlias(supabase, raw) : { ok: false };
+          if (gated.ok) return gated.slug;
+          if (isEditMode && existingPlaceSlug) return existingPlaceSlug;
+          return null;
+        })(),
         date,
         images: finalImageUrls,
         weather: t('logbook.common.weatherSunny'),
