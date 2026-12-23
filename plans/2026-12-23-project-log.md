@@ -9,6 +9,13 @@
 - 코드 `96d246268` · merge `e0f71b811` · PR [#1149](https://github.com/catgeot/Days/pull/1149). `test:health` 2474 pass · E2E 3 pass · lint · build PASS.
 - 다음: `/place/eiffel-tower`에서 나침반 후 닫기, 채팅 링크 상세 닫기, intro 문구를 사람이 확인.
 
+## T-74 PC 축제·명소 카드·모달 #1
+
+- PC `/korea` 목록은 4열 masonry와 카드 높이 상한을 두고, 지도 보기는 왼쪽 지도를 다시 그리며 오른쪽 카드를 줄였다.
+- 축제 상세는 히어로 흐림 배경, 2배 썸네일, 한 줄 액션 버튼, 주변 맛집·레포츠·문화 카드, 영상 2열·최대 10개를 맞췄다. 명소 모달은 사진 높이를 제한하고 맨 위로·닫기 버튼을 고시인성으로 통일했다.
+- 코드 `21c33fcc9` · `cursor/korea-pc-cards-modals-75d1` · PR [#1155](https://github.com/catgeot/Days/pull/1155). `test:health` 2491 pass · lint · build PASS.
+- 다음: 사람이 Preview `/korea`, `/korea?festival=507599`, `/korea/theme/scenic?hub=jongno&spot=cha-1351100670000`를 확인한다. 병합은 그 뒤에 한다.
+
 ## T-73 Phase 2-1, 캐노니컬 슬러그
 
 - `resolveCanonicalPlace()` SSOT. 춘천·강원·제주는 대표 슬러그, 서귀포는 `seogwipo`. 북한 `kangwon`(약 39.17, 127.43)은 국가·좌표 가드로 비병합.
