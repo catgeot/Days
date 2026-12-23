@@ -18,7 +18,7 @@
 
 | | |
 |--|--|
-| **상태** | **코드 PR** · `96d246268` · PR [#1149](https://github.com/catgeot/Days/pull/1149) · 병합 전 |
+| **상태** | **main 병합** · `e0f71b811` · PR [#1149](https://github.com/catgeot/Days/pull/1149) · 사람 Preview 확인 남음 |
 | **브랜치** | `cursor/mooni-close-intro-eac0` |
 | **일지** | [`2026-12-23-project-log.md`](./2026-12-23-project-log.md) |
 | **Preview** | git `https://days-git-cursor-mooni-close-intro-eac0-catgeots-projects.vercel.app/place/eiffel-tower` |
