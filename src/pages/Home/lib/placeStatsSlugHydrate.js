@@ -5,10 +5,16 @@ import { supabase } from '../../../shared/api/supabase.js';
 import { visitedRowToSearchSpot } from './visitedPlaceSearch.js';
 
 const HANGUL_PLACE_SLUG_RE = /[\uAC00-\uD7A3]/;
+const LATIN_PLACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isHangulPlaceStatsSlug(slug) {
   const raw = String(slug ?? '').trim();
   return Boolean(raw) && HANGUL_PLACE_SLUG_RE.test(raw);
+}
+
+export function isLatinPlaceStatsSlug(slug) {
+  const raw = String(slug ?? '').trim().toLowerCase();
+  return Boolean(raw) && LATIN_PLACE_SLUG_RE.test(raw);
 }
 
 function postgrestQuoted(value) {
@@ -70,7 +76,7 @@ export async function fetchUiPlacePinFromPlaceStatsSlug(slug) {
  */
 export async function fetchUiPlacePinFromPlaceStatsSlugForPlaceRoute(slug) {
   const raw = String(slug ?? '').trim();
-  if (!raw || !isHangulPlaceStatsSlug(raw)) return { status: 'empty' };
+  if (!raw || (!isHangulPlaceStatsSlug(raw) && !isLatinPlaceStatsSlug(raw))) return { status: 'empty' };
 
   const quoted = postgrestQuoted(raw);
   try {
@@ -114,6 +120,31 @@ export async function fetchUiPlacePinFromPlaceStatsSlugForPlaceRoute(slug) {
             place_id: placeId,
           },
         };
+      }
+    }
+
+    if (isLatinPlaceStatsSlug(raw)) {
+      const { data: byEnRows, error: enError } = await supabase
+        .from('place_stats')
+        .select('place_id, name_ko, name_en, lat, lng, image_url')
+        .eq('name_en', raw)
+        .limit(1);
+      if (enError) return { status: 'error', error: enError };
+      const byEn = Array.isArray(byEnRows) ? byEnRows[0] : null;
+      if (byEn) {
+        const placeId = String(byEn.place_id || raw).trim();
+        const spot = visitedRowToSearchSpot(byEn);
+        if (spot) {
+          return {
+            status: 'ok',
+            pin: {
+              ...spot,
+              slug: placeId,
+              canonical_slug: placeId,
+              place_id: placeId,
+            },
+          };
+        }
       }
     }
     return { status: 'empty' };

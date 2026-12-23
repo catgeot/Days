@@ -23,6 +23,7 @@ function slugForMissingCheck(slug) {
 
 export function isPublishedPlaceSlug(slug) {
   const normalized = normalizeSlug(slug);
+  if (normalized === 'gangwon') return true;
   return Boolean(normalized) && PUBLISHED.has(normalized);
 }
 

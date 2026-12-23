@@ -9,6 +9,7 @@ import { inferPlaceMatchCategory } from './placeMatchCategory.js';
 import { hubNameMatchesPrefixQuery } from './koreaPoiTypeQuery.js';
 import { isHiddenHubScenicAttraction } from './koreaScenicSpotVisibility.js';
 import { hubAttractionOverview } from '../../../data/hubAttractionOverviews.js';
+import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
 
 const KIND_LABELS = {
   beach: '해변',
@@ -41,17 +42,7 @@ const normalizeKey = (s) =>
     .replace(/\s+/g, '');
 
 /** getPlaceUrlParam / formatUrlName과 동일 kebab — travelSpots 의존 없이 로컬 유지 */
-const toUrlSlug = (nameEn) => {
-  if (!nameEn) return '';
-  return String(nameEn)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[\s_]+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-};
+const toUrlSlug = (nameEn) => formatPlaceSlug(nameEn);
 
 /** /place/:slug 용 — kebab(URL) + compact(레거시 normalizeKey) 모두 수용 */
 export function placeSlugVariants(...names) {

@@ -1,5 +1,5 @@
 import { resolvePlaceTargetFromSlug } from './placeRouteHydrate.js';
-import { isHangulPlaceStatsSlug } from './placeStatsSlugHydrate.js';
+import { isHangulPlaceStatsSlug, isLatinPlaceStatsSlug } from './placeStatsSlugHydrate.js';
 
 const TOUR_SLUG_RE = /^tour-(\d{1,32})$/;
 const COORD_SLUG_PREFIX_RE = /^(city|loc|search|label)-/;
@@ -11,6 +11,7 @@ export function isAsyncPlaceSlugHydration(slug, options = {}) {
   if (!normalized) return false;
   if (TOUR_SLUG_RE.test(normalized)) return true;
   if (isHangulPlaceStatsSlug(normalized)) return true;
+  if (isLatinPlaceStatsSlug(normalized)) return true;
   return false;
 }
 

@@ -8,23 +8,19 @@ import {
   buildSpotLookup,
   resolveTravelSpotFromPlaceId,
 } from '../../../utils/travelSpotResolve.js';
+import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
+import {
+  canonicalPlaceSlug,
+  isLatinCanonicalPlaceSlug,
+} from '../../../shared/place/resolveCanonicalPlace.js';
+import { resolveCanonicalPlace } from './resolveCanonicalPlace.js';
 
 const TOUR_SLUG_RE = /^tour-\d{1,32}$/;
 const COORD_SLUG_PREFIX_RE = /^(?:city|loc|search|label)-/;
 const COORD_SLUG_TAIL_RE = /-(-?\d+\.?\d*)-(-?\d+\.?\d*)$/;
 const HANGUL_RE = /[\uAC00-\uD7A3]/;
 
-const toUrlSlug = (nameEn) => {
-  if (!nameEn) return '';
-  return String(nameEn)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[\s_]+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-};
+const toUrlSlug = (nameEn) => formatPlaceSlug(nameEn);
 
 function decodeSlug(slug) {
   try {
@@ -49,26 +45,42 @@ export function isReloadSafePlaceSlug(slug) {
     return true;
   }
 
+  const canon = canonicalPlaceSlug(normalized) || normalized;
+  if (resolveCanonicalPlace(canon)?.slug === 'gangwon' && canon === 'gangwon') return true;
+
   const exactSpot = TRAVEL_SPOTS.find(
     (s) =>
+      s.slug === canon ||
       s.slug === normalized ||
       String(s.id) === decoded ||
+      toUrlSlug(s.name_en || s.name) === canon ||
       toUrlSlug(s.name_en || s.name) === normalized,
   );
   if (exactSpot) return true;
-  if (resolveHubPlaceFromSlug(normalized)) return true;
-  if (resolveSettlementPlaceFromSlug(normalized)) return true;
+  if (resolveHubPlaceFromSlug(canon) || resolveHubPlaceFromSlug(normalized)) return true;
+  if (resolveSettlementPlaceFromSlug(canon) || resolveSettlementPlaceFromSlug(normalized)) return true;
   if (
     (citiesData || []).some(
-      (c) => c.slug === normalized || toUrlSlug(c.name_en || c.name) === normalized,
+      (c) =>
+        c.slug === canon ||
+        c.slug === normalized ||
+        toUrlSlug(c.name_en || c.name) === canon ||
+        toUrlSlug(c.name_en || c.name) === normalized,
     )
   ) {
     return true;
   }
-  if (resolveExploreAliasPlaceFromSlug(normalized)) return true;
-  if (resolveTravelSpotFromPlaceId(buildSpotLookup(TRAVEL_SPOTS), TRAVEL_SPOTS, normalized)?.spot) {
+  if (resolveExploreAliasPlaceFromSlug(canon) || resolveExploreAliasPlaceFromSlug(normalized)) {
     return true;
   }
-  if (resolveLegacyMishealPlace(normalized)) return true;
+  if (
+    resolveTravelSpotFromPlaceId(buildSpotLookup(TRAVEL_SPOTS), TRAVEL_SPOTS, canon)?.spot ||
+    resolveTravelSpotFromPlaceId(buildSpotLookup(TRAVEL_SPOTS), TRAVEL_SPOTS, normalized)?.spot
+  ) {
+    return true;
+  }
+  if (resolveLegacyMishealPlace(canon) || resolveLegacyMishealPlace(normalized)) return true;
+  // Unregistered overseas cities keep a latin canonical URL; Edge/place_stats recover on reload.
+  if (isLatinCanonicalPlaceSlug(canon)) return true;
   return false;
 }

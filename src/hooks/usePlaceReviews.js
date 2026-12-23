@@ -11,7 +11,7 @@ function mapReviewRows(data, user) {
   }));
 }
 
-export const usePlaceReviews = (placeSlug, user) => {
+export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
   const [allReviews, setAllReviews] = useState([]);
   const [loadedSlug, setLoadedSlug] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +41,10 @@ export const usePlaceReviews = (placeSlug, user) => {
           ),
           likes:place_review_likes(user_id)
         `)
-        .eq('place_slug', placeSlug)
+        .in(
+          'place_slug',
+          [...new Set([placeSlug, ...(placeSlugReadKeys || [])].filter(Boolean))],
+        )
         .order('created_at', { ascending: false })
         .order('id', { ascending: true });
 

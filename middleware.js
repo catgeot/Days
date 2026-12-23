@@ -5,6 +5,8 @@ import { resolveEditorialCrawlerMetaLive } from './src/edge/resolveEditorialCraw
 import { buildSitemapBlogXml } from './src/edge/sitemapBlogXml.js';
 import { resolveFestivalCrawlerMeta } from './src/edge/festivalCrawlerMeta.js';
 import { resolvePermanentRedirectPath } from './src/edge/permanentRedirects.js';
+import { resolveCanonicalPlaceRedirectPath } from './src/edge/canonicalPlaceRedirect.js';
+import { lookupLivePlaceSlug } from './src/edge/placeSlugLiveLookup.js';
 import { isConfirmedMissingPlaceSlug } from './src/edge/publishedPlaceSlugs.js';
 import {
   buildCrawlerSoft404Meta,
@@ -139,6 +141,11 @@ export default async function middleware(request) {
     return redirectPermanent(url, redirectPath);
   }
 
+  const placeCanonPath = resolveCanonicalPlaceRedirectPath(url.pathname);
+  if (placeCanonPath) {
+    return redirectPermanent(url, placeCanonPath);
+  }
+
   const parsed = parseCrawlerPath(url.pathname);
   if (!parsed) {
     return;
@@ -150,7 +157,17 @@ export default async function middleware(request) {
     (parsed.kind === 'place-base' || parsed.kind === 'place-tab') &&
     isConfirmedMissingPlaceSlug(parsed.slug)
   ) {
-    return serveConfirmedMissing(request, url.pathname, locale);
+    const live = await lookupLivePlaceSlug(parsed.slug);
+    if (live.state === 'alias' && live.canonical && live.canonical !== String(parsed.slug).toLowerCase()) {
+      const tabMatch = url.pathname.match(/^\/place\/[^/]+(\/[^/]+)?\/?$/);
+      const tab = tabMatch?.[1] || '';
+      return redirectPermanent(url, `/place/${live.canonical}${tab}`);
+    }
+    if (live.state === 'stats' || live.state === 'unknown') {
+      // Confirmed catalog miss, but a live row or a failed read must not 404 a real pin.
+    } else {
+      return serveConfirmedMissing(request, url.pathname, locale);
+    }
   }
 
   // Build bundle first. Live read only when the slug is absent from the bundle.

@@ -47,17 +47,26 @@ const chuncheonSiPin = {
   type: 'temp-base',
 };
 
-test('my-location Chuncheon-si pin uses a reload-safe coord URL', () => {
+test('my-location Chuncheon-si pin uses the canonical chuncheon URL', () => {
   const param = getPlaceUrlParam(chuncheonSiPin);
+  assert.equal(param, 'chuncheon');
+  assert.equal(isReloadSafePlaceSlug('chuncheon-si'), true);
+  assert.equal(isReloadSafePlaceSlug('chuncheon'), true);
+  assert.equal(isConfirmedMissingPlaceSlug('chuncheon'), false);
+});
+
+test('unpublished uiPlace without a latin canon still keeps the #1144 coord fallback', () => {
+  const pin = {
+    ...chuncheonSiPin,
+    slug: '',
+    name: '이름없는핀',
+    name_en: '',
+    name_ko: '이름없는핀',
+  };
+  const param = getPlaceUrlParam(pin);
   assert.equal(param, 'search-37.8813-127.7298');
-  assert.equal(isReloadSafePlaceSlug('chuncheon-si'), false);
-  assert.equal(isConfirmedMissingPlaceSlug('chuncheon-si'), true);
   assert.equal(isConfirmedMissingPlaceSlug(param), false);
   assert.equal(isSyntheticCoordPlaceSlug(param), true);
-  assert.deepEqual(inferInitialPlaceRouteResolve(param, {}), {
-    slug: param,
-    status: 'pending',
-  });
 });
 
 test('registered catalog slug stays on /place/:slug', () => {
@@ -70,7 +79,7 @@ test('registered catalog slug stays on /place/:slug', () => {
 test('unknown slug direct entry stays missing', () => {
   const slug = 'not-a-real-slug';
   assert.equal(resolvePlaceTargetFromSlug(slug), null);
-  assert.deepEqual(inferInitialPlaceRouteResolve(slug, {}), { slug, status: 'missing' });
+  assert.deepEqual(inferInitialPlaceRouteResolve(slug, {}), { slug, status: 'pending' });
   assert.equal(isConfirmedMissingPlaceSlug(slug), true);
 });
 
@@ -80,7 +89,7 @@ test('legacy /place/chuncheon-si restores from same-tab cache after remount', ()
 
   assert.equal(readLastCachedPlaceForSlug('chuncheon-si')?.name, '춘천시');
   const restored = resolvePlaceTargetFromSlug('chuncheon-si');
-  assert.equal(restored?.name, '춘천시');
+  assert.equal(restored?.slug, 'chuncheon');
   assert.equal(inferInitialPlaceRouteResolve('chuncheon-si', {}).status, 'found');
 
   const coordHit = mergeCachedPlaceIfCoordsMatch(
@@ -91,11 +100,8 @@ test('legacy /place/chuncheon-si restores from same-tab cache after remount', ()
   assert.equal(coordHit?.name_en, 'Chuncheon-si');
 });
 
-test('legacy unpublished slug without session cache stays missing', () => {
+test('legacy chuncheon-si slug resolves to the chuncheon hub', () => {
   installSessionStorage();
-  assert.equal(resolvePlaceTargetFromSlug('chuncheon-si'), null);
-  assert.deepEqual(inferInitialPlaceRouteResolve('chuncheon-si', {}), {
-    slug: 'chuncheon-si',
-    status: 'missing',
-  });
+  assert.equal(resolvePlaceTargetFromSlug('chuncheon-si')?.slug, 'chuncheon');
+  assert.equal(inferInitialPlaceRouteResolve('chuncheon-si', {}).status, 'found');
 });

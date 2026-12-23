@@ -48,6 +48,7 @@ import {
 import {
   fetchUiPlacePinFromPlaceStatsSlug,
   isHangulPlaceStatsSlug,
+  isLatinPlaceStatsSlug,
 } from './lib/placeStatsSlugHydrate.js';
 import { inferInitialPlaceRouteResolve } from './lib/placeRouteResolvePolicy.js';
 import { isHiddenKoreaScenicPlaceSlug } from './lib/koreaScenicSpotVisibility.js';
@@ -1569,7 +1570,7 @@ function Home() {
           if (
             canonicalParam &&
             canonicalParam.toLowerCase() !== normalizedTargetSlug &&
-            !isHangulPlaceStatsSlug(targetSlug) &&
+            (!isHangulPlaceStatsSlug(targetSlug) || !isHangulPlaceStatsSlug(canonicalParam)) &&
             !preserveSearchCoordUrl
           ) {
             const tabSuffix = match.params.tab ? `/${match.params.tab}` : '';
@@ -1693,7 +1694,7 @@ function Home() {
 
           setIsCardExpanded(true);
         });
-      } else if (isHangulPlaceStatsSlug(targetSlug)) {
+      } else if (isHangulPlaceStatsSlug(targetSlug) || isLatinPlaceStatsSlug(targetSlug)) {
         markPlaceRouteResolve(normalizedTargetSlug, 'pending');
         const hangulSync = ++placeRouteSyncRef.current;
         (async () => {

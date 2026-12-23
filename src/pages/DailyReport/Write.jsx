@@ -15,6 +15,8 @@ import {
   useDeferredViewportSyncOnBlur,
 } from '../../shared/hooks/useMobileInputViewport';
 import LogbookStoryEditor from './components/LogbookStoryEditor';
+import { canonicalPlaceWriteSlug } from '../Home/lib/placeSlugReadKeys.js';
+import { resolveCanonicalPlace } from '../Home/lib/resolveCanonicalPlace.js';
 
 const Write = () => {
   const { t } = useTranslation();
@@ -165,11 +167,14 @@ const Write = () => {
       finalImageUrls = [...finalImageUrls, ...newUrls];
 
       const trimmedDek = dek.trim();
+      const locationLabel = mapLocation || t('logbook.common.locationUnknown');
+      const canonical = resolveCanonicalPlace(locationLabel);
       const reportData = {
         title,
         dek: trimmedDek || null,
         content,
-        location: mapLocation || t('logbook.common.locationUnknown'),
+        location: locationLabel,
+        place_slug: canonicalPlaceWriteSlug(canonical?.slug ? canonical : locationLabel) || null,
         date,
         images: finalImageUrls,
         weather: t('logbook.common.weatherSunny'),
