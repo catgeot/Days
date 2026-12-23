@@ -39,6 +39,8 @@ import {
 } from '../../../shared/navigation/hardAppBack';
 import { peekExploreReturn } from '../../../pages/Home/lib/exploreReturnSnapshot';
 import { resolvePlaceCardBack } from '../../../pages/Home/lib/placeCardBack';
+import { peekMooniChatDetailReturn } from '../../../shared/lib/mooniChatPlannerReturn.js';
+import { mooniChatDetailSurfaceMatches } from '../../../shared/lib/mooniChatDetailHref.js';
 import {
   clearPlaceReturnTo,
   peekPlaceReturnTo,
@@ -249,6 +251,18 @@ const PlaceChatPanel = React.memo(({
                 type="button"
                 onClick={(event) => {
                     event.stopPropagation();
+                    const detailReturn = peekMooniChatDetailReturn();
+                    if (
+                      detailReturn &&
+                      mooniChatDetailSurfaceMatches(
+                        detailReturn.detailPath,
+                        routeLocation.pathname,
+                        routeLocation.search,
+                      )
+                    ) {
+                      onClose?.();
+                      return;
+                    }
                     const idx = window.history.state?.idx;
                     const prevPath =
                       typeof idx === 'number' ? getAppHistoryPath(idx - 1) : null;

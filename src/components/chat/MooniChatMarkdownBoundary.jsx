@@ -23,7 +23,7 @@ export class MooniChatMarkdownBoundary extends React.Component {
   }
 
   render() {
-    const { text, variant } = this.props;
+    const { text, variant, onInAppDetailNavigate } = this.props;
     if (this.state.failed) {
       const plain = mooniChatMarkdownPlainFallback(text);
       return (
@@ -37,6 +37,12 @@ export class MooniChatMarkdownBoundary extends React.Component {
         </div>
       );
     }
-    return <MooniChatMarkdown text={text} variant={variant} />;
+    return (
+      <MooniChatMarkdown
+        text={text}
+        variant={variant}
+        onInAppDetailNavigate={onInAppDetailNavigate}
+      />
+    );
   }
 }

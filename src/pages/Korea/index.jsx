@@ -27,6 +27,11 @@ import SEO from '../../components/SEO';
 import { resolveListImageUrl } from '../../utils/listImageUrl';
 import { ThemeFestivalBackLink } from '../KoreaTheme/ThemeModuleBackButton';
 import { setPlaceReturnTo } from '../Home/lib/placeReturnTo';
+import {
+  peekMooniChatDetailReturn,
+  requestMooniChatRestore,
+} from '../../shared/lib/mooniChatPlannerReturn.js';
+import { mooniChatDetailSurfaceMatches } from '../../shared/lib/mooniChatDetailHref.js';
 import { resetIosZoomAfterInput } from '../../shared/lib/mobileViewport';
 import { resolveKoreaAreaFromCoords } from './resolveKoreaAreaFromCoords';
 import { festivalLngLat } from './koreaFestivalCorridors';
@@ -1555,6 +1560,22 @@ export default function KoreaFestivalHub() {
     clearFestivalSheetExternalReturnMark();
     const pin = festivalItemForSessionPin(selected);
     if (pin) setSessionPinnedItem(pin);
+    const detailReturn = peekMooniChatDetailReturn();
+    if (
+      detailReturn?.originPath &&
+      mooniChatDetailSurfaceMatches(
+        detailReturn.detailPath,
+        location.pathname,
+        location.search,
+      )
+    ) {
+      festivalDetailPushedRef.current = false;
+      navigate(detailReturn.originPath);
+      if (detailReturn.host !== 'bound') {
+        requestMooniChatRestore();
+      }
+      return;
+    }
     // Reader history must pop. Clearing ?festival= would leave the festival home.
     if (readFestivalArticleReturnFromWindow()) {
       festivalDetailPushedRef.current = false;
@@ -1568,7 +1589,7 @@ export default function KoreaFestivalHub() {
       return;
     }
     clearFestivalFromUrl();
-  }, [clearFestivalFromUrl, navigate, selected]);
+  }, [clearFestivalFromUrl, location.pathname, location.search, navigate, selected]);
 
   // 테마「이 지역 축제」— festival 딥링크가 있으면 상세를 열고 URL을 지우지 않음
   useEffect(() => {

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAccountProfile } from '../../../shared/Auth/useAccountProfile';
 import { X, Send, Loader2, MessageSquare, Trash2, Sparkles, ChevronLeft, Compass, Plus, ClipboardList } from 'lucide-react';
@@ -11,11 +11,14 @@ import { tripHasPersistedDialogue } from '../lib/tripChatUtils';
 import { TRAVEL_SPOTS } from '../data/travelSpots.js';
 import {
   fetchPlaceChatIntroSummary,
+  fetchPlaceChatIntroSummaryForLocation,
   formatPlaceChatLabel,
   localizeMooniPlaceLabel,
   stripPlaceChatIntroForSummary,
 } from '../lib/placeChatIntro';
+import { resolveMooniChatDetailNavigation } from '../../../shared/lib/mooniChatDetailHref.js';
 import { resolveCatalogPlaceSlug } from '../lib/formatUrlName';
+import { resolveHubPlaceFromSlug } from '../lib/cityAttractionHubs.js';
 import {
   shouldUsePlannerPersona,
   resolveSlugFromDestination,
@@ -213,6 +216,7 @@ const ChatModal = ({
   onClearPlaceBinding = null,
   onStartNewChat = null,
   onPlannerHandoff = null,
+  onDetailHandoff = null,
   restoreScrollTop = null,
   onScrollRestoreConsumed = null,
 }) => {
@@ -256,6 +260,7 @@ const ChatModal = ({
   const [accessOriginSearchActive, setAccessOriginSearchActive] = useState(false);
 
   const navigate = useNavigate();
+  const routeLocation = useLocation();
   const lastQuestionRef = useRef(null);
   const messagesEndRef = useRef(null);
   const chatInputRef = useRef(null);
@@ -303,6 +308,41 @@ const ChatModal = ({
       navigate(plannerPath);
     },
     [onPlannerHandoff, activeChatId, mooniEntry, handleClose, navigate]
+  );
+
+  const handleDetailNavigate = useCallback(
+    (detailPath) => {
+      const resolved = resolveMooniChatDetailNavigation(detailPath);
+      const path = resolved?.path || String(detailPath || '').trim();
+      if (!path) return;
+      if (resolved?.kind === 'planner') {
+        handlePlannerNavigate(path);
+        return;
+      }
+      if (onDetailHandoff) {
+        onDetailHandoff({
+          detailPath: path,
+          originPath: `${routeLocation.pathname}${routeLocation.search || ''}`,
+          activeChatId,
+          scrollTop: messagesScrollRef.current?.scrollTop ?? 0,
+          mooniPlaceContext: mooniPlaceContextRef.current,
+          mooniEntry,
+        });
+        return;
+      }
+      handleClose();
+      navigate(path);
+    },
+    [
+      onDetailHandoff,
+      activeChatId,
+      mooniEntry,
+      handleClose,
+      handlePlannerNavigate,
+      navigate,
+      routeLocation.pathname,
+      routeLocation.search,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -354,6 +394,10 @@ const ChatModal = ({
           slug: catalogSlug,
           name: entryLabel,
           country: mooniPlaceContext?.country ?? null,
+          parentCity: mooniPlaceContext?.parentCity ?? null,
+          hubId: mooniPlaceContext?.hubId ?? null,
+          name_en: mooniPlaceContext?.name_en ?? null,
+          country_en: mooniPlaceContext?.country_en ?? null,
           lat: mooniPlaceContext?.lat ?? null,
           lng: mooniPlaceContext?.lng ?? null,
         }
@@ -374,6 +418,10 @@ const ChatModal = ({
         slug: entrySeed?.slug ?? null,
         name: draftLabel,
         country: entrySeed?.country ?? null,
+        parentCity: entrySeed?.parentCity ?? null,
+        hubId: entrySeed?.hubId ?? null,
+        name_en: entrySeed?.name_en ?? null,
+        country_en: entrySeed?.country_en ?? null,
         lat: entrySeed?.lat ?? coords.lat ?? null,
         lng: entrySeed?.lng ?? coords.lng ?? null,
       };
@@ -801,7 +849,33 @@ const ChatModal = ({
     (async () => {
       try {
         // Cache only. place_intro on open was a second gemini-proxy admit before the first chip.
-        const text = await fetchPlaceChatIntroSummary(placeIntroTarget, i18n.language);
+        const introLookup = (() => {
+          const base =
+            mooniPlaceContext?.name || mooniPlaceContext?.parentCity
+              ? {
+                  ...mooniPlaceContext,
+                  name: mooniPlaceContext.name || placeIntroTarget,
+                }
+              : activeSessionPlace?.parentCity
+                ? activeSessionPlace
+                : placeIntroTarget;
+          if (base && typeof base === 'object' && base.slug && !base.parentCity) {
+            const hubPin = resolveHubPlaceFromSlug(base.slug);
+            if (hubPin?.parentCity) {
+              return {
+                ...hubPin,
+                ...base,
+                parentCity: hubPin.parentCity,
+                hubId: base.hubId || hubPin.hubId,
+              };
+            }
+          }
+          return base;
+        })();
+        const text =
+          typeof introLookup === 'object'
+            ? await fetchPlaceChatIntroSummaryForLocation(introLookup, i18n.language)
+            : await fetchPlaceChatIntroSummary(placeIntroTarget, i18n.language);
         if (cancelled || !text) return;
         setPlaceIntro(text);
         notifyPlaceCard(text);
@@ -817,7 +891,7 @@ const ChatModal = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, placeIntroTarget, onPlaceIntroReady, mooniPlaceContext?.name, i18n.language]);
+  }, [isOpen, placeIntroTarget, onPlaceIntroReady, mooniPlaceContext, activeSessionPlace, i18n.language]);
 
   // 🚨 보안 수정: 클라이언트에서 API 키를 가져오지 않습니다. 서버 프록시 사용.
   // const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
@@ -1057,9 +1131,10 @@ const ChatModal = ({
     await applyDestinationBinding(activeChatId, chatDraft, candidate);
 
     const boundSpot = TRAVEL_SPOTS.find((s) => s.slug === candidate.slug) || candidate;
-    const introLabel = formatPlaceChatLabel(boundSpot, i18n.language) || candidate.name;
+    const introLookup = resolveHubPlaceFromSlug(candidate.slug) || boundSpot;
+    const introLabel = formatPlaceChatLabel(introLookup, i18n.language) || candidate.name;
 
-    const introText = await fetchPlaceChatIntroSummary(introLabel, i18n.language);
+    const introText = await fetchPlaceChatIntroSummaryForLocation(introLookup, i18n.language);
     if (introText && onPlaceIntroReady) {
       const summary = stripPlaceChatIntroForSummary(introText, introLabel);
       if (summary) {
@@ -2215,7 +2290,11 @@ const ChatModal = ({
                     data-testid="mooni-festival-opening"
                     className={`w-full p-4 rounded-2xl text-base shadow-md rounded-tl-sm leading-relaxed ${tone(fresh, 'bg-gray-800 text-gray-200', 'bg-white/90 border border-cyan-100 text-slate-700')}`}
                   >
-                    <MooniChatMarkdownBoundary text={festivalMooniOpening} variant={fresh ? 'light' : 'dark'} />
+                    <MooniChatMarkdownBoundary
+                      text={festivalMooniOpening}
+                      variant={fresh ? 'light' : 'dark'}
+                      onInAppDetailNavigate={handleDetailNavigate}
+                    />
                   </div>
                 </div>
               )}
@@ -2343,6 +2422,7 @@ const ChatModal = ({
                       <MooniChatMarkdownBoundary
                         text={displayMsgText}
                         variant={isMooniUi ? 'light' : 'dark'}
+                        onInAppDetailNavigate={handleDetailNavigate}
                       />
                     ) : (
                       <div style={{ whiteSpace: 'pre-wrap' }}>{displayMsgText}</div>
@@ -2383,6 +2463,7 @@ const ChatModal = ({
                         departure={msg.departureLabel}
                         candidates={msg.destinationCandidates}
                         onSelectCandidate={(c) => handleSelectDestinationCandidate(c, idx)}
+                        onPlaceNavigate={handleDetailNavigate}
                       />
                     )}
                     {msg.role === 'model' && (cardActions?.length > 0 || airportPickup?.href) && (

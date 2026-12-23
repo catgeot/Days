@@ -92,6 +92,8 @@ export function buildMooniBoundSpotFromLocation(loc) {
     lat: Number.isFinite(Number(loc.lat)) ? Number(loc.lat) : null,
     lng: Number.isFinite(Number(loc.lng)) ? Number(loc.lng) : null,
     uiPlace: Boolean(loc.uiPlace),
+    parentCity: loc.parentCity ? String(loc.parentCity).trim() : null,
+    hubId: loc.hubId ?? null,
     festivalContext: loc.festivalContext ?? null,
     eventContext: loc.eventContext ?? null,
   };

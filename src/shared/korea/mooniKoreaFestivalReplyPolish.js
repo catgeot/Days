@@ -55,6 +55,7 @@ import {
   replySentenceLeaksChipInstruction,
   scrubMooniFestivalTemplatePlace,
 } from '../../pages/Home/lib/mooniChipInstruction.js';
+import { resolveMooniChatDetailNavigation } from '../lib/mooniChatDetailHref.js';
 
 export {
   MOONI_KOREA_FESTIVAL_HINT_BUDGET,
@@ -572,6 +573,7 @@ function isAllowedFestivalMarkdownUrl(url, homepage = '') {
   if (ALLOWED_FESTIVAL_URL.test(clean)) return true;
   if (FESTIVAL_BOOKING_URL.test(clean)) return true;
   if (sameOfficialUrl(clean, homepage)) return true;
+  if (resolveMooniChatDetailNavigation(clean)) return true;
   return false;
 }
 
@@ -580,6 +582,7 @@ function isAllowedFestivalBareUrl(url) {
   if (isGateoKoreaFestivalHubUrl(clean)) return true;
   if (ALLOWED_FESTIVAL_URL.test(clean)) return true;
   if (FESTIVAL_BOOKING_URL.test(clean)) return true;
+  if (resolveMooniChatDetailNavigation(clean)) return true;
   return false;
 }
 
