@@ -33,6 +33,30 @@ import { useLogbookLikes } from '../hooks/useLogbookLikes';
 
 const GATEO_PUBLIC_SOURCE_URL = 'https://www.gateo.kr/';
 
+function LogbookFeedThumb({ thumb, cardLayout, cardDense, isCompact }) {
+  const [failed, setFailed] = useState(false);
+  const iconSize = cardLayout ? (cardDense ? 24 : 32) : (isCompact ? 16 : 24);
+  if (!thumb.src || failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50">
+        <ImageIcon size={iconSize} />
+      </div>
+    );
+  }
+  return (
+    <LogbookResolvedImage
+      src={thumb.src}
+      srcSet={thumb.srcSet}
+      sizes={thumb.sizes}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 const FEED_VIEW_MODES = [
   { id: 'list', labelKey: 'logbook.recentList.viewList', Icon: ListIcon },
   { id: 'column', labelKey: 'logbook.recentList.viewColumn', Icon: RectangleVertical },
@@ -401,21 +425,12 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
                           : 'w-24 h-24 rounded-2xl border border-gray-200'
                   }
                 `}>
-                  {thumb.src ? (
-                    <LogbookResolvedImage
-                      src={thumb.src}
-                      srcSet={thumb.srcSet}
-                      sizes={thumb.sizes}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50">
-                      <ImageIcon size={cardLayout ? (cardDense ? 24 : 32) : (isCompact ? 16 : 24)} />
-                    </div>
-                  )}
+                  <LogbookFeedThumb
+                    thumb={thumb}
+                    cardLayout={cardLayout}
+                    cardDense={cardDense}
+                    isCompact={isCompact}
+                  />
                   {report.images && report.images.length > 1 && (
                     <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-md text-white px-2 py-0.5 rounded-md text-[10px] font-semibold flex items-center gap-1 shadow-sm">
                       <ImageIcon size={10} /> +{report.images.length - 1}

@@ -675,6 +675,7 @@ function RelatedChipFlap({
   parentRegionLabel = '',
   layout = 'side',
   rowCompanionSidePanel = false,
+  countsPending = false,
 }) {
   const { t } = useTranslation();
   const neighbor = neighborLabel ?? t('korea.common.neighbor');
@@ -712,9 +713,11 @@ function RelatedChipFlap({
             className={chipClass(cityName === c.id)}
           >
             {c.label}
+            {countsPending ? null : (
             <span className={koreaFilterChipCountClass(cityName === c.id)}>
               {c.count}
             </span>
+            )}
           </button>
         ))}
       </ChipScrollRow>
@@ -745,11 +748,13 @@ function RelatedChipFlap({
               className={flapChipClass(cityName === c.id)}
             >
               <span className="truncate">{c.label}</span>
+              {countsPending ? null : (
               <span
                 className={`shrink-0 ${koreaFilterChipCountClass(cityName === c.id)}`}
               >
                 {c.count}
               </span>
+              )}
             </button>
           ))}
         </div>
@@ -767,7 +772,9 @@ function RelatedChipFlap({
               className={flapChipClass(false)}
             >
               <span className="truncate">{s.label}</span>
+              {countsPending ? null : (
               <span className="shrink-0 opacity-70">{s.count}</span>
+              )}
             </button>
           ))}
         </div>
@@ -785,11 +792,13 @@ function RelatedChipFlap({
               className={flapChipClass(tasteId === t.id)}
             >
               <span className="truncate">{t.label}</span>
+              {countsPending ? null : (
               <span
                 className={`shrink-0 ${koreaFilterChipCountClass(tasteId === t.id)}`}
               >
                 {t.count}
               </span>
+              )}
             </button>
           ))}
         </div>
@@ -3650,7 +3659,7 @@ export default function KoreaFestivalHub() {
                       {tab.label}
                       {tab.id === 'window30' || tab.id === 'date'
                         ? null
-                        : (
+                        : loading ? null : (
                         <span
                           data-period-count=""
                           className={koreaFilterChipCountClass(timeTab === tab.id)}
@@ -3683,13 +3692,16 @@ export default function KoreaFestivalHub() {
                       >
                         <ChipPanelIcon panel="region" />
                         {s.label}
+                        {loading ? null : (
                         <span
+                          data-region-count=""
                           className={koreaFilterChipCountClass(
                             areaCode === s.id,
                           )}
                         >
                           {s.count}
                         </span>
+                        )}
                       </button>
                     ))}
                   </>
@@ -3717,6 +3729,7 @@ export default function KoreaFestivalHub() {
                       >
                         <ChipPanelIcon panel="taste" />
                         {t.label}
+                        {loading ? null : (
                         <span
                           className={koreaFilterChipCountClass(
                             tasteId === t.id,
@@ -3724,6 +3737,7 @@ export default function KoreaFestivalHub() {
                         >
                           {t.count}
                         </span>
+                        )}
                       </button>
                     ))}
                   </>
@@ -3799,6 +3813,7 @@ export default function KoreaFestivalHub() {
               onSelectTaste={selectTaste}
               neighborLabel={t('korea.common.neighbor')}
               parentRegionLabel={parentRegionLabel}
+              countsPending={loading}
             />
           )}
           <div
@@ -3996,6 +4011,7 @@ export default function KoreaFestivalHub() {
                 onSelectTaste={selectTaste}
                 neighborLabel={t('korea.common.neighbor')}
                 parentRegionLabel={parentRegionLabel}
+                countsPending={loading}
               />
             )}
             <div

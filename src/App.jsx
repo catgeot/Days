@@ -71,7 +71,12 @@ import AppHistoryRecorder from './shared/navigation/AppHistoryRecorder';
 import { installLogbookBlogReturnPopGuard } from './shared/navigation/logbookBlogReturnNavigate.js';
 import { installPersistedBlankPageReload } from './shared/lib/persistedBlankPageReload.js';
 import SiteUpdateBanner from './shared/components/SiteUpdateBanner';
+import AppRouteLoading from './shared/components/AppRouteLoading.jsx';
 import { recordInstagramVisitIfLanding } from './pages/Korea/socialPromoInstagramSession.js';
+
+function LazyRoute({ children }) {
+  return <Suspense fallback={<AppRouteLoading />}>{children}</Suspense>;
+}
 
 function SocialPromoInstagramVisitCapture() {
   useEffect(() => {
@@ -144,9 +149,9 @@ function App() {
               <Route
                 path="/qa/mooni-markdown-composer"
                 element={
-                  <Suspense fallback={null}>
+                  <LazyRoute>
                     <MooniMarkdownComposerFixturePage />
-                  </Suspense>
+                  </LazyRoute>
                 }
               />
             ) : null}
@@ -154,9 +159,9 @@ function App() {
               <Route
                 path="/qa/mooni-saved-chat-markdown"
                 element={
-                  <Suspense fallback={null}>
+                  <LazyRoute>
                     <MooniSavedChatMarkdownPage />
-                  </Suspense>
+                  </LazyRoute>
                 }
               />
             ) : null}
@@ -164,13 +169,27 @@ function App() {
               <Route
                 path="/"
                 element={
-                  <Suspense fallback={null}>
+                  <LazyRoute>
                     <Home />
-                  </Suspense>
+                  </LazyRoute>
                 }
               >
-                <Route path="place/:slug" element={<PlaceCard />} />
-                <Route path="place/:slug/:tab" element={<PlaceCard />} />
+                <Route
+                  path="place/:slug"
+                  element={
+                    <LazyRoute>
+                      <PlaceCard />
+                    </LazyRoute>
+                  }
+                />
+                <Route
+                  path="place/:slug/:tab"
+                  element={
+                    <LazyRoute>
+                      <PlaceCard />
+                    </LazyRoute>
+                  }
+                />
                 {/* Explore Routes (Modal as a child of Home) */}
                 <Route path="explore" element={null} />
                 <Route path="explore/:filter1" element={null} />
@@ -213,9 +232,9 @@ function App() {
                 <Route
                   path="/qa/gallery-single-writer"
                   element={
-                    <Suspense fallback={null}>
+                    <LazyRoute>
                       <GallerySingleWriterHarness />
-                    </Suspense>
+                    </LazyRoute>
                   }
                 />
               ) : null}
@@ -223,9 +242,9 @@ function App() {
                 <Route
                   path="/qa/festival-road"
                   element={
-                    <Suspense fallback={null}>
+                    <LazyRoute>
                       <FestivalRoadFixturePage />
-                    </Suspense>
+                    </LazyRoute>
                   }
                 />
               ) : null}
@@ -233,9 +252,9 @@ function App() {
                 <Route
                   path="/qa/restaurant-planner-fixture"
                   element={
-                    <Suspense fallback={null}>
+                    <LazyRoute>
                       <RestaurantPlannerFixturePage />
-                    </Suspense>
+                    </LazyRoute>
                   }
                 />
               ) : null}
@@ -266,9 +285,9 @@ function App() {
             <Route
               path="/social"
               element={
-                <Suspense fallback={null}>
+                <LazyRoute>
                   <SocialLinksPage />
-                </Suspense>
+                </LazyRoute>
               }
             />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -63,6 +63,8 @@ export function LocaleProvider({ children }) {
   const navigate = useNavigate();
   const [locale, setLocaleState] = useState(() => {
     const initial = resolveBootLocaleFromSearchParams(searchParams);
+    const urlLang = resolveLocaleFromUrl(searchParams);
+    if (urlLang) persistLocale(urlLang);
     ensureI18n(initial);
     syncDocumentLang(initial);
     return initial;
@@ -80,7 +82,11 @@ export function LocaleProvider({ children }) {
 
     const urlLang = resolveLocaleFromUrl(searchParams);
     const stored = readStoredLocaleOrNull();
-    if (urlLang || stored) return;
+    if (urlLang) {
+      persistLocale(urlLang);
+      return;
+    }
+    if (stored) return;
 
     const inferred = resolveInitialLocale({ urlLang: null, storedLocale: null });
     if (inferred !== 'en') return;
@@ -110,8 +116,8 @@ export function LocaleProvider({ children }) {
     if (!urlLocale) return;
 
     setLocaleState((current) => {
-      if (current === urlLocale) return current;
       persistLocale(urlLocale);
+      if (current === urlLocale) return current;
       void i18n.changeLanguage(urlLocale);
       syncDocumentLang(urlLocale);
       return urlLocale;

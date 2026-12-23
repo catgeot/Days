@@ -59,12 +59,21 @@ export function resolveLogbookDisplaySrc(img, opts = {}) {
   });
 }
 
-export function logbookHeroImageUrl(images, opts = {}) {
+function firstResolvableLogbookImage(images) {
   if (!Array.isArray(images) || images.length === 0) return null;
-  if (opts.thumbnail || opts.role === 'thumb') {
-    return resolveLogbookDisplaySrc(images[0], { role: 'thumb' });
+  for (const img of images) {
+    if (resolveLogbookDisplaySrc(img)) return img;
   }
-  return resolveLogbookDisplaySrc(images[0], { maxWidth: 1200 });
+  return null;
+}
+
+export function logbookHeroImageUrl(images, opts = {}) {
+  const first = firstResolvableLogbookImage(images);
+  if (!first) return null;
+  if (opts.thumbnail || opts.role === 'thumb') {
+    return resolveLogbookDisplaySrc(first, { role: 'thumb' });
+  }
+  return resolveLogbookDisplaySrc(first, { maxWidth: 1200 });
 }
 
 function buildUnsplashThumbSrcSet(baseSrc, widths) {
