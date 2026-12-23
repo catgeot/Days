@@ -1,4 +1,5 @@
 import { formatPlaceSlug } from './formatPlaceSlug.js';
+import { CANONICAL_PLACE_LATIN_REDIRECTS } from './canonicalPlaceLatinRedirects.generated.js';
 
 const HANGUL_RE = /[\uAC00-\uD7A3]/;
 const LATIN_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -73,6 +74,18 @@ const SEOGWIPO_ALIAS_KEYS = new Set([
   '서귀포시',
 ]);
 
+const JUNGGU_PIN = {
+  slug: 'junggu',
+  name: '중구',
+  name_en: 'Jung-gu',
+  name_ko: '중구',
+};
+
+const JUNGGU_ALIAS_KEYS = new Set([
+  'seoul-jung-gu',
+  'seouljunggu',
+]);
+
 const LATIN_ADMIN_SUFFIXES = [
   '-special-self-governing-province',
   '-si',
@@ -145,7 +158,7 @@ function aliasKey(value) {
   return formatPlaceSlug(raw) || compactKey(raw);
 }
 
-function stripLatinAdminSuffix(slug) {
+export function stripLatinAdminSuffix(slug) {
   const s = String(slug || '').trim().toLowerCase();
   if (!s) return '';
   for (const suffix of LATIN_ADMIN_SUFFIXES) {
@@ -154,6 +167,12 @@ function stripLatinAdminSuffix(slug) {
     }
   }
   return s;
+}
+
+export function latinLegacyCanonicalSlug(slug) {
+  const key = String(slug || '').trim().toLowerCase();
+  if (!key) return '';
+  return String(CANONICAL_PLACE_LATIN_REDIRECTS[key] || '').trim().toLowerCase();
 }
 
 function stripHangulAdminSuffix(name) {
@@ -173,6 +192,9 @@ function representativeFromKey(key) {
   }
   if (SEOGWIPO_ALIAS_KEYS.has(key) || SEOGWIPO_ALIAS_KEYS.has(compactKey(key))) {
     return { ...SEOGWIPO_NAMES };
+  }
+  if (JUNGGU_ALIAS_KEYS.has(key) || JUNGGU_ALIAS_KEYS.has(compactKey(key))) {
+    return { ...JUNGGU_PIN };
   }
   return null;
 }
@@ -267,9 +289,12 @@ export function resolveCanonicalPlace(input, extra = {}) {
     if (!slug) slug = formatPlaceSlug(latin);
   }
 
+  if (slug) {
+    const latinLegacy = latinLegacyCanonicalSlug(slug);
+    if (latinLegacy) slug = latinLegacy;
+  }
+
   if (koreaOk && slug) {
-    const stripped = stripLatinAdminSuffix(slug);
-    if (stripped && stripped !== slug) slug = stripped;
     const representative = representativeFromKey(slug);
     if (representative) {
       return {
@@ -277,6 +302,17 @@ export function resolveCanonicalPlace(input, extra = {}) {
         redirected: true,
         source: 'representative',
       };
+    }
+    const stripped = stripLatinAdminSuffix(slug);
+    if (stripped && stripped !== slug) {
+      const strippedRepresentative = representativeFromKey(stripped);
+      if (strippedRepresentative) {
+        return {
+          ...strippedRepresentative,
+          redirected: true,
+          source: 'representative',
+        };
+      }
     }
   }
 

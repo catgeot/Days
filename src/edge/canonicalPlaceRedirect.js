@@ -1,4 +1,8 @@
-import { resolveCanonicalPlace } from '../shared/place/resolveCanonicalPlace.js';
+import {
+  latinLegacyCanonicalSlug,
+  resolveCanonicalPlace,
+  stripLatinAdminSuffix,
+} from '../shared/place/resolveCanonicalPlace.js';
 import { isPublishedPlaceSlug } from './publishedPlaceSlugs.js';
 import { CANONICAL_PLACE_HANGUL_REDIRECTS } from './canonicalPlaceHangulRedirects.generated.js';
 
@@ -31,18 +35,29 @@ export function resolveCanonicalPlaceRedirectPath(pathname) {
   const tab = match[2] ? `/${match[2]}` : '';
 
   const hangulCanon = CANONICAL_PLACE_HANGUL_REDIRECTS[rawSlug] || '';
+  const latinCanon = latinLegacyCanonicalSlug(rawSlug);
   const resolved = resolveCanonicalPlace(rawSlug);
-  const canon = String(hangulCanon || resolved?.slug || '').trim().toLowerCase();
+  let canon = String(hangulCanon || latinCanon || resolved?.slug || '').trim().toLowerCase();
   if (!canon) return null;
 
   const rawKey = rawSlug.toLowerCase();
+  if (canon === rawKey) {
+    const stripped = stripLatinAdminSuffix(rawKey);
+    if (stripped && stripped !== rawKey && isPublishedCanonicalTarget(stripped)) {
+      canon = stripped;
+    }
+  }
   if (canon === rawKey) return null;
-
-  const targetOk =
-    isPublishedPlaceSlug(canon) ||
-    canon === 'gangwon' ||
-    canon === 'jeju' ||
-    canon === 'seogwipo';
-  if (!targetOk) return null;
+  if (!isPublishedCanonicalTarget(canon)) return null;
   return `/place/${canon}${tab}`;
+}
+
+function isPublishedCanonicalTarget(slug) {
+  return (
+    isPublishedPlaceSlug(slug) ||
+    slug === 'gangwon' ||
+    slug === 'jeju' ||
+    slug === 'seogwipo' ||
+    slug === 'junggu'
+  );
 }

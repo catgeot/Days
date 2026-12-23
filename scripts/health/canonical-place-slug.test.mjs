@@ -17,6 +17,16 @@ import { resolveCanonicalPlaceRedirectPath } from '../../src/edge/canonicalPlace
 import { isConfirmedMissingPlaceSlug, isPublishedPlaceSlug } from '../../src/edge/publishedPlaceSlugs.js';
 import { inferInitialPlaceRouteResolve } from '../../src/pages/Home/lib/placeRouteResolvePolicy.js';
 import { canonicalPlaceWriteSlug } from '../../src/pages/Home/lib/placeSlugReadKeys.js';
+import { CANONICAL_PLACE_LATIN_REDIRECTS } from '../../src/shared/place/canonicalPlaceLatinRedirects.generated.js';
+import {
+  escapePostgrestIlikeExact,
+  placeStatsNameEnEquals,
+} from '../../src/pages/Home/lib/placeStatsSlugHydrate.js';
+import {
+  auditBasePublishedPlaceSlugRegression,
+  classifyBasePublishedSlug,
+} from '../audit-canonical-place-slug-base-regression.mjs';
+import { stripLatinAdminSuffix } from '../../src/shared/place/resolveCanonicalPlace.js';
 
 test('latin transliteration keeps Nordic letters', () => {
   assert.equal(formatPlaceSlug('Þingeyjarsveit'), 'thingeyjarsveit');
@@ -193,4 +203,77 @@ test('client write keys use the canonical slug', () => {
     lat: 37.8811,
     lng: 127.7298,
   }), 'chuncheon');
+});
+
+test('seoul-jung-gu resolves to junggu and does not strip into a 404', () => {
+  assert.equal(resolveCanonicalPlace('seoul-jung-gu').slug, 'junggu');
+  assert.equal(resolvePlaceTargetFromSlug('seoul-jung-gu')?.slug, 'junggu');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/seoul-jung-gu'), '/place/junggu');
+  assert.equal(isPublishedPlaceSlug('junggu'), true);
+  assert.equal(stripLatinAdminSuffix('seoul-jung-gu'), 'seoul-jung');
+  assert.equal(resolveCanonicalPlaceRule('jung-gu').slug, 'jung-gu');
+  assert.equal(resolvePlaceTargetFromSlug('jung-gu')?.slug, 'junggu');
+  assert.equal(resolveCanonicalPlaceRedirectPath('/place/jung-gu'), null);
+  assert.equal(isPublishedPlaceSlug('jung-gu'), true);
+});
+
+test('legacy transliteration slugs 308 to the replacement canonical slug', () => {
+  const expected = {
+    akovo: 'dakovo',
+    brum: 'baerum',
+    'duong-ong': 'duong-dong',
+    'flor-fjre': 'flor-fjaere',
+    garabr: 'gardabaer',
+    hafnarfjorur: 'hafnarfjordur',
+    'ien-ban': 'dien-ban',
+    inowrocaw: 'inowroclaw',
+    kbenhavn: 'kobenhavn',
+    'konstantynow-odzki': 'konstantynow-lodzki',
+    lillestrm: 'lillestrom',
+    'mount-flyen-bergen': 'mount-floyen-bergen',
+    'mount-sr': 'mount-srd',
+    neusa: 'neusass',
+    niepoomice: 'niepolomice',
+    oawa: 'olawa',
+    odz: 'lodz',
+    orowo: 'orlowo',
+    'phong-ien': 'phong-dien',
+    puawy: 'pulawy',
+    redowo: 'redlowo',
+    'sacre-cur': 'sacre-coeur',
+    schelitz: 'schesslitz',
+    'sverresborg-trndelag-folk-museum': 'sverresborg-trondelag-folk-museum',
+    'vre-holmegate': 'ovre-holmegate',
+    wrocaw: 'wroclaw',
+  };
+  assert.deepEqual(CANONICAL_PLACE_LATIN_REDIRECTS, expected);
+  for (const [legacy, canon] of Object.entries(expected)) {
+    assert.equal(resolveCanonicalPlaceRule(legacy).slug, canon, legacy);
+    assert.equal(resolveCanonicalPlaceRedirectPath(`/place/${legacy}`), `/place/${canon}`, legacy);
+    assert.equal(isPublishedPlaceSlug(canon), true, canon);
+    assert.ok(resolvePlaceTargetFromSlug(legacy), legacy);
+    assert.ok(resolvePlaceTargetFromSlug(canon), canon);
+  }
+});
+
+test('base 3c2106de published slugs have zero 404 regressions', () => {
+  const report = auditBasePublishedPlaceSlugRegression();
+  assert.equal(report.baseCount, 12789);
+  assert.equal(report.counts[404], 0, report.failures.map((row) => row.slug).join(','));
+  assert.equal(report.counts[200] + report.counts[308], 12789);
+  assert.equal(classifyBasePublishedSlug('seoul-jung-gu').status, 308);
+  assert.equal(classifyBasePublishedSlug('wrocaw').status, 308);
+  assert.equal(classifyBasePublishedSlug('chuncheon').status, 200);
+});
+
+test('place_stats name_en lookup is case-insensitive and escapes ilike wildcards', async () => {
+  assert.equal(escapePostgrestIlikeExact('akureyri'), 'akureyri');
+  assert.equal(escapePostgrestIlikeExact('100%_off\\x'), '100\\%\\_off\\\\x');
+  assert.equal(placeStatsNameEnEquals('Akureyri', 'akureyri'), true);
+  assert.equal(placeStatsNameEnEquals('Akureyri', 'reykjavik'), false);
+
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/pages/Home/lib/placeStatsSlugHydrate.js', import.meta.url), 'utf8');
+  assert.match(src, /\.ilike\('name_en', escapePostgrestIlikeExact\(raw\)\)/);
+  assert.doesNotMatch(src, /\.eq\('name_en', raw\)/);
 });

@@ -9607,6 +9607,7 @@ export const PUBLISHED_PLACE_SLUG_LIST = [
   'seoul-arts-center',
   'seoul-gangseo',
   'seoul-grand-park-gwacheon',
+  'seoul-jung-gu',
   'seoul-land-gwacheon',
   'seoulartscenter',
   'seoulgangseo',

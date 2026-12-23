@@ -21,6 +21,18 @@ function postgrestQuoted(value) {
   return `"${String(value).replace(/"/g, '')}"`;
 }
 
+/** Exact ilike: `%` `_` `\` are wildcards unless escaped. */
+export function escapePostgrestIlikeExact(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/%/g, '\\%')
+    .replace(/_/g, '\\_');
+}
+
+export function placeStatsNameEnEquals(rowNameEn, query) {
+  return String(rowNameEn ?? '').trim().toLowerCase() === String(query ?? '').trim().toLowerCase();
+}
+
 /**
  * @param {string} slug — URL segment (decoded)
  * @returns {Promise<object | null>}
@@ -127,10 +139,12 @@ export async function fetchUiPlacePinFromPlaceStatsSlugForPlaceRoute(slug) {
       const { data: byEnRows, error: enError } = await supabase
         .from('place_stats')
         .select('place_id, name_ko, name_en, lat, lng, image_url')
-        .eq('name_en', raw)
-        .limit(1);
+        .ilike('name_en', escapePostgrestIlikeExact(raw))
+        .limit(5);
       if (enError) return { status: 'error', error: enError };
-      const byEn = Array.isArray(byEnRows) ? byEnRows[0] : null;
+      const byEn = Array.isArray(byEnRows)
+        ? byEnRows.find((row) => placeStatsNameEnEquals(row?.name_en, raw))
+        : null;
       if (byEn) {
         const placeId = String(byEn.place_id || raw).trim();
         const spot = visitedRowToSearchSpot(byEn);

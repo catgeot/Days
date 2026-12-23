@@ -6,6 +6,8 @@ import {
   canonicalPlaceSlug as canonicalPlaceSlugRule,
   gangwonCanonicalPin,
   isLatinCanonicalPlaceSlug,
+  stripLatinAdminSuffix,
+  canApplyKoreaCanonicalAlias,
 } from '../../../shared/place/resolveCanonicalPlace.js';
 import { formatPlaceSlug } from '../../../shared/place/formatPlaceSlug.js';
 
@@ -80,12 +82,19 @@ export function resolveCanonicalPlace(input, extra = {}) {
   }
 
   const rule = resolveCanonicalPlaceRule(input, ctx);
-  const catalog = catalogPinForSlug(rule.slug);
+  let catalogSlug = rule.slug;
+  if (catalogSlug && canApplyKoreaCanonicalAlias(ctx)) {
+    const stripped = stripLatinAdminSuffix(catalogSlug);
+    if (stripped && stripped !== catalogSlug && catalogPinForSlug(stripped)) {
+      catalogSlug = stripped;
+    }
+  }
+  const catalog = catalogPinForSlug(catalogSlug);
   if (catalog) {
     return {
       ...rule,
       ...namesFromPin(catalog),
-      slug: catalog.slug || rule.slug,
+      slug: catalog.slug || catalogSlug,
       pin: catalog.hubId ? catalog : catalog,
       source: catalog.source || 'catalog',
     };
@@ -123,10 +132,11 @@ export function resolveCanonicalPlace(input, extra = {}) {
   }
 
   const latin = rule.name_en || (typeof input === 'object' ? input.name_en : '');
-  const slug = rule.slug || formatPlaceSlug(latin);
+  const slug = catalogSlug || rule.slug || formatPlaceSlug(latin);
   return {
     ...rule,
     slug,
+    redirected: Boolean(rule.redirected || (slug && rule.slug && slug !== rule.slug)),
     name_en: rule.name_en || latin || '',
   };
 }
