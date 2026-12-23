@@ -913,6 +913,8 @@ export default function ThemeSpotDetailModal({
   const [videosExpanded, setVideosExpanded] = useState(false);
   const [mooniOpen, setMooniOpen] = useState(false);
   const [mooniBound, setMooniBound] = useState(null);
+  const [mooniRestoreScrollTop, setMooniRestoreScrollTop] = useState(null);
+  const [mooniRestoreChatId, setMooniRestoreChatId] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const heroSwipeStartRef = useRef(null);
@@ -3005,9 +3007,22 @@ export default function ThemeSpotDetailModal({
       <MooniBoundChatHost
         isOpen={mooniOpen}
         boundSpot={mooniBound}
+        restoreScrollTop={mooniRestoreScrollTop}
+        onScrollRestoreConsumed={() => setMooniRestoreScrollTop(null)}
+        restoreChatId={mooniRestoreChatId}
+        onRestoreFromDetail={(bundle) => {
+          const spot = bundle?.mooniPlaceContext;
+          if (!spot?.name) return;
+          setMooniBound(spot);
+          setMooniRestoreScrollTop(bundle.scrollTop ?? 0);
+          setMooniRestoreChatId(bundle.activeChatId ?? 'draft');
+          setMooniOpen(true);
+        }}
         onClose={() => {
           setMooniOpen(false);
           setMooniBound(null);
+          setMooniRestoreScrollTop(null);
+          setMooniRestoreChatId(null);
         }}
       />
     </div>

@@ -57,9 +57,16 @@ import { persistMooniLastChatId, persistMooniFreshDraftSession, mooniLastChatSco
 import {
   MOONI_CHAT_RESTORE_EVENT,
   peekMooniChatPlannerReturn,
+  peekMooniChatDetailReturn,
   setMooniChatPlannerReturn,
   consumeMooniChatPlannerReturn,
+  clearMooniChatPlannerReturn,
+  requestMooniChatRestore,
 } from '../../shared/lib/mooniChatPlannerReturn.js';
+import {
+  mooniChatDetailSurfaceMatches,
+  mooniChatReturnPathMatches,
+} from '../../shared/lib/mooniChatDetailHref.js';
 import { enrichLocationWithRentalAirport } from '../../utils/rentalAirportMatch.js';
 import {
   mergeCanonicalTravelSpot,
@@ -485,11 +492,17 @@ function Home() {
       persona: PERSONA_TYPES.GENERAL,
       category,
     });
+    if (routeLocation.pathname.startsWith('/place/')) {
+      skipHomeSummaryRestoreRef.current = true;
+      navigate('/');
+    }
   }, [
     activeChatId,
     user?.id,
     mooniPlaceContext,
     category,
+    routeLocation.pathname,
+    navigate,
     setMooniPlaceContext,
     setSelectedLocation,
     setActiveChatId,
@@ -612,6 +625,24 @@ function Home() {
     setIsChatOpen(true);
   }, [setActiveChatId]);
 
+  const restoreMooniChatFromDetail = useCallback(() => {
+    const bundle = peekMooniChatDetailReturn();
+    if (!bundle || bundle.host === 'bound') return false;
+    if (!mooniChatReturnPathMatches(bundle.originPath, routeLocation.pathname, routeLocation.search)) {
+      return false;
+    }
+    consumeMooniChatPlannerReturn();
+    if (bundle.mooniPlaceContext) {
+      setMooniPlaceContext(bundle.mooniPlaceContext);
+    }
+    setMooniChatEntry(Boolean(bundle.mooniEntry));
+    setChatDraft(null);
+    setActiveChatId(bundle.activeChatId === 'draft' ? null : bundle.activeChatId);
+    setMooniRestoreScrollTop(bundle.scrollTop);
+    setIsChatOpen(true);
+    return true;
+  }, [routeLocation.pathname, routeLocation.search, setActiveChatId]);
+
   const handleMooniPlannerHandoff = useCallback(
     ({ plannerPath, activeChatId: chatId, scrollTop, mooniPlaceContext: ctx, mooniEntry }) => {
       const slug = String(
@@ -634,11 +665,47 @@ function Home() {
     [navigate, selectedLocation],
   );
 
+  const handleMooniDetailHandoff = useCallback(
+    ({
+      detailPath,
+      originPath,
+      activeChatId: chatId,
+      scrollTop,
+      mooniPlaceContext: ctx,
+      mooniEntry,
+    }) => {
+      setMooniChatPlannerReturn({
+        kind: 'detail',
+        host: 'home',
+        originPath: originPath || `${routeLocation.pathname}${routeLocation.search || ''}`,
+        slug: String(ctx?.slug || selectedLocation?.slug || 'detail'),
+        detailPath,
+        activeChatId: chatId,
+        scrollTop,
+        mooniPlaceContext: ctx,
+        mooniEntry: Boolean(mooniEntry),
+      });
+      setIsChatOpen(false);
+      navigate(detailPath);
+    },
+    [navigate, routeLocation.pathname, routeLocation.search, selectedLocation],
+  );
+
   useEffect(() => {
-    const onRestore = () => restoreMooniChatFromPlanner();
+    const onRestore = () => {
+      if (restoreMooniChatFromDetail()) return;
+      restoreMooniChatFromPlanner();
+    };
     window.addEventListener(MOONI_CHAT_RESTORE_EVENT, onRestore);
     return () => window.removeEventListener(MOONI_CHAT_RESTORE_EVENT, onRestore);
-  }, [restoreMooniChatFromPlanner]);
+  }, [restoreMooniChatFromPlanner, restoreMooniChatFromDetail]);
+
+  useEffect(() => {
+    restoreMooniChatFromDetail();
+    if (!peekMooniChatDetailReturn()) {
+      mooniDetailReturnNavRef.current = false;
+    }
+  }, [restoreMooniChatFromDetail]);
 
   const activePlaceSlug = useMemo(() => {
     const fromLoc = String(selectedLocation?.slug || getPlaceUrlParam(selectedLocation) || '')
@@ -704,6 +771,7 @@ function Home() {
   const pendingGlobeHomeFocusRef = useRef(null);
   /** /place X 닫기 등 — 홈 복귀 시 써머리 재오픈 생략(핀 flyTo는 유지) */
   const skipHomeSummaryRestoreRef = useRef(false);
+  const mooniDetailReturnNavRef = useRef(false);
   const [pendingServiceModalOpen, setPendingServiceModalOpen] = useState(null);
   const [deeplinkStripSignals, setDeeplinkStripSignals] = useState(initialDeeplinkStripSignals);
   const placeServiceModalDeeplinkConsumedRef = useRef(null);
@@ -1283,6 +1351,17 @@ function Home() {
 
   /** 장소카드 헤더 지구본 — URL SSOT 포커스 고정 후 홈 (연관 키워드 점프 후 stale selectedLocation race 방지) */
   const goHomeFromPlace = useCallback(() => {
+    const detailReturn = peekMooniChatDetailReturn();
+    if (
+      detailReturn &&
+      mooniChatDetailSurfaceMatches(
+        detailReturn.detailPath,
+        routeLocation.pathname,
+        routeLocation.search,
+      )
+    ) {
+      clearMooniChatPlannerReturn();
+    }
     clearPlaceReturnTo();
     clearExploreReturn();
     const focusLoc = routeLocation.pathname.startsWith('/place/')
@@ -1298,9 +1377,27 @@ function Home() {
     }
     navigate('/');
     recalibrateHomeChromeAfterNav();
-  }, [routeLocation.pathname, category, navigate, rememberGlobeFocus, addScoutPin, setSelectedLocation, recalibrateHomeChromeAfterNav]);
+  }, [routeLocation.pathname, routeLocation.search, category, navigate, rememberGlobeFocus, addScoutPin, setSelectedLocation, recalibrateHomeChromeAfterNav]);
 
   const leavePlaceCard = useCallback(() => {
+    const detailReturn = peekMooniChatDetailReturn();
+    if (
+      detailReturn &&
+      mooniChatDetailSurfaceMatches(
+        detailReturn.detailPath,
+        routeLocation.pathname,
+        routeLocation.search,
+      )
+    ) {
+      if (mooniDetailReturnNavRef.current) return;
+      mooniDetailReturnNavRef.current = true;
+      const origin = detailReturn.originPath || '/';
+      navigate(origin);
+      if (detailReturn.host !== 'bound') {
+        requestMooniChatRestore();
+      }
+      return;
+    }
     const returnTo = peekPlaceReturnTo(routeLocation.state);
     if (returnTo) {
       if (isLogbookPlaceReturnPath(returnTo)) {
@@ -1321,7 +1418,14 @@ function Home() {
     setSelectedLocation(null);
     navigate('/');
     recalibrateHomeChromeAfterNav();
-  }, [navigate, routeLocation.state, setSelectedLocation, recalibrateHomeChromeAfterNav]);
+  }, [
+    navigate,
+    routeLocation.pathname,
+    routeLocation.search,
+    routeLocation.state,
+    setSelectedLocation,
+    recalibrateHomeChromeAfterNav,
+  ]);
 
   const createTripOnFirstUserMessage = useCallback(async ({ destination, lat, lng, persona, firstUserText, mooniPromptText }) => {
     const systemPrompt = getSystemPrompt(persona, destination);
@@ -2410,6 +2514,7 @@ function Home() {
           mooniEntry={mooniChatEntry}
           mooniPlaceContext={mooniPlaceContext}
           onPlannerHandoff={handleMooniPlannerHandoff}
+          onDetailHandoff={handleMooniDetailHandoff}
           restoreScrollTop={mooniRestoreScrollTop}
           onScrollRestoreConsumed={() => setMooniRestoreScrollTop(null)}
           onPlaceIntroReady={handlePlaceIntroReady}
@@ -2422,6 +2527,11 @@ function Home() {
             setActiveChatId(null);
             setInitialQuery(null);
             setMooniPlaceContext(null);
+            if (routeLocation.pathname.startsWith('/place/') && !selectedLocation) {
+              skipHomeSummaryRestoreRef.current = true;
+              navigate('/');
+              recalibrateHomeChromeAfterNav();
+            }
             globeRef.current?.resumeRotation();
             // 오버레이·viewport sync 직후 몰입 flyTo가 먹히도록 Mapbox 입력/리사이즈 복구
             queueMicrotask(() => {

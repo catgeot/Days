@@ -16,6 +16,7 @@ import {
   festivalContentIdFromGateoHref,
   festivalLodgingContentIdFromHref,
 } from '../../shared/korea/mooniKoreaFestivalAssist.js';
+import { resolveMooniChatDetailNavigation } from '../../shared/lib/mooniChatDetailHref.js';
 
 function isKoreaFestivalPath(pathname) {
   const path = String(pathname || '').replace(/\/$/, '');
@@ -26,13 +27,14 @@ function mooniChatUrlTransform(url) {
   const value = String(url).trim();
   if (isUnsafeMooniLinkUrl(value)) return '';
   if (value.startsWith('https://') || value.startsWith('http://')) return value;
+  if (value.startsWith('/') && resolveMooniChatDetailNavigation(value)) return value;
   return '';
 }
 
 const headingClass =
   'text-[1.0625rem] font-bold leading-snug mt-3 mb-1.5 first:mt-0 break-keep';
 
-function createMooniMarkdownComponents(variant) {
+function createMooniMarkdownComponents(variant, onInAppDetailNavigate) {
   const isDark = variant === 'dark';
   const linkClass = isDark
     ? 'text-blue-400 hover:text-blue-300 underline underline-offset-2 break-words'
@@ -107,7 +109,11 @@ function createMooniMarkdownComponents(variant) {
         onKorea &&
         new URLSearchParams(here.search || '').get('festival') === lodgingId;
       const inAppFestivalPage = festivalPageId && onKorea && !lodgingId;
-      const inApp = sameFestivalLodging || inAppFestivalPage;
+      const detailNav =
+        typeof onInAppDetailNavigate === 'function'
+          ? resolveMooniChatDetailNavigation(href)
+          : null;
+      const inApp = sameFestivalLodging || inAppFestivalPage || Boolean(detailNav);
       return (
         <a
           href={href}
@@ -131,7 +137,12 @@ function createMooniMarkdownComponents(variant) {
                       }),
                     );
                   }
-                : undefined
+                : detailNav
+                  ? (event) => {
+                      event.preventDefault();
+                      onInAppDetailNavigate(detailNav.path);
+                    }
+                  : undefined
           }
         >
           {children}
@@ -144,9 +155,16 @@ function createMooniMarkdownComponents(variant) {
 /**
  * @param {{ text: string, variant?: 'dark' | 'light' }} props
  */
-export default function MooniChatMarkdown({ text, variant = 'dark' }) {
+export default function MooniChatMarkdown({
+  text,
+  variant = 'dark',
+  onInAppDetailNavigate = null,
+}) {
   const markdown = typeof text === 'string' ? text : '';
-  const components = useMemo(() => createMooniMarkdownComponents(variant), [variant]);
+  const components = useMemo(
+    () => createMooniMarkdownComponents(variant, onInAppDetailNavigate),
+    [variant, onInAppDetailNavigate],
+  );
 
   if (!markdown) return null;
 

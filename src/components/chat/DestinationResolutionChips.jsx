@@ -12,6 +12,7 @@ export default function DestinationResolutionChips({
   candidates = [],
   departure,
   onSelectCandidate,
+  onPlaceNavigate = null,
   showPlaceLink = true,
   variant = 'dark',
 }) {
@@ -49,6 +50,14 @@ export default function DestinationResolutionChips({
         {showPlaceLink && confirmed.slug && (
           <a
             href={`/place/${confirmed.slug}`}
+            onClick={
+              typeof onPlaceNavigate === 'function'
+                ? (event) => {
+                    event.preventDefault();
+                    onPlaceNavigate(`/place/${confirmed.slug}`);
+                  }
+                : undefined
+            }
             className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors ${
               isLight
                 ? 'border-slate-300 bg-white text-slate-800 hover:border-cyan-700 hover:text-cyan-900'

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -39,6 +39,11 @@ import { hasWorldEventD3Media } from '../../utils/worldEventMedia';
 import { hasWorldEventD5bBodyUx } from '../../utils/worldEventGlossary';
 import { buildMooniBoundSpotFromLocation } from '../Home/lib/placeChatIntro';
 import MooniBoundChatHost from '../Home/components/MooniBoundChatHost';
+import {
+  peekMooniChatDetailReturn,
+  requestMooniChatRestore,
+} from '../../shared/lib/mooniChatPlannerReturn.js';
+import { mooniChatDetailSurfaceMatches } from '../../shared/lib/mooniChatDetailHref.js';
 import EventActionChips from './EventActionChips';
 import EventDetailHero from './EventDetailHero';
 import EventDetailMediaSection from './EventDetailMediaSection';
@@ -62,6 +67,7 @@ export default function EventDetailPage() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const navigate = useNavigate();
+  const routeLocation = useLocation();
 
   const event = useMemo(() => getWorldEventById(eventId), [eventId]);
   const [travelGuide, setTravelGuide] = useState(null);
@@ -129,6 +135,8 @@ export default function EventDetailPage() {
     checkOut: presets.tripWindow.checkOut,
   }));
   const [mooniOpen, setMooniOpen] = useState(false);
+  const [mooniRestoreScrollTop, setMooniRestoreScrollTop] = useState(null);
+  const [mooniRestoreChatId, setMooniRestoreChatId] = useState(null);
   const [mooniBoundSpot, setMooniBoundSpot] = useState(null);
   const [mooniInitialQuery, setMooniInitialQuery] = useState(null);
   const [glossaryTermId, setGlossaryTermId] = useState(null);
@@ -211,6 +219,17 @@ export default function EventDetailPage() {
     setMooniOpen(false);
     setMooniBoundSpot(null);
     setMooniInitialQuery(null);
+    setMooniRestoreScrollTop(null);
+    setMooniRestoreChatId(null);
+  }, []);
+
+  const restoreEventMooniFromDetail = useCallback((bundle) => {
+    const spot = bundle?.mooniPlaceContext;
+    if (!spot?.name) return;
+    setMooniBoundSpot(spot);
+    setMooniRestoreScrollTop(bundle.scrollTop ?? 0);
+    setMooniRestoreChatId(bundle.activeChatId ?? 'draft');
+    setMooniOpen(true);
   }, []);
 
   return (
@@ -227,7 +246,24 @@ export default function EventDetailPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => navigate('/world-events')}
+                onClick={() => {
+                  const detailReturn = peekMooniChatDetailReturn();
+                  if (
+                    detailReturn?.originPath &&
+                    mooniChatDetailSurfaceMatches(
+                      detailReturn.detailPath,
+                      routeLocation.pathname,
+                      routeLocation.search,
+                    )
+                  ) {
+                    navigate(detailReturn.originPath);
+                    if (detailReturn.host !== 'bound') {
+                      requestMooniChatRestore();
+                    }
+                    return;
+                  }
+                  navigate('/world-events');
+                }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
               >
                 <ArrowLeft size={14} aria-hidden />
@@ -260,7 +296,24 @@ export default function EventDetailPage() {
               </div>
               <button
                 type="button"
-                onClick={() => navigate('/')}
+                onClick={() => {
+                  const detailReturn = peekMooniChatDetailReturn();
+                  if (
+                    detailReturn?.originPath &&
+                    mooniChatDetailSurfaceMatches(
+                      detailReturn.detailPath,
+                      routeLocation.pathname,
+                      routeLocation.search,
+                    )
+                  ) {
+                    navigate(detailReturn.originPath);
+                    if (detailReturn.host !== 'bound') {
+                      requestMooniChatRestore();
+                    }
+                    return;
+                  }
+                  navigate('/');
+                }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
               >
                 <Home size={14} aria-hidden />
@@ -450,6 +503,10 @@ export default function EventDetailPage() {
         boundSpot={mooniBoundSpot}
         initialQuery={mooniInitialQuery}
         onClose={closeEventMooni}
+        restoreScrollTop={mooniRestoreScrollTop}
+        onScrollRestoreConsumed={() => setMooniRestoreScrollTop(null)}
+        restoreChatId={mooniRestoreChatId}
+        onRestoreFromDetail={restoreEventMooniFromDetail}
       />
     </div>
   );

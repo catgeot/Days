@@ -50,6 +50,8 @@ export function useFestivalMooniEntry({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [boundSpot, setBoundSpot] = useState(null);
+  const [restoreScrollTop, setRestoreScrollTop] = useState(null);
+  const [restoreChatId, setRestoreChatId] = useState(null);
   const [inlineMounted, setInlineMounted] = useState(false);
   const [inlineVisible, setInlineVisible] = useState(true);
   const intersectionObserverRef = useRef(null);
@@ -138,8 +140,23 @@ export function useFestivalMooniEntry({
   const closeMooni = useCallback(() => {
     setOpen(false);
     setBoundSpot(null);
+    setRestoreScrollTop(null);
+    setRestoreChatId(null);
     onOpenChange?.(false);
   }, [onOpenChange]);
+
+  const restoreMooniFromDetail = useCallback(
+    (bundle) => {
+      const spot = bundle?.mooniPlaceContext;
+      if (!spot?.name) return;
+      setBoundSpot(spot);
+      setRestoreScrollTop(bundle.scrollTop ?? 0);
+      setRestoreChatId(bundle.activeChatId ?? 'draft');
+      setOpen(true);
+      onOpenChange?.(true);
+    },
+    [onOpenChange],
+  );
 
   const showFab = shouldShowFestivalMooniFab({
     enabled,
@@ -180,7 +197,15 @@ export function useFestivalMooniEntry({
   ) : null;
 
   const chatNode = (
-    <MooniBoundChatHost isOpen={open} boundSpot={boundSpot} onClose={closeMooni} />
+    <MooniBoundChatHost
+      isOpen={open}
+      boundSpot={boundSpot}
+      onClose={closeMooni}
+      restoreScrollTop={restoreScrollTop}
+      onScrollRestoreConsumed={() => setRestoreScrollTop(null)}
+      restoreChatId={restoreChatId}
+      onRestoreFromDetail={restoreMooniFromDetail}
+    />
   );
 
   return {

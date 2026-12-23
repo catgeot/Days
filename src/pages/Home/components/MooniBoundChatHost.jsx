@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../shared/api/supabase';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
@@ -18,6 +19,13 @@ import {
 } from '../lib/tripChatUtils';
 import { buildMooniBoundSpotFromLocation } from '../lib/placeChatIntro';
 import { patchFestivalBoundSpot } from '../../Korea/lib/festivalMooniBoundSpot.js';
+import {
+  MOONI_CHAT_RESTORE_EVENT,
+  peekMooniChatDetailReturn,
+  setMooniChatPlannerReturn,
+  consumeMooniChatPlannerReturn,
+} from '../../../shared/lib/mooniChatPlannerReturn.js';
+import { mooniChatReturnPathMatches } from '../../../shared/lib/mooniChatDetailHref.js';
 
 const THEME_CHAT_CATEGORY = 'korea-theme';
 
@@ -25,8 +33,19 @@ const THEME_CHAT_CATEGORY = 'korea-theme';
  * Home(`/`) 밖(테마·명승 등)에서 라우트를 바꾸지 않고 MOONi ChatModal을 연다.
  * 닫으면 호출측 화면(상세 모달 등)이 그대로 남는다.
  */
-export default function MooniBoundChatHost({ isOpen, boundSpot, initialQuery = null, onClose }) {
+export default function MooniBoundChatHost({
+  isOpen,
+  boundSpot,
+  initialQuery = null,
+  onClose,
+  restoreScrollTop = null,
+  onScrollRestoreConsumed = null,
+  restoreChatId = null,
+  onRestoreFromDetail = null,
+}) {
   const { i18n } = useTranslation();
+  const navigate = useNavigate();
+  const routeLocation = useLocation();
   const [user, setUser] = useState(null);
   const {
     savedTrips,
@@ -114,11 +133,31 @@ export default function MooniBoundChatHost({ isOpen, boundSpot, initialQuery = n
       typeof initialQuery === 'string'
         ? initialQuery
         : initialQuery?.text || initialQuery?.query || '';
-    const key = `${boundSpot.slug || ''}|${boundSpot.name}|${boundSpot.lat ?? ''}|${boundSpot.lng ?? ''}|${queryKey}`;
+    const key = `${boundSpot.slug || ''}|${boundSpot.name}|${boundSpot.lat ?? ''}|${boundSpot.lng ?? ''}|${queryKey}|${restoreChatId ?? ''}`;
     if (openedKeyRef.current === key) return;
     openedKeyRef.current = key;
     openBound(boundSpot);
-  }, [isOpen, boundSpot, initialQuery, openBound]);
+    if (restoreChatId != null && restoreChatId !== 'draft') {
+      setChatDraft(null);
+      setActiveChatId(restoreChatId);
+    }
+  }, [isOpen, boundSpot, initialQuery, openBound, restoreChatId, setActiveChatId]);
+
+  useEffect(() => {
+    if (typeof onRestoreFromDetail !== 'function') return undefined;
+    const tryRestore = () => {
+      const bundle = peekMooniChatDetailReturn();
+      if (!bundle || bundle.host !== 'bound') return;
+      if (!mooniChatReturnPathMatches(bundle.originPath, routeLocation.pathname, routeLocation.search)) {
+        return;
+      }
+      consumeMooniChatPlannerReturn();
+      onRestoreFromDetail(bundle);
+    };
+    tryRestore();
+    window.addEventListener(MOONI_CHAT_RESTORE_EVENT, tryRestore);
+    return () => window.removeEventListener(MOONI_CHAT_RESTORE_EVENT, tryRestore);
+  }, [onRestoreFromDetail, routeLocation.pathname, routeLocation.search]);
 
   useEffect(() => {
     if (!isOpen || !boundSpot?.festivalContext) return;
@@ -200,6 +239,32 @@ export default function MooniBoundChatHost({ isOpen, boundSpot, initialQuery = n
     });
   }, [activeChatId, setActiveChatId, user?.id, mooniPlaceContext]);
 
+  const handleDetailHandoff = useCallback(
+    ({
+      detailPath,
+      originPath,
+      activeChatId: chatId,
+      scrollTop,
+      mooniPlaceContext: ctx,
+      mooniEntry,
+    }) => {
+      setMooniChatPlannerReturn({
+        kind: 'detail',
+        host: 'bound',
+        originPath: originPath || `${routeLocation.pathname}${routeLocation.search || ''}`,
+        slug: String(ctx?.slug || boundSpot?.slug || 'detail'),
+        detailPath,
+        activeChatId: chatId,
+        scrollTop,
+        mooniPlaceContext: ctx || boundSpot,
+        mooniEntry: Boolean(mooniEntry),
+      });
+      onClose?.();
+      navigate(detailPath);
+    },
+    [boundSpot, navigate, onClose, routeLocation.pathname, routeLocation.search],
+  );
+
   const handleStartNewChat = useCallback(() => {
     persistMooniFreshDraftSession(user?.id ?? null, mooniLastChatScopeInput(mooniPlaceContext));
     setActiveChatId(null);
@@ -237,6 +302,9 @@ export default function MooniBoundChatHost({ isOpen, boundSpot, initialQuery = n
       mooniPlaceContext={mooniPlaceContext}
       onClose={handleClose}
       onClearPlaceBinding={handleClearPlaceBinding}
+      onDetailHandoff={handleDetailHandoff}
+      restoreScrollTop={restoreScrollTop}
+      onScrollRestoreConsumed={onScrollRestoreConsumed}
       initialQuery={initialQuery}
       chatHistory={savedTrips}
       chatDraft={chatDraft}
