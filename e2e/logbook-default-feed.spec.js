@@ -90,6 +90,7 @@ test.describe('logbook default explore feed', () => {
 
     await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
+    await expect(page.getByRole('heading', { name: '공개 로그북' })).toBeVisible({ timeout: 30_000 });
 
     const hubToggle = page.getByTestId('logbook-official-review-hub-toggle');
     await expect(hubToggle).toBeVisible({ timeout: 30_000 });

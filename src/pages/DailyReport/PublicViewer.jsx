@@ -13,7 +13,7 @@ import EditorialLogbookImageCredits from './components/EditorialLogbookImageCred
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
 import { isEditorialLogbook, isEditorialLogbookPublished, publicLogbookDetailPath } from '../../utils/logbookEditorial';
 import { contentAffiliateSubTag } from '../../utils/contentAffiliateHref.js';
-import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
+import { logbookHeroImageUrl, logbookImageUrlList, resolveLogbookDisplaySrc } from '../../utils/logbookImageSrc';
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
@@ -94,6 +94,7 @@ const PublicViewer = () => {
   const [seenCount, setSeenCount] = useState(null);
   const [placeCount, setPlaceCount] = useState(null);
   const [commentCount, setCommentCount] = useState(null);
+  const [failedGallerySrcs, setFailedGallerySrcs] = useState(() => new Set());
   const reactionEnabled = Boolean(report) && readLogbookLikeCount(report) != null;
   const { resolveLike, toggleLike } = useLogbookLikes(report ? [report] : [], reactionEnabled);
 
@@ -124,6 +125,10 @@ const PublicViewer = () => {
       authListener?.subscription?.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    setFailedGallerySrcs(new Set());
+  }, [id, editorialSlug]);
 
   useEffect(() => {
     const fetchPublicReport = async () => {
@@ -295,7 +300,7 @@ const PublicViewer = () => {
   const affiliateSubTag = blogAffiliateKey
     ? contentAffiliateSubTag('blog', report.slug || editorialSlug || blogAffiliateKey)
     : '';
-  const imageUrls = logbookImageUrlList(report.images);
+  const imageUrls = logbookImageUrlList(report.images).filter((src) => !failedGallerySrcs.has(src));
   const heroImageUrl = logbookHeroImageUrl(report.images, { thumbnail: true });
   const hasPlaceholders = contentHasLogbookPhotoPlaceholders(report.content);
   const displayDate = formatLogbookDisplayDate(report);
@@ -430,9 +435,13 @@ const PublicViewer = () => {
                 editorial ? 'rounded-xl overflow-hidden' : 'rounded-2xl overflow-hidden'
               } ${imageUrls.length === 1 ? 'grid-cols-1' : ''} ${imageUrls.length === 2 ? 'grid-cols-2' : ''} ${imageUrls.length === 3 ? 'grid-cols-3' : ''} ${imageUrls.length >= 4 ? 'grid-cols-2' : ''}`}
             >
-              {imageUrls.map((imgUrl, idx) => (
+              {imageUrls.map((imgUrl, idx) => {
+                const creditImage = Array.isArray(report.images)
+                  ? report.images.find((img) => resolveLogbookDisplaySrc(img, { maxWidth: 1200 }) === imgUrl)
+                  : null;
+                return (
                 <div
-                  key={idx}
+                  key={imgUrl}
                   className={`${editorial ? 'flex flex-col gap-1.5' : 'relative group'} ${
                     imageUrls.length === 1 ? (editorial ? '' : 'aspect-video') : editorial ? '' : 'aspect-square'
                   }`}
@@ -457,13 +466,21 @@ const PublicViewer = () => {
                       loading="lazy"
                       decoding="async"
                       className={`w-full h-full object-cover ${editorial ? '' : 'border border-gray-200'}`}
+                      onError={() => {
+                        setFailedGallerySrcs((prev) => {
+                          const next = new Set(prev);
+                          next.add(imgUrl);
+                          return next;
+                        });
+                      }}
                     />
                   </div>
-                  {editorial && report.images?.[idx] ? (
-                    <EditorialLogbookImageCredits images={[report.images[idx]]} className="px-0.5" />
+                  {editorial && creditImage ? (
+                    <EditorialLogbookImageCredits images={[creditImage]} className="px-0.5" />
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

@@ -15,6 +15,8 @@ import LogbookArticleHead from './components/LogbookArticleHead';
 import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
+import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
+import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { fetchSamePlaceCount, logbookPlaceKey, logbookReadingMinutes } from '../../utils/logbookReadingMeta';
 import LogbookReadFacts from './components/LogbookReadFacts';
 import AppOutlineBackButton from '../../shared/navigation/AppOutlineBackButton';
@@ -58,6 +60,7 @@ const Detail = () => {
   const [isPublic, setIsPublic] = useState(false);
   const [placeCount, setPlaceCount] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [failedGallerySrcs, setFailedGallerySrcs] = useState(() => new Set());
   const rootRef = useRef(null);
   const scrollParentRef = useRef(null);
   const articleScrollHoldRef = useRef(false);
@@ -94,6 +97,10 @@ const Detail = () => {
   const handleBack = useCallback(() => {
     hardNavigateAppBack({ fallback: '/blog?tab=mine' });
   }, []);
+
+  useEffect(() => {
+    setFailedGallerySrcs(new Set());
+  }, [id]);
 
   useEffect(() => {
     const getOneReport = async () => {
@@ -293,8 +300,10 @@ const Detail = () => {
   if (!report) return <div className="min-h-screen bg-white p-10 flex justify-center items-center text-gray-400 animate-pulse">{t('logbook.common.syncingMemory')}</div>;
 
   const images = report.images || [];
-  const heroImageUrl = images[0] || null;
+  const galleryUrls = logbookImageUrlList(images);
+  const heroImageUrl = logbookHeroImageUrl(images);
   const hasPlaceholders = contentHasLogbookPhotoPlaceholders(report.content);
+  const visibleGalleryUrls = galleryUrls.filter((src) => !failedGallerySrcs.has(src));
   const placeKey = logbookPlaceKey(report.location);
 
   return (
@@ -386,16 +395,28 @@ const Detail = () => {
 
           <LogbookArticleHead report={report} />
 
-          {!hasPlaceholders && images.length > 0 && (
+          {!hasPlaceholders && visibleGalleryUrls.length > 0 && (
             <div className={`mb-10 grid gap-3 rounded-2xl overflow-hidden
-              ${images.length === 1 ? 'grid-cols-1' : ''}
-              ${images.length === 2 ? 'grid-cols-2' : ''}
-              ${images.length === 3 ? 'grid-cols-3' : ''}
-              ${images.length >= 4 ? 'grid-cols-2' : ''}
+              ${visibleGalleryUrls.length === 1 ? 'grid-cols-1' : ''}
+              ${visibleGalleryUrls.length === 2 ? 'grid-cols-2' : ''}
+              ${visibleGalleryUrls.length === 3 ? 'grid-cols-3' : ''}
+              ${visibleGalleryUrls.length >= 4 ? 'grid-cols-2' : ''}
             `}>
-              {images.map((img, idx) => (
-                <div key={idx} className={`relative group ${images.length === 1 ? 'aspect-video' : 'aspect-square'}`}>
-                  <img src={img} alt={resolveLogbookContentImageAlt(report.content, images, idx, t('logbook.common.attachment', { n: idx + 1 }))} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 cursor-pointer border border-gray-200" onClick={() => window.open(img, '_blank')} />
+              {visibleGalleryUrls.map((img, idx) => (
+                <div key={img} className={`relative group ${visibleGalleryUrls.length === 1 ? 'aspect-video' : 'aspect-square'}`}>
+                  <LogbookResolvedImage
+                    src={img}
+                    alt={resolveLogbookContentImageAlt(report.content, images, idx, t('logbook.common.attachment', { n: idx + 1 }))}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 cursor-pointer border border-gray-200"
+                    onClick={() => window.open(img, '_blank')}
+                    onError={() => {
+                      setFailedGallerySrcs((prev) => {
+                        const next = new Set(prev);
+                        next.add(img);
+                        return next;
+                      });
+                    }}
+                  />
                   <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors pointer-events-none"></div>
                 </div>
               ))}

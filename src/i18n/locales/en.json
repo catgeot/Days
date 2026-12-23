@@ -49,7 +49,8 @@
       "logout": "LOGOUT",
       "logbook": "LOGBOOK",
       "logoOpen": "Open menu"
-    }
+    },
+    "routeLoading": "Loading page…"
   },
   "authPage": {
     "common": {
