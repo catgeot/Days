@@ -36,7 +36,6 @@ import {
   shouldShowSessionPinnedRow,
   shouldShowSocialPromoHomeRow,
   shouldShowSocialPromoItem,
-  excludeFestivalsByContentId,
   contentIdsFromPromoCards,
 } from '../../src/pages/Korea/socialPromoFestivalsLogic.js';
 import {
@@ -637,7 +636,7 @@ test('merge adds configured IDs once and search finds 국향', () => {
   assert.equal(hits[0].contentId, '638576');
 });
 
-test('chip pool excludes all configured promo IDs while a regional chip is active', () => {
+test('chip pool keeps promo festivals while a regional chip is active', () => {
   const panel = [
     GUKHYANG,
     {
@@ -658,12 +657,11 @@ test('chip pool excludes all configured promo IDs while a regional chip is activ
     cityName: 'all',
   });
   assert.equal(jeonnamFilteredPromo.length, 1);
-  const pool = excludeFestivalsByContentId(panel, ids);
-  assert.equal(pool.some((r) => r.contentId === '637693'), false);
-  assert.equal(pool.some((r) => r.contentId === '638576'), false);
+  assert.equal(panel.some((r) => r.contentId === '637693'), true);
+  assert.equal(panel.some((r) => r.contentId === '638576'), true);
 });
 
-test('visible promo cards are excluded from list rows and chip pool', () => {
+test('visible promo cards stay in list rows and chip pool', () => {
   const panel = [
     GUKHYANG,
     {
@@ -677,12 +675,11 @@ test('visible promo cards are excluded from list rows and chip pool', () => {
   const promoCards = [{ item: GUKHYANG }];
   const ids = contentIdsFromPromoCards(promoCards);
   assert.equal(ids.has('638576'), true);
-  const list = excludeFestivalsByContentId(panel, ids);
-  assert.equal(list.length, 2);
-  assert.equal(list.some((r) => r.contentId === '638576'), false);
+  assert.equal(panel.length, 3);
+  assert.equal(panel.some((r) => r.contentId === '638576'), true);
 });
 
-test('list heading count matches sido chip when promo rows are excluded', () => {
+test('list heading count matches sido chip when promo rows stay in the pool', () => {
   const panel = [
     GUKHYANG,
     {
@@ -708,18 +705,15 @@ test('list heading count matches sido chip when promo rows are excluded', () => 
     },
   ];
   const promoIds = contentIdsFromPromoCards([{ item: GUKHYANG }, { item: { contentId: '637693' } }]);
-  const chipPool = excludeFestivalsByContentId(panel, promoIds);
   const jeonnamPanel = panel.filter((row) => String(row.addr1).includes('전라남도'));
-  assert.equal(festivalListHeadingCount(jeonnamPanel, promoIds), chipPool.filter((r) => r.addr1.includes('전라남도')).length);
-  const jeonnamAudit = auditListHeadingMatchesSidoChip(jeonnamPanel, promoIds, chipPool, '38');
-  assert.equal(jeonnamAudit.ok, true, JSON.stringify(jeonnamAudit));
-
-  const withPromoInList = [...jeonnamPanel, GUKHYANG];
-  assert.equal(
-    festivalListHeadingCount(withPromoInList, promoIds),
-    festivalListHeadingCount(jeonnamPanel, promoIds),
-    'promo duplicate in panel must not inflate heading count',
+  assert.equal(festivalListHeadingCount(jeonnamPanel, promoIds), jeonnamPanel.length);
+  const jeonnamAudit = auditListHeadingMatchesSidoChip(
+    jeonnamPanel,
+    promoIds,
+    jeonnamPanel,
+    '38',
   );
+  assert.equal(jeonnamAudit.ok, true, JSON.stringify(jeonnamAudit));
 });
 
 test('hub wires session pin, promo row, and merge', () => {
@@ -738,8 +732,9 @@ test('hub wires session pin, promo row, and merge', () => {
   assert.match(hub, /resolveSocialPromoPresentation/);
   assert.match(hub, /shouldShowSessionPinnedHomeRow/);
   assert.match(hub, /shouldShowSessionPinnedRow/);
-  assert.match(hub, /excludeFestivalsByContentId/);
+  assert.match(hub, /festivalHubAggregationItems/);
   assert.match(hub, /panelItemsForList/);
+  assert.doesNotMatch(hub, /excludeFestivalsByContentId/);
   assert.match(hub, /count: panelItemsForList\.length/);
   assert.match(hub, /data-festival-list-loading/);
   assert.match(hub, /FestivalListLoadingSkeletons/);

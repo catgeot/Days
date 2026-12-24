@@ -171,9 +171,8 @@ import {
   socialPromoIdsNeedingDetailFetch,
   socialPromoFetchFailedItem,
   isSocialPromoFetchFailed,
-  excludeFestivalsByContentId,
-  contentIdsFromPromoCards,
 } from './socialPromoFestivals';
+import { festivalHubAggregationItems } from './festivalListChipGroupSync.js';
 import {
   dismissSocialPromoRow,
   isSocialPromoRowDismissed,
@@ -2264,43 +2263,34 @@ export default function KoreaFestivalHub() {
 
   const showSocialPromoRow = socialPromoPresentation.show;
 
-  const visiblePromoContentIds = useMemo(() => {
-    if (!showSocialPromoRow || socialPromoPresentation.loading) return new Set();
-    return contentIdsFromPromoCards(socialPromoPresentation.cards);
-  }, [showSocialPromoRow, socialPromoPresentation.loading, socialPromoPresentation.cards]);
+  const searchMatchedItems = useMemo(() => {
+    if (!searchActive) return [];
+    return filterBySearchQuery(itemsWithSocialPromo, searchFilter);
+  }, [searchActive, itemsWithSocialPromo, searchFilter]);
 
   const itemsForChipCounts = useMemo(
-    () => excludeFestivalsByContentId(itemsWithSocialPromo, visiblePromoContentIds),
-    [itemsWithSocialPromo, visiblePromoContentIds],
+    () =>
+      festivalHubAggregationItems({
+        timedItems,
+        searchActive,
+        searchItems: searchMatchedItems,
+      }),
+    [timedItems, searchActive, searchMatchedItems],
   );
 
   const sidoChipsForDisplay = useMemo(() => {
-    if (!visiblePromoContentIds.size) return sidoChips;
-    const timed = filterItemsByTime(timeTab, itemsForChipCounts);
-    return buildSidoTagsForListWindow(timed, { minCount: LIST_SIDO_CHIP_MIN_COUNT });
-  }, [
-    visiblePromoContentIds,
-    sidoChips,
-    timeTab,
-    itemsForChipCounts,
-    filterItemsByTime,
-  ]);
+    if (!searchActive) return sidoChips;
+    return buildSidoTagsForListWindow(itemsForChipCounts, {
+      minCount: LIST_SIDO_CHIP_MIN_COUNT,
+    });
+  }, [searchActive, sidoChips, itemsForChipCounts]);
 
   const cityChipsForDisplay = useMemo(() => {
-    if (!visiblePromoContentIds.size) return cityChips;
-    const timed = filterItemsByTime(timeTab, itemsForChipCounts);
-    const after = filterByRegion(timed, { areaCode });
+    if (!searchActive) return cityChips;
+    const after = filterByRegion(itemsForChipCounts, { areaCode });
     const tasted = filterByTaste(after, tasteId);
     return areaCode === 'all' ? [] : buildCityTags(tasted, { areaCode });
-  }, [
-    visiblePromoContentIds,
-    cityChips,
-    timeTab,
-    itemsForChipCounts,
-    areaCode,
-    tasteId,
-    filterItemsByTime,
-  ]);
+  }, [searchActive, cityChips, itemsForChipCounts, areaCode, tasteId]);
 
   const localizedSidoChips = useMemo(
     () => localizeSidoChips(locale, sidoChipsForDisplay),
@@ -2438,13 +2428,11 @@ export default function KoreaFestivalHub() {
     [searchActive, sessionPinnedDisplay, socialPromoRow, areaCode, cityName],
   );
 
-  /** Promo strip already surfaces these festivals — keep them out of the list and chip counts on this screen. */
   const panelItemsForList = useMemo(() => {
-    const withoutPromo = excludeFestivalsByContentId(panelItems, visiblePromoContentIds);
     return showSessionPinnedRow
-      ? excludePinnedFromPanelItems(withoutPromo, sessionPinnedDisplay)
-      : withoutPromo;
-  }, [panelItems, visiblePromoContentIds, showSessionPinnedRow, sessionPinnedDisplay]);
+      ? excludePinnedFromPanelItems(panelItems, sessionPinnedDisplay)
+      : panelItems;
+  }, [panelItems, showSessionPinnedRow, sessionPinnedDisplay]);
 
   const zeroWindowRegionActive = useMemo(
     () =>
@@ -2462,7 +2450,7 @@ export default function KoreaFestivalHub() {
       filterByRegion(withHorizon, { areaCode, cityName }),
       tasteId,
     );
-    return excludeFestivalsByContentId(regionScoped, visiblePromoContentIds);
+    return regionScoped;
   }, [
     personalTab,
     searchActive,
@@ -2472,7 +2460,6 @@ export default function KoreaFestivalHub() {
     areaCode,
     cityName,
     tasteId,
-    visiblePromoContentIds,
   ]);
 
   const festivalSoonWiden = useMemo(() => {
@@ -2496,7 +2483,7 @@ export default function KoreaFestivalHub() {
       pool: soonWidenPool,
       defaultListItems: panelItemsForList,
       now,
-      excludeContentIds: visiblePromoContentIds,
+      excludeContentIds: new Set(),
       zeroWindowRegion: zeroWindowRegionActive,
     });
   }, [
@@ -2507,7 +2494,6 @@ export default function KoreaFestivalHub() {
     soonWidenPool,
     panelItemsForList,
     now,
-    visiblePromoContentIds,
     zeroWindowRegionActive,
   ]);
 
@@ -2518,7 +2504,7 @@ export default function KoreaFestivalHub() {
   const timeChipCounts = useMemo(() => {
     /** @type {Record<string, number>} */
     const counts = {};
-    const regionBase = filterByRegion(itemsForChipCounts, {
+    const regionBase = filterByRegion(itemsWithSocialPromo, {
       areaCode,
       cityName,
     });
@@ -2527,7 +2513,7 @@ export default function KoreaFestivalHub() {
       counts[tab.id] = filterItemsByTime(tab.id, pool).length;
     }
     return counts;
-  }, [itemsForChipCounts, areaCode, cityName, tasteId, timeTabs, filterItemsByTime]);
+  }, [itemsWithSocialPromo, areaCode, cityName, tasteId, timeTabs, filterItemsByTime]);
 
   const panelGroups = useMemo(() => {
     if (nearBaseItems) {

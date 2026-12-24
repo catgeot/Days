@@ -8,21 +8,35 @@ import {
   LIST_SIDO_CHIP_MIN_COUNT,
 } from './festivalRegionTags.js';
 import { groupFestivalsForList } from './festivalPersonalStore.js';
-import { excludeFestivalsByContentId } from './socialPromoFestivalsLogic.js';
-
 /**
- * List heading «N건» — same pool as list rows (promo duplicates excluded).
- * @param {object[]} panelItems
- * @param {Set<string>} promoContentIds
+ * Hub list · 시·도/시·군 칩 · 검색 지역 집계가 같이 쓰는 풀.
+ * 소셜 소개 줄(D1)과 별개로, 소개 축제을 이 풀에서 빼지 않는다.
+ * @param {{
+ *   timedItems?: object[],
+ *   searchActive?: boolean,
+ *   searchItems?: object[],
+ * }} input
  */
-export function festivalListHeadingCount(panelItems, promoContentIds) {
-  return excludeFestivalsByContentId(panelItems || [], promoContentIds).length;
+export function festivalHubAggregationItems(input = {}) {
+  if (input.searchActive) {
+    return Array.isArray(input.searchItems) ? input.searchItems : [];
+  }
+  return Array.isArray(input.timedItems) ? input.timedItems : [];
 }
 
 /**
- * @param {object[]} panelItems — region/time filtered rows (may still include promo)
- * @param {Set<string>} promoContentIds
- * @param {object[]} chipPoolItems — itemsForChipCounts after the same time filter
+ * List heading «N건» — same pool as list rows.
+ * @param {object[]} panelItems
+ * @param {Set<string>} [_promoContentIds] kept for call-site compatibility; promo rows stay in the list SSOT
+ */
+export function festivalListHeadingCount(panelItems, _promoContentIds) {
+  return (panelItems || []).length;
+}
+
+/**
+ * @param {object[]} panelItems — region/time filtered rows (promo included)
+ * @param {Set<string>} promoContentIds — unused; heading no longer drops promo rows
+ * @param {object[]} chipPoolItems — same aggregation pool after the same time filter
  * @param {string} areaCode — sido id
  */
 export function auditListHeadingMatchesSidoChip(

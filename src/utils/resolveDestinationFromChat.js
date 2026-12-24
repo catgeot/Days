@@ -5,6 +5,7 @@ import {
   resolveTravelSpotFromLocation,
 } from './travelSpotResolve.js';
 import { isCebuGenericDetailUsage } from './cebuKoreanPlaceGuard.js';
+import { extractStatedDomesticRegionFromUserText } from '../pages/Home/lib/mooniKoreaFestivalTurn.js';
 export { resolveDepartureLabelFromChat } from './resolveDepartureIataFromChat.js';
 
 const MOONI_PLACEHOLDERS = new Set(['', 'mooni', 'new session', 'scanning...']);
@@ -85,8 +86,33 @@ const GENERIC_KEYWORD_MATCH_BLOCKLIST = new Set(
     '섬',
     '여행',
     '관광',
+    '겨울여행',
+    '가족여행',
+    '신혼여행',
+    '효도여행',
+    '국내여행',
+    '배낭여행',
+    '미식',
+    '설경',
+    '벚꽃',
+    '단풍',
   ].map((k) => k.replace(/\s+/g, '').toLowerCase())
 );
+
+/** Theme/season keywords are not destinations — 「겨울 여행」 must not bind 삿포로. */
+const THEME_KEYWORD_SUFFIX_RE = /(?:여행|미식|설경|벚꽃|단풍)$/u;
+
+/**
+ * @param {unknown} keyword
+ */
+export function isGenericMooniDestinationKeyword(keyword) {
+  const compact = String(keyword ?? '')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+  if (!compact || compact.length < 2) return true;
+  if (GENERIC_KEYWORD_MATCH_BLOCKLIST.has(compact)) return true;
+  return THEME_KEYWORD_SUFFIX_RE.test(compact);
+}
 
 function removeSpaces(str) {
   return String(str ?? '').replace(/\s+/g, '').toLowerCase();
@@ -131,6 +157,68 @@ function buildHighResult(spot, score, source) {
     candidates: [spotToCandidate(spot, score, source)],
     source,
   };
+}
+
+/**
+ * Catalog slug 없는 국내 권역(강원 등) — 이전 도시 slug로 덮지 않음.
+ * @param {string} name
+ */
+function buildHighNameResult(name) {
+  const label = String(name || '').trim();
+  return {
+    slug: null,
+    name: label,
+    lat: null,
+    lng: null,
+    confidence: 'high',
+    candidates: [
+      {
+        slug: null,
+        name: label,
+        lat: null,
+        lng: null,
+        score: label.length + 20,
+        reason: 'region',
+      },
+    ],
+    source: 'lookup',
+  };
+}
+
+/**
+ * @param {object | null | undefined} spot
+ * @param {string} region
+ */
+function sessionBoundMatchesDomesticRegion(spot, region) {
+  const needle = String(region || '').trim();
+  if (!spot || !needle) return false;
+  const hay = [spot.name, spot.name_en, spot.country, spot.region]
+    .map((v) => String(v || ''))
+    .join(' ');
+  return hay.includes(needle);
+}
+
+/**
+ * @param {ReturnType<typeof resolveDestinationFromChat>} catalog
+ * @param {string} userText
+ * @param {object | null} sessionBound
+ */
+function applyDomesticRegionDestination(catalog, userText, sessionBound) {
+  const region = extractStatedDomesticRegionFromUserText(userText);
+  if (!region) return catalog;
+
+  const reason = catalog?.candidates?.[0]?.reason;
+  const catalogNameHit =
+    catalog?.confidence === 'high' &&
+    catalog?.slug &&
+    (reason === 'name' || reason === 'query');
+  if (catalogNameHit) return catalog;
+
+  if (sessionBoundMatchesDomesticRegion(sessionBound, region) && catalog?.slug) {
+    return catalog;
+  }
+
+  return buildHighNameResult(region);
 }
 
 function buildLowResult(candidates, source) {
@@ -330,21 +418,38 @@ export function resolveDestinationFromChat(userText, chatHistory = [], currentDe
     excludeDepartureHub,
   );
   if (currentResolved.overflow) {
-    return buildLowResult([], 'lookup');
+    return applyDomesticRegionDestination(buildLowResult([], 'lookup'), currentText, sessionBound);
   }
   if (currentResolved.hits.length === 1) {
-    return buildHighResult(
-      currentResolved.hits[0].spot,
-      currentResolved.hits[0].score,
-      'lookup',
+    return applyDomesticRegionDestination(
+      {
+        ...buildHighResult(
+          currentResolved.hits[0].spot,
+          currentResolved.hits[0].score,
+          'lookup',
+        ),
+        candidates: [
+          spotToCandidate(
+            currentResolved.hits[0].spot,
+            currentResolved.hits[0].score,
+            currentResolved.hits[0].reason || 'lookup',
+          ),
+        ],
+      },
+      currentText,
+      sessionBound,
     );
   }
   if (currentResolved.hits.length > 1) {
-    return buildLowResult(
-      currentResolved.hits.map(({ spot, score, reason }) =>
-        spotToCandidate(spot, score, reason || 'lookup'),
+    return applyDomesticRegionDestination(
+      buildLowResult(
+        currentResolved.hits.map(({ spot, score, reason }) =>
+          spotToCandidate(spot, score, reason || 'lookup'),
+        ),
+        'lookup',
       ),
-      'lookup',
+      currentText,
+      sessionBound,
     );
   }
 
@@ -356,23 +461,35 @@ export function resolveDestinationFromChat(userText, chatHistory = [], currentDe
   }
 
   if (looksLikeThemeQuery(currentText)) {
-    return emptyResult();
+    return applyDomesticRegionDestination(emptyResult(), currentText, sessionBound);
   }
 
   const rebind = tryRebindSessionDestination(currentText, sessionBound);
   if (rebind?.kind === 'high') {
-    return buildHighResult(rebind.spot, rebind.score, 'lookup');
+    return applyDomesticRegionDestination(
+      buildHighResult(rebind.spot, rebind.score, 'lookup'),
+      currentText,
+      sessionBound,
+    );
   }
   if (rebind?.kind === 'low') {
-    return buildLowResult(rebind.candidates, 'lookup');
+    return applyDomesticRegionDestination(
+      buildLowResult(rebind.candidates, 'lookup'),
+      currentText,
+      sessionBound,
+    );
   }
 
   // bound 세션 — 이번 턴 질문에 새 목적지가 없을 때만 유지 (출발지·가는법은 위에서 처리)
   if (sessionBound) {
-    return buildHighResult(sessionBound, 10, 'bound');
+    return applyDomesticRegionDestination(
+      buildHighResult(sessionBound, 10, 'bound'),
+      currentText,
+      sessionBound,
+    );
   }
 
-  return emptyResult();
+  return applyDomesticRegionDestination(emptyResult(), currentText, sessionBound);
 }
 
 function resolveDirectHits(text) {
@@ -431,7 +548,7 @@ function collectDirectLookupHits(text) {
     for (const kw of spot.keywords || []) {
       const compact = String(kw ?? '').replace(/\s+/g, '').toLowerCase();
       if (!compact || compact.length < 2) continue;
-      if (GENERIC_KEYWORD_MATCH_BLOCKLIST.has(compact)) continue;
+      if (isGenericMooniDestinationKeyword(kw)) continue;
       if (!textIncludesPlaceName(text, kw)) continue;
       const score = String(kw).length + 12;
       const prev = bySlug.get(spot.slug);

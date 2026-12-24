@@ -32,6 +32,11 @@ import {
   resolveSessionBoundSpot,
   normalizeAccessDepartureUserText,
 } from '../../../utils/resolveDestinationFromChat';
+import {
+  resolveMooniTurnCatalogSlug,
+  resolveMooniTurnChipDestination,
+  resolveMooniTurnDestinationName,
+} from '../lib/mooniTurnDestinationMeta.js';
 import BookingActionCards from '../../../components/chat/BookingActionCards';
 import {
   airportPickupRowForPlace,
@@ -1338,15 +1343,15 @@ const ChatModal = ({
       sessionDest = effectiveBound.name;
     }
 
-    const chipDestination =
-      (accessRoute || ferryRoute || (explicitDeparture && mooniPlaceContext?.festivalContext)) && effectiveBound
-        ? { slug: effectiveBound.slug, name: effectiveBound.name }
-        : !catalogPlacePinned &&
-            resolution?.confidence === 'high' &&
-            resolution.slug &&
-            resolution.source === 'lookup'
-          ? { slug: resolution.slug, name: resolution.name }
-          : null;
+    const chipDestination = resolveMooniTurnChipDestination({
+      accessRoute,
+      ferryRoute,
+      explicitDeparture: Boolean(explicitDeparture),
+      festivalContext: Boolean(mooniPlaceContext?.festivalContext),
+      effectiveBound,
+      catalogPlacePinned,
+      resolution,
+    });
 
     const turnAt = Date.now();
     const forcedBubble = String(sendOptions?.bubbleText || '').trim();
@@ -1424,21 +1429,27 @@ const ChatModal = ({
           text: m.role === 'user' ? messageTextPlain(m) : m.text,
         }));
 
-      const slug =
-        (catalogPlacePinned && placeBound?.slug) ||
-        (!catalogPlacePinned && lookupTripBinding?.slug) ||
-        placeBound?.slug ||
-        ((accessRoute || ferryRoute) && effectiveBound?.slug) ||
-        resolution?.slug ||
-        sessionBound?.slug ||
-        resolveSlugFromDestination(destForPrompt === 'MOONi' ? null : destForPrompt);
-      const destName =
-        (catalogPlacePinned && placeBound?.name) ||
-        (!catalogPlacePinned && lookupTripBinding?.name) ||
-        placeBound?.name ||
-        (destForPrompt === 'MOONi'
-          ? (resolution?.name ?? effectiveBound?.name ?? '')
-          : destForPrompt);
+      const slug = resolveMooniTurnCatalogSlug({
+        catalogPlacePinned,
+        placeBound,
+        lookupTripBinding,
+        accessRoute,
+        ferryRoute,
+        effectiveBound,
+        resolution,
+        sessionBound,
+        destForPrompt,
+        resolveSlugFromDestination,
+      });
+      const destName = resolveMooniTurnDestinationName({
+        catalogPlacePinned,
+        placeBound,
+        lookupTripBinding,
+        destForPrompt,
+        resolution,
+        effectiveBound,
+        sessionDest,
+      });
       const essentialGuide = await ensureChatEssentialGuide(slug, destName);
 
       const prepared = prepareFestivalMooniChatPayload({

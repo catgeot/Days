@@ -51,7 +51,7 @@ test('hasFestivalCardContent rejects title-less (empty) cards only', () => {
 test('hub list dedupes, drops empty cards, and excludes the session pin from the main list', () => {
   const hub = readFileSync(join(root, 'src/pages/Korea/index.jsx'), 'utf8');
   assert.match(hub, /dedupeFestivalItems\(items\)\.filter\(hasFestivalCardContent\)/);
-  assert.match(hub, /excludePinnedFromPanelItems\(withoutPromo, sessionPinnedDisplay\)/);
+  assert.match(hub, /excludePinnedFromPanelItems\(panelItems, sessionPinnedDisplay\)/);
   assert.match(hub, /viewedIds=\{viewedIds\}/);
   assert.match(hub, /new Set\(viewedList\.map/);
 });
