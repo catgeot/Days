@@ -150,6 +150,12 @@ test('browser UA still passes through non-editorial pages', async () => {
   assert.equal(res, undefined, 'place page browser pass-through');
 });
 
-globalThis.fetch = prevFetch;
-process.env.VITE_SUPABASE_URL = prevUrl;
-process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+// Restore after tests run. node:test executes callbacks after module evaluation,
+// so tearing the mock down here would make SSR body depend on live Supabase.
+test.after(() => {
+  globalThis.fetch = prevFetch;
+  if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+  else process.env.VITE_SUPABASE_URL = prevUrl;
+  if (prevKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+  else process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+});

@@ -27,7 +27,7 @@ export function ensurePlaceNameInDescription(description, placeName, { max } = {
   const place = String(placeName || '').trim();
   if (!place) return body;
   if (textIncludesPlaceName(body, place)) {
-    return max ? trimMetaDescription(body, { max }) || body : body;
+    return body;
   }
   const prefixed = body ? `${place}. ${body}` : `${place}.`;
   if (!max) return prefixed;

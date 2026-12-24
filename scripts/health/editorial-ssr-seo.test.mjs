@@ -10,8 +10,14 @@ import {
   buildEditorialBlogPostingJsonLd,
   buildEditorialSearchTitle,
 } from '../../src/shared/seo/editorialSearchMeta.js';
-import { buildEditorialLogbookJsonLd } from '../../src/pages/DailyReport/lib/logbookEditorialJsonLd.js';
+import {
+  buildEditorialLogbookJsonLd,
+  editorialPlaceNameFromReport,
+} from '../../src/pages/DailyReport/lib/logbookEditorialJsonLd.js';
 import { editorialBodyPlainText } from '../../src/shared/seo/editorialArticleBody.js';
+import { ensurePlaceNameInDescription } from '../../src/shared/seo/ensureSearchPlaceName.js';
+import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
+import { META_DESCRIPTION_MAX } from '../../src/edge/placeMetaDescription.js';
 const editorialPublished = JSON.parse(
   readFileSync(new URL('../../src/data/logbookEditorialPublished.json', import.meta.url), 'utf8'),
 );
@@ -202,4 +208,51 @@ test('live editorial meta carries escaped body paragraphs', async () => {
     keywords: live.keywords,
   });
   assert.equal(built['@type'], 'BlogPosting');
+});
+
+test('place descriptions that already include the place name stay intact', () => {
+  const gallery = crawlerPlaceMeta['abu-simbel'].gallery.ko;
+  assert.equal(gallery.description.length, 160);
+  assert.equal(gallery.description.includes(gallery.placeName), true);
+  assert.equal(
+    ensurePlaceNameInDescription(gallery.description, gallery.placeName, { max: META_DESCRIPTION_MAX }),
+    gallery.description,
+  );
+  const meta = resolveCrawlerMeta('/place/abu-simbel/gallery', 'ko');
+  assert.equal(meta.description, gallery.description);
+  assert.equal(meta.description.length, 160);
+});
+
+test('missing place name is prefixed and only then length-capped', () => {
+  const body = `${'콜로세움과 포로 유적 '.repeat(12)}바티칸 박물관까지 이어집니다.`;
+  assert.equal(body.includes('로마'), false);
+  const named = ensurePlaceNameInDescription(body, '로마', { max: 150 });
+  assert.match(named, /^로마\. /);
+  assert.ok(named.length <= 150);
+  assert.equal(ensurePlaceNameInDescription('로마의 이틀 일정입니다.', '로마', { max: 10 }), '로마의 이틀 일정입니다.');
+});
+
+test('editorial place name falls back to Korean catalog label, not raw slug', () => {
+  assert.equal(editorialPlaceNameFromReport({ location: '로마', place_slug: 'rome' }), '로마');
+  assert.equal(editorialPlaceNameFromReport({ location: '', place_slug: 'rome', locale: 'ko' }), '로마');
+  assert.equal(editorialPlaceNameFromReport({ place_slug: 'abu-simbel', locale: 'ko' }), '아부 심벨');
+  assert.equal(editorialPlaceNameFromReport({ place_slug: 'not-a-real-place-xyz', locale: 'ko' }), '');
+  const schema = buildEditorialLogbookJsonLd(
+    {
+      is_editorial: true,
+      status: 'published',
+      title: '석양 전의 콜로세움',
+      dek: '콜로세움과 포로는 한 장의 표로',
+      content: '로마의 이틀은 오전의 콜로세움에서 시작해요.',
+      location: '',
+      place_slug: 'rome',
+      locale: 'ko',
+      published_at: '2026-11-13T01:40:20.400Z',
+      images: ['https://www.gateo.kr/og-image.png'],
+    },
+    'https://www.gateo.kr/blog/e/rome-travelogue',
+  );
+  assert.match(schema.description, /로마/);
+  assert.equal(schema.description.includes('rome'), false);
+  assert.match(String(schema.keywords), /로마/);
 });

@@ -7,13 +7,26 @@ import {
   buildEditorialSearchDescription,
   buildEditorialSearchKeywords,
 } from '../../../shared/seo/editorialSearchMeta.js';
+import { resolveLogbookReviewPlaceDisplayName } from '../../../logbookOfficialReviews/logbookReviewPlaceLabel.js';
+
+function mappedPlaceNameFromSlug(placeSlug, locale) {
+  const slug = String(placeSlug || '').trim();
+  if (!slug) return '';
+  const mapped = String(
+    resolveLogbookReviewPlaceDisplayName({ place_slug: slug }, locale) || '',
+  ).trim();
+  if (!mapped) return '';
+  const slugFold = slug.toLowerCase();
+  const mappedFold = mapped.toLowerCase();
+  if (mappedFold === slugFold || mappedFold === slugFold.replace(/-/g, ' ')) return '';
+  return mapped;
+}
 
 export function editorialPlaceNameFromReport(report) {
   const location = String(report?.location || '').trim();
   if (location) return location;
-  return String(report?.place_slug || '')
-    .replace(/-/g, ' ')
-    .trim();
+  const locale = String(report?.locale || 'ko').toLowerCase().startsWith('en') ? 'en' : 'ko';
+  return mappedPlaceNameFromSlug(report?.place_slug, locale);
 }
 
 export function buildEditorialLogbookJsonLd(report, pageUrl) {
