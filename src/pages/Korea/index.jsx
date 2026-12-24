@@ -1554,7 +1554,8 @@ export default function KoreaFestivalHub() {
     );
     if (listedInWindow) return selected;
     if (deepLinkPhaseForId === 'ok' && deepLinkDetail) return selected;
-    if (socialPromoById.get(id)) return selected;
+    const promoDetail = socialPromoById.get(id);
+    if (promoDetail && !isSocialPromoFetchFailed(promoDetail)) return selected;
     return null;
   }, [
     selected,
@@ -1685,17 +1686,21 @@ export default function KoreaFestivalHub() {
     const inFestivalList = items.some(
       (row) => String(row?.contentId || '') === festivalId,
     );
+    const promoCached = socialPromoById.get(festivalId);
+    const hasUsablePromoDetail =
+      Boolean(promoCached) && !isSocialPromoFetchFailed(promoCached);
     if (
       !inFestivalList &&
       deepLinkPhaseForId !== 'ok' &&
-      !socialPromoById.get(festivalId) &&
+      !hasUsablePromoDetail &&
       !isManualFestivalContentId(festivalId)
     ) {
       const cachedOpen = readFestivalOpenDetail(festivalId);
       const built = cachedOpen ? festivalItemFromDetailWithAsOf(cachedOpen) : null;
       if (built) {
         setSocialPromoById((prev) => {
-          if (prev.get(festivalId)) return prev;
+          const existing = prev.get(festivalId);
+          if (existing && !isSocialPromoFetchFailed(existing)) return prev;
           const next = new Map(prev);
           next.set(festivalId, built);
           socialPromoByIdRef.current = next;
@@ -1716,7 +1721,7 @@ export default function KoreaFestivalHub() {
       promoOutOfWindow &&
       deepLinkPhaseForId !== 'ok' &&
       !deepLinkDetail &&
-      !socialPromoById.get(festivalId) &&
+      !hasUsablePromoDetail &&
       deepLinkInflightRef.current !== festivalId;
 
     if (

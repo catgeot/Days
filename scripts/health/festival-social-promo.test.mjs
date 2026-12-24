@@ -27,6 +27,7 @@ import {
   pickVisibleSocialPromoCards,
   resolveSocialPromoPresentation,
   resolveSocialPromoRow,
+  isSocialPromoFetchFailed,
   socialPromoFetchFailedItem,
   socialPromoIdsNeedingDetailFetch,
   socialPromoPlaceLabel,
@@ -164,6 +165,29 @@ test('promo row skips loading for entries outside the show window', () => {
   assert.equal(row.status, 'empty');
   assert.equal(row.cards.length, 0);
   assert.deepEqual(socialPromoIdsNeedingDetailFetch([], published, new Map(), beforeWindow), []);
+});
+
+test('failed promo marker is not a valid deeplink or sheet detail', () => {
+  const failed = socialPromoFetchFailedItem('638576');
+  assert.equal(Boolean(failed), true);
+  assert.equal(isSocialPromoFetchFailed(failed), true);
+  assert.equal(isSocialPromoFetchFailed(GUKHYANG), false);
+  const hub = readFileSync(join(root, 'src/pages/Korea/index.jsx'), 'utf8');
+  assert.doesNotMatch(hub, /if \(socialPromoById\.get\(id\)\) return selected;/);
+  assert.doesNotMatch(hub, /!socialPromoById\.get\(festivalId\)/);
+  assert.match(
+    hub,
+    /const promoDetail = socialPromoById\.get\(id\);\s*if \(promoDetail && !isSocialPromoFetchFailed\(promoDetail\)\) return selected;/,
+  );
+  assert.match(
+    hub,
+    /const hasUsablePromoDetail =\s*Boolean\(promoCached\) && !isSocialPromoFetchFailed\(promoCached\);/,
+  );
+  assert.match(hub, /!hasUsablePromoDetail &&/);
+  assert.match(
+    hub,
+    /const existing = prev\.get\(festivalId\);\s*if \(existing && !isSocialPromoFetchFailed\(existing\)\) return prev;/,
+  );
 });
 
 test('promo row treats a failed detail slot as resolved and hidden', () => {
