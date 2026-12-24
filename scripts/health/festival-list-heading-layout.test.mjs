@@ -19,8 +19,9 @@ test('festival list heading reserves space beside Large/Map controls', () => {
   assert.doesNotMatch(block, /whitespace-nowrap/);
 });
 
-test('list meta count uses promo-excluded panel rows', () => {
+test('list meta count uses the same panel rows as chips', () => {
   assert.match(index, /count: panelItemsForList\.length/);
+  assert.match(index, /festivalHubAggregationItems/);
 });
 
 test('flag-on list meta keeps the picked-dates weight in every state', () => {
