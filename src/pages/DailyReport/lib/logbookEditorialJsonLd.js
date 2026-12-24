@@ -1,40 +1,47 @@
 import { editorialLogbookDisclosure, isEditorialLogbookPublished } from '../../../utils/logbookEditorial.js';
 import { logbookHeroImageUrl } from '../../../utils/logbookImageSrc.js';
+import { editorialBodyPlainText } from '../../../shared/seo/editorialArticleBody.js';
+import { resolveLogbookFeedExcerpt } from '../../../utils/logbookDek.js';
+import {
+  buildEditorialBlogPostingJsonLd,
+  buildEditorialSearchDescription,
+  buildEditorialSearchKeywords,
+} from '../../../shared/seo/editorialSearchMeta.js';
 
-const GATEO_ORG = {
-  '@type': 'Organization',
-  name: 'GATEO',
-  url: 'https://www.gateo.kr',
-};
+export function editorialPlaceNameFromReport(report) {
+  const location = String(report?.location || '').trim();
+  if (location) return location;
+  return String(report?.place_slug || '')
+    .replace(/-/g, ' ')
+    .trim();
+}
 
 export function buildEditorialLogbookJsonLd(report, pageUrl) {
   if (!report || !isEditorialLogbookPublished(report)) return null;
 
-  const disclosure = editorialLogbookDisclosure(report);
   const headline = String(report.title || '').trim();
+  const locale = String(report.locale || 'ko').toLowerCase().startsWith('en') ? 'en' : 'ko';
+  const placeName = editorialPlaceNameFromReport(report);
+  const description = buildEditorialSearchDescription({
+    description: resolveLogbookFeedExcerpt(report, 150) || editorialLogbookDisclosure(report),
+    placeName,
+  });
   const published = report.published_at || report.date;
   const hero = logbookHeroImageUrl(report.images);
 
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
+  return buildEditorialBlogPostingJsonLd({
     headline,
-    description: disclosure,
-    inLanguage: report.locale || 'ko',
-    datePublished: published ? new Date(published).toISOString() : undefined,
-    url: pageUrl,
-    author: GATEO_ORG,
-    publisher: {
-      ...GATEO_ORG,
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://www.gateo.kr/og-default.png',
-      },
-    },
-    ...(hero ? { image: [hero] } : {}),
-    mainEntityOfPage: pageUrl,
-    isAccessibleForFree: true,
-    creativeWorkStatus: 'Published',
-    keywords: 'GATEO editorial, AI-assisted travel guide, not a personal trip report',
-  };
+    description,
+    pageUrl,
+    image: hero,
+    datePublished: published,
+    dateModified: report.updated_at || published,
+    inLanguage: locale,
+    keywords: buildEditorialSearchKeywords({
+      placeName,
+      headline,
+      locale,
+    }),
+    articleBody: editorialBodyPlainText(report.content),
+  });
 }

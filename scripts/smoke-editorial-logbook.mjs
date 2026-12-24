@@ -118,10 +118,12 @@ assert.equal(isEditorialLogbook(report), true);
 assert.equal(publicLogbookDetailPath(report), '/blog/e/paris-pub');
 
 const jsonLd = buildEditorialLogbookJsonLd(report, 'https://www.gateo.kr/blog/e/paris-pub');
-assert.equal(jsonLd['@type'], 'Article');
+assert.equal(jsonLd['@type'], 'BlogPosting');
 assert.equal(jsonLd.author['@type'], 'Organization');
 assert.equal(jsonLd.author.name, 'GATEO');
-assert.ok(jsonLd.description.includes('실제 방문기 아님'));
+assert.ok(jsonLd.headline);
+assert.ok(jsonLd.datePublished);
+assert.equal(jsonLd.mainEntityOfPage['@id'], 'https://www.gateo.kr/blog/e/paris-pub');
 
 const feed = filterPublicLogbookFeedRows([
   { is_editorial: true, status: 'draft', is_public: true },

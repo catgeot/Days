@@ -6,8 +6,12 @@ import {
 } from '../components/PlaceCard/common/locationDisplay.js';
 import { resolveLogbookFeedExcerpt } from '../utils/logbookDek.js';
 import { logbookHeroImageUrl } from '../utils/logbookImageSrc.js';
+import {
+  buildEditorialSearchKeywords,
+  EDITORIAL_META_DESCRIPTION_MAX,
+} from '../shared/seo/editorialSearchMeta.js';
 
-const META_DESCRIPTION_MAX = 150;
+const META_DESCRIPTION_MAX = EDITORIAL_META_DESCRIPTION_MAX;
 const SITE_ORIGIN = 'https://www.gateo.kr';
 
 export function buildEditorialPageUrl(slug, locale) {
@@ -59,9 +63,22 @@ export function buildEditorialCrawlerMetaBundle(row, options = {}) {
   const headline = String(row.title || '').trim();
   const description = resolveLogbookFeedExcerpt(row, META_DESCRIPTION_MAX);
   const ogImage = resolveEditorialOgImage(row, spot);
+  const datePublished = row.published_at || row.date || null;
+  const dateModified = row.updated_at || datePublished;
+  const inLanguage = String(row.locale || 'ko').toLowerCase().startsWith('en') ? 'en' : 'ko';
 
-  const kwKo = [placeNameKo, headline, '기행문', '여행 블로그', 'GATEO'].filter(Boolean).join(', ');
-  const kwEn = [placeNameEn, headline, 'travelogue', 'travel blog', 'GATEO'].filter(Boolean).join(', ');
+  const kwKo = buildEditorialSearchKeywords({
+    placeName: placeNameKo,
+    countryName: countryKo,
+    headline,
+    locale: 'ko',
+  });
+  const kwEn = buildEditorialSearchKeywords({
+    placeName: placeNameEn,
+    countryName: countryEn,
+    headline,
+    locale: 'en',
+  });
 
   const base = {
     title: headline,
@@ -72,6 +89,9 @@ export function buildEditorialCrawlerMetaBundle(row, options = {}) {
     placeName: placeNameKo,
     countryName: countryKo,
     placeSlug: row.place_slug || null,
+    datePublished,
+    dateModified,
+    inLanguage,
   };
 
   return {

@@ -77,8 +77,13 @@ function assertEditorialCrawlerMeta(slug) {
   const meta = resolveCrawlerMeta(`/blog/e/${slug}`, 'ko');
   assert.ok(meta, `${slug} crawler meta`);
   assert.equal(meta.canonicalUrl, `https://www.gateo.kr/blog/e/${slug}`, `${slug} canonical`);
-  assert.equal(meta.title, row.title, `${slug} title is post headline`);
-  assert.equal(meta.description, resolveLogbookFeedExcerpt(row, 150), `${slug} description from dek/lead`);
+  assert.ok(meta.title.includes(row.title), `${slug} title keeps post headline`);
+  assert.ok(meta.placeName && meta.title.includes(meta.placeName), `${slug} title includes place name`);
+  assert.ok(
+    meta.description.includes(resolveLogbookFeedExcerpt(row, 150).slice(0, 12)) ||
+      meta.description.includes(meta.placeName),
+    `${slug} description from dek/lead`,
+  );
   assert.equal(meta.editorialSlug, slug, `${slug} editorial slug meta`);
 
   const html = injectCrawlerMetaIntoHtml(indexHtml, meta);
@@ -134,8 +139,9 @@ process.env.VITE_SUPABASE_ANON_KEY = 'eyJ-test-key';
 
 const liveMeta = await resolveEditorialCrawlerMetaLive(LIVE_ONLY_SLUG, 'ko', { fetchImpl: mockFetch });
 assert.equal(liveMeta?.canonicalUrl, `https://www.gateo.kr/blog/e/${LIVE_ONLY_SLUG}`, 'live-only canonical');
-assert.equal(liveMeta?.title, liveFixtureRow.title, 'live-only title');
-assert.equal(liveMeta?.description, liveFixtureRow.dek, 'live-only description from dek');
+assert.ok(liveMeta?.title.includes(liveFixtureRow.title), 'live-only title keeps headline');
+assert.ok(liveMeta?.description.includes(liveFixtureRow.dek), 'live-only description from dek');
+assert.ok(liveMeta?.articleBody.includes('본문 리드'), 'live-only SSR body from content');
 
 const liveHtml = injectCrawlerMetaIntoHtml(indexHtml, liveMeta);
 assert.ok(liveHtml.includes('rel="canonical"'), 'live-only html canonical');

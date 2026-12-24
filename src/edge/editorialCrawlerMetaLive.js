@@ -2,6 +2,9 @@ const META_DESCRIPTION_MAX = 150;
 const SITE_ORIGIN = 'https://www.gateo.kr';
 import { PLACE_SEO_OG_IMAGE_OVERRIDES } from '../data/placeSeoOgImageOverrides.js';
 import { DEFAULT_SITE_OG_IMAGE, resolveSocialShareImageUrl } from '../shared/seo/socialOgImage.js';
+import { editorialBodyPlainText } from '../shared/seo/editorialArticleBody.js';
+import { buildEditorialSearchKeywords } from '../shared/seo/editorialSearchMeta.js';
+import crawlerPlaceMeta from './crawlerPlaceMeta.generated.js';
 
 const DEFAULT_OG_IMAGE = DEFAULT_SITE_OG_IMAGE;
 const UNSPLASH_HOST = 'images.unsplash.com';
@@ -28,6 +31,19 @@ function placeLabelFromSlug(placeSlug) {
   return String(placeSlug || '')
     .replace(/-/g, ' ')
     .trim();
+}
+
+function livePlaceName(placeSlug, locale) {
+  const slug = String(placeSlug || '').trim();
+  if (!slug) return '';
+  const localized = crawlerPlaceMeta?.[slug]?.gallery?.[locale === 'en' ? 'en' : 'ko']?.placeName;
+  return String(localized || '').trim() || placeLabelFromSlug(slug);
+}
+
+function liveCountryName(placeSlug, locale) {
+  const slug = String(placeSlug || '').trim();
+  if (!slug) return '';
+  return String(crawlerPlaceMeta?.[slug]?.gallery?.[locale === 'en' ? 'en' : 'ko']?.countryName || '').trim();
 }
 
 function normalizePlain(text) {
@@ -116,14 +132,30 @@ function resolveLiveEditorialOgImage(row) {
 export function buildEditorialCrawlerMetaLiveBundle(row) {
   const slug = String(row.slug || '').trim();
   const placeSlug = row.place_slug || null;
-  const placeNameKo = placeLabelFromSlug(placeSlug);
-  const placeNameEn = placeNameKo;
+  const placeNameKo = livePlaceName(placeSlug, 'ko');
+  const placeNameEn = livePlaceName(placeSlug, 'en');
+  const countryKo = liveCountryName(placeSlug, 'ko');
+  const countryEn = liveCountryName(placeSlug, 'en');
   const headline = String(row.title || '').trim();
   const description = resolveLiveEditorialDescription(row);
   const ogImage = resolveLiveEditorialOgImage(row);
+  const articleBody = editorialBodyPlainText(row.content);
+  const datePublished = row.published_at || row.date || null;
+  const dateModified = row.updated_at || datePublished;
+  const inLanguage = String(row.locale || 'ko').toLowerCase().startsWith('en') ? 'en' : 'ko';
 
-  const kwKo = [placeNameKo, headline, '기행문', '여행 블로그', 'GATEO'].filter(Boolean).join(', ');
-  const kwEn = [placeNameEn, headline, 'travelogue', 'travel blog', 'GATEO'].filter(Boolean).join(', ');
+  const kwKo = buildEditorialSearchKeywords({
+    placeName: placeNameKo,
+    countryName: countryKo,
+    headline,
+    locale: 'ko',
+  });
+  const kwEn = buildEditorialSearchKeywords({
+    placeName: placeNameEn,
+    countryName: countryEn,
+    headline,
+    locale: 'en',
+  });
 
   const base = {
     title: headline,
@@ -132,8 +164,12 @@ export function buildEditorialCrawlerMetaLiveBundle(row) {
     editorialSlug: slug,
     articleTitle: headline,
     placeName: placeNameKo,
-    countryName: '',
+    countryName: countryKo,
     placeSlug,
+    datePublished,
+    dateModified,
+    inLanguage,
+    articleBody,
   };
 
   return {
@@ -147,6 +183,7 @@ export function buildEditorialCrawlerMetaLiveBundle(row) {
       ...base,
       keywords: kwEn,
       placeName: placeNameEn,
+      countryName: countryEn,
       canonicalUrl: buildEditorialPageUrl(slug, 'en'),
       hreflangAlternates: buildEditorialHreflang(slug),
     },

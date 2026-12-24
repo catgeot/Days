@@ -7,9 +7,15 @@ import {
 } from '../pages/Home/lib/exploreCategorySeo.js';
 import { isPlaceRootAliasTab } from '../shared/seo/placeCanonicalPath.js';
 import { applyCrawlerSearchIntent } from './crawlerSearchIntentOverrides.js';
-import { buildPlaceBaseDescription } from './placeMetaDescription.js';
+import { buildPlaceBaseDescription, META_DESCRIPTION_MAX } from './placeMetaDescription.js';
 import { isConfirmedMissingPlaceSlug } from './publishedPlaceSlugs.js';
 import { resolveWorldEventCrawlerMeta } from './worldEventCrawlerMeta.js';
+import { ensurePlaceNameInDescription } from '../shared/seo/ensureSearchPlaceName.js';
+import {
+  buildEditorialSearchDescription,
+  buildEditorialSearchKeywords,
+  buildEditorialSearchTitle,
+} from '../shared/seo/editorialSearchMeta.js';
 
 const SITE_ORIGIN = 'https://www.gateo.kr';
 
@@ -97,7 +103,52 @@ export function toCrawlerMetaRow(row, locale) {
     articleTitle: row.articleTitle,
     placeSlug: row.placeSlug,
     robotsNoIndex: row.robotsNoIndex,
+    articleBody: row.articleBody,
+    datePublished: row.datePublished,
+    dateModified: row.dateModified,
+    inLanguage: row.inLanguage,
   };
+}
+
+function applyPlaceSearchPlaceName(row, locale) {
+  if (!row) return row;
+  const placeName = String(row.placeName || '').trim();
+  if (!placeName) return row;
+  return {
+    ...row,
+    title: row.title,
+    description: ensurePlaceNameInDescription(row.description, placeName, { max: META_DESCRIPTION_MAX }),
+    locale: locale === 'en' ? 'en' : row.locale,
+  };
+}
+
+export function finalizeEditorialCrawlerMeta(row, locale = 'ko', extras = {}) {
+  if (!row) return null;
+  const loc = locale === 'en' ? 'en' : 'ko';
+  const headline = String(row.articleTitle || row.title || '').trim();
+  const placeName = String(row.placeName || '').trim();
+  const countryName = String(row.countryName || '').trim();
+  const articleBody = String(row.articleBody || extras.articleBody || '').trim();
+  return toCrawlerMetaRow(
+    {
+      ...row,
+      locale: loc,
+      articleTitle: headline,
+      title: buildEditorialSearchTitle({ headline, placeName, locale: loc }),
+      description: buildEditorialSearchDescription({
+        description: row.description,
+        placeName,
+      }),
+      keywords:
+        row.keywords ||
+        buildEditorialSearchKeywords({ placeName, countryName, headline, locale: loc }),
+      articleBody,
+      datePublished: row.datePublished,
+      dateModified: row.dateModified,
+      inLanguage: row.inLanguage || loc,
+    },
+    loc,
+  );
 }
 
 export function parseCrawlerPath(pathname) {
@@ -187,24 +238,30 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
       },
       locale,
     );
-    return applyCrawlerSearchIntent(row, {
-      kind: 'place',
-      slug: parsed.slug,
-      tab: parsed.aliasTab || 'base',
+    return applyPlaceSearchPlaceName(
+      applyCrawlerSearchIntent(row, {
+        kind: 'place',
+        slug: parsed.slug,
+        tab: parsed.aliasTab || 'base',
+        locale,
+        placeName: gallery.placeName,
+      }),
       locale,
-      placeName: gallery.placeName,
-    });
+    );
   }
 
   if (parsed.kind === 'place-tab') {
     const row = toCrawlerMetaRow(crawlerPlaceMeta?.[parsed.slug]?.[parsed.tab]?.[locale], locale);
-    return applyCrawlerSearchIntent(row, {
-      kind: 'place',
-      slug: parsed.slug,
-      tab: parsed.tab,
+    return applyPlaceSearchPlaceName(
+      applyCrawlerSearchIntent(row, {
+        kind: 'place',
+        slug: parsed.slug,
+        tab: parsed.tab,
+        locale,
+        placeName: row?.placeName,
+      }),
       locale,
-      placeName: row?.placeName,
-    });
+    );
   }
 
   if (parsed.kind === 'world-event') {
@@ -213,7 +270,10 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
 
   if (parsed.kind === 'editorial-logbook') {
     const row = crawlerEditorialMeta?.[parsed.slug]?.[locale];
-    return toCrawlerMetaRow(row, locale);
+    if (!row) return null;
+    const articleBody =
+      row.articleBody || crawlerEditorialMeta?.[parsed.slug]?.ko?.articleBody || '';
+    return finalizeEditorialCrawlerMeta({ ...row, articleBody }, locale);
   }
 
   return null;
