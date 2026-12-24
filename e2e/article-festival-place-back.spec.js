@@ -406,7 +406,13 @@ test.describe('article festival and place back', () => {
     await page.goto(REVIEWS_PATH, { waitUntil: 'domcontentloaded' });
     const toggle = page.locator('[data-review-expand-toggle]').first();
     await expect(toggle).toBeVisible({ timeout: 45_000 });
-    await toggle.click();
+    // ?review= opens the card already expanded. A second toggle click collapses it,
+    // and the leftover line-clamp box covers the body link on WebKit.
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('[data-review-body] .line-clamp-3')).toHaveCount(0);
     const festival = page.locator('[data-review-body] a', { hasText: FESTIVAL_LABEL }).first();
     await expect(festival).toBeVisible({ timeout: 30_000 });
     const beforeKey = urlKey(page.url());
