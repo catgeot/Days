@@ -41,8 +41,8 @@ test('T-75 live terms add the travelogue AI clause next to Article 3', () => {
     LOGBOOK_EDITORIAL_TERMS_CLAUSE_EN,
     'GATEO travelogues (/blog) are editorial content written by the operator with the assistance of generative AI, based on publicly available materials and local information, and are not records of a personal visit.',
   );
-  assert.match(FOOTER_CONTENT.terms.content, /최종 업데이트: 2026-12-24/);
-  assert.match(FOOTER_CONTENT.terms.contentEn, /Last updated: 2026-12-24/);
+  assert.match(FOOTER_CONTENT.terms.content, /최종 업데이트: 2026-12-25/);
+  assert.match(FOOTER_CONTENT.terms.contentEn, /Last updated: 2026-12-25/);
   assert.match(FOOTER_CONTENT.terms.content, /3\. AI\(MOONi 등\)/);
   assert.equal(FOOTER_CONTENT.terms.content.includes(`6. ${LOGBOOK_EDITORIAL_TERMS_CLAUSE_KO}`), true);
   assert.equal(FOOTER_CONTENT.terms.contentEn.includes(`6. ${LOGBOOK_EDITORIAL_TERMS_CLAUSE_EN}`), true);
@@ -88,7 +88,8 @@ test('T-75 keeps list chips, JSON-LD disclosure, and place review notices', () =
   assert.match(feed, /<EditorialLogbookBadge report=\{report\} \/>/);
   assert.match(jsonLd, /editorialLogbookDisclosure/);
   assert.match(inject, /buildCrawlerEditorialJsonLd/);
-  assert.match(reviews, /review\.is_editorial && review\.disclosure\?\.trim\(\)/);
+  assert.match(reviews, /review\.is_editorial === true \?/);
+  assert.match(reviews, /place\.reviews\.editorialDisclosure/);
   assert.match(vercel, /"cursor\/\*": false/);
 
   const schema = buildEditorialLogbookJsonLd(

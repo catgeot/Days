@@ -442,12 +442,6 @@ export const ReviewItem = ({
         </div>
       )}
 
-      {review.is_editorial && review.disclosure?.trim() && (
-        <p className="text-[11px] text-gray-500 bg-gray-50 border border-gray-100 rounded-md px-2.5 py-1.5 mt-1 leading-snug">
-          {review.disclosure.trim()}
-        </p>
-      )}
-
       {/* 본문 (content_blocks 인터리브 또는 기존 content + 하단 갤러리) */}
       <div className="mt-2 flex gap-3 items-start">
         <div
@@ -584,6 +578,12 @@ export const ReviewItem = ({
           </div>
         </div>
       )}
+
+      {review.is_editorial === true ? (
+        <p className="text-[11px] text-gray-500 mt-3 leading-snug">
+          {t('place.reviews.editorialDisclosure')}
+        </p>
+      ) : null}
 
       {/* 액션 및 통계 영역 (좋아요 / 조회수 실제 데이터 연동) */}
       <div className="mt-4 flex items-center justify-between border-t border-gray-50 pt-3">

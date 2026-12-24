@@ -15,7 +15,7 @@ const VIEWPORT_390 = { width: 390, height: 844 };
 const VIEWPORT_1280 = { width: 1280, height: 844 };
 const FESTIVAL_WITH_REVIEW = '638576';
 const FESTIVAL_NO_REVIEW = '637693';
-const DISCLOSURE_RE = /AI 보조 작성/;
+const DISCLOSURE_RE = /GATEO 편집팀이 공개 정보를 바탕으로 AI 도구를 활용해 정리하고 검수했어요/;
 
 test.use({
   ignoreHTTPSErrors: true,

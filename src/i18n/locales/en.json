@@ -1686,7 +1686,8 @@
       "emptyAll": "No reviews yet.",
       "blogBadge": "Blog",
       "galleryViewerAlt": "Gallery viewer image",
-      "thumbnailPreviewAria": "Review photo preview"
+      "thumbnailPreviewAria": "Review photo preview",
+      "editorialDisclosure": "Compiled and reviewed by the GATEO editorial team using AI tools, based on public information."
     },
     "common": {
       "bookmark": "Bookmark",
