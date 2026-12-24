@@ -143,8 +143,19 @@ export function isSocialPromoEntryInWindow(entry, now = new Date()) {
  * @param {{ showFrom?: string, showUntil?: string }} entry
  * @param {Date | string | number} [now]
  */
+export function isSocialPromoFetchFailed(item) {
+  return Boolean(item?.socialPromoFetchFailed);
+}
+
+export function socialPromoFetchFailedItem(contentId) {
+  const id = String(contentId || '').trim();
+  if (!id) return null;
+  return { contentId: id, socialPromoFetchFailed: true };
+}
+
 export function shouldShowSocialPromoItem(item, entry, now = new Date()) {
   if (!item?.contentId) return false;
+  if (isSocialPromoFetchFailed(item)) return false;
   if (!isSocialPromoEntryInWindow(entry, now)) return false;
   if (isFestivalEnded(item.eventEndDate, now)) return false;
   return true;
@@ -202,18 +213,21 @@ export function resolveSocialPromoRow(
   const configured = (entries || []).slice(0, maxCards);
   if (!configured.length) return { status: 'empty', cards: [] };
 
-  const allResolved = configured.every((entry) =>
+  const pending = configured.filter((entry) => isSocialPromoEntryInWindow(entry, now));
+  if (!pending.length) return { status: 'empty', cards: [] };
+
+  const allResolved = pending.every((entry) =>
     resolveSocialPromoItem(itemById, entry.contentId),
   );
   if (!allResolved) {
     return {
       status: 'loading',
-      cards: configured.map((entry) => ({ entry, item: null })),
+      cards: pending.map((entry) => ({ entry, item: null })),
     };
   }
 
   const cards = [];
-  for (const entry of configured) {
+  for (const entry of pending) {
     const item = normalizeFestivalItemImages(
       resolveSocialPromoItem(itemById, entry.contentId),
     );
@@ -418,13 +432,14 @@ export function socialPromoIdsMissingFromWindow(baseItems, entries) {
  * @param {Array<{ contentId: string }>} entries
  * @param {Map<string, Record<string, unknown>>} detailById
  */
-export function socialPromoIdsNeedingDetailFetch(baseItems, entries, detailById) {
+export function socialPromoIdsNeedingDetailFetch(baseItems, entries, detailById, now = new Date()) {
   const windowById = new Map();
   for (const row of baseItems || []) {
     const id = String(row?.contentId || '').trim();
     if (id) windowById.set(id, row);
   }
   return (entries || [])
+    .filter((entry) => isSocialPromoEntryInWindow(entry, now))
     .map((entry) => String(entry?.contentId || '').trim())
     .filter((id) => {
       if (!id || detailById?.get?.(id)) return false;

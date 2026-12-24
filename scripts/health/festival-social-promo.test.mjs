@@ -27,6 +27,9 @@ import {
   pickVisibleSocialPromoCards,
   resolveSocialPromoPresentation,
   resolveSocialPromoRow,
+  isSocialPromoFetchFailed,
+  socialPromoFetchFailedItem,
+  socialPromoIdsNeedingDetailFetch,
   socialPromoPlaceLabel,
   socialPromoRegionPlaceLabel,
   shouldShowSessionPinnedHomeRow,
@@ -150,6 +153,60 @@ test('promo row stays loading until every configured slot resolves (JSON order)'
   assert.equal(ready.status, 'ready');
   assert.equal(ready.cards[0].item.contentId, '638576');
   assert.equal(ready.cards[1].item.contentId, '637693');
+});
+
+test('promo row skips loading for entries outside the show window', () => {
+  const beforeWindow = new Date('2026-10-16T03:00:00Z');
+  const published = [
+    { contentId: '507599', showFrom: '2026-12-13', showUntil: '2027-04-12' },
+    { contentId: '2048902', showFrom: '2026-11-17', showUntil: '2027-03-17' },
+  ];
+  const row = resolveSocialPromoRow(published, new Map(), beforeWindow, 2);
+  assert.equal(row.status, 'empty');
+  assert.equal(row.cards.length, 0);
+  assert.deepEqual(socialPromoIdsNeedingDetailFetch([], published, new Map(), beforeWindow), []);
+});
+
+test('failed promo marker is not a valid deeplink or sheet detail', () => {
+  const failed = socialPromoFetchFailedItem('638576');
+  assert.equal(Boolean(failed), true);
+  assert.equal(isSocialPromoFetchFailed(failed), true);
+  assert.equal(isSocialPromoFetchFailed(GUKHYANG), false);
+  const hub = readFileSync(join(root, 'src/pages/Korea/index.jsx'), 'utf8');
+  assert.doesNotMatch(hub, /if \(socialPromoById\.get\(id\)\) return selected;/);
+  assert.doesNotMatch(hub, /!socialPromoById\.get\(festivalId\)/);
+  assert.match(
+    hub,
+    /const promoDetail = socialPromoById\.get\(id\);\s*if \(promoDetail && !isSocialPromoFetchFailed\(promoDetail\)\) return selected;/,
+  );
+  assert.match(
+    hub,
+    /const hasUsablePromoDetail =\s*Boolean\(promoCached\) && !isSocialPromoFetchFailed\(promoCached\);/,
+  );
+  assert.match(hub, /!hasUsablePromoDetail &&/);
+  assert.match(
+    hub,
+    /const existing = prev\.get\(festivalId\);\s*if \(existing && !isSocialPromoFetchFailed\(existing\)\) return prev;/,
+  );
+});
+
+test('promo row treats a failed detail slot as resolved and hidden', () => {
+  const failed = new Map([
+    ['638576', socialPromoFetchFailedItem('638576')],
+    [
+      '637693',
+      {
+        contentId: '637693',
+        title: '마산가고파국화축제',
+        eventStartDate: '20261031',
+        eventEndDate: '20261108',
+      },
+    ],
+  ]);
+  const row = resolveSocialPromoRow(PROMO_LEGACY_FIXTURE, failed, NOW, 2);
+  assert.equal(row.status, 'ready');
+  assert.equal(row.cards.length, 1);
+  assert.equal(row.cards[0].item.contentId, '637693');
 });
 
 test('promo row caps at two cards', () => {

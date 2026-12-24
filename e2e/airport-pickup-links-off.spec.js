@@ -12,6 +12,11 @@ test.describe('airport pickup row (flag off)', () => {
     await expect(page.getByText('카오락').first()).toBeVisible({ timeout: 60_000 });
     const airport = page.locator('[data-local-info-row="airport"]:visible');
     await expect(airport).toBeVisible();
+    // #1123 / #1114: 현지 정보 주제는 기본 접힘. 본문(푸켓)은 펼친 뒤에만 보인다.
+    if ((await airport.getAttribute('data-local-info-open')) !== 'true') {
+      await airport.locator('button').first().click();
+    }
+    await expect(airport).toHaveAttribute('data-local-info-open', 'true');
     await expect(airport).toContainText('푸켓');
     await expect(page.locator('[data-airport-pickup-row]')).toHaveCount(0);
 

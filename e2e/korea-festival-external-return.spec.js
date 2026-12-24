@@ -69,9 +69,11 @@ test.describe('festival external return — WebKit 390', () => {
 
   test('HTTP official label screenshot (festival summary)', async ({ page }) => {
     const dialog = await openFestivalSheet(page, HTTP_HOME_FESTIVAL_ID, OPEN_TIMEOUT_MS);
-    await expect(dialog.locator('[data-festival-official-home-http-notice]')).toContainText(
-      '보안 연결',
-    );
+    // #1155 (caf0f6c8f, T-74): HTTP 보안 안내 문구는 상세 상단에서 의도적으로 제거. 공식 홈 링크는 유지.
+    const official = dialog.locator('[data-festival-official-home]');
+    await expect(official).toBeVisible();
+    await expect(official).toHaveAttribute('href', /^http:\/\/haean\.kr/i);
+    await expect(dialog.locator('[data-festival-official-home-http-notice]')).toHaveCount(0);
     await externalReturnShot(page, OUT, 'http-official-label');
   });
 
