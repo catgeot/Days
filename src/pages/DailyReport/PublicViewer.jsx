@@ -13,6 +13,7 @@ import EditorialWritingNote from './components/EditorialWritingNote';
 import EditorialLogbookImageCredits from './components/EditorialLogbookImageCredits';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
 import { isEditorialLogbook, isEditorialLogbookPublished, publicLogbookDetailPath } from '../../utils/logbookEditorial';
+import { stripEditorialTrailingAiNotice } from '../../utils/stripEditorialTrailingAiNotice.js';
 import { contentAffiliateSubTag } from '../../utils/contentAffiliateHref.js';
 import { logbookHeroImageUrl, logbookImageUrlList, resolveLogbookDisplaySrc } from '../../utils/logbookImageSrc';
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
@@ -331,6 +332,9 @@ const PublicViewer = () => {
   }
 
   const editorial = isEditorialLogbook(report);
+  const editorialBodyContent = editorial
+    ? stripEditorialTrailingAiNotice(report.content)
+    : report.content;
   const blogAffiliateKey = editorialSlug || (editorial ? report.slug : '');
   const affiliateSubTag = blogAffiliateKey
     ? contentAffiliateSubTag('blog', report.slug || editorialSlug || blogAffiliateKey)
@@ -523,7 +527,7 @@ const PublicViewer = () => {
 
           <div className={editorial ? 'mt-2 sm:mt-8' : 'mt-8'}>
             <LogbookBody
-              content={report.content}
+              content={editorialBodyContent}
               images={report.images || []}
               imageFrameClass={
                 editorial

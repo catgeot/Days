@@ -1,4 +1,5 @@
 import { stripHtmlAndMarkdown } from '../../edge/placeMetaDescription.js';
+import { stripEditorialTrailingAiNotice } from '../../utils/stripEditorialTrailingAiNotice.js';
 
 export const EDITORIAL_SSR_BODY_MAX_CHARS = 12000;
 export const EDITORIAL_SSR_BODY_MAX_PARAS = 48;
@@ -22,7 +23,7 @@ export function editorialBodyParagraphs(
   content,
   { maxChars = EDITORIAL_SSR_BODY_MAX_CHARS, maxParagraphs = EDITORIAL_SSR_BODY_MAX_PARAS } = {},
 ) {
-  const raw = String(content || '')
+  const raw = stripEditorialTrailingAiNotice(String(content || ''))
     .replace(/\r\n/g, '\n')
     .trim();
   if (!raw) return [];

@@ -1,6 +1,7 @@
 import { DEFAULT_OG_IMAGE, buildCrawlerGalleryJsonLd } from './edgeCrawlerSeoConstants.js';
 import { resolveSocialShareImageUrl } from '../shared/seo/socialOgImage.js';
 import { editorialBodyParagraphs } from '../shared/seo/editorialArticleBody.js';
+import { stripEditorialTrailingAiNotice } from '../utils/stripEditorialTrailingAiNotice.js';
 import { buildEditorialBlogPostingJsonLd } from '../shared/seo/editorialSearchMeta.js';
 import { buildFestivalEventJsonLd } from '../shared/seo/festivalEventJsonLd.js';
 
@@ -192,7 +193,7 @@ export function buildCrawlerEditorialJsonLd(meta) {
     dateModified: meta.dateModified,
     inLanguage: meta.inLanguage || meta.locale,
     keywords: meta.keywords,
-    articleBody: meta.articleBody,
+    articleBody: stripEditorialTrailingAiNotice(meta.articleBody),
   });
 }
 

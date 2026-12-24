@@ -74,6 +74,7 @@ test('T-75 editorial detail removes the top badge and places the writing note be
   assert.ok(commentsIdx > endActionsIdx, 'comments follow the end participation row');
   assert.match(note, /data-editorial-writing-note/);
   assert.match(viewer, /leaveComment/);
+  assert.match(viewer, /stripEditorialTrailingAiNotice/);
   assert.doesNotMatch(viewer, /이 글은 GATEO 에디터 · AI 보조 · 실제 방문기 아님 글이다/);
 });
 
