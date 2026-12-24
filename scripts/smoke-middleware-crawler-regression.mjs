@@ -33,6 +33,20 @@ globalThis.fetch = async (input, init) => {
   if (url.includes('/rest/v1/place_alias') || url.includes('/rest/v1/place_stats')) {
     return new Response('[]', { status: 200 });
   }
+  if (url.includes('/rest/v1/tourapi_festival_cache')) {
+    if (url.includes('list:ko:rolling12') || url.includes('list%3Ako%3Arolling12')) {
+      return new Response(
+        JSON.stringify([
+          {
+            fetched_at: '2026-12-23T00:00:00.000Z',
+            payload: { items: [{ contentId: '2989642' }, { contentid: '111&222' }] },
+          },
+        ]),
+        { status: 200 },
+      );
+    }
+    return new Response('[]', { status: 200 });
+  }
   if (url.includes('/rest/v1/reports')) {
     if (url.includes(LIVE_ONLY_SLUG) && url.includes('slug%2Ctitle')) {
       return new Response(
@@ -136,6 +150,12 @@ const blogSitemapRes = await middleware(new Request('https://www.gateo.kr/sitema
 assert.ok(blogSitemapRes, 'sitemap-blog middleware returns response');
 const blogXml = await blogSitemapRes.text();
 assert.ok(blogXml.includes(`/blog/e/${LIVE_ONLY_SLUG}`), 'sitemap-blog includes live slug');
+
+const festivalSitemapRes = await middleware(new Request('https://www.gateo.kr/sitemap-festivals.xml'));
+assert.ok(festivalSitemapRes, 'sitemap-festivals middleware returns response');
+const festivalXml = await festivalSitemapRes.text();
+assert.ok(festivalXml.includes('/korea?festival=2989642'), 'sitemap-festivals includes live festival');
+assert.equal(festivalXml.includes('111&222'), false, 'invalid festival ids stay out of the sitemap');
 
 const browser = await runMiddleware('/place/busan', CHROME);
 assert.equal(browser.passThrough, true, 'browser passes through middleware');

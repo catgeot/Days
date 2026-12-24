@@ -4,6 +4,7 @@ import { fetchPublishedEditorialIndex, fetchPublishedEditorialLookup } from './s
 import { resolveEditorialCrawlerMetaLive } from './src/edge/resolveEditorialCrawlerMetaLive.js';
 import { editorialBodyPlainText } from './src/shared/seo/editorialArticleBody.js';
 import { buildSitemapBlogXml } from './src/edge/sitemapBlogXml.js';
+import { buildSitemapFestivalsXml, fetchFestivalSitemapRows } from './src/edge/sitemapFestivalsXml.js';
 import { resolveFestivalCrawlerMeta } from './src/edge/festivalCrawlerMeta.js';
 import { resolvePermanentRedirectPath } from './src/edge/permanentRedirects.js';
 import { resolveCanonicalPlaceRedirectPath } from './src/edge/canonicalPlaceRedirect.js';
@@ -22,6 +23,7 @@ const CRAWLER_LIVE_CACHE = 'public, s-maxage=300, stale-while-revalidate=600, ma
 export const config = {
   matcher: [
     '/sitemap-blog.xml',
+    '/sitemap-festivals.xml',
     '/',
     '/korea',
     '/korea/theme',
@@ -55,6 +57,19 @@ async function serveSitemapBlog() {
       'content-type': 'application/xml; charset=utf-8',
       'cache-control': SITEMAP_BLOG_CACHE,
       'x-sitemap-blog': 'live',
+    },
+  });
+}
+
+async function serveSitemapFestivals() {
+  const rows = await fetchFestivalSitemapRows();
+  const body = buildSitemapFestivalsXml(rows);
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': SITEMAP_BLOG_CACHE,
+      'x-sitemap-festivals': 'live',
     },
   });
 }
@@ -132,6 +147,21 @@ export default async function middleware(request) {
           'content-type': 'application/xml; charset=utf-8',
           'cache-control': 'public, max-age=60',
           'x-sitemap-blog': 'fallback-empty',
+        },
+      });
+    }
+  }
+
+  if (url.pathname === '/sitemap-festivals.xml') {
+    try {
+      return await serveSitemapFestivals();
+    } catch {
+      return new Response(buildSitemapFestivalsXml([]), {
+        status: 200,
+        headers: {
+          'content-type': 'application/xml; charset=utf-8',
+          'cache-control': 'public, max-age=60',
+          'x-sitemap-festivals': 'fallback-empty',
         },
       });
     }

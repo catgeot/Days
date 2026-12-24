@@ -354,6 +354,10 @@ function generateSitemapIndex(coreLastmod) {
     <loc>${baseUrl}/sitemap-blog.xml</loc>
     <lastmod>${mod}</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemap-festivals.xml</loc>
+    <lastmod>${mod}</lastmod>
+  </sitemap>
 </sitemapindex>`;
 }
 
@@ -383,7 +387,9 @@ async function main() {
 
   const urlCount = (sitemapCore.match(/<url>/g) || []).length;
   console.log('✅ Sitemap 생성 완료: public/sitemap.xml (index) + sitemap-core.xml');
-  console.log(`   - core ${urlCount}개 URL (korea 허브 ${koreaHubRoutes.length}); blog → /sitemap-blog.xml (live)`);
+  console.log(
+    `   - core ${urlCount}개 URL (korea 허브 ${koreaHubRoutes.length}); blog → /sitemap-blog.xml (live); festivals → /sitemap-festivals.xml (live)`,
+  );
   console.log('✅ RSS 피드 생성 완료: public/rss.xml · public/rss-en.xml');
   console.log('   - 최근 50개 여행지 · gallery canonical 링크');
   console.log('');

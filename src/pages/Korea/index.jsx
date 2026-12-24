@@ -219,6 +219,7 @@ import {
   searchParamsWithoutFestival,
   searchParamsWithFestival,
 } from './koreaFestivalDetailUrl';
+import { buildFestivalClientSeo } from '../../shared/seo/festivalEventJsonLd.js';
 import { useFestivalSheetExternalReturnGuard } from './useFestivalSheetExternalReturnGuard.js';
 import { readFestivalArticleReturnFromWindow } from './lib/festivalArticleReturn.js';
 import { getAppHistoryPath } from '../../shared/navigation/appHistoryPathIndex.js';
@@ -1566,6 +1567,13 @@ export default function KoreaFestivalHub() {
     deepLinkDetail,
     socialPromoById,
   ]);
+  const festivalClientSeo = useMemo(() => {
+    if (!festivalId || festivalDeepLink.sheet !== 'open') return null;
+    return buildFestivalClientSeo(selectedForSheet, {
+      locale,
+      detail: deepLinkDetailForId,
+    });
+  }, [festivalId, festivalDeepLink.sheet, selectedForSheet, locale, deepLinkDetailForId]);
 
   useEffect(() => {
     const pt = festivalLngLat(selectedForSheet?.mapx, selectedForSheet?.mapy);
@@ -3336,15 +3344,14 @@ export default function KoreaFestivalHub() {
       }`}
     >
       <SEO
-        title={
-          festivalId &&
-          festivalDeepLink.sheet === 'open' &&
-          String(selectedForSheet?.title || '').trim()
-            ? String(selectedForSheet.title).trim()
-            : t('korea.festival.title')
-        }
-        description={t('korea.festival.seoDescription')}
+        title={festivalClientSeo?.title || t('korea.festival.title')}
+        description={festivalClientSeo?.description || t('korea.festival.seoDescription')}
+        keywords={festivalClientSeo?.keywords}
         url="/korea"
+        image={festivalClientSeo?.image}
+        canonicalUrl={festivalClientSeo?.canonicalUrl}
+        hreflangAlternates={festivalClientSeo?.hreflangAlternates}
+        jsonLdEvent={festivalClientSeo?.jsonLd}
       />
 
       <header
