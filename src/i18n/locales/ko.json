@@ -838,7 +838,7 @@
       },
       "reviews": {
         "suffix": "여행 후기 & 리뷰",
-        "desc": "{{name}}을(를) 다녀온 여행자들의 생생한 후기와 평점을 확인하세요."
+        "desc": "{{name}} 여행 리뷰와 평점을 확인하세요."
       },
       "gallery": {
         "suffix": "사진 갤러리",
@@ -1434,7 +1434,7 @@
       "relatedBlogs": "관련 블로그",
       "loading": "리뷰를 불러오는 중...",
       "title": "장소 리뷰",
-      "subtitle": "이 장소를 다녀온 여행자들의 생생한 경험담",
+      "subtitle": "이 장소의 여행 리뷰와 이야기",
       "filterAll": "전체 보기",
       "filterAllShort": "전체",
       "filterMine": "내 리뷰",
