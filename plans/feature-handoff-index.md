@@ -14,6 +14,32 @@
 
 ## 활성 목록
 
+### T-69 기행문 SSR·검색 메타 — 1-A
+
+| | |
+|--|--|
+| **상태** | **1-A 검수 반영** · tip `b2a2ead40` · PR [#1159](https://github.com/catgeot/Days/pull/1159) · **병합 금지(사람 Preview 전)** |
+| **브랜치** | `cursor/travelogue-ssr-seo-7289` |
+| **플랜** | 신규 기획서 없음 · 일지 핸드오프 |
+| **일지** | [`2026-12-24-project-log.md`](./2026-12-24-project-log.md) |
+| **Preview** | git `https://days-git-cursor-travelogue-ssr-seo-7289-catgeots-projects.vercel.app/blog/e/rome-travelogue` (`vercel.json` `"cursor/*": false` 유지) |
+| **금지** | PR 병합(사람 Preview 전) · `placeSeoKoTabOverrides` 추가 · 축제 Event/사이트맵(1-B) · feature에 `plans/**` 커밋 |
+| **VERIFY** | editorial SSR 단위 14/14 · `smoke:editorial-logbook` · `smoke:search-exposure-p1` · build PASS · Edge 3,919,118 B |
+| **남은 일** | 사람이 `/blog/e/rome-travelogue` SSR 본문과 `/place/abu-simbel/gallery` 설명 원문을 본다 |
+
+**다음 제시어**
+
+```
+T-69 1-A, Preview 확인
+@plans/feature-handoff-index.md
+@plans/2026-12-24-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/travelogue-ssr-seo-7289 · PR #1159 · /blog/e/rome-travelogue · /place/abu-simbel/gallery
+금지: PR 병합(사람 Preview OK 전) · placeSeoKoTabOverrides · 1-B 축제 Event/사이트맵
+작업: Preview에서 기행문 SSR 본문과 장소 설명 원문만 확인
+검증: node --test scripts/health/editorial-blog-middleware-head-meta.test.mjs scripts/health/editorial-ssr-seo.test.mjs
+```
+
 ### T-74 PC 축제·명소 카드·모달
 
 | | |
