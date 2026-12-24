@@ -27,10 +27,13 @@ export function resolveMooniTurnCatalogSlug(input = {}) {
     return lookupTripBinding.slug || null;
   }
   if (placeBound?.slug) return placeBound.slug;
+  // Name-only region (강원, slug null) must not inherit a previous catalog slug.
+  if (placeBound?.name && !placeBound.slug) return null;
   if ((input.accessRoute || input.ferryRoute) && input.effectiveBound?.slug) {
     return input.effectiveBound.slug;
   }
   if (input.resolution?.slug) return input.resolution.slug;
+  if (input.sessionBound?.name && !input.sessionBound.slug) return null;
   if (input.sessionBound?.slug) return input.sessionBound.slug;
   const dest = input.destForPrompt === 'MOONi' ? null : input.destForPrompt;
   if (typeof input.resolveSlugFromDestination === 'function') {

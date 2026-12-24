@@ -471,7 +471,7 @@ const ChatModal = ({
       const fromDraft = resolveSessionBoundSpot(chatDraft.destination || '', []);
       if (fromDraft) {
         return {
-          slug: fromDraft.slug,
+          slug: fromDraft.slug || null,
           name: formatPlaceChatLabel(fromDraft) || fromDraft.name,
           country: fromDraft.country ?? null,
           lat: fromDraft.lat ?? null,
@@ -512,7 +512,7 @@ const ChatModal = ({
         );
         if (fromTrip) {
           return {
-            slug: fromTrip.slug,
+            slug: fromTrip.slug || null,
             name: formatPlaceChatLabel(fromTrip) || fromTrip.name,
             country: fromTrip.country ?? null,
             lat: fromTrip.lat ?? null,

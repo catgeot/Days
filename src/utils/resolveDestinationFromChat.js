@@ -90,7 +90,6 @@ const GENERIC_KEYWORD_MATCH_BLOCKLIST = new Set(
     '가족여행',
     '신혼여행',
     '효도여행',
-    '국내여행',
     '배낭여행',
     '미식',
     '설경',
@@ -110,6 +109,8 @@ export function isGenericMooniDestinationKeyword(keyword) {
     .replace(/\s+/g, '')
     .toLowerCase();
   if (!compact || compact.length < 2) return true;
+  // 「국내여행」은 제주·서귀포 키워드라서 막으면 「한옥마을」이 친퀘테레로 단독 확정된다.
+  if (compact === '국내여행') return false;
   if (GENERIC_KEYWORD_MATCH_BLOCKLIST.has(compact)) return true;
   return THEME_KEYWORD_SUFFIX_RE.test(compact);
 }
@@ -120,6 +121,22 @@ function removeSpaces(str) {
 
 function isMooniPlaceholder(destination) {
   return MOONI_PLACEHOLDERS.has(String(destination ?? '').trim().toLowerCase());
+}
+
+/**
+ * Catalog slug 없는 세션 목적지(강원 등). 이전 확정 slug로 되돌리지 않는다.
+ * @param {{ slug?: string | null, name?: string | null, lat?: number | null, lng?: number | null, country?: string | null }} confirmed
+ */
+function nameOnlySessionBound(confirmed) {
+  const name = String(confirmed?.name ?? '').trim();
+  if (!name || isMooniPlaceholder(name)) return null;
+  return {
+    slug: null,
+    name,
+    lat: confirmed?.lat ?? null,
+    lng: confirmed?.lng ?? null,
+    country: confirmed?.country ?? null,
+  };
 }
 
 function spotToCandidate(spot, score = 1, reason = 'lookup') {
@@ -321,15 +338,24 @@ export function resolveSessionBoundSpot(currentDestination = '', chatHistory = [
   if (!isMooniPlaceholder(currentDestination)) {
     const fromTrip = resolveTravelSpotFromLocation(currentDestination)?.spot;
     if (fromTrip) return fromTrip;
+    const region = extractStatedDomesticRegionFromUserText(currentDestination);
+    if (region) {
+      return nameOnlySessionBound({ name: String(currentDestination).trim() || region });
+    }
   }
 
   for (let i = chatHistory.length - 1; i >= 0; i -= 1) {
     const confirmed = chatHistory[i]?.confirmedDestination;
-    if (!confirmed?.slug) continue;
-    const fromSlug = TRAVEL_SPOTS.find((s) => s.slug === confirmed.slug);
-    if (fromSlug) return fromSlug;
+    if (!confirmed) continue;
+    const slug = String(confirmed.slug ?? '').trim();
+    if (slug) {
+      const fromSlug = TRAVEL_SPOTS.find((s) => s.slug === slug);
+      if (fromSlug) return fromSlug;
+    }
     const fromName = resolveTravelSpotFromLocation(confirmed.name)?.spot;
     if (fromName) return fromName;
+    const nameOnly = nameOnlySessionBound(confirmed);
+    if (nameOnly) return nameOnly;
   }
 
   return null;
