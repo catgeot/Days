@@ -8,10 +8,12 @@ import { publicProfilePhotos } from '../../shared/Auth/profileAvatar';
 import ProfilePhotoLightbox from '../../shared/Auth/ProfilePhotoLightbox';
 import { fetchAuthorProfiles, reportAuthorLabel } from './utils/reportAuthor';
 import LogbookBody from './components/LogbookBody';
-import EditorialLogbookBadge from './components/EditorialLogbookBadge';
+import EditorialArticleHeader from './components/EditorialArticleHeader';
+import EditorialWritingNote from './components/EditorialWritingNote';
 import EditorialLogbookImageCredits from './components/EditorialLogbookImageCredits';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
 import { isEditorialLogbook, isEditorialLogbookPublished, publicLogbookDetailPath } from '../../utils/logbookEditorial';
+import { stripEditorialTrailingAiNotice } from '../../utils/stripEditorialTrailingAiNotice.js';
 import { contentAffiliateSubTag } from '../../utils/contentAffiliateHref.js';
 import { logbookHeroImageUrl, logbookImageUrlList, resolveLogbookDisplaySrc } from '../../utils/logbookImageSrc';
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
@@ -330,6 +332,9 @@ const PublicViewer = () => {
   }
 
   const editorial = isEditorialLogbook(report);
+  const editorialBodyContent = editorial
+    ? stripEditorialTrailingAiNotice(report.content)
+    : report.content;
   const blogAffiliateKey = editorialSlug || (editorial ? report.slug : '');
   const affiliateSubTag = blogAffiliateKey
     ? contentAffiliateSubTag('blog', report.slug || editorialSlug || blogAffiliateKey)
@@ -404,54 +409,11 @@ const PublicViewer = () => {
           }
         >
           {editorial ? (
-            <div
-              data-editorial-logbook-badge-header
-              className="mb-3 w-fit max-w-full max-md:pr-[calc(2.75rem+max(1.25rem,env(safe-area-inset-right,0px))+0.5rem)]"
-            >
-              <EditorialLogbookBadge report={report} variant="detail" />
-            </div>
-          ) : null}
-
-          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${editorial ? 'mb-4 sm:mb-6' : 'mb-6'}`}>
-            <span
-              className={
-                editorial
-                  ? 'text-[11px] text-gray-500 font-medium tracking-wide'
-                  : 'text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full uppercase tracking-wider'
-              }
-            >
-              {displayDate}
-            </span>
-            <span className="text-gray-500 text-sm flex items-center gap-1 font-medium">
-              <MapPin size={14} className="text-gray-400" /> {report.location}
-            </span>
-            {!editorial && authorLabel && (
-              authorAvatar ? (
-                <button
-                  type="button"
-                  onClick={() => setAuthorPhotoOpen(true)}
-                  className="text-gray-500 text-sm flex items-center gap-1.5 font-medium min-w-0"
-                  aria-label={t('authPage.account.viewPhoto', { name: authorLabel })}
-                >
-                  <img src={authorAvatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                  <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
-                </button>
-              ) : (
-                <span className="text-gray-500 text-sm flex items-center gap-1.5 font-medium">
-                  <User size={14} className="text-gray-400 shrink-0" />
-                  <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
-                </span>
-              )
-            )}
-            <LogbookReadFacts
-              tone="article"
-              minutes={readingMinutes}
-              placeCount={placeCount}
+            <EditorialArticleHeader
+              report={report}
+              displayDate={displayDate}
+              readingMinutes={readingMinutes}
               viewCount={viewCount}
-              placeHref={placeHref}
-            />
-            <LogbookReactionSlot
-              tone="article"
               likeCount={likeState.likeCount}
               commentCount={commentCount}
               liked={likeState.liked}
@@ -459,9 +421,54 @@ const PublicViewer = () => {
               commentHref={logbookCommentsHref(publicLogbookDetailPath(report))}
               onToggleLike={() => toggleLike(report)}
             />
-          </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-6">
+                <span className="text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full uppercase tracking-wider">
+                  {displayDate}
+                </span>
+                <span className="text-gray-500 text-sm flex items-center gap-1 font-medium">
+                  <MapPin size={14} className="text-gray-400" /> {report.location}
+                </span>
+                {authorLabel && (
+                  authorAvatar ? (
+                    <button
+                      type="button"
+                      onClick={() => setAuthorPhotoOpen(true)}
+                      className="text-gray-500 text-sm flex items-center gap-1.5 font-medium min-w-0"
+                      aria-label={t('authPage.account.viewPhoto', { name: authorLabel })}
+                    >
+                      <img src={authorAvatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                    </button>
+                  ) : (
+                    <span className="text-gray-500 text-sm flex items-center gap-1.5 font-medium">
+                      <User size={14} className="text-gray-400 shrink-0" />
+                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                    </span>
+                  )
+                )}
+                <LogbookReadFacts
+                  tone="article"
+                  minutes={readingMinutes}
+                  placeCount={placeCount}
+                  viewCount={viewCount}
+                  placeHref={placeHref}
+                />
+                <LogbookReactionSlot
+                  tone="article"
+                  likeCount={likeState.likeCount}
+                  commentCount={commentCount}
+                  liked={likeState.liked}
+                  pending={likeState.pending}
+                  commentHref={logbookCommentsHref(publicLogbookDetailPath(report))}
+                  onToggleLike={() => toggleLike(report)}
+                />
+              </div>
 
-          <LogbookArticleHead report={report} readerDek={editorial} />
+              <LogbookArticleHead report={report} />
+            </>
+          )}
 
           {!hasPlaceholders && imageUrls.length > 0 && (
             <div
@@ -520,7 +527,7 @@ const PublicViewer = () => {
 
           <div className={editorial ? 'mt-2 sm:mt-8' : 'mt-8'}>
             <LogbookBody
-              content={report.content}
+              content={editorialBodyContent}
               images={report.images || []}
               imageFrameClass={
                 editorial
@@ -538,6 +545,25 @@ const PublicViewer = () => {
 
           {editorial && !hasPlaceholders && report.images?.length ? (
             <EditorialLogbookImageCredits images={report.images} className="mt-6 border-t border-gray-100 pt-4" />
+          ) : null}
+
+          {editorial ? (
+            <>
+              <EditorialWritingNote report={report} />
+              <div data-editorial-article-end-actions className="mt-5">
+                <LogbookReactionSlot
+                  tone="pill"
+                  likeCount={likeState.likeCount}
+                  commentCount={commentCount}
+                  liked={likeState.liked}
+                  pending={likeState.pending}
+                  commentHref={logbookCommentsHref(publicLogbookDetailPath(report))}
+                  commentLabel={t('logbook.reactions.leaveComment')}
+                  showCommentCount={false}
+                  onToggleLike={() => toggleLike(report)}
+                />
+              </div>
+            </>
           ) : null}
 
           <LogbookComments report={report} onCountChange={setCommentCount} />

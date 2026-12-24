@@ -1,4 +1,5 @@
 import { stripHtmlAndMarkdown } from '../../edge/placeMetaDescription.js';
+import { stripEditorialTrailingAiNotice } from '../../utils/stripEditorialTrailingAiNotice.js';
 
 export const EDITORIAL_SSR_BODY_MAX_CHARS = 12000;
 export const EDITORIAL_SSR_BODY_MAX_PARAS = 48;
@@ -14,17 +15,18 @@ function cleanBlock(block) {
   return stripped.trim();
 }
 
-/**
- * Markdown/HTML editorial body → plain paragraphs for crawler HTML.
- * Caps length so a long post cannot inflate the first response without bound.
- */
-export function editorialBodyParagraphs(
+function editorialBodyBlocks(
   content,
-  { maxChars = EDITORIAL_SSR_BODY_MAX_CHARS, maxParagraphs = EDITORIAL_SSR_BODY_MAX_PARAS } = {},
+  {
+    maxChars = EDITORIAL_SSR_BODY_MAX_CHARS,
+    maxParagraphs = EDITORIAL_SSR_BODY_MAX_PARAS,
+    stripTrailingAiNotice = false,
+  } = {},
 ) {
-  const raw = String(content || '')
-    .replace(/\r\n/g, '\n')
-    .trim();
+  const source = stripTrailingAiNotice
+    ? stripEditorialTrailingAiNotice(String(content || ''))
+    : String(content || '');
+  const raw = source.replace(/\r\n/g, '\n').trim();
   if (!raw) return [];
 
   const blocks = raw
@@ -45,6 +47,17 @@ export function editorialBodyParagraphs(
   return paragraphs;
 }
 
-export function editorialBodyPlainText(content, options) {
-  return editorialBodyParagraphs(content, options).join('\n\n');
+/**
+ * Markdown/HTML editorial body → plain paragraphs for crawler HTML.
+ * Caps length so a long post cannot inflate the first response without bound.
+ * Display HTML drops the legacy trailing AI notice; JSON-LD uses editorialBodyPlainText.
+ */
+export function editorialBodyParagraphs(content, options = {}) {
+  return editorialBodyBlocks(content, { ...options, stripTrailingAiNotice: options.stripTrailingAiNotice ?? true });
+}
+
+export function editorialBodyPlainText(content, options = {}) {
+  return editorialBodyBlocks(content, { ...options, stripTrailingAiNotice: options.stripTrailingAiNotice ?? false }).join(
+    '\n\n',
+  );
 }
