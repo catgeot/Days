@@ -1,5 +1,6 @@
 const HORIZONTAL_RULE_RE = /^(?:-{3,}|\*{3,}|_{3,})$/;
 const TRAILING_NOTICE_MAX_CHARS = 240;
+const TRAILING_NOTICE_SCAN_NONEMPTY = 4;
 
 function normalizeNoticeLine(line) {
   return String(line || '')
@@ -29,25 +30,48 @@ export function isEditorialTrailingAiNoticeLine(line) {
 
 /**
  * Drop the legacy trailing AI disclosure (and an isolated HR immediately above it)
- * from editorial travelogue markdown/plain text. Mid-body sentences stay.
+ * from editorial travelogue markdown/plain text. Scan only the last few nonempty
+ * lines so a following place-link line can stay. Mid-body sentences stay.
  */
 export function stripEditorialTrailingAiNotice(content) {
   const raw = String(content ?? '');
   if (!raw.trim()) return raw;
 
   const lines = raw.replace(/\r\n/g, '\n').split('\n');
-  let end = lines.length;
-  while (end > 0 && !String(lines[end - 1] || '').trim()) end -= 1;
-  if (end === 0) return '';
+  const nonempty = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (String(lines[i] || '').trim()) nonempty.push(i);
+  }
+  if (nonempty.length === 0) return '';
 
-  if (!isEditorialTrailingAiNoticeLine(lines[end - 1])) return raw;
+  const scanFrom = Math.max(0, nonempty.length - TRAILING_NOTICE_SCAN_NONEMPTY);
+  let noticeLine = -1;
+  for (let k = nonempty.length - 1; k >= scanFrom; k -= 1) {
+    if (isEditorialTrailingAiNoticeLine(lines[nonempty[k]])) {
+      noticeLine = nonempty[k];
+      break;
+    }
+  }
+  if (noticeLine < 0) return raw;
 
-  end -= 1;
-  while (end > 0 && !String(lines[end - 1] || '').trim()) end -= 1;
-  if (end > 0 && isHorizontalRuleLine(lines[end - 1])) {
-    end -= 1;
-    while (end > 0 && !String(lines[end - 1] || '').trim()) end -= 1;
+  let beforeEnd = noticeLine;
+  while (beforeEnd > 0 && !String(lines[beforeEnd - 1] || '').trim()) beforeEnd -= 1;
+  if (beforeEnd > 0 && isHorizontalRuleLine(lines[beforeEnd - 1])) {
+    beforeEnd -= 1;
+    while (beforeEnd > 0 && !String(lines[beforeEnd - 1] || '').trim()) beforeEnd -= 1;
   }
 
-  return lines.slice(0, end).join('\n').replace(/\s+$/, '');
+  let afterStart = noticeLine + 1;
+  while (afterStart < lines.length && !String(lines[afterStart] || '').trim()) afterStart += 1;
+
+  const before = lines.slice(0, beforeEnd);
+  const after = lines.slice(afterStart);
+  if (after.length === 0) {
+    return before.join('\n').replace(/\s+$/, '');
+  }
+
+  const beforeText = before.join('\n').replace(/\s+$/, '');
+  const afterText = after.join('\n').replace(/\s+$/, '');
+  if (!beforeText) return afterText;
+  return `${beforeText}\n\n${afterText}`;
 }
