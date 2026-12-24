@@ -17,17 +17,17 @@ import { isWikimediaOgImageUrl, resolveSocialShareImageUrl } from '../../shared/
 const SCHEMA_TYPES = {
   TOURIST_ATTRACTION: 'TouristAttraction',
   IMAGE_GALLERY: 'ImageGallery',
+  EVENT: 'Event',
 };
 
 function upsertJsonLdScript(schemaType, schema) {
-  const selector = `script[data-schema-type="${schemaType}"]`;
-  document.querySelector(selector)?.remove();
+  document.querySelectorAll(`script[data-schema-type="${schemaType}"]`).forEach((node) => node.remove());
   if (!schema) return;
 
   const script = document.createElement('script');
   script.type = 'application/ld+json';
   script.setAttribute('data-schema-type', schemaType);
-  script.textContent = JSON.stringify(schema, null, 2);
+  script.textContent = JSON.stringify(schema, null, 2).replace(/</g, '\\u003c');
   document.head.appendChild(script);
 }
 
@@ -43,6 +43,9 @@ const SEO = ({
   galleryImages = null,
   reviewStats = null,
   robotsNoIndex = false,
+  canonicalUrl = '',
+  hreflangAlternates: hreflangOverride = null,
+  jsonLdEvent = null,
 }) => {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -57,7 +60,7 @@ const SEO = ({
   const seoTitle = title ? `${title} | ${siteName}` : defaultTitle;
   const seoDescription = description || defaultDescription;
   const seoKeywords = keywords || defaultKeywords;
-  const seoUrl = buildLocalePageUrl(pagePath, locale);
+  const seoUrl = String(canonicalUrl || '').trim() || buildLocalePageUrl(pagePath, locale);
   const isGalleryTab = tab === 'gallery';
   const resolvedOgImage = useMemo(() => {
     if (image) return image;
@@ -77,7 +80,10 @@ const SEO = ({
     }
     return resolveSocialShareImageUrl(primary);
   }, [image, resolvedOgImage, location, isGalleryTab, galleryImages]);
-  const hreflangAlternates = useMemo(() => buildHreflangAlternates(pagePath), [pagePath]);
+  const hreflangAlternates = useMemo(() => {
+    if (Array.isArray(hreflangOverride) && hreflangOverride.length > 0) return hreflangOverride;
+    return buildHreflangAlternates(pagePath);
+  }, [hreflangOverride, pagePath]);
   const ogLocale = locale === 'en' ? 'en_US' : 'ko_KR';
   const ogLocaleAlternate = locale === 'en' ? 'ko_KR' : 'en_US';
 
@@ -181,6 +187,13 @@ const SEO = ({
       document.querySelector(`script[data-schema-type="${SCHEMA_TYPES.IMAGE_GALLERY}"]`)?.remove();
     };
   }, [gallerySchema]);
+
+  useEffect(() => {
+    upsertJsonLdScript(SCHEMA_TYPES.EVENT, jsonLdEvent);
+    return () => {
+      document.querySelectorAll(`script[data-schema-type="${SCHEMA_TYPES.EVENT}"]`).forEach((node) => node.remove());
+    };
+  }, [jsonLdEvent]);
 
   return (
     <Helmet>

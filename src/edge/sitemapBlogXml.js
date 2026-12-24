@@ -35,10 +35,11 @@ ${urls}
 </urlset>`;
 }
 
-export function buildSitemapIndexXml({ coreLastmod, blogLastmod } = {}) {
+export function buildSitemapIndexXml({ coreLastmod, blogLastmod, festivalsLastmod } = {}) {
   const today = new Date().toISOString().split('T')[0];
   const coreMod = coreLastmod || today;
   const blogMod = blogLastmod || today;
+  const festivalsMod = festivalsLastmod || today;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
@@ -48,6 +49,10 @@ export function buildSitemapIndexXml({ coreLastmod, blogLastmod } = {}) {
   <sitemap>
     <loc>${SITE_ORIGIN}/sitemap-blog.xml</loc>
     <lastmod>${blogMod}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${SITE_ORIGIN}/sitemap-festivals.xml</loc>
+    <lastmod>${festivalsMod}</lastmod>
   </sitemap>
 </sitemapindex>`;
 }

@@ -437,6 +437,12 @@ async function probeSitemap() {
         record(id, name, 'fail', `sitemap-blog.xml HTTP ${blogRes.status}`, 'P1');
         return;
       }
+      const festivalsRes = await fetchWithTimeout(`${siteOrigin}/sitemap-festivals.xml`);
+      const festivalsXml = await festivalsRes.text();
+      if (!festivalsRes.ok || !/<urlset[\s>]/i.test(festivalsXml)) {
+        record(id, name, 'fail', `sitemap-festivals.xml HTTP ${festivalsRes.status}`, 'P1');
+        return;
+      }
     }
     record(id, name, 'pass', `HTTP ${response.status}`, 'P1');
   } catch (error) {

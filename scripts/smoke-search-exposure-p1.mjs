@@ -48,6 +48,7 @@ const sitemapIndex = readFileSync(sitemapIndexPath, 'utf8');
 assert.ok(sitemapIndex.includes('<sitemapindex'), 'root sitemap is index');
 assert.ok(sitemapIndex.includes('https://www.gateo.kr/sitemap-core.xml'), 'index references core');
 assert.ok(sitemapIndex.includes('https://www.gateo.kr/sitemap-blog.xml'), 'index references blog live');
+assert.ok(sitemapIndex.includes('https://www.gateo.kr/sitemap-festivals.xml'), 'index references festivals live');
 
 const blogSitemap = buildSitemapBlogXml(editorialList);
 for (const row of editorialList) {
@@ -166,6 +167,7 @@ assert.equal(isCrawlerSoft404Path('/blog/e/not-a-real-slug-zz'), false);
 const middlewareSrc = readFileSync(join(root, 'middleware.js'), 'utf8');
 assert.ok(middlewareSrc.includes('/blog/e/:editorialSlug'), 'middleware matcher includes editorial');
 assert.ok(middlewareSrc.includes('/sitemap-blog.xml'), 'middleware serves dynamic blog sitemap');
+assert.ok(middlewareSrc.includes('/sitemap-festivals.xml'), 'middleware serves dynamic festival sitemap');
 assert.ok(middlewareSrc.includes('resolveEditorialCrawlerMetaLive'), 'middleware live editorial meta');
 
 const coreUrls = (sitemapCore.match(/<loc>https:\/\/www\.gateo\.kr[^<]*<\/loc>/g) || []).length;

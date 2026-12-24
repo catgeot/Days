@@ -1,56 +1,19 @@
 import { getEditorialSupabaseConfig } from './editorialSupabase.js';
+import {
+  buildFestivalEventJsonLd,
+  buildFestivalSearchDescription,
+  festivalSeoFieldsFromDetail,
+  festivalSeoHreflang,
+  festivalSeoLocationText,
+  festivalSeoPageUrl,
+  formatFestivalSeoDates,
+  isFestivalSeoContentId,
+} from '../shared/seo/festivalEventJsonLd.js';
 
-const SITE_ORIGIN = 'https://www.gateo.kr';
 const DETAIL_TIMEOUT_MS = 2500;
 
-function pick(...values) {
-  for (const value of values) {
-    const text = String(value ?? '').trim();
-    if (text) return text;
-  }
-  return '';
-}
-
-function plain(value) {
-  return String(value ?? '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function row(value) {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-}
-
-function ymd(value) {
-  const digits = String(value ?? '').replace(/\D/g, '');
-  if (digits.length < 8) return '';
-  const day = digits.slice(0, 8);
-  const month = Number(day.slice(4, 6));
-  const date = Number(day.slice(6, 8));
-  if (month < 1 || month > 12 || date < 1 || date > 31) return '';
-  return day;
-}
-
-function koreanDate(day, withYear) {
-  if (!day) return '';
-  const year = Number(day.slice(0, 4));
-  const month = Number(day.slice(4, 6));
-  const date = Number(day.slice(6, 8));
-  if (withYear) return `${year}년 ${month}월 ${date}일`;
-  return `${month}월 ${date}일`;
-}
-
 export function formatFestivalShareDates(startRaw, endRaw) {
-  const start = ymd(startRaw);
-  const end = ymd(endRaw);
-  const startText = koreanDate(start, true);
-  const endText = koreanDate(end, true);
-  if (!startText && !endText) return '';
-  if (!endText || start === end) return startText || endText;
-  if (!startText) return endText;
-  if (start.slice(0, 4) === end.slice(0, 4)) return `${startText}–${koreanDate(end, false)}`;
-  return `${startText}–${endText}`;
+  return formatFestivalSeoDates(startRaw, endRaw);
 }
 
 export function absoluteFestivalImageUrl(raw) {
@@ -69,22 +32,15 @@ export function absoluteFestivalImageUrl(raw) {
 }
 
 export function isFestivalContentId(value) {
-  return /^\d{1,32}$/.test(String(value ?? '').trim());
+  return isFestivalSeoContentId(value);
 }
 
 export function festivalSharePageUrl(contentId, locale = 'ko') {
-  const id = String(contentId ?? '').trim();
-  const params = new URLSearchParams();
-  params.set('festival', id);
-  if (locale === 'en') params.set('lang', 'en');
-  return `${SITE_ORIGIN}/korea?${params.toString()}`;
+  return festivalSeoPageUrl(contentId, locale);
 }
 
-export function festivalShareDescription(dates, location) {
-  const when = plain(dates);
-  const where = plain(location);
-  if (when && where) return `${when}, ${where}`;
-  return when || where;
+export function festivalShareDescription(dates, location, name = '') {
+  return buildFestivalSearchDescription({ name, dates, location });
 }
 
 /**
@@ -96,49 +52,40 @@ export function festivalShareDescription(dates, location) {
  */
 export function buildFestivalCrawlerMeta(detail, contentId, locale = 'ko') {
   const id = String(contentId ?? '').trim();
-  if (!isFestivalContentId(id) || !detail || detail.ok === false) return null;
-  const intro = row(detail.intro);
-  const common = row(detail.common);
-  if (!intro && !common) return null;
+  const fields = festivalSeoFieldsFromDetail(detail, id);
+  if (!fields) return null;
 
-  const name = plain(pick(common?.title, intro?.title, detail.title));
-  const image = absoluteFestivalImageUrl(
-    pick(
-      common?.firstimage,
-      common?.firstImage,
-      common?.imageUrl,
-      intro?.firstimage,
-      intro?.firstImage,
-      common?.firstimage2,
-      intro?.firstimage2,
-    ),
-  );
-  const dates = formatFestivalShareDates(
-    pick(intro?.eventStartDate, intro?.eventstartdate, common?.eventStartDate, common?.eventstartdate),
-    pick(intro?.eventEndDate, intro?.eventenddate, common?.eventEndDate, common?.eventenddate),
-  );
-  const location = plain(pick(common?.addr1, intro?.addr1, intro?.eventplace, intro?.eventPlace));
-  const description = festivalShareDescription(dates, location);
-  if (!name || !image || !description) return null;
+  const dates = formatFestivalSeoDates(fields.startDate, fields.endDate);
+  const location = festivalSeoLocationText(fields.placeName, fields.address);
+  const description = buildFestivalSearchDescription({
+    name: fields.name,
+    dates,
+    location,
+  });
+  if (!fields.name || !fields.image || !(dates || location)) return null;
 
   const loc = locale === 'en' ? 'en' : 'ko';
-  const canonicalUrl = festivalSharePageUrl(id, loc);
-  const koUrl = festivalSharePageUrl(id, 'ko');
-  const enUrl = festivalSharePageUrl(id, 'en');
+  const canonicalUrl = festivalSeoPageUrl(id, loc);
   return {
     locale: loc,
-    title: name,
-    ogTitle: name,
+    title: fields.name,
+    ogTitle: fields.name,
     description,
-    keywords: `${name}, 축제, GATEO`,
+    keywords: `${fields.name}, 축제, GATEO`,
     canonicalUrl,
-    hreflangAlternates: [
-      { hreflang: 'ko', href: koUrl },
-      { hreflang: 'en', href: enUrl },
-      { hreflang: 'x-default', href: koUrl },
-    ],
-    ogImage: image,
+    hreflangAlternates: festivalSeoHreflang(id),
+    ogImage: fields.image,
     festivalContentId: id,
+    festivalPlaceName: fields.placeName,
+    festivalAddress: fields.address,
+    festivalStartDate: fields.startDate,
+    festivalEndDate: fields.endDate,
+    eventJsonLd: buildFestivalEventJsonLd({
+      ...fields,
+      description,
+      url: canonicalUrl,
+      locale: loc,
+    }),
   };
 }
 

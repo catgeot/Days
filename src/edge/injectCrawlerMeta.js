@@ -2,6 +2,7 @@ import { DEFAULT_OG_IMAGE, buildCrawlerGalleryJsonLd } from './edgeCrawlerSeoCon
 import { resolveSocialShareImageUrl } from '../shared/seo/socialOgImage.js';
 import { editorialBodyParagraphs } from '../shared/seo/editorialArticleBody.js';
 import { buildEditorialBlogPostingJsonLd } from '../shared/seo/editorialSearchMeta.js';
+import { buildFestivalEventJsonLd } from '../shared/seo/festivalEventJsonLd.js';
 
 const CRAWLER_SSR_HIDDEN_STYLE =
   'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
@@ -27,9 +28,9 @@ function escapeJsonForScript(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-/** Place ImageGallery only. Event heroes stay on og:image; Event JSON-LD is a later change. */
+/** Place ImageGallery only. Festival Event JSON-LD is attached separately. */
 function galleryImagesForSchema(meta) {
-  if (meta?.worldEventId) return null;
+  if (meta?.worldEventId || meta?.festivalContentId) return null;
   const placeName = String(meta?.placeName || '').trim();
   if (!placeName) return null;
   if (Array.isArray(meta.galleryImages) && meta.galleryImages.length > 0) return meta.galleryImages;
@@ -114,6 +115,34 @@ export function buildCrawlerPlaceBodyHtml(meta) {
           <p>${escapeHtml(airportLine)}</p>
         </nav>
       </article>`;
+}
+
+export function buildCrawlerFestivalBodyHtml(meta) {
+  const id = String(meta?.festivalContentId || '').trim();
+  const headline = String(meta?.title || '').trim();
+  if (!id || !headline) return '';
+  return `      <!-- crawler-body-injected -->
+      <article id="crawler-festival-body">
+        <h1>${escapeHtml(headline)}</h1>
+        <p>${escapeHtml(meta.description)}</p>
+      </article>`;
+}
+
+export function buildCrawlerFestivalJsonLd(meta) {
+  if (!meta?.festivalContentId) return null;
+  if (meta.eventJsonLd && meta.eventJsonLd['@type'] === 'Event') return meta.eventJsonLd;
+  return buildFestivalEventJsonLd({
+    contentId: meta.festivalContentId,
+    name: meta.title,
+    startDate: meta.festivalStartDate,
+    endDate: meta.festivalEndDate,
+    placeName: meta.festivalPlaceName,
+    address: meta.festivalAddress,
+    image: meta.ogImage,
+    description: meta.description,
+    url: meta.canonicalUrl,
+    locale: meta.locale,
+  });
 }
 
 export function buildCrawlerWorldEventBodyHtml(meta) {
@@ -201,6 +230,7 @@ export function buildCrawlerHeadTags(meta) {
     ? buildCrawlerGalleryJsonLd({ ...meta, galleryImages: galleryPhotos })
     : null;
   const editorialSchema = meta?.editorialSlug ? buildCrawlerEditorialJsonLd(meta) : null;
+  const festivalSchema = meta?.festivalContentId ? buildCrawlerFestivalJsonLd(meta) : null;
   const jsonLdParts = [];
   if (gallerySchema) {
     jsonLdParts.push(
@@ -210,6 +240,11 @@ export function buildCrawlerHeadTags(meta) {
   if (editorialSchema) {
     jsonLdParts.push(
       `<script type="application/ld+json" data-schema-type="BlogPosting">${escapeJsonForScript(editorialSchema)}</script>`,
+    );
+  }
+  if (festivalSchema) {
+    jsonLdParts.push(
+      `<script type="application/ld+json" data-schema-type="Event">${escapeJsonForScript(festivalSchema)}</script>`,
     );
   }
   const jsonLdBlock = jsonLdParts.length ? `\n    ${jsonLdParts.join('\n    ')}` : '';
@@ -263,6 +298,10 @@ export function injectCrawlerMetaIntoHtml(html, meta) {
     /<script type="application\/ld\+json" data-schema-type="EditorialLogbookArticle">[\s\S]*?<\/script>/gi,
     '',
   );
+  out = out.replace(
+    /<script type="application\/ld\+json" data-schema-type="Event">[\s\S]*?<\/script>/gi,
+    '',
+  );
   out = out.replace(/<!-- crawler-meta-injected -->[\s\S]*?(?=<meta|<link rel="icon"|<script)/i, '');
 
   out = out.replace(/<head>/i, `<head>\n${headTags}\n`);
@@ -271,7 +310,9 @@ export function injectCrawlerMetaIntoHtml(html, meta) {
     ? buildCrawlerWorldEventBodyHtml(meta)
     : meta?.editorialSlug
       ? buildCrawlerEditorialBodyHtml(meta)
-      : buildCrawlerPlaceBodyHtml(meta);
+      : meta?.festivalContentId
+        ? buildCrawlerFestivalBodyHtml(meta)
+        : buildCrawlerPlaceBodyHtml(meta);
   if (bodyHtml) {
     out = replaceRootInnerHtml(out, bodyHtml);
   }

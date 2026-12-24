@@ -49,7 +49,11 @@ if (!index.includes('<sitemapindex')) {
   process.exit(1);
 }
 
-if (!index.includes('/sitemap-core.xml') || !index.includes('/sitemap-blog.xml')) {
+if (
+  !index.includes('/sitemap-core.xml') ||
+  !index.includes('/sitemap-blog.xml') ||
+  !index.includes('/sitemap-festivals.xml')
+) {
   console.error('FAIL  dist/sitemap.xml index missing child sitemap locs');
   process.exit(1);
 }

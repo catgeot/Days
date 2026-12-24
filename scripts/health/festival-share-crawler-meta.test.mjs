@@ -14,7 +14,7 @@ const detail = JSON.parse(readFileSync(join(root, 'e2e/fixtures/festival-2989642
 const FESTIVAL_ID = '2989642';
 const FESTIVAL_NAME = '제76주년 K-밀리터리 페스티벌：춘천대첩';
 const FESTIVAL_DATES = '2026년 10월 9일–10월 11일';
-const FESTIVAL_PLACE = '강원특별자치도 춘천시 삼천동 200-9';
+const FESTIVAL_PLACE = '춘천수변공원 일원, 강원특별자치도 춘천시 삼천동 200-9';
 const FESTIVAL_IMAGE = 'https://tong.visitkorea.or.kr/cms/resource/13/4113213_image2_1.png';
 const FESTIVAL_URL = `https://www.gateo.kr/korea?festival=${FESTIVAL_ID}`;
 const HUB_TITLE = '한국의 축제 | GATEO';
@@ -120,7 +120,11 @@ test('festival detail payload becomes Korean share meta', () => {
   const meta = buildFestivalCrawlerMeta(detail, FESTIVAL_ID, 'ko');
   assert.equal(meta.ogTitle, FESTIVAL_NAME);
   assert.equal(meta.title, FESTIVAL_NAME);
-  assert.equal(meta.description, `${FESTIVAL_DATES}, ${FESTIVAL_PLACE}`);
+  assert.equal(meta.description, `${FESTIVAL_NAME}. ${FESTIVAL_DATES}, ${FESTIVAL_PLACE}`);
+  assert.equal(meta.eventJsonLd?.['@type'], 'Event');
+  assert.equal(meta.eventJsonLd?.name, FESTIVAL_NAME);
+  assert.equal(meta.eventJsonLd?.startDate, '2026-10-09');
+  assert.equal(meta.eventJsonLd?.endDate, '2026-10-11');
   assert.equal(meta.ogImage, FESTIVAL_IMAGE);
   assert.equal(meta.canonicalUrl, FESTIVAL_URL);
   assert.equal(meta.festivalContentId, FESTIVAL_ID);
@@ -150,7 +154,9 @@ test('kakao, facebook, and instagram receive festival meta and keep the festival
     assert.equal(out.status, 200, label);
     assert.equal(out.kind, 'korea-festival', label);
     assert.equal(out.head.ogTitle, FESTIVAL_NAME, label);
-    assert.equal(out.head.ogDescription, `${FESTIVAL_DATES}, ${FESTIVAL_PLACE}`, label);
+    assert.equal(out.head.ogDescription, `${FESTIVAL_NAME}. ${FESTIVAL_DATES}, ${FESTIVAL_PLACE}`, label);
+    assert.match(out.html, /data-schema-type="Event"/, label);
+    assert.match(out.html, /"@type":"Event"/, label);
     assert.equal(out.head.ogImage, FESTIVAL_IMAGE, label);
     assert.equal(out.head.ogUrl, FESTIVAL_URL, label);
     assert.equal(out.head.canonical, FESTIVAL_URL, label);
