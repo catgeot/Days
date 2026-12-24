@@ -6,9 +6,13 @@ import test from 'node:test';
 
 import { isCrawlerRequest } from '../../src/edge/botDetect.js';
 import crawlerEditorialMeta from '../../src/edge/crawlerEditorialMeta.generated.js';
+import { resolveCrawlerMeta } from '../../src/edge/resolveCrawlerMeta.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
+const editorialPublished = JSON.parse(
+  readFileSync(join(root, 'src/data/logbookEditorialPublished.json'), 'utf8'),
+);
 
 const CHROME =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -55,6 +59,11 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.includes('/rest/v1/place_alias') || url.includes('/rest/v1/place_stats')) {
     return new Response('[]', { status: 200 });
+  }
+  if (url.includes('/rest/v1/reports')) {
+    const slug = BLOG_SLUGS.find((item) => url.includes(encodeURIComponent(item)) || url.includes(item));
+    const row = editorialPublished.find((item) => item.slug === slug);
+    return new Response(JSON.stringify(row ? [row] : []), { status: 200 });
   }
   if (prevFetch) return prevFetch(input, init);
   throw new Error(`unexpected fetch: ${url}`);
@@ -104,10 +113,12 @@ test('botDetect recognises social preview crawlers including Facebot', () => {
 for (const slug of BLOG_SLUGS) {
   const bundle = crawlerEditorialMeta[slug]?.ko;
   assert.ok(bundle, `fixture has ko meta for ${slug}`);
+  const resolved = resolveCrawlerMeta(`/blog/e/${slug}`, 'ko');
+  assert.ok(resolved, `resolved ko meta for ${slug}`);
 
   test(`/blog/e/${slug} initial HTML meta for each UA variant`, async () => {
     const expectedCanonical = `https://www.gateo.kr/blog/e/${slug}`;
-    const expectedTitle = `${bundle.title} | GATEO`;
+    const expectedTitle = `${resolved.title} | GATEO`;
 
     for (const row of EDITORIAL_BLOG_UA_MATRIX) {
       const out = await runEditorialMiddleware(slug, row.ua);
@@ -116,14 +127,19 @@ for (const slug of BLOG_SLUGS) {
       const head = parseInjectedHead(out.html);
       assert.equal(head.canonical, expectedCanonical, `${row.label}: canonical www gateo`);
       assert.equal(head.title, expectedTitle, `${row.label}: title`);
-      assert.equal(head.description, bundle.description, `${row.label}: description`);
+      assert.equal(head.description, resolved.description, `${row.label}: description`);
       assert.equal(head.ogTitle, expectedTitle, `${row.label}: og:title`);
-      assert.equal(head.ogDescription, bundle.description, `${row.label}: og:description`);
+      assert.equal(head.ogDescription, resolved.description, `${row.label}: og:description`);
       assert.equal(head.ogUrl, expectedCanonical, `${row.label}: og:url`);
       assert.equal(head.ogImage, bundle.ogImage, `${row.label}: og:image`);
       assert.equal(head.twitterTitle, expectedTitle, `${row.label}: twitter:title`);
-      assert.equal(head.twitterDescription, bundle.description, `${row.label}: twitter:description`);
+      assert.equal(head.twitterDescription, resolved.description, `${row.label}: twitter:description`);
       assert.equal(head.twitterImage, bundle.ogImage, `${row.label}: twitter:image`);
+      assert.match(out.html, /id="crawler-editorial-body"/, `${row.label}: SSR article`);
+      assert.match(out.html, /data-schema-type="BlogPosting"/, `${row.label}: BlogPosting JSON-LD`);
+      if (slug === 'rome-travelogue') {
+        assert.match(out.html, /레오나르도 익스프레스/, `${row.label}: SSR body text`);
+      }
     }
   });
 }
@@ -134,6 +150,12 @@ test('browser UA still passes through non-editorial pages', async () => {
   assert.equal(res, undefined, 'place page browser pass-through');
 });
 
-globalThis.fetch = prevFetch;
-process.env.VITE_SUPABASE_URL = prevUrl;
-process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+// Restore after tests run. node:test executes callbacks after module evaluation,
+// so tearing the mock down here would make SSR body depend on live Supabase.
+test.after(() => {
+  globalThis.fetch = prevFetch;
+  if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+  else process.env.VITE_SUPABASE_URL = prevUrl;
+  if (prevKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+  else process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+});

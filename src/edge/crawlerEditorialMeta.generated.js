@@ -10,7 +10,10 @@ export default {
       "placeName": "교토",
       "countryName": "일본",
       "placeSlug": "kyoto",
-      "keywords": "교토, 교토의 11월, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-14T01:45:33.952107+00:00",
+      "dateModified": "2026-11-14T01:45:33.952107+00:00",
+      "inLanguage": "ko",
+      "keywords": "교토, 일본, 교토의 11월, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/short-20261114-kyoto-monthly-pick",
       "hreflangAlternates": [
         {
@@ -36,7 +39,10 @@ export default {
       "placeName": "Kyoto",
       "countryName": "Japan",
       "placeSlug": "kyoto",
-      "keywords": "Kyoto, 교토의 11월, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-14T01:45:33.952107+00:00",
+      "dateModified": "2026-11-14T01:45:33.952107+00:00",
+      "inLanguage": "ko",
+      "keywords": "Kyoto, Japan, 교토의 11월, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/short-20261114-kyoto-monthly-pick?lang=en",
       "hreflangAlternates": [
         {
@@ -64,7 +70,10 @@ export default {
       "placeName": "로마",
       "countryName": "이탈리아",
       "placeSlug": "rome",
-      "keywords": "로마, 석양 전의 콜로세움, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-13T01:40:20.400126+00:00",
+      "dateModified": "2026-11-13T01:40:20.400126+00:00",
+      "inLanguage": "ko",
+      "keywords": "로마, 이탈리아, 석양 전의 콜로세움, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/rome-travelogue",
       "hreflangAlternates": [
         {
@@ -90,7 +99,10 @@ export default {
       "placeName": "Rome",
       "countryName": "Italy",
       "placeSlug": "rome",
-      "keywords": "Rome, 석양 전의 콜로세움, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-13T01:40:20.400126+00:00",
+      "dateModified": "2026-11-13T01:40:20.400126+00:00",
+      "inLanguage": "ko",
+      "keywords": "Rome, Italy, 석양 전의 콜로세움, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/rome-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -118,7 +130,10 @@ export default {
       "placeName": "서울",
       "countryName": "대한민국",
       "placeSlug": "seoul",
-      "keywords": "서울, 단풍이 지기 전에, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-11T02:57:42.387405+00:00",
+      "dateModified": "2026-11-11T02:57:42.387405+00:00",
+      "inLanguage": "ko",
+      "keywords": "서울, 대한민국, 단풍이 지기 전에, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/short-20261111-week-festivals",
       "hreflangAlternates": [
         {
@@ -144,7 +159,10 @@ export default {
       "placeName": "Seoul",
       "countryName": "South Korea",
       "placeSlug": "seoul",
-      "keywords": "Seoul, 단풍이 지기 전에, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-11T02:57:42.387405+00:00",
+      "dateModified": "2026-11-11T02:57:42.387405+00:00",
+      "inLanguage": "ko",
+      "keywords": "Seoul, South Korea, 단풍이 지기 전에, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/short-20261111-week-festivals?lang=en",
       "hreflangAlternates": [
         {
@@ -172,7 +190,10 @@ export default {
       "placeName": "베니스",
       "countryName": "이탈리아",
       "placeSlug": "venice",
-      "keywords": "베니스, 배표로 잇는 섬들, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-10T10:20:11.736407+00:00",
+      "dateModified": "2026-11-10T10:20:11.736407+00:00",
+      "inLanguage": "ko",
+      "keywords": "베니스, 이탈리아, 배표로 잇는 섬들, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/venice-travelogue",
       "hreflangAlternates": [
         {
@@ -198,7 +219,10 @@ export default {
       "placeName": "Venice",
       "countryName": "Italy",
       "placeSlug": "venice",
-      "keywords": "Venice, 배표로 잇는 섬들, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-10T10:20:11.736407+00:00",
+      "dateModified": "2026-11-10T10:20:11.736407+00:00",
+      "inLanguage": "ko",
+      "keywords": "Venice, Italy, 배표로 잇는 섬들, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/venice-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -226,7 +250,10 @@ export default {
       "placeName": "시드니",
       "countryName": "호주",
       "placeSlug": "sydney",
-      "keywords": "시드니, 흰 돛이 지켜보는 바다, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-05T01:44:13.748063+00:00",
+      "dateModified": "2026-11-05T01:44:13.748063+00:00",
+      "inLanguage": "ko",
+      "keywords": "시드니, 호주, 흰 돛이 지켜보는 바다, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/sydney-travelogue",
       "hreflangAlternates": [
         {
@@ -252,7 +279,10 @@ export default {
       "placeName": "Sydney",
       "countryName": "Australia",
       "placeSlug": "sydney",
-      "keywords": "Sydney, 흰 돛이 지켜보는 바다, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-05T01:44:13.748063+00:00",
+      "dateModified": "2026-11-05T01:44:13.748063+00:00",
+      "inLanguage": "ko",
+      "keywords": "Sydney, Australia, 흰 돛이 지켜보는 바다, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/sydney-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -280,7 +310,10 @@ export default {
       "placeName": "교토",
       "countryName": "일본",
       "placeSlug": "kyoto",
-      "keywords": "교토, 단풍 시간표, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-11-02T01:41:59.279639+00:00",
+      "dateModified": "2026-11-02T01:41:59.279639+00:00",
+      "inLanguage": "ko",
+      "keywords": "교토, 일본, 단풍 시간표, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/kyoto-travelogue",
       "hreflangAlternates": [
         {
@@ -306,7 +339,10 @@ export default {
       "placeName": "Kyoto",
       "countryName": "Japan",
       "placeSlug": "kyoto",
-      "keywords": "Kyoto, 단풍 시간표, travelogue, travel blog, GATEO",
+      "datePublished": "2026-11-02T01:41:59.279639+00:00",
+      "dateModified": "2026-11-02T01:41:59.279639+00:00",
+      "inLanguage": "ko",
+      "keywords": "Kyoto, Japan, 단풍 시간표, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/kyoto-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -334,7 +370,10 @@ export default {
       "placeName": "앙코르 와트",
       "countryName": "캄보디아",
       "placeSlug": "angkor-wat",
-      "keywords": "앙코르 와트, 돌의 얼굴, 숲의 회랑, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-29T01:51:07.701122+00:00",
+      "dateModified": "2026-10-29T01:51:07.701122+00:00",
+      "inLanguage": "ko",
+      "keywords": "앙코르 와트, 캄보디아, 돌의 얼굴, 숲의 회랑, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/angkor-wat-travelogue",
       "hreflangAlternates": [
         {
@@ -360,7 +399,10 @@ export default {
       "placeName": "Angkor Wat",
       "countryName": "Cambodia",
       "placeSlug": "angkor-wat",
-      "keywords": "Angkor Wat, 돌의 얼굴, 숲의 회랑, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-29T01:51:07.701122+00:00",
+      "dateModified": "2026-10-29T01:51:07.701122+00:00",
+      "inLanguage": "ko",
+      "keywords": "Angkor Wat, Cambodia, 돌의 얼굴, 숲의 회랑, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/angkor-wat-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -388,7 +430,10 @@ export default {
       "placeName": "파리",
       "countryName": "프랑스",
       "placeSlug": "paris",
-      "keywords": "파리, 오르세 시계 너머의 센강, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-26T01:41:50.20765+00:00",
+      "dateModified": "2026-10-26T01:41:50.20765+00:00",
+      "inLanguage": "ko",
+      "keywords": "파리, 프랑스, 오르세 시계 너머의 센강, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/paris-travelogue",
       "hreflangAlternates": [
         {
@@ -414,7 +459,10 @@ export default {
       "placeName": "Paris",
       "countryName": "France",
       "placeSlug": "paris",
-      "keywords": "Paris, 오르세 시계 너머의 센강, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-26T01:41:50.20765+00:00",
+      "dateModified": "2026-10-26T01:41:50.20765+00:00",
+      "inLanguage": "ko",
+      "keywords": "Paris, France, 오르세 시계 너머의 센강, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/paris-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -442,7 +490,10 @@ export default {
       "placeName": "두바이",
       "countryName": "아랍에미리트",
       "placeSlug": "dubai",
-      "keywords": "두바이, 나무배는 1디르함, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-20T01:44:06.319142+00:00",
+      "dateModified": "2026-10-20T01:44:06.319142+00:00",
+      "inLanguage": "ko",
+      "keywords": "두바이, 아랍에미리트, 나무배는 1디르함, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/dubai-travelogue",
       "hreflangAlternates": [
         {
@@ -468,7 +519,10 @@ export default {
       "placeName": "Dubai",
       "countryName": "UAE",
       "placeSlug": "dubai",
-      "keywords": "Dubai, 나무배는 1디르함, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-20T01:44:06.319142+00:00",
+      "dateModified": "2026-10-20T01:44:06.319142+00:00",
+      "inLanguage": "ko",
+      "keywords": "Dubai, UAE, 나무배는 1디르함, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/dubai-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -496,7 +550,10 @@ export default {
       "placeName": "리우데자네이루",
       "countryName": "브라질",
       "placeSlug": "rio-de-janeiro",
-      "keywords": "리우데자네이루, 브라질 첫 케이블카를 타고, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-19T01:51:02.409582+00:00",
+      "dateModified": "2026-10-19T01:51:02.409582+00:00",
+      "inLanguage": "ko",
+      "keywords": "리우데자네이루, 브라질, 브라질 첫 케이블카를 타고, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/rio-de-janeiro-travelogue",
       "hreflangAlternates": [
         {
@@ -522,7 +579,10 @@ export default {
       "placeName": "Rio de Janeiro",
       "countryName": "Brazil",
       "placeSlug": "rio-de-janeiro",
-      "keywords": "Rio de Janeiro, 브라질 첫 케이블카를 타고, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-19T01:51:02.409582+00:00",
+      "dateModified": "2026-10-19T01:51:02.409582+00:00",
+      "inLanguage": "ko",
+      "keywords": "Rio de Janeiro, Brazil, 브라질 첫 케이블카를 타고, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/rio-de-janeiro-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -550,7 +610,10 @@ export default {
       "placeName": "홍콩",
       "countryName": "중국",
       "placeSlug": "hong-kong",
-      "keywords": "홍콩, 하버가 불을 켤 때, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-15T01:43:31.552439+00:00",
+      "dateModified": "2026-10-15T01:43:31.552439+00:00",
+      "inLanguage": "ko",
+      "keywords": "홍콩, 중국, 하버가 불을 켤 때, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/hong-kong-travelogue",
       "hreflangAlternates": [
         {
@@ -576,7 +639,10 @@ export default {
       "placeName": "Hong Kong",
       "countryName": "China",
       "placeSlug": "hong-kong",
-      "keywords": "Hong Kong, 하버가 불을 켤 때, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-15T01:43:31.552439+00:00",
+      "dateModified": "2026-10-15T01:43:31.552439+00:00",
+      "inLanguage": "ko",
+      "keywords": "Hong Kong, China, 하버가 불을 켤 때, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/hong-kong-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -604,7 +670,10 @@ export default {
       "placeName": "제주",
       "countryName": "대한민국",
       "placeSlug": "jeju",
-      "keywords": "제주, 장날 아침, 사라봉 저녁, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-12T01:48:18.617632+00:00",
+      "dateModified": "2026-10-12T01:48:18.617632+00:00",
+      "inLanguage": "ko",
+      "keywords": "제주, 대한민국, 장날 아침, 사라봉 저녁, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/jeju-travelogue",
       "hreflangAlternates": [
         {
@@ -630,7 +699,10 @@ export default {
       "placeName": "Jeju",
       "countryName": "South Korea",
       "placeSlug": "jeju",
-      "keywords": "Jeju, 장날 아침, 사라봉 저녁, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-12T01:48:18.617632+00:00",
+      "dateModified": "2026-10-12T01:48:18.617632+00:00",
+      "inLanguage": "ko",
+      "keywords": "Jeju, South Korea, 장날 아침, 사라봉 저녁, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/jeju-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -658,7 +730,10 @@ export default {
       "placeName": "카이로",
       "countryName": "이집트",
       "placeSlug": "cairo",
-      "keywords": "카이로, 사막이 강을 만나는 곳, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-09T02:50:56.811519+00:00",
+      "dateModified": "2026-10-09T02:50:56.811519+00:00",
+      "inLanguage": "ko",
+      "keywords": "카이로, 이집트, 사막이 강을 만나는 곳, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/cairo-travelogue",
       "hreflangAlternates": [
         {
@@ -684,7 +759,10 @@ export default {
       "placeName": "Cairo",
       "countryName": "Egypt",
       "placeSlug": "cairo",
-      "keywords": "Cairo, 사막이 강을 만나는 곳, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-09T02:50:56.811519+00:00",
+      "dateModified": "2026-10-09T02:50:56.811519+00:00",
+      "inLanguage": "ko",
+      "keywords": "Cairo, Egypt, 사막이 강을 만나는 곳, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/cairo-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -712,7 +790,10 @@ export default {
       "placeName": "프라하",
       "countryName": "체코",
       "placeSlug": "prague",
-      "keywords": "프라하, 새벽 카를교에서 맥주홀까지, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-10-05T02:20:34.625399+00:00",
+      "dateModified": "2026-10-05T02:20:34.625399+00:00",
+      "inLanguage": "ko",
+      "keywords": "프라하, 체코, 새벽 카를교에서 맥주홀까지, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/prague-travelogue",
       "hreflangAlternates": [
         {
@@ -738,7 +819,10 @@ export default {
       "placeName": "Prague",
       "countryName": "Czech Republic",
       "placeSlug": "prague",
-      "keywords": "Prague, 새벽 카를교에서 맥주홀까지, travelogue, travel blog, GATEO",
+      "datePublished": "2026-10-05T02:20:34.625399+00:00",
+      "dateModified": "2026-10-05T02:20:34.625399+00:00",
+      "inLanguage": "ko",
+      "keywords": "Prague, Czech Republic, 새벽 카를교에서 맥주홀까지, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/prague-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -766,7 +850,10 @@ export default {
       "placeName": "바르셀로나",
       "countryName": "스페인",
       "placeSlug": "barcelona",
-      "keywords": "바르셀로나, 미로 끝의 푸른 바람, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-09-25T07:33:58.155668+00:00",
+      "dateModified": "2026-09-25T07:33:58.155668+00:00",
+      "inLanguage": "ko",
+      "keywords": "바르셀로나, 스페인, 미로 끝의 푸른 바람, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/barcelona-travelogue",
       "hreflangAlternates": [
         {
@@ -792,7 +879,10 @@ export default {
       "placeName": "Barcelona",
       "countryName": "Spain",
       "placeSlug": "barcelona",
-      "keywords": "Barcelona, 미로 끝의 푸른 바람, travelogue, travel blog, GATEO",
+      "datePublished": "2026-09-25T07:33:58.155668+00:00",
+      "dateModified": "2026-09-25T07:33:58.155668+00:00",
+      "inLanguage": "ko",
+      "keywords": "Barcelona, Spain, 미로 끝의 푸른 바람, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/barcelona-travelogue?lang=en",
       "hreflangAlternates": [
         {
@@ -820,7 +910,10 @@ export default {
       "placeName": "방콕",
       "countryName": "태국",
       "placeSlug": "bangkok",
-      "keywords": "방콕, 붉게 물든 짜오프라야, 기행문, 여행 블로그, GATEO",
+      "datePublished": "2026-09-25T07:29:49.136664+00:00",
+      "dateModified": "2026-09-25T07:29:49.136664+00:00",
+      "inLanguage": "ko",
+      "keywords": "방콕, 태국, 붉게 물든 짜오프라야, 기행문, 여행 블로그, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/bangkok-travelogue",
       "hreflangAlternates": [
         {
@@ -846,7 +939,10 @@ export default {
       "placeName": "Bangkok",
       "countryName": "Thailand",
       "placeSlug": "bangkok",
-      "keywords": "Bangkok, 붉게 물든 짜오프라야, travelogue, travel blog, GATEO",
+      "datePublished": "2026-09-25T07:29:49.136664+00:00",
+      "dateModified": "2026-09-25T07:29:49.136664+00:00",
+      "inLanguage": "ko",
+      "keywords": "Bangkok, Thailand, 붉게 물든 짜오프라야, travelogue, travel blog, GATEO",
       "canonicalUrl": "https://www.gateo.kr/blog/e/bangkok-travelogue?lang=en",
       "hreflangAlternates": [
         {

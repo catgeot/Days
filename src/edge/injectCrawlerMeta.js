@@ -1,5 +1,10 @@
 import { DEFAULT_OG_IMAGE, buildCrawlerGalleryJsonLd } from './edgeCrawlerSeoConstants.js';
 import { resolveSocialShareImageUrl } from '../shared/seo/socialOgImage.js';
+import { editorialBodyParagraphs } from '../shared/seo/editorialArticleBody.js';
+import { buildEditorialBlogPostingJsonLd } from '../shared/seo/editorialSearchMeta.js';
+
+const CRAWLER_SSR_HIDDEN_STYLE =
+  'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
 
 const SITE_NAME = 'GATEO';
 
@@ -135,16 +140,31 @@ export function buildCrawlerEditorialBodyHtml(meta) {
       ? `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} travel guide</a></p>`
       : `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} 여행 가이드</a></p>`
     : '';
-  const h1 =
-    locale === 'en'
-      ? `${escapeHtml(headline)} — GATEO editorial travelogue`
-      : `${escapeHtml(headline)} — GATEO 에디터 기행문`;
+  const summary = String(meta?.description || '').trim();
+  const paragraphs = editorialBodyParagraphs(meta?.articleBody || '');
+  const bodyHtml = paragraphs.map((para) => `        <p>${escapeHtml(para)}</p>`).join('\n');
   return `      <!-- crawler-body-injected -->
-      <article id="crawler-editorial-body">
-        <h1>${h1}</h1>
-        <p>${escapeHtml(meta.description)}</p>
+      <article id="crawler-editorial-body" style="${CRAWLER_SSR_HIDDEN_STYLE}">
+        <h1>${escapeHtml(headline)}</h1>
+        ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
+${bodyHtml}
         ${placeLink}
       </article>`;
+}
+
+export function buildCrawlerEditorialJsonLd(meta) {
+  if (!meta?.editorialSlug) return null;
+  return buildEditorialBlogPostingJsonLd({
+    headline: meta.articleTitle || meta.title,
+    description: meta.description,
+    pageUrl: meta.canonicalUrl,
+    image: meta.ogImage,
+    datePublished: meta.datePublished,
+    dateModified: meta.dateModified,
+    inLanguage: meta.inLanguage || meta.locale,
+    keywords: meta.keywords,
+    articleBody: meta.articleBody,
+  });
 }
 
 export function buildCrawlerHeadTags(meta) {
@@ -180,9 +200,20 @@ export function buildCrawlerHeadTags(meta) {
   const gallerySchema = galleryPhotos
     ? buildCrawlerGalleryJsonLd({ ...meta, galleryImages: galleryPhotos })
     : null;
-  const jsonLdBlock = gallerySchema
-    ? `\n    <script type="application/ld+json" data-schema-type="ImageGallery">${escapeJsonForScript(gallerySchema)}</script>`
-    : '';
+  const editorialSchema = meta?.editorialSlug ? buildCrawlerEditorialJsonLd(meta) : null;
+  const jsonLdParts = [];
+  if (gallerySchema) {
+    jsonLdParts.push(
+      `<script type="application/ld+json" data-schema-type="ImageGallery">${escapeJsonForScript(gallerySchema)}</script>`,
+    );
+  }
+  if (editorialSchema) {
+    jsonLdParts.push(
+      `<script type="application/ld+json" data-schema-type="BlogPosting">${escapeJsonForScript(editorialSchema)}</script>`,
+    );
+  }
+  const jsonLdBlock = jsonLdParts.length ? `\n    ${jsonLdParts.join('\n    ')}` : '';
+  const ogType = meta?.editorialSlug ? 'article' : 'website';
 
   const robotsTag = robotsNoIndex ? `    <meta name="robots" content="noindex, nofollow" />\n` : '';
   const canonicalTag = canonicalUrl
@@ -194,7 +225,7 @@ export function buildCrawlerHeadTags(meta) {
     <meta name="description" content="${desc}" />
     <meta name="keywords" content="${kw}" />
 ${robotsTag}${canonicalTag}${hreflang ? `${hreflang}\n` : ''}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${ogType}" />
     <meta property="og:url" content="${escapeAttr(canonicalUrl || '')}" />
     <meta property="og:title" content="${escapeAttr(socialTitle)}" />
     <meta property="og:description" content="${desc}" />
@@ -222,6 +253,14 @@ export function injectCrawlerMetaIntoHtml(html, meta) {
   out = out.replace(/<meta\b[^>]*\bname=["']twitter:[^"']+["'][^>]*>/gi, '');
   out = out.replace(
     /<script type="application\/ld\+json" data-schema-type="ImageGallery">[\s\S]*?<\/script>/gi,
+    '',
+  );
+  out = out.replace(
+    /<script type="application\/ld\+json" data-schema-type="BlogPosting">[\s\S]*?<\/script>/gi,
+    '',
+  );
+  out = out.replace(
+    /<script type="application\/ld\+json" data-schema-type="EditorialLogbookArticle">[\s\S]*?<\/script>/gi,
     '',
   );
   out = out.replace(/<!-- crawler-meta-injected -->[\s\S]*?(?=<meta|<link rel="icon"|<script)/i, '');

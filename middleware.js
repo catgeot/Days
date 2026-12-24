@@ -2,6 +2,7 @@ import { isCrawlerRequest } from './src/edge/botDetect.js';
 import { injectCrawlerMetaIntoHtml } from './src/edge/injectCrawlerMeta.js';
 import { fetchPublishedEditorialIndex, fetchPublishedEditorialLookup } from './src/edge/editorialSupabase.js';
 import { resolveEditorialCrawlerMetaLive } from './src/edge/resolveEditorialCrawlerMetaLive.js';
+import { editorialBodyPlainText } from './src/shared/seo/editorialArticleBody.js';
 import { buildSitemapBlogXml } from './src/edge/sitemapBlogXml.js';
 import { resolveFestivalCrawlerMeta } from './src/edge/festivalCrawlerMeta.js';
 import { resolvePermanentRedirectPath } from './src/edge/permanentRedirects.js';
@@ -212,6 +213,29 @@ export default async function middleware(request) {
 
   if (!meta) {
     return;
+  }
+
+  // Full article text stays off the edge bundle. Bundled posts still SSR the body
+  // from a live read; a failed read keeps title + summary only.
+  if (parsed.kind === 'editorial-logbook') {
+    if (!liveEditorialRow) {
+      const lookup = await fetchPublishedEditorialLookup(parsed.slug);
+      if (lookup.state === 'found') liveEditorialRow = lookup.row;
+    }
+    if (liveEditorialRow) {
+      meta = {
+        ...meta,
+        articleBody: editorialBodyPlainText(liveEditorialRow.content) || meta.articleBody,
+        datePublished: meta.datePublished || liveEditorialRow.published_at || liveEditorialRow.date || null,
+        dateModified:
+          liveEditorialRow.updated_at ||
+          meta.dateModified ||
+          liveEditorialRow.published_at ||
+          liveEditorialRow.date ||
+          null,
+      };
+      if (metaSource === 'bundle') metaSource = 'live';
+    }
   }
 
   return serveCrawlerHtml(request, url.pathname, meta, metaSource);

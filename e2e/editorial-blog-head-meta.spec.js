@@ -21,7 +21,7 @@ const MOCK_REPORT = {
   user_id: null,
 };
 
-const EXPECTED_TITLE = `${MOCK_REPORT.title} | GATEO`;
+const EXPECTED_TITLE = `로마 기행문 · ${MOCK_REPORT.title} | GATEO`;
 const EXPECTED_CANONICAL = `https://www.gateo.kr/blog/e/${SLUG}`;
 
 async function installEditorialRoutes(page) {

@@ -15,6 +15,7 @@ import {
   getPlaceFlightRouteSeoDescSnippet,
   getPlaceFlightRouteSeoKeywords,
 } from './placeFlightRouteSeo.js';
+import { ensurePlaceNameInDescription } from '../../../shared/seo/ensureSearchPlaceName.js';
 
 const HANGUL_REGEX = /[\u3131-\u318e\uac00-\ud7a3]/;
 
@@ -202,9 +203,9 @@ export function getPlaceTabSeoDescription(location, locale, tabKey, t) {
   const slug = String(location?.slug || '').trim();
   const koDescPrefix =
     locale === 'ko' ? getPlaceKoTabSeoOverride(slug, tabKey)?.descriptionPrefix : '';
-  const finishDesc = (desc) => applyKoTabDescriptionPrefix(desc, koDescPrefix);
-
   const name = getLocalizedPlaceName(location, locale) || t('place.fallback.destination');
+  const finishDesc = (desc) =>
+    applyKoTabDescriptionPrefix(ensurePlaceNameInDescription(desc, name), koDescPrefix);
   let richDesc = getLocalizedPlaceDesc(location, locale);
   const metaSyntheticEn =
     locale === 'en' && !richDesc ? buildSyntheticPlaceDescEn(location) : '';

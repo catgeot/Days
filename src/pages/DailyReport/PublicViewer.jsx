@@ -27,7 +27,14 @@ import { useLogbookLikes } from './hooks/useLogbookLikes';
 import LogbookArticleHead from './components/LogbookArticleHead';
 import LogbookOwnerEditButton from './components/LogbookOwnerEditButton';
 import { isLogbookReportOwner } from './utils/logbookReportOwner';
-import { buildEditorialLogbookJsonLd } from './lib/logbookEditorialJsonLd';
+import {
+  buildEditorialLogbookJsonLd,
+  editorialPlaceNameFromReport,
+} from './lib/logbookEditorialJsonLd';
+import {
+  buildEditorialSearchDescription,
+  buildEditorialSearchTitle,
+} from '../../shared/seo/editorialSearchMeta.js';
 import SEO from '../../components/SEO';
 import {
   LOGBOOK_ARTICLE_END_CLEARANCE,
@@ -52,7 +59,7 @@ import {
   stripHeadSeoBeforeHelmet,
 } from '../../shared/seo/stripHeadSeoBeforeHelmet.js';
 
-const SCHEMA_TYPE = 'EditorialLogbookArticle';
+const SCHEMA_TYPE = 'BlogPosting';
 
 function recordPublicRead(reportId, onCount) {
   if (typeof sessionStorage === 'undefined') return;
@@ -69,13 +76,16 @@ function recordPublicRead(reportId, onCount) {
 }
 
 function upsertEditorialJsonLd(schema) {
-  const selector = `script[data-schema-type="${SCHEMA_TYPE}"]`;
-  document.querySelector(selector)?.remove();
+  document
+    .querySelectorAll(
+      `script[data-schema-type="${SCHEMA_TYPE}"], script[data-schema-type="EditorialLogbookArticle"]`,
+    )
+    .forEach((node) => node.remove());
   if (!schema) return;
   const script = document.createElement('script');
   script.type = 'application/ld+json';
   script.setAttribute('data-schema-type', SCHEMA_TYPE);
-  script.textContent = JSON.stringify(schema, null, 2);
+  script.textContent = JSON.stringify(schema);
   document.head.appendChild(script);
 }
 
@@ -212,10 +222,34 @@ const PublicViewer = () => {
     return `${window.location.origin}/p/${report.id}`;
   }, [report]);
 
-  const editorialSeoDescription = useMemo(
-    () => (report && isEditorialLogbook(report) ? resolveLogbookFeedExcerpt(report, 150) : ''),
+  const editorialSeoPlaceName = useMemo(
+    () => (report && isEditorialLogbook(report) ? editorialPlaceNameFromReport(report) : ''),
     [report],
   );
+
+  const editorialSeoLocale = String(report?.locale || 'ko').toLowerCase().startsWith('en')
+    ? 'en'
+    : 'ko';
+
+  const editorialSeoTitle = useMemo(
+    () =>
+      report && isEditorialLogbook(report)
+        ? buildEditorialSearchTitle({
+            headline: report.title,
+            placeName: editorialSeoPlaceName,
+            locale: editorialSeoLocale,
+          })
+        : '',
+    [report, editorialSeoPlaceName, editorialSeoLocale],
+  );
+
+  const editorialSeoDescription = useMemo(() => {
+    if (!report || !isEditorialLogbook(report)) return '';
+    return buildEditorialSearchDescription({
+      description: resolveLogbookFeedExcerpt(report, 150),
+      placeName: editorialSeoPlaceName,
+    });
+  }, [report, editorialSeoPlaceName]);
 
   const editorialJsonLd = useMemo(
     () => (report && isEditorialLogbook(report) ? buildEditorialLogbookJsonLd(report, pageUrl) : null),
@@ -318,7 +352,7 @@ const PublicViewer = () => {
     >
       {editorial ? (
         <SEO
-          title={report.title}
+          title={editorialSeoTitle || report.title}
           description={editorialSeoDescription || undefined}
           url={report.slug ? `/blog/e/${report.slug}` : `/p/${report.id}`}
           image={heroImageUrl}
