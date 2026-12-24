@@ -61,26 +61,25 @@ function boxesIntersect(a, b) {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-async function expectBadgeClearOfBack(page) {
+async function expectTitleClearOfBack(page) {
   const back = page.locator('[data-logbook-detail-back]');
-  const badge = page.locator('[data-editorial-logbook-badge]');
+  const title = page.getByRole('heading', { name: MOCK_REPORT.title });
   await expect(back).toBeVisible();
-  await expect(badge).toBeVisible();
+  await expect(title).toBeVisible();
   const backBox = await back.boundingBox();
-  const badgeBox = await badge.boundingBox();
-  expect(backBox && badgeBox).toBeTruthy();
+  const titleBox = await title.boundingBox();
+  expect(backBox && titleBox).toBeTruthy();
   expect(
-    boxesIntersect(backBox, badgeBox),
-    `back ${JSON.stringify(backBox)} intersects badge ${JSON.stringify(badgeBox)}`,
+    boxesIntersect(backBox, titleBox),
+    `back ${JSON.stringify(backBox)} intersects title ${JSON.stringify(titleBox)}`,
   ).toBe(false);
-  const gapRight = backBox.x - (badgeBox.x + badgeBox.width);
-  expect(gapRight, `horizontal gap ${gapRight}px`).toBeGreaterThanOrEqual(4);
 }
 
 async function openEditorial(page) {
   await page.goto(`/blog/e/${SLUG}?lang=ko`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: MOCK_REPORT.title })).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('[data-editorial-logbook-badge]')).toBeVisible();
+  await expect(page.locator('[data-editorial-logbook-badge]')).toHaveCount(0);
+  await expect(page.locator('[data-editorial-writing-note]')).toBeVisible();
 }
 
 async function shot(page, outDir, file, width, height) {
@@ -91,7 +90,7 @@ async function shot(page, outDir, file, width, height) {
 }
 
 function defineSuite({ tag, width, height, outDir, assertNoOverlap }) {
-  test.describe(`editorial travelogue back vs badge (${tag}px, fixtures)`, () => {
+  test.describe(`editorial travelogue back vs title (${tag}px, fixtures)`, () => {
     test.use({
       viewport: { width, height },
       deviceScaleFactor: 1,
@@ -106,10 +105,10 @@ function defineSuite({ tag, width, height, outDir, assertNoOverlap }) {
       await installEditorialRoutes(page);
     });
 
-    test('badge and back button bounding boxes do not intersect', async ({ page }) => {
+    test('title and back button bounding boxes do not intersect', async ({ page }) => {
       await openEditorial(page);
       if (assertNoOverlap) {
-        await expectBadgeClearOfBack(page);
+        await expectTitleClearOfBack(page);
       }
       await shot(page, outDir, `editorial-travelogue-${tag}.png`, width, height);
     });

@@ -11,8 +11,8 @@ const clearance = readFileSync(
   join(root, 'src/pages/DailyReport/logbookArticleClearance.js'),
   'utf8',
 );
-const badge = readFileSync(
-  join(root, 'src/pages/DailyReport/components/EditorialLogbookBadge.jsx'),
+const header = readFileSync(
+  join(root, 'src/pages/DailyReport/components/EditorialArticleHeader.jsx'),
   'utf8',
 );
 
@@ -37,18 +37,19 @@ test('PublicViewer editorial header clears fixed back on narrow viewports', () =
     clearance,
     /max-md:mx-\[calc\(2\.75rem\+max\(0\.75rem,env\(safe-area-inset-right,0px\)\)\)\]/,
   );
-  assert.match(publicViewer, /data-editorial-logbook-badge-header/);
+  assert.match(publicViewer, /data-editorial-article-header|EditorialArticleHeader/);
   assert.match(
     publicViewer,
     /pt-\[calc\(max\(2rem,env\(safe-area-inset-top,0px\)\)\+3\.5rem\)\] md:pt-12/,
   );
   assert.match(
-    publicViewer,
+    header,
     /max-md:pr-\[calc\(2\.75rem\+max\(1\.25rem,env\(safe-area-inset-right/,
   );
 });
 
-test('Editorial detail badge exposes data-editorial-logbook-badge', () => {
-  assert.match(badge, /data-editorial-logbook-badge/);
-  assert.match(badge, /variant === 'detail'/);
+test('Editorial detail header no longer mounts the top disclosure badge', () => {
+  assert.doesNotMatch(publicViewer, /data-editorial-logbook-badge-header/);
+  assert.doesNotMatch(publicViewer, /EditorialLogbookBadge/);
+  assert.match(header, /LogbookArticleHead/);
 });

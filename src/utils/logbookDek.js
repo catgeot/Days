@@ -3,6 +3,9 @@ import { stripLogbookMarkdownSnippet } from '../pages/DailyReport/utils/logbookM
 export const LOGBOOK_DETAIL_TITLE_CLASS =
   'text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight leading-snug break-keep break-words';
 
+export const LOGBOOK_EDITORIAL_TITLE_CLASS =
+  'text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-snug break-keep break-words';
+
 export const LOGBOOK_DETAIL_DEK_CLASS =
   'text-base font-normal text-gray-600 leading-relaxed break-keep break-words mt-3 mb-8 sm:mb-10';
 

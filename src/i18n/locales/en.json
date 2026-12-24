@@ -2602,6 +2602,7 @@
       "likeAria": "{{count}} likes",
       "unlikeAria": "Unlike",
       "comment": "Comment",
+      "leaveComment": "Leave a comment",
       "commentAria": "{{count}} comments",
       "commentsTitle": "Comments",
       "placeholder": "Write a short comment",
