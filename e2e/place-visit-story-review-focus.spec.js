@@ -113,7 +113,7 @@ async function scrollGalleryToTarget(page, gallery, targetTop = 1500) {
 
 async function cairoReviewsBackAtDepth(page, { input = 'wheel' } = {}) {
   const gallery = page.locator('[data-place-gallery-scroll]');
-  await page.getByRole('button', { name: /다녀온 이야기/ }).first().click();
+  await page.getByRole('button', { name: /여행 리뷰/ }).first().click();
   const ready = await waitGalleryImagesReady(page, gallery);
   if (ready.skipped) return { skipped: true, reason: 'gallery shorter than 1350px scroll range' };
   if (input === 'touch') await touchSwipeGalleryUp(page, gallery, 12);
@@ -200,7 +200,7 @@ const PRAGUE_REVIEW_ROWS = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 async function tapVisitStoryFocusReview(page) {
-  const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+  const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
   await expect(storiesHeader).toBeVisible({ timeout: 30_000 });
   await storiesHeader.click();
   const focusStory = page
@@ -294,7 +294,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
       .locator('[data-visit-story-kind="review"]')
       .filter({ hasText: 'E2E visit story — target review' })
       .first();
-    await page.getByRole('button', { name: /다녀온 이야기/ }).first().click();
+    await page.getByRole('button', { name: /여행 리뷰/ }).first().click();
     await expect(focusStory).toBeVisible({ timeout: 20_000 });
 
     await focusStory.click();
@@ -336,7 +336,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await gallery.evaluate((el) => {
       el.scrollTop = 320;
@@ -379,7 +379,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await gallery.evaluate((el) => {
       el.scrollTop = 300;
@@ -405,7 +405,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await expect.poll(async () => gallery.evaluate((el) => el.scrollHeight), { timeout: 45_000 })
       .toBeGreaterThan(1200);
@@ -561,7 +561,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await gallery.evaluate((el) => {
       el.scrollTop = 320;
@@ -599,7 +599,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await wheelGallery(page, gallery, 160, 4);
     await gallery.evaluate((el) => {
@@ -628,7 +628,7 @@ test.describe('place visit story → reviews focus (WebKit 390, fixtures)', () =
     await openCairoFromSearch(page);
     const gallery = page.locator('[data-place-gallery-scroll]');
     await expect(gallery).toBeVisible({ timeout: 30_000 });
-    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
     await storiesHeader.click();
     await gallery.evaluate((el) => {
       el.scrollTop = 320;

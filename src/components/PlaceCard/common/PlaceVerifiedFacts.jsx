@@ -2,6 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookDetailBack.js';
 import { useTranslation } from 'react-i18next';
+import { placeReviewSectionTitleCopy } from '../../../shared/reviews/editorialReviewDisclosure.js';
 import { ChevronDown, Compass, PenLine } from 'lucide-react';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import {
@@ -781,7 +782,7 @@ export function PlaceVisitStories({
   fetchedReviewCount = 0,
   reviewsCountHint = null,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const panelId = useId();
   const placeKey = getPlaceStableKey(location) || location?.slug || location?.id || '';
@@ -850,13 +851,13 @@ export function PlaceVisitStories({
       data-visit-stories-cards={cardsOn ? 'on' : 'off'}
       data-local-info="stories"
       data-visit-stories-loading={isLoading && showLoadingShell ? 'true' : undefined}
-      aria-label={t('place.facts.storiesTitle')}
+      aria-label={placeReviewSectionTitleCopy(i18n.language)}
       aria-busy={isLoading && showLoadingShell ? true : undefined}
       className={`scroll-mt-6 ${galleryFactsSectionClass()} ${className}`.trim()}
     >
       {cardsOn && !zeroReviewLoadingShell && !hideStoriesHeaderDuringZeroReviewFetch ? (
         <PlaceVisitStoryCardHeader
-          title={t('place.facts.storiesTitle')}
+          title={placeReviewSectionTitleCopy(i18n.language)}
           countLabel={countLabel}
           placePath={placePath}
           reviewCount={reviewCount}
@@ -864,7 +865,7 @@ export function PlaceVisitStories({
         />
       ) : cardsOn ? null : (
         <PlaceSectionToggleHeader
-          title={t('place.facts.storiesTitle')}
+          title={placeReviewSectionTitleCopy(i18n.language)}
           count={countLabel}
           open={sectionOpen}
           controls={panelId}

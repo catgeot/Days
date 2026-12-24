@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixtures.js';
 import { installFestivalBackOverviewFixtures } from './festival-back-overview-fixture.js';
+import { EDITORIAL_REVIEW_AI_NOTICE_KO } from '../src/shared/reviews/editorialReviewDisclosure.js';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const REVIEW_ROWS = JSON.parse(
@@ -15,7 +16,7 @@ const VIEWPORT_390 = { width: 390, height: 844 };
 const VIEWPORT_1280 = { width: 1280, height: 844 };
 const FESTIVAL_WITH_REVIEW = '638576';
 const FESTIVAL_NO_REVIEW = '637693';
-const DISCLOSURE_RE = /AI 보조 작성/;
+const DISCLOSURE_RE = EDITORIAL_REVIEW_AI_NOTICE_KO;
 
 test.use({
   ignoreHTTPSErrors: true,

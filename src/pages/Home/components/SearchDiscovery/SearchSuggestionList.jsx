@@ -31,6 +31,7 @@ import {
   localizeExploreGroupTitle,
   localizeExploreSearchDesc,
 } from '../../../../i18n/exploreUi';
+import { EditorialReviewAiChip } from '../../../../components/PlaceCard/common/EditorialReviewAiNotice.jsx';
 import { fetchKoreaTourAttractionFirstImagesByIds, rememberKoreaTourAttractionFirstImage } from '../../lib/koreaTourAttractions';
 import { fetchTourApiFirstImage } from '../../../../utils/fetchTourApiAttractionDetail';
 import { resolveSearchScenicMedia } from '../../lib/koreaLocalScenicLists';
@@ -588,6 +589,7 @@ export function SearchSuggestionList({
                           <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${badgeClass}`}>
                             {badge}
                           </span>
+                          {item.kind === 'review' ? <EditorialReviewAiChip tone="dark" /> : null}
                         </div>
                         {subtitle ? (
                           <p className="mt-0.5 text-xs text-white/70 truncate break-keep">{subtitle}</p>
@@ -845,6 +847,7 @@ export function SearchDisambiguationCards({
                 <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${badgeClass}`}>
                   {badge}
                 </span>
+                {item.kind === 'review' ? <EditorialReviewAiChip tone="dark" /> : null}
               </div>
               <div className="text-[15px] md:text-sm font-bold text-white break-keep leading-snug">
                 {primaryName || item.name}
