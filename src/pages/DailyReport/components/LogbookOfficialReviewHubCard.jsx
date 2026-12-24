@@ -57,10 +57,6 @@ import {
 import LogbookOfficialReviewFilter from './LogbookOfficialReviewFilter.jsx';
 import LogbookReviewArchiveFilters from './LogbookReviewArchiveFilters.jsx';
 import LogbookOfficialReviewCardGrid from './LogbookOfficialReviewCardGrid.jsx';
-import {
-  EditorialReviewAiChip,
-  EditorialReviewAiNotice,
-} from '../../../components/PlaceCard/common/EditorialReviewAiNotice.jsx';
 
 export const LOGBOOK_OFFICIAL_REVIEW_HUB_PAGE_SIZE = 10;
 export const LOGBOOK_OFFICIAL_REVIEW_HUB_CARD_PAGE_SIZE = 12;
@@ -107,65 +103,6 @@ function editorialReviewThumbSrc(review) {
     if (src) return src;
   }
   return null;
-}
-
-export function LogbookOfficialReviewHubListItem({
-  review,
-  hubLinkState,
-  onHubReviewNavigate,
-}) {
-  const slug = String(review.place_slug || '').trim();
-  const placePath = slug ? `/place/${slug}` : '';
-  const href = placePath ? buildPlaceReviewsHref(placePath, review.id) : '#';
-  const thumbSrc = editorialReviewThumbSrc(review);
-  const preview = editorialReviewListPreview(review);
-  const placeName = String(review.place_name || '').trim();
-  const dateLabel = formatLogbookDisplayDate(review.created_at);
-  const badgeLabel = formatGateoReviewerBadge(review.persona_label);
-
-  return (
-    <li>
-      <Link
-        to={href}
-        state={hubLinkState}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          onHubReviewNavigate?.();
-        }}
-        className={`flex py-3 px-1 rounded-lg hover:bg-gray-50 transition-colors${thumbSrc ? ' gap-3' : ''}`}
-        data-testid="logbook-official-review-hub-item"
-        data-hub-place-slug={slug || undefined}
-        data-review-id={review.id}
-        data-hub-has-thumb={thumbSrc ? 'true' : 'false'}
-        data-hub-persona-badge={badgeLabel}
-      >
-        {thumbSrc ? <HubReviewListThumbnail key={thumbSrc} src={thumbSrc} /> : null}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
-            <span
-              className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700"
-              data-testid="logbook-official-review-hub-persona-badge"
-            >
-              {badgeLabel}
-            </span>
-            <EditorialReviewAiChip />
-            {placeName ? (
-              <span className="text-xs font-semibold text-gray-700">{placeName}</span>
-            ) : null}
-          </div>
-          <div className="mb-1">
-            <EditorialReviewAiNotice />
-          </div>
-          {preview ? (
-            <p className="text-sm text-gray-600 line-clamp-2 break-keep">{preview}</p>
-          ) : null}
-          {dateLabel ? (
-            <p className="mt-1 text-[11px] text-gray-400">{dateLabel}</p>
-          ) : null}
-        </div>
-      </Link>
-    </li>
-  );
 }
 
 function HubReviewListThumbnail({ src }) {
@@ -731,14 +668,56 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
             />
           ) : (
             <ul className="divide-y divide-gray-100">
-              {visibleRows.map((review) => (
-                <LogbookOfficialReviewHubListItem
-                  key={review.id}
-                  review={review}
-                  hubLinkState={hubLinkState}
-                  onHubReviewNavigate={onHubReviewNavigate}
-                />
-              ))}
+              {visibleRows.map((review) => {
+                const slug = String(review.place_slug || '').trim();
+                const placePath = slug ? `/place/${slug}` : '';
+                const href = placePath ? buildPlaceReviewsHref(placePath, review.id) : '#';
+                const thumbSrc = editorialReviewThumbSrc(review);
+                const preview = editorialReviewListPreview(review);
+                const placeName = String(review.place_name || '').trim();
+                const dateLabel = formatLogbookDisplayDate(review.created_at);
+                const badgeLabel = formatGateoReviewerBadge(review.persona_label);
+
+                return (
+                  <li key={review.id}>
+                    <Link
+                      to={href}
+                      state={hubLinkState}
+                      onPointerDown={(event) => {
+                        if (event.button !== 0) return;
+                        onHubReviewNavigate();
+                      }}
+                      className={`flex py-3 px-1 rounded-lg hover:bg-gray-50 transition-colors${thumbSrc ? ' gap-3' : ''}`}
+                      data-testid="logbook-official-review-hub-item"
+                      data-hub-place-slug={slug || undefined}
+                      data-review-id={review.id}
+                      data-hub-has-thumb={thumbSrc ? 'true' : 'false'}
+                      data-hub-persona-badge={badgeLabel}
+                    >
+                      {thumbSrc ? <HubReviewListThumbnail key={thumbSrc} src={thumbSrc} /> : null}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
+                          <span
+                            className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700"
+                            data-testid="logbook-official-review-hub-persona-badge"
+                          >
+                            {badgeLabel}
+                          </span>
+                          {placeName ? (
+                            <span className="text-xs font-semibold text-gray-700">{placeName}</span>
+                          ) : null}
+                        </div>
+                        {preview ? (
+                          <p className="text-sm text-gray-600 line-clamp-2 break-keep">{preview}</p>
+                        ) : null}
+                        {dateLabel ? (
+                          <p className="mt-1 text-[11px] text-gray-400">{dateLabel}</p>
+                        ) : null}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {hasMore ? (

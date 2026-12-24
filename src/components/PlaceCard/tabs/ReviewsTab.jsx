@@ -37,7 +37,6 @@ import LogbookResolvedImage from '../../LogbookResolvedImage.jsx';
 import { collectUniqueEditorialReviewImageCredits } from '../../../utils/editorialReviewImageCredit';
 import { EditorialStockPhotoCreditLine } from '../common/StockPhotoCreditLine';
 import { EditorialReviewPhotoNote } from '../common/EditorialReviewPhotoNote';
-import { EditorialReviewAiNotice } from '../common/EditorialReviewAiNotice.jsx';
 import { resolveEditorialReviewPhotoNoteText } from '../../../utils/editorialReviewPhotoNote';
 import {
   getCollapsedPreviewText,
@@ -418,11 +417,6 @@ export const ReviewItem = ({
                   </>
                 )}
               </div>
-              {review.is_editorial === true ? (
-                <div className="mt-1">
-                  <EditorialReviewAiNotice />
-                </div>
-              ) : null}
               <div className="text-xs text-gray-400 mt-0.5">{formatDate(review.created_at)}</div>
             </div>
           </div>
@@ -446,6 +440,12 @@ export const ReviewItem = ({
             )}
           </div>
         </div>
+      )}
+
+      {review.is_editorial && review.disclosure?.trim() && (
+        <p className="text-[11px] text-gray-500 bg-gray-50 border border-gray-100 rounded-md px-2.5 py-1.5 mt-1 leading-snug">
+          {review.disclosure.trim()}
+        </p>
       )}
 
       {/* 본문 (content_blocks 인터리브 또는 기존 content + 하단 갤러리) */}

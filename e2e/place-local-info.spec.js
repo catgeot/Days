@@ -77,7 +77,7 @@ test.describe('place card local info v2', () => {
     await expect(airportMeta).toContainText('카이로국제공항 교통 안내 · 확인일 2026-10-11');
     await expect(airportMeta.locator('a')).toHaveCount(0);
 
-    const storiesHeader = page.getByRole('button', { name: /여행 리뷰/ }).first();
+    const storiesHeader = page.getByRole('button', { name: /다녀온 이야기/ }).first();
     if (await storiesHeader.isVisible().catch(() => false)) {
       await storiesHeader.click();
     }

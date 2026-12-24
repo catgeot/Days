@@ -9,7 +9,6 @@ import { resolveLogbookReviewPlaceDisplayName } from './logbookReviewPlaceLabel.
 import { pickEditorialReviewHubThumbPair } from './editorialReviewHubThumb.js';
 import { LogbookOfficialReviewHubCardMedia } from './LogbookOfficialReviewHubCardMedia.jsx';
 import { LogbookOfficialReviewPersonaPhotoBadge } from './LogbookOfficialReviewPersonaPhotoBadge.jsx';
-import { EditorialReviewAiNotice } from '../components/PlaceCard/common/EditorialReviewAiNotice.jsx';
 import { resolveLogbookReviewPersonaTagline } from './logbookReviewPersonaTagline.js';
 
 function HeroImageCredits({ images }) {
@@ -108,18 +107,11 @@ export default function LogbookEditorialReviewDetailHero({ review, onImageClick 
             <p className="mt-0.5 text-lg font-bold leading-snug text-gray-900 md:text-xl">
               {badgeLabel}
             </p>
-            <div className="mt-1.5">
-              <EditorialReviewAiNotice />
-            </div>
             {personaTagline ? (
               <p className="mt-1 text-sm leading-snug text-gray-600">{personaTagline}</p>
             ) : null}
           </div>
-        ) : (
-          <div className="mt-3">
-            <EditorialReviewAiNotice />
-          </div>
-        )}
+        ) : null}
         {dateLabel ? (
           <p className="mt-2 text-xs text-gray-400">{dateLabel}</p>
         ) : null}

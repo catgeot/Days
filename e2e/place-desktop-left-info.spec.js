@@ -45,7 +45,7 @@ test.describe('place desktop left info (flag-on build)', () => {
       () => !window.matchMedia('(min-width: 1024px)').matches,
     );
     await expect(page.locator('#facts')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: /여행 리뷰/ })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /다녀온 이야기/ })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /뒤로|Back/i })).toBeVisible();
     const inGallery = await page.evaluate(() => {
       const facts = document.querySelector('#facts');
