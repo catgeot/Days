@@ -15,6 +15,10 @@ import { resolveLogbookReviewPlaceDisplayName } from '../../../logbookOfficialRe
 import { pickEditorialReviewHubThumb } from '../../../logbookOfficialReviews/editorialReviewHubThumb.js';
 import { LogbookOfficialReviewHubCardMedia } from '../../../logbookOfficialReviews/LogbookOfficialReviewHubCardMedia.jsx';
 import { LogbookOfficialReviewPersonaPhotoBadge } from '../../../logbookOfficialReviews/LogbookOfficialReviewPersonaPhotoBadge.jsx';
+import {
+  EditorialReviewAiChip,
+  EditorialReviewAiNotice,
+} from '../../../components/PlaceCard/common/EditorialReviewAiNotice.jsx';
 
 const CARD_TITLE_MAX = 72;
 
@@ -105,6 +109,10 @@ export default function LogbookOfficialReviewCardGrid({
                 <LogbookOfficialReviewPersonaPhotoBadge>{badgeLabel}</LogbookOfficialReviewPersonaPhotoBadge>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1 px-2.5 py-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <EditorialReviewAiChip />
+                  <EditorialReviewAiNotice />
+                </div>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   {cityLabel ? (
                     <span className="text-xs font-semibold text-gray-800">{cityLabel}</span>

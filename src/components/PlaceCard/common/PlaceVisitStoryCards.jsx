@@ -12,6 +12,7 @@ import {
   formatGateoReviewerBadge,
   placeVisitStoriesShowViewAll,
 } from '../../../utils/placeReviewEditorial.js';
+import { EditorialReviewAiChip, EditorialReviewAiNotice } from './EditorialReviewAiNotice.jsx';
 import { buildPlacePath } from '../../../utils/placePlannerPath';
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
@@ -138,7 +139,7 @@ export function PlaceVisitStoryCardScroller({
                 />
               </span>
               <span className="flex min-h-[86px] flex-col gap-1 px-2.5 py-2">
-                <span className="flex min-w-0 items-center gap-1.5">
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span
                     data-visit-story-badge={tone}
                     className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-tight ${
@@ -149,10 +150,12 @@ export function PlaceVisitStoryCardScroller({
                   >
                     {badge}
                   </span>
+                  {editorial ? <EditorialReviewAiChip tone="dark" /> : null}
                   <span data-visit-story-reviewer="" className="min-w-0 truncate text-xs font-bold">
                     {reviewer}
                   </span>
                 </span>
+                {editorial ? <EditorialReviewAiNotice tone="dark" /> : null}
                 <span
                   data-visit-story-line=""
                   className="line-clamp-2 min-h-[2.8em] text-[12.5px] font-medium leading-snug text-[#f2f2f6]"
