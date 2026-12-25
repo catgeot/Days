@@ -8,11 +8,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 import { TRAVEL_SPOTS } from '../../src/pages/Home/data/travelSpots.js';
 import { MONTHLY_PICKS } from '../../src/pages/Home/data/spotTraits.js';
+import { isPublishedPlaceSlug } from '../../src/edge/publishedPlaceSlugs.js';
+import { getPlaceUrlParam } from '../../src/pages/Home/lib/formatUrlName.js';
+import { resolvePlaceTargetFromSlug } from '../../src/pages/Home/lib/placeRouteHydrate.js';
 import {
   isValidMonthlyPickSource,
   normalizeMonthlyPickSource,
   isExploreV2MonthlyRowVisible,
   buildVisibleMonthlyPickCards,
+  resolveMonthlyPickSpot,
   resolveExploreMonthlyPickHeroUrl,
   partitionExploreMonthlyPickCardsByHero,
   exploreV2MonthlyPickHeadline,
@@ -57,14 +61,14 @@ const DEC_EXPECTED_SLUGS = [
 ];
 const JAN_MONTH_KEY = '2027-01';
 const JAN_EXPECTED_SLUGS = [
+  'hwacheon',
+  'harbin',
+  'shirakawa',
+  'chiang-mai',
+  'phu-quoc',
+  'guam',
+  'sydney',
   'okinawa',
-  'kuala-lumpur',
-  'banff-national-park',
-  'zermatt',
-  'maldives',
-  'hawaii',
-  'bangkok',
-  'perth',
 ];
 
 /** @param {number} y @param {number} m @param {number} d @param {number} [h] @param {number} [min] @param {number} [sec] */
@@ -80,17 +84,72 @@ const EXPECTED_SLUGS = [
   'melbourne',
 ];
 
+function monthlyPickSlugs(monthKey) {
+  return (MONTHLY_PICKS[monthKey] || []).map((entry) => entry.slug);
+}
+
+function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
+  const entries = MONTHLY_PICKS[monthKey];
+  assert.ok(Array.isArray(entries), monthKey);
+  assert.ok(entries.length >= 6, `${monthKey} needs at least 6 picks`);
+  const slugs = entries.map((entry) => entry.slug);
+  assert.equal(new Set(slugs).size, slugs.length, `${monthKey} duplicate slugs`);
+
+  const cards = buildVisibleMonthlyPickCards(monthKey);
+  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
+  assert.equal(cards.length, entries.length, `${monthKey} dropped cards`);
+  assert.deepEqual(
+    cards.map((card) => card.entry.slug),
+    slugs,
+    `${monthKey} card slug order`,
+  );
+  assert.deepEqual(excluded, [], `${monthKey} photo-excluded cards`);
+  assert.equal(withHero.length, entries.length, `${monthKey} visible cards`);
+  assert.deepEqual(
+    withHero.map((card) => card.entry.slug),
+    slugs,
+  );
+
+  for (const entry of entries) {
+    const resolved = resolvePlaceTargetFromSlug(entry.slug);
+    assert.ok(resolved, `resolvePlaceTargetFromSlug(${entry.slug})`);
+    assert.equal(isPublishedPlaceSlug(entry.slug), true, `unpublished ${entry.slug}`);
+
+    const card = cards.find((item) => item.entry.slug === entry.slug);
+    assert.ok(card, `missing card ${entry.slug}`);
+    const pin = card.spot;
+    assert.ok(String(pin?.name || '').trim(), `${entry.slug} name`);
+    assert.ok(String(pin?.country || '').trim(), `${entry.slug} country`);
+    assert.equal(Number.isFinite(Number(pin?.lat)), true, `${entry.slug} lat`);
+    assert.equal(Number.isFinite(Number(pin?.lng)), true, `${entry.slug} lng`);
+
+    const canonical = String(getPlaceUrlParam(pin) || pin?.slug || '')
+      .trim()
+      .toLowerCase();
+    assert.equal(canonical, String(entry.slug).toLowerCase(), `${entry.slug} canonical`);
+    assert.equal(`/place/${canonical}`, `/place/${entry.slug}`);
+    assert.equal(isPublishedPlaceSlug(canonical), true, `unpublished canonical ${canonical}`);
+    assert.ok(resolveMonthlyPickSpot(entry.slug), `monthly spot ${entry.slug}`);
+
+    assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1, `${entry.slug} sources`);
+    const url = resolveExploreMonthlyPickHeroUrl(pin);
+    assert.ok(url, `no hero for ${entry.slug}`);
+    assert.match(url, /^https:\/\//);
+    const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[entry.slug];
+    assert.ok(credit?.ko && credit?.en, `missing credit ${entry.slug}`);
+    assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
+  }
+}
+
 test('MONTHLY_PICKS 2026-11 has six slugs in TRAVEL_SPOTS with sources and checked', () => {
   const entries = MONTHLY_PICKS[MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 6);
+  assertMonthlyPickCardsOpenPublishedPlaces(MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, EXPECTED_SLUGS);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 40, `${entry.slug} summary too long`);
@@ -110,14 +169,12 @@ test('MONTHLY_PICKS 2026-11 has six slugs in TRAVEL_SPOTS with sources and check
 test('MONTHLY_PICKS 2026-12 has six slugs in TRAVEL_SPOTS with sources and checked', () => {
   const entries = MONTHLY_PICKS[DEC_MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 6);
+  assertMonthlyPickCardsOpenPublishedPlaces(DEC_MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, DEC_EXPECTED_SLUGS);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 40, `${entry.slug} summary too long: ${entry.reason}`);
@@ -146,18 +203,20 @@ test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {
   const entries = MONTHLY_PICKS[JAN_MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 8);
+  assertMonthlyPickCardsOpenPublishedPlaces(JAN_MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, JAN_EXPECTED_SLUGS);
   assert.equal(slugs.includes('angkor-wat'), false);
+  assert.equal(slugs.includes('shirakawa-go'), false);
 
-  const banff = TRAVEL_SPOTS.find((s) => s.slug === 'banff-national-park');
-  assert.equal(monthlyPickDisplayName(banff, 'banff-national-park'), '밴프 국립공원');
+  const harbin = entries.find((entry) => entry.slug === 'harbin');
+  assert.equal(harbin?.reason, '1월 빙설제·얼음 조각');
+  assert.equal(harbin?.reason_en, 'Ice fest early Jan');
+  assert.doesNotMatch(String(harbin?.reason || ''), /1\/\d|2027|개막/);
+  assert.doesNotMatch(String(harbin?.best || ''), /1\/\d|2027|개막|\d+일/);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 16, `${entry.slug} summary too long: ${entry.reason}`);
@@ -180,11 +239,10 @@ test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () =>
 });
 
 test('2027-01 monthly picks resolve verified heroes', () => {
-  const cards = buildVisibleMonthlyPickCards(JAN_MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 8);
-  for (const slug of JAN_EXPECTED_SLUGS) {
+  assertMonthlyPickCardsOpenPublishedPlaces(JAN_MONTH_KEY);
+  const slugs = monthlyPickSlugs(JAN_MONTH_KEY);
+  assert.deepEqual(slugs, JAN_EXPECTED_SLUGS);
+  for (const slug of slugs) {
     const url = resolveExploreMonthlyPickHeroUrl({ slug });
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
@@ -195,11 +253,8 @@ test('2027-01 monthly picks resolve verified heroes', () => {
 });
 
 test('2026-12 monthly picks resolve verified heroes (no CC BY-SA-only blockers)', () => {
-  const cards = buildVisibleMonthlyPickCards(DEC_MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 6);
-  for (const slug of DEC_EXPECTED_SLUGS) {
+  assertMonthlyPickCardsOpenPublishedPlaces(DEC_MONTH_KEY);
+  for (const slug of monthlyPickSlugs(DEC_MONTH_KEY)) {
     const url = resolveExploreMonthlyPickHeroUrl({ slug });
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
@@ -356,10 +411,10 @@ test('preview row appears when next month data exists (injected picks)', () => {
   const schedule = getExploreMonthlyPickSchedule(instantAtKst(2026, 11, 20), injected);
   assert.equal(schedule.currentPickKey, '2026-11');
   assert.equal(schedule.previewPickKey, '2026-12');
-  assert.equal(injected['2026-12'].length, 6);
+  assert.equal(injected['2026-12'].length, MONTHLY_PICKS[MONTH_KEY].length);
   const previewCards = buildVisibleMonthlyPickCards(MONTH_KEY);
   const { withHero } = partitionExploreMonthlyPickCardsByHero(previewCards);
-  assert.equal(withHero.length, 6);
+  assert.equal(withHero.length, MONTHLY_PICKS[MONTH_KEY].length);
   assert.equal(resolveExploreV2MonthlyPickKey('2099-01', injected), null);
 });
 
@@ -371,11 +426,8 @@ test('November explore row matches fixed-key era when preview window closed', ()
 });
 
 test('2026-11 monthly picks resolve verified place gallery hero (no OG overrides)', () => {
-  const cards = buildVisibleMonthlyPickCards(MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 6);
-  for (const slug of EXPECTED_SLUGS) {
+  assertMonthlyPickCardsOpenPublishedPlaces(MONTH_KEY);
+  for (const slug of monthlyPickSlugs(MONTH_KEY)) {
     const url = resolveExploreMonthlyPickHeroUrl({ slug });
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);

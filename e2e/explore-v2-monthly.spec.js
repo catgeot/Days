@@ -1,7 +1,12 @@
 // 「11월의 여행지」 — code default ON, mosaic B only, no noindex (env flag / legacy query do not change it)
 import { test, expect } from './fixtures.js';
+import { MONTHLY_PICKS } from '../src/pages/Home/data/spotTraits.js';
 
-const MONTHLY_VISIBLE_COUNT = 6;
+const MONTHLY_VISIBLE_COUNT = MONTHLY_PICKS['2026-11'].length;
+const PREVIEW_VISIBLE_COUNT = MONTHLY_PICKS['2026-12'].length;
+const JAN_MONTH_KEY = '2027-01';
+const JAN_SLUGS = MONTHLY_PICKS[JAN_MONTH_KEY].map((entry) => entry.slug);
+const JAN_NEW_PLACE_SLUGS = ['hwacheon', 'harbin', 'shirakawa'];
 const MONTHLY_HEADING = '11월의 여행지';
 const PREVIEW_HEADING = '12월의 여행지 미리 보기';
 
@@ -398,7 +403,7 @@ async function expectBothMonthlySectionsWithLayoutB(page) {
     MONTHLY_VISIBLE_COUNT,
   );
   await expect(preview.locator('[data-testid^="explore-v2-monthly-card-"]')).toHaveCount(
-    MONTHLY_VISIBLE_COUNT,
+    PREVIEW_VISIBLE_COUNT,
   );
   await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(0);
   return { current, preview };
@@ -631,5 +636,56 @@ test.describe('Explore monthly picks @flagOn', () => {
     await expect(jeju).toContainText('11월 말 해안·오름');
     await expect(jeju.getByTestId('explore-v2-monthly-estimate')).toHaveCount(0);
     await expect(page.getByText('에디터스 픽').first()).toBeVisible();
+  });
+});
+
+test.describe('January 2027 monthly place pages', () => {
+  test.use({ ignoreHTTPSErrors: true });
+
+  test('each January slug opens a place page with stay booking', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const slug of JAN_SLUGS) {
+      await page.goto(`/place/${slug}?lang=ko`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await expect(page.getByTestId('place-not-found')).toHaveCount(0);
+      await expect(page.getByTestId('place-booking-stay')).toBeVisible({ timeout: 60_000 });
+    }
+  });
+
+  test('new January cards open /place/{slug}?monthly=2027-01 with the reason box', async ({ page }) => {
+    await page.clock.install({ time: instantAtKst(2026, 12, 15, 12, 0, 0) });
+    await openExplore(page, { width: 390, height: 844 }, 'lang=ko');
+    const section = monthlySection(page);
+    await expect(section).toBeVisible({ timeout: 45_000 });
+    const picker = page.getByTestId('explore-v2-monthly-picker-2027-01');
+    if (await picker.count()) {
+      await picker.click();
+    }
+    await expect(section.getByTestId(`explore-v2-monthly-card-${JAN_SLUGS[0]}`)).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(section.locator('[data-testid^="explore-v2-monthly-card-"]')).toHaveCount(
+      JAN_SLUGS.length,
+    );
+
+    for (const slug of JAN_NEW_PLACE_SLUGS) {
+      await openExplore(page, { width: 390, height: 844 }, 'lang=ko');
+      await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
+      const monthPicker = page.getByTestId('explore-v2-monthly-picker-2027-01');
+      if (await monthPicker.count()) {
+        await monthPicker.click();
+      }
+      const card = page.getByTestId(`explore-v2-monthly-card-${slug}`);
+      await card.scrollIntoViewIfNeeded();
+      await card.click();
+      await expect(page).toHaveURL(new RegExp(`/place/${slug}\\?`), { timeout: 60_000 });
+      const url = new URL(page.url());
+      expect(url.pathname).toBe(`/place/${slug}`);
+      expect(url.searchParams.get('monthly')).toBe(JAN_MONTH_KEY);
+      expect(url.searchParams.get('lang')).toBe('ko');
+      await expect(page.getByTestId('place-not-found')).toHaveCount(0);
+      await expect(page.locator('[data-testid="place-monthly-reason"]:visible')).toBeVisible({
+        timeout: 60_000,
+      });
+    }
   });
 });

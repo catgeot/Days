@@ -37,6 +37,19 @@ Commons 작가·라이선스·원문 설명은 2026-11-07 `commons.wikimedia.org
 
 카드 본문은 여행지 이름, `travelSpots`의 `desc` 요약, 이달 이유만 보여 준다. 관광청 링크와 저작·파일 페이지는 카드에 넣지 않는다. 저작·라이선스 원문(제주 크롭 표시 포함)은 `EXPLORE_MONTHLY_PICK_PHOTO_CREDIT`와 이 문서에 두고, 카드 이미지 `title`로만 남긴다.
 
+## 2027-01 교체 사진 4장 (Commons imageinfo 대조)
+
+2026-12-25 `commons.wikimedia.org/w/api.php` `query` + `prop=imageinfo` + `iiprop=url|size|mime|extmetadata` + `iiurlwidth=1280`. 원본 `width`×`height`, 1280px 썸 `thumbwidth`×`thumbheight`, `Artist`·`LicenseShortName`을 초안 4-1절과 대조했다. 코드 URL은 기존과 같이 `upload.wikimedia.org` 1280px 썸이며, 네 URL 모두 HTTP 200 `image/jpeg`였다. API `thumburl` 호스트는 `thumb.wikimedia.org`로 바뀌어 있으나 경로·픽셀은 초안과 같다. 맞지 않는 값은 없었다.
+
+| slug | 저작자(Commons Artist) | 라이선스(표기) | 파일 페이지 URL | 코드·렌더 직접 URL | 원본 W×H | 1280px 썸 | 장소·시즌 근거(원문 설명 요지) |
+|------|-------------------------|----------------|-------------------|---------------------|----------|-----------|--------------------------------|
+| hwacheon | Republic of Korea (Flickr; 설명란 KOCIS 공식 사진가 KIM SUNJOO) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Hwacheon_Sancheoneo_Ice_Festival_01_(52620586388).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg/1280px-Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg | 5472×3648 | 1280×853 | 2023 화천산천어축제, 화천군(파일 설명) |
+| harbin | Tomskyhaha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Harbin_Grand_Icy_World_2014-02_01.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Harbin_Grand_Icy_World_2014-02_01.jpg/1280px-Harbin_Grand_Icy_World_2014-02_01.jpg | 5472×3072 | 1280×719 | Harbin Grand Icy World 2014-02(파일 설명) |
+| shirakawa | Raita Futo (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Shirakawa_Village_observation_point_(51815451116).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Shirakawa_Village_observation_point_%2851815451116%29.jpg/1280px-Shirakawa_Village_observation_point_%2851815451116%29.jpg | 5850×3900 | 1280×853 | 荻町城跡 展望台(파일 설명) · 월별 slug는 정식 주소 `shirakawa` |
+| guam | David Burdick/NOAA | Public domain | https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg | 2592×1944 | 1280×960 | 괌의 하얀 모래 해변(파일 설명, 특정 해변명 없음) |
+
+`HERO_OBJECT_POSITION`은 초안 기본값(hwacheon 50% 50%, harbin 50% 45%, shirakawa 50% 55%, guam 50% 50%)을 넣었다.
+
 ## 래스터 확대
 
 `object-fit: cover`로 컨테이너를 채우므로, 컨테이너 짧은 변이 원본보다 크면 **확대(업스케일)** 될 수 있다. `maxHeight`·`aspect-ratio`로 컨테이너 최대 크기를 제한한다. 아티팩트 `explore-monthly-*-img-sizes.json`에 `natural` 대비 `client` 비교 기록.

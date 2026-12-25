@@ -42,6 +42,14 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg/1280px-Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg',
   perth:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Perth_%28AU%29%2C_Elizabeth_Quay_--_2019_--_0331-3.jpg/1280px-Perth_%28AU%29%2C_Elizabeth_Quay_--_2019_--_0331-3.jpg',
+  hwacheon:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg/1280px-Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg',
+  harbin:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Harbin_Grand_Icy_World_2014-02_01.jpg/1280px-Harbin_Grand_Icy_World_2014-02_01.jpg',
+  shirakawa:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Shirakawa_Village_observation_point_%2851815451116%29.jpg/1280px-Shirakawa_Village_observation_point_%2851815451116%29.jpg',
+  guam:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg',
 };
 
 /** object-position for object-fit:cover — 사진별 주제(단풍·랜턴 등)에 맞춤 */
@@ -66,6 +74,10 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   hawaii: '58% 48%',
   bangkok: '42% 42%',
   perth: '50% 38%',
+  hwacheon: '50% 50%',
+  harbin: '50% 45%',
+  shirakawa: '50% 55%',
+  guam: '50% 50%',
 };
 
 /** 로드 전 그리드 variant·종횡비 힌트(1280px 썸 경로 기준 ffprobe) */
@@ -90,6 +102,10 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   hawaii: { width: 1280, height: 853 },
   bangkok: { width: 1280, height: 855 },
   perth: { width: 1280, height: 853 },
+  hwacheon: { width: 1280, height: 853 },
+  harbin: { width: 1280, height: 719 },
+  shirakawa: { width: 1280, height: 853 },
+  guam: { width: 1280, height: 960 },
 };
 
 /**
@@ -205,5 +221,25 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     en: 'By Dietmar Rabich · CC BY-SA 4.0',
     filePageUrl:
       'https://commons.wikimedia.org/wiki/File:Perth_(AU),_Elizabeth_Quay_--_2019_--_0331-3.jpg',
+  },
+  hwacheon: {
+    ko: '저작 대한민국(KOCIS 공식 사진가 김선주, Flickr) · CC BY-SA 2.0',
+    en: 'By Republic of Korea (KOCIS, Flickr) · CC BY-SA 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Hwacheon_Sancheoneo_Ice_Festival_01_(52620586388).jpg',
+  },
+  harbin: {
+    ko: '저작 Tomskyhaha · CC BY-SA 4.0',
+    en: 'By Tomskyhaha · CC BY-SA 4.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Icy_World_2014-02_01.jpg',
+  },
+  shirakawa: {
+    ko: '저작 Raita Futo (Flickr) · CC BY 2.0',
+    en: 'By Raita Futo (Flickr) · CC BY 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Shirakawa_Village_observation_point_(51815451116).jpg',
+  },
+  guam: {
+    ko: '저작 David Burdick / NOAA · 퍼블릭 도메인',
+    en: 'By David Burdick / NOAA · Public domain',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg',
   },
 };

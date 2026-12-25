@@ -3,9 +3,11 @@ import {
   EXPLORE_MONTHLY_PICKER_FIXTURE_NOW,
   instantAtKst,
 } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
+import { MONTHLY_PICKS } from '../src/pages/Home/data/spotTraits.js';
 
 const TWO_MONTH_FIXTURE = EXPLORE_MONTHLY_PICKER_FIXTURE_NOW;
 const ONE_MONTH_KST = instantAtKst(2027, 1, 15, 12);
+const JAN_FIRST_SLUG = MONTHLY_PICKS['2027-01'][0].slug;
 
 const monthlySection = (page) => page.getByTestId('explore-v2-monthly-section');
 const monthlyPreviewSection = (page) => page.getByTestId('explore-v2-monthly-preview-section');
@@ -182,7 +184,7 @@ test.describe('Explore monthly picker @defaultOn', () => {
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-menu')).toBeVisible();
     await page.getByTestId('explore-v2-monthly-picker-pill-option-2027-01').click();
     await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지 미리 보기');
-    await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible({ timeout: 15_000 });
+    await expect(section.getByTestId(`explore-v2-monthly-card-${JAN_FIRST_SLUG}`)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('explore-v2-monthly-picker-pill-label')).toContainText('1월');
   });
 
@@ -194,12 +196,12 @@ test.describe('Explore monthly picker @defaultOn', () => {
     await expect(monthlyPicker(page)).toBeVisible();
     await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('12월의 여행지');
     await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toBeVisible();
-    await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toHaveCount(0);
+    await expect(section.getByTestId(`explore-v2-monthly-card-${JAN_FIRST_SLUG}`)).toHaveCount(0);
 
     const scrollBefore = await page.locator('.modal-scroll-area').first().evaluate((el) => el.scrollTop);
     await page.getByTestId('explore-v2-monthly-picker-2027-01').click();
     await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지 미리 보기');
-    await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible({ timeout: 15_000 });
+    await expect(section.getByTestId(`explore-v2-monthly-card-${JAN_FIRST_SLUG}`)).toBeVisible({ timeout: 15_000 });
     await expect(section.getByTestId('explore-v2-monthly-card-sapporo')).toHaveCount(0);
 
     const scrollAfter = await page.locator('.modal-scroll-area').first().evaluate((el) => el.scrollTop);
@@ -213,6 +215,6 @@ test.describe('Explore monthly picker @defaultOn', () => {
     await expect(section).toBeVisible({ timeout: 45_000 });
     await expect(monthlyPicker(page)).toHaveCount(0);
     await expect(section.getByTestId('explore-v2-monthly-heading')).toHaveText('1월의 여행지');
-    await expect(section.getByTestId('explore-v2-monthly-card-okinawa')).toBeVisible();
+    await expect(section.getByTestId(`explore-v2-monthly-card-${JAN_FIRST_SLUG}`)).toBeVisible();
   });
 });
