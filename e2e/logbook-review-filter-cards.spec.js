@@ -320,4 +320,27 @@ test.describe('LogBook review filter cards @mocked', () => {
     await expect(page.getByTestId('logbook-review-filter')).toBeVisible();
     await expect(page.getByTestId('logbook-official-review-hub-panel')).toBeVisible();
   });
+
+  test('collapsed hub stays collapsed for the session on unfiltered blog', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openHub(page, HUB_PATH_ALL);
+    await expect(page).not.toHaveURL(/[?&]region=/);
+    await expect(page).not.toHaveURL(/[?&]city=/);
+    const toggle = page.getByTestId('logbook-official-review-hub-toggle');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('logbook-review-filter')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-official-review-hub-panel')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem('gateo:logbook-review-hub-ui')))
+      .toContain('"expanded":false');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 60_000 });
+    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(page.getByTestId('logbook-review-filter')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-official-review-hub-panel')).toBeVisible();
+  });
 });
