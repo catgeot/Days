@@ -193,7 +193,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       feedback: '편집팀 피드백 — 성 아래 시장에서 살아가는 사람들의 느낌을 조금 더하도록 했어요',
     },
     {
-      step: '3 게시본 (지금 실린 글)',
+      step: '3 게시본',
       quotes: [
         '노릇하게 구운 호떡과 모듬전 곁으로는 고소한 냄새가 은근히 번져요.',
         '공산성이 따로 떨어진 유적이라기보다 주민들의 일상 곁에 오래 머물러 온 언덕처럼 다가와요.',
@@ -352,7 +352,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Editorial team feedback — asked for a slight sense of how people live in the market below the fortress',
     },
     {
-      step: '3 Published text (published version)',
+      step: '3 Published text',
       quotes: [
         'Beside golden-brown hotteok and assorted jeon, a savory smell quietly spreads.',
         'Gongsanseong comes across less as a ruin set apart, and more as a hill that has long stayed beside residents’ daily life.',

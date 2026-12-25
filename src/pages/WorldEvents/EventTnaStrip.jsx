@@ -17,6 +17,7 @@ import StripListLargeToggle from './StripListLargeToggle';
 import { EVENT_STRIP_SCROLL_ROW_CLASS, eventStripCardShellClass } from './eventStripCardLayout';
 import { resolveListImageUrl } from '../../utils/listImageUrl';
 import StayListPartnerNotice from '../../shared/affiliate/StayListPartnerNotice.jsx';
+import { buildTnaStripAffiliatePartnerLine } from '../../shared/affiliate/tnaStripAffiliateNotice.js';
 import TourCardBookingLink from '../../shared/affiliate/TourCardBookingLink.jsx';
 
 const outboundChipClass =
@@ -171,7 +172,7 @@ export default function EventTnaStrip({
   onFetchStatusChange,
   suppressInlineLoading = false,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [items, setItems] = useState(null);
   const [status, setStatus] = useState('idle');
   const [listLarge, setListLarge] = useState(false);
@@ -270,6 +271,13 @@ export default function EventTnaStrip({
     locationName: chipPlace,
     partnerLocale: trainPartnerLocale,
   });
+  const tnaAffiliateLine = buildTnaStripAffiliatePartnerLine({
+    hasKlook: Boolean(klookSearchUrl),
+    hasRental: Boolean(rentalUrl),
+    hasTrain: Boolean(trainUrl),
+    language: locale || i18n.language,
+    t,
+  });
 
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
@@ -331,7 +339,11 @@ export default function EventTnaStrip({
 
       {status === 'ready' && items?.length ? (
         <>
-          <StayListPartnerNotice theme="light" className="mt-3 mb-2.5" />
+          <StayListPartnerNotice
+            theme="light"
+            className="mt-3 mb-2.5"
+            affiliateLine={tnaAffiliateLine}
+          />
           <div className={EVENT_STRIP_SCROLL_ROW_CLASS}>
             {items.map((item) => (
               <TnaStripCard

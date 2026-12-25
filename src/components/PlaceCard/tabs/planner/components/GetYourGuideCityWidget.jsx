@@ -9,7 +9,7 @@ import {
 import { getGygLocationIdByLocation } from '../locationRules';
 
 const GetYourGuideCityWidget = ({ location }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const gygLocale = resolveGygLocale(i18n.language);
   const gygCurrency = resolveGygCurrency(i18n.language);
   const locationId = useMemo(
@@ -24,7 +24,7 @@ const GetYourGuideCityWidget = ({ location }) => {
   return (
     <div className="mt-3 rounded-xl border border-orange-100 bg-orange-50/50 p-3">
       <div className="mb-2 text-[10px] font-bold uppercase tracking-wide text-orange-600">
-        Sponsored · GetYourGuide
+        {t('place.planner.banners.sponsoredWithSource', { source: 'GetYourGuide' })}
       </div>
       <div
         key={remountKey}

@@ -226,6 +226,17 @@ test('T-79 page renders Korean sections and confirmed closing', async () => {
   assert.match(page.textContent, /시행착오에서 생긴 원칙/);
   assert.match(page.textContent, /구리 동구릉/);
   assert.match(page.textContent, /공주 공산성/);
+  assert.equal(howReviewsAreMadeCopy('ko').caseGong[2].step, '3 게시본');
+  assert.equal(
+    howReviewsAreMadeCopy('ko').caseDong[4].step,
+    '5 유래를 바로잡고 숲의 감각 보강 (지금 실린 글)',
+  );
+  assert.equal(page.textContent.includes('3 게시본 (지금 실린 글)'), false);
+  assert.equal(page.textContent.includes('3 게시본'), true);
+  assert.equal(
+    page.textContent.includes('5 유래를 바로잡고 숲의 감각 보강 (지금 실린 글)'),
+    true,
+  );
   assert.equal(
     document.querySelector('[data-testid="how-reviews-are-made-closing"]').textContent,
     CONFIRMED_CLOSING_KO,
@@ -257,6 +268,19 @@ test('T-79 page renders English title and closing without forbidden words', asyn
   assert.ok(page);
   assert.match(page.textContent, /How GATEO reviews are made/);
   assert.match(page.textContent, /Seven perspectives/);
+  assert.equal(howReviewsAreMadeCopy('en').caseGong[2].step, '3 Published text');
+  assert.equal(
+    howReviewsAreMadeCopy('en').caseDong[4].step,
+    '5 Correcting the origin and the sense of the forest (published version)',
+  );
+  assert.equal(page.textContent.includes('3 Published text (published version)'), false);
+  assert.equal(page.textContent.includes('3 Published text'), true);
+  assert.equal(
+    page.textContent.includes(
+      '5 Correcting the origin and the sense of the forest (published version)',
+    ),
+    true,
+  );
   assert.equal(document.title, 'How GATEO reviews are made | GATEO');
   assert.equal(
     document.querySelector('meta[name="description"]')?.getAttribute('content'),

@@ -14,8 +14,11 @@
     "ctaTourProduct": "View product & start booking",
     "ctaTourProductNamed": "{{name}} — view product & start booking",
     "affiliatePartner": "Affiliate · {{partner}}",
+    "affiliateAdPartners": "Affiliate ad · {{partners}}",
     "affiliatePartnerLink": "Affiliate: View on {{partner}}",
-    "partnerMyRealTrip": "MyRealTrip"
+    "partnerMyRealTrip": "MyRealTrip",
+    "partnerKlook": "Klook",
+    "partnerTripcom": "Trip.com"
   },
   "shareToFriend": {
     "label": "Send to someone going with you",
@@ -1312,6 +1315,8 @@
       },
       "banners": {
         "affiliateBadge": "Sponsored",
+        "sponsored": "Sponsored",
+        "sponsoredWithSource": "Sponsored · {{source}}",
         "rentalPickup": {
           "heading": "Rental · pickup · flight reference",
           "subtitleFromPlanner": "Arrival airport aligned with toolkit route and flight tips. If your ticket differs, change the search to your actual arrival code.",
@@ -1364,6 +1369,7 @@
           "ariaScrollGeneric": "Go to the flight search form at the top"
         },
         "twelveGo": {
+          "sponsored": "12Go · Sponsored",
           "routeLabel": "Ferry & transport search",
           "ariaWithLabel": "12Go {{label}} search",
           "ariaGeneric": "12Go ferry and fast-boat tickets",
