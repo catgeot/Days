@@ -484,11 +484,12 @@ test.describe('place onepage', () => {
           place_id: 'seoul',
           toolkit_updated_at: '2026-12-01T00:00:00.000Z',
           essential_guide: {
-            journey_timeline: [{ step: 1, title: '서울 첫째 날 북촌', duration: '하루' }],
+            journey_timeline: [{ step: 1, title: '인천 출발 후 김포 도착', duration: '1시간' }],
             categories: {
               visa: { advice: '서울 입국은 무비자' },
               airport_transfer: { advice: '서울 공항에서 시내는 공항철도' },
               accommodation: { advice: '서울 머물 지역은 종로' },
+              itinerary: { advice: '서울 첫째 날 북촌' },
               money: { advice: '서울 돈은 카드' },
               safety: { advice: '서울 치안은 양호' },
               season: { advice: '서울 시즌은 봄' },

@@ -2,6 +2,7 @@ import { CITY_SLOT_IDS, verifiedSlot } from './schema.js';
 import { verifiedFactSlots } from './localInfoLayout.js';
 import { essentialGuideHasContent } from '../../utils/toolkitPlaceIdResolve.js';
 import { classifyHref } from '../../utils/placeInfoMarkdown.js';
+import { replaceEtiasClaims } from '../../components/PlaceCard/tabs/planner/etiasNotice.js';
 
 const SLOT_LABELS = {
   entry: '입국',
@@ -71,22 +72,6 @@ function preTravelText(guide) {
     .join('\n');
 }
 
-function timelineText(guide) {
-  const rows = Array.isArray(guide?.journey_timeline) ? guide.journey_timeline : [];
-  return rows
-    .map((step, index) => ({ step, index }))
-    .sort((a, b) => (Number(a.step?.step) || a.index + 1) - (Number(b.step?.step) || b.index + 1))
-    .map(({ step, index }) => {
-      const title = readable(step?.title);
-      if (!title) return '';
-      const duration = readable(step?.duration);
-      const n = Number(step?.step) || index + 1;
-      return duration ? `${n}. ${title} (${duration})` : `${n}. ${title}`;
-    })
-    .filter(Boolean)
-    .join('\n');
-}
-
 function joinParts(parts) {
   return parts.map((part) => readable(part)).filter(Boolean).join('\n');
 }
@@ -117,16 +102,17 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
   if (!guide || typeof guide !== 'object') return null;
   if (!essentialGuideHasContent(guide)) return null;
 
-  const entry = joinParts([firstAdvice(guide, ['visa']), preTravelText(guide)]);
+  const locale = options.locale || 'ko';
+  const entry = replaceEtiasClaims(
+    joinParts([firstAdvice(guide, ['visa']), preTravelText(guide)]),
+    locale,
+  );
   const airport = joinParts([
     firstAdvice(guide, ['airport_transfer']),
     firstAdvice(guide, ['transport']),
   ]);
   const stayArea = firstAdvice(guide, ['accommodation']);
-  const itinerary = joinParts([
-    firstAdvice(guide, ['itinerary', 'day_plan', 'days']),
-    timelineText(guide),
-  ]);
+  const itinerary = firstAdvice(guide, ['itinerary', 'day_plan', 'days']);
   const money = firstAdvice(guide, ['money', 'money_safety', 'currency', 'budget']);
   const safety = firstAdvice(guide, ['safety']);
   const season = firstAdvice(guide, ['season', 'weather', 'best_time', 'best_season']);
@@ -163,13 +149,14 @@ export function resolvePlaceLocalInfoView({
   guide = null,
   location = null,
   checkedAt = '',
+  locale = 'ko',
   status = 'ready',
 } = {}) {
   const curatedFilled = curated && verifiedFactSlots(curated).length > 0 ? curated : null;
   if (status === 'loading') {
     return { mode: curatedFilled ? 'curated' : 'loading', card: curatedFilled };
   }
-  const planner = mapEssentialGuideToLocalInfoCard(location, guide, { checkedAt });
+  const planner = mapEssentialGuideToLocalInfoCard(location, guide, { checkedAt, locale });
   if (planner && verifiedFactSlots(planner).length > 0) {
     return { mode: 'planner', card: planner };
   }

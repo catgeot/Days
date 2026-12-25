@@ -26,13 +26,14 @@ const CITIES = [
 
 function guideFor(name) {
   return {
-    journey_timeline: [{ step: 1, title: `${name} 첫째 날`, duration: '하루' }],
+    journey_timeline: [{ step: 1, title: `${name} 도착 여정`, duration: '하루' }],
     categories: {
       visa: { advice: `${name} 입국 안내` },
       pre_travel: [{ title: `${name} 전자입국`, cost: '무료' }],
       airport_transfer: { advice: `${name} 공항에서 시내` },
       transport: { advice: `${name} 공항버스` },
       accommodation: { advice: `${name} 머물 지역` },
+      itinerary: { advice: `${name} 1·2·3일 동선` },
       money: { advice: `${name} 환전` },
       safety: { advice: `${name} 치안` },
       season: { advice: `${name} 시즌` },
@@ -58,7 +59,8 @@ test('planner guide fills all 7 local-info topics for the major cities', () => {
     assert.match(slotValue(card, 'airport'), new RegExp(`${name} 공항에서 시내`));
     assert.match(slotValue(card, 'airport'), new RegExp(`${name} 공항버스`));
     assert.match(slotValue(card, 'stay-area'), new RegExp(`${name} 머물 지역`));
-    assert.match(slotValue(card, 'itinerary'), new RegExp(`${name} 첫째 날`));
+    assert.match(slotValue(card, 'itinerary'), new RegExp(`${name} 1·2·3일 동선`));
+    assert.doesNotMatch(slotValue(card, 'itinerary'), /도착 여정/);
     assert.match(slotValue(card, 'money-safety'), new RegExp(`${name} 환전`));
     assert.match(slotValue(card, 'safety'), new RegExp(`${name} 치안`));
     assert.match(slotValue(card, 'season'), new RegExp(`${name} 시즌`));
@@ -108,8 +110,9 @@ test('parenthetical airport codes are not rewritten into another city', () => {
   const airport = slotValue(card, 'airport');
   const itinerary = slotValue(card, 'itinerary');
   assert.match(airport, /\[@아밀카르 카브랄 국제공항\(SID\)@\]/);
-  assert.match(itinerary, /살 \(SID\) 공항 도착/);
+  assert.equal(itinerary, '');
   assert.doesNotMatch(`${airport}\n${itinerary}`, /시드니|sydney/i);
+  assert.doesNotMatch(itinerary, /살 \(SID\) 공항 도착/);
 });
 
 test('local-info keeps markdown links and tables for the renderer', () => {

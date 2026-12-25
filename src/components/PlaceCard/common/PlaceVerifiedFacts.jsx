@@ -649,6 +649,7 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
     guide: planner.guide,
     location,
     checkedAt: planner.checkedAt,
+    locale,
     status: planner.status,
   });
   const card = view.card;
