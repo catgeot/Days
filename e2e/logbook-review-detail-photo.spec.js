@@ -84,11 +84,13 @@ function fulfillPlaceReviews(route, rows = REVIEW_ROWS) {
 async function openHub(page) {
   await page.goto(HUB_PATH, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 60_000 });
-  await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
+  const toggle = page.getByTestId('logbook-official-review-hub-toggle');
+  await expect(toggle).toBeVisible();
   await page.getByTestId('logbook-official-review-hub-panel').waitFor({ timeout: 30_000 });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 async function assertHubCardTwoLines(page) {

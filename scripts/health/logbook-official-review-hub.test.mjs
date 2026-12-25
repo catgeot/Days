@@ -163,11 +163,13 @@ test('이틀컷 persona badge shows reviewer name only', () => {
   assert.equal(normalizePersonaLabel('이틀컷'), '이틀컷');
 });
 
-test('hub starts expanded unless the session stored a boolean', () => {
-  assert.equal(initialLogbookHubExpanded(undefined), true);
-  assert.equal(initialLogbookHubExpanded(null), true);
+test('hub filters start collapsed unless the URL already chose a filter', () => {
+  assert.equal(initialLogbookHubExpanded(undefined), false);
+  assert.equal(initialLogbookHubExpanded(null), false);
   assert.equal(initialLogbookHubExpanded(true), true);
   assert.equal(initialLogbookHubExpanded(false), false);
+  assert.equal(initialLogbookHubExpanded(undefined, true), true);
+  assert.equal(initialLogbookHubExpanded(false, true), true);
 });
 
 test('hub pagination reaches Paris editorial row at rank 28', () => {

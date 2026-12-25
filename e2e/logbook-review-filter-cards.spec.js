@@ -21,9 +21,14 @@ async function openHub(page, path = HUB_PATH) {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 60_000 });
   const toggle = page.getByTestId('logbook-official-review-hub-toggle');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeVisible();
   await page.getByTestId('logbook-official-review-hub-panel').waitFor({ timeout: 15_000 });
-  await page.getByTestId('logbook-review-filter').waitFor({ timeout: 10_000 });
+  const filter = page.getByTestId('logbook-review-filter');
+  if (!(await filter.isVisible().catch(() => false))) {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await filter.waitFor({ timeout: 10_000 });
 }
 
 async function assertReviewerNameVisible(card, name) {
@@ -258,6 +263,8 @@ test.describe('LogBook review filter cards @mocked', () => {
     const toggle = page.getByTestId('logbook-official-review-hub-toggle');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('logbook-review-filter')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-official-review-hub-item').first()).toBeVisible();
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
@@ -299,7 +306,8 @@ test.describe('LogBook review filter cards @mocked', () => {
     const toggle = page.getByTestId('logbook-official-review-hub-toggle');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.getByTestId('logbook-official-review-hub-panel')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-review-filter')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-official-review-hub-panel')).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => sessionStorage.getItem('gateo:logbook-review-hub-ui')))
       .toContain('"expanded":false');
@@ -307,8 +315,9 @@ test.describe('LogBook review filter cards @mocked', () => {
     await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 60_000 });
     await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute(
       'aria-expanded',
-      'false',
+      'true',
     );
-    await expect(page.getByTestId('logbook-official-review-hub-panel')).toHaveCount(0);
+    await expect(page.getByTestId('logbook-review-filter')).toBeVisible();
+    await expect(page.getByTestId('logbook-official-review-hub-panel')).toBeVisible();
   });
 });

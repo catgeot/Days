@@ -2633,7 +2633,8 @@
         "otherCities": "{{count}} more",
         "majorAria": "Review regions",
         "cityAria": "Review cities",
-        "otherCitiesAria": "More cities"
+        "otherCitiesAria": "More cities",
+        "toggle": "Filter"
       },
       "archive": {
         "reviewerAria": "Reviewer",

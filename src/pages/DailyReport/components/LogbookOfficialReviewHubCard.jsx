@@ -43,11 +43,15 @@ import {
   logbookReviewFilterUrlNeedsNormalize,
   parseLogbookReviewFilterFromSearch,
 } from '../../../logbookOfficialReviews/logbookReviewFilterUrl.js';
-import { buildLogbookReviewArchiveFacets } from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
+import {
+  buildLogbookReviewArchiveFacets,
+  logbookReviewRegionLabel,
+} from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import { isGateoLogbookReviewFilterEnabled } from '../../../utils/logbookReviewFilterFlag.js';
 import { logbookPlaceKey } from '../../../utils/logbookReadingMeta.js';
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { resolveLogbookBlogLocationReviewFilter } from '../../../logbookOfficialReviews/logbookBlogLocationReviewFilter.js';
+import { resolveLogbookReviewCityChipLabel } from '../../../logbookOfficialReviews/logbookReviewPlaceLabel.js';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import {
   REVIEW_HUB_ANCHOR_ID,
@@ -76,9 +80,25 @@ function initialVisibleCount(pathname, search, pageSize) {
   return pageSize;
 }
 
-/** No saved choice → open. A boolean in the matching session wins, including collapsed. */
-export function initialLogbookHubExpanded(saved) {
-  return typeof saved === 'boolean' ? saved : true;
+export function logbookHubHasActiveFilter({
+  major,
+  citySlug,
+  reviewer,
+  countryKey,
+  blogLocationKey,
+} = {}) {
+  if (String(blogLocationKey || '').trim()) return true;
+  if (String(reviewer || '').trim()) return true;
+  if (String(countryKey || '').trim()) return true;
+  if (String(citySlug || '').trim()) return true;
+  const scope = String(major || '').trim().toLowerCase();
+  return Boolean(scope && scope !== LOGBOOK_REVIEW_FILTER_MAJOR.ALL);
+}
+
+/** Filters start collapsed unless the URL already chose a filter. Session still wins. */
+export function initialLogbookHubExpanded(saved, hasActiveFilter = false) {
+  if (hasActiveFilter) return true;
+  return typeof saved === 'boolean' ? saved : false;
 }
 
 function editorialReviewListPreview(review) {
@@ -145,14 +165,25 @@ function HubTitleRow({
   showChevron = true,
   countSuffix,
   title,
+  filterLabel,
+  filterSummary,
 }) {
-  const rowClass = `flex w-full min-w-0 items-center gap-2 px-4 py-3.5 text-left ${headerRound}`;
+  const rowClass = `flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-3.5 text-left sm:flex-nowrap sm:gap-2 sm:px-4 ${headerRound}`;
   const inner = (
     <>
       <Sparkles size={18} className="shrink-0 text-indigo-500" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900">
         {title}
       </span>
+      {/* T-79: 제작 과정 보기 링크 자리 */}
+      {filterSummary ? (
+        <span
+          className="order-last basis-full truncate pl-6 text-[11px] font-medium text-gray-500 sm:order-none sm:basis-auto sm:max-w-[9rem] sm:pl-0"
+          data-testid="logbook-official-review-hub-filter-summary"
+        >
+          {filterSummary}
+        </span>
+      ) : null}
       {typeof totalCount === 'number' ? (
         <span
           className="shrink-0 whitespace-nowrap tabular-nums text-xs font-semibold text-gray-600"
@@ -164,16 +195,19 @@ function HubTitleRow({
         </span>
       ) : null}
       {showChevron ? (
-        <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100"
-          data-testid="logbook-official-review-hub-chevron"
-          aria-hidden
-        >
-          <ChevronDown
-            size={22}
-            strokeWidth={2.5}
-            className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-          />
+        <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-indigo-600">
+          {filterLabel ? <span>{filterLabel}</span> : null}
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100"
+            data-testid="logbook-official-review-hub-chevron"
+            aria-hidden
+          >
+            <ChevronDown
+              size={18}
+              strokeWidth={2.5}
+              className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            />
+          </span>
         </span>
       ) : null}
     </>
@@ -202,7 +236,7 @@ function HubTitleRow({
 }
 
 const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const hubTitle = t('logbook.officialReviewHub.title', {
     defaultValue: LOGBOOK_OFFICIAL_REVIEW_CARD_TITLE,
   });
@@ -212,11 +246,22 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   const filterEnabled = isGateoLogbookReviewFilterEnabled();
   const pageSize = hubPageSize(filterEnabled);
   const countSuffix = t('logbook.officialReviewHub.countSuffix');
-  const [expanded, setExpanded] = useState(() =>
-    initialLogbookHubExpanded(
+  const [expanded, setExpanded] = useState(() => {
+    const parsed = parseLogbookReviewFilterFromSearch(location.search);
+    const locationKey = logbookPlaceKey(
+      blogLocationFilter || new URLSearchParams(location.search).get('location'),
+    );
+    return initialLogbookHubExpanded(
       readMatchingLogbookReviewHubSession(location.pathname, location.search)?.expanded,
-    ),
-  );
+      logbookHubHasActiveFilter({
+        major: parsed.major,
+        citySlug: parsed.citySlug,
+        reviewer: parsed.reviewer,
+        countryKey: parsed.countryKey,
+        blogLocationKey: locationKey,
+      }),
+    );
+  });
   const [visibleCount, setVisibleCount] = useState(() =>
     initialVisibleCount(location.pathname, location.search, pageSize),
   );
@@ -241,11 +286,12 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   const openedByDefault = useRef(null);
   if (openedByDefault.current == null) {
     const saved = readMatchingLogbookReviewHubSession(location.pathname, location.search)?.expanded;
-    openedByDefault.current = typeof saved !== 'boolean';
+    openedByDefault.current = expanded && typeof saved !== 'boolean';
   }
   expandedRef.current = expanded;
   const locationRef = useRef(location);
   locationRef.current = location;
+  const heldFilterScrollRef = useRef(null);
   /** @type {React.MutableRefObject<import('../../../logbookOfficialReviews/logbookReviewHubScrollAnchor.js').LogbookHubScrollAnchor | null>} */
   const scrollAnchorRef = useRef(null);
 
@@ -271,12 +317,24 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   useEffect(() => {
     const session = readMatchingLogbookReviewHubSession(location.pathname, location.search);
     if (!session) return;
-    if (typeof session.expanded === 'boolean') setExpanded(session.expanded);
+    const parsed = parseLogbookReviewFilterFromSearch(location.search);
+    const locationKey = logbookPlaceKey(
+      blogLocationFilter || new URLSearchParams(location.search).get('location'),
+    );
+    const hasActiveFilter = logbookHubHasActiveFilter({
+      major: parsed.major,
+      citySlug: parsed.citySlug,
+      reviewer: parsed.reviewer,
+      countryKey: parsed.countryKey,
+      blogLocationKey: locationKey,
+    });
+    if (hasActiveFilter) setExpanded(true);
+    else if (typeof session.expanded === 'boolean') setExpanded(session.expanded);
     if (typeof session.visibleCount === 'number' && session.visibleCount > 0) {
       setVisibleCount(Math.max(pageSize, session.visibleCount));
     }
     if (session.cityOverflowOpen) setCityOverflowOpen(true);
-  }, [location.pathname, location.search, pageSize]);
+  }, [blogLocationFilter, location.pathname, location.search, pageSize]);
 
   useLayoutEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -309,7 +367,6 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
     }
 
     const canRestore =
-      expanded &&
       rows.length > 0 &&
       scrollRoot.clientHeight >= 20 &&
       Number.isFinite(target) &&
@@ -488,6 +545,33 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   }, [rows, grouped.cities, effectiveMajor, effectiveCity, reviewerFilter, countryKey]);
 
   const filteredTotal = filteredRows.length;
+  const filterLang = i18n.language?.startsWith('en') ? 'en' : 'ko';
+  const filterSummary = useMemo(() => {
+    const parts = [];
+    if (reviewerFilter) parts.push(reviewerFilter);
+    if (countryKey) {
+      const region = archiveFacets.regions.find((item) => item.key === countryKey);
+      parts.push(logbookReviewRegionLabel(region, filterLang) || countryKey);
+    }
+    if (effectiveCity) {
+      const chip = cityChips.find((item) => item.slug === effectiveCity);
+      parts.push(chip ? resolveLogbookReviewCityChipLabel(chip, filterLang) : effectiveCity);
+    } else if (effectiveMajor === LOGBOOK_REVIEW_FILTER_MAJOR.DOMESTIC) {
+      parts.push(t('logbook.officialReviewHub.filter.domestic'));
+    } else if (effectiveMajor === LOGBOOK_REVIEW_FILTER_MAJOR.OVERSEAS) {
+      parts.push(t('logbook.officialReviewHub.filter.overseas'));
+    }
+    return parts.join(' · ');
+  }, [
+    archiveFacets.regions,
+    cityChips,
+    countryKey,
+    effectiveCity,
+    effectiveMajor,
+    filterLang,
+    reviewerFilter,
+    t,
+  ]);
 
   const visibleRows = useMemo(
     () => pageLogbookOfficialReviewRows(filteredRows, 0, visibleCount),
@@ -498,24 +582,46 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
     setVisibleCount(pageSize);
   }, [pageSize]);
 
+  const holdFilterScroll = useCallback(() => {
+    const scrollRoot = document.querySelector('[data-logbook-main-scroll]');
+    heldFilterScrollRef.current =
+      scrollRoot instanceof HTMLElement ? scrollRoot.scrollTop : 0;
+  }, []);
+
+  useLayoutEffect(() => {
+    const top = heldFilterScrollRef.current;
+    if (typeof top !== 'number') return undefined;
+    const apply = () => {
+      const el = document.querySelector('[data-logbook-main-scroll]');
+      if (el instanceof HTMLElement) el.scrollTop = top;
+    };
+    apply();
+    const raf = requestAnimationFrame(apply);
+    heldFilterScrollRef.current = null;
+    return () => cancelAnimationFrame(raf);
+  }, [location.search]);
+
   const onMajorChange = useCallback(
     (major) => {
+      holdFilterScroll();
       resetPagination();
       syncFilterToUrl(major, '');
     },
-    [resetPagination, syncFilterToUrl],
+    [holdFilterScroll, resetPagination, syncFilterToUrl],
   );
 
   const onCityChange = useCallback(
     (slug) => {
+      holdFilterScroll();
       resetPagination();
       syncFilterToUrl(effectiveMajor, slug);
     },
-    [effectiveMajor, resetPagination, syncFilterToUrl],
+    [effectiveMajor, holdFilterScroll, resetPagination, syncFilterToUrl],
   );
 
   const syncArchiveFilter = useCallback(
     (reviewer, nextCountry) => {
+      holdFilterScroll();
       resetPagination();
       setSearchParams(
         (prev) =>
@@ -526,7 +632,7 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
         { replace: false },
       );
     },
-    [resetPagination, setSearchParams],
+    [holdFilterScroll, resetPagination, setSearchParams],
   );
 
   const onArchiveReviewerChange = useCallback(
@@ -589,7 +695,7 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
   }
 
   const hasMore = visibleCount < filteredTotal;
-  const headerRound = expanded ? 'rounded-t-2xl' : 'rounded-2xl';
+  const headerRound = 'rounded-t-2xl';
   const archiveNarrowed = Boolean(reviewerFilter || countryKey);
   const displayFilteredCount =
     (filterEnabled || archiveNarrowed) && filteredTotal !== totalCount ? filteredTotal : undefined;
@@ -610,15 +716,18 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
         headerRound={headerRound}
         countSuffix={countSuffix}
         title={hubTitle}
+        filterLabel={t('logbook.officialReviewHub.filter.toggle')}
+        filterSummary={filterSummary}
         onToggle={onHubToggle}
       />
 
-      {expanded ? (
-        <div
-          id={panelId}
-          className="border-t border-gray-100 px-3 pb-4 pt-2 sm:px-4"
-          data-testid="logbook-official-review-hub-panel"
-        >
+      <div
+        id={panelId}
+        className="border-t border-gray-100 px-3 pb-4 pt-2 sm:px-4"
+        data-testid="logbook-official-review-hub-panel"
+      >
+          {expanded ? (
+            <>
           <LogbookReviewArchiveFilters
             reviewers={archiveFacets.reviewers}
             regions={archiveFacets.regions}
@@ -640,6 +749,8 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
               onMajorChange={onMajorChange}
               onCityChange={onCityChange}
             />
+          ) : null}
+            </>
           ) : null}
           {(reviewerFilter || countryKey) && filteredTotal === 0 && !isLoading && !(filterEnabled && blogLocationKey) ? (
             <p
@@ -734,8 +845,7 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
               </button>
             </div>
           ) : null}
-        </div>
-      ) : null}
+      </div>
     </section>
   );
 };

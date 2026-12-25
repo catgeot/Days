@@ -94,7 +94,7 @@ test.describe('logbook default explore feed', () => {
 
     const hubToggle = page.getByTestId('logbook-official-review-hub-toggle');
     await expect(hubToggle).toBeVisible({ timeout: 30_000 });
-    await expect(hubToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(hubToggle).toHaveAttribute('aria-expanded', 'false');
 
     const feed = page.getByRole('button', { name: '탐험 피드' });
     const mine = page.getByRole('button', { name: '내 기록' });
@@ -165,7 +165,7 @@ test.describe('logbook default explore feed', () => {
     await page.goBack();
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
     await expect(page.getByRole('button', { name: '탐험 피드' })).toHaveClass(/text-blue-600/);
-    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('logbook-official-review-hub-toggle')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
   });
 
