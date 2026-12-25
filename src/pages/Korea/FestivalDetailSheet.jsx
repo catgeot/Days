@@ -1396,7 +1396,7 @@ export default function FestivalDetailSheet({
     };
     pushThemeNavBack(back);
     onLeaveToCourses?.();
-    navigate(coursesPageHref, { replace: true, state: { themeBack: back } });
+    navigate(coursesPageHref, { state: { themeBack: back } });
   };
 
   const openCourseModal = async (spot) => {
