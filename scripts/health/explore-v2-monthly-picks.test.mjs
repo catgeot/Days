@@ -305,6 +305,56 @@ test('2027-01 Chiang Mai uses a month photo; 2026-11 Chiang Mai keeps Yi Peng', 
   assert.match(String(novChiang?.imageUrl || ''), /Yi_Peng_lanterns_in_Chiang_Mai/);
 });
 
+test('2027-01 Sydney uses Jazz in the Domain; other months keep the default photo', () => {
+  const janUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' }, JAN_MONTH_KEY);
+  const decUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' }, DEC_MONTH_KEY);
+  const slugUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' });
+  assert.match(janUrl, /Jazz_in_the_Domain/);
+  assert.doesNotMatch(janUrl, /fireworks_new_year_eve/);
+  assert.match(decUrl, /Sydney_habour_bridge/);
+  assert.match(slugUrl, /Sydney_habour_bridge/);
+  assert.notEqual(janUrl, decUrl);
+  assert.equal(
+    resolveExploreMonthlyPickVerifiedHeroUrl('sydney', JAN_MONTH_KEY),
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
+  );
+  assert.equal(
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS.sydney,
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg/1280px-Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg',
+  );
+
+  const janCredit = resolveExploreMonthlyPickPhotoCredit('sydney', JAN_MONTH_KEY);
+  const decCredit = resolveExploreMonthlyPickPhotoCredit('sydney', DEC_MONTH_KEY);
+  assert.match(String(janCredit?.filePageUrl || ''), /Jazz_in_the_Domain/);
+  assert.match(String(decCredit?.filePageUrl || ''), /Sydney_habour_bridge/);
+  assert.equal(janCredit?.ko, '저작 Alex from Australia · CC BY-SA 2.0');
+  assert.equal(janCredit?.en, 'By Alex from Australia · CC BY-SA 2.0');
+  assert.equal(decCredit?.ko, EXPLORE_MONTHLY_PICK_PHOTO_CREDIT.sydney.ko);
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('sydney', JAN_MONTH_KEY), '50% 42%');
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('sydney', DEC_MONTH_KEY), '50% 38%');
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('sydney', JAN_MONTH_KEY), {
+    width: 1280,
+    height: 960,
+  });
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('sydney', DEC_MONTH_KEY), {
+    width: 1280,
+    height: 960,
+  });
+
+  const janCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(JAN_MONTH_KEY),
+    JAN_MONTH_KEY,
+  ).withHero;
+  const decCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(DEC_MONTH_KEY),
+    DEC_MONTH_KEY,
+  ).withHero;
+  const janSydney = janCards.find((card) => card.entry.slug === 'sydney');
+  const decSydney = decCards.find((card) => card.entry.slug === 'sydney');
+  assert.match(String(janSydney?.imageUrl || ''), /Jazz_in_the_Domain/);
+  assert.match(String(decSydney?.imageUrl || ''), /Sydney_habour_bridge/);
+});
+
 test('2026-12 monthly picks resolve verified heroes (no CC BY-SA-only blockers)', () => {
   assertMonthlyPickCardsOpenPublishedPlaces(DEC_MONTH_KEY);
   for (const slug of monthlyPickSlugs(DEC_MONTH_KEY)) {

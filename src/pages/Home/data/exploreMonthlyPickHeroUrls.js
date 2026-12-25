@@ -262,18 +262,22 @@ function pickMonthOrSlug(overrides, slugMap, slug, monthKey) {
   return slugMap[id];
 }
 
-/** 달+slug 덮어쓰기. 없으면 slug 기본 사진을 쓴다. 11월 치앙마이는 이 맵에 없다. */
+/** 달+slug 덮어쓰기. 없으면 slug 기본 사진을 쓴다. 11월 치앙마이·12월 시드니는 이 맵에 없다. */
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS = {
   '2027-01:chiang-mai':
     'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
+  '2027-01:sydney':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION = {
   '2027-01:chiang-mai': '50% 42%',
+  '2027-01:sydney': '50% 42%',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE = {
   '2027-01:chiang-mai': { width: 1280, height: 853 },
+  '2027-01:sydney': { width: 1280, height: 960 },
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
@@ -282,6 +286,11 @@ export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
     en: 'By Vyacheslav Argenberg · CC BY 4.0',
     filePageUrl:
       'https://commons.wikimedia.org/wiki/File:Wat_Chedi_Luang,_Buddhist_temple,_Chiang_Mai,_Thailand.jpg',
+  },
+  '2027-01:sydney': {
+    ko: '저작 Alex from Australia · CC BY-SA 2.0',
+    en: 'By Alex from Australia · CC BY-SA 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Jazz_in_the_Domain.jpg',
   },
 };
 
