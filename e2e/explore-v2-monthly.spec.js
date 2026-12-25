@@ -695,4 +695,28 @@ test.describe('January 2027 monthly place pages @flagOff', () => {
       });
     }
   });
+
+  test('January Shirakawa card opens on a mobile tap @flagOff', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: instantAtKst(2026, 12, 15, 12, 0, 0) });
+    await openExplore(page, { width: 390, height: 844 }, 'lang=ko');
+    await expect(monthlySection(page)).toBeVisible({ timeout: 45_000 });
+    const picker = page.getByTestId('explore-v2-monthly-picker-2027-01');
+    if (await picker.count()) {
+      await picker.click();
+    }
+    const card = page.getByTestId('explore-v2-monthly-card-shirakawa');
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeVisible();
+    await card.tap();
+    await expect(page).toHaveURL(/\/place\/shirakawa\?/, { timeout: 60_000 });
+    const url = new URL(page.url());
+    expect(url.pathname).toBe('/place/shirakawa');
+    expect(url.searchParams.get('monthly')).toBe(JAN_MONTH_KEY);
+    expect(url.searchParams.get('lang')).toBe('ko');
+    await expect(page.getByTestId('place-not-found')).toHaveCount(0);
+    await expect(page.locator('[data-testid="place-monthly-reason"]:visible')).toBeVisible({
+      timeout: 60_000,
+    });
+  });
 });

@@ -1,18 +1,15 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getPlaceUrlParam } from '../../lib/formatUrlName';
 import useClickWithDragPrevention from '../../../../hooks/useClickWithDragPrevention';
-import {
-  getLocalizedCountryName,
-  getLocalizedPlaceName,
-} from '../../../../components/PlaceCard/common/locationDisplay';
-import { isPlaceholderCountry } from '../../../../utils/travelSpotResolve';
+import { getLocalizedPlaceName } from '../../../../components/PlaceCard/common/locationDisplay';
 import {
   resolveExploreMonthlyPickHeroObjectPosition,
   resolveExploreMonthlyPickPhotoCredit,
 } from '../../data/exploreMonthlyPickHeroUrls.js';
 import { monthlyPickDisplayName, resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
+import { monthlyPickCountryLabel } from '../../lib/monthlyPickTerritoryAffiliation.js';
 import { markHomeMonthlyPlaceNavigation } from '../../lib/homeSummaryRestore.js';
 import { buildPlacePathWithAppLocale } from '../../lib/placeCardHref.js';
 import ExploreMonthlyPickMedia from './ExploreMonthlyPickMedia';
@@ -42,9 +39,7 @@ const ExploreMonthlyPickItem = ({
   const photoAlt = t('home.explore.monthlyPickPhotoAlt', {
     name: getLocalizedPlaceName(spot, uiLang) || displayName,
   });
-  const rawCountry =
-    getLocalizedCountryName(spot, uiLang) || String(spot?.country || '').trim();
-  const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
+  const countryLabel = monthlyPickCountryLabel(spot, slug, i18n.language);
   const isEnUi = String(i18n.language || '')
     .toLowerCase()
     .startsWith('en');
@@ -60,12 +55,15 @@ const ExploreMonthlyPickItem = ({
     },
     [monthPickKey, onSelect],
   );
-  const { handleStart, handleMove, handleEnd, handleCancel, handleClick } = useClickWithDragPrevention(
+  const gestureMovedRef = useRef(false);
+  const gestureStartRef = useRef(null);
+  const { handleStart, handleMove, handleEnd, handleCancel } = useClickWithDragPrevention(
     selectSpot,
     {
-      threshold: 5,
-      timeThreshold: 500,
+      threshold: 10,
+      timeThreshold: Number.POSITIVE_INFINITY,
       minTime: 0,
+      releaseAnywhere: true,
     },
   );
   const placeHref = slug
@@ -127,15 +125,30 @@ const ExploreMonthlyPickItem = ({
       <Link
         to={placeHref}
         data-testid={`explore-v2-monthly-card-${slug}`}
-        onPointerDown={handleStart}
-        onPointerMove={handleMove}
+        onPointerDown={(e) => {
+          gestureMovedRef.current = false;
+          gestureStartRef.current = { x: e.clientX, y: e.clientY };
+          handleStart(e);
+        }}
+        onPointerMove={(e) => {
+          const start = gestureStartRef.current;
+          if (
+            start &&
+            Number.isFinite(e.clientX) &&
+            Number.isFinite(e.clientY) &&
+            Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10
+          ) {
+            gestureMovedRef.current = true;
+          }
+          handleMove(e);
+        }}
         onPointerUp={(e) => handleEnd(e, spot)}
-        onPointerLeave={handleCancel}
         onPointerCancel={handleCancel}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
           e.preventDefault();
-          handleClick(e, spot);
+          if (gestureMovedRef.current) return;
+          selectSpot(spot);
         }}
         className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-black/40 text-left no-underline transition hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/80 ${articleRowClass}`}
       >
