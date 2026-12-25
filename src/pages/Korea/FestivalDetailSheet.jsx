@@ -771,6 +771,7 @@ function FestivalDetailPending({ label, onClose }) {
  *   favorited?: boolean,
  *   onToggleFavorite?: (item: Record<string, unknown>) => void,
  *   onClose: () => void,
+ *   onLeaveToCourses?: () => void,
  * }} props
  */
 export default function FestivalDetailSheet({
@@ -780,6 +781,7 @@ export default function FestivalDetailSheet({
   favorited = false,
   onToggleFavorite,
   onClose,
+  onLeaveToCourses,
   onOpenHub,
   festivalPool = undefined,
 }) {
@@ -1393,7 +1395,7 @@ export default function FestivalDetailSheet({
       moduleLabel: festivalModuleLabel,
     };
     pushThemeNavBack(back);
-    onClose();
+    onLeaveToCourses?.();
     navigate(coursesPageHref, { state: { themeBack: back } });
   };
 
