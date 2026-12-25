@@ -40,6 +40,7 @@ test('isArticleReaderPath includes owner posts and review articles', () => {
   assert.equal(isArticleReaderPath('/blog?tab=public'), false);
   assert.equal(isArticleReaderPath('/blog/write'), false);
   assert.equal(isArticleReaderPath('/blog/curation'), false);
+  assert.equal(isArticleReaderPath('/blog/how-reviews-are-made'), false);
   assert.equal(isArticleReaderPath('/blog/e'), false);
   assert.equal(isArticleReaderPath('/place/rome'), false);
   assert.equal(isArticleReaderPath('/explore'), false);

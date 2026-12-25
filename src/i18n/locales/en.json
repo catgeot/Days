@@ -1687,7 +1687,8 @@
       "blogBadge": "Blog",
       "galleryViewerAlt": "Gallery viewer image",
       "thumbnailPreviewAria": "Review photo preview",
-      "editorialDisclosure": "Compiled and reviewed by the GATEO editorial team using AI tools, based on public information."
+      "editorialDisclosure": "Compiled and reviewed by the GATEO editorial team using AI tools, based on public information.",
+      "howReviewsAreMadeLink": "See how reviews are made ›"
     },
     "common": {
       "bookmark": "Bookmark",
@@ -2620,6 +2621,7 @@
     },
     "officialReviewHub": {
       "title": "GATEO reviewer reviews",
+      "howReviewsAreMadeLink": "See how reviews are made",
       "countSuffix": " reviews",
       "loadFailed": "We couldn't load reviews.",
       "retry": "Try again",
