@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
+import { buildSitemapBlogXml } from '../../src/edge/sitemapBlogXml.js';
+import { buildSitemapFestivalsXml } from '../../src/edge/sitemapFestivalsXml.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const sitemapCore = readFileSync(join(root, 'public/sitemap-core.xml'), 'utf8');
+const sitemapIndex = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
+const generateSrc = readFileSync(join(root, 'scripts/generate-sitemap.cjs'), 'utf8');
+const festivalsSrc = readFileSync(join(root, 'src/edge/sitemapFestivalsXml.js'), 'utf8');
+const excludedPath = join(root, 'docs/seo/sitemap-excluded-place-urls-2026-12-26.txt');
+const editorialList = JSON.parse(
+  readFileSync(join(root, 'src/data/logbookEditorialPublished.json'), 'utf8'),
+);
+const PLACE_TABS = ['', '/gallery', '/planner', '/wiki'];
+const TODAY = new Date().toISOString().split('T')[0];
+
+function locCount(slug, tab = '') {
+  const loc = `<loc>https://www.gateo.kr/place/${slug}${tab}</loc>`;
+  return sitemapCore.split(loc).length - 1;
+}
+
+function sitemapPlaceSlugs() {
+  return [
+    ...new Set(
+      [...sitemapCore.matchAll(/<loc>https:\/\/www\.gateo\.kr\/place\/([^/<]+)/g)].map(
+        (match) => match[1],
+      ),
+    ),
+  ];
+}
+
+test('sitemap-core keeps crawler-meta place tabs and drops slugs without meta', () => {
+  const metaSlugs = Object.keys(crawlerPlaceMeta);
+  assert.equal(metaSlugs.length, 276);
+
+  for (const slug of metaSlugs) {
+    for (const tab of PLACE_TABS) {
+      assert.equal(locCount(slug, tab), 1, `${slug}${tab}`);
+    }
+  }
+
+  for (const slug of sitemapPlaceSlugs()) {
+    assert.ok(crawlerPlaceMeta[slug], `${slug} is in sitemap-core without crawler meta`);
+  }
+
+  assert.equal(locCount('sokcho'), 0);
+  assert.equal(locCount('busan'), 0);
+  assert.equal(locCount('chuncheon'), 0);
+  assert.equal(sitemapCore.includes('/blog/e/'), false);
+  assert.equal(
+    sitemapCore.includes('<loc>https://www.gateo.kr/blog/how-reviews-are-made</loc>'),
+    true,
+  );
+  assert.equal(sitemapCore.includes('<loc>https://www.gateo.kr/blog</loc>'), true);
+  assert.equal(sitemapIndex.includes('/sitemap-blog.xml'), true);
+  assert.equal(sitemapIndex.includes('/sitemap-festivals.xml'), true);
+});
+
+test('excluded place URL list matches sitemap-core omissions', () => {
+  const excluded = readFileSync(excludedPath, 'utf8')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  assert.equal(excluded.length, 1940);
+  assert.equal(new Set(excluded).size, 1940);
+
+  for (const loc of excluded) {
+    assert.match(loc, /^https:\/\/www\.gateo\.kr\/place\/[a-z0-9-]+(?:\/(?:gallery|planner|wiki))?$/);
+    assert.equal(sitemapCore.includes(`<loc>${loc}</loc>`), false, loc);
+    const slug = loc.replace('https://www.gateo.kr/place/', '').split('/')[0];
+    assert.equal(Boolean(crawlerPlaceMeta[slug]), false, slug);
+  }
+});
+
+test('core and festivals lastmod are not a bulk build-day stamp', () => {
+  assert.equal(generateSrc.includes('lastmod: today'), false);
+  assert.equal(generateSrc.includes('const today ='), false);
+  assert.equal(festivalsSrc.includes('new Date().toISOString()'), false);
+
+  const lastmods = [...sitemapCore.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
+  assert.ok(lastmods.length > 0, 'core sitemap keeps lastmod where a source exists');
+  assert.equal(
+    lastmods.every((day) => day === TODAY),
+    false,
+    'core lastmod must not be a bulk build-day value',
+  );
+  assert.ok(new Set(lastmods).size >= 2, 'core lastmod should vary by source');
+
+  const editorialLastmods = editorialList
+    .map((row) => String(row.updated_at || row.published_at || '').split('T')[0])
+    .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))
+    .sort();
+  const latestEditorial = editorialLastmods[editorialLastmods.length - 1];
+  const blogBlock = sitemapCore.match(
+    /<url>\s*<loc>https:\/\/www\.gateo\.kr\/blog<\/loc>[\s\S]*?<\/url>/,
+  )?.[0];
+  assert.ok(blogBlock, 'blog hub url block');
+  assert.match(blogBlock, new RegExp(`<lastmod>${latestEditorial}</lastmod>`));
+
+  const blogSitemap = buildSitemapBlogXml(editorialList);
+  for (const row of editorialList) {
+    if (!row.published_at) continue;
+    const lastmod = String(row.published_at).split('T')[0];
+    const loc = `https://www.gateo.kr/blog/e/${row.slug}`;
+    const block = blogSitemap.slice(blogSitemap.indexOf(loc), blogSitemap.indexOf(loc) + 200);
+    assert.ok(block.includes(`<lastmod>${lastmod}</lastmod>`), row.slug);
+  }
+
+  const festivalXml = buildSitemapFestivalsXml([
+    { contentId: '507599', lastmod: '20261016' },
+    { contentId: '1882134', modifiedtime: '20260922100031' },
+  ]);
+  assert.match(festivalXml, /festival=507599<\/loc>\n    <lastmod>2026-10-16<\/lastmod>/);
+  assert.match(festivalXml, /festival=1882134<\/loc>\n    <lastmod>2026-09-22<\/lastmod>/);
+  assert.equal(festivalXml.includes(`<lastmod>${TODAY}</lastmod>`), false);
+  assert.equal(festivalXml.includes('/korea?festival=507599'), true);
+  assert.equal(festivalXml.includes('/korea?festival=1882134'), true);
+});

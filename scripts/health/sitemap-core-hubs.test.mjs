@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
 import { formatPlaceSlug } from '../../src/shared/place/formatPlaceSlug.js';
 import { resolveCanonicalPlace } from '../../src/shared/place/resolveCanonicalPlace.js';
 
@@ -51,15 +52,21 @@ test('sitemap-core includes cityAttractionHubs canonical slugs once per tab', ()
     assert.ok(slug, `hub ${hub.hubId} needs a canonical sitemap slug`);
     if (seen.has(slug)) continue;
     seen.add(slug);
+    const expected = crawlerPlaceMeta[slug] ? 1 : 0;
     for (const tab of PLACE_TABS) {
-      assert.equal(locCount(slug, tab), 1, `${slug}${tab}`);
+      assert.equal(locCount(slug, tab), expected, `${slug}${tab}`);
     }
   }
-  assert.ok(seen.has('chuncheon'));
-  assert.ok(seen.has('oulu'));
-  assert.ok(seen.has('jeju'));
-  assert.ok(seen.has('seogwipo'));
-  assert.ok(seen.has('gwangju-gyeonggi'));
+  assert.equal(Boolean(crawlerPlaceMeta.chuncheon), false);
+  assert.equal(Boolean(crawlerPlaceMeta.oulu), false);
+  assert.ok(crawlerPlaceMeta.jeju);
+  assert.ok(crawlerPlaceMeta.seogwipo);
+  assert.equal(Boolean(crawlerPlaceMeta['gwangju-gyeonggi']), false);
+  assert.equal(locCount('chuncheon'), 0);
+  assert.equal(locCount('oulu'), 0);
+  assert.equal(locCount('jeju'), 1);
+  assert.equal(locCount('seogwipo'), 1);
+  assert.equal(locCount('gwangju-gyeonggi'), 0);
 });
 
 test('sitemap-core omits legacy aliases and non-slug hub keys', () => {

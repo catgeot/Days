@@ -3,6 +3,7 @@
  * 네이버 서치어드바이저 제출용
  */
 
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -25,7 +26,112 @@ const URL_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PLACE_TAB_SEO_ROUTES = ['', '/gallery', '/planner', '/wiki'];
 
 const baseUrl = 'https://www.gateo.kr';
-const today = new Date().toISOString().split('T')[0];
+const repoRoot = path.join(__dirname, '..');
+const EXCLUDED_PLACE_URLS_PATH = path.join(
+  repoRoot,
+  'docs/seo/sitemap-excluded-place-urls-2026-12-26.txt',
+);
+
+function isoDay(raw) {
+  const day = String(raw || '').split('T')[0];
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
+}
+
+function latestEditorialLastmod() {
+  const rows = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'src/data/logbookEditorialPublished.json'), 'utf8'),
+  );
+  let latest = '';
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const day = isoDay(row?.updated_at || row?.published_at);
+    if (day && day > latest) latest = day;
+  }
+  return latest;
+}
+
+let gitHistoryAvailable = null;
+function canUseGitHistory() {
+  if (gitHistoryAvailable != null) return gitHistoryAvailable;
+  try {
+    const shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    }).trim();
+    gitHistoryAvailable = shallow === 'false';
+  } catch {
+    gitHistoryAvailable = false;
+  }
+  return gitHistoryAvailable;
+}
+
+function gitLastmod(relPath) {
+  if (!canUseGitHistory()) return '';
+  try {
+    return isoDay(
+      execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+      }).trim(),
+    );
+  } catch {
+    return '';
+  }
+}
+
+function loadCrawlerPlaceMetaSlugs() {
+  const src = fs.readFileSync(
+    path.join(repoRoot, 'src/edge/crawlerPlaceMeta.generated.js'),
+    'utf8',
+  );
+  const slugs = new Set();
+  for (const match of src.matchAll(/^  "([a-z0-9]+(?:-[a-z0-9]+)*)": \{/gm)) {
+    slugs.add(match[1]);
+  }
+  return slugs;
+}
+
+function readCommittedLastmods() {
+  const sitemapPath = path.join(repoRoot, 'public/sitemap-core.xml');
+  if (!fs.existsSync(sitemapPath)) return new Map();
+  const xml = fs.readFileSync(sitemapPath, 'utf8');
+  const map = new Map();
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = block[1].match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const lastmod = isoDay(block[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]);
+    if (loc && lastmod) map.set(loc, lastmod);
+  }
+  return map;
+}
+
+const committedLastmods = readCommittedLastmods();
+
+function lastmodForLoc(loc) {
+  const pagePath = pathFromLoc(loc);
+  if (!pagePath) return '';
+  let sourced = '';
+  if (pagePath === '/blog') {
+    sourced = latestEditorialLastmod() || gitLastmod('src/data/logbookEditorialPublished.json');
+  } else if (pagePath === '/blog/curation') {
+    sourced = gitLastmod('src/pages/DailyReport/Curation.jsx');
+  } else if (pagePath === '/blog/how-reviews-are-made') {
+    sourced = gitLastmod('src/pages/DailyReport/howReviewsAreMadeCopy.js');
+  } else if (pagePath === '/world-events') {
+    sourced = gitLastmod('src/edge/worldEventCrawlerSources.generated.js');
+  } else if (pagePath.startsWith('/place/')) {
+    sourced = gitLastmod('src/edge/crawlerPlaceMeta.generated.js');
+  } else {
+    sourced = gitLastmod('src/edge/crawlerHubMeta.generated.js');
+  }
+  return sourced || committedLastmods.get(loc) || '';
+}
+
+function maxLastmod(urls) {
+  let latest = '';
+  for (const url of urls) {
+    if (url.lastmod && url.lastmod > latest) latest = url.lastmod;
+  }
+  return latest;
+}
 
 /** src/i18n/seoUrls.js I18N_HUB_PATHS 와 동기 */
 const i18nHubPaths = [
@@ -113,9 +219,10 @@ function pushPlaceTabUrls(urls, slug, basePriority) {
     const isGallery = suffix === '/gallery';
     const isPlanner = suffix === '/planner';
     const isWiki = suffix === '/wiki';
+    const loc = `${baseUrl}/place/${slug}${suffix}`;
     urls.push({
-      loc: `${baseUrl}/place/${slug}${suffix}`,
-      lastmod: today,
+      loc,
+      lastmod: lastmodForLoc(loc),
       changefreq: 'weekly',
       priority: isGallery
         ? Math.max(basePriority - 0.05, 0.65).toFixed(2)
@@ -129,77 +236,59 @@ function pushPlaceTabUrls(urls, slug, basePriority) {
 }
 
 // Sitemap 생성
-function generateSitemap(hubSlugs = []) {
+function generateSitemap(hubSlugs = [], crawlerPlaceMetaSlugs = new Set()) {
   const urls = [];
+  const excludedPlaceUrls = [];
+
+  const pushHub = (loc, changefreq, priority) => {
+    urls.push({
+      loc,
+      lastmod: lastmodForLoc(loc),
+      changefreq,
+      priority,
+    });
+  };
 
   // 메인 페이지
-  urls.push({
-    loc: baseUrl,
-    lastmod: today,
-    changefreq: 'daily',
-    priority: '1.0'
-  });
+  pushHub(baseUrl, 'daily', '1.0');
 
   // 탐색 페이지
-  urls.push({
-    loc: `${baseUrl}/explore`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.9'
-  });
+  pushHub(`${baseUrl}/explore`, 'weekly', '0.9');
 
   koreaHubRoutes.forEach((route) => {
-    urls.push({
-      loc: `${baseUrl}${route.path}`,
-      lastmod: today,
-      changefreq: route.changefreq,
-      priority: route.priority,
-    });
+    pushHub(`${baseUrl}${route.path}`, route.changefreq, route.priority);
   });
 
   // 로그북 · AI 큐레이션 (실제 라우트 /blog — /logbook 레거시는 vercel redirect)
-  urls.push({
-    loc: `${baseUrl}/blog`,
-    lastmod: today,
-    changefreq: 'daily',
-    priority: '0.8',
-  });
-  urls.push({
-    loc: `${baseUrl}/blog/curation`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.85',
-  });
-  urls.push({
-    loc: `${baseUrl}/blog/how-reviews-are-made`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.6',
-  });
-
-  urls.push({
-    loc: `${baseUrl}/world-events`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.85',
-  });
+  pushHub(`${baseUrl}/blog`, 'daily', '0.8');
+  pushHub(`${baseUrl}/blog/curation`, 'weekly', '0.85');
+  pushHub(`${baseUrl}/blog/how-reviews-are-made`, 'weekly', '0.6');
+  pushHub(`${baseUrl}/world-events`, 'weekly', '0.85');
 
   // Editorial /blog/e/* → dynamic sitemap-blog.xml (Edge middleware + Supabase)
 
-  // 각 여행지 — 기본·갤러리·플래너·위키 (외부 검색 「지명+여행/갤러리/플래너/스케치」)
+  // 각 여행지 — 기본·갤러리·플래너·위키. 크롤러 메타가 있는 slug만 넣는다.
   const seenPlaceSlugs = new Set();
-  travelSpotsData.forEach((spot) => {
-    const slug = String(spot.slug || '').trim().toLowerCase();
+  const considerPlaceSlug = (slug, basePriority) => {
     if (!slug || seenPlaceSlugs.has(slug)) return;
     seenPlaceSlugs.add(slug);
-    const basePriority = spot.tier === 1 ? 0.9 : spot.tier === 2 ? 0.8 : 0.7;
+    if (!crawlerPlaceMetaSlugs.has(slug)) {
+      for (const suffix of PLACE_TAB_SEO_ROUTES) {
+        excludedPlaceUrls.push(`${baseUrl}/place/${slug}${suffix}`);
+      }
+      return;
+    }
     pushPlaceTabUrls(urls, slug, basePriority);
+  };
+
+  travelSpotsData.forEach((spot) => {
+    const slug = String(spot.slug || '').trim().toLowerCase();
+    const basePriority = spot.tier === 1 ? 0.9 : spot.tier === 2 ? 0.8 : 0.7;
+    considerPlaceSlug(slug, basePriority);
   });
 
   hubSlugs.forEach((slug) => {
-    if (!slug || seenPlaceSlugs.has(slug)) return;
-    seenPlaceSlugs.add(slug);
-    pushPlaceTabUrls(urls, slug, 0.7);
+    considerPlaceSlug(slug, 0.7);
   });
 
   // 카테고리별 탐색 페이지
@@ -209,9 +298,10 @@ function generateSitemap(hubSlugs = []) {
 
   continents.forEach(continent => {
     categories.forEach(category => {
+      const loc = `${baseUrl}/explore/${continent}/${category}`;
       urls.push({
-        loc: `${baseUrl}/explore/${continent}/${category}`,
-        lastmod: today,
+        loc,
+        lastmod: lastmodForLoc(loc),
         changefreq: 'weekly',
         priority: '0.7'
       });
@@ -229,16 +319,17 @@ ${urls.map(url => {
   const hubPath = pathFromLoc(url.loc);
   const hreflangBlock =
     hubPath && shouldIncludeHreflang(hubPath) ? `\n${buildHreflangXml(hubPath)}` : '';
+  const lastmodLine = url.lastmod ? `\n    <lastmod>${url.lastmod}</lastmod>` : '';
   return `  <url>
-    <loc>${url.loc}</loc>${hreflangBlock}
-    <lastmod>${url.lastmod}</lastmod>
+    <loc>${url.loc}</loc>${hreflangBlock}${lastmodLine}
     <changefreq>${url.changefreq}</changefreq>
     <priority>${url.priority}</priority>
   </url>`;
 }).join('\n')}
 </urlset>`;
 
-  return xml;
+  excludedPlaceUrls.sort();
+  return { xml, urls, excludedPlaceUrls };
 }
 
 function placeGalleryPath(slug) {
@@ -348,22 +439,19 @@ ${recentSpots
 }
 
 // 파일 저장
-function generateSitemapIndex(coreLastmod) {
-  const mod = coreLastmod || today;
+function sitemapIndexEntry(loc, lastmod) {
+  const lastmodLine = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
+  return `  <sitemap>
+    <loc>${loc}</loc>${lastmodLine}
+  </sitemap>`;
+}
+
+function generateSitemapIndex({ coreLastmod, blogLastmod } = {}) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${baseUrl}/sitemap-core.xml</loc>
-    <lastmod>${mod}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-blog.xml</loc>
-    <lastmod>${mod}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-festivals.xml</loc>
-    <lastmod>${mod}</lastmod>
-  </sitemap>
+${sitemapIndexEntry(`${baseUrl}/sitemap-core.xml`, coreLastmod)}
+${sitemapIndexEntry(`${baseUrl}/sitemap-blog.xml`, blogLastmod)}
+${sitemapIndexEntry(`${baseUrl}/sitemap-festivals.xml`, '')}
 </sitemapindex>`;
 }
 
@@ -381,20 +469,30 @@ async function main() {
     hubSlugs.push(slug);
   }
 
-  const sitemapCore = generateSitemap(hubSlugs);
-  const sitemapIndex = generateSitemapIndex(today);
+  const crawlerPlaceMetaSlugs = loadCrawlerPlaceMetaSlugs();
+  const sitemapCore = generateSitemap(hubSlugs, crawlerPlaceMetaSlugs);
+  const sitemapIndex = generateSitemapIndex({
+    coreLastmod: maxLastmod(sitemapCore.urls),
+    blogLastmod: latestEditorialLastmod(),
+  });
   const rssKo = generateRSS('ko', PLACE_SEO_EN_OVERRIDES);
   const rssEn = generateRSS('en', PLACE_SEO_EN_OVERRIDES);
 
-  fs.writeFileSync(path.join(__dirname, '../public/sitemap-core.xml'), sitemapCore, 'utf-8');
+  fs.mkdirSync(path.dirname(EXCLUDED_PLACE_URLS_PATH), { recursive: true });
+  fs.writeFileSync(
+    EXCLUDED_PLACE_URLS_PATH,
+    `${sitemapCore.excludedPlaceUrls.join('\n')}\n`,
+    'utf-8',
+  );
+  fs.writeFileSync(path.join(__dirname, '../public/sitemap-core.xml'), sitemapCore.xml, 'utf-8');
   fs.writeFileSync(path.join(__dirname, '../public/sitemap.xml'), sitemapIndex, 'utf-8');
   fs.writeFileSync(path.join(__dirname, '../public/rss.xml'), rssKo, 'utf-8');
   fs.writeFileSync(path.join(__dirname, '../public/rss-en.xml'), rssEn, 'utf-8');
 
-  const urlCount = (sitemapCore.match(/<url>/g) || []).length;
+  const urlCount = (sitemapCore.xml.match(/<url>/g) || []).length;
   console.log('✅ Sitemap 생성 완료: public/sitemap.xml (index) + sitemap-core.xml');
   console.log(
-    `   - core ${urlCount}개 URL (korea 허브 ${koreaHubRoutes.length}); blog → /sitemap-blog.xml (live); festivals → /sitemap-festivals.xml (live)`,
+    `   - core ${urlCount}개 URL (korea 허브 ${koreaHubRoutes.length}); excluded place ${sitemapCore.excludedPlaceUrls.length}; blog → /sitemap-blog.xml (live); festivals → /sitemap-festivals.xml (live)`,
   );
   console.log('✅ RSS 피드 생성 완료: public/rss.xml · public/rss-en.xml');
   console.log('   - 최근 50개 여행지 · gallery canonical 링크');

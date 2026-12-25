@@ -13,12 +13,21 @@ export function escapeSitemapXml(value) {
     .replace(/'/g, '&apos;');
 }
 
-function formatLastmod(raw, fallback) {
-  if (raw) {
-    const day = String(raw).split('T')[0];
-    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
-  }
-  return fallback;
+function formatLastmod(raw) {
+  if (!raw) return '';
+  const text = String(raw).trim();
+  const compact = /^(\d{4})(\d{2})(\d{2})/.exec(text);
+  if (compact) return `${compact[1]}-${compact[2]}-${compact[3]}`;
+  const day = text.split('T')[0];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  return '';
+}
+
+function lastmodFromFestivalItem(item, fallback) {
+  return (
+    formatLastmod(item?.modifiedtime || item?.modifiedTime || item?.modified_time) ||
+    formatLastmod(fallback)
+  );
 }
 
 function contentIdFromItem(item) {
@@ -36,7 +45,7 @@ function contentIdFromDetailKey(cacheKey) {
  * @param {{ fallbackLastmod?: string }} [options]
  */
 export function buildSitemapFestivalsXml(rows, options = {}) {
-  const fallback = options.fallbackLastmod || new Date().toISOString().split('T')[0];
+  const fallback = formatLastmod(options.fallbackLastmod);
   const seen = new Set();
   const urls = [];
 
@@ -47,11 +56,13 @@ export function buildSitemapFestivalsXml(rows, options = {}) {
         : String(row?.contentId || row?.contentid || '').trim();
     if (!isFestivalSeoContentId(contentId) || seen.has(contentId)) continue;
     seen.add(contentId);
-    const lastmod = formatLastmod(typeof row === 'object' ? row?.lastmod || row?.fetched_at : '', fallback);
+    const lastmod = formatLastmod(
+      typeof row === 'object' ? row?.lastmod || row?.modifiedtime || row?.fetched_at : '',
+    ) || fallback;
     const loc = escapeSitemapXml(festivalSeoPageUrl(contentId, 'ko'));
+    const lastmodLine = lastmod ? `\n    <lastmod>${escapeSitemapXml(lastmod)}</lastmod>` : '';
     urls.push(`  <url>
-    <loc>${loc}</loc>
-    <lastmod>${escapeSitemapXml(lastmod)}</lastmod>
+    <loc>${loc}</loc>${lastmodLine}
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`);
@@ -71,7 +82,7 @@ export function festivalSitemapRowsFromListPayload(payload, lastmod) {
     const contentId = contentIdFromItem(item);
     if (!contentId || seen.has(contentId)) continue;
     seen.add(contentId);
-    rows.push({ contentId, lastmod });
+    rows.push({ contentId, lastmod: lastmodFromFestivalItem(item, lastmod) });
   }
   return rows;
 }
