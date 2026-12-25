@@ -5,6 +5,8 @@ import {
   localizedSidoShort,
   localizedSubregionLabel,
 } from '../../../i18n/koreaRegionLabels.js';
+import { getLocalizedCountryName } from '../../../components/PlaceCard/common/locationDisplay.js';
+import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
 
 /** 시도 약칭 — hub alias·주소에 실제로 있는 값만 쓴다. */
 const SIDO_SHORT = new Set([
@@ -103,4 +105,35 @@ export function resolvePlaceHeaderLocality(location, locale = 'ko') {
   const placeName = clean(location.name || location.name_ko);
   if (placeName && placeName === ko) return '';
   return localizeLocality(ko, locale);
+}
+
+function isKoreaHeaderCountry(location, countryLabel) {
+  const country = clean(location?.country);
+  const countryEn = clean(location?.country_en);
+  if (country === '대한민국' || country === '한국') return true;
+  if (/^(south\s*korea|korea|republic of korea)$/i.test(countryEn)) return true;
+  return countryLabel === '대한민국' || /^south korea$/i.test(countryLabel);
+}
+
+/**
+ * 헤더 표시 전용. 숙소·투어·갤러리·소개 키는 resolvePlaceHeaderLocality를 쓰지 않는다.
+ * @param {object | null | undefined} location
+ * @param {string} [locale]
+ * @returns {string}
+ */
+export function resolvePlaceHeaderEyebrow(location, locale = 'ko') {
+  if (!location) return '';
+  const locality = resolvePlaceHeaderLocality(location, locale);
+  const rawCountry = getLocalizedCountryName(location, locale);
+  const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
+  if (isKoreaHeaderCountry(location, countryLabel)) {
+    if (locality && countryLabel) return `${countryLabel} · ${locality}`;
+    return locality || countryLabel;
+  }
+  const fromAddr = localityFromAddress(location.addr1, location.addr2);
+  if (fromAddr) {
+    const placeName = clean(location.name || location.name_ko);
+    if (!(placeName && placeName === fromAddr)) return localizeLocality(fromAddr, locale);
+  }
+  return countryLabel;
 }
