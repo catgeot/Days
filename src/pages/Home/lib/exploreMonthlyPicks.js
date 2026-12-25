@@ -1,8 +1,10 @@
-import { TRAVEL_SPOTS } from '../data/travelSpots';
 import { MONTHLY_PICKS } from '../data/spotTraits';
-import { EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS } from '../data/exploreMonthlyPickHeroUrls.js';
+import { resolveExploreMonthlyPickVerifiedHeroUrl } from '../data/exploreMonthlyPickHeroUrls.js';
 import { resolveListImageUrl } from '../../../utils/listImageUrl.js';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
+import { isPublishedPlaceSlug } from '../../../edge/publishedPlaceSlugs.js';
+import { getPlaceUrlParam } from './formatUrlName.js';
+import { resolvePlaceTargetFromSlug } from './placeRouteHydrate.js';
 
 /** 「11월의 여행지」 행 — 코드 기본 ON (VITE_GATEO_EXPLORE_V2·쿼리와 무관). */
 export function isExploreV2MonthlyRowVisible() {
@@ -134,17 +136,31 @@ export function monthlyPickHeadingMonthLabel(monthKey) {
 }
 
 /**
+ * Catalog · hub · settlement pins that the place route can open.
+ * Unpublished slugs stay out so a monthly card never lands on the edge 404.
+ * @param {string} slug
+ */
+export function resolveMonthlyPickSpot(slug) {
+  const raw = String(slug || '').trim().toLowerCase();
+  if (!raw || !isPublishedPlaceSlug(raw)) return null;
+  const target = resolvePlaceTargetFromSlug(raw);
+  if (!target || typeof target !== 'object') return null;
+  const canonical = String(getPlaceUrlParam(target) || target.slug || raw)
+    .trim()
+    .toLowerCase();
+  if (!canonical || !isPublishedPlaceSlug(canonical)) return null;
+  if (canonical === String(target.slug || '').trim().toLowerCase()) return target;
+  return { ...target, slug: canonical };
+}
+
+/**
  * @param {string} monthKey
- * @returns {{ entry: import('../data/spotTraits.js').MonthlyPickEntry, spot: typeof TRAVEL_SPOTS[number] }[]}
+ * @returns {{ entry: import('../data/spotTraits.js').MonthlyPickEntry, spot: object }[]}
  */
 export function buildVisibleMonthlyPickCards(monthKey) {
   if (!monthKey) return [];
   const entries = MONTHLY_PICKS[monthKey];
   if (!Array.isArray(entries)) return [];
-
-  const bySlug = new Map(
-    TRAVEL_SPOTS.map((spot) => [(spot.slug || '').toLowerCase(), spot]),
-  );
 
   const cards = [];
   for (const entry of entries) {
@@ -152,7 +168,7 @@ export function buildVisibleMonthlyPickCards(monthKey) {
       .map(normalizeMonthlyPickSource)
       .filter(Boolean);
     if (sources.length === 0) continue;
-    const spot = bySlug.get(String(entry.slug || '').toLowerCase());
+    const spot = resolveMonthlyPickSpot(entry.slug);
     if (!spot) continue;
     cards.push({
       entry: { ...entry, sources },
@@ -162,10 +178,10 @@ export function buildVisibleMonthlyPickCards(monthKey) {
   return cards;
 }
 
-export function resolveExploreMonthlyPickHeroUrl(spot) {
+export function resolveExploreMonthlyPickHeroUrl(spot, monthKey = '') {
   const slug = String(spot?.slug || '').toLowerCase();
   if (!slug) return '';
-  const raw = EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS[slug] || '';
+  const raw = resolveExploreMonthlyPickVerifiedHeroUrl(slug, monthKey);
   if (!raw) return '';
   return resolveListImageUrl(raw, { role: 'list', width: 640 });
 }
@@ -209,11 +225,11 @@ export function resolveMonthlyPickSummary(entry, language = 'ko') {
 /**
  * @param {ReturnType<typeof buildVisibleMonthlyPickCards>} cards
  */
-export function partitionExploreMonthlyPickCardsByHero(cards) {
+export function partitionExploreMonthlyPickCardsByHero(cards, monthKey = '') {
   const withHero = [];
   const excluded = [];
   for (const card of cards) {
-    const imageUrl = resolveExploreMonthlyPickHeroUrl(card.spot);
+    const imageUrl = resolveExploreMonthlyPickHeroUrl(card.spot, monthKey);
     if (imageUrl) withHero.push({ ...card, imageUrl });
     else {
       excluded.push({

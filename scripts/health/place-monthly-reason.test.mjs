@@ -122,7 +122,7 @@ test('the reason box follows only the monthly card query', () => {
   );
   assert.equal(
     resolvePlaceMonthlyPick({
-      slug: 'phu-quoc',
+      slug: 'tokyo',
       now: new Date('2027-01-15T03:00:00.000Z'),
       monthKey: '2027-01',
     }),

@@ -171,7 +171,7 @@ function everyTokenIn(tokens, field) {
 function cardToSuggestion(monthKey, { entry, spot }) {
   const headline = exploreV2MonthlyPickHeadline(monthKey);
   const reason = String(entry?.reason || '').trim();
-  const heroUrl = resolveExploreMonthlyPickHeroUrl(spot);
+  const heroUrl = resolveExploreMonthlyPickHeroUrl(spot, monthKey);
   return {
     id: `monthly-pick-${monthKey}-${String(entry?.slug || spot?.slug || '').toLowerCase()}`,
     kind: 'spot',
@@ -201,8 +201,6 @@ function cardToSuggestion(monthKey, { entry, spot }) {
 export function buildMonthlyPickSearchSuggestionsFromCards(query, cardsByMonth, opts = {}) {
   const parsed = parseExploreMonthlyPickSearchQuery(query);
   if (!parsed || !cardsByMonth) return [];
-  const maxItems = opts.maxItems ?? 12;
-
   const monthKeys = Object.keys(cardsByMonth)
     .filter((monthKey) => {
       const parsedKey = parseMonthKey(monthKey);
@@ -212,6 +210,12 @@ export function buildMonthlyPickSearchSuggestionsFromCards(query, cardsByMonth, 
       return true;
     })
     .sort((a, b) => b.localeCompare(a));
+
+  const monthPlaceCount = monthKeys.reduce((max, monthKey) => {
+    const count = Array.isArray(cardsByMonth[monthKey]) ? cardsByMonth[monthKey].length : 0;
+    return count > max ? count : max;
+  }, 0);
+  const maxItems = opts.maxItems ?? Math.max(12, monthPlaceCount);
 
   const out = [];
   for (const monthKey of monthKeys) {

@@ -8,11 +8,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 import { TRAVEL_SPOTS } from '../../src/pages/Home/data/travelSpots.js';
 import { MONTHLY_PICKS } from '../../src/pages/Home/data/spotTraits.js';
+import { isPublishedPlaceSlug } from '../../src/edge/publishedPlaceSlugs.js';
+import { getPlaceUrlParam } from '../../src/pages/Home/lib/formatUrlName.js';
+import { resolvePlaceTargetFromSlug } from '../../src/pages/Home/lib/placeRouteHydrate.js';
 import {
   isValidMonthlyPickSource,
   normalizeMonthlyPickSource,
   isExploreV2MonthlyRowVisible,
   buildVisibleMonthlyPickCards,
+  resolveMonthlyPickSpot,
   resolveExploreMonthlyPickHeroUrl,
   partitionExploreMonthlyPickCardsByHero,
   exploreV2MonthlyPickHeadline,
@@ -30,6 +34,8 @@ import {
   monthlyPickDisplayName,
   normalizeMonthlyPickKoPlaceName,
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
+import { resolveSearchResultSelect } from '../../src/pages/Home/lib/exploreRecentHistory.js';
+import { monthlyPickCountryLabel } from '../../src/pages/Home/lib/monthlyPickTerritoryAffiliation.js';
 import {
   GATEO_ENV_FLAG_NAMES,
   isGateoExploreV2Enabled,
@@ -37,6 +43,10 @@ import {
 import {
   EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
   EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
+  resolveExploreMonthlyPickHeroIntrinsicSize,
+  resolveExploreMonthlyPickHeroObjectPosition,
+  resolveExploreMonthlyPickPhotoCredit,
+  resolveExploreMonthlyPickVerifiedHeroUrl,
 } from '../../src/pages/Home/data/exploreMonthlyPickHeroUrls.js';
 import {
   EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS,
@@ -57,14 +67,14 @@ const DEC_EXPECTED_SLUGS = [
 ];
 const JAN_MONTH_KEY = '2027-01';
 const JAN_EXPECTED_SLUGS = [
+  'hwacheon',
+  'harbin',
+  'shirakawa',
+  'chiang-mai',
+  'phu-quoc',
+  'guam',
+  'sydney',
   'okinawa',
-  'kuala-lumpur',
-  'banff-national-park',
-  'zermatt',
-  'maldives',
-  'hawaii',
-  'bangkok',
-  'perth',
 ];
 
 /** @param {number} y @param {number} m @param {number} d @param {number} [h] @param {number} [min] @param {number} [sec] */
@@ -80,17 +90,81 @@ const EXPECTED_SLUGS = [
   'melbourne',
 ];
 
+function monthlyPickSlugs(monthKey) {
+  return (MONTHLY_PICKS[monthKey] || []).map((entry) => entry.slug);
+}
+
+function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
+  const entries = MONTHLY_PICKS[monthKey];
+  assert.ok(Array.isArray(entries), monthKey);
+  assert.ok(entries.length >= 6, `${monthKey} needs at least 6 picks`);
+  const slugs = entries.map((entry) => entry.slug);
+  assert.equal(new Set(slugs).size, slugs.length, `${monthKey} duplicate slugs`);
+
+  const cards = buildVisibleMonthlyPickCards(monthKey);
+  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards, monthKey);
+  assert.equal(cards.length, entries.length, `${monthKey} dropped cards`);
+  assert.deepEqual(
+    cards.map((card) => card.entry.slug),
+    slugs,
+    `${monthKey} card slug order`,
+  );
+  assert.deepEqual(excluded, [], `${monthKey} photo-excluded cards`);
+  assert.equal(withHero.length, entries.length, `${monthKey} visible cards`);
+  assert.deepEqual(
+    withHero.map((card) => card.entry.slug),
+    slugs,
+  );
+
+  for (const entry of entries) {
+    const resolved = resolvePlaceTargetFromSlug(entry.slug);
+    assert.ok(resolved, `resolvePlaceTargetFromSlug(${entry.slug})`);
+    assert.equal(isPublishedPlaceSlug(entry.slug), true, `unpublished ${entry.slug}`);
+
+    const card = cards.find((item) => item.entry.slug === entry.slug);
+    assert.ok(card, `missing card ${entry.slug}`);
+    const pin = card.spot;
+    assert.ok(String(pin?.name || '').trim(), `${entry.slug} name`);
+    assert.ok(String(pin?.country || '').trim(), `${entry.slug} country`);
+    assert.equal(Number.isFinite(Number(pin?.lat)), true, `${entry.slug} lat`);
+    assert.equal(Number.isFinite(Number(pin?.lng)), true, `${entry.slug} lng`);
+
+    const canonical = String(getPlaceUrlParam(pin) || pin?.slug || '')
+      .trim()
+      .toLowerCase();
+    assert.equal(canonical, String(entry.slug).toLowerCase(), `${entry.slug} canonical`);
+    assert.equal(`/place/${canonical}`, `/place/${entry.slug}`);
+    assert.equal(isPublishedPlaceSlug(canonical), true, `unpublished canonical ${canonical}`);
+    assert.ok(resolveMonthlyPickSpot(entry.slug), `monthly spot ${entry.slug}`);
+
+    const decision = resolveSearchResultSelect(pin);
+    assert.equal(decision?.type, 'place', `${entry.slug} click opens a place`);
+    assert.equal(
+      String(decision?.param || '').toLowerCase(),
+      String(entry.slug).toLowerCase(),
+      `${entry.slug} click param`,
+    );
+    assert.equal(`/place/${decision.param}`, `/place/${entry.slug}`);
+
+    assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1, `${entry.slug} sources`);
+    const url = resolveExploreMonthlyPickHeroUrl(pin, monthKey);
+    assert.ok(url, `no hero for ${entry.slug}`);
+    assert.match(url, /^https:\/\//);
+    const credit = resolveExploreMonthlyPickPhotoCredit(entry.slug, monthKey);
+    assert.ok(credit?.ko && credit?.en, `missing credit ${entry.slug}`);
+    assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
+  }
+}
+
 test('MONTHLY_PICKS 2026-11 has six slugs in TRAVEL_SPOTS with sources and checked', () => {
   const entries = MONTHLY_PICKS[MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 6);
+  assertMonthlyPickCardsOpenPublishedPlaces(MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, EXPECTED_SLUGS);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 40, `${entry.slug} summary too long`);
@@ -110,14 +184,12 @@ test('MONTHLY_PICKS 2026-11 has six slugs in TRAVEL_SPOTS with sources and check
 test('MONTHLY_PICKS 2026-12 has six slugs in TRAVEL_SPOTS with sources and checked', () => {
   const entries = MONTHLY_PICKS[DEC_MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 6);
+  assertMonthlyPickCardsOpenPublishedPlaces(DEC_MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, DEC_EXPECTED_SLUGS);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 40, `${entry.slug} summary too long: ${entry.reason}`);
@@ -146,18 +218,20 @@ test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {
   const entries = MONTHLY_PICKS[JAN_MONTH_KEY];
   assert.ok(Array.isArray(entries));
-  assert.equal(entries.length, 8);
+  assertMonthlyPickCardsOpenPublishedPlaces(JAN_MONTH_KEY);
 
-  const spotSlugs = new Set(TRAVEL_SPOTS.map((s) => String(s.slug || '').toLowerCase()));
   const slugs = entries.map((e) => e.slug);
   assert.deepEqual(slugs, JAN_EXPECTED_SLUGS);
   assert.equal(slugs.includes('angkor-wat'), false);
+  assert.equal(slugs.includes('shirakawa-go'), false);
 
-  const banff = TRAVEL_SPOTS.find((s) => s.slug === 'banff-national-park');
-  assert.equal(monthlyPickDisplayName(banff, 'banff-national-park'), '밴프 국립공원');
+  const harbin = entries.find((entry) => entry.slug === 'harbin');
+  assert.equal(harbin?.reason, '1월 빙설제·얼음 조각');
+  assert.equal(harbin?.reason_en, 'Ice fest early Jan');
+  assert.doesNotMatch(String(harbin?.reason || ''), /1\/\d|2027|개막/);
+  assert.doesNotMatch(String(harbin?.best || ''), /1\/\d|2027|개막|\d+일/);
 
   for (const entry of entries) {
-    assert.ok(spotSlugs.has(entry.slug), `missing TRAVEL_SPOTS slug ${entry.slug}`);
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
     assert.ok(entry.reason.length <= 16, `${entry.slug} summary too long: ${entry.reason}`);
@@ -180,26 +254,121 @@ test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () =>
 });
 
 test('2027-01 monthly picks resolve verified heroes', () => {
-  const cards = buildVisibleMonthlyPickCards(JAN_MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 8);
-  for (const slug of JAN_EXPECTED_SLUGS) {
-    const url = resolveExploreMonthlyPickHeroUrl({ slug });
+  assertMonthlyPickCardsOpenPublishedPlaces(JAN_MONTH_KEY);
+  const slugs = monthlyPickSlugs(JAN_MONTH_KEY);
+  assert.deepEqual(slugs, JAN_EXPECTED_SLUGS);
+  for (const slug of slugs) {
+    const url = resolveExploreMonthlyPickHeroUrl({ slug }, JAN_MONTH_KEY);
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
-    const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[slug];
+    const credit = resolveExploreMonthlyPickPhotoCredit(slug, JAN_MONTH_KEY);
     assert.ok(credit?.ko && credit?.en, `missing credit ${slug}`);
     assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
   }
 });
 
+test('2027-01 Chiang Mai uses a month photo; 2026-11 Chiang Mai keeps Yi Peng', () => {
+  const janUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, JAN_MONTH_KEY);
+  const novUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, MONTH_KEY);
+  const slugUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' });
+  assert.match(novUrl, /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(slugUrl, /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(janUrl, /Wat_Chedi_Luang/);
+  assert.doesNotMatch(janUrl, /Yi_Peng|lantern/i);
+  assert.notEqual(janUrl, novUrl);
+  assert.equal(
+    resolveExploreMonthlyPickVerifiedHeroUrl('chiang-mai', JAN_MONTH_KEY),
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
+  );
+  assert.equal(
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS['chiang-mai'],
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg/1280px-Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg',
+  );
+
+  const janCredit = resolveExploreMonthlyPickPhotoCredit('chiang-mai', JAN_MONTH_KEY);
+  const novCredit = resolveExploreMonthlyPickPhotoCredit('chiang-mai', MONTH_KEY);
+  assert.match(String(novCredit?.filePageUrl || ''), /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(String(janCredit?.filePageUrl || ''), /Wat_Chedi_Luang/);
+  assert.equal(janCredit?.ko, '저작 Vyacheslav Argenberg · CC BY 4.0');
+  assert.equal(novCredit?.ko, EXPLORE_MONTHLY_PICK_PHOTO_CREDIT['chiang-mai'].ko);
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('chiang-mai', JAN_MONTH_KEY), '50% 42%');
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('chiang-mai', MONTH_KEY), '50% 62%');
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('chiang-mai', JAN_MONTH_KEY), {
+    width: 1280,
+    height: 853,
+  });
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('chiang-mai', MONTH_KEY), {
+    width: 1280,
+    height: 854,
+  });
+
+  const janCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(JAN_MONTH_KEY),
+    JAN_MONTH_KEY,
+  ).withHero;
+  const novCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(MONTH_KEY),
+    MONTH_KEY,
+  ).withHero;
+  const janChiang = janCards.find((card) => card.entry.slug === 'chiang-mai');
+  const novChiang = novCards.find((card) => card.entry.slug === 'chiang-mai');
+  assert.match(String(janChiang?.imageUrl || ''), /Wat_Chedi_Luang/);
+  assert.match(String(novChiang?.imageUrl || ''), /Yi_Peng_lanterns_in_Chiang_Mai/);
+});
+
+test('2027-01 Sydney uses Jazz in the Domain; other months keep the default photo', () => {
+  const janUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' }, JAN_MONTH_KEY);
+  const decUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' }, DEC_MONTH_KEY);
+  const slugUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sydney' });
+  assert.match(janUrl, /Jazz_in_the_Domain/);
+  assert.doesNotMatch(janUrl, /fireworks_new_year_eve/);
+  assert.match(decUrl, /Sydney_habour_bridge/);
+  assert.match(slugUrl, /Sydney_habour_bridge/);
+  assert.notEqual(janUrl, decUrl);
+  assert.equal(
+    resolveExploreMonthlyPickVerifiedHeroUrl('sydney', JAN_MONTH_KEY),
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
+  );
+  assert.equal(
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS.sydney,
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg/1280px-Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg',
+  );
+
+  const janCredit = resolveExploreMonthlyPickPhotoCredit('sydney', JAN_MONTH_KEY);
+  const decCredit = resolveExploreMonthlyPickPhotoCredit('sydney', DEC_MONTH_KEY);
+  assert.match(String(janCredit?.filePageUrl || ''), /Jazz_in_the_Domain/);
+  assert.match(String(decCredit?.filePageUrl || ''), /Sydney_habour_bridge/);
+  assert.equal(janCredit?.ko, '저작 Alex from Australia · CC BY-SA 2.0');
+  assert.equal(janCredit?.en, 'By Alex from Australia · CC BY-SA 2.0');
+  assert.equal(decCredit?.ko, EXPLORE_MONTHLY_PICK_PHOTO_CREDIT.sydney.ko);
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('sydney', JAN_MONTH_KEY), '50% 42%');
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('sydney', DEC_MONTH_KEY), '50% 38%');
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('sydney', JAN_MONTH_KEY), {
+    width: 1280,
+    height: 960,
+  });
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('sydney', DEC_MONTH_KEY), {
+    width: 1280,
+    height: 960,
+  });
+
+  const janCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(JAN_MONTH_KEY),
+    JAN_MONTH_KEY,
+  ).withHero;
+  const decCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(DEC_MONTH_KEY),
+    DEC_MONTH_KEY,
+  ).withHero;
+  const janSydney = janCards.find((card) => card.entry.slug === 'sydney');
+  const decSydney = decCards.find((card) => card.entry.slug === 'sydney');
+  assert.match(String(janSydney?.imageUrl || ''), /Jazz_in_the_Domain/);
+  assert.match(String(decSydney?.imageUrl || ''), /Sydney_habour_bridge/);
+});
+
 test('2026-12 monthly picks resolve verified heroes (no CC BY-SA-only blockers)', () => {
-  const cards = buildVisibleMonthlyPickCards(DEC_MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 6);
-  for (const slug of DEC_EXPECTED_SLUGS) {
+  assertMonthlyPickCardsOpenPublishedPlaces(DEC_MONTH_KEY);
+  for (const slug of monthlyPickSlugs(DEC_MONTH_KEY)) {
     const url = resolveExploreMonthlyPickHeroUrl({ slug });
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
@@ -356,10 +525,10 @@ test('preview row appears when next month data exists (injected picks)', () => {
   const schedule = getExploreMonthlyPickSchedule(instantAtKst(2026, 11, 20), injected);
   assert.equal(schedule.currentPickKey, '2026-11');
   assert.equal(schedule.previewPickKey, '2026-12');
-  assert.equal(injected['2026-12'].length, 6);
+  assert.equal(injected['2026-12'].length, MONTHLY_PICKS[MONTH_KEY].length);
   const previewCards = buildVisibleMonthlyPickCards(MONTH_KEY);
-  const { withHero } = partitionExploreMonthlyPickCardsByHero(previewCards);
-  assert.equal(withHero.length, 6);
+  const { withHero } = partitionExploreMonthlyPickCardsByHero(previewCards, MONTH_KEY);
+  assert.equal(withHero.length, MONTHLY_PICKS[MONTH_KEY].length);
   assert.equal(resolveExploreV2MonthlyPickKey('2099-01', injected), null);
 });
 
@@ -371,12 +540,9 @@ test('November explore row matches fixed-key era when preview window closed', ()
 });
 
 test('2026-11 monthly picks resolve verified place gallery hero (no OG overrides)', () => {
-  const cards = buildVisibleMonthlyPickCards(MONTH_KEY);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
-  assert.deepEqual(excluded, []);
-  assert.equal(withHero.length, 6);
-  for (const slug of EXPECTED_SLUGS) {
-    const url = resolveExploreMonthlyPickHeroUrl({ slug });
+  assertMonthlyPickCardsOpenPublishedPlaces(MONTH_KEY);
+  for (const slug of monthlyPickSlugs(MONTH_KEY)) {
+    const url = resolveExploreMonthlyPickHeroUrl({ slug }, MONTH_KEY);
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
     assert.doesNotMatch(
@@ -385,6 +551,10 @@ test('2026-11 monthly picks resolve verified place gallery hero (no OG overrides
       `stale OG-like hero for ${slug}`,
     );
   }
+  assert.match(
+    resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, MONTH_KEY),
+    /Yi_Peng_lanterns_in_Chiang_Mai/,
+  );
 });
 
 test('monthly row renders mosaic B only (no layout query branch)', () => {
@@ -450,8 +620,68 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
   assert.match(item, /buildPlacePathWithAppLocale/);
   assert.match(item, /getPlaceUrlParam\(spot\) \|\| slug/);
   assert.match(item, /monthPickKey \? \{ monthly:/);
+  assert.match(item, /resolveExploreMonthlyPickPhotoCredit\(slug, monthPickKey\)/);
+  assert.match(item, /resolveExploreMonthlyPickHeroObjectPosition\(slug, monthPickKey\)/);
   assert.match(item, /<Link[\s\S]*to=\{placeHref\}/);
   assert.doesNotMatch(item, /<article[\s\S]*explore-v2-monthly-card/);
+});
+
+test('every visible monthly card click resolves to /place/{canonical slug}', () => {
+  for (const monthKey of Object.keys(MONTHLY_PICKS)) {
+    const cards = buildVisibleMonthlyPickCards(monthKey);
+    assert.ok(cards.length >= 6, `${monthKey} visible cards`);
+    for (const { entry, spot } of cards) {
+      const decision = resolveSearchResultSelect(spot);
+      assert.equal(decision?.type, 'place', `${monthKey} ${entry.slug} select`);
+      const hrefSlug = String(getPlaceUrlParam(spot) || entry.slug)
+        .trim()
+        .toLowerCase();
+      assert.equal(hrefSlug, String(entry.slug).toLowerCase(), `${monthKey} ${entry.slug} href`);
+      assert.equal(String(decision.param).toLowerCase(), hrefSlug);
+      assert.equal(`/place/${hrefSlug}`, `/place/${entry.slug}`);
+    }
+  }
+});
+
+test('monthly card country slot shows territory affiliation and keeps Hong Kong Macau', () => {
+  const guam = resolveMonthlyPickSpot('guam');
+  const singapore = resolvePlaceTargetFromSlug('singapore');
+  const hongKong = resolveMonthlyPickSpot('hong-kong');
+  const macau = resolvePlaceTargetFromSlug('macau');
+  const chiangMai = resolveMonthlyPickSpot('chiang-mai');
+  const saipan = resolvePlaceTargetFromSlug('saipan');
+  const tahiti = resolvePlaceTargetFromSlug('tahiti');
+
+  assert.equal(monthlyPickCountryLabel(guam, 'guam', 'ko'), '미국령');
+  assert.equal(monthlyPickCountryLabel(guam, 'guam', 'en'), 'U.S. territory');
+  assert.equal(String(guam?.country || ''), '괌');
+
+  assert.equal(monthlyPickCountryLabel(singapore, 'singapore', 'ko'), '');
+  assert.equal(monthlyPickCountryLabel(singapore, 'singapore', 'en'), '');
+  assert.equal(monthlyPickDisplayName(singapore, 'singapore', 'ko'), '싱가포르');
+
+  assert.equal(monthlyPickCountryLabel(hongKong, 'hong-kong', 'ko'), '중국');
+  assert.equal(monthlyPickCountryLabel(hongKong, 'hong-kong', 'en'), 'China');
+  assert.equal(monthlyPickCountryLabel(macau, 'macau', 'ko'), '중국');
+  assert.equal(monthlyPickCountryLabel(macau, 'macau', 'en'), 'China');
+
+  assert.equal(monthlyPickCountryLabel(chiangMai, 'chiang-mai', 'ko'), '태국');
+  assert.equal(monthlyPickCountryLabel(chiangMai, 'chiang-mai', 'en'), 'Thailand');
+
+  assert.equal(monthlyPickCountryLabel(saipan, 'saipan', 'ko'), '미국령');
+  assert.equal(monthlyPickCountryLabel(tahiti, 'tahiti', 'ko'), '프랑스령');
+});
+
+test('monthly pick cards open from a phone tap even when pointer click is ignored', () => {
+  const item = readFileSync(
+    join(root, 'src/pages/Home/components/SearchDiscovery/ExploreMonthlyPickItem.jsx'),
+    'utf8',
+  );
+  assert.match(item, /releaseAnywhere:\s*true/);
+  assert.match(item, /timeThreshold:\s*Number\.POSITIVE_INFINITY/);
+  assert.match(item, /selectSpot\(spot\)/);
+  assert.doesNotMatch(item, /onPointerLeave=\{handleCancel\}/);
+  assert.doesNotMatch(item, /timeThreshold:\s*500/);
 });
 
 test('explore scroll area reserves bottom space above trust bar and scroll-top button', () => {

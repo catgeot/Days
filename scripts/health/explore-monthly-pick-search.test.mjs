@@ -8,8 +8,15 @@ const {
   buildMonthlyPickSearchSuggestionsFromCards,
   parseExploreMonthlyPickSearchQuery,
 } = await import('../../src/pages/Home/lib/exploreMonthlyPickSearchSuggestions.js');
+const { MONTHLY_PICKS } = await import('../../src/pages/Home/data/spotTraits.js');
+const {
+  buildVisibleMonthlyPickCards,
+  partitionExploreMonthlyPickCardsByHero,
+} = await import('../../src/pages/Home/lib/exploreMonthlyPicks.js');
 
-const NOVEMBER_SLUGS = ['kyoto', 'chiang-mai', 'phu-quoc', 'jeju', 'dubai', 'melbourne'];
+const NOVEMBER_SLUGS = partitionExploreMonthlyPickCardsByHero(
+  buildVisibleMonthlyPickCards('2026-11'),
+).withHero.map((card) => card.entry.slug);
 
 function monthlyRows(items) {
   return (items || []).filter((item) => item.source === 'monthly-pick');
@@ -18,6 +25,12 @@ function monthlyRows(items) {
 test('«11월 여행» returns every MONTHLY_PICKS spot without separate search registration', () => {
   const items = buildLocalSearchSuggestions('11월 여행');
   const picks = monthlyRows(items);
+  assert.deepEqual(
+    MONTHLY_PICKS['2026-11'].map((entry) => entry.slug),
+    NOVEMBER_SLUGS,
+  );
+  assert.ok(NOVEMBER_SLUGS.length >= 6);
+  assert.equal(new Set(NOVEMBER_SLUGS).size, NOVEMBER_SLUGS.length);
   assert.deepEqual(
     picks.map((item) => item.slug),
     NOVEMBER_SLUGS,
@@ -39,7 +52,10 @@ test('monthly pick search aliases: headline, year, and English month', () => {
 
 test('«11월 해외여행» excludes the domestic pick', () => {
   const slugs = monthlyRows(buildLocalSearchSuggestions('11월 해외여행')).map((item) => item.slug);
-  assert.deepEqual(slugs, ['kyoto', 'chiang-mai', 'phu-quoc', 'dubai', 'melbourne']);
+  assert.deepEqual(
+    slugs,
+    NOVEMBER_SLUGS.filter((slug) => slug !== 'jeju'),
+  );
 });
 
 test('reason keywords are searchable without a month («단풍 여행», «멜버른 여행»)', () => {

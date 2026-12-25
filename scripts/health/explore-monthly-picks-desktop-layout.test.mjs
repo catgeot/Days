@@ -8,17 +8,17 @@ import {
   resolveExploreMonthlyPickLayoutBGridClass,
   resolveExploreMonthlyPickLayoutBVariant,
 } from '../../src/pages/Home/components/SearchDiscovery/exploreMonthlyGridLayout.js';
+import { MONTHLY_PICKS } from '../../src/pages/Home/data/spotTraits.js';
+import {
+  buildVisibleMonthlyPickCards,
+  partitionExploreMonthlyPickCardsByHero,
+} from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
-const EXPECTED_ORDER = [
-  'kyoto',
-  'chiang-mai',
-  'phu-quoc',
-  'jeju',
-  'dubai',
-  'melbourne',
-];
+const EXPECTED_ORDER = partitionExploreMonthlyPickCardsByHero(
+  buildVisibleMonthlyPickCards('2026-11'),
+).withHero.map((card) => card.entry.slug);
 
 test('(a) md+ uniform grid: 2 columns, 3 from lg, no wide/tall mosaic', () => {
   const layout = readFileSync(
@@ -115,5 +115,10 @@ test('(g) uniform desktop grid keeps source order and has no jeju column excepti
   );
   assert.match(layout, /pickIndex=\{index\}/);
   assert.doesNotMatch(layout, /slug === 'jeju'|colClass/);
-  assert.deepEqual(EXPECTED_ORDER.slice(0, 6), EXPECTED_ORDER);
+  assert.deepEqual(
+    EXPECTED_ORDER,
+    MONTHLY_PICKS['2026-11'].map((entry) => entry.slug),
+  );
+  assert.ok(EXPECTED_ORDER.length >= 6);
+  assert.equal(new Set(EXPECTED_ORDER).size, EXPECTED_ORDER.length);
 });

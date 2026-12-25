@@ -149,15 +149,17 @@ const PlannerTab = ({
         getLocalizedPlaceName(canonicalLocation, locale) ||
         canonicalLocation?.name ||
         '';
-    const loadingMessagesNew = t('place.planner.loading.new', { returnObjects: true });
-    const loadingMessagesUpdate = t('place.planner.loading.update', { returnObjects: true });
-    const currentMessages = isUpdatingExisting
-        ? (Array.isArray(loadingMessagesUpdate) && loadingMessagesUpdate.length > 0
-            ? loadingMessagesUpdate
-            : LOADING_MESSAGES_UPDATE)
-        : (Array.isArray(loadingMessagesNew) && loadingMessagesNew.length > 0
-            ? loadingMessagesNew
-            : LOADING_MESSAGES_NEW);
+    const currentMessages = useMemo(() => {
+        const loadingMessagesNew = t('place.planner.loading.new', { returnObjects: true });
+        const loadingMessagesUpdate = t('place.planner.loading.update', { returnObjects: true });
+        return isUpdatingExisting
+            ? (Array.isArray(loadingMessagesUpdate) && loadingMessagesUpdate.length > 0
+                ? loadingMessagesUpdate
+                : LOADING_MESSAGES_UPDATE)
+            : (Array.isArray(loadingMessagesNew) && loadingMessagesNew.length > 0
+                ? loadingMessagesNew
+                : LOADING_MESSAGES_NEW);
+    }, [t, locale, isUpdatingExisting]);
 
     const isFetchingStoredToolkit = isPlannerLoading && !isRemoteUpdating;
     const isGeneratingToolkit = isRemoteUpdating;
@@ -165,13 +167,14 @@ const PlannerTab = ({
 
     // 로딩 메시지 순차적 변경 (주기 4초로 변경) — AI 생성·갱신 중에만
     useEffect(() => {
-        let interval;
-        if (isGeneratingToolkit) {
-            setLoadingStep(0);
-            interval = setInterval(() => {
-                setLoadingStep((prev) => (prev < currentMessages.length - 1 ? prev + 1 : prev));
-            }, 4000); // 4초마다 다음 메시지로
-        }
+        if (isGeneratingToolkit) setLoadingStep(0);
+    }, [isGeneratingToolkit]);
+
+    useEffect(() => {
+        if (!isGeneratingToolkit) return undefined;
+        const interval = setInterval(() => {
+            setLoadingStep((prev) => (prev < currentMessages.length - 1 ? prev + 1 : prev));
+        }, 4000); // 4초마다 다음 메시지로
         return () => clearInterval(interval);
     }, [isGeneratingToolkit, currentMessages]);
 

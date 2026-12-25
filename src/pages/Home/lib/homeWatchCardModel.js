@@ -515,7 +515,10 @@ export function buildHomeWatchMonthlyDestinations(now = new Date(), rows = [], m
   const resolvedKey = monthKey
     ? resolveExploreV2MonthlyPickKey(monthKey)
     : resolveExploreV2MonthlyPickKey(resolveExploreCurrentMonthPickKey(now));
-  const cards = partitionExploreMonthlyPickCardsByHero(buildVisibleMonthlyPickCards(resolvedKey)).withHero;
+  const cards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(resolvedKey),
+    resolvedKey,
+  ).withHero;
   return cards.map(({ entry, spot, imageUrl }) => {
     const slug = String(spot?.slug || entry?.slug || '').trim();
     const name = monthlyPickDisplayName(spot, slug, language);
