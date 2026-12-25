@@ -175,7 +175,7 @@ function HubTitleRow({
   const makingLink = (
     <Link
       to={howReviewsAreMadeHref(location.search, i18n.language)}
-      className="order-last basis-full pl-6 text-[11px] font-medium text-indigo-600 underline underline-offset-2 sm:order-none sm:basis-auto sm:pl-0"
+      className="pointer-events-auto relative z-20 order-last basis-full pl-6 text-[11px] font-medium text-indigo-600 underline underline-offset-2 sm:order-none sm:basis-auto sm:pl-0"
       data-testid="logbook-official-review-hub-how-reviews-are-made-link"
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
@@ -243,30 +243,34 @@ function HubTitleRow({
 
   return (
     <div
-      className={`${rowClass} transition-colors hover:bg-gray-50`}
+      className={`relative ${headerRound} transition-colors hover:bg-gray-50`}
       data-testid="logbook-official-review-hub-title-row"
+      onClick={(event) => {
+        if (event.target.closest('[data-testid="logbook-official-review-hub-how-reviews-are-made-link"]')) {
+          return;
+        }
+        onToggle();
+      }}
     >
+      {/* Overlay keeps the padded row clickable; the making-process link stays a sibling, not a nested control. */}
       <button
         type="button"
-        className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
         aria-expanded={expanded}
         aria-controls={panelId}
+        aria-label={title}
         data-testid="logbook-official-review-hub-toggle"
-        onClick={onToggle}
-      >
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+      />
+      <div className={`${rowClass} pointer-events-none relative z-10`}>
         {titleBlock}
-      </button>
-      {makingLink}
-      {filterSummaryNode}
-      <button
-        type="button"
-        className="flex shrink-0 items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-        aria-expanded={expanded}
-        aria-controls={panelId}
-        onClick={onToggle}
-      >
+        {makingLink}
+        {filterSummaryNode}
         {metaBlock}
-      </button>
+      </div>
     </div>
   );
 }

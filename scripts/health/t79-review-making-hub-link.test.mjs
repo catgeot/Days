@@ -87,7 +87,14 @@ async function settle() {
   }
 }
 
-async function renderHub() {
+async function renderHub(entry = HUB_ENTRY) {
+  if (root) {
+    await act(async () => {
+      root.unmount();
+    });
+    root = null;
+  }
+  container?.remove();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -95,7 +102,7 @@ async function renderHub() {
     root.render(
       React.createElement(
         MemoryRouter,
-        { initialEntries: [HUB_ENTRY] },
+        { initialEntries: [entry] },
         React.createElement(
           React.Fragment,
           null,
@@ -167,4 +174,39 @@ test('T-79 hub making-process link points to the new page and does not toggle fi
   await activate(linkOpen);
   const toggleStill = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
   assert.equal(toggleStill.getAttribute('aria-expanded'), 'true');
+});
+
+test('T-79 hub filter summary click toggles and making-process link click does not', async () => {
+  const filteredEntry = `${HUB_ENTRY}&reviewer=${encodeURIComponent('느린산책')}`;
+  await renderHub(filteredEntry);
+  const toggle = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
+  const summary = document.querySelector('[data-testid="logbook-official-review-hub-filter-summary"]');
+  const link = document.querySelector(
+    '[data-testid="logbook-official-review-hub-how-reviews-are-made-link"]',
+  );
+  assert.ok(toggle);
+  assert.ok(summary);
+  assert.ok(link);
+  assert.equal(toggle.contains(link), false);
+  assert.equal(toggle.contains(summary), false);
+  const expandedBefore = toggle.getAttribute('aria-expanded');
+  assert.ok(expandedBefore === 'true' || expandedBefore === 'false');
+
+  await activate(summary);
+  const toggleAfterSummary = document.querySelector(
+    '[data-testid="logbook-official-review-hub-toggle"]',
+  );
+  assert.equal(
+    toggleAfterSummary.getAttribute('aria-expanded'),
+    expandedBefore === 'true' ? 'false' : 'true',
+  );
+
+  const expandedAfterSummary = toggleAfterSummary.getAttribute('aria-expanded');
+  await activate(link);
+  const toggleAfterLink = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
+  assert.equal(toggleAfterLink.getAttribute('aria-expanded'), expandedAfterSummary);
+  assert.equal(
+    document.querySelector('[data-testid="where"]').textContent,
+    '/blog/how-reviews-are-made',
+  );
 });

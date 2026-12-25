@@ -44,6 +44,50 @@ test('T-79 confirmed Korean copy matches the four locked sentences', () => {
   assert.equal(ko.place.reviews.howReviewsAreMadeLink, REVIEW_END_MAKING_LINK_KO);
 });
 
+const PUBLIC_CITATION_MARKERS = [
+  '대표님',
+  '12/18',
+  '12/24',
+  '14:59',
+  '15:52',
+  '18:58',
+  '17:42',
+  '19:03',
+  '19:25',
+  '2026-12-18',
+  '2026-12-24',
+];
+
+function publicHowReviewsCopyText() {
+  return [
+    flattenHowReviewsAreMadeCopy(howReviewsAreMadeCopy('ko')),
+    flattenHowReviewsAreMadeCopy(howReviewsAreMadeCopy('en')),
+    ko.place.reviews.editorialDisclosure,
+    ko.place.reviews.howReviewsAreMadeLink,
+    ko.logbook.officialReviewHub.howReviewsAreMadeLink,
+    en.place.reviews.editorialDisclosure,
+    en.place.reviews.howReviewsAreMadeLink,
+    en.logbook.officialReviewHub.howReviewsAreMadeLink,
+  ].join('\n');
+}
+
+test('T-79 public copy has zero 대표님 and date-time citations', () => {
+  const text = publicHowReviewsCopyText();
+  for (const marker of PUBLIC_CITATION_MARKERS) {
+    assert.equal(text.includes(marker), false, marker);
+  }
+  const koCopy = howReviewsAreMadeCopy('ko');
+  for (const item of [...koCopy.caseDong, ...koCopy.caseGong]) {
+    if (!item.feedback) continue;
+    assert.match(item.feedback, /^편집팀 피드백 — /);
+  }
+  const enCopy = howReviewsAreMadeCopy('en');
+  for (const item of [...enCopy.caseDong, ...enCopy.caseGong]) {
+    if (!item.feedback) continue;
+    assert.match(item.feedback, /^Editorial team feedback — /);
+  }
+});
+
 test('T-79 public copy has zero forbidden titles', () => {
   const koText = [
     flattenHowReviewsAreMadeCopy(howReviewsAreMadeCopy('ko')),
@@ -189,6 +233,10 @@ test('T-79 page renders Korean sections and confirmed closing', async () => {
   for (const word of FORBIDDEN_PUBLIC_KO) {
     assert.equal(page.textContent.includes(word), false, word);
   }
+  for (const marker of PUBLIC_CITATION_MARKERS) {
+    assert.equal(page.textContent.includes(marker), false, marker);
+  }
+  assert.match(page.textContent, /편집팀 피드백 — /);
 });
 
 test('T-79 page renders English title and closing without forbidden words', async () => {
@@ -212,4 +260,8 @@ test('T-79 page renders English title and closing without forbidden words', asyn
   for (const word of FORBIDDEN_PUBLIC_EN) {
     assert.equal(page.textContent.toLowerCase().includes(word.toLowerCase()), false, word);
   }
+  for (const marker of PUBLIC_CITATION_MARKERS) {
+    assert.equal(page.textContent.includes(marker), false, marker);
+  }
+  assert.match(page.textContent, /Editorial team feedback — /);
 });

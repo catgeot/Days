@@ -111,11 +111,11 @@ const HOW_REVIEWS_ARE_MADE_KO = {
   principles: [
     {
       name: '안내문처럼 쓰지 않기',
-      text: '운영시간·요금·가는 길을 늘어놓기보다, 그곳의 지금 풍경과 정서를 전해요. (공주 공산성, 2026-12-18)',
+      text: '운영시간·요금·가는 길을 늘어놓기보다, 그곳의 지금 풍경과 정서를 전해요. (공주 공산성)',
     },
     {
       name: '감성과 이야기의 균형',
-      text: '풍경의 느낌만으로도, 역사 설명만으로도 글이 좁아져요. 둘을 함께 담아요. (구리 동구릉, 2026-12-24)',
+      text: '풍경의 느낌만으로도, 역사 설명만으로도 글이 좁아져요. 둘을 함께 담아요. (구리 동구릉)',
     },
     {
       name: '시간과 공간의 흐름',
@@ -139,13 +139,13 @@ const HOW_REVIEWS_ARE_MADE_KO = {
         '8호선 동구릉역 3번 출구에서 걸어서 10분이에요.',
       ],
       change: '관람 시간·해설 시각·가는 길이 본문의 큰 부분을 차지했어요.',
-      feedback: '대표님 12/18 방향: 안내문처럼 쓰지 않기',
+      feedback: '편집팀 피드백 — 안내문처럼 쓰지 않도록 방향을 잡았어요',
     },
     {
       step: '2 감성만 남은 글 (v1)',
       quotes: ['소나무 그늘이 먼저 내려앉고, 붉은 홍살문 너머로 잔디 능선이 천천히 열려요.'],
       change: '안내문은 걷혔지만 풍경 묘사만 남아 이야기가 좁아졌어요.',
-      feedback: '대표님 12/24 14:59 «감성의 시각과 이야기 거리가 함께 들어 가야 할것 같아요»',
+      feedback: '편집팀 피드백 — 감성의 시선과 이야기 거리를 함께 담도록 했어요',
     },
     {
       step: '3 역사·이야기 더하기 (v2)',
@@ -154,7 +154,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       ],
       change: '건원릉 억새의 사연이 들어왔어요. 다만 첫 문장 틀은 v1과 거의 같았어요.',
       feedback:
-        '대표님 12/24 15:52 «넓은 시선에서 걸음으로 이동에서 시선으로 옮겨가는 시간의 흐름과 공간의 이동이 있어야», «같은 에이전트로 계속 수정을 하면 기본 틀을 바꾸기 힘든 점»',
+        '편집팀 피드백 — 넓은 시선에서 걸음으로 이어지는 흐름을 넣고, 새 작성자로 틀을 바꾸도록 했어요',
     },
     {
       step: '4 새 작성자로 다시, 흐름과 이야기 (v3)',
@@ -164,7 +164,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       ],
       change:
         '넓은 시선 → 걸음 → 머무는 장면의 흐름과 짧은 팁이 생겼어요. 그러나 첫 문장의 «구리 동쪽»은 이름의 유래와 맞지 않았어요.',
-      feedback: '12/24 18:58 대표님 확정 «동구릉(«도성 동쪽» 유래 수정·숲 감각 보강)»',
+      feedback: '편집팀 피드백 — 안내문을 덜고 동구릉의 유래와 숲의 감각을 살렸어요',
     },
     {
       step: '5 유래를 바로잡고 숲의 감각 보강 (v4, 현재 라이브)',
@@ -184,15 +184,13 @@ const HOW_REVIEWS_ARE_MADE_KO = {
         '용산에서 KTX로 공주역에 내려 시내버스로 시내와 성곽 쪽을 오가요.',
       ],
       change: '운영시간·요금·가는 길이 들어가 안내문처럼 읽혔어요.',
-      feedback:
-        '대표님 12/18 17:42 «동절기 하절기 이런 단어가 있는것 보니 안내문 처럼 쓰이지 않았나 싶고»',
+      feedback: '편집팀 피드백 — 안내문처럼 읽히던 운영 표현을 걷어 내도록 했어요',
     },
     {
       step: '2 수정 초안',
       quotes: ['시장 쪽에서 성으로 올라가면 입구에 금서루가 서 있고 …'],
       change: '안내문과 가는 길이 빠지고 시장과 성벽의 장면이 들어왔어요.',
-      feedback:
-        '대표님 12/18 19:03 «성아래 시장의 서민들의 삶은 어떨지 느낌이 살짝 있으면 어떨까» (대표님: 규칙 아님)',
+      feedback: '편집팀 피드백 — 성 아래 시장에서 살아가는 사람들의 느낌을 조금 더하도록 했어요',
     },
     {
       step: '3 게시본',
@@ -200,8 +198,8 @@ const HOW_REVIEWS_ARE_MADE_KO = {
         '노릇하게 구운 호떡과 모듬전 곁으로는 고소한 냄새가 은근히 번져요.',
         '공산성이 따로 떨어진 유적이라기보다 주민들의 일상 곁에 오래 머물러 온 언덕처럼 다가와요.',
       ],
-      change:
-        '시장 냄새와 주민의 일상이 더해졌어요. 대표님 19:25 «군밤냄새와 시장의 서성거림이 느껴 졌어요».',
+      change: '시장 냄새와 주민의 일상이 더해졌어요.',
+      feedback: '편집팀 피드백 — 군밤 냄새와 시장의 서성거림이 느껴지도록 살렸어요',
     },
   ],
   caseGongClose: '이 글을 두고 나눈 대화가 리뷰 작성 기준을 다시 정리하는 출발점이 되었어요.',
@@ -266,11 +264,11 @@ const HOW_REVIEWS_ARE_MADE_EN = {
   principles: [
     {
       name: 'Do not write like a visitor notice',
-      text: 'Rather than listing hours, fees, and how to get there, the piece tells the place’s present scenery and mood. (Gongju Gongsanseong, 2026-12-18)',
+      text: 'Rather than listing hours, fees, and how to get there, the piece tells the place’s present scenery and mood. (Gongju Gongsanseong)',
     },
     {
       name: 'Balance feeling and story',
-      text: 'A piece grows narrow if it holds only the feel of a landscape, or only a history lesson. Both belong together. (Guri Donggureung, 2026-12-24)',
+      text: 'A piece grows narrow if it holds only the feel of a landscape, or only a history lesson. Both belong together. (Guri Donggureung)',
     },
     {
       name: 'Flow of time and space',
@@ -294,7 +292,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'It is a 10-minute walk from Exit 3 of Donggureung Station on Line 8.',
       ],
       change: 'Visiting hours, commentary times, and directions took up a large part of the body.',
-      feedback: 'Direction on 12/18: do not write like a visitor notice',
+      feedback: 'Editorial team feedback — set the direction not to write like a visitor notice',
     },
     {
       step: '2 A draft left with feeling only (v1)',
@@ -303,7 +301,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       ],
       change: 'The notice language was gone, but only landscape description remained, so the story grew narrow.',
       feedback:
-        'On 12/24 at 14:59: “The eye of feeling and something to tell as a story should go in together.”',
+        'Editorial team feedback — asked for the eye of feeling and a story to go in together',
     },
     {
       step: '3 Adding history and story (v2)',
@@ -312,7 +310,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       ],
       change: 'The story of silver grass at Geonwolleung came in. The first-sentence frame was still almost the same as v1.',
       feedback:
-        'On 12/24 at 15:52: “There should be a flow of time and a movement of space, from a wide view to walking, from moving to looking,” and “If the same agent keeps revising, it is hard to change the basic frame.”',
+        'Editorial team feedback — asked for a flow from a wide view into walking, and for a new writer so the frame could change',
     },
     {
       step: '4 A new writer again, with flow and story (v3)',
@@ -323,7 +321,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       change:
         'A flow from a wide view to footsteps to a lingering scene, plus a short tip, appeared. But “east of Guri” in the first sentence did not match the origin of the name.',
       feedback:
-        'Confirmed on 12/24 at 18:58: Donggureung (correct the “east of the capital” origin, and strengthen the sense of the forest)',
+        'Editorial team feedback — trimmed the notice language and kept Donggureung’s origin and the sense of the forest',
     },
     {
       step: '5 Correcting the origin and the sense of the forest (v4, current live text)',
@@ -344,14 +342,14 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       ],
       change: 'Hours, fees, and directions made it read like a visitor notice.',
       feedback:
-        'On 12/18 at 17:42: “Seeing words like winter season and summer season, I wonder if it was written like a visitor notice.”',
+        'Editorial team feedback — asked to drop operating-notice wording that read like a visitor guide',
     },
     {
       step: '2 Revised draft',
       quotes: ['If you climb toward the fortress from the market side, Geumseoru stands at the entrance …'],
       change: 'The notice language and directions dropped out, and scenes of the market and fortress wall came in.',
       feedback:
-        'On 12/18 at 19:03: “I wonder if there could be a slight feeling of how ordinary people live in the market below the fortress.” (Noted as not a rule.)',
+        'Editorial team feedback — asked for a slight sense of how people live in the market below the fortress',
     },
     {
       step: '3 Published text',
@@ -359,8 +357,9 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Beside golden-brown hotteok and assorted jeon, a savory smell quietly spreads.',
         'Gongsanseong comes across less as a ruin set apart, and more as a hill that has long stayed beside residents’ daily life.',
       ],
-      change:
-        'The smell of the market and residents’ daily life were added. On 19:25: “I could feel the smell of roasted chestnuts and people lingering in the market.”',
+      change: 'The smell of the market and residents’ daily life were added.',
+      feedback:
+        'Editorial team feedback — kept the smell of roasted chestnuts and people lingering in the market',
     },
   ],
   caseGongClose:
