@@ -639,8 +639,15 @@ test.describe('Explore monthly picks @flagOn', () => {
   });
 });
 
-test.describe('January 2027 monthly place pages', () => {
+test.describe('January 2027 monthly place pages @flagOff', () => {
   test.use({ ignoreHTTPSErrors: true });
+
+  test.beforeEach(async () => {
+    test.skip(
+      process.env.VITE_GATEO_EXPLORE_V2 === '1',
+      'default-path tests require env flag off in webServer',
+    );
+  });
 
   test('each January slug opens a place page with stay booking', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

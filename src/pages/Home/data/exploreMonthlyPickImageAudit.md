@@ -48,7 +48,7 @@ Commons 작가·라이선스·원문 설명은 2026-11-07 `commons.wikimedia.org
 | shirakawa | Raita Futo (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Shirakawa_Village_observation_point_(51815451116).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Shirakawa_Village_observation_point_%2851815451116%29.jpg/1280px-Shirakawa_Village_observation_point_%2851815451116%29.jpg | 5850×3900 | 1280×853 | 荻町城跡 展望台(파일 설명) · 월별 slug는 정식 주소 `shirakawa` |
 | guam | David Burdick/NOAA | Public domain | https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg | 2592×1944 | 1280×960 | 괌의 하얀 모래 해변(파일 설명, 특정 해변명 없음) |
 
-`HERO_OBJECT_POSITION`은 초안 기본값(hwacheon 50% 50%, harbin 50% 45%, shirakawa 50% 55%, guam 50% 50%)을 넣었다.
+`HERO_OBJECT_POSITION`은 초안 기본값(hwacheon 50% 50%, harbin 50% 45%, shirakawa 50% 55%, guam 50% 50%)을 넣었다. 2026-12-25 로컬 빌드 카드 캡처(390·1280)에서 화천 축제 인파, 하얼빈 얼음 무대, 시라카와고 합장촌, 괌 해변이 잘리지 않아 이 값을 유지한다.
 
 ## 래스터 확대
 

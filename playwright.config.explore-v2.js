@@ -13,7 +13,7 @@ export default defineConfig({
   expect: { timeout: 45_000 },
   reporter: process.env.CI ? [['line']] : [['list']],
   webServer: {
-    command: `BROWSER=none DEV_SSL=0 VITE_GATEO_EXPLORE_V2=${exploreV2Flag} npx vite --host 127.0.0.1 --port ${port}`,
+    command: `BROWSER=none DEV_SSL=0 VITE_GATEO_PLACE_ONEPAGE=1 VITE_GATEO_EXPLORE_V2=${exploreV2Flag} npx vite --host 127.0.0.1 --port ${port}`,
     url: `${baseURL}/explore`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
