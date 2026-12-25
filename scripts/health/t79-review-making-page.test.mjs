@@ -88,6 +88,17 @@ test('T-79 public copy has zero 대표님 and date-time citations', () => {
   }
 });
 
+function assertNoPublicVersionOrLiveWording(text) {
+  assert.equal(/\bv\d+\b/.test(text), false);
+  assert.equal(text.includes('라이브'), false);
+  assert.equal(/\ble live\b/i.test(text), false);
+  assert.equal(/\bcurrent live\b/i.test(text), false);
+}
+
+test('T-79 public copy has zero version numbers and live wording', () => {
+  assertNoPublicVersionOrLiveWording(publicHowReviewsCopyText());
+});
+
 test('T-79 public copy has zero forbidden titles', () => {
   const koText = [
     flattenHowReviewsAreMadeCopy(howReviewsAreMadeCopy('ko')),
@@ -236,6 +247,7 @@ test('T-79 page renders Korean sections and confirmed closing', async () => {
   for (const marker of PUBLIC_CITATION_MARKERS) {
     assert.equal(page.textContent.includes(marker), false, marker);
   }
+  assertNoPublicVersionOrLiveWording(page.textContent);
   assert.match(page.textContent, /편집팀 피드백 — /);
 });
 
@@ -263,5 +275,6 @@ test('T-79 page renders English title and closing without forbidden words', asyn
   for (const marker of PUBLIC_CITATION_MARKERS) {
     assert.equal(page.textContent.includes(marker), false, marker);
   }
+  assertNoPublicVersionOrLiveWording(page.textContent);
   assert.match(page.textContent, /Editorial team feedback — /);
 });

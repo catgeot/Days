@@ -142,22 +142,22 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       feedback: '편집팀 피드백 — 안내문처럼 쓰지 않도록 방향을 잡았어요',
     },
     {
-      step: '2 감성만 남은 글 (v1)',
+      step: '2 감성만 남은 글',
       quotes: ['소나무 그늘이 먼저 내려앉고, 붉은 홍살문 너머로 잔디 능선이 천천히 열려요.'],
       change: '안내문은 걷혔지만 풍경 묘사만 남아 이야기가 좁아졌어요.',
       feedback: '편집팀 피드백 — 감성의 시선과 이야기 거리를 함께 담도록 했어요',
     },
     {
-      step: '3 역사·이야기 더하기 (v2)',
+      step: '3 역사·이야기 더하기',
       quotes: [
         '다른 봉분은 잔디인데 이곳만 억새가 언덕을 덮고, 고향 함흥의 억새를 옮겨 심은 뜻이 그 능선에 남아 있어요.',
       ],
-      change: '건원릉 억새의 사연이 들어왔어요. 다만 첫 문장 틀은 v1과 거의 같았어요.',
+      change: '건원릉 억새의 사연이 들어왔어요. 다만 첫 문장 틀은 이전 글과 거의 같았어요.',
       feedback:
         '편집팀 피드백 — 넓은 시선에서 걸음으로 이어지는 흐름을 넣고, 새 작성자로 틀을 바꾸도록 했어요',
     },
     {
-      step: '4 새 작성자로 다시, 흐름과 이야기 (v3)',
+      step: '4 새 작성자로 다시, 흐름과 이야기',
       quotes: [
         '구리 동구릉은 구리 동쪽 숲에 아홉 기의 왕릉이 넓게 앉은 자리예요.',
         '처음이면 건원릉과 원릉 위주로 천천히 잡으면 페이스를 낮추기 좋아요.',
@@ -167,7 +167,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       feedback: '편집팀 피드백 — 안내문을 덜고 동구릉의 유래와 숲의 감각을 살렸어요',
     },
     {
-      step: '5 유래를 바로잡고 숲의 감각 보강 (v4, 현재 라이브)',
+      step: '5 유래를 바로잡고 숲의 감각 보강 (지금 실린 글)',
       quotes: [
         '구리의 동구릉에서 «동»은 구리 동쪽이 아니라, 조선 도성 한양의 동쪽을 가리켜요.',
         '숲길로 들어서면 그늘이 어깨를 덮고, 참도의 고요한 공기 속으로 걸음이 옮겨 가요.',
@@ -193,7 +193,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       feedback: '편집팀 피드백 — 성 아래 시장에서 살아가는 사람들의 느낌을 조금 더하도록 했어요',
     },
     {
-      step: '3 게시본',
+      step: '3 게시본 (지금 실린 글)',
       quotes: [
         '노릇하게 구운 호떡과 모듬전 곁으로는 고소한 냄새가 은근히 번져요.',
         '공산성이 따로 떨어진 유적이라기보다 주민들의 일상 곁에 오래 머물러 온 언덕처럼 다가와요.',
@@ -295,7 +295,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       feedback: 'Editorial team feedback — set the direction not to write like a visitor notice',
     },
     {
-      step: '2 A draft left with feeling only (v1)',
+      step: '2 A draft left with feeling only',
       quotes: [
         'Pine shade settles first, and beyond the red hongsalmun gate the grassy ridge slowly opens.',
       ],
@@ -304,16 +304,16 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Editorial team feedback — asked for the eye of feeling and a story to go in together',
     },
     {
-      step: '3 Adding history and story (v2)',
+      step: '3 Adding history and story',
       quotes: [
         'The other mounds are grass, but here only silver grass covers the hill, and the meaning of moving silver grass from hometown Hamhung remains on that ridge.',
       ],
-      change: 'The story of silver grass at Geonwolleung came in. The first-sentence frame was still almost the same as v1.',
+      change: 'The story of silver grass at Geonwolleung came in. The first-sentence frame was still almost the same as the previous draft.',
       feedback:
         'Editorial team feedback — asked for a flow from a wide view into walking, and for a new writer so the frame could change',
     },
     {
-      step: '4 A new writer again, with flow and story (v3)',
+      step: '4 A new writer again, with flow and story',
       quotes: [
         'Guri Donggureung is a place where nine royal tombs sit widely in the forest east of Guri.',
         'If it is your first visit, keeping mainly to Geonwolleung and Wolleung makes it easier to slow the pace.',
@@ -324,7 +324,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Editorial team feedback — trimmed the notice language and kept Donggureung’s origin and the sense of the forest',
     },
     {
-      step: '5 Correcting the origin and the sense of the forest (v4, current live text)',
+      step: '5 Correcting the origin and the sense of the forest (published version)',
       quotes: [
         'In Guri’s Donggureung, “dong” does not mean east of Guri; it points to the east of Hanyang, the Joseon capital.',
         'Once you enter the forest path, shade covers the shoulders, and footsteps move into the quiet air of the spirit path.',
@@ -352,7 +352,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Editorial team feedback — asked for a slight sense of how people live in the market below the fortress',
     },
     {
-      step: '3 Published text',
+      step: '3 Published text (published version)',
       quotes: [
         'Beside golden-brown hotteok and assorted jeon, a savory smell quietly spreads.',
         'Gongsanseong comes across less as a ruin set apart, and more as a hill that has long stayed beside residents’ daily life.',
