@@ -34,6 +34,8 @@ import {
   monthlyPickDisplayName,
   normalizeMonthlyPickKoPlaceName,
 } from '../../src/pages/Home/lib/exploreMonthlyPicks.js';
+import { resolveSearchResultSelect } from '../../src/pages/Home/lib/exploreRecentHistory.js';
+import { monthlyPickCountryLabel } from '../../src/pages/Home/lib/monthlyPickTerritoryAffiliation.js';
 import {
   GATEO_ENV_FLAG_NAMES,
   isGateoExploreV2Enabled,
@@ -134,6 +136,15 @@ function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
     assert.equal(`/place/${canonical}`, `/place/${entry.slug}`);
     assert.equal(isPublishedPlaceSlug(canonical), true, `unpublished canonical ${canonical}`);
     assert.ok(resolveMonthlyPickSpot(entry.slug), `monthly spot ${entry.slug}`);
+
+    const decision = resolveSearchResultSelect(pin);
+    assert.equal(decision?.type, 'place', `${entry.slug} click opens a place`);
+    assert.equal(
+      String(decision?.param || '').toLowerCase(),
+      String(entry.slug).toLowerCase(),
+      `${entry.slug} click param`,
+    );
+    assert.equal(`/place/${decision.param}`, `/place/${entry.slug}`);
 
     assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1, `${entry.slug} sources`);
     const url = resolveExploreMonthlyPickHeroUrl(pin, monthKey);
@@ -613,6 +624,64 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
   assert.match(item, /resolveExploreMonthlyPickHeroObjectPosition\(slug, monthPickKey\)/);
   assert.match(item, /<Link[\s\S]*to=\{placeHref\}/);
   assert.doesNotMatch(item, /<article[\s\S]*explore-v2-monthly-card/);
+});
+
+test('every visible monthly card click resolves to /place/{canonical slug}', () => {
+  for (const monthKey of Object.keys(MONTHLY_PICKS)) {
+    const cards = buildVisibleMonthlyPickCards(monthKey);
+    assert.ok(cards.length >= 6, `${monthKey} visible cards`);
+    for (const { entry, spot } of cards) {
+      const decision = resolveSearchResultSelect(spot);
+      assert.equal(decision?.type, 'place', `${monthKey} ${entry.slug} select`);
+      const hrefSlug = String(getPlaceUrlParam(spot) || entry.slug)
+        .trim()
+        .toLowerCase();
+      assert.equal(hrefSlug, String(entry.slug).toLowerCase(), `${monthKey} ${entry.slug} href`);
+      assert.equal(String(decision.param).toLowerCase(), hrefSlug);
+      assert.equal(`/place/${hrefSlug}`, `/place/${entry.slug}`);
+    }
+  }
+});
+
+test('monthly card country slot shows territory affiliation and keeps Hong Kong Macau', () => {
+  const guam = resolveMonthlyPickSpot('guam');
+  const singapore = resolvePlaceTargetFromSlug('singapore');
+  const hongKong = resolveMonthlyPickSpot('hong-kong');
+  const macau = resolvePlaceTargetFromSlug('macau');
+  const chiangMai = resolveMonthlyPickSpot('chiang-mai');
+  const saipan = resolvePlaceTargetFromSlug('saipan');
+  const tahiti = resolvePlaceTargetFromSlug('tahiti');
+
+  assert.equal(monthlyPickCountryLabel(guam, 'guam', 'ko'), '미국령');
+  assert.equal(monthlyPickCountryLabel(guam, 'guam', 'en'), 'U.S. territory');
+  assert.equal(String(guam?.country || ''), '괌');
+
+  assert.equal(monthlyPickCountryLabel(singapore, 'singapore', 'ko'), '');
+  assert.equal(monthlyPickCountryLabel(singapore, 'singapore', 'en'), '');
+  assert.equal(monthlyPickDisplayName(singapore, 'singapore', 'ko'), '싱가포르');
+
+  assert.equal(monthlyPickCountryLabel(hongKong, 'hong-kong', 'ko'), '중국');
+  assert.equal(monthlyPickCountryLabel(hongKong, 'hong-kong', 'en'), 'China');
+  assert.equal(monthlyPickCountryLabel(macau, 'macau', 'ko'), '중국');
+  assert.equal(monthlyPickCountryLabel(macau, 'macau', 'en'), 'China');
+
+  assert.equal(monthlyPickCountryLabel(chiangMai, 'chiang-mai', 'ko'), '태국');
+  assert.equal(monthlyPickCountryLabel(chiangMai, 'chiang-mai', 'en'), 'Thailand');
+
+  assert.equal(monthlyPickCountryLabel(saipan, 'saipan', 'ko'), '미국령');
+  assert.equal(monthlyPickCountryLabel(tahiti, 'tahiti', 'ko'), '프랑스령');
+});
+
+test('monthly pick cards open from a phone tap even when pointer click is ignored', () => {
+  const item = readFileSync(
+    join(root, 'src/pages/Home/components/SearchDiscovery/ExploreMonthlyPickItem.jsx'),
+    'utf8',
+  );
+  assert.match(item, /releaseAnywhere:\s*true/);
+  assert.match(item, /timeThreshold:\s*Number\.POSITIVE_INFINITY/);
+  assert.match(item, /selectSpot\(spot\)/);
+  assert.doesNotMatch(item, /onPointerLeave=\{handleCancel\}/);
+  assert.doesNotMatch(item, /timeThreshold:\s*500/);
 });
 
 test('explore scroll area reserves bottom space above trust bar and scroll-top button', () => {
