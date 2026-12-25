@@ -25,8 +25,8 @@ const ExploreMonthlyPickRow = ({
     [monthKey],
   );
   const { withHero, excluded: excludedNoHero } = useMemo(
-    () => partitionExploreMonthlyPickCardsByHero(cards),
-    [cards],
+    () => partitionExploreMonthlyPickCardsByHero(cards, monthKey),
+    [cards, monthKey],
   );
 
   const excludedLabels = useMemo(

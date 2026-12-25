@@ -1,5 +1,6 @@
 /**
- * 「11월의 여행지」 카드 사진 — 출처·라이선스는 exploreMonthlyPickImageAudit.md 참고.
+ * 월별 여행지 카드 사진 — 출처·라이선스는 exploreMonthlyPickImageAudit.md 참고.
+ * slug 기본값 위에 `YYYY-MM:slug` 키로 달 전용 사진을 덮어쓴다.
  */
 export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
   kyoto:
@@ -42,6 +43,14 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg/1280px-Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg',
   perth:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Perth_%28AU%29%2C_Elizabeth_Quay_--_2019_--_0331-3.jpg/1280px-Perth_%28AU%29%2C_Elizabeth_Quay_--_2019_--_0331-3.jpg',
+  hwacheon:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg/1280px-Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg',
+  harbin:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Harbin_Grand_Icy_World_2014-02_01.jpg/1280px-Harbin_Grand_Icy_World_2014-02_01.jpg',
+  shirakawa:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Shirakawa_Village_observation_point_%2851815451116%29.jpg/1280px-Shirakawa_Village_observation_point_%2851815451116%29.jpg',
+  guam:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg',
 };
 
 /** object-position for object-fit:cover — 사진별 주제(단풍·랜턴 등)에 맞춤 */
@@ -66,6 +75,10 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   hawaii: '58% 48%',
   bangkok: '42% 42%',
   perth: '50% 38%',
+  hwacheon: '50% 50%',
+  harbin: '50% 45%',
+  shirakawa: '50% 55%',
+  guam: '50% 50%',
 };
 
 /** 로드 전 그리드 variant·종횡비 힌트(1280px 썸 경로 기준 ffprobe) */
@@ -90,6 +103,10 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   hawaii: { width: 1280, height: 853 },
   bangkok: { width: 1280, height: 855 },
   perth: { width: 1280, height: 853 },
+  hwacheon: { width: 1280, height: 853 },
+  harbin: { width: 1280, height: 719 },
+  shirakawa: { width: 1280, height: 853 },
+  guam: { width: 1280, height: 960 },
 };
 
 /**
@@ -206,4 +223,115 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     filePageUrl:
       'https://commons.wikimedia.org/wiki/File:Perth_(AU),_Elizabeth_Quay_--_2019_--_0331-3.jpg',
   },
+  hwacheon: {
+    ko: '저작 대한민국(KOCIS 공식 사진가 김선주, Flickr) · CC BY-SA 2.0',
+    en: 'By Republic of Korea (KOCIS, Flickr) · CC BY-SA 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Hwacheon_Sancheoneo_Ice_Festival_01_(52620586388).jpg',
+  },
+  harbin: {
+    ko: '저작 Tomskyhaha · CC BY-SA 4.0',
+    en: 'By Tomskyhaha · CC BY-SA 4.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Icy_World_2014-02_01.jpg',
+  },
+  shirakawa: {
+    ko: '저작 Raita Futo (Flickr) · CC BY 2.0',
+    en: 'By Raita Futo (Flickr) · CC BY 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Shirakawa_Village_observation_point_(51815451116).jpg',
+  },
+  guam: {
+    ko: '저작 David Burdick / NOAA · 퍼블릭 도메인',
+    en: 'By David Burdick / NOAA · Public domain',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg',
+  },
 };
+
+const MONTH_SLUG_KEY = /^\d{4}-\d{2}$/;
+
+export function exploreMonthlyPickMonthSlugKey(monthKey, slug) {
+  const month = String(monthKey || '').trim();
+  const id = String(slug || '').trim().toLowerCase();
+  if (!MONTH_SLUG_KEY.test(month) || !id) return '';
+  return `${month}:${id}`;
+}
+
+function pickMonthOrSlug(overrides, slugMap, slug, monthKey) {
+  const id = String(slug || '').trim().toLowerCase();
+  if (!id) return undefined;
+  const key = exploreMonthlyPickMonthSlugKey(monthKey, id);
+  if (key && Object.prototype.hasOwnProperty.call(overrides, key)) return overrides[key];
+  return slugMap[id];
+}
+
+/** 달+slug 덮어쓰기. 없으면 slug 기본 사진을 쓴다. 11월 치앙마이·12월 시드니는 이 맵에 없다. */
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS = {
+  '2027-01:chiang-mai':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
+  '2027-01:sydney':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION = {
+  '2027-01:chiang-mai': '50% 42%',
+  '2027-01:sydney': '50% 42%',
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE = {
+  '2027-01:chiang-mai': { width: 1280, height: 853 },
+  '2027-01:sydney': { width: 1280, height: 960 },
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
+  '2027-01:chiang-mai': {
+    ko: '저작 Vyacheslav Argenberg · CC BY 4.0',
+    en: 'By Vyacheslav Argenberg · CC BY 4.0',
+    filePageUrl:
+      'https://commons.wikimedia.org/wiki/File:Wat_Chedi_Luang,_Buddhist_temple,_Chiang_Mai,_Thailand.jpg',
+  },
+  '2027-01:sydney': {
+    ko: '저작 Alex from Australia · CC BY-SA 2.0',
+    en: 'By Alex from Australia · CC BY-SA 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Jazz_in_the_Domain.jpg',
+  },
+};
+
+export function resolveExploreMonthlyPickVerifiedHeroUrl(slug, monthKey = '') {
+  return pickMonthOrSlug(
+    EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS,
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
+    slug,
+    monthKey,
+  ) || '';
+}
+
+export function resolveExploreMonthlyPickHeroObjectPosition(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION,
+      EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION,
+      slug,
+      monthKey,
+    ) || '50% 50%'
+  );
+}
+
+export function resolveExploreMonthlyPickHeroIntrinsicSize(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE,
+      EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE,
+      slug,
+      monthKey,
+    ) || null
+  );
+}
+
+export function resolveExploreMonthlyPickPhotoCredit(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT,
+      EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
+      slug,
+      monthKey,
+    ) || null
+  );
+}
