@@ -49,7 +49,7 @@ const TwelveGoSearchWidget = ({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">
-              12Go · Sponsored
+              {t('place.planner.banners.twelveGo.sponsored')}
             </p>
             {showRouteLabel && (
               <p className={`font-bold text-gray-900 break-keep ${isCompact ? 'mt-0.5 text-xs' : 'mt-1 text-sm'}`}>

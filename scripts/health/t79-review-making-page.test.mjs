@@ -12,6 +12,7 @@ import { LocaleProvider } from '../../src/i18n/LocaleProvider.jsx';
 import {
   CONFIRMED_CLOSING_KO,
   CONFIRMED_REVIEW_END_KO,
+  CONFIRMED_STEP4_EN,
   CONFIRMED_STEP4_KO,
   CONFIRMED_STEP5_KO,
   FORBIDDEN_PUBLIC_EN,
@@ -36,6 +37,7 @@ test('T-79 confirmed Korean copy matches the four locked sentences', () => {
   const copy = howReviewsAreMadeCopy('ko');
   assert.equal(copy.closing, CONFIRMED_CLOSING_KO);
   assert.equal(joinedProcessLine(copy.process[3]), CONFIRMED_STEP4_KO);
+  assert.equal(joinedProcessLine(howReviewsAreMadeCopy('en').process[3]), CONFIRMED_STEP4_EN);
   assert.equal(joinedProcessLine(copy.process[4]), CONFIRMED_STEP5_KO);
   assert.equal(
     `${ko.place.reviews.editorialDisclosure} ${ko.place.reviews.howReviewsAreMadeLink}`,
@@ -136,6 +138,7 @@ test('T-79 route, reserved path, and entry links stay wired', () => {
   assert.match(reviews, /review\.is_editorial === true/);
   assert.match(reviews, /place\.reviews\.howReviewsAreMadeLink/);
   assert.match(hub, /logbook-official-review-hub-how-reviews-are-made-link/);
+  assert.match(hub, /inline-flex w-fit self-start/);
   assert.match(hub, /stopPropagation/);
   assert.equal(howReviewsAreMadeHref('', 'ko'), HOW_REVIEWS_ARE_MADE_PATH);
   assert.equal(howReviewsAreMadeHref('?lang=en', 'en'), `${HOW_REVIEWS_ARE_MADE_PATH}?lang=en`);
@@ -226,6 +229,17 @@ test('T-79 page renders Korean sections and confirmed closing', async () => {
   assert.match(page.textContent, /시행착오에서 생긴 원칙/);
   assert.match(page.textContent, /구리 동구릉/);
   assert.match(page.textContent, /공주 공산성/);
+  assert.equal(howReviewsAreMadeCopy('ko').caseGong[2].step, '3 게시본');
+  assert.equal(
+    howReviewsAreMadeCopy('ko').caseDong[4].step,
+    '5 유래를 바로잡고 숲의 감각 보강 (지금 실린 글)',
+  );
+  assert.equal(page.textContent.includes('3 게시본 (지금 실린 글)'), false);
+  assert.equal(page.textContent.includes('3 게시본'), true);
+  assert.equal(
+    page.textContent.includes('5 유래를 바로잡고 숲의 감각 보강 (지금 실린 글)'),
+    true,
+  );
   assert.equal(
     document.querySelector('[data-testid="how-reviews-are-made-closing"]').textContent,
     CONFIRMED_CLOSING_KO,
@@ -240,6 +254,12 @@ test('T-79 page renders Korean sections and confirmed closing', async () => {
     'https://www.gateo.kr/blog/how-reviews-are-made',
   );
   assert.equal(page.textContent.includes(CONFIRMED_STEP4_KO), true);
+  assert.equal(
+    page.textContent.includes(
+      '외부 검토 — 다시 쓴 리뷰는 GATEO 밖의 검토자가 지명 유래, 장소 위치, 역사와 수치, 동선이 헷갈리는 곳을 한 번 더 살펴봐요.',
+    ),
+    false,
+  );
   assert.equal(page.textContent.includes(CONFIRMED_STEP5_KO), true);
   for (const word of FORBIDDEN_PUBLIC_KO) {
     assert.equal(page.textContent.includes(word), false, word);
@@ -257,6 +277,26 @@ test('T-79 page renders English title and closing without forbidden words', asyn
   assert.ok(page);
   assert.match(page.textContent, /How GATEO reviews are made/);
   assert.match(page.textContent, /Seven perspectives/);
+  assert.equal(page.textContent.includes(CONFIRMED_STEP4_EN), true);
+  assert.equal(
+    page.textContent.includes(
+      'Outside review — A rewritten review is looked over once more by a checker outside GATEO, for place-name origins, locations, history and figures, and routes that are easy to mix up.',
+    ),
+    false,
+  );
+  assert.equal(howReviewsAreMadeCopy('en').caseGong[2].step, '3 Published text');
+  assert.equal(
+    howReviewsAreMadeCopy('en').caseDong[4].step,
+    '5 Correcting the origin and the sense of the forest (published version)',
+  );
+  assert.equal(page.textContent.includes('3 Published text (published version)'), false);
+  assert.equal(page.textContent.includes('3 Published text'), true);
+  assert.equal(
+    page.textContent.includes(
+      '5 Correcting the origin and the sense of the forest (published version)',
+    ),
+    true,
+  );
   assert.equal(document.title, 'How GATEO reviews are made | GATEO');
   assert.equal(
     document.querySelector('meta[name="description"]')?.getAttribute('content'),

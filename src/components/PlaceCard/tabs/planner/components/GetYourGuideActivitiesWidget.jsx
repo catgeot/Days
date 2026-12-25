@@ -322,7 +322,7 @@ const GetYourGuideActivitiesWidget = ({
           isBoxed ? 'text-orange-500/55' : 'text-orange-200/45'
         }`}
       >
-        Sponsored
+        {t('place.planner.banners.sponsored')}
       </span>
       <span
         className={`text-[10px] font-medium ${

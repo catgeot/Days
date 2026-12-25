@@ -19,18 +19,22 @@ const THEME = {
 /**
  * 숙소·투어 목록 상단 1회 — 제휴 링크 고지(MRT 등).
  * `partnerHref`가 있으면 둘째 줄은 해당 장소 제휴 홈으로 가는 링크다.
- * @param {{ theme?: 'light' | 'dark', className?: string, partnerHref?: string, onPartnerClick?: (url: string) => void }} props
+ * @param {{ theme?: 'light' | 'dark', className?: string, partnerHref?: string, onPartnerClick?: (url: string) => void, affiliateLine?: string }} props
  */
 export default function StayListPartnerNotice({
   theme = 'dark',
   className = '',
   partnerHref = '',
   onPartnerClick = null,
+  affiliateLine = '',
 }) {
   const { t } = useTranslation();
   const styles = THEME[theme] || THEME.dark;
   const partner = t('partnerBookingHandoff.partnerMyRealTrip', { defaultValue: '마이리얼트립' });
   const href = String(partnerHref || '').trim();
+  const partnerLine =
+    String(affiliateLine || '').trim() ||
+    t('partnerBookingHandoff.affiliatePartner', { partner });
 
   return (
     <div
@@ -56,7 +60,7 @@ export default function StayListPartnerNotice({
         </a>
       ) : (
         <p className={`mt-1 ${styles.partner}`}>
-          {t('partnerBookingHandoff.affiliatePartner', { partner })}
+          {partnerLine}
         </p>
       )}
     </div>

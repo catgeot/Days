@@ -11,7 +11,9 @@ export const REVIEW_END_MAKING_LINK_EN = 'See how reviews are made ›';
 export const CONFIRMED_CLOSING_KO =
   '이렇게 실린 GATEO 리뷰는 편집팀이 공개된 자료를 바탕으로 AI 도구를 활용해 정리하고 검수한 글이에요. 특정인이 직접 다녀와 쓴 후기는 아니에요.';
 export const CONFIRMED_STEP4_KO =
-  '외부 검토 — 다시 쓴 리뷰는 GATEO 밖의 검토자가 지명 유래, 장소 위치, 역사와 수치, 동선이 헷갈리는 곳을 한 번 더 살펴봐요.';
+  '외부 검토 — 다시 쓴 리뷰는 GATEO 밖의 검토자가 먼저 글을 있는 그대로 읽고 장면과 이야기가 살아 있는지 봐요. 그다음 지명 유래와 위치처럼 독자가 실제로 쓸 정보가 맞는지 한 번 더 살펴봐요.';
+export const CONFIRMED_STEP4_EN =
+  'External review — For rewritten reviews, a reviewer outside GATEO first reads the piece as it is, checking whether the scenes and stories come alive, then double-checks the details readers will actually use, such as place-name origins and locations.';
 export const CONFIRMED_STEP5_KO =
   '편집팀 피드백과 다시 쓰기 — 편집팀의 피드백을 받아, 필요하면 새 작성자가 백지에서 다시 써요.';
 export const CONFIRMED_REVIEW_END_KO =
@@ -96,7 +98,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
     },
     {
       name: '외부 검토',
-      text: '다시 쓴 리뷰는 GATEO 밖의 검토자가 지명 유래, 장소 위치, 역사와 수치, 동선이 헷갈리는 곳을 한 번 더 살펴봐요.',
+      text: '다시 쓴 리뷰는 GATEO 밖의 검토자가 먼저 글을 있는 그대로 읽고 장면과 이야기가 살아 있는지 봐요. 그다음 지명 유래와 위치처럼 독자가 실제로 쓸 정보가 맞는지 한 번 더 살펴봐요.',
     },
     {
       name: '편집팀 피드백과 다시 쓰기',
@@ -193,7 +195,7 @@ const HOW_REVIEWS_ARE_MADE_KO = {
       feedback: '편집팀 피드백 — 성 아래 시장에서 살아가는 사람들의 느낌을 조금 더하도록 했어요',
     },
     {
-      step: '3 게시본 (지금 실린 글)',
+      step: '3 게시본',
       quotes: [
         '노릇하게 구운 호떡과 모듬전 곁으로는 고소한 냄새가 은근히 번져요.',
         '공산성이 따로 떨어진 유적이라기보다 주민들의 일상 곁에 오래 머물러 온 언덕처럼 다가와요.',
@@ -248,8 +250,8 @@ const HOW_REVIEWS_ARE_MADE_EN = {
       text: 'The review lead checks the origin of place names and the real locations of shops, markets, and alleys one by one.',
     },
     {
-      name: 'Outside review',
-      text: 'A rewritten review is looked over once more by a checker outside GATEO, for place-name origins, locations, history and figures, and routes that are easy to mix up.',
+      name: 'External review',
+      text: 'For rewritten reviews, a reviewer outside GATEO first reads the piece as it is, checking whether the scenes and stories come alive, then double-checks the details readers will actually use, such as place-name origins and locations.',
     },
     {
       name: 'Editorial team feedback and rewriting',
@@ -352,7 +354,7 @@ const HOW_REVIEWS_ARE_MADE_EN = {
         'Editorial team feedback — asked for a slight sense of how people live in the market below the fortress',
     },
     {
-      step: '3 Published text (published version)',
+      step: '3 Published text',
       quotes: [
         'Beside golden-brown hotteok and assorted jeon, a savory smell quietly spreads.',
         'Gongsanseong comes across less as a ruin set apart, and more as a hill that has long stayed beside residents’ daily life.',

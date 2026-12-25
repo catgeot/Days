@@ -664,7 +664,7 @@ export default function MrtTnaActivitiesWidget({
           </a>
           {linkSponsoredLabel ? (
             <p className={`text-[10px] ${planner ? 'text-gray-400' : 'text-white/40'}`}>
-              Sponsored
+              {t('place.planner.banners.sponsored')}
             </p>
           ) : null}
         </div>
@@ -785,7 +785,7 @@ export default function MrtTnaActivitiesWidget({
           </a>
           {linkSponsoredLabel ? (
             <p className={`text-[10px] ${planner ? 'text-gray-400' : 'text-white/40'}`}>
-              Sponsored
+              {t('place.planner.banners.sponsored')}
             </p>
           ) : null}
         </div>

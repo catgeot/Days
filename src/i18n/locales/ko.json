@@ -14,8 +14,11 @@
     "ctaTourProduct": "상품 보고 예약 시작",
     "ctaTourProductNamed": "{{name}} — 상품 보고 예약 시작",
     "affiliatePartner": "제휴 · {{partner}}",
+    "affiliateAdPartners": "제휴광고 · {{partners}}",
     "affiliatePartnerLink": "제휴 : {{partner}}에서 보기",
-    "partnerMyRealTrip": "마이리얼트립"
+    "partnerMyRealTrip": "마이리얼트립",
+    "partnerKlook": "클룩",
+    "partnerTripcom": "트립닷컴"
   },
   "shareToFriend": {
     "label": "같이 갈 사람에게 보내기",
@@ -1077,6 +1080,8 @@
       },
       "banners": {
         "affiliateBadge": "제휴광고",
+        "sponsored": "제휴광고",
+        "sponsoredWithSource": "제휴광고 · {{source}}",
         "rentalPickup": {
           "heading": "렌터카 · 픽업 · 항공권 기준",
           "subtitleFromPlanner": "툴킷 여정·항공 안내와 맞춘 도착 공항입니다. 티켓과 다르면 실제 도착 코드로 검색어를 바꿔 주세요.",
@@ -1129,6 +1134,7 @@
           "ariaScrollGeneric": "상단 항공권 검색폼으로 이동"
         },
         "twelveGo": {
+          "sponsored": "12Go · 제휴광고",
           "routeLabel": "페리·교통 검색",
           "ariaWithLabel": "12Go {{label}} 검색",
           "ariaGeneric": "12Go 페리·쾌속선 티켓 검색",
