@@ -15,7 +15,7 @@ export function isLogbookReaderPath(path) {
   return pathname.startsWith('/blog/e/') || /^\/p\/[^/]+$/.test(pathname);
 }
 
-const BLOG_OWNER_RESERVED = new Set(['curation', 'write', 'e']);
+const BLOG_OWNER_RESERVED = new Set(['curation', 'write', 'e', 'how-reviews-are-made']);
 
 /** Logged-in post at /blog/:id. List, write, and curation stay out. */
 export function isBlogOwnerArticlePath(path) {

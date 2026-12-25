@@ -5,7 +5,7 @@ import ReviewPlaceLinkRow from './ReviewPlaceLinkRow.jsx';
 import { contentAffiliateSubTag } from '../../../utils/contentAffiliateHref.js';
 import { reviewDestinationEnglishName } from '../../../utils/reviewPlaceMapSearchUrl.js';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { PenSquare, Star, MessageSquare, Image as ImageIcon, MoreVertical, Trash2, Edit, X, ChevronLeft, ChevronRight, Heart, Eye, BookOpen } from 'lucide-react';
 import { usePlaceReviews } from '../../../hooks/usePlaceReviews';
@@ -38,6 +38,7 @@ import { collectUniqueEditorialReviewImageCredits } from '../../../utils/editori
 import { EditorialStockPhotoCreditLine } from '../common/StockPhotoCreditLine';
 import { EditorialReviewPhotoNote } from '../common/EditorialReviewPhotoNote';
 import { resolveEditorialReviewPhotoNoteText } from '../../../utils/editorialReviewPhotoNote';
+import { howReviewsAreMadeHref } from '../../../pages/DailyReport/howReviewsAreMadeCopy.js';
 import {
   getCollapsedPreviewText,
   getGalleryImageEntries,
@@ -254,6 +255,7 @@ export const ReviewItem = ({
   onFocusedExpandedLayout,
 }) => {
   const { t, i18n } = useTranslation();
+  const routeLocation = useLocation();
   const [isExpanded, setIsExpanded] = useState(initialExpanded || focused);
   const [hasViewed, setHasViewed] = useState(false);
   const hubDetailLayout =
@@ -581,7 +583,14 @@ export const ReviewItem = ({
 
       {review.is_editorial === true ? (
         <p className="text-[11px] text-gray-500 mt-3 leading-snug">
-          {t('place.reviews.editorialDisclosure')}
+          {t('place.reviews.editorialDisclosure')}{' '}
+          <Link
+            to={howReviewsAreMadeHref(routeLocation.search, i18n.language)}
+            className="underline"
+            data-testid="place-review-how-reviews-are-made-link"
+          >
+            {t('place.reviews.howReviewsAreMadeLink')}
+          </Link>
         </p>
       ) : null}
 

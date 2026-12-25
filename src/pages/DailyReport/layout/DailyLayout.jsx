@@ -32,10 +32,11 @@ const DailyLayout = () => {
 
   const hideMobileBlogChrome = (() => {
     if (location.pathname.startsWith('/blog/curation')) return true;
+    if (location.pathname.startsWith('/blog/how-reviews-are-made')) return true;
     const match = location.pathname.match(/^\/blog\/([^/]+)$/);
     if (!match) return false;
     const segment = match[1];
-    return segment !== 'curation' && segment !== 'write';
+    return segment !== 'curation' && segment !== 'write' && segment !== 'how-reviews-are-made';
   })();
 
   const openProfile = () => {

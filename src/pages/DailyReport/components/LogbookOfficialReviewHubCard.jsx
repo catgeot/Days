@@ -48,6 +48,7 @@ import {
   logbookReviewRegionLabel,
 } from '../../../logbookOfficialReviews/logbookReviewArchiveFacets.js';
 import { isGateoLogbookReviewFilterEnabled } from '../../../utils/logbookReviewFilterFlag.js';
+import { howReviewsAreMadeHref } from '../howReviewsAreMadeCopy.js';
 import { logbookPlaceKey } from '../../../utils/logbookReadingMeta.js';
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { resolveLogbookBlogLocationReviewFilter } from '../../../logbookOfficialReviews/logbookBlogLocationReviewFilter.js';
@@ -168,22 +169,38 @@ function HubTitleRow({
   filterLabel,
   filterSummary,
 }) {
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
   const rowClass = `flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-3.5 text-left sm:flex-nowrap sm:gap-2 sm:px-4 ${headerRound}`;
-  const inner = (
+  const makingLink = (
+    <Link
+      to={howReviewsAreMadeHref(location.search, i18n.language)}
+      className="pointer-events-auto relative z-20 order-last basis-full pl-6 text-[11px] font-medium text-indigo-600 underline underline-offset-2 sm:order-none sm:basis-auto sm:pl-0"
+      data-testid="logbook-official-review-hub-how-reviews-are-made-link"
+      onClick={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      {t('logbook.officialReviewHub.howReviewsAreMadeLink')}
+    </Link>
+  );
+  const titleBlock = (
     <>
       <Sparkles size={18} className="shrink-0 text-indigo-500" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900">
         {title}
       </span>
-      {/* T-79: 제작 과정 보기 링크 자리 */}
-      {filterSummary ? (
-        <span
-          className="order-last basis-full truncate pl-6 text-[11px] font-medium text-gray-500 sm:order-none sm:basis-auto sm:max-w-[9rem] sm:pl-0"
-          data-testid="logbook-official-review-hub-filter-summary"
-        >
-          {filterSummary}
-        </span>
-      ) : null}
+    </>
+  );
+  const filterSummaryNode = filterSummary ? (
+    <span
+      className="order-last basis-full truncate pl-6 text-[11px] font-medium text-gray-500 sm:order-none sm:basis-auto sm:max-w-[9rem] sm:pl-0"
+      data-testid="logbook-official-review-hub-filter-summary"
+    >
+      {filterSummary}
+    </span>
+  ) : null;
+  const metaBlock = (
+    <>
       {typeof totalCount === 'number' ? (
         <span
           className="shrink-0 whitespace-nowrap tabular-nums text-xs font-semibold text-gray-600"
@@ -216,22 +233,45 @@ function HubTitleRow({
   if (!asToggle) {
     return (
       <div className={rowClass} data-testid="logbook-official-review-hub-title-row">
-        {inner}
+        {titleBlock}
+        {makingLink}
+        {filterSummaryNode}
+        {metaBlock}
       </div>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={`${rowClass} transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500`}
-      aria-expanded={expanded}
-      aria-controls={panelId}
-      data-testid="logbook-official-review-hub-toggle"
-      onClick={onToggle}
+    <div
+      className={`relative ${headerRound} transition-colors hover:bg-gray-50`}
+      data-testid="logbook-official-review-hub-title-row"
+      onClick={(event) => {
+        if (event.target.closest('[data-testid="logbook-official-review-hub-how-reviews-are-made-link"]')) {
+          return;
+        }
+        onToggle();
+      }}
     >
-      {inner}
-    </button>
+      {/* Overlay keeps the padded row clickable; the making-process link stays a sibling, not a nested control. */}
+      <button
+        type="button"
+        className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        aria-label={title}
+        data-testid="logbook-official-review-hub-toggle"
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+      />
+      <div className={`${rowClass} pointer-events-none relative z-10`}>
+        {titleBlock}
+        {makingLink}
+        {filterSummaryNode}
+        {metaBlock}
+      </div>
+    </div>
   );
 }
 

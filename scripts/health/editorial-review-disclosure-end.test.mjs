@@ -73,7 +73,7 @@ function countOccurrences(haystack, needle) {
   return haystack.split(needle).length - 1;
 }
 
-function assertDisclosureAtBodyEnd(html, copy, readsLabel) {
+function assertDisclosureAtBodyEnd(html, copy, readsLabel, linkLabel, href) {
   const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`);
   const rootEl = dom.window.document.body;
   const text = rootEl.textContent || '';
@@ -82,8 +82,13 @@ function assertDisclosureAtBodyEnd(html, copy, readsLabel) {
 
   const body = rootEl.querySelector('[data-review-body]');
   assert.ok(body, 'review body is rendered');
-  const disclosure = [...rootEl.querySelectorAll('p')].find((node) => node.textContent === copy);
+  const line = `${copy} ${linkLabel}`;
+  const disclosure = [...rootEl.querySelectorAll('p')].find((node) => node.textContent === line);
   assert.ok(disclosure, 'disclosure paragraph is rendered');
+  const link = disclosure.querySelector('a');
+  assert.equal(link?.textContent, linkLabel);
+  assert.equal(link?.getAttribute('href'), href);
+  assert.equal(link?.className.includes('underline'), true);
   assert.equal(disclosure.className.includes('text-[11px]'), true);
   assert.equal(disclosure.className.includes('text-gray-500'), true);
   assert.equal(disclosure.className.includes('border'), false);
@@ -114,14 +119,14 @@ test('editorial review disclosure renders once after the body in Korean, collaps
     review: editorialReview(),
     initialExpanded: false,
   });
-  assertDisclosureAtBodyEnd(collapsed, KO_DISCLOSURE, '읽음');
+  assertDisclosureAtBodyEnd(collapsed, KO_DISCLOSURE, '읽음', '제작 과정 보기 ›', '/blog/how-reviews-are-made');
 
   const expanded = renderReviewHtml({
     locale: 'ko',
     review: editorialReview(),
     initialExpanded: true,
   });
-  assertDisclosureAtBodyEnd(expanded, KO_DISCLOSURE, '읽음');
+  assertDisclosureAtBodyEnd(expanded, KO_DISCLOSURE, '읽음', '제작 과정 보기 ›', '/blog/how-reviews-are-made');
 });
 
 test('editorial review disclosure uses the English copy once after the body', () => {
@@ -130,7 +135,13 @@ test('editorial review disclosure uses the English copy once after the body', ()
     review: editorialReview(),
     initialExpanded: true,
   });
-  assertDisclosureAtBodyEnd(html, EN_DISCLOSURE, 'views');
+  assertDisclosureAtBodyEnd(
+    html,
+    EN_DISCLOSURE,
+    'views',
+    'See how reviews are made ›',
+    '/blog/how-reviews-are-made?lang=en',
+  );
   assert.equal(html.includes(KO_DISCLOSURE), false);
 });
 
