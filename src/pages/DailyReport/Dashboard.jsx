@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PenTool, BookOpen, Globe, Sparkles, Calendar } from 'lucide-react';
+import { PenTool, BookOpen, Globe, Sailboat, Sparkles, Calendar } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { sanitizeAuthPostLoginPath } from '../../shared/Auth/authPostLoginPath.js';
@@ -163,6 +163,75 @@ const Dashboard = () => {
     setSearchParams((prev) => applyLogbookFeedTypeToSearchParams(prev, nextType), { replace: false });
   };
 
+  const writeCta = !myRecordsEnabled ? (
+    <button
+      type="button"
+      data-testid="logbook-write-cta"
+      onClick={handleWriteClick}
+      className="flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-5 py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
+    >
+      <PenTool size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
+      <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
+        {t('logbook.dashboard.write')}
+      </span>
+    </button>
+  ) : null;
+
+  const headerActions = (
+    <div className="ml-auto flex flex-nowrap items-center justify-end gap-1.5 min-w-0">
+      {myRecordsEnabled ? (
+        <button
+          type="button"
+          data-testid="logbook-my-records-cta"
+          onClick={handleOpenMyRecords}
+          aria-pressed={!isPublicMode}
+          className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-5 py-2 rounded-full text-sm font-semibold transition-colors active:scale-[0.98] ${
+            !isPublicMode
+              ? 'bg-blue-600 border border-blue-600 text-white shadow-sm hover:bg-blue-700 hover:border-blue-700'
+              : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300'
+          }`}
+        >
+          <BookOpen size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
+          <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
+            {t('logbook.dashboard.tabMine')}
+          </span>
+        </button>
+      ) : (
+        writeCta
+      )}
+
+      <button
+        onClick={handleCurationToggle}
+        aria-pressed={showCuration}
+        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
+          showCuration
+            ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
+            : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
+        }`}
+      >
+        <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+        <span className="text-xs sm:text-sm">{t('logbook.dashboard.curation')}</span>
+      </button>
+
+      {showMineCalendar ? (
+      <button
+        type="button"
+        data-testid="logbook-calendar-toggle"
+        onClick={handleCalendarToggle}
+        aria-pressed={showCalendar}
+        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
+          showCalendar
+            ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
+            : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
+        }`}
+      >
+        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+        <span className="text-xs sm:text-sm">{t('logbook.dashboard.calendar')}</span>
+      </button>
+      ) : null}
+    </div>
+  );
+
   const showReviews =
     isPublicMode &&
     isLogbookOfficialReviewHubActive() &&
@@ -206,40 +275,42 @@ const Dashboard = () => {
       />
       <div className="max-w-7xl mx-auto min-w-0 pt-8 px-4 sm:px-6 pb-20">
 
-        <div className="mb-6 flex flex-col lg:flex-row justify-between lg:items-end gap-6 border-b border-gray-100 pb-6">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-6 flex-1">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                {isPublicMode && <Globe className="text-blue-500" size={24} />}
-                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight drop-shadow-sm">
-                  {isPublicMode ? t('logbook.dashboard.titlePublic') : t('logbook.dashboard.title')}
-                </h2>
-              </div>
-              <p className="text-gray-500 mt-1.5 text-sm font-medium flex flex-wrap gap-2 items-center">
-                {isPublicMode
-                  ? publicSubtitle
-                  : mineLoginNotice
-                    ? null
-                    : loading
-                      ? t('logbook.dashboard.syncing')
-                      : t('logbook.dashboard.countPrivate', { count: reports.length })}
-              </p>
+        <div className="mb-6 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex min-w-0 items-center gap-2">
+              {isPublicMode && <Sailboat className="text-blue-500" size={24} />}
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight drop-shadow-sm">
+                {isPublicMode ? t('logbook.dashboard.titlePublic') : t('logbook.dashboard.title')}
+              </h2>
             </div>
+            {!user ? headerActions : null}
+          </div>
 
-            {showMyRecords ? (
-              <button
-                type="button"
-                data-testid="logbook-view-explore-feed"
-                onClick={handleViewExploreFeed}
-                className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-blue-600 hover:text-blue-700"
-              >
-                <Globe size={16} className="shrink-0" aria-hidden />
-                <span>{t('logbook.dashboard.viewExploreFeed')}</span>
-              </button>
-            ) : null}
+          <p className="text-gray-500 text-sm font-medium flex flex-wrap gap-2 items-center">
+            {isPublicMode
+              ? publicSubtitle
+              : mineLoginNotice
+                ? null
+                : loading
+                  ? t('logbook.dashboard.syncing')
+                  : t('logbook.dashboard.countPrivate', { count: reports.length })}
+          </p>
 
-            {!myRecordsEnabled && user && (
-              <div className="flex bg-gray-100 p-1 rounded-lg ml-0 sm:ml-4">
+          {showMyRecords ? (
+            <button
+              type="button"
+              data-testid="logbook-view-explore-feed"
+              onClick={handleViewExploreFeed}
+              className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-blue-600 hover:text-blue-700"
+            >
+              <Globe size={16} className="shrink-0" aria-hidden />
+              <span>{t('logbook.dashboard.viewExploreFeed')}</span>
+            </button>
+          ) : null}
+
+          {!myRecordsEnabled && user ? (
+          <div className="flex flex-nowrap items-center justify-between gap-1.5 w-full min-w-0">
+              <div className="flex bg-gray-100 p-1 rounded-lg">
                 <button
                   onClick={() => handleTabChange('public')}
                   className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -259,71 +330,9 @@ const Dashboard = () => {
                   {t('logbook.dashboard.tabMine')}
                 </button>
               </div>
-            )}
+            {headerActions}
           </div>
-
-          <div className="flex flex-nowrap items-center gap-1.5 sm:gap-3 w-full lg:w-auto min-w-0">
-            {myRecordsEnabled ? (
-              <button
-                type="button"
-                data-testid="logbook-my-records-cta"
-                onClick={handleOpenMyRecords}
-                aria-pressed={!isPublicMode}
-                className={`flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold transition-colors active:scale-[0.98] ${
-                  !isPublicMode
-                    ? 'bg-blue-600 border border-blue-600 text-white shadow-sm hover:bg-blue-700 hover:border-blue-700'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300'
-                }`}
-              >
-                <BookOpen size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
-                <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
-                  {t('logbook.dashboard.tabMine')}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="logbook-write-cta"
-                onClick={handleWriteClick}
-                className="flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-3.5 sm:px-6 py-2.5 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
-              >
-                <PenTool size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
-                <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
-                  {t('logbook.dashboard.write')}
-                </span>
-              </button>
-            )}
-
-            <button
-              onClick={handleCurationToggle}
-              aria-pressed={showCuration}
-              className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
-                showCuration
-                  ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
-                  : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="text-xs sm:text-sm">{t('logbook.dashboard.curation')}</span>
-            </button>
-
-            {showMineCalendar ? (
-            <button
-              type="button"
-              data-testid="logbook-calendar-toggle"
-              onClick={handleCalendarToggle}
-              aria-pressed={showCalendar}
-              className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
-                showCalendar
-                  ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
-                  : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="text-xs sm:text-sm">{t('logbook.dashboard.calendar')}</span>
-            </button>
-            ) : null}
-          </div>
+          ) : user ? headerActions : null}
         </div>
 
         {(showCuration || (showCalendar && showMineCalendar)) && (

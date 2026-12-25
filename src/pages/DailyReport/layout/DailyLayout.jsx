@@ -7,7 +7,8 @@ import {
 import { scheduleLogbookHubScrollRestore } from '../../../logbookOfficialReviews/logbookReviewHubScrollRestore.js';
 import { createPortal } from 'react-dom';
 import Sidebar from './Sidebar';
-import { Globe, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import gateoLogo from '../../../assets/gateo_logo1.png';
 import { supabase } from '../../../shared/api/supabase';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -142,8 +143,23 @@ const DailyLayout = () => {
           onClick={handleGoHome}
           className="text-gray-600 hover:text-gray-900 flex items-center gap-2 transition-colors"
         >
-          <Globe size={20} />
-          <span className="text-sm font-bold tracking-wider">GATEO</span>
+          <span
+            className="relative inline-block h-6 overflow-hidden"
+            style={{ width: `${(640 / 181) * 24}px` }}
+          >
+            <img
+              src={gateoLogo}
+              alt="GATEO"
+              draggable={false}
+              className="absolute max-w-none"
+              style={{
+                width: `${(765 / 181) * 24}px`,
+                height: `${(326 / 181) * 24}px`,
+                left: `${(-66 / 181) * 24}px`,
+                top: `${(-80 / 181) * 24}px`,
+              }}
+            />
+          </span>
         </button>
 
         <div className="flex shrink-0 items-center gap-2">

@@ -170,17 +170,15 @@ test('default expand sends one hub toggle and a rerender does not send another',
   await renderHub(0);
   const toggle = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
   assert.ok(toggle);
-  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual(gaEvents('logbook_review_hub_toggle'), [
-    { name: 'logbook_review_hub_toggle', params: { expanded: true, source: 'default' } },
-  ]);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.ok(document.querySelector('[data-testid="logbook-official-review-hub-item"]'));
+  assert.equal(document.querySelector('[data-testid="logbook-review-filter"]'), null);
+  assert.deepEqual(gaEvents('logbook_review_hub_toggle'), []);
 
   await renderHub(1);
   assert.equal(document.querySelector('[data-testid="nonce"]').textContent, '1');
   assert.equal(toggle.isConnected, true);
-  assert.deepEqual(gaEvents('logbook_review_hub_toggle'), [
-    { name: 'logbook_review_hub_toggle', params: { expanded: true, source: 'default' } },
-  ]);
+  assert.deepEqual(gaEvents('logbook_review_hub_toggle'), []);
 });
 
 test('strict mode mount still sends the default open event once', async () => {
@@ -193,7 +191,7 @@ test('strict mode mount still sends the default open event once', async () => {
   await settle();
   assert.equal(
     gaEvents('logbook_review_hub_toggle').filter((event) => event.params.source === 'default').length,
-    1,
+    0,
   );
 });
 
@@ -201,13 +199,12 @@ test('user toggle sends expanded true/false once per click', async () => {
   await renderHub(0);
   const toggle = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
   await activate(toggle);
-  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
-  await activate(toggle);
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  await activate(toggle);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.deepEqual(gaEvents('logbook_review_hub_toggle'), [
-    { name: 'logbook_review_hub_toggle', params: { expanded: true, source: 'default' } },
-    { name: 'logbook_review_hub_toggle', params: { expanded: false, source: 'user' } },
     { name: 'logbook_review_hub_toggle', params: { expanded: true, source: 'user' } },
+    { name: 'logbook_review_hub_toggle', params: { expanded: false, source: 'user' } },
   ]);
 });
 

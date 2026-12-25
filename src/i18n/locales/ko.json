@@ -2392,7 +2392,8 @@
         "otherCities": "다른 도시 {{count}}",
         "majorAria": "리뷰 대분류",
         "cityAria": "리뷰 도시",
-        "otherCitiesAria": "그 외 도시"
+        "otherCitiesAria": "그 외 도시",
+        "toggle": "필터"
       },
       "archive": {
         "reviewerAria": "리뷰어",

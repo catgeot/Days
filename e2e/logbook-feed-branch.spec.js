@@ -103,6 +103,10 @@ test.describe('LogBook feed branch and review archive @mocked', () => {
   test('reviewer chip and region menu compose in the archive', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openBlog(page, `${HUB}&type=review`);
+    const hubToggle = page.getByTestId('logbook-official-review-hub-toggle');
+    if ((await hubToggle.getAttribute('aria-expanded')) !== 'true') {
+      await tap(page, hubToggle);
+    }
     await page.getByTestId('logbook-review-archive-filters').waitFor();
     const night = page.locator('[data-testid="logbook-review-archive-reviewer"][data-reviewer="야경렌즈"]');
     await expect(night).toBeVisible();

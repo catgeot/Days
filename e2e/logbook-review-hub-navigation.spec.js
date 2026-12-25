@@ -21,8 +21,13 @@ async function openHub(page, path = HUB_PATH) {
   await page.goto(path, { waitUntil: 'networkidle' });
   await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 90_000 });
   const toggle = page.getByTestId('logbook-official-review-hub-toggle');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeVisible();
   await page.getByTestId('logbook-official-review-hub-panel').waitFor({ timeout: 30_000 });
+  const filter = page.getByTestId('logbook-review-filter');
+  if (!(await filter.isVisible().catch(() => false))) {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 async function loadMoreIfPresent(page) {
