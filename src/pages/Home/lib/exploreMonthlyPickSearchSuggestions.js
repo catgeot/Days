@@ -171,7 +171,7 @@ function everyTokenIn(tokens, field) {
 function cardToSuggestion(monthKey, { entry, spot }) {
   const headline = exploreV2MonthlyPickHeadline(monthKey);
   const reason = String(entry?.reason || '').trim();
-  const heroUrl = resolveExploreMonthlyPickHeroUrl(spot);
+  const heroUrl = resolveExploreMonthlyPickHeroUrl(spot, monthKey);
   return {
     id: `monthly-pick-${monthKey}-${String(entry?.slug || spot?.slug || '').toLowerCase()}`,
     kind: 'spot',

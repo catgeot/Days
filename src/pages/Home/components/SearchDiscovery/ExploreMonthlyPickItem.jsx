@@ -9,8 +9,8 @@ import {
 } from '../../../../components/PlaceCard/common/locationDisplay';
 import { isPlaceholderCountry } from '../../../../utils/travelSpotResolve';
 import {
-  EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION,
-  EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
+  resolveExploreMonthlyPickHeroObjectPosition,
+  resolveExploreMonthlyPickPhotoCredit,
 } from '../../data/exploreMonthlyPickHeroUrls.js';
 import { monthlyPickDisplayName, resolveMonthlyPickSummary } from '../../lib/exploreMonthlyPicks.js';
 import { markHomeMonthlyPlaceNavigation } from '../../lib/homeSummaryRestore.js';
@@ -49,7 +49,7 @@ const ExploreMonthlyPickItem = ({
     .toLowerCase()
     .startsWith('en');
   const summary = resolveMonthlyPickSummary(entry, i18n.language);
-  const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[slug];
+  const credit = resolveExploreMonthlyPickPhotoCredit(slug, monthPickKey);
   const creditTitle = isEnUi ? credit?.en : credit?.ko;
 
   const selectSpot = useCallback(
@@ -76,7 +76,7 @@ const ExploreMonthlyPickItem = ({
       )
     : '';
 
-  const objectPosition = EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION[slug] || '50% 50%';
+  const objectPosition = resolveExploreMonthlyPickHeroObjectPosition(slug, monthPickKey);
 
   const isHero = !desktop && variant === 'hero';
   const isWide = variant === 'wide';

@@ -1,5 +1,5 @@
 import { MONTHLY_PICKS } from '../data/spotTraits';
-import { EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS } from '../data/exploreMonthlyPickHeroUrls.js';
+import { resolveExploreMonthlyPickVerifiedHeroUrl } from '../data/exploreMonthlyPickHeroUrls.js';
 import { resolveListImageUrl } from '../../../utils/listImageUrl.js';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import { isPublishedPlaceSlug } from '../../../edge/publishedPlaceSlugs.js';
@@ -178,10 +178,10 @@ export function buildVisibleMonthlyPickCards(monthKey) {
   return cards;
 }
 
-export function resolveExploreMonthlyPickHeroUrl(spot) {
+export function resolveExploreMonthlyPickHeroUrl(spot, monthKey = '') {
   const slug = String(spot?.slug || '').toLowerCase();
   if (!slug) return '';
-  const raw = EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS[slug] || '';
+  const raw = resolveExploreMonthlyPickVerifiedHeroUrl(slug, monthKey);
   if (!raw) return '';
   return resolveListImageUrl(raw, { role: 'list', width: 640 });
 }
@@ -225,11 +225,11 @@ export function resolveMonthlyPickSummary(entry, language = 'ko') {
 /**
  * @param {ReturnType<typeof buildVisibleMonthlyPickCards>} cards
  */
-export function partitionExploreMonthlyPickCardsByHero(cards) {
+export function partitionExploreMonthlyPickCardsByHero(cards, monthKey = '') {
   const withHero = [];
   const excluded = [];
   for (const card of cards) {
-    const imageUrl = resolveExploreMonthlyPickHeroUrl(card.spot);
+    const imageUrl = resolveExploreMonthlyPickHeroUrl(card.spot, monthKey);
     if (imageUrl) withHero.push({ ...card, imageUrl });
     else {
       excluded.push({

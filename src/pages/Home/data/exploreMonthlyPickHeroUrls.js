@@ -1,5 +1,6 @@
 /**
- * 「11월의 여행지」 카드 사진 — 출처·라이선스는 exploreMonthlyPickImageAudit.md 참고.
+ * 월별 여행지 카드 사진 — 출처·라이선스는 exploreMonthlyPickImageAudit.md 참고.
+ * slug 기본값 위에 `YYYY-MM:slug` 키로 달 전용 사진을 덮어쓴다.
  */
 export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
   kyoto:
@@ -243,3 +244,85 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg',
   },
 };
+
+const MONTH_SLUG_KEY = /^\d{4}-\d{2}$/;
+
+export function exploreMonthlyPickMonthSlugKey(monthKey, slug) {
+  const month = String(monthKey || '').trim();
+  const id = String(slug || '').trim().toLowerCase();
+  if (!MONTH_SLUG_KEY.test(month) || !id) return '';
+  return `${month}:${id}`;
+}
+
+function pickMonthOrSlug(overrides, slugMap, slug, monthKey) {
+  const id = String(slug || '').trim().toLowerCase();
+  if (!id) return undefined;
+  const key = exploreMonthlyPickMonthSlugKey(monthKey, id);
+  if (key && Object.prototype.hasOwnProperty.call(overrides, key)) return overrides[key];
+  return slugMap[id];
+}
+
+/** 달+slug 덮어쓰기. 없으면 slug 기본 사진을 쓴다. 11월 치앙마이는 이 맵에 없다. */
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS = {
+  '2027-01:chiang-mai':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION = {
+  '2027-01:chiang-mai': '50% 42%',
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE = {
+  '2027-01:chiang-mai': { width: 1280, height: 853 },
+};
+
+export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
+  '2027-01:chiang-mai': {
+    ko: '저작 Vyacheslav Argenberg · CC BY 4.0',
+    en: 'By Vyacheslav Argenberg · CC BY 4.0',
+    filePageUrl:
+      'https://commons.wikimedia.org/wiki/File:Wat_Chedi_Luang,_Buddhist_temple,_Chiang_Mai,_Thailand.jpg',
+  },
+};
+
+export function resolveExploreMonthlyPickVerifiedHeroUrl(slug, monthKey = '') {
+  return pickMonthOrSlug(
+    EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS,
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
+    slug,
+    monthKey,
+  ) || '';
+}
+
+export function resolveExploreMonthlyPickHeroObjectPosition(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION,
+      EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION,
+      slug,
+      monthKey,
+    ) || '50% 50%'
+  );
+}
+
+export function resolveExploreMonthlyPickHeroIntrinsicSize(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE,
+      EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE,
+      slug,
+      monthKey,
+    ) || null
+  );
+}
+
+export function resolveExploreMonthlyPickPhotoCredit(slug, monthKey = '') {
+  return (
+    pickMonthOrSlug(
+      EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT,
+      EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
+      slug,
+      monthKey,
+    ) || null
+  );
+}

@@ -50,6 +50,17 @@ Commons 작가·라이선스·원문 설명은 2026-11-07 `commons.wikimedia.org
 
 `HERO_OBJECT_POSITION`은 초안 기본값(hwacheon 50% 50%, harbin 50% 45%, shirakawa 50% 55%, guam 50% 50%)을 넣었다. 2026-12-25 로컬 빌드 카드 캡처(390·1280)에서 화천 축제 인파, 하얼빈 얼음 무대, 시라카와고 합장촌, 괌 해변이 잘리지 않아 이 값을 유지한다.
 
+## 2027-01 치앙마이 달 전용 사진 (Commons imageinfo 대조)
+
+slug 기본 `chiang-mai` 사진은 11월 이펭 랜턴으로 둔다. 2027-01 카드만 `EXPLORE_MONTHLY_PICK_MONTH_*['2027-01:chiang-mai']`로 덮어쓴다.
+
+2026-12-25 `commons.wikimedia.org/w/api.php` `query` + `prop=imageinfo` + `iiprop=url|size|mime|extmetadata` + `iiurlwidth=1280`. 원본 `width`×`height`, 1280px 썸 `thumbwidth`×`thumbheight`, `Artist`·`LicenseShortName`을 대조했다. 코드 URL은 기존과 같이 `upload.wikimedia.org` 1280px 썸이며 HTTP 200 `image/jpeg`, `file`/`ffprobe` 1280×853. 파일 설명은 「Wat Chedi Luang, 14th century. Buddhist temple in the historic centre of Chiang Mai, Thailand.」로 치앙마이 구시가 사원이 맞고, 풍등·이펭 장면이 없다.
+
+| 키 | 저작자(Commons Artist) | 라이선스(표기) | 파일 페이지 URL | 코드·렌더 직접 URL | 원본 W×H | 1280px 썸 | 장소·시즌 근거(원문 설명 요지) |
+|------|-------------------------|----------------|-------------------|---------------------|----------|-----------|--------------------------------|
+| 2027-01:chiang-mai | Vyacheslav Argenberg (User:Argenberg) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Wat_Chedi_Luang,_Buddhist_temple,_Chiang_Mai,_Thailand.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg | 4032×2688 | 1280×853 | 치앙마이 역사 중심 왓 체디루앙(파일 설명). 1월 「서늘한 겨울」 구시가 산책 장면 |
+| chiang-mai (2026-11 유지) | Nik Cyclist (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg/1280px-Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg | 2000×1334 | 1280×854 | 치앙마이 이펭 랜턴(파일 설명). 11월 카드 전용 |
+
 ## 래스터 확대
 
 `object-fit: cover`로 컨테이너를 채우므로, 컨테이너 짧은 변이 원본보다 크면 **확대(업스케일)** 될 수 있다. `maxHeight`·`aspect-ratio`로 컨테이너 최대 크기를 제한한다. 아티팩트 `explore-monthly-*-img-sizes.json`에 `natural` 대비 `client` 비교 기록.

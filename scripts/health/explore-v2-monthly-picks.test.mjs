@@ -41,6 +41,10 @@ import {
 import {
   EXPLORE_MONTHLY_PICK_PHOTO_CREDIT,
   EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS,
+  resolveExploreMonthlyPickHeroIntrinsicSize,
+  resolveExploreMonthlyPickHeroObjectPosition,
+  resolveExploreMonthlyPickPhotoCredit,
+  resolveExploreMonthlyPickVerifiedHeroUrl,
 } from '../../src/pages/Home/data/exploreMonthlyPickHeroUrls.js';
 import {
   EXPLORE_MONTHLY_PICK_LAYOUT_B_GRID_CLASS,
@@ -96,7 +100,7 @@ function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
   assert.equal(new Set(slugs).size, slugs.length, `${monthKey} duplicate slugs`);
 
   const cards = buildVisibleMonthlyPickCards(monthKey);
-  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards);
+  const { withHero, excluded } = partitionExploreMonthlyPickCardsByHero(cards, monthKey);
   assert.equal(cards.length, entries.length, `${monthKey} dropped cards`);
   assert.deepEqual(
     cards.map((card) => card.entry.slug),
@@ -132,10 +136,10 @@ function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
     assert.ok(resolveMonthlyPickSpot(entry.slug), `monthly spot ${entry.slug}`);
 
     assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1, `${entry.slug} sources`);
-    const url = resolveExploreMonthlyPickHeroUrl(pin);
+    const url = resolveExploreMonthlyPickHeroUrl(pin, monthKey);
     assert.ok(url, `no hero for ${entry.slug}`);
     assert.match(url, /^https:\/\//);
-    const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[entry.slug];
+    const credit = resolveExploreMonthlyPickPhotoCredit(entry.slug, monthKey);
     assert.ok(credit?.ko && credit?.en, `missing credit ${entry.slug}`);
     assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
   }
@@ -243,13 +247,62 @@ test('2027-01 monthly picks resolve verified heroes', () => {
   const slugs = monthlyPickSlugs(JAN_MONTH_KEY);
   assert.deepEqual(slugs, JAN_EXPECTED_SLUGS);
   for (const slug of slugs) {
-    const url = resolveExploreMonthlyPickHeroUrl({ slug });
+    const url = resolveExploreMonthlyPickHeroUrl({ slug }, JAN_MONTH_KEY);
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
-    const credit = EXPLORE_MONTHLY_PICK_PHOTO_CREDIT[slug];
+    const credit = resolveExploreMonthlyPickPhotoCredit(slug, JAN_MONTH_KEY);
     assert.ok(credit?.ko && credit?.en, `missing credit ${slug}`);
     assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
   }
+});
+
+test('2027-01 Chiang Mai uses a month photo; 2026-11 Chiang Mai keeps Yi Peng', () => {
+  const janUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, JAN_MONTH_KEY);
+  const novUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, MONTH_KEY);
+  const slugUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' });
+  assert.match(novUrl, /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(slugUrl, /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(janUrl, /Wat_Chedi_Luang/);
+  assert.doesNotMatch(janUrl, /Yi_Peng|lantern/i);
+  assert.notEqual(janUrl, novUrl);
+  assert.equal(
+    resolveExploreMonthlyPickVerifiedHeroUrl('chiang-mai', JAN_MONTH_KEY),
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
+  );
+  assert.equal(
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS['chiang-mai'],
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg/1280px-Yi_Peng_lanterns_in_Chiang_Mai_%2811067469754%29.jpg',
+  );
+
+  const janCredit = resolveExploreMonthlyPickPhotoCredit('chiang-mai', JAN_MONTH_KEY);
+  const novCredit = resolveExploreMonthlyPickPhotoCredit('chiang-mai', MONTH_KEY);
+  assert.match(String(novCredit?.filePageUrl || ''), /Yi_Peng_lanterns_in_Chiang_Mai/);
+  assert.match(String(janCredit?.filePageUrl || ''), /Wat_Chedi_Luang/);
+  assert.equal(janCredit?.ko, '저작 Vyacheslav Argenberg · CC BY 4.0');
+  assert.equal(novCredit?.ko, EXPLORE_MONTHLY_PICK_PHOTO_CREDIT['chiang-mai'].ko);
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('chiang-mai', JAN_MONTH_KEY), '50% 42%');
+  assert.equal(resolveExploreMonthlyPickHeroObjectPosition('chiang-mai', MONTH_KEY), '50% 62%');
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('chiang-mai', JAN_MONTH_KEY), {
+    width: 1280,
+    height: 853,
+  });
+  assert.deepEqual(resolveExploreMonthlyPickHeroIntrinsicSize('chiang-mai', MONTH_KEY), {
+    width: 1280,
+    height: 854,
+  });
+
+  const janCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(JAN_MONTH_KEY),
+    JAN_MONTH_KEY,
+  ).withHero;
+  const novCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(MONTH_KEY),
+    MONTH_KEY,
+  ).withHero;
+  const janChiang = janCards.find((card) => card.entry.slug === 'chiang-mai');
+  const novChiang = novCards.find((card) => card.entry.slug === 'chiang-mai');
+  assert.match(String(janChiang?.imageUrl || ''), /Wat_Chedi_Luang/);
+  assert.match(String(novChiang?.imageUrl || ''), /Yi_Peng_lanterns_in_Chiang_Mai/);
 });
 
 test('2026-12 monthly picks resolve verified heroes (no CC BY-SA-only blockers)', () => {
@@ -413,7 +466,7 @@ test('preview row appears when next month data exists (injected picks)', () => {
   assert.equal(schedule.previewPickKey, '2026-12');
   assert.equal(injected['2026-12'].length, MONTHLY_PICKS[MONTH_KEY].length);
   const previewCards = buildVisibleMonthlyPickCards(MONTH_KEY);
-  const { withHero } = partitionExploreMonthlyPickCardsByHero(previewCards);
+  const { withHero } = partitionExploreMonthlyPickCardsByHero(previewCards, MONTH_KEY);
   assert.equal(withHero.length, MONTHLY_PICKS[MONTH_KEY].length);
   assert.equal(resolveExploreV2MonthlyPickKey('2099-01', injected), null);
 });
@@ -428,7 +481,7 @@ test('November explore row matches fixed-key era when preview window closed', ()
 test('2026-11 monthly picks resolve verified place gallery hero (no OG overrides)', () => {
   assertMonthlyPickCardsOpenPublishedPlaces(MONTH_KEY);
   for (const slug of monthlyPickSlugs(MONTH_KEY)) {
-    const url = resolveExploreMonthlyPickHeroUrl({ slug });
+    const url = resolveExploreMonthlyPickHeroUrl({ slug }, MONTH_KEY);
     assert.ok(url, `no hero for ${slug}`);
     assert.match(url, /^https:\/\//);
     assert.doesNotMatch(
@@ -437,6 +490,10 @@ test('2026-11 monthly picks resolve verified place gallery hero (no OG overrides
       `stale OG-like hero for ${slug}`,
     );
   }
+  assert.match(
+    resolveExploreMonthlyPickHeroUrl({ slug: 'chiang-mai' }, MONTH_KEY),
+    /Yi_Peng_lanterns_in_Chiang_Mai/,
+  );
 });
 
 test('monthly row renders mosaic B only (no layout query branch)', () => {
@@ -502,6 +559,8 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
   assert.match(item, /buildPlacePathWithAppLocale/);
   assert.match(item, /getPlaceUrlParam\(spot\) \|\| slug/);
   assert.match(item, /monthPickKey \? \{ monthly:/);
+  assert.match(item, /resolveExploreMonthlyPickPhotoCredit\(slug, monthPickKey\)/);
+  assert.match(item, /resolveExploreMonthlyPickHeroObjectPosition\(slug, monthPickKey\)/);
   assert.match(item, /<Link[\s\S]*to=\{placeHref\}/);
   assert.doesNotMatch(item, /<article[\s\S]*explore-v2-monthly-card/);
 });
