@@ -120,7 +120,9 @@ test.describe('logbook default explore feed', () => {
     await expect(page.getByRole('button', { name: '달력' })).toHaveCount(0);
     await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
     const writeBox = await writeCta.boundingBox();
-    expect(writeBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    const tabBox = await feed.boundingBox();
+    expect(writeBox?.height ?? 0).toBeGreaterThanOrEqual(36);
+    expect(Math.abs((writeBox?.height ?? 0) - (tabBox?.height ?? 0))).toBeLessThanOrEqual(4);
 
     expect(await gaEvents(page, 'logbook_tab_select')).toEqual([]);
     expect(await gaEvents(page, 'logbook_write_click')).toEqual([]);

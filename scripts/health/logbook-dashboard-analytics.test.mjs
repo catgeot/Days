@@ -11,11 +11,12 @@ function readDashboard() {
   return readFileSync(dashboardPath, 'utf8');
 }
 
-test('write CTA uses secondary outline styling and 44px touch target', () => {
+test('write CTA uses secondary outline styling and matches the tab row height', () => {
   const source = readDashboard();
+  const writeBlock = source.split('data-testid="logbook-write-cta"')[1]?.slice(0, 500) ?? '';
   assert.match(source, /data-testid="logbook-write-cta"/);
-  assert.match(source, /min-h-11/);
-  assert.match(source, /border border-gray-200 bg-white text-gray-700/);
+  assert.match(writeBlock, /min-h-9/);
+  assert.match(writeBlock, /border border-gray-200 bg-white text-gray-700/);
   assert.doesNotMatch(source, /from-blue-600 via-blue-500 to-indigo-600/);
   assert.doesNotMatch(source, /shadow-lg hover:shadow-blue-500/);
 });
