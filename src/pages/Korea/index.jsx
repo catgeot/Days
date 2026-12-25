@@ -1605,12 +1605,16 @@ export default function KoreaFestivalHub() {
     }
   }, [searchParams, setSearchParams]);
 
-  const closeFestivalDetail = useCallback(() => {
+  const prepareFestivalCoursesLeave = useCallback(() => {
     resetIosZoomAfterInput();
     clearFestivalSheetPendingDeeplink();
     clearFestivalSheetExternalReturnMark();
     const pin = festivalItemForSessionPin(selected);
     if (pin) setSessionPinnedItem(pin);
+  }, [selected]);
+
+  const closeFestivalDetail = useCallback(() => {
+    prepareFestivalCoursesLeave();
     const detailReturn = peekMooniChatDetailReturn();
     if (
       detailReturn?.originPath &&
@@ -1640,7 +1644,13 @@ export default function KoreaFestivalHub() {
       return;
     }
     clearFestivalFromUrl();
-  }, [clearFestivalFromUrl, location.pathname, location.search, navigate, selected]);
+  }, [
+    clearFestivalFromUrl,
+    location.pathname,
+    location.search,
+    navigate,
+    prepareFestivalCoursesLeave,
+  ]);
 
   // 테마「이 지역 축제」— festival 딥링크가 있으면 상세를 열고 URL을 지우지 않음
   useEffect(() => {
@@ -4421,6 +4431,7 @@ export default function KoreaFestivalHub() {
           favorited={Boolean(selected) && favoriteIds.has(String(selected.contentId))}
           onToggleFavorite={handleToggleFavorite}
           onClose={closeFestivalDetail}
+          onLeaveToCourses={prepareFestivalCoursesLeave}
           festivalPool={isGateoFestivalRoadEnabled() ? itemsWithSocialPromo : undefined}
           onOpenHub={(hubId) => {
             resetIosZoomAfterInput();
