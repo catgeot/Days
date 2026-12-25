@@ -168,7 +168,7 @@ const Dashboard = () => {
       type="button"
       data-testid="logbook-write-cta"
       onClick={handleWriteClick}
-      className="flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-9 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
+      className="flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-5 py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-colors active:scale-[0.98]"
     >
       <PenTool size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" aria-hidden />
       <span className="tracking-tight text-xs sm:text-sm whitespace-nowrap">
@@ -185,7 +185,7 @@ const Dashboard = () => {
           data-testid="logbook-my-records-cta"
           onClick={handleOpenMyRecords}
           aria-pressed={!isPublicMode}
-          className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-9 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-sm font-semibold transition-colors active:scale-[0.98] ${
+          className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-5 py-2 rounded-full text-sm font-semibold transition-colors active:scale-[0.98] ${
             !isPublicMode
               ? 'bg-blue-600 border border-blue-600 text-white shadow-sm hover:bg-blue-700 hover:border-blue-700'
               : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300'
@@ -203,7 +203,7 @@ const Dashboard = () => {
       <button
         onClick={handleCurationToggle}
         aria-pressed={showCuration}
-        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-9 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
+        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
           showCuration
             ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
             : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
@@ -219,7 +219,7 @@ const Dashboard = () => {
         data-testid="logbook-calendar-toggle"
         onClick={handleCalendarToggle}
         aria-pressed={showCalendar}
-        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-9 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
+        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
           showCalendar
             ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
             : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
