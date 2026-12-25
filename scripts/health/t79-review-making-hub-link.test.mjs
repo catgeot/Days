@@ -176,6 +176,49 @@ test('T-79 hub making-process link points to the new page and does not toggle fi
   assert.equal(toggleStill.getAttribute('aria-expanded'), 'true');
 });
 
+test('T-79 hub making-process link hit area is text-sized so empty row click toggles', async () => {
+  await renderHub();
+  const toggle = document.querySelector('[data-testid="logbook-official-review-hub-toggle"]');
+  const row = document.querySelector(
+    '[data-testid="logbook-official-review-hub-how-reviews-are-made-row"]',
+  );
+  const link = document.querySelector(
+    '[data-testid="logbook-official-review-hub-how-reviews-are-made-link"]',
+  );
+  assert.ok(toggle);
+  assert.ok(row);
+  assert.ok(link);
+  assert.equal(row.contains(link), true);
+  assert.match(link.className, /\binline-flex\b/);
+  assert.match(link.className, /\bw-fit\b/);
+  assert.doesNotMatch(link.className, /\bbasis-full\b/);
+  assert.match(row.className, /\bbasis-full\b/);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+
+  await activate(row);
+  const toggleAfterEmpty = document.querySelector(
+    '[data-testid="logbook-official-review-hub-toggle"]',
+  );
+  assert.equal(toggleAfterEmpty.getAttribute('aria-expanded'), 'true');
+  assert.equal(
+    document.querySelector('[data-testid="where"]').textContent,
+    HUB_ENTRY,
+  );
+
+  const linkAfter = document.querySelector(
+    '[data-testid="logbook-official-review-hub-how-reviews-are-made-link"]',
+  );
+  await activate(linkAfter);
+  const toggleAfterLink = document.querySelector(
+    '[data-testid="logbook-official-review-hub-toggle"]',
+  );
+  assert.equal(toggleAfterLink.getAttribute('aria-expanded'), 'true');
+  assert.equal(
+    document.querySelector('[data-testid="where"]').textContent,
+    '/blog/how-reviews-are-made',
+  );
+});
+
 test('T-79 hub filter summary click toggles and making-process link click does not', async () => {
   const filteredEntry = `${HUB_ENTRY}&reviewer=${encodeURIComponent('느린산책')}`;
   await renderHub(filteredEntry);

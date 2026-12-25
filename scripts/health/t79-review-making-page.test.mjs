@@ -136,6 +136,7 @@ test('T-79 route, reserved path, and entry links stay wired', () => {
   assert.match(reviews, /review\.is_editorial === true/);
   assert.match(reviews, /place\.reviews\.howReviewsAreMadeLink/);
   assert.match(hub, /logbook-official-review-hub-how-reviews-are-made-link/);
+  assert.match(hub, /inline-flex w-fit self-start/);
   assert.match(hub, /stopPropagation/);
   assert.equal(howReviewsAreMadeHref('', 'ko'), HOW_REVIEWS_ARE_MADE_PATH);
   assert.equal(howReviewsAreMadeHref('?lang=en', 'en'), `${HOW_REVIEWS_ARE_MADE_PATH}?lang=en`);

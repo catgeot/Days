@@ -173,15 +173,20 @@ function HubTitleRow({
   const location = useLocation();
   const rowClass = `flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-3.5 text-left sm:flex-nowrap sm:gap-2 sm:px-4 ${headerRound}`;
   const makingLink = (
-    <Link
-      to={howReviewsAreMadeHref(location.search, i18n.language)}
-      className="pointer-events-auto relative z-20 order-last basis-full pl-6 text-[11px] font-medium text-indigo-600 underline underline-offset-2 sm:order-none sm:basis-auto sm:pl-0"
-      data-testid="logbook-official-review-hub-how-reviews-are-made-link"
-      onClick={(event) => event.stopPropagation()}
-      onPointerDown={(event) => event.stopPropagation()}
+    <span
+      className="pointer-events-none order-last basis-full pl-6 sm:order-none sm:basis-auto sm:pl-0"
+      data-testid="logbook-official-review-hub-how-reviews-are-made-row"
     >
-      {t('logbook.officialReviewHub.howReviewsAreMadeLink')}
-    </Link>
+      <Link
+        to={howReviewsAreMadeHref(location.search, i18n.language)}
+        className="pointer-events-auto relative z-20 inline-flex w-fit self-start text-[11px] font-medium text-indigo-600 underline underline-offset-2"
+        data-testid="logbook-official-review-hub-how-reviews-are-made-link"
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        {t('logbook.officialReviewHub.howReviewsAreMadeLink')}
+      </Link>
+    </span>
   );
   const titleBlock = (
     <>
