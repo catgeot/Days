@@ -170,6 +170,12 @@ function generateSitemap(hubSlugs = []) {
     changefreq: 'weekly',
     priority: '0.85',
   });
+  urls.push({
+    loc: `${baseUrl}/blog/how-reviews-are-made`,
+    lastmod: today,
+    changefreq: 'weekly',
+    priority: '0.6',
+  });
 
   urls.push({
     loc: `${baseUrl}/world-events`,

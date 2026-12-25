@@ -145,11 +145,23 @@ test('T-79 route, reserved path, and entry links stay wired', () => {
   assert.equal(HOW_REVIEWS_ARE_MADE_PATH, '/blog/how-reviews-are-made');
 });
 
-test('T-79 does not register the new page in the sitemap generators', () => {
+test('T-79 registers the new page in sitemap-core but not i18nHubPaths', () => {
   const sitemap = read('scripts/generate-sitemap.cjs');
   const seoUrls = read('src/i18n/seoUrls.js');
-  assert.equal(sitemap.includes('how-reviews-are-made'), false);
+  const sitemapCore = read('public/sitemap-core.xml');
+  const i18nHubBlock = sitemap.match(/const i18nHubPaths = \[([\s\S]*?)\];/);
+  assert.ok(i18nHubBlock, 'generate-sitemap.cjs keeps i18nHubPaths');
+  assert.equal(sitemap.includes('/blog/how-reviews-are-made'), true);
+  assert.equal(i18nHubBlock[1].includes('how-reviews-are-made'), false);
   assert.equal(seoUrls.includes('how-reviews-are-made'), false);
+  assert.equal(
+    sitemapCore.includes('<loc>https://www.gateo.kr/blog/how-reviews-are-made</loc>'),
+    true,
+  );
+  assert.equal(
+    sitemapCore.includes('hreflang="en" href="https://www.gateo.kr/blog/how-reviews-are-made'),
+    false,
+  );
 });
 
 const pageDom = new JSDOM('<!doctype html><html><body></body></html>', {
