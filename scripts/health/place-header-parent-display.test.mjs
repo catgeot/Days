@@ -36,6 +36,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/jinhae/planner',
     recentCountry: '대한민국',
     collections: ['마산 가고파꼬부랑길', '진해 제황산공원', '창원 용지공원', '창원 주남저수지', '창원 진해군항제'],
+    festivalHrefs: [],
     attractions: ['창원 주남저수지', '창원 진해군항제', '진해 제황산공원', '창원 용지공원', '마산 가고파꼬부랑길'],
   },
   hwacheon: {
@@ -51,6 +52,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/hwacheon/planner',
     recentCountry: '대한민국',
     collections: ['비수구미계곡', '파로호', '평화의댐', '화천 붕어섬'],
+    festivalHrefs: [],
     attractions: ['평화의댐', '파로호', '화천 붕어섬', '비수구미계곡', '딴산'],
   },
   'saha-dadaepo-beach': {
@@ -66,6 +68,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/saha-dadaepo-beach/planner',
     recentCountry: '대한민국',
     collections: [],
+    festivalHrefs: [],
     attractions: ['사하 다대포해수욕장', '사하 감천문화마을', '사하 암남공원', '사하 을숙도', '사하 몰운대'],
   },
   valencia: {
@@ -81,6 +84,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/valencia/planner',
     recentCountry: '스페인',
     collections: [],
+    festivalHrefs: [],
     attractions: ['예술과학도시', '발렌시아 대성당', '중앙시장 발렌시아', '실크거래소', '투리아 정원'],
   },
   pokhara: {
@@ -96,6 +100,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/pokhara/planner',
     recentCountry: '네팔',
     collections: [],
+    festivalHrefs: [],
     attractions: ['포카라 페와호', '포카라 세계평화탑', '포카라 사라앙코트', '포카라 데비스폴스', '포카라 구파테쇼르동굴'],
   },
   harbin: {
@@ -111,6 +116,7 @@ const MAIN_REQUEST_FINGERPRINTS = {
     planner: '/place/harbin/planner',
     recentCountry: '중국',
     collections: [],
+    festivalHrefs: [],
     attractions: ['하얼빈 성소피아성당', '하얼빈 중앙대가', '하얼빈 태양섬', '하얼빈 빙설대세계', '하얼빈 조호둔공원'],
   },
 };
@@ -130,8 +136,14 @@ test('헤더 표시만 바꾸고 기존 지역 함수 값은 main과 같아요',
   assert.equal(resolvePlaceHeaderEyebrow(dadaepo, 'ko'), '대한민국 · 부산 사하구');
   assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('seoul'), 'ko'), '대한민국');
   assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('hawaii'), 'ko'), '하와이');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('guam'), 'ko'), '미국령');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('guam'), 'en'), 'U.S. territory');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('edinburgh'), 'ko'), '스코틀랜드');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('ruins-of-st-pauls'), 'ko'), '마카오');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('hong-kong'), 'ko'), '중국');
   assert.equal(resolvePlaceHeaderEyebrow(valencia, 'en'), 'Spain');
   assert.equal(resolvePlaceHeaderEyebrow(jinhae, 'en'), 'South Korea · Changwon-si');
+  assert.equal(resolvePlaceTargetFromSlug('guam')?.country, '괌');
 });
 
 test('진해·화천·다대포·발렌시아·포카라·하얼빈 요청 키는 헤더 문구와 분리돼요', () => {
@@ -165,6 +177,11 @@ test('진해·화천·다대포·발렌시아·포카라·하얼빈 요청 키�
       (links.collections || []).map((row) => row.name || row.title),
       expected.collections,
       `${slug} collections`,
+    );
+    assert.deepEqual(
+      (links.festivals || []).map((row) => row.href),
+      expected.festivalHrefs,
+      `${slug} festival hrefs`,
     );
     assert.deepEqual(
       (hub?.attractions || []).slice(0, 5).map((row) => row.name),

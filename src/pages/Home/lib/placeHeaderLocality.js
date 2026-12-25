@@ -7,6 +7,7 @@ import {
 } from '../../../i18n/koreaRegionLabels.js';
 import { getLocalizedCountryName } from '../../../components/PlaceCard/common/locationDisplay.js';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
+import { monthlyPickTerritoryAffiliation } from './monthlyPickTerritoryAffiliation.js';
 
 /** 시도 약칭 — hub alias·주소에 실제로 있는 값만 쓴다. */
 const SIDO_SHORT = new Set([
@@ -123,6 +124,11 @@ function isKoreaHeaderCountry(location, countryLabel) {
  */
 export function resolvePlaceHeaderEyebrow(location, locale = 'ko') {
   if (!location) return '';
+  const affiliation = monthlyPickTerritoryAffiliation(
+    location.slug || location.canonical_slug,
+    locale,
+  );
+  if (affiliation) return affiliation;
   const locality = resolvePlaceHeaderLocality(location, locale);
   const rawCountry = getLocalizedCountryName(location, locale);
   const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;

@@ -68,9 +68,11 @@ test('해외 허브는 나라, 국내 시군구는 나라와 함께, 지역 나�
   assert.equal(resolvePlaceHeaderEyebrow(dadaepo, 'ko'), '대한민국 · 부산 사하구');
   assert.equal(resolvePlaceHeaderEyebrow(seoul, 'ko'), '대한민국');
   assert.equal(resolvePlaceHeaderEyebrow(hawaii, 'ko'), '하와이');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('guam'), 'ko'), '미국령');
   assert.equal(resolvePlaceHeaderEyebrow(valencia, 'en'), 'Spain');
   assert.equal(resolvePlaceHeaderEyebrow(jinhae, 'en'), 'South Korea · Changwon-si');
   assert.equal(hawaii.country, '하와이');
+  assert.equal(resolvePlaceTargetFromSlug('guam')?.country, '괌');
 });
 
 test('다대포 하단 칩은 좌표 근처 명소만, 없으면 비워요', () => {
