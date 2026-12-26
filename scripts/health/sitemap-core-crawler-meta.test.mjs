@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -108,7 +109,6 @@ function gitHistoryAvailable() {
 }
 
 function gitDay(relPath) {
-  if (!gitHistoryAvailable()) return '';
   return execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
     cwd: root,
     encoding: 'utf8',
@@ -117,30 +117,86 @@ function gitDay(relPath) {
     .slice(0, 10);
 }
 
-function sitemapLastmod(slug) {
-  const block = sitemapCore.match(
-    new RegExp(`<url>\\s*<loc>https://www\\.gateo\\.kr/place/${slug}</loc>[\\s\\S]*?</url>`),
-  )?.[0];
-  return block?.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] || '';
+function placeLastmods(xml) {
+  const map = new Map();
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = block[1].match(/<loc>(https:\/\/www\.gateo\.kr\/place\/[^<]+)<\/loc>/)?.[1];
+    const lastmod = block[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] || '';
+    if (loc) map.set(loc, lastmod);
+  }
+  return map;
 }
 
-test('hub place lastmod follows the hub meta file, not the 276 meta file', () => {
-  assert.match(
-    generateSrc,
-    /hubCrawlerPlaceSlugs\.has\(slug\)[\s\S]*crawlerHubPlaceMeta\.generated\.js[\s\S]*crawlerPlaceMeta\.generated\.js/,
-  );
-  const hubLastmod = sitemapLastmod('sokcho');
-  const spotLastmod = sitemapLastmod('paris');
-  assert.match(hubLastmod, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(sitemapLastmod('busan'), hubLastmod);
-  assert.match(spotLastmod, /^\d{4}-\d{2}-\d{2}$/);
+function hubMetaLastmod() {
+  const source = readFileSync(join(root, 'src/edge/crawlerHubPlaceMeta.generated.js'), 'utf8');
+  return source.match(/^\/\/ lastmod: (\d{4}-\d{2}-\d{2})$/m)?.[1] || '';
+}
 
-  const hubDay = gitDay('src/edge/crawlerHubPlaceMeta.generated.js');
-  const spotDay = gitDay('src/edge/crawlerPlaceMeta.generated.js');
-  if (!hubDay || !spotDay) return;
-  assert.equal(hubLastmod, hubDay);
-  assert.equal(spotLastmod, spotDay);
-  if (hubDay !== spotDay) assert.notEqual(hubLastmod, spotLastmod);
+function generateSitemapToTemp() {
+  const dir = mkdtempSync(join(tmpdir(), 'gateo-sitemap-lastmod-'));
+  execFileSync(process.execPath, [join(root, 'scripts/generate-sitemap.cjs')], {
+    cwd: root,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      SITEMAP_PUBLIC_DIR: dir,
+      SITEMAP_EXCLUDED_PATH: join(dir, 'excluded.txt'),
+    },
+  });
+  return {
+    dir,
+    xml: readFileSync(join(dir, 'sitemap-core.xml'), 'utf8'),
+  };
+}
+
+test('generated lastmod keeps 276 dates, follows hub meta date, and is not a build-day stamp', () => {
+  const committed = placeLastmods(sitemapCore);
+  const hubDay = hubMetaLastmod();
+  const hubSlugs = Object.keys(crawlerHubPlaceMeta);
+  const spotSlugs = Object.keys(crawlerPlaceMeta);
+  assert.equal(spotSlugs.length, 276);
+  assert.equal(hubSlugs.length, 67);
+  assert.equal(committed.get('https://www.gateo.kr/place/paris'), '2026-12-17');
+  assert.match(hubDay, /^\d{4}-\d{2}-\d{2}$/);
+
+  const generated = generateSitemapToTemp();
+  try {
+    const next = placeLastmods(generated.xml);
+    for (const slug of spotSlugs) {
+      for (const tab of PLACE_TABS) {
+        const loc = `https://www.gateo.kr/place/${slug}${tab}`;
+        assert.equal(next.get(loc), committed.get(loc), loc);
+      }
+    }
+    assert.equal(next.get('https://www.gateo.kr/place/paris'), '2026-12-17');
+
+    for (const slug of hubSlugs) {
+      for (const tab of PLACE_TABS) {
+        const loc = `https://www.gateo.kr/place/${slug}${tab}`;
+        assert.equal(next.get(loc), hubDay, loc);
+      }
+    }
+
+    const lastmods = [...generated.xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(
+      (match) => match[1],
+    );
+    assert.ok(lastmods.length > 0, 'generated sitemap keeps lastmod');
+    assert.equal(
+      lastmods.every((day) => day === TODAY),
+      false,
+      'generated lastmod must not be a bulk build-day value',
+    );
+
+    if (gitHistoryAvailable()) {
+      assert.equal(hubDay, gitDay('src/edge/crawlerHubPlaceMeta.generated.js'));
+      assert.equal(
+        next.get('https://www.gateo.kr/place/paris'),
+        gitDay('src/edge/crawlerPlaceMeta.generated.js'),
+      );
+    }
+  } finally {
+    rmSync(generated.dir, { recursive: true, force: true });
+  }
 });
 
 test('core and festivals lastmod are not a bulk build-day stamp', () => {

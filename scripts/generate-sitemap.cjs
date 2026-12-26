@@ -78,6 +78,14 @@ function loadHubCrawlerPlaceMetaSlugs() {
   return slugs;
 }
 
+function hubCrawlerPlaceMetaLastmod() {
+  const hubSrc = fs.readFileSync(
+    path.join(repoRoot, 'src/edge/crawlerHubPlaceMeta.generated.js'),
+    'utf8',
+  );
+  return isoDay(hubSrc.match(/^\/\/ lastmod: (\d{4}-\d{2}-\d{2})$/m)?.[1]);
+}
+
 function loadCrawlerPlaceMetaSlugs() {
   const slugs = new Set();
   const placeSrc = fs.readFileSync(
@@ -123,7 +131,7 @@ function lastmodForLoc(loc) {
   } else if (pagePath.startsWith('/place/')) {
     const slug = pagePath.split('/')[2] || '';
     sourced = hubCrawlerPlaceSlugs.has(slug)
-      ? gitLastmod('src/edge/crawlerHubPlaceMeta.generated.js')
+      ? hubCrawlerPlaceMetaLastmod() || gitLastmod('src/edge/crawlerHubPlaceMeta.generated.js')
       : gitLastmod('src/edge/crawlerPlaceMeta.generated.js');
   } else {
     sourced = gitLastmod('src/edge/crawlerHubMeta.generated.js');
@@ -483,16 +491,15 @@ async function main() {
   const rssKo = generateRSS('ko', PLACE_SEO_EN_OVERRIDES);
   const rssEn = generateRSS('en', PLACE_SEO_EN_OVERRIDES);
 
-  fs.mkdirSync(path.dirname(EXCLUDED_PLACE_URLS_PATH), { recursive: true });
-  fs.writeFileSync(
-    EXCLUDED_PLACE_URLS_PATH,
-    `${sitemapCore.excludedPlaceUrls.join('\n')}\n`,
-    'utf-8',
-  );
-  fs.writeFileSync(path.join(__dirname, '../public/sitemap-core.xml'), sitemapCore.xml, 'utf-8');
-  fs.writeFileSync(path.join(__dirname, '../public/sitemap.xml'), sitemapIndex, 'utf-8');
-  fs.writeFileSync(path.join(__dirname, '../public/rss.xml'), rssKo, 'utf-8');
-  fs.writeFileSync(path.join(__dirname, '../public/rss-en.xml'), rssEn, 'utf-8');
+  const publicDir = process.env.SITEMAP_PUBLIC_DIR || path.join(__dirname, '../public');
+  const excludedPath = process.env.SITEMAP_EXCLUDED_PATH || EXCLUDED_PLACE_URLS_PATH;
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.mkdirSync(path.dirname(excludedPath), { recursive: true });
+  fs.writeFileSync(excludedPath, `${sitemapCore.excludedPlaceUrls.join('\n')}\n`, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'sitemap-core.xml'), sitemapCore.xml, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndex, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'rss.xml'), rssKo, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'rss-en.xml'), rssEn, 'utf-8');
 
   const urlCount = (sitemapCore.xml.match(/<url>/g) || []).length;
   console.log('✅ Sitemap 생성 완료: public/sitemap.xml (index) + sitemap-core.xml');
