@@ -14,6 +14,32 @@
 
 ## 활성 목록
 
+### 구글 색인 — canonical lang
+
+| | |
+|--|--|
+| **상태** | **#2 canonical 최소 수정** · tip `0db3aeb9f` · PR [#1179](https://github.com/catgeot/Days/pull/1179) · **병합 금지** |
+| **브랜치** | `cursor/index-canonical-lang-2aec` |
+| **플랜** | 신규 기획서 없음 · 일지 핸드오프 |
+| **일지** | [`2026-12-26-project-log.md`](./2026-12-26-project-log.md) |
+| **Preview** | git `https://days-git-cursor-index-canonical-lang-2aec-catgeots-projects.vercel.app/` |
+| **금지** | PR 병합 · middleware·서버 HTML·사이트맵 변경 · feature에 `plans/**` 커밋 |
+| **VERIFY** | `test:health` 2575 pass · lint · build PASS · 엣지 3,932,464B |
+| **남은 일** | 사람이 Preview에서 en-US canonical과 직접 `?lang=en`을 확인한다 |
+
+**다음 제시어**
+
+```
+구글 색인 #3, Preview 확인 후속
+@plans/feature-handoff-index.md
+@plans/2026-12-26-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/index-canonical-lang-2aec · PR #1179 · Preview git /
+금지: PR 병합 · middleware/서버 HTML/사이트맵 변경 · feature에 plans 커밋
+작업: Preview 피드백만 같은 브랜치에서 조정
+검증: npm run test:health · npm run lint · npm run build
+```
+
 ### T-74 PC 축제·명소 카드·모달
 
 | | |
