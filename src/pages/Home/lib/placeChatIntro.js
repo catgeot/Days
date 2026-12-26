@@ -545,10 +545,47 @@ export function resetPlaceChatIntroEnsureStateForTests() {
   rejectedStoredIntroKeys.clear();
 }
 
+export function placeChatIntroEnsurePlaceLockId(locOrName) {
+  if (!locOrName || typeof locOrName !== 'object') return '';
+  const slug = String(locOrName.slug ?? '').trim();
+  if (slug) return slug;
+  const placeId = String(locOrName.place_id ?? locOrName.placeId ?? '').trim();
+  if (placeId) return placeId;
+  const id = String(locOrName.id ?? '').trim();
+  return id;
+}
+
 export function placeChatIntroEnsureInflightKey(locOrName, lng = i18n.language) {
+  const locale = introLocaleKey(lng) || 'ko';
+  const placeId = placeChatIntroEnsurePlaceLockId(locOrName);
+  if (placeId) return `${locale}:place:${placeId}`;
   const keys = buildPlaceChatIntroKeys(locOrName, lng);
   if (!keys.length) return '';
-  return `${introLocaleKey(lng)}:${keys[0]}`;
+  return `${locale}:${keys[0]}`;
+}
+
+export function placeChatIntroNeedsCountryHeal(location) {
+  if (!location || typeof location !== 'object') return false;
+  const countryMissing =
+    isPlaceholderCountry(location.country) || isPlaceholderCountry(location.country_en);
+  return (
+    countryMissing &&
+    Number.isFinite(Number(location.lat)) &&
+    Number.isFinite(Number(location.lng))
+  );
+}
+
+/** 나라 보강이 끝난 뒤(또는 실패 시 원래 핀) ensure에 넘길 장소. */
+export async function resolvePlaceChatIntroLocationAfterCountryHeal(location, heal) {
+  if (!placeChatIntroNeedsCountryHeal(location) || typeof heal !== 'function') {
+    return location;
+  }
+  try {
+    const healed = await heal(location);
+    return healed && typeof healed === 'object' ? healed : location;
+  } catch {
+    return location;
+  }
 }
 
 export function didPlaceChatIntroEnsureFail(locOrName, lng = i18n.language) {
@@ -598,7 +635,7 @@ export async function ensurePlaceChatIntroForLocation(locOrName, options = {}) {
   if (!keys.length) return null;
 
   const primaryKey = keys[0];
-  const inflightKey = `${introLocaleKey(lng)}:${primaryKey}`;
+  const inflightKey = placeChatIntroEnsureInflightKey(locOrName, lng);
 
   const cached = await fetchPlaceChatIntroSummaryForLocation(locOrName, lng);
   if (cached) {
