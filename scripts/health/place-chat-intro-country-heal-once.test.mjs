@@ -14,6 +14,14 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function decodePostgrestEq(raw) {
+  let value = decodeURIComponent(String(raw).replace(/\+/g, ' '));
+  if (value.startsWith('"') && value.endsWith('"')) {
+    value = value.slice(1, -1).replace(/""/g, '"');
+  }
+  return value;
+}
+
 function rovaniemiPin(country = '') {
   return {
     id: 'rovaniemi',
@@ -90,7 +98,9 @@ test('직접 진입 — 나라 보강 뒤 생성 1회, 보강 실패 때만 이�
     /ensurePlaceChatIntroForLocation\(focusTarget, \{ generateIfMissing: true \}\)/.test(directSrc),
     false,
   );
-  assert.equal(hangulRestore.includes('ensurePlaceChatIntroForLocation'), false);
+  assert.match(hangulRestore, /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/);
+  assert.match(hangulRestore, /startStatsIntroEnsure/);
+  assert.match(hangulRestore, /ensurePlaceChatIntroForLocation\(introTarget, \{ generateIfMissing: true \}\)/);
 
   const bare = rovaniemiPin('');
   const healOk = async (pin) => {
@@ -124,6 +134,78 @@ test('직접 진입 — 나라 보강 뒤 생성 1회, 보강 실패 때만 이�
   });
   assert.ok(failedHealText);
   assert.equal(failCounters.geminiCalls, 1, '보강 실패 이름 키 생성');
+});
+
+test('place_stats 직접 진입 — 조회 키는 보강 뒤 정식 키', async () => {
+  installPlaceIntroMockStorage();
+  const lookupKeys = [];
+  const counters = installPlaceIntroEnsureFetchMock({ geminiDelayMs: 60 });
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    const method = (init?.method || 'GET').toUpperCase();
+    if (method === 'GET' && url.includes('/rest/v1/place_chat_intro')) {
+      const eq = url.match(/destination_key=eq\.([^&]+)/);
+      if (eq) lookupKeys.push(decodePostgrestEq(eq[1]));
+    }
+    return prevFetch(input, init);
+  };
+
+  const {
+    ensurePlaceChatIntroForLocation,
+    resolvePlaceChatIntroLocationAfterCountryHeal,
+    resolvePlaceChatIntroPersistKey,
+    resetPlaceChatIntroEnsureStateForTests,
+  } = await loadIntroApi();
+  resetPlaceChatIntroEnsureStateForTests();
+
+  const bare = rovaniemiPin('');
+  const heal = async (pin) => {
+    await delay(30);
+    return { ...pin, country: '핀란드', country_en: 'Finland' };
+  };
+  const ready = await resolvePlaceChatIntroLocationAfterCountryHeal(bare, heal);
+  assert.equal(resolvePlaceChatIntroPersistKey(ready, 'ko'), '핀란드 로바니에미');
+  await ensurePlaceChatIntroForLocation(ready, { lng: 'ko', generateIfMissing: true });
+  assert.ok(lookupKeys.includes('핀란드 로바니에미'), `조회 키: ${lookupKeys.join(', ')}`);
+  assert.equal(lookupKeys[0], '핀란드 로바니에미');
+  assert.equal(counters.geminiCalls, 1);
+  assert.equal(counters.saveCalls, 1);
+  assert.equal(resolvePlaceChatIntroPersistKey(ready, 'ko'), '핀란드 로바니에미');
+});
+
+test('여행 스케치 — 나라 보강 뒤 generateIfMissing 1회', async () => {
+  installPlaceIntroMockStorage();
+  const counters = installPlaceIntroEnsureFetchMock({ geminiDelayMs: 60 });
+  const {
+    ensurePlaceChatIntroForLocation,
+    resolvePlaceChatIntroLocationAfterCountryHeal,
+    resetPlaceChatIntroEnsureStateForTests,
+  } = await loadIntroApi();
+  resetPlaceChatIntroEnsureStateForTests();
+
+  const wikiSrc = readFileSync(
+    join(root, 'src/components/PlaceCard/views/PlaceWikiDetailsView.jsx'),
+    'utf8',
+  );
+  assert.match(wikiSrc, /resolvePlaceChatIntroLocationAfterCountryHeal\(loc/);
+  assert.match(wikiSrc, /healMagazineIntroCountry/);
+  assert.ok(
+    wikiSrc.indexOf('resolvePlaceChatIntroLocationAfterCountryHeal') <
+      wikiSrc.indexOf('ensurePlaceChatIntroForLocation(ready'),
+  );
+
+  const bare = rovaniemiPin('');
+  const heal = async (pin) => ({ ...pin, country: '핀란드', country_en: 'Finland' });
+  const ready = await resolvePlaceChatIntroLocationAfterCountryHeal(bare, heal);
+  const a = ensurePlaceChatIntroForLocation(ready, { lng: 'ko', generateIfMissing: true });
+  const b = ensurePlaceChatIntroForLocation(rovaniemiPin('핀란드'), {
+    lng: 'ko',
+    generateIfMissing: true,
+  });
+  await Promise.all([a, b]);
+  assert.equal(counters.geminiCalls, 1, '스케치 place_intro');
+  assert.equal(counters.saveCalls, 1, '스케치 save');
 });
 
 test('같은 장소 빠른 두 번 열기 — slug 잠금으로 생성 1회', async () => {

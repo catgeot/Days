@@ -570,14 +570,22 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*needsNameHeal/,
     /^[+-].*canHealPlace/,
     /^[+-].*healDirectPlace/,
+    /^[+-].*healStatsPlace/,
     /^[+-].*healedForIntro/,
     /^[+-].*startDirectIntroEnsure/,
+    /^[+-].*startStatsIntroEnsure/,
+    /^[+-].*hangulSync !== placeRouteSyncRef/,
+    /^[+-].*address\.country && !isPlaceholderCountry\(address\.country\)/,
+    /^[+-].*\? address\.country/,
     /^[+-].*introTarget/,
     /^[+-].*focusTarget/,
     /^[+-].*getAddressFromCoordinates\(focusTarget/,
     /^[+-].*syncId !== placeRouteSyncRef/,
     /^[+-].*healedCountry/,
+    /^[+-].*countryStillBad/,
+    /^[+-].*nameStillBad/,
     /^[+-].*healedName/,
+    /^[+-].*address\.name_ko \|\| address\.city \|\| address\.name_en/,
     /^[+-].*enrichLocationWithRentalAirport/,
     /^[+-].*healPlaceholderCountry/,
     /^[+-].*shouldEnsurePlaceChatIntroForLocation/,
@@ -587,6 +595,7 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*applySummary/,
     /^[+-].*isDomesticKoreaLocation/,
     /^[+-].*isSameCanonicalPlace/,
+    /^[+-].*isPlaceholderCountry\(prev\.country\)/,
     /^[+-].*addScoutPin\(healed\)/,
     /^[+-].*selectedLocationRef\.current = healed/,
     /^[+-]\s*const pinId = /,
@@ -652,6 +661,7 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^-\s*\}\)$/,
     /^-\s*\.catch\(\(\) => \{\}\);$/,
     /^[+-]\s*\? \{$/,
+    /^[+-]\s+: null;$/,
     /^[+-]\s*: \{\}\),$/,
     /^[+-]\s*\}\),$/,
     /^[+-]\s*if \(!prev\) return prev;$/,
@@ -711,7 +721,10 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
         (/buildHomeGlobeSleepScene/.test(diff) && /shouldSleepGlobe/.test(diff)) ||
         (/monthlyPlaceBackOnExplore/.test(diff) &&
           /peekHomeMonthlyPlaceNavigation/.test(diff)) ||
-        (/prevPathRef\.current = '\/'/.test(diff) && /home_monthly_switch=1/.test(diff)))
+        (/prevPathRef\.current = '\/'/.test(diff) && /home_monthly_switch=1/.test(diff)) ||
+        (/healStatsPlace/.test(diff) &&
+          /startStatsIntroEnsure/.test(diff) &&
+          /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/.test(diff)))
     ) {
       return;
     }

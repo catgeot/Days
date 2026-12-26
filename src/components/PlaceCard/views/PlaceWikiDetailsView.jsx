@@ -50,7 +50,12 @@ import PlaceOverviewProse from '../common/PlaceOverviewProse';
 import { AiGeneratedBanner, PlaceLocalInfoInline } from '../common/PlaceVerifiedFacts';
 import { resolveVerifiedFacts } from '../../../data/placeVerifiedFacts/index.js';
 import { assignSketchLocalInfo } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
-import { ensurePlaceChatIntroForLocation } from '../../../pages/Home/lib/placeChatIntro';
+import { getAddressFromCoordinates } from '../../../pages/Home/lib/geocoding';
+import {
+  ensurePlaceChatIntroForLocation,
+  resolvePlaceChatIntroLocationAfterCountryHeal,
+} from '../../../pages/Home/lib/placeChatIntro';
+import { isPlaceholderCountry } from '../../../utils/travelSpotResolve';
 import { resolveHubAttractionParentSketch } from '../../../pages/Home/lib/placeWikiParentSketch';
 import { fetchPlaceWikiBestRow } from '../hooks/useWikiData';
 
@@ -228,16 +233,44 @@ const PlaceWikiDetailsView = ({
     let cancelled = false;
     setMagazineIntroLoading(true);
 
-    ensurePlaceChatIntroForLocation(loc, { generateIfMissing: true })
-      .then((summary) => {
+    const healMagazineIntroCountry = async (pin) => {
+      const lat = Number(pin?.lat);
+      const lng = Number(pin?.lng);
+      if (
+        !isPlaceholderCountry(pin?.country) &&
+        !isPlaceholderCountry(pin?.country_en)
+      ) {
+        return pin;
+      }
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return pin;
+      const address = await getAddressFromCoordinates(lat, lng);
+      if (!address) return pin;
+      const healedCountry =
+        address.country && !isPlaceholderCountry(address.country)
+          ? address.country
+          : null;
+      if (!healedCountry) return pin;
+      return {
+        ...pin,
+        country: healedCountry,
+        country_en: address.country_en || healedCountry,
+      };
+    };
+
+    (async () => {
+      try {
+        const ready = await resolvePlaceChatIntroLocationAfterCountryHeal(loc, () =>
+          healMagazineIntroCountry(loc),
+        );
+        if (cancelled) return;
+        const summary = await ensurePlaceChatIntroForLocation(ready, { generateIfMissing: true });
         if (!cancelled) setMagazineIntro(summary || null);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setMagazineIntro(null);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setMagazineIntroLoading(false);
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;
