@@ -5,9 +5,11 @@ import {
   localizedSidoShort,
   localizedSubregionLabel,
 } from '../../../i18n/koreaRegionLabels.js';
-import { getLocalizedCountryName } from '../../../components/PlaceCard/common/locationDisplay.js';
+import {
+  getLocalizedCountryName,
+  getLocalizedPlaceName,
+} from '../../../components/PlaceCard/common/locationDisplay.js';
 import { isPlaceholderCountry } from '../../../utils/travelSpotResolve.js';
-import { monthlyPickTerritoryAffiliation } from './monthlyPickTerritoryAffiliation.js';
 
 /** 시도 약칭 — hub alias·주소에 실제로 있는 값만 쓴다. */
 const SIDO_SHORT = new Set([
@@ -116,6 +118,70 @@ function isKoreaHeaderCountry(location, countryLabel) {
   return countryLabel === '대한민국' || /^south korea$/i.test(countryLabel);
 }
 
+function normalizeHeaderName(value) {
+  return clean(value).toLowerCase().replace(/[\s._-]+/g, '');
+}
+
+/** 괌·사이판만. 월별 카드 속령 맵은 헤더에 쓰지 않는다. */
+function guamSaipanAffiliation(location, locale) {
+  const slug = clean(location?.canonical_slug || location?.slug).toLowerCase();
+  if (slug !== 'guam' && slug !== 'saipan') return '';
+  return String(locale || '').startsWith('en') ? 'U.S. territory' : '미국령';
+}
+
+const KEEP_SAME_NAME_EYEBROW = new Set(
+  [
+    '하와이',
+    'hawaii',
+    '미드웨이 환초',
+    'midway atoll',
+    '버뮤다',
+    'bermuda',
+    '그린란드',
+    'greenland',
+    '뉴칼레도니아',
+    'new caledonia',
+    '핏케언 제도',
+    'pitcairn islands',
+    '영국령 세인트 헬레나',
+    '프랑스령 레위니옹',
+    '프랑스 남부 연방 영토',
+    '마카오',
+    'macau',
+    '남극',
+    'antarctica',
+    '사하라',
+    'sahara',
+    '바다',
+    '스코틀랜드',
+    'scotland',
+    '영국령 어센션 섬',
+    '영국령 트리스탄 다 쿠냐',
+  ].map(normalizeHeaderName),
+);
+
+function sameNormalizedKoEnName(location) {
+  const koName = normalizeHeaderName(getLocalizedPlaceName(location, 'ko') || location?.name);
+  const koCountry = normalizeHeaderName(getLocalizedCountryName(location, 'ko') || location?.country);
+  const enName = normalizeHeaderName(getLocalizedPlaceName(location, 'en') || location?.name_en);
+  const enCountry = normalizeHeaderName(
+    getLocalizedCountryName(location, 'en') || location?.country_en,
+  );
+  if (!koName || !koCountry || !enName || !enCountry) return false;
+  return koName === koCountry && enName === enCountry;
+}
+
+function keepSameNameEyebrow(location, countryLabel) {
+  const keys = [
+    countryLabel,
+    location?.country,
+    location?.country_en,
+    getLocalizedCountryName(location, 'ko'),
+    getLocalizedCountryName(location, 'en'),
+  ];
+  return keys.some((value) => KEEP_SAME_NAME_EYEBROW.has(normalizeHeaderName(value)));
+}
+
 /**
  * 헤더 표시 전용. 숙소·투어·갤러리·소개 키는 resolvePlaceHeaderLocality를 쓰지 않는다.
  * @param {object | null | undefined} location
@@ -124,10 +190,7 @@ function isKoreaHeaderCountry(location, countryLabel) {
  */
 export function resolvePlaceHeaderEyebrow(location, locale = 'ko') {
   if (!location) return '';
-  const affiliation = monthlyPickTerritoryAffiliation(
-    location.slug || location.canonical_slug,
-    locale,
-  );
+  const affiliation = guamSaipanAffiliation(location, locale);
   if (affiliation) return affiliation;
   const locality = resolvePlaceHeaderLocality(location, locale);
   const rawCountry = getLocalizedCountryName(location, locale);
@@ -140,6 +203,13 @@ export function resolvePlaceHeaderEyebrow(location, locale = 'ko') {
   if (fromAddr) {
     const placeName = clean(location.name || location.name_ko);
     if (!(placeName && placeName === fromAddr)) return localizeLocality(fromAddr, locale);
+  }
+  if (
+    countryLabel &&
+    sameNormalizedKoEnName(location) &&
+    !keepSameNameEyebrow(location, countryLabel)
+  ) {
+    return '';
   }
   return countryLabel;
 }

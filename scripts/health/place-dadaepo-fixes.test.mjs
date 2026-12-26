@@ -69,6 +69,8 @@ test('해외 허브는 나라, 국내 시군구는 나라와 함께, 지역 나�
   assert.equal(resolvePlaceHeaderEyebrow(seoul, 'ko'), '대한민국');
   assert.equal(resolvePlaceHeaderEyebrow(hawaii, 'ko'), '하와이');
   assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('guam'), 'ko'), '미국령');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('singapore'), 'ko'), '');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('tahiti'), 'ko'), '프랑스령 폴리네시아');
   assert.equal(resolvePlaceHeaderEyebrow(valencia, 'en'), 'Spain');
   assert.equal(resolvePlaceHeaderEyebrow(jinhae, 'en'), 'South Korea · Changwon-si');
   assert.equal(hawaii.country, '하와이');
