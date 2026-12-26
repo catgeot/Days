@@ -92,16 +92,17 @@ test('core and festivals lastmod are not a bulk build-day stamp', () => {
   );
   assert.ok(new Set(lastmods).size >= 2, 'core lastmod should vary by source');
 
-  const editorialLastmods = editorialList
-    .map((row) => String(row.updated_at || row.published_at || '').split('T')[0])
-    .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))
-    .sort();
-  const latestEditorial = editorialLastmods[editorialLastmods.length - 1];
   const blogBlock = sitemapCore.match(
     /<url>\s*<loc>https:\/\/www\.gateo\.kr\/blog<\/loc>[\s\S]*?<\/url>/,
   )?.[0];
   assert.ok(blogBlock, 'blog hub url block');
-  assert.match(blogBlock, new RegExp(`<lastmod>${latestEditorial}</lastmod>`));
+  assert.equal(blogBlock.includes('<lastmod>'), false);
+
+  const blogIndexBlock = sitemapIndex.match(
+    /<sitemap>\s*<loc>https:\/\/www\.gateo\.kr\/sitemap-blog\.xml<\/loc>[\s\S]*?<\/sitemap>/,
+  )?.[0];
+  assert.ok(blogIndexBlock, 'sitemap index blog entry');
+  assert.equal(blogIndexBlock.includes('<lastmod>'), false);
 
   const blogSitemap = buildSitemapBlogXml(editorialList);
   for (const row of editorialList) {

@@ -37,18 +37,6 @@ function isoDay(raw) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
 }
 
-function latestEditorialLastmod() {
-  const rows = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, 'src/data/logbookEditorialPublished.json'), 'utf8'),
-  );
-  let latest = '';
-  for (const row of Array.isArray(rows) ? rows : []) {
-    const day = isoDay(row?.updated_at || row?.published_at);
-    if (day && day > latest) latest = day;
-  }
-  return latest;
-}
-
 let gitHistoryAvailable = null;
 function canUseGitHistory() {
   if (gitHistoryAvailable != null) return gitHistoryAvailable;
@@ -110,7 +98,7 @@ function lastmodForLoc(loc) {
   if (!pagePath) return '';
   let sourced = '';
   if (pagePath === '/blog') {
-    sourced = latestEditorialLastmod() || gitLastmod('src/data/logbookEditorialPublished.json');
+    return '';
   } else if (pagePath === '/blog/curation') {
     sourced = gitLastmod('src/pages/DailyReport/Curation.jsx');
   } else if (pagePath === '/blog/how-reviews-are-made') {
@@ -446,11 +434,11 @@ function sitemapIndexEntry(loc, lastmod) {
   </sitemap>`;
 }
 
-function generateSitemapIndex({ coreLastmod, blogLastmod } = {}) {
+function generateSitemapIndex({ coreLastmod } = {}) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapIndexEntry(`${baseUrl}/sitemap-core.xml`, coreLastmod)}
-${sitemapIndexEntry(`${baseUrl}/sitemap-blog.xml`, blogLastmod)}
+${sitemapIndexEntry(`${baseUrl}/sitemap-blog.xml`, '')}
 ${sitemapIndexEntry(`${baseUrl}/sitemap-festivals.xml`, '')}
 </sitemapindex>`;
 }
@@ -473,7 +461,6 @@ async function main() {
   const sitemapCore = generateSitemap(hubSlugs, crawlerPlaceMetaSlugs);
   const sitemapIndex = generateSitemapIndex({
     coreLastmod: maxLastmod(sitemapCore.urls),
-    blogLastmod: latestEditorialLastmod(),
   });
   const rssKo = generateRSS('ko', PLACE_SEO_EN_OVERRIDES);
   const rssEn = generateRSS('en', PLACE_SEO_EN_OVERRIDES);
