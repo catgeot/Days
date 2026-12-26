@@ -144,12 +144,31 @@ test('festival sitemap XML escapes, dedupes, and keeps canonical detail URLs', (
   assert.equal(xml.includes('11&12'), false);
   assert.equal(xml.includes('&amp;'), false);
   assert.equal(escapeSitemapXml('a&b<c>"d"'), 'a&amp;b&lt;c&gt;&quot;d&quot;');
+  assert.match(xml, /<lastmod>2026-12-23<\/lastmod>/);
+
+  const modifiedRows = festivalSitemapRowsFromListPayload(
+    {
+      items: [
+        { contentId: '2989642', modifiedtime: '20261016094628' },
+        { contentId: '42', modifiedtime: '20260922100031' },
+      ],
+    },
+    '2026-12-23T00:00:00.000Z',
+  );
+  const modifiedXml = buildSitemapFestivalsXml(modifiedRows);
+  assert.match(modifiedXml, /festival=2989642<\/loc>\n    <lastmod>2026-10-16<\/lastmod>/);
+  assert.match(modifiedXml, /festival=42<\/loc>\n    <lastmod>2026-09-22<\/lastmod>/);
+  assert.equal(modifiedXml.includes(new Date().toISOString().split('T')[0]), false);
 
   const escaped = buildSitemapFestivalsXml(
     [{ contentId: '99', lastmod: '2026-12-23&x' }],
     { fallbackLastmod: '2026-12-24' },
   );
   assert.match(escaped, /<lastmod>2026-12-24<\/lastmod>/);
+
+  const noDateXml = buildSitemapFestivalsXml([{ contentId: '77' }]);
+  assert.match(noDateXml, /festival=77<\/loc>/);
+  assert.equal(noDateXml.includes('<lastmod>'), false);
 
   const detailRows = festivalSitemapRowsFromDetailKeys([
     { cache_key: 'detail:ko:2989642', fetched_at: '2026-12-20T01:00:00.000Z' },

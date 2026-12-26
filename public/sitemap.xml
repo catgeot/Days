@@ -2,14 +2,12 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://www.gateo.kr/sitemap-core.xml</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://www.gateo.kr/sitemap-blog.xml</loc>
-    <lastmod>2026-12-24</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://www.gateo.kr/sitemap-festivals.xml</loc>
-    <lastmod>2026-12-24</lastmod>
   </sitemap>
 </sitemapindex>
