@@ -94,7 +94,21 @@ test('excluded place URL list matches sitemap-core omissions', () => {
   }
 });
 
+function gitHistoryAvailable() {
+  try {
+    return (
+      execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+        cwd: root,
+        encoding: 'utf8',
+      }).trim() === 'false'
+    );
+  } catch {
+    return false;
+  }
+}
+
 function gitDay(relPath) {
+  if (!gitHistoryAvailable()) return '';
   return execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
     cwd: root,
     encoding: 'utf8',
@@ -111,13 +125,22 @@ function sitemapLastmod(slug) {
 }
 
 test('hub place lastmod follows the hub meta file, not the 276 meta file', () => {
+  assert.match(
+    generateSrc,
+    /hubCrawlerPlaceSlugs\.has\(slug\)[\s\S]*crawlerHubPlaceMeta\.generated\.js[\s\S]*crawlerPlaceMeta\.generated\.js/,
+  );
+  const hubLastmod = sitemapLastmod('sokcho');
+  const spotLastmod = sitemapLastmod('paris');
+  assert.match(hubLastmod, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(sitemapLastmod('busan'), hubLastmod);
+  assert.match(spotLastmod, /^\d{4}-\d{2}-\d{2}$/);
+
   const hubDay = gitDay('src/edge/crawlerHubPlaceMeta.generated.js');
   const spotDay = gitDay('src/edge/crawlerPlaceMeta.generated.js');
-  assert.ok(hubDay, 'hub meta file has a git date');
-  assert.equal(sitemapLastmod('sokcho'), hubDay);
-  assert.equal(sitemapLastmod('busan'), hubDay);
-  assert.equal(sitemapLastmod('paris'), spotDay);
-  assert.match(generateSrc, /crawlerHubPlaceMeta\.generated\.js/);
+  if (!hubDay || !spotDay) return;
+  assert.equal(hubLastmod, hubDay);
+  assert.equal(spotLastmod, spotDay);
+  if (hubDay !== spotDay) assert.notEqual(hubLastmod, spotLastmod);
 });
 
 test('core and festivals lastmod are not a bulk build-day stamp', () => {
