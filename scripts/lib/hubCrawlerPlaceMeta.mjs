@@ -7,7 +7,10 @@ import { resolveCanonicalPlace } from '../../src/shared/place/resolveCanonicalPl
 import { stripHtmlAndMarkdown } from '../../src/edge/placeMetaDescription.js';
 
 const URL_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const OVERVIEW_STORE_MAX = 400;
+const OVERVIEW_STORE_MAX = 160;
+const ATTRACTION_STORE_MAX = 6;
+export const EDGE_BUNDLE_LIMIT_BYTES = 4_194_304;
+export const EDGE_BUNDLE_SAFE_BYTES = EDGE_BUNDLE_LIMIT_BYTES - 65_536;
 const FAKE_SUPABASE_HOSTS = new Set(['example.supabase.co']);
 
 export function hubCanonicalSitemapSlug(hub) {
@@ -153,7 +156,7 @@ export function hubHasRequiredNames(hub) {
 export function isHubCrawlerMetaEligible({ hub, slug, statsRow, overview }) {
   if (!slug || !hubHasRequiredNames(hub)) return false;
   if (!photoFromStatsRow(statsRow)) return false;
-  if (!overview?.any) return false;
+  if (!String(overview?.ko || '').trim()) return false;
   return true;
 }
 
@@ -163,30 +166,57 @@ function clipOverview(text) {
   return clean.slice(0, OVERVIEW_STORE_MAX).trim();
 }
 
-function attractionNames(hub, locale) {
+function attractionNames(hub) {
   const names = [];
+  const seen = new Set();
   for (const attraction of hub?.attractions || []) {
-    const name =
-      locale === 'en'
-        ? String(attraction?.name_en || attraction?.name || '').trim()
-        : String(attraction?.name || attraction?.name_en || '').trim();
-    if (name) names.push(name);
+    const name = String(attraction?.name || attraction?.name_en || '').trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    names.push(name);
+    if (names.length >= ATTRACTION_STORE_MAX) break;
   }
   return names;
 }
 
+export function hubPlaceExposure(statsRow) {
+  const views = Number(statsRow?.view_count);
+  if (Number.isFinite(views) && views > 0) return views;
+  const score = Number(statsRow?.total_score);
+  return Number.isFinite(score) && score > 0 ? score : 0;
+}
+
 export function buildCompactHubCrawlerRow(hub, slug, statsRow, overview) {
-  return {
+  const row = {
     n: String(hub.name || '').trim(),
     ne: String(hub.name_en || '').trim(),
     c: String(hub.country || '').trim(),
     ce: String(hub.country_en || '').trim(),
     img: photoFromStatsRow(statsRow),
     ko: clipOverview(overview.ko),
-    en: clipOverview(overview.en),
-    a: attractionNames(hub, 'ko'),
-    ae: attractionNames(hub, 'en'),
+    a: attractionNames(hub),
   };
+  const en = clipOverview(overview.en);
+  if (en) row.en = en;
+  return row;
+}
+
+export function applyHubMetaBundleBudget(meta, exposureBySlug, options = {}) {
+  const safeBytes = options.safeBytes ?? EDGE_BUNDLE_SAFE_BYTES;
+  const baseBytes = options.baseBytes ?? 0;
+  const kept = { ...meta };
+  const dropped = [];
+  const sizeOf = (rows) =>
+    baseBytes + Buffer.byteLength(`export default ${JSON.stringify(rows)};\n`, 'utf8');
+  while (Object.keys(kept).length > 0 && sizeOf(kept) > safeBytes) {
+    const slug = Object.keys(kept).sort((a, b) => {
+      const exposure = (exposureBySlug.get(a) || 0) - (exposureBySlug.get(b) || 0);
+      return exposure !== 0 ? exposure : a.localeCompare(b);
+    })[0];
+    dropped.push(slug);
+    delete kept[slug];
+  }
+  return { meta: kept, dropped, bytes: sizeOf(kept) };
 }
 
 export function loadTravelSpotSlugSet(root) {
@@ -270,7 +300,7 @@ export async function fetchProdHubCrawlerSources(env = process.env) {
     access.url,
     access.key,
     'place_stats',
-    'place_id,image_url,gallery_urls',
+    'place_id,image_url,gallery_urls,view_count,total_score',
     60,
   );
   const intros = await fetchAllRows(

@@ -21,11 +21,11 @@ function countryNameOf(row, locale) {
 
 function overviewOf(row, locale) {
   if (locale === 'en') return String(row.en || '').trim();
-  return String(row.ko || row.en || '').trim();
+  return String(row.ko || '').trim();
 }
 
-function attractionsOf(row, locale) {
-  const list = locale === 'en' ? row.ae || row.a : row.a || row.ae;
+function attractionsOf(row) {
+  const list = row.a;
   return Array.isArray(list) ? list.map((name) => String(name || '').trim()).filter(Boolean) : [];
 }
 
@@ -75,7 +75,7 @@ export function resolveHubCrawlerPlaceMeta(slug, locale = 'ko', tab = 'base') {
   if (!placeName) return null;
   const countryName = countryNameOf(row, loc);
   const overview = overviewOf(row, loc);
-  const attractions = attractionsOf(row, loc);
+  const attractions = attractionsOf(row);
   const resolvedTab = tab && tab !== 'base' ? tab : '';
   const title = resolvedTab
     ? getPlaceSearchTabTitle(

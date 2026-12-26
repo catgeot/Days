@@ -71,6 +71,8 @@ test('sitemap-core includes cityAttractionHubs canonical slugs once per tab', ()
   assert.equal(locCount('jeju'), 1);
   assert.equal(locCount('seogwipo'), 1);
   assert.equal(locCount('gwangju-gyeonggi'), 0);
+  assert.equal(Boolean(crawlerHubPlaceMeta.jeonju), false);
+  assert.equal(locCount('jeonju'), 0);
 });
 
 test('sitemap-core omits legacy aliases and non-slug hub keys', () => {

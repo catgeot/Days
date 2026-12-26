@@ -66,15 +66,8 @@ function gitLastmod(relPath) {
   }
 }
 
-function loadCrawlerPlaceMetaSlugs() {
+function loadHubCrawlerPlaceMetaSlugs() {
   const slugs = new Set();
-  const placeSrc = fs.readFileSync(
-    path.join(repoRoot, 'src/edge/crawlerPlaceMeta.generated.js'),
-    'utf8',
-  );
-  for (const match of placeSrc.matchAll(/^  "([a-z0-9]+(?:-[a-z0-9]+)*)": \{/gm)) {
-    slugs.add(match[1]);
-  }
   const hubSrc = fs.readFileSync(
     path.join(repoRoot, 'src/edge/crawlerHubPlaceMeta.generated.js'),
     'utf8',
@@ -84,6 +77,21 @@ function loadCrawlerPlaceMetaSlugs() {
   }
   return slugs;
 }
+
+function loadCrawlerPlaceMetaSlugs() {
+  const slugs = new Set();
+  const placeSrc = fs.readFileSync(
+    path.join(repoRoot, 'src/edge/crawlerPlaceMeta.generated.js'),
+    'utf8',
+  );
+  for (const match of placeSrc.matchAll(/^  "([a-z0-9]+(?:-[a-z0-9]+)*)": \{/gm)) {
+    slugs.add(match[1]);
+  }
+  for (const slug of hubCrawlerPlaceSlugs) slugs.add(slug);
+  return slugs;
+}
+
+const hubCrawlerPlaceSlugs = loadHubCrawlerPlaceMetaSlugs();
 
 function readCommittedLastmods() {
   const sitemapPath = path.join(repoRoot, 'public/sitemap-core.xml');
@@ -113,9 +121,10 @@ function lastmodForLoc(loc) {
   } else if (pagePath === '/world-events') {
     sourced = gitLastmod('src/edge/worldEventCrawlerSources.generated.js');
   } else if (pagePath.startsWith('/place/')) {
-    sourced =
-      gitLastmod('src/edge/crawlerPlaceMeta.generated.js') ||
-      gitLastmod('src/edge/crawlerHubPlaceMeta.generated.js');
+    const slug = pagePath.split('/')[2] || '';
+    sourced = hubCrawlerPlaceSlugs.has(slug)
+      ? gitLastmod('src/edge/crawlerHubPlaceMeta.generated.js')
+      : gitLastmod('src/edge/crawlerPlaceMeta.generated.js');
   } else {
     sourced = gitLastmod('src/edge/crawlerHubMeta.generated.js');
   }

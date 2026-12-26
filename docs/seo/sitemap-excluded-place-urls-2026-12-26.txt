@@ -726,6 +726,10 @@ https://www.gateo.kr/place/jeongeup
 https://www.gateo.kr/place/jeongeup/gallery
 https://www.gateo.kr/place/jeongeup/planner
 https://www.gateo.kr/place/jeongeup/wiki
+https://www.gateo.kr/place/jeonju
+https://www.gateo.kr/place/jeonju/gallery
+https://www.gateo.kr/place/jeonju/planner
+https://www.gateo.kr/place/jeonju/wiki
 https://www.gateo.kr/place/jeungpyeong
 https://www.gateo.kr/place/jeungpyeong/gallery
 https://www.gateo.kr/place/jeungpyeong/planner

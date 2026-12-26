@@ -10,6 +10,7 @@ import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
 import { injectCrawlerMetaIntoHtml } from '../../src/edge/injectCrawlerMeta.js';
 import { resolveCrawlerMeta } from '../../src/edge/resolveCrawlerMeta.js';
 import {
+  applyHubMetaBundleBudget,
   buildHubCrawlerPlaceMeta,
   indexPlaceStatsRows,
   isHubCrawlerMetaEligible,
@@ -49,7 +50,10 @@ test('eligible hub places get compact meta and four sitemap-core URLs', () => {
     const row = crawlerHubPlaceMeta[slug];
     assert.ok(row.n && row.ne && row.c, slug);
     assert.ok(row.img, `${slug} photo`);
-    assert.ok(row.ko || row.en, `${slug} overview`);
+    assert.ok(row.ko, `${slug} Korean overview`);
+    assert.ok(row.ko.length <= 160, `${slug} overview clip`);
+    assert.equal(Boolean(row.ae), false, `${slug} stores one attraction list`);
+    assert.ok((row.a || []).length <= 6, `${slug} attraction cap`);
     assert.equal(sitemapHasFour(slug), true, slug);
     for (const locale of ['ko', 'en']) {
       const meta = resolveCrawlerMeta(`/place/${slug}`, locale);
@@ -71,10 +75,11 @@ test('eligible hub places get compact meta and four sitemap-core URLs', () => {
   assert.ok(crawlerHubPlaceMeta.sokcho);
   assert.ok(crawlerHubPlaceMeta.busan);
   assert.ok(crawlerHubPlaceMeta.valencia);
+  assert.equal(Boolean(crawlerHubPlaceMeta.jeonju), false);
 });
 
-test('hub places missing photo or overview get neither meta nor sitemap URLs', () => {
-  for (const slug of ['krakow', 'boeun', 'pohang']) {
+test('hub places missing photo or Korean overview get neither meta nor sitemap URLs', () => {
+  for (const slug of ['krakow', 'boeun', 'pohang', 'jeonju']) {
     assert.equal(Boolean(crawlerHubPlaceMeta[slug]), false, slug);
     assert.equal(Boolean(crawlerPlaceMeta[slug]), false, slug);
     assert.equal(resolveCrawlerMeta(`/place/${slug}`, 'ko'), null, slug);
@@ -126,6 +131,15 @@ test('eligibility is data-driven and rejects incomplete hub rows', () => {
     }),
     false,
   );
+  assert.equal(
+    isHubCrawlerMetaEligible({
+      hub,
+      slug: 'sample-city',
+      statsRow: lookupHubPlaceStats(statsById, hub, 'sample-city'),
+      overview: { ko: '', en: 'English only overview', any: true },
+    }),
+    false,
+  );
 
   const built = buildHubCrawlerPlaceMeta({
     hubs: [hub],
@@ -150,6 +164,33 @@ test('eligibility is data-driven and rejects incomplete hub rows', () => {
 test('sitemap blog and festivals modules stay independent of hub compact meta', () => {
   assert.equal(sitemapBlog.includes('crawlerHubPlaceMeta'), false);
   assert.equal(sitemapFestivals.includes('crawlerHubPlaceMeta'), false);
+});
+
+test('English hub meta without an English overview keeps the generic description', () => {
+  const slug = Object.keys(crawlerHubPlaceMeta).find((key) => !crawlerHubPlaceMeta[key].en);
+  assert.ok(slug, 'at least one hub lacks an English overview');
+  const meta = resolveCrawlerMeta(`/place/${slug}`, 'en');
+  assert.match(meta.description, /Plan .+: sights, a trip planner, and an AI docent on GATEO\./);
+  assert.ok(meta.attractionNames.length > 0);
+  assert.ok(meta.ogImage);
+});
+
+test('bundle budget drops the lowest-exposure hub first', () => {
+  const meta = {
+    alpha: { n: 'A', ko: '가'.repeat(40), a: ['명소'] },
+    beta: { n: 'B', ko: '나'.repeat(40), a: ['명소'] },
+  };
+  const fitted = applyHubMetaBundleBudget(
+    meta,
+    new Map([
+      ['alpha', 1],
+      ['beta', 9],
+    ]),
+    { safeBytes: 220, baseBytes: 0 },
+  );
+  assert.deepEqual(fitted.dropped, ['alpha']);
+  assert.ok(fitted.meta.beta);
+  assert.equal(Boolean(fitted.meta.alpha), false);
 });
 
 test('travel-spot crawler HTML still uses the legacy body fields', () => {

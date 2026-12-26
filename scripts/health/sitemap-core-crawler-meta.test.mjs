@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +66,7 @@ test('sitemap-core keeps crawler-meta place tabs and drops slugs without meta', 
   assert.equal(locCount('chuncheon'), 1);
   assert.equal(locCount('krakow'), 0);
   assert.equal(locCount('boeun'), 0);
+  assert.equal(locCount('jeonju'), 0);
   assert.equal(sitemapCore.includes('/blog/e/'), false);
   assert.equal(
     sitemapCore.includes('<loc>https://www.gateo.kr/blog/how-reviews-are-made</loc>'),
@@ -90,6 +92,32 @@ test('excluded place URL list matches sitemap-core omissions', () => {
     const slug = loc.replace('https://www.gateo.kr/place/', '').split('/')[0];
     assert.equal(Boolean(crawlerPlaceMeta[slug] || crawlerHubPlaceMeta[slug]), false, slug);
   }
+});
+
+function gitDay(relPath) {
+  return execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .trim()
+    .slice(0, 10);
+}
+
+function sitemapLastmod(slug) {
+  const block = sitemapCore.match(
+    new RegExp(`<url>\\s*<loc>https://www\\.gateo\\.kr/place/${slug}</loc>[\\s\\S]*?</url>`),
+  )?.[0];
+  return block?.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] || '';
+}
+
+test('hub place lastmod follows the hub meta file, not the 276 meta file', () => {
+  const hubDay = gitDay('src/edge/crawlerHubPlaceMeta.generated.js');
+  const spotDay = gitDay('src/edge/crawlerPlaceMeta.generated.js');
+  assert.ok(hubDay, 'hub meta file has a git date');
+  assert.equal(sitemapLastmod('sokcho'), hubDay);
+  assert.equal(sitemapLastmod('busan'), hubDay);
+  assert.equal(sitemapLastmod('paris'), spotDay);
+  assert.match(generateSrc, /crawlerHubPlaceMeta\.generated\.js/);
 });
 
 test('core and festivals lastmod are not a bulk build-day stamp', () => {
