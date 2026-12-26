@@ -1873,6 +1873,131 @@ function Home() {
             moveToLocation(focusTarget.lat, focusTarget.lng, focusTarget.name, focusTarget.category);
             setSelectedLocation(focusTarget);
             markPlaceRouteResolve(normalizedTargetSlug, 'found');
+
+            const needsCountryHeal = isPlaceholderCountry(focusTarget.country);
+            const needsNameHeal =
+              !focusTarget.name ||
+              focusTarget.name === '알 수 없는 지역' ||
+              focusTarget.name === '알 수 없는 도시' ||
+              focusTarget.name === '좌표 탐색';
+            const canHealPlace =
+              (needsCountryHeal || needsNameHeal) &&
+              Number.isFinite(Number(focusTarget.lat)) &&
+              Number.isFinite(Number(focusTarget.lng));
+            const healStatsPlace = canHealPlace
+              ? getAddressFromCoordinates(focusTarget.lat, focusTarget.lng).then((address) => {
+                  if (!address) return focusTarget;
+                  if (hangulSync !== placeRouteSyncRef.current) return focusTarget;
+                  const healedCountry =
+                    address.country && !isPlaceholderCountry(address.country)
+                      ? address.country
+                      : null;
+                  const healedName =
+                    address.name_ko || address.city || address.name_en || null;
+                  if (!healedCountry && !healedName) return focusTarget;
+                  let healedForIntro = focusTarget;
+                  setSelectedLocation((prev) => {
+                    if (!prev || !isSameCanonicalPlace(prev, focusTarget)) return prev;
+                    const countryStillBad =
+                      isPlaceholderCountry(prev.country) && isPlaceholderCountry(prev.country_en);
+                    const nameStillBad =
+                      !prev.name ||
+                      prev.name === '알 수 없는 지역' ||
+                      prev.name === '알 수 없는 도시' ||
+                      prev.name === '좌표 탐색';
+                    if (!countryStillBad && !nameStillBad) return prev;
+                    const healed = enrichLocationWithRentalAirport(
+                      healPlaceholderCountry({
+                        ...prev,
+                        ...(countryStillBad && healedCountry
+                          ? {
+                              country: healedCountry,
+                              country_en: address.country_en || healedCountry,
+                            }
+                          : {}),
+                        ...(nameStillBad && healedName
+                          ? {
+                              name: healedName,
+                              name_ko: healedName,
+                              name_en: address.name_en || prev.name_en || healedName,
+                            }
+                          : {}),
+                      }),
+                    );
+                    selectedLocationRef.current = healed;
+                    addScoutPin(healed);
+                    healedForIntro = healed;
+                    return healed;
+                  });
+                  if (healedCountry || healedName) {
+                    healedForIntro = enrichLocationWithRentalAirport(
+                      healPlaceholderCountry({
+                        ...focusTarget,
+                        ...(needsCountryHeal && healedCountry
+                          ? {
+                              country: healedCountry,
+                              country_en: address.country_en || healedCountry,
+                            }
+                          : {}),
+                        ...(needsNameHeal && healedName
+                          ? {
+                              name: healedName,
+                              name_ko: healedName,
+                              name_en: address.name_en || focusTarget.name_en || healedName,
+                            }
+                          : {}),
+                      }),
+                    );
+                  }
+                  return healedForIntro;
+                })
+              : Promise.resolve(focusTarget);
+
+            const startStatsIntroEnsure = (introTarget) => {
+              if (hangulSync !== placeRouteSyncRef.current) return;
+              if (!shouldEnsurePlaceChatIntroForLocation(introTarget)) return;
+              const pinId = introTarget?.id;
+              const pinName = introTarget?.name;
+              const overviewPromise = isDomesticKoreaLocation(introTarget)
+                ? fetchDomesticTourOverview(pinName)
+                : Promise.resolve('');
+              const applySummary = (summary) => {
+                if (!summary || hangulSync !== placeRouteSyncRef.current) return;
+                setSelectedLocation((prev) => {
+                  if (!prev) return prev;
+                  const same =
+                    (pinId && prev.id === pinId) ||
+                    (pinName && prev.name === pinName) ||
+                    isSameCanonicalPlace(prev, introTarget);
+                  if (!same || !needsPlaceChatIntroHydration(prev)) return prev;
+                  const next = {
+                    ...prev,
+                    ...buildPlaceChatIntroAppliedPatch(prev, summary),
+                  };
+                  selectedLocationRef.current = next;
+                  return next;
+                });
+              };
+              ensurePlaceChatIntroForLocation(introTarget, { generateIfMissing: true })
+                .then((summary) => {
+                  if (summary) {
+                    applySummary(summary);
+                    return;
+                  }
+                  return overviewPromise.then(applySummary);
+                })
+                .catch(() => {});
+            };
+
+            if (needsCountryHeal) {
+              resolvePlaceChatIntroLocationAfterCountryHeal(focusTarget, () => healStatsPlace)
+                .then((introTarget) => startStatsIntroEnsure(introTarget || focusTarget))
+                .catch(() => startStatsIntroEnsure(focusTarget));
+            } else {
+              if (canHealPlace) healStatsPlace.catch(() => {});
+              startStatsIntroEnsure(focusTarget);
+            }
+
             setIsCardExpanded(true);
           } catch {
             if (hangulSync === placeRouteSyncRef.current) {
