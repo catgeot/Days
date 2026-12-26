@@ -114,6 +114,7 @@ import {
   buildPlaceChatIntroAppliedPatch,
   ensurePlaceChatIntroForLocation,
   needsPlaceChatIntroHydration,
+  resolvePlaceChatIntroLocationAfterCountryHeal,
   shouldEnsurePlaceChatIntroForLocation,
 } from '../lib/placeChatIntro.js';
 import { isDomesticKoreaLocation } from '../../../utils/tourApiMatch.js';
@@ -524,16 +525,35 @@ export function useHomeHandlers({
       const needsCountry =
         isPlaceholderCountry(pin?.country) || isPlaceholderCountry(pin?.country_en);
       const needsLatinName = !isUrlSafeEnglishLabel(pin?.name_en) && !isUrlSafeEnglishLabel(pin?.name);
-      if (!needsCountry && !needsLatinName) return;
+      if (!needsCountry && !needsLatinName) return Promise.resolve(pin);
       const lat = Number(pin?.lat);
       const lng = Number(pin?.lng);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return Promise.resolve(pin);
 
-      getAddressFromCoordinates(lat, lng).then((address) => {
-        if (!address) return;
+      return getAddressFromCoordinates(lat, lng).then((address) => {
+        if (!address) return pin;
         const healedCountry = address.country && !isPlaceholderCountry(address.country);
         const healedNameEn = isUrlSafeEnglishLabel(address.name_en) ? String(address.name_en).trim() : '';
-        if (!healedCountry && !healedNameEn) return;
+        if (!healedCountry && !healedNameEn) return pin;
+        const next = { ...pin };
+        if (needsCountry && healedCountry) {
+          next.country = address.country;
+          next.country_en = address.country_en || address.country;
+        }
+        const poiNameLocked = Boolean(
+          pin.poiAttraction ||
+          pin.parentCity ||
+          pin.kind === 'attraction' ||
+          pin.kind === 'poi' ||
+          pin.badge === '명소',
+        );
+        if (!isUrlSafeEnglishLabel(pin.name_en) && healedNameEn && !poiNameLocked) {
+          next.name_en = healedNameEn;
+          if (!next.slug || isEphemeralSlug(next.slug)) {
+            next.slug = formatUrlName(healedNameEn) || next.slug;
+          }
+        }
+        const healedForIntro = prepareResolvedLocation(next);
         setSelectedLocation((prev) => {
           if (!prev) return prev;
           const samePlace =
@@ -544,29 +564,30 @@ export function useHomeHandlers({
             isPlaceholderCountry(prev.country) || isPlaceholderCountry(prev.country_en);
           const stillNeedsName = !isUrlSafeEnglishLabel(prev.name_en);
           if (!stillNeedsCountry && !stillNeedsName) return prev;
-          const next = { ...prev };
+          const merged = { ...prev };
           if (stillNeedsCountry && healedCountry) {
-            next.country = address.country;
-            next.country_en = address.country_en || address.country;
+            merged.country = address.country;
+            merged.country_en = address.country_en || address.country;
           }
-          const poiNameLocked = Boolean(
+          const prevPoiLocked = Boolean(
             prev.poiAttraction ||
             prev.parentCity ||
             prev.kind === 'attraction' ||
             prev.kind === 'poi' ||
             prev.badge === '명소',
           );
-          if (stillNeedsName && healedNameEn && !poiNameLocked) {
-            next.name_en = healedNameEn;
-            if (!next.slug || isEphemeralSlug(next.slug)) {
-              next.slug = formatUrlName(healedNameEn) || next.slug;
+          if (stillNeedsName && healedNameEn && !prevPoiLocked) {
+            merged.name_en = healedNameEn;
+            if (!merged.slug || isEphemeralSlug(merged.slug)) {
+              merged.slug = formatUrlName(healedNameEn) || merged.slug;
             }
           }
-          const healed = prepareResolvedLocation(next);
+          const healed = prepareResolvedLocation(merged);
           addScoutPin(healed);
           return healed;
         });
-      }).catch(() => {});
+        return healedForIntro;
+      }).catch(() => pin);
     };
 
     /**
@@ -610,6 +631,19 @@ export function useHomeHandlers({
         .catch(() => {});
     };
 
+    const scheduleHealThenIntro = (pin) => {
+      const healPromise = scheduleUiPlaceHeal(pin);
+      const needsCountry =
+        isPlaceholderCountry(pin?.country) || isPlaceholderCountry(pin?.country_en);
+      if (!needsCountry) {
+        scheduleIntroHydrate(pin);
+        return;
+      }
+      resolvePlaceChatIntroLocationAfterCountryHeal(pin, () => healPromise)
+        .then((ready) => scheduleIntroHydrate(ready || pin))
+        .catch(() => scheduleIntroHydrate(pin));
+    };
+
     if (
       selectedLocation &&
       (isSameCanonicalPlace(selectedLocation, finalLoc) ||
@@ -625,8 +659,7 @@ export function useHomeHandlers({
       setSelectedLocation(unified);
       setIsPlaceCardOpen(true);
       setIsCardExpanded(false);
-      scheduleUiPlaceHeal(unified);
-      scheduleIntroHydrate(unified);
+      scheduleHealThenIntro(unified);
       return;
     }
 
@@ -641,8 +674,7 @@ export function useHomeHandlers({
     setSelectedLocation(finalLoc);
     setIsPlaceCardOpen(true);
     setIsCardExpanded(false);
-    scheduleUiPlaceHeal(finalLoc);
-    scheduleIntroHydrate(finalLoc);
+    scheduleHealThenIntro(finalLoc);
   }, [selectedLocation, category, moveToLocation, addScoutPin, processSearchKeywords, setSelectedLocation, setIsPlaceCardOpen, setIsCardExpanded]);
 
   /** 좌측 꼬꼬무 — 연관 4곳은 목록 유지, 교두보(푸시아)만 새 목록 생성 */
