@@ -1301,7 +1301,7 @@ function FestivalEntries({
 
 export default function KoreaFestivalHub() {
   const { t } = useTranslation();
-  const { locale } = useLocale();
+  const { locale, canonicalLocale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1569,10 +1569,10 @@ export default function KoreaFestivalHub() {
   const festivalClientSeo = useMemo(() => {
     if (!festivalId || festivalDeepLink.sheet !== 'open') return null;
     return buildFestivalClientSeo(selectedForSheet, {
-      locale,
+      locale: canonicalLocale,
       detail: deepLinkDetailForId,
     });
-  }, [festivalId, festivalDeepLink.sheet, selectedForSheet, locale, deepLinkDetailForId]);
+  }, [festivalId, festivalDeepLink.sheet, selectedForSheet, canonicalLocale, deepLinkDetailForId]);
 
   useEffect(() => {
     const pt = festivalLngLat(selectedForSheet?.mapx, selectedForSheet?.mapy);

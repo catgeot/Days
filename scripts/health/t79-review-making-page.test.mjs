@@ -194,13 +194,22 @@ let pageContainer;
 
 async function renderPage(locale) {
   await i18n.changeLanguage(locale);
-  pageContainer = document.createElement('div');
-  document.body.appendChild(pageContainer);
-  pageRoot = createRoot(pageContainer);
   const entry =
     locale === 'en'
       ? '/blog/how-reviews-are-made?lang=en'
       : '/blog/how-reviews-are-made?lang=ko';
+  const nextDom = new JSDOM('<!doctype html><html><body></body></html>', {
+    url: `https://www.gateo.kr${entry}`,
+  });
+  setGlobal('window', nextDom.window);
+  setGlobal('document', nextDom.window.document);
+  setGlobal('navigator', nextDom.window.navigator);
+  setGlobal('HTMLElement', nextDom.window.HTMLElement);
+  setGlobal('Element', nextDom.window.Element);
+  setGlobal('Node', nextDom.window.Node);
+  pageContainer = document.createElement('div');
+  document.body.appendChild(pageContainer);
+  pageRoot = createRoot(pageContainer);
   await act(async () => {
     pageRoot.render(
       React.createElement(
