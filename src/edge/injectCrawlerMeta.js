@@ -100,11 +100,34 @@ export function buildCrawlerPlaceBodyHtml(meta) {
       ? 'Airport, stay, and tour links are in the planner.'
       : '인근 공항 · 숙소 · 투어 안내는 플래너에서 확인할 수 있습니다.';
 
+  const overview = String(meta.overviewBody || meta.description || '').trim();
+  const attractions = Array.isArray(meta.attractionNames)
+    ? meta.attractionNames.map((name) => String(name || '').trim()).filter(Boolean)
+    : [];
+  const attractionHeading =
+    locale === 'en' ? `${escapeHtml(placeName)} attractions` : `${escapeHtml(placeName)} 주요 명소`;
+  const attractionBlock = attractions.length
+    ? `
+        <h2>${attractionHeading}</h2>
+        <ul>
+${attractions.map((name) => `          <li>${escapeHtml(name)}</li>`).join('\n')}
+        </ul>`
+    : '';
+  const photo = String(meta.ogImage || '').trim();
+  const photoBlock = photo
+    ? `
+        <img src="${escapeAttr(photo)}" alt="${escapeAttr(
+          locale === 'en' ? `${placeName} photo` : `${placeName} 대표 사진`,
+        )}" />`
+    : '';
+  const overviewText = meta.hubCompact ? overview : meta.description;
+  const keywordsBlock = meta.hubCompact ? '' : `\n        <p>${escapeHtml(meta.keywords)}</p>`;
+  const extraHubBlock = meta.hubCompact ? `${attractionBlock}${photoBlock}` : '';
+
   return `      <!-- crawler-body-injected -->
       <article id="crawler-place-body">
         <h1>${h1}</h1>
-        <p>${escapeHtml(meta.description)}</p>
-        <p>${escapeHtml(meta.keywords)}</p>
+        <p>${escapeHtml(overviewText)}</p>${keywordsBlock}${extraHubBlock}
         <h2>${h2}</h2>
         <nav>
           <ul>

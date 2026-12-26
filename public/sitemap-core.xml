@@ -10019,6 +10019,2418 @@
     <priority>0.68</priority>
   </url>
   <url>
+    <loc>https://www.gateo.kr/place/sokcho</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sokcho"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sokcho?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sokcho"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sokcho/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sokcho/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sokcho/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sokcho/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sokcho/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sokcho/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sokcho/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sokcho/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sokcho/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sokcho/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sokcho/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sokcho/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/busan</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/busan"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/busan?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/busan"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/busan/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/busan/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/busan/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/busan/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/busan/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/busan/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/busan/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/busan/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/busan/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/busan/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/busan/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/busan/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/incheon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/incheon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/incheon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/incheon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/incheon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/incheon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/incheon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/incheon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/incheon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/incheon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/incheon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/incheon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/incheon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/incheon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/incheon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/incheon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/daegu</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/daegu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/daegu?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/daegu"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/daegu/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/daegu/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/daegu/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/daegu/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/daegu/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/daegu/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/daegu/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/daegu/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/daegu/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/daegu/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/daegu/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/daegu/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeosu</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeosu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeosu?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeosu"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeosu/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeosu/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeosu/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeosu/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeosu/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeosu/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeosu/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeosu/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeosu/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeosu/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeosu/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeosu/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gyeongju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gyeongju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gyeongju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gyeongju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gyeongju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gyeongju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gyeongju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gyeongju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gyeongju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gyeongju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gyeongju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gyeongju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gyeongju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gyeongju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gyeongju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gyeongju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gangneung</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gangneung"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gangneung?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gangneung"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gangneung/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gangneung/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gangneung/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gangneung/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gangneung/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gangneung/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gangneung/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gangneung/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gangneung/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gangneung/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gangneung/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gangneung/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tongyeong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tongyeong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tongyeong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tongyeong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tongyeong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tongyeong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tongyeong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tongyeong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tongyeong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tongyeong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tongyeong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tongyeong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tongyeong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tongyeong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tongyeong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tongyeong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/naha</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/naha"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/naha?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/naha"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/naha/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/naha/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/naha/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/naha/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/naha/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/naha/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/naha/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/naha/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/naha/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/naha/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/naha/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/naha/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/ho-chi-minh</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/ho-chi-minh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/ho-chi-minh?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/ho-chi-minh"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/ho-chi-minh/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/ho-chi-minh/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/ho-chi-minh/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/ho-chi-minh/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/ho-chi-minh/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/ho-chi-minh/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/ho-chi-minh/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/ho-chi-minh/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/ho-chi-minh/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/ho-chi-minh/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/ho-chi-minh/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/ho-chi-minh/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/chuncheon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/chuncheon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/chuncheon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/chuncheon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/chuncheon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/chuncheon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/chuncheon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/chuncheon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/chuncheon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/chuncheon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/chuncheon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/chuncheon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/chuncheon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/chuncheon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/chuncheon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/chuncheon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pyeongchang</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pyeongchang"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pyeongchang?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pyeongchang"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pyeongchang/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pyeongchang/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pyeongchang/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pyeongchang/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pyeongchang/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pyeongchang/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pyeongchang/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pyeongchang/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pyeongchang/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pyeongchang/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pyeongchang/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pyeongchang/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/andong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/andong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/andong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/andong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/andong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/andong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/andong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/andong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/andong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/andong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/andong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/andong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/andong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/andong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/andong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/andong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boryeong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boryeong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boryeong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boryeong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boryeong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boryeong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boryeong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boryeong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boryeong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boryeong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boryeong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boryeong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boryeong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boryeong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boryeong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boryeong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jinju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jinju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jinju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jinju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jinju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jinju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jinju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jinju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jinju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jinju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jinju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jinju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jinju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jinju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jinju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jinju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheongju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheongju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheongju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheongju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheongju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheongju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheongju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheongju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheongju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheongju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheongju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheongju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheongju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheongju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheongju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheongju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/dokdo</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/dokdo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/dokdo?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/dokdo"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/dokdo/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/dokdo/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/dokdo/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/dokdo/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/dokdo/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/dokdo/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/dokdo/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/dokdo/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/dokdo/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/dokdo/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/dokdo/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/dokdo/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gongju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gongju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gongju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gongju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gongju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gongju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gongju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gongju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gongju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gongju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gongju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gongju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gongju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gongju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gongju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gongju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boseong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boseong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boseong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boseong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boseong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boseong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boseong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boseong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boseong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boseong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boseong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boseong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/boseong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/boseong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/boseong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/boseong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hadong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hadong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hadong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hadong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hadong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hadong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hadong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hadong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hadong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hadong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hadong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hadong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hadong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hadong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hadong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hadong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/danyang</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/danyang"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/danyang?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/danyang"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/danyang/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/danyang/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/danyang/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/danyang/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/danyang/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/danyang/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/danyang/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/danyang/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/danyang/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/danyang/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/danyang/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/danyang/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gokseong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gokseong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gokseong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gokseong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gokseong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gokseong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gokseong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gokseong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gokseong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gokseong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gokseong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gokseong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gokseong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gokseong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gokseong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gokseong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/nice</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/nice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/nice?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/nice"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/nice/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/nice/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/nice/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/nice/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/nice/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/nice/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/nice/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/nice/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/nice/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/nice/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/nice/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/nice/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/valencia</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/valencia"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/valencia?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/valencia"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/valencia/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/valencia/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/valencia/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/valencia/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/valencia/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/valencia/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/valencia/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/valencia/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/valencia/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/valencia/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/valencia/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/valencia/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/salzburg</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/salzburg"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/salzburg?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/salzburg"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/salzburg/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/salzburg/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/salzburg/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/salzburg/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/salzburg/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/salzburg/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/salzburg/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/salzburg/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/salzburg/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/salzburg/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/salzburg/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/salzburg/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangyang</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangyang"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangyang?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangyang"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangyang/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangyang/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangyang/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangyang/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangyang/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangyang/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangyang/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangyang/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/gwangyang/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/gwangyang/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/gwangyang/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/gwangyang/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/wonju</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/wonju"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/wonju?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/wonju"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/wonju/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/wonju/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/wonju/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/wonju/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/wonju/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/wonju/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/wonju/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/wonju/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/wonju/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/wonju/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/wonju/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/wonju/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/granada</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/granada"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/granada?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/granada"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/granada/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/granada/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/granada/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/granada/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/granada/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/granada/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/granada/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/granada/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/granada/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/granada/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/granada/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/granada/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hiroshima</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hiroshima"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hiroshima?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hiroshima"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hiroshima/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hiroshima/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hiroshima/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hiroshima/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hiroshima/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hiroshima/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hiroshima/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hiroshima/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hiroshima/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hiroshima/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hiroshima/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hiroshima/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/taebaek</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/taebaek"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/taebaek?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/taebaek"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/taebaek/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/taebaek/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/taebaek/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/taebaek/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/taebaek/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/taebaek/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/taebaek/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/taebaek/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/taebaek/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/taebaek/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/taebaek/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/taebaek/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seosan</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seosan"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seosan?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seosan"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seosan/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seosan/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seosan/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seosan/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seosan/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seosan/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seosan/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seosan/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seosan/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seosan/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seosan/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seosan/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/changwon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/changwon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/changwon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/changwon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/changwon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/changwon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/changwon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/changwon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/changwon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/changwon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/changwon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/changwon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/changwon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/changwon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/changwon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/changwon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/takamatsu</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/takamatsu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/takamatsu?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/takamatsu"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/takamatsu/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/takamatsu/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/takamatsu/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/takamatsu/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/takamatsu/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/takamatsu/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/takamatsu/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/takamatsu/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/takamatsu/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/takamatsu/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/takamatsu/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/takamatsu/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongcheon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongcheon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongcheon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongcheon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongcheon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongcheon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongcheon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongcheon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongcheon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongcheon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongcheon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongcheon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongcheon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongcheon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongcheon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongcheon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jeongseon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jeongseon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jeongseon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jeongseon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jeongseon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jeongseon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jeongseon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jeongseon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jeongseon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jeongseon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jeongseon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jeongseon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/jeongseon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/jeongseon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/jeongseon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/jeongseon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bergen</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bergen"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bergen?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bergen"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bergen/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bergen/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bergen/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bergen/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bergen/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bergen/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bergen/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bergen/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bergen/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bergen/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bergen/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bergen/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hoengseong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hoengseong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hoengseong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hoengseong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hoengseong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hoengseong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hoengseong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hoengseong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hoengseong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hoengseong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hoengseong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hoengseong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hoengseong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hoengseong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hoengseong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hoengseong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yanggu</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yanggu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yanggu?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yanggu"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yanggu/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yanggu/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yanggu/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yanggu/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yanggu/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yanggu/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yanggu/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yanggu/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yanggu/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yanggu/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yanggu/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yanggu/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hwacheon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hwacheon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hwacheon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hwacheon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hwacheon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hwacheon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hwacheon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hwacheon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hwacheon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hwacheon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hwacheon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hwacheon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hwacheon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hwacheon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hwacheon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hwacheon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheorwon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheorwon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheorwon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheorwon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheorwon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheorwon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheorwon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheorwon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheorwon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheorwon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheorwon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheorwon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cheorwon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cheorwon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cheorwon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cheorwon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anseong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anseong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anseong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anseong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anseong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anseong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anseong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anseong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anseong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anseong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anseong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anseong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anseong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anseong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anseong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anseong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/aachen</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/aachen"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/aachen?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/aachen"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/aachen/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/aachen/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/aachen/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/aachen/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/aachen/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/aachen/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/aachen/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/aachen/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/aachen/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/aachen/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/aachen/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/aachen/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/oulu</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/oulu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/oulu?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/oulu"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/oulu/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/oulu/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/oulu/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/oulu/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/oulu/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/oulu/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/oulu/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/oulu/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/oulu/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/oulu/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/oulu/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/oulu/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seocheon</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seocheon"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seocheon?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seocheon"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seocheon/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seocheon/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seocheon/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seocheon/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seocheon/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seocheon/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seocheon/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seocheon/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/seocheon/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/seocheon/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/seocheon/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/seocheon/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongseong</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongseong"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongseong?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongseong"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongseong/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongseong/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongseong/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongseong/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongseong/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongseong/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongseong/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongseong/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/hongseong/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/hongseong/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/hongseong/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/hongseong/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeonje</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeonje"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeonje?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeonje"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeonje/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeonje/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeonje/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeonje/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeonje/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeonje/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeonje/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeonje/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/yeonje/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/yeonje/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/yeonje/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/yeonje/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/quebec-city</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/quebec-city"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/quebec-city?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/quebec-city"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/quebec-city/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/quebec-city/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/quebec-city/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/quebec-city/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/quebec-city/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/quebec-city/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/quebec-city/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/quebec-city/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/quebec-city/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/quebec-city/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/quebec-city/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/quebec-city/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mexico-city</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mexico-city"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mexico-city?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mexico-city"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mexico-city/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mexico-city/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mexico-city/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mexico-city/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mexico-city/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mexico-city/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mexico-city/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mexico-city/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mexico-city/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mexico-city/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mexico-city/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mexico-city/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sao-paulo</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sao-paulo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sao-paulo?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sao-paulo"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sao-paulo/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sao-paulo/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sao-paulo/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sao-paulo/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sao-paulo/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sao-paulo/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sao-paulo/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sao-paulo/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/sao-paulo/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/sao-paulo/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/sao-paulo/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/sao-paulo/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/lima</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/lima"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/lima?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/lima"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/lima/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/lima/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/lima/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/lima/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/lima/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/lima/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/lima/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/lima/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/lima/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/lima/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/lima/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/lima/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/santiago</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/santiago"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/santiago?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/santiago"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/santiago/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/santiago/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/santiago/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/santiago/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/santiago/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/santiago/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/santiago/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/santiago/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/santiago/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/santiago/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/santiago/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/santiago/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bogota</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bogota"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bogota?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bogota"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bogota/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bogota/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bogota/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bogota/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bogota/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bogota/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bogota/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bogota/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/bogota/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/bogota/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/bogota/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/bogota/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/beijing</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/beijing"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/beijing?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/beijing"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/beijing/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/beijing/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/beijing/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/beijing/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/beijing/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/beijing/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/beijing/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/beijing/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/beijing/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/beijing/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/beijing/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/beijing/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/kaohsiung</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/kaohsiung"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/kaohsiung?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/kaohsiung"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/kaohsiung/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/kaohsiung/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/kaohsiung/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/kaohsiung/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/kaohsiung/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/kaohsiung/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/kaohsiung/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/kaohsiung/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/kaohsiung/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/kaohsiung/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/kaohsiung/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/kaohsiung/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mumbai</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mumbai"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mumbai?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mumbai"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mumbai/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mumbai/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mumbai/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mumbai/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mumbai/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mumbai/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mumbai/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mumbai/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/mumbai/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/mumbai/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/mumbai/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/mumbai/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/alexandria</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/alexandria"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/alexandria?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/alexandria"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/alexandria/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/alexandria/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/alexandria/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/alexandria/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/alexandria/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/alexandria/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/alexandria/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/alexandria/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/alexandria/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/alexandria/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/alexandria/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/alexandria/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/addis-ababa</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/addis-ababa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/addis-ababa?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/addis-ababa"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/addis-ababa/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/addis-ababa/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/addis-ababa/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/addis-ababa/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/addis-ababa/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/addis-ababa/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/addis-ababa/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/addis-ababa/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/addis-ababa/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/addis-ababa/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/addis-ababa/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/addis-ababa/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cairns</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cairns"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cairns?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cairns"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cairns/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cairns/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cairns/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cairns/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cairns/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cairns/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cairns/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cairns/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/cairns/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/cairns/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/cairns/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/cairns/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/christchurch</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/christchurch"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/christchurch?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/christchurch"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/christchurch/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/christchurch/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/christchurch/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/christchurch/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/christchurch/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/christchurch/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/christchurch/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/christchurch/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/christchurch/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/christchurch/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/christchurch/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/christchurch/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/harbin</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/harbin"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/harbin?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/harbin"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/harbin/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/harbin/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/harbin/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/harbin/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/harbin/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/harbin/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/harbin/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/harbin/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/harbin/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/harbin/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/harbin/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/harbin/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/almaty</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/almaty"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/almaty?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/almaty"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/almaty/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/almaty/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/almaty/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/almaty/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/almaty/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/almaty/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/almaty/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/almaty/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/almaty/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/almaty/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/almaty/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/almaty/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tashkent</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tashkent"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tashkent?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tashkent"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tashkent/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tashkent/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tashkent/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tashkent/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tashkent/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tashkent/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tashkent/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tashkent/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tashkent/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tashkent/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tashkent/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tashkent/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/samarkand</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/samarkand"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/samarkand?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/samarkand"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/samarkand/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/samarkand/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/samarkand/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/samarkand/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/samarkand/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/samarkand/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/samarkand/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/samarkand/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/samarkand/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/samarkand/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/samarkand/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/samarkand/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tehran</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tehran"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tehran?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tehran"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tehran/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tehran/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tehran/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tehran/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tehran/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tehran/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tehran/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tehran/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/tehran/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/tehran/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/tehran/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/tehran/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pokhara</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pokhara"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pokhara?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pokhara"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pokhara/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pokhara/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pokhara/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pokhara/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pokhara/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pokhara/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pokhara/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pokhara/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/pokhara/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/pokhara/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/pokhara/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/pokhara/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anchorage</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anchorage"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anchorage?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anchorage"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anchorage/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anchorage/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anchorage/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anchorage/gallery"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anchorage/planner</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anchorage/planner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anchorage/planner?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anchorage/planner"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://www.gateo.kr/place/anchorage/wiki</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/place/anchorage/wiki"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/place/anchorage/wiki?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gateo.kr/place/anchorage/wiki"/>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.58</priority>
+  </url>
+  <url>
     <loc>https://www.gateo.kr/explore/asia/paradise</loc>
     <xhtml:link rel="alternate" hreflang="ko" href="https://www.gateo.kr/explore/asia/paradise"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.gateo.kr/explore/asia/paradise?lang=en"/>

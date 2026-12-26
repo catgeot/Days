@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import crawlerHubPlaceMeta from '../../src/edge/crawlerHubPlaceMeta.generated.js';
 import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
 import { buildSitemapBlogXml } from '../../src/edge/sitemapBlogXml.js';
 import { buildSitemapFestivalsXml } from '../../src/edge/sitemapFestivalsXml.js';
@@ -46,12 +49,25 @@ test('sitemap-core keeps crawler-meta place tabs and drops slugs without meta', 
   }
 
   for (const slug of sitemapPlaceSlugs()) {
-    assert.ok(crawlerPlaceMeta[slug], `${slug} is in sitemap-core without crawler meta`);
+    assert.ok(
+      crawlerPlaceMeta[slug] || crawlerHubPlaceMeta[slug],
+      `${slug} is in sitemap-core without crawler meta`,
+    );
   }
 
-  assert.equal(locCount('sokcho'), 0);
-  assert.equal(locCount('busan'), 0);
-  assert.equal(locCount('chuncheon'), 0);
+  for (const slug of Object.keys(crawlerHubPlaceMeta)) {
+    for (const tab of PLACE_TABS) {
+      assert.equal(locCount(slug, tab), 1, `${slug}${tab}`);
+    }
+  }
+
+  assert.equal(locCount('sokcho'), 1);
+  assert.equal(locCount('busan'), 1);
+  assert.equal(Boolean(crawlerHubPlaceMeta.chuncheon), true);
+  assert.equal(locCount('chuncheon'), 1);
+  assert.equal(locCount('krakow'), 0);
+  assert.equal(locCount('boeun'), 0);
+  assert.equal(locCount('jeonju'), 0);
   assert.equal(sitemapCore.includes('/blog/e/'), false);
   assert.equal(
     sitemapCore.includes('<loc>https://www.gateo.kr/blog/how-reviews-are-made</loc>'),
@@ -67,14 +83,119 @@ test('excluded place URL list matches sitemap-core omissions', () => {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
-  assert.equal(excluded.length, 1940);
-  assert.equal(new Set(excluded).size, 1940);
+  const hubMetaCount = Object.keys(crawlerHubPlaceMeta).length;
+  assert.equal(excluded.length, (485 - hubMetaCount) * 4);
+  assert.equal(new Set(excluded).size, excluded.length);
 
   for (const loc of excluded) {
     assert.match(loc, /^https:\/\/www\.gateo\.kr\/place\/[a-z0-9-]+(?:\/(?:gallery|planner|wiki))?$/);
     assert.equal(sitemapCore.includes(`<loc>${loc}</loc>`), false, loc);
     const slug = loc.replace('https://www.gateo.kr/place/', '').split('/')[0];
-    assert.equal(Boolean(crawlerPlaceMeta[slug]), false, slug);
+    assert.equal(Boolean(crawlerPlaceMeta[slug] || crawlerHubPlaceMeta[slug]), false, slug);
+  }
+});
+
+function gitHistoryAvailable() {
+  try {
+    return (
+      execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+        cwd: root,
+        encoding: 'utf8',
+      }).trim() === 'false'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function gitDay(relPath) {
+  return execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .trim()
+    .slice(0, 10);
+}
+
+function placeLastmods(xml) {
+  const map = new Map();
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = block[1].match(/<loc>(https:\/\/www\.gateo\.kr\/place\/[^<]+)<\/loc>/)?.[1];
+    const lastmod = block[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] || '';
+    if (loc) map.set(loc, lastmod);
+  }
+  return map;
+}
+
+function hubMetaLastmod() {
+  const source = readFileSync(join(root, 'src/edge/crawlerHubPlaceMeta.generated.js'), 'utf8');
+  return source.match(/^\/\/ lastmod: (\d{4}-\d{2}-\d{2})$/m)?.[1] || '';
+}
+
+function generateSitemapToTemp() {
+  const dir = mkdtempSync(join(tmpdir(), 'gateo-sitemap-lastmod-'));
+  execFileSync(process.execPath, [join(root, 'scripts/generate-sitemap.cjs')], {
+    cwd: root,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      SITEMAP_PUBLIC_DIR: dir,
+      SITEMAP_EXCLUDED_PATH: join(dir, 'excluded.txt'),
+    },
+  });
+  return {
+    dir,
+    xml: readFileSync(join(dir, 'sitemap-core.xml'), 'utf8'),
+  };
+}
+
+test('generated lastmod keeps 276 dates, follows hub meta date, and is not a build-day stamp', () => {
+  const committed = placeLastmods(sitemapCore);
+  const hubDay = hubMetaLastmod();
+  const hubSlugs = Object.keys(crawlerHubPlaceMeta);
+  const spotSlugs = Object.keys(crawlerPlaceMeta);
+  assert.equal(spotSlugs.length, 276);
+  assert.equal(hubSlugs.length, 67);
+  assert.equal(committed.get('https://www.gateo.kr/place/paris'), '2026-12-17');
+  assert.match(hubDay, /^\d{4}-\d{2}-\d{2}$/);
+
+  const generated = generateSitemapToTemp();
+  try {
+    const next = placeLastmods(generated.xml);
+    for (const slug of spotSlugs) {
+      for (const tab of PLACE_TABS) {
+        const loc = `https://www.gateo.kr/place/${slug}${tab}`;
+        assert.equal(next.get(loc), committed.get(loc), loc);
+      }
+    }
+    assert.equal(next.get('https://www.gateo.kr/place/paris'), '2026-12-17');
+
+    for (const slug of hubSlugs) {
+      for (const tab of PLACE_TABS) {
+        const loc = `https://www.gateo.kr/place/${slug}${tab}`;
+        assert.equal(next.get(loc), hubDay, loc);
+      }
+    }
+
+    const lastmods = [...generated.xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(
+      (match) => match[1],
+    );
+    assert.ok(lastmods.length > 0, 'generated sitemap keeps lastmod');
+    assert.equal(
+      lastmods.every((day) => day === TODAY),
+      false,
+      'generated lastmod must not be a bulk build-day value',
+    );
+
+    if (gitHistoryAvailable()) {
+      assert.equal(hubDay, gitDay('src/edge/crawlerHubPlaceMeta.generated.js'));
+      assert.equal(
+        next.get('https://www.gateo.kr/place/paris'),
+        gitDay('src/edge/crawlerPlaceMeta.generated.js'),
+      );
+    }
+  } finally {
+    rmSync(generated.dir, { recursive: true, force: true });
   }
 });
 
