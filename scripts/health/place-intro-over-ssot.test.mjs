@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -60,6 +60,26 @@ test('client lock list tracks place_slug and does not import editorial bodies', 
     rows.map((row) => String(row?.place_slug || '').trim().toLowerCase()).filter(Boolean),
   )].sort();
   assert.deepEqual(slugs, expected);
+  assert.ok(Array.isArray(slugs) && slugs.every((slug) => typeof slug === 'string'));
+});
+
+test('no client module imports editorial article JSON (bodies must stay out of index chunk)', () => {
+  const srcRoot = join(root, 'src');
+  const hits = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const abs = join(dir, name);
+      if (statSync(abs).isDirectory()) {
+        walk(abs);
+        continue;
+      }
+      if (!/\.(js|jsx|mjs)$/.test(name)) continue;
+      const text = readFileSync(abs, 'utf8');
+      if (text.includes('logbookEditorialPublished')) hits.push(abs.slice(srcRoot.length + 1));
+    }
+  };
+  walk(srcRoot);
+  assert.deepEqual(hits, []);
 });
 
 test('flag off — SSOT yap unchanged', () => {
