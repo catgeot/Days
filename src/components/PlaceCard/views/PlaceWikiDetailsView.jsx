@@ -120,10 +120,12 @@ const PlaceWikiDetailsView = ({
   const handleLightboxDownload = galleryData?.handleDownload;
 
   const isUpdatingExisting = !!wikiData?.ai_practical_info && wikiData.ai_practical_info !== '[[LOADING]]';
-  const loadingMessagesNew = t('place.wiki.loading.new', { returnObjects: true });
-  const loadingMessagesUpdate = t('place.wiki.loading.update', { returnObjects: true });
   const magazineLoadingMessages = t('place.wiki.loading.magazine', { returnObjects: true });
-  const currentMessages = isUpdatingExisting ? loadingMessagesUpdate : loadingMessagesNew;
+  const currentMessages = useMemo(() => {
+    const loadingMessagesNew = t('place.wiki.loading.new', { returnObjects: true });
+    const loadingMessagesUpdate = t('place.wiki.loading.update', { returnObjects: true });
+    return isUpdatingExisting ? loadingMessagesUpdate : loadingMessagesNew;
+  }, [t, appLocale, isUpdatingExisting]);
 
   const aiSectionRef = useRef(null);
   const containerRef = useRef(null);
@@ -163,13 +165,14 @@ const PlaceWikiDetailsView = ({
   }, []);
 
   useEffect(() => {
-      let interval;
-      if (isAiLoading) {
-          setLoadingStep(0);
-          interval = setInterval(() => {
-              setLoadingStep((prev) => (prev < currentMessages.length - 1 ? prev + 1 : prev));
-          }, 4000);
-      }
+      if (isAiLoading) setLoadingStep(0);
+  }, [isAiLoading]);
+
+  useEffect(() => {
+      if (!isAiLoading) return undefined;
+      const interval = setInterval(() => {
+          setLoadingStep((prev) => (prev < currentMessages.length - 1 ? prev + 1 : prev));
+      }, 4000);
       return () => clearInterval(interval);
   }, [isAiLoading, currentMessages]);
 
