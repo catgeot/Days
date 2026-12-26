@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import crawlerHubPlaceMeta from '../../src/edge/crawlerHubPlaceMeta.generated.js';
 import crawlerPlaceMeta from '../../src/edge/crawlerPlaceMeta.generated.js';
 import { buildSitemapBlogXml } from '../../src/edge/sitemapBlogXml.js';
 import { buildSitemapFestivalsXml } from '../../src/edge/sitemapFestivalsXml.js';
@@ -46,12 +47,24 @@ test('sitemap-core keeps crawler-meta place tabs and drops slugs without meta', 
   }
 
   for (const slug of sitemapPlaceSlugs()) {
-    assert.ok(crawlerPlaceMeta[slug], `${slug} is in sitemap-core without crawler meta`);
+    assert.ok(
+      crawlerPlaceMeta[slug] || crawlerHubPlaceMeta[slug],
+      `${slug} is in sitemap-core without crawler meta`,
+    );
   }
 
-  assert.equal(locCount('sokcho'), 0);
-  assert.equal(locCount('busan'), 0);
-  assert.equal(locCount('chuncheon'), 0);
+  for (const slug of Object.keys(crawlerHubPlaceMeta)) {
+    for (const tab of PLACE_TABS) {
+      assert.equal(locCount(slug, tab), 1, `${slug}${tab}`);
+    }
+  }
+
+  assert.equal(locCount('sokcho'), 1);
+  assert.equal(locCount('busan'), 1);
+  assert.equal(Boolean(crawlerHubPlaceMeta.chuncheon), true);
+  assert.equal(locCount('chuncheon'), 1);
+  assert.equal(locCount('krakow'), 0);
+  assert.equal(locCount('boeun'), 0);
   assert.equal(sitemapCore.includes('/blog/e/'), false);
   assert.equal(
     sitemapCore.includes('<loc>https://www.gateo.kr/blog/how-reviews-are-made</loc>'),
@@ -67,14 +80,15 @@ test('excluded place URL list matches sitemap-core omissions', () => {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
-  assert.equal(excluded.length, 1940);
-  assert.equal(new Set(excluded).size, 1940);
+  const hubMetaCount = Object.keys(crawlerHubPlaceMeta).length;
+  assert.equal(excluded.length, (485 - hubMetaCount) * 4);
+  assert.equal(new Set(excluded).size, excluded.length);
 
   for (const loc of excluded) {
     assert.match(loc, /^https:\/\/www\.gateo\.kr\/place\/[a-z0-9-]+(?:\/(?:gallery|planner|wiki))?$/);
     assert.equal(sitemapCore.includes(`<loc>${loc}</loc>`), false, loc);
     const slug = loc.replace('https://www.gateo.kr/place/', '').split('/')[0];
-    assert.equal(Boolean(crawlerPlaceMeta[slug]), false, slug);
+    assert.equal(Boolean(crawlerPlaceMeta[slug] || crawlerHubPlaceMeta[slug]), false, slug);
   }
 });
 

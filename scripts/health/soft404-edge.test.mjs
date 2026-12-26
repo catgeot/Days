@@ -188,7 +188,7 @@ test('known place and blog pages keep 200 and the same crawler meta', async () =
 });
 
 test('published places outside the crawler bundle stay 200 pass-through', async () => {
-  for (const path of ['/place/busan', '/place/sokcho-beach', '/place/moorea', '/place/hwaseong-fortress', '/place/tour-127635', '/place/tour-127635/gallery']) {
+  for (const path of ['/place/sokcho-beach', '/place/moorea', '/place/hwaseong-fortress', '/place/tour-127635', '/place/tour-127635/gallery', '/place/krakow']) {
     const slug = path.split('/')[2];
     assert.equal(isPublishedPlaceSlug(slug), true, slug);
     assert.equal(isConfirmedMissingPlaceSlug(slug), false, slug);
@@ -196,6 +196,17 @@ test('published places outside the crawler bundle stay 200 pass-through', async 
       const out = await run(path, ua);
       assert.equal(out.passThrough, true, `${path} ${ua}`);
     }
+  }
+});
+
+test('eligible hub places inject crawler meta for Googlebot and stay pass-through for browsers', async () => {
+  for (const path of ['/place/busan', '/place/busan/gallery', '/place/sokcho', '/place/valencia']) {
+    const bot = await run(path, GOOGLEBOT);
+    assert.equal(bot.passThrough, false, `${path} googlebot`);
+    assert.equal(bot.status, 200, path);
+    assert.equal(bot.canonical, `https://www.gateo.kr${path}`);
+    const browser = await run(path, CHROME);
+    assert.equal(browser.passThrough, true, `${path} browser`);
   }
 });
 

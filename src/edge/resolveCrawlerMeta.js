@@ -1,6 +1,7 @@
 import crawlerEditorialMeta from './crawlerEditorialMeta.generated.js';
 import crawlerHubMeta from './crawlerHubMeta.generated.js';
 import crawlerPlaceMeta from './crawlerPlaceMeta.generated.js';
+import { resolveHubCrawlerPlaceMeta } from './resolveHubCrawlerPlaceMeta.js';
 import {
   isExploreSeoCategory,
   isExploreSeoContinent,
@@ -217,7 +218,24 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
 
   if (parsed.kind === 'place-base') {
     const gallery = crawlerPlaceMeta?.[parsed.slug]?.gallery?.[locale];
-    if (!gallery) return null;
+    if (!gallery) {
+      const hubRow = resolveHubCrawlerPlaceMeta(
+        parsed.slug,
+        locale,
+        parsed.aliasTab || 'base',
+      );
+      if (!hubRow) return null;
+      return applyPlaceSearchPlaceName(
+        applyCrawlerSearchIntent(hubRow, {
+          kind: 'place',
+          slug: parsed.slug,
+          tab: parsed.aliasTab || 'base',
+          locale,
+          placeName: hubRow.placeName,
+        }),
+        locale,
+      );
+    }
     const row = toCrawlerMetaRow(
       {
         ...gallery,
@@ -251,7 +269,10 @@ export function resolveCrawlerMeta(pathname, locale = 'ko') {
   }
 
   if (parsed.kind === 'place-tab') {
-    const row = toCrawlerMetaRow(crawlerPlaceMeta?.[parsed.slug]?.[parsed.tab]?.[locale], locale);
+    const stored = crawlerPlaceMeta?.[parsed.slug]?.[parsed.tab]?.[locale];
+    const row = stored
+      ? toCrawlerMetaRow(stored, locale)
+      : resolveHubCrawlerPlaceMeta(parsed.slug, locale, parsed.tab);
     return applyPlaceSearchPlaceName(
       applyCrawlerSearchIntent(row, {
         kind: 'place',
