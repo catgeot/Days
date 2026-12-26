@@ -10,14 +10,16 @@ import { PERSONA_TYPES } from '../../../pages/Home/lib/prompts';
 import BookmarkButton from '../common/BookmarkButton';
 import { getRelatedPlaces } from '../../../pages/Home/hooks/useSearchEngine';
 import { getPlaceUrlParam } from '../../../pages/Home/lib/formatUrlName';
-import { mergeCanonicalTravelSpot, isPlaceholderCountry } from '../../../utils/travelSpotResolve';
+import { mergeCanonicalTravelSpot } from '../../../utils/travelSpotResolve';
 import {
   formatPlaceHeaderSecondaryLabel,
   getPlaceTitleLinesForLocale,
-  getLocalizedCountryName,
   getLocalizedPlaceName,
 } from '../common/locationDisplay';
-import { resolvePlaceHeaderLocality } from '../../../pages/Home/lib/placeHeaderLocality.js';
+import {
+  resolvePlaceHeaderEyebrow,
+  resolvePlaceHeaderLocality,
+} from '../../../pages/Home/lib/placeHeaderLocality.js';
 import { useLocale } from '../../../i18n/LocaleProvider';
 import { copyToClipboard } from '../common/copyToClipboard';
 import PlaceMobileSecondaryNav from '../common/PlaceMobileSecondaryNav';
@@ -112,10 +114,8 @@ const PlaceChatPanel = React.memo(({
   const [relatedPlaces, setRelatedPlaces] = useState([]);
   const { primaryName, secondaryName } = getPlaceTitleLinesForLocale(location, locale);
   const plannerNavEligible = isPlacePlannerEligible(location);
-  const rawCountry = getLocalizedCountryName(location, locale);
-  const countryLabel = isPlaceholderCountry(rawCountry) ? '' : rawCountry;
   const localityLabel = resolvePlaceHeaderLocality(location, locale);
-  const headerEyebrow = localityLabel || countryLabel;
+  const headerEyebrow = resolvePlaceHeaderEyebrow(location, locale);
 
   const placeSlugKey = String(getPlaceUrlParam(location) || location?.slug || '')
     .trim()

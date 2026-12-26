@@ -6,7 +6,11 @@ import {
   listCityAttractionHubs,
   resolveHubPlaceFromSlug,
 } from '../../src/pages/Home/lib/cityAttractionHubs.js';
-import { resolvePlaceHeaderLocality } from '../../src/pages/Home/lib/placeHeaderLocality.js';
+import {
+  resolvePlaceHeaderEyebrow,
+  resolvePlaceHeaderLocality,
+} from '../../src/pages/Home/lib/placeHeaderLocality.js';
+import { resolvePlaceTargetFromSlug } from '../../src/pages/Home/lib/placeRouteHydrate.js';
 import { listPlaceNearbyChips, roundedCoordKey } from '../../src/pages/Home/lib/placeNearbyChips.js';
 import { getRelatedPlaces } from '../../src/pages/Home/hooks/useSearchEngine.js';
 import { buildHybridSearchSuggestions } from '../../src/pages/Home/lib/searchSuggestions.js';
@@ -40,6 +44,37 @@ test('다대포 헤더는 허브 alias의 부산 사하구만 보여요', () => 
     resolvePlaceHeaderLocality({ name: '테스트', addr1: '부산광역시 사하구 다대동' }, 'ko'),
     '부산 사하구',
   );
+});
+
+test('해외 허브는 나라, 국내 시군구는 나라와 함께, 지역 나라는 그대로예요', () => {
+  const valencia = resolvePlaceTargetFromSlug('valencia');
+  const pokhara = resolvePlaceTargetFromSlug('pokhara');
+  const jinhae = resolvePlaceTargetFromSlug('jinhae');
+  const dadaepo = resolvePlaceTargetFromSlug(BEACH_SLUG);
+  const seoul = resolvePlaceTargetFromSlug('seoul');
+  const hawaii = resolvePlaceTargetFromSlug('hawaii');
+  assert.ok(valencia, 'valencia pin');
+  assert.ok(pokhara, 'pokhara pin');
+  assert.ok(jinhae, 'jinhae pin');
+  assert.ok(dadaepo, 'dadaepo pin');
+  assert.ok(seoul, 'seoul pin');
+  assert.ok(hawaii, 'hawaii pin');
+  assert.equal(resolvePlaceHeaderLocality(valencia, 'ko'), '발렌시아시');
+  assert.equal(resolvePlaceHeaderLocality(pokhara, 'ko'), '포카라시');
+  assert.equal(resolvePlaceHeaderLocality(jinhae, 'ko'), '창원시');
+  assert.equal(resolvePlaceHeaderEyebrow(valencia, 'ko'), '스페인');
+  assert.equal(resolvePlaceHeaderEyebrow(pokhara, 'ko'), '네팔');
+  assert.equal(resolvePlaceHeaderEyebrow(jinhae, 'ko'), '대한민국 · 창원시');
+  assert.equal(resolvePlaceHeaderEyebrow(dadaepo, 'ko'), '대한민국 · 부산 사하구');
+  assert.equal(resolvePlaceHeaderEyebrow(seoul, 'ko'), '대한민국');
+  assert.equal(resolvePlaceHeaderEyebrow(hawaii, 'ko'), '하와이');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('guam'), 'ko'), '미국령');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('singapore'), 'ko'), '');
+  assert.equal(resolvePlaceHeaderEyebrow(resolvePlaceTargetFromSlug('tahiti'), 'ko'), '프랑스령 폴리네시아');
+  assert.equal(resolvePlaceHeaderEyebrow(valencia, 'en'), 'Spain');
+  assert.equal(resolvePlaceHeaderEyebrow(jinhae, 'en'), 'South Korea · Changwon-si');
+  assert.equal(hawaii.country, '하와이');
+  assert.equal(resolvePlaceTargetFromSlug('guam')?.country, '괌');
 });
 
 test('다대포 하단 칩은 좌표 근처 명소만, 없으면 비워요', () => {
