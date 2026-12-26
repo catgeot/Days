@@ -48,7 +48,7 @@ const SEO = ({
   jsonLdEvent = null,
 }) => {
   const { t } = useTranslation();
-  const { locale } = useLocale();
+  const { locale, canonicalLocale } = useLocale();
   const { pathname } = useLocation();
 
   const siteName = 'GATEO';
@@ -60,7 +60,7 @@ const SEO = ({
   const seoTitle = title ? `${title} | ${siteName}` : defaultTitle;
   const seoDescription = description || defaultDescription;
   const seoKeywords = keywords || defaultKeywords;
-  const seoUrl = String(canonicalUrl || '').trim() || buildLocalePageUrl(pagePath, locale);
+  const seoUrl = String(canonicalUrl || '').trim() || buildLocalePageUrl(pagePath, canonicalLocale);
   const isGalleryTab = tab === 'gallery';
   const resolvedOgImage = useMemo(() => {
     if (image) return image;

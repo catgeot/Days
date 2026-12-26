@@ -12,6 +12,11 @@ import { I18nextProvider } from 'react-i18next';
 
 import { resolveInitialLocale } from './browserLocaleHint';
 import {
+  markCanonicalFollowsUiLocale,
+  readBootUrlHadLangEn,
+  resolveCanonicalLocale,
+} from './canonicalLocale.js';
+import {
   LOCALE_STORAGE_KEY,
   isAppLocale,
   normalizeAppLocale,
@@ -70,6 +75,8 @@ export function LocaleProvider({ children }) {
     return initial;
   });
   const bootSyncDone = useRef(false);
+  const [, setCanonicalEpoch] = useState(0);
+  readBootUrlHadLangEn();
 
   useEffect(() => {
     ensureI18n(locale);
@@ -127,6 +134,8 @@ export function LocaleProvider({ children }) {
   const setLocale = useCallback(
     (nextLocale) => {
       const normalized = normalizeAppLocale(nextLocale);
+      markCanonicalFollowsUiLocale();
+      setCanonicalEpoch((n) => n + 1);
       setLocaleState(normalized);
       persistLocale(normalized);
       void i18n.changeLanguage(normalized);
@@ -152,14 +161,17 @@ export function LocaleProvider({ children }) {
     setLocale(locale === 'en' ? 'ko' : 'en');
   }, [locale, setLocale]);
 
+  const canonicalLocale = resolveCanonicalLocale(locale);
+
   const value = useMemo(
     () => ({
       locale,
+      canonicalLocale,
       setLocale,
       toggleLocale,
       isEnglish: locale === 'en',
     }),
-    [locale, setLocale, toggleLocale],
+    [locale, canonicalLocale, setLocale, toggleLocale],
   );
 
   return (

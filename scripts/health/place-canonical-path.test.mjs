@@ -172,7 +172,7 @@ test('indexed sub-tabs keep their own canonical and og:url', async () => {
 });
 
 test('english place canonical keeps the www lang query', async () => {
-  await renderSeo('/place/bora-bora', 'en', {
+  await renderSeo('/place/bora-bora?lang=en', 'en', {
     title: 'Bora Bora',
     description: 'Bora Bora',
     url: '/place/bora-bora',
