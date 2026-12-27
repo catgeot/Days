@@ -1,4 +1,28 @@
 import { toolkitPromptToday } from './toolkitPromptDate.js';
+import { formatToolkitOfficialEntryFacts } from './toolkitCountryEntryInfo.js';
+
+function officialEntryPromptBits(locale, countryEntry) {
+  const facts = formatToolkitOfficialEntryFacts(countryEntry, locale === 'en' ? 'en' : 'ko');
+  if (!facts) {
+    return { block: '', visaHint: '' };
+  }
+  if (locale === 'en') {
+    return {
+      block: `**[Official foreign-ministry entry and advisory facts]**
+${facts}
+`,
+      visaHint:
+        ' When visa and safety advice is written, older rules that contradict these official facts (for example a past 15-day visa-free stay, an expired window, or a November 2025 cutoff) read more clearly when they stay out.',
+    };
+  }
+  return {
+    block: `**[외교부 공식 입국·경보 참고 사실]**
+${facts}
+`,
+    visaHint:
+      ' visa·safety를 적을 때 위 공식 사실과 다른 옛 규정(예: 과거 15일 무비자, 만료된 기한, 2025년 11월 기준 문구)은 빼 주시면 공식 블록과 본문이 맞춰집니다.',
+  };
+}
 
 export function buildToolkitPrompts(
   locale,
@@ -6,9 +30,11 @@ export function buildToolkitPrompts(
   coordHint,
   slug,
   asOf = toolkitPromptToday(),
+  countryEntry = null,
 ) {
   const asOfDate = String(asOf || toolkitPromptToday()).trim();
   const slugHint = slug ? (locale === 'en' ? ` (slug: ${slug})` : ` (slug: ${slug})`) : '';
+  const official = officialEntryPromptBits(locale, countryEntry);
 
   if (locale === 'en') {
     const systemPrompt = `You are a veteran travel planner and local booking agent using strong web search. Provide structured JSON with every practical booking detail, transport option, visa requirement, and a step-by-step arrival timeline for travelers going **only to "${locationName}"${coordHint}**.
@@ -17,7 +43,7 @@ export function buildToolkitPrompts(
 
 **[As-of date]**
 Today is ${asOfDate} (Asia/Seoul). Leaving out only deadlines that have already passed keeps the note current. Still-valid windows as of today (for example visa-free stay through 2028-12-31), entry convenience, visa guidance, and official application routes (URLs) read more clearly when they stay in, rather than being replaced by a vague "rules change often" line. When the timing is unclear, a short suggestion to confirm with the embassy or foreign ministry before departure is welcome.
-
+${official.block}
 **[Complexity]**
 1. Set "is_complex": true when there is no nonstop flight from Korea (ICN) and travelers need ferries or multi-leg transport (e.g. Gili Meno, Boracay).
 2. Raise complexity when e-visas, tourist taxes, or permits must be paid online before departure.
@@ -32,9 +58,10 @@ Today is ${asOfDate} (Asia/Seoul). Leaving out only deadlines that have already 
    - "airport_transfer", "ferry_booking" (object or null)
    - Other category "advice" fields: practical markdown checklists, not vague prose.
    - Subheads inside category advice stay cleaner on screen when they keep the example \`**Heading**\` style, rather than markdown or emoji headings such as \`### 🗺️\`.
+   - Advice markdown stays steadier on screen with bold \`**text**\` and bullets \`- \`, rather than single-asterisk italics (\`*text*\`).
    - Wrap searchable names in \`[@Name@]\` for smart links (e.g. \`- Book [@BlueWater Express@]\`).
    - Include visa, flight, accommodation, connectivity, transport, apps, map_poi, safety as in the schema.
-   - Visa-waiver and travel-advisory listing text can stay with the app's official foreign-ministry block. Visa advice reads more clearly when it puts weight on still-valid entry convenience, visa procedures, passport and documents, and official application links (URLs).
+   - Visa-waiver and travel-advisory listing text can stay with the app's official foreign-ministry block. Visa advice reads more clearly when it puts weight on still-valid entry convenience, visa procedures, passport and documents, and official application links (URLs).${official.visaHint}
    - "money" (object): local currency, cash vs card, exchange and payment tips, tipping, and a rough daily budget in advice would connect to the money slot.
    - "season" (object): weather, peak vs off-peak, and a good time to visit in advice would connect to the season slot.
    - "itinerary" (object): a 1·2·3 day route while staying at the destination (day 1, day 2, day 3) in advice would help. Content distinct from journey_timeline (Korea to arrival) works well.
@@ -71,7 +98,7 @@ Example shape:
 
 **[기준 날짜]**
 오늘은 ${asOfDate} (Asia/Seoul)입니다. 이미 지난 기한만 「~까지」처럼 남기지 않으면 좋겠어요. 오늘 기준으로 아직 유효한 기한(예: 2028-12-31 무비자)과 입국 편의·비자 안내·공식 신청 루트(URL)는 이 날짜를 바탕으로 그대로 적어 주시면, 「수시로 변동」 같은 표현에 밀려 빠지지 않아 읽기 좋습니다. 불확실하면 출발 전 대사관·외교부 등 공식 출처 확인을 권하는 한 줄을 곁들여 주세요.
-
+${official.block}
 **[핵심 분석: 복잡도 평가]**
 1. 이 장소가 인천(한국)에서 출발했을 때, 직항이 없고 배를 타야 하거나, 다단계 교통수단(비행기->버스->페리 등)을 거쳐야 한다면 "is_complex": true로 설정하세요. (예: 길리 메노, 보라카이 등)
 2. 사전에 E-비자를 발급받아야 하거나, 관광세 등을 미리 온라인으로 납부해야 한다면 복잡도가 올라갑니다.
@@ -89,9 +116,10 @@ Example shape:
    - "ferry_booking" (object): 페리 등 해상 교통이 필수일 경우 추천 업체와 예약 링크. 해당 없으면 null.
    - 기타 아래 항목들의 "advice"는 짧은 서술형을 피하고 **실용적이고 구체적인 마크다운 체크리스트 및 꿀팁 형태**로 작성하세요. 사용자가 읽고 즉시 예약/행동할 수 있어야 합니다.
      - categories 항목 advice의 소제목은 \`### 🗺️\` 같은 마크다운·이모지 헤딩보다, 아래 예시처럼 \`**소제목**\` 스타일을 유지하면 화면이 깔끔하게 정리됩니다.
+     - advice 마크다운은 단일 별표 기울임(\`*텍스트*\`)보다 굵은 강조(\`**텍스트**\`)와 글머리(\`- \`)만 쓰면 화면이 안정적으로 보입니다.
      - 🚨 **스마트 링크 필수 규칙**: 사용자가 검색하거나 예약해야 할 핵심 명소명, 업체명, 교통수단, 필수 앱 이름 등은 반드시 \`[@이름@]\` 형태로 감싸서 작성하세요. 프론트엔드에서 이를 감지하여 구글 검색 및 예약 버튼으로 자동 변환합니다. (예: \`- [@Eka Jaya@] 쾌속선을 이용하세요\`, \`- 핵심 명소: [@우붓 몽키 포레스트@]\`)
      - "visa" (object): 비자 규정 요약
-       사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록에 맡겨 주시면 됩니다. 여기에는 오늘 기준 아직 유효한 **입국 편의·비자 절차·여권/서류·공식 신청 링크(URL)**에 힘을 실어 주시면 읽기 좋습니다.
+       사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록에 맡겨 주시면 됩니다. 여기에는 오늘 기준 아직 유효한 **입국 편의·비자 절차·여권/서류·공식 신청 링크(URL)**에 힘을 실어 주시면 읽기 좋습니다.${official.visaHint}
      - "flight" (object): 항공권 예약시 도착 공항 정보는 여행의 시작점이자 복귀를 위한 최후의 보루로서 여행의 정체성을 보여주는 필수 정보입니다. 직항 여부, 소요 시간, 주요 취항사와 함께 도착 공항을 명시해 주세요. 최적의 예약 시기 및 비용 절감 팁도 포함하세요.
      - "accommodation" (object): 타겟별 지역 추천 (예: '휴양/호캉스: A지역', '관광/이동편의: B지역', '가성비: C지역')
      - "connectivity" (object): 현지 eSIM 사용 가능 여부, 대표 통신사 추천
