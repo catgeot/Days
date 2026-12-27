@@ -141,26 +141,36 @@ export const MONTHLY_PICKS = {
   '2026-12': [
     {
       slug: 'sapporo',
-      reason: '오도리 일루 11/20~',
-      reason_en: 'Odori lights Nov–',
-      best: '오도리 회장은 2026년 11월 20일부터 12월 25일까지예요. 16:30부터 22:00까지 켜지고, 12월 23일부터 25일만 24:00까지예요.',
-      best_en: 'The Odori venue runs from 20 November to 25 December 2026, 16:30–22:00, and until 24:00 only on 23–25 December.',
+      reason: '화이트 일루 11/19~',
+      reason_en: 'Winter lights ~Mar',
+      best: '오도리 회장은 끝났고, 역앞통·남1조통·삿포로역 남쪽 광장·아카렌가 테라스 일루가 이어져요. 역앞통은 2027년 2월 11일까지, 나머지 세 곳은 2027년 3월 14일까지예요.',
+      best_en: 'The Odori site has ended; lights continue on Ekimae-dori, Minami 1-jo-dori, Sapporo Station south plaza, and Akarenga Terrace. Ekimae-dori until 11 February 2027; the other three until 14 March 2027.',
       sources: [
         {
-          url: 'https://www.sapporo.travel/white-illumination/event/illumination/odori/',
-          label: '오도리 회장',
-          label_en: 'Odori venue',
+          url: 'https://www.sapporo.travel/white-illumination/',
+          label: '화이트 일루미네이션',
+          label_en: 'White Illumination',
+        },
+        {
+          url: 'https://www.sapporo.travel/white-illumination/event/illumination/ekimaedori/',
+          label: '역앞통 회장',
+          label_en: 'Ekimae-dori venue',
+        },
+        {
+          url: 'https://www.sapporo.travel/white-illumination/event/illumination/minami1jo/',
+          label: '남1조통 회장',
+          label_en: 'Minami 1-jo venue',
         },
       ],
-      checked: '2026-11-26',
+      checked: '2026-12-27',
       estimate: false,
     },
     {
       slug: 'vienna',
-      reason: '빈 마켓 11/13~',
-      reason_en: 'Xmas market Nov–',
-      best: '시청 광장 마켓에서 수공예와 따뜻한 음료를 즐겨요. 공원 아이스링크도 있고, 대부분 10시부터 22시까지예요.',
-      best_en: 'The Rathausplatz market has crafts and warm drinks, plus skating in the park. Most days run 10:00–22:00.',
+      reason: 'Eistraum 1/6까지',
+      reason_en: 'Eistraum·Jan 6',
+      best: '시청 광장 마켓은 12월 26일에 끝났어요. 시청 공원 Eistraum am Christkindlmarkt 아이스링크는 2027년 1월 6일까지 매일 10시부터 22시까지예요. 12월 31일은 휴무예요.',
+      best_en: 'The Rathausplatz market ended on 26 December. The Eistraum am Christkindlmarkt rink in Rathauspark runs until 6 January 2027, daily 10:00–22:00, closed on 31 December.',
       sources: [
         {
           url: 'https://www.wien.info/de/aktuell/veranstaltungen/wiener-christkindlmarkt-1001446',
@@ -178,7 +188,7 @@ export const MONTHLY_PICKS = {
           label_en: 'City of Vienna',
         },
       ],
-      checked: '2026-11-10',
+      checked: '2026-12-27',
       estimate: false,
     },
     {
