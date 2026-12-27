@@ -62,7 +62,9 @@ import { airportPickupRowForPlace } from '../../../utils/airportPickupLinks.js';
 import { placeInfoNeedsStructure } from '../../../utils/placeInfoMarkdown.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
 import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
+import OfficialEntryInfo from './OfficialEntryInfo.jsx';
 import { parseSmartLinks } from './CopyableText.jsx';
+import { replaceEtiasClaims } from '../tabs/planner/etiasNotice.js';
 import {
   PLACE_GALLERY_LOCAL_INFO_LIGHT_BORDER_CLASS,
   PLACE_GALLERY_LOCAL_INFO_OPEN_BORDER_CLASS,
@@ -240,8 +242,11 @@ function FactPlaceLinks({ links, locale, light }) {
 }
 
 function FactValue({ slot, slug, locale, light, location }) {
-  const { t } = useTranslation();
-  const text = presentFactText(factValueForLocale(slug, slot, locale));
+  const { t, i18n } = useTranslation();
+  let text = presentFactText(factValueForLocale(slug, slot, locale));
+  if (slot.id === 'entry') {
+    text = replaceEtiasClaims(text, i18n?.language);
+  }
   if ((slot.linkRole === 'booking' || slot.linkRole === 'map') && /^https?:\/\//.test(slot.value)) {
     const label = linkLabelForLocale(
       slot.linkLabel || (slot.linkRole === 'booking' ? '공식 예매' : 'Google 지도'),
@@ -413,7 +418,7 @@ function FreshnessHiddenFallback({ slot, locale, light }) {
   );
 }
 
-function FactSlotBody({ slot, slug, locale, light, location }) {
+function FactSlotBody({ slot, slug, locale, light, location, showOfficialEntry = true }) {
   const freshness = freshnessOf(slot, getFreshnessToday());
   const showCheckedChip = freshness.tier === 'fresh' && slot.checkedOn;
   const showWarn = freshness.tier === 'warn';
@@ -434,6 +439,9 @@ function FactSlotBody({ slot, slug, locale, light, location }) {
         <>
           {showCheckedChip ? (
             <FreshnessCheckedChip slot={slot} locale={locale} light={light} />
+          ) : null}
+          {showOfficialEntry && slot.id === 'entry' ? (
+            <OfficialEntryInfo location={location} light={light} className="mb-3" />
           ) : null}
           <FactValue slot={slot} slug={slug} locale={locale} light={light} location={location} />
           {slot.id === 'airport' ? (
@@ -764,7 +772,14 @@ export function PlaceLocalInfoInline({
       />
       {open ? (
         <div id={panelId} className={light ? 'px-4 pb-4 text-[#111827]' : 'px-4 pb-4'}>
-          <FactSlotBody slot={slot} slug={card.slug} locale={locale} light={light} location={location} />
+          <FactSlotBody
+            slot={slot}
+            slug={card.slug}
+            locale={locale}
+            light={light}
+            location={location}
+            showOfficialEntry={presentation !== 'planner'}
+          />
         </div>
       ) : null}
     </section>
