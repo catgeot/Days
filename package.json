@@ -30,6 +30,7 @@
     "smoke:tour-content-id-match": "node scripts/smoke-tour-content-id-match.mjs",
     "smoke:tourapi": "node scripts/smoke-tourapi.mjs",
     "sync:tourapi-attractions": "node scripts/sync-tourapi-attractions.mjs",
+    "sync:mofa-entry-info": "node scripts/sync-mofa-entry-info.mjs",
     "smoke:tourapi-attractions": "node scripts/smoke-tourapi-attractions.mjs",
     "sync:cha-scenic": "node scripts/sync-cha-scenic.mjs",
     "fill:korea-heritage-scenic-thumbs": "node scripts/fill-korea-heritage-scenic-thumbs.mjs",
