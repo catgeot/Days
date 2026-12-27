@@ -13,7 +13,8 @@ import {
 } from '../../../../utils/affiliate';
 import { shouldShowFerryCard } from '../../../../utils/ferryBookingMatch.js';
 import { getRentalCarHomeSearchSubtext } from '../../../../utils/rentalAirportMatch.js';
-import { OFFICIAL_VISA_LINKS, DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
+import { DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
+import { getOfficialVisaLinkItems } from './officialPreTravelUrl.js';
 import { i18n } from '../../../../i18n/config';
 import { getLocalizedPlaceName } from '../../common/locationDisplay';
 import {
@@ -317,48 +318,13 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
                 });
             }
             break;
-        case 'visa':
-            // 1. 키워드 매칭 기반 검증된 링크 우선 탐색 (할루시네이션 방지)
-            const foundOfficialLinks = [];
-            // data.advice에 "한국인 무비자" 등이 포함되어 K-ETA 등으로 오인 매칭되는 것을 방지하기 위해 예외 처리 로직 추가
-            const adviceTarget = (data?.advice || '').toLowerCase();
+        case 'visa': {
+            const uniqueLinks = getOfficialVisaLinkItems({
+                searchTarget,
+                advice: data?.advice || '',
+            });
 
-            for (const item of OFFICIAL_VISA_LINKS) {
-                // K-ETA의 경우 "한국인 무비자" 텍스트로 인한 오인식 방지: 목적지가 한국일 때만 허용
-                if (item.label.includes('K-ETA') && !(searchTarget.includes('한국') || searchTarget.includes('대한민국') || searchTarget.includes('서울'))) {
-                    continue;
-                }
-
-                // 첫 번째 키워드를 보통 '비자 종류(ESTA, eTA)'로 간주, 나머지를 '국가/도시명'으로 간주
-                const visaTypeKeyword = item.keywords[0].toLowerCase();
-                const locationKeywords = item.keywords.slice(1).map(kw => kw.toLowerCase());
-
-                // 1. 목적지 검색어(location.name 등)에 키워드 중 하나라도 매칭되는 경우 무조건 허용
-                const isLocationMatched = item.keywords.some(kw => {
-                    const kwLower = kw.toLowerCase();
-                    if (!searchTarget.includes(kwLower)) return false;
-                    // '인도' 키워드 매칭 시, '인도네시아'의 일부로 매칭된 경우 방지
-                    if (kwLower === '인도' && searchTarget.includes('인도네시아')) return false;
-                    return true;
-                });
-
-                // 2. advice 텍스트에 비자 종류 키워드와 해당 국가/도시 키워드가 '동시에' 존재하는지 확인 (엄격한 매칭)
-                const isAdviceMatched = adviceTarget.includes(visaTypeKeyword) && locationKeywords.some(kw => {
-                    const kwLower = kw.toLowerCase();
-                    if (!adviceTarget.includes(kwLower)) return false;
-                    // '인도' 키워드 매칭 시, '인도네시아'의 일부로 매칭된 경우 방지
-                    if (kwLower === '인도' && adviceTarget.includes('인도네시아')) return false;
-                    return true;
-                });
-
-                if (isLocationMatched || isAdviceMatched) {
-                    foundOfficialLinks.push(item);
-                }
-            }
-
-            if (foundOfficialLinks.length > 0) {
-                // 중복 제거 (라벨 기준)
-                const uniqueLinks = Array.from(new Map(foundOfficialLinks.map(item => [item.label, item])).values());
+            if (uniqueLinks.length > 0) {
                 uniqueLinks.forEach(item => {
                     links.push({
                         url: item.url,
@@ -382,6 +348,7 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
                 });
             }
             break;
+        }
         case 'apps':
             break; // Apps don't have a default button anymore unless specified
         default:
