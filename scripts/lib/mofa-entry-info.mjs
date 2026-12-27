@@ -115,8 +115,9 @@ export function groupAlarmsByCountry(alarmRows) {
   /** @type {Map<string, MofaAlarm[]>} */
   const map = new Map();
   for (const row of alarmRows) {
-    const iso = pickStr(row, 'country_iso_alp2', 'countryIsoAlp2');
-    if (!iso) continue;
+    const isoRaw = pickStr(row, 'country_iso_alp2', 'countryIsoAlp2');
+    if (!isoRaw) continue;
+    const iso = isoRaw.toUpperCase();
     const lvlRaw = pickStr(row, 'alarm_lvl', 'alarmLvl');
     const lvl = lvlRaw == null ? NaN : Number(lvlRaw);
     const alarm = {
