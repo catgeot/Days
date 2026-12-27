@@ -13,6 +13,32 @@ const CORS = {
   'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+function ymd(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
+}
+
+function rollingFestivalWindowDates() {
+  const thisStart = new Date();
+  thisStart.setDate(thisStart.getDate() - 2);
+  const thisEnd = new Date();
+  thisEnd.setDate(thisEnd.getDate() + 14);
+  const nextStart = new Date(thisEnd);
+  nextStart.setDate(nextStart.getDate() + 1);
+  const nextEnd = new Date(nextStart);
+  nextEnd.setDate(nextEnd.getDate() + 6);
+  return {
+    thisStart: ymd(thisStart),
+    thisEnd: ymd(thisEnd),
+    nextStart: ymd(nextStart),
+    nextEnd: ymd(nextEnd),
+  };
+}
+
+const ROAD_DATES = rollingFestivalWindowDates();
+
 /** Central belt — enough coords for a road line (wonju → pyeongchang → jeongseon). */
 export const WONJU_ROAD_WINDOW_ITEMS = [
   {
@@ -20,8 +46,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '원주 단풍 축제',
     addr1: '강원특별자치도 원주시 단구로',
     areaCode: '32',
-    eventStartDate: '20261022',
-    eventEndDate: '20261028',
+    eventStartDate: ROAD_DATES.thisStart,
+    eventEndDate: ROAD_DATES.thisEnd,
     mapx: '127.9202',
     mapy: '37.3422',
   },
@@ -30,8 +56,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '평창 송어 축제',
     addr1: '강원특별자치도 평창군 대관령면',
     areaCode: '32',
-    eventStartDate: '20261022',
-    eventEndDate: '20261028',
+    eventStartDate: ROAD_DATES.thisStart,
+    eventEndDate: ROAD_DATES.thisEnd,
     mapx: '128.3900',
     mapy: '37.3700',
   },
@@ -40,8 +66,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '정선 아리랑 축제',
     addr1: '강원특별자치도 정선군 정선읍',
     areaCode: '32',
-    eventStartDate: '20261022',
-    eventEndDate: '20261028',
+    eventStartDate: ROAD_DATES.thisStart,
+    eventEndDate: ROAD_DATES.thisEnd,
     mapx: '128.6600',
     mapy: '37.3800',
   },
@@ -50,8 +76,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '원주 다음주 축제',
     addr1: '강원특별자치도 원주시',
     areaCode: '32',
-    eventStartDate: '20261029',
-    eventEndDate: '20261104',
+    eventStartDate: ROAD_DATES.nextStart,
+    eventEndDate: ROAD_DATES.nextEnd,
     mapx: '127.9250',
     mapy: '37.3450',
   },
@@ -60,8 +86,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '평창 다음주 축제',
     addr1: '강원특별자치도 평창군',
     areaCode: '32',
-    eventStartDate: '20261029',
-    eventEndDate: '20261104',
+    eventStartDate: ROAD_DATES.nextStart,
+    eventEndDate: ROAD_DATES.nextEnd,
     mapx: '128.3950',
     mapy: '37.3750',
   },
@@ -70,8 +96,8 @@ export const WONJU_ROAD_WINDOW_ITEMS = [
     title: '정선 다음주 축제',
     addr1: '강원특별자치도 정선군',
     areaCode: '32',
-    eventStartDate: '20261029',
-    eventEndDate: '20261104',
+    eventStartDate: ROAD_DATES.nextStart,
+    eventEndDate: ROAD_DATES.nextEnd,
     mapx: '128.6650',
     mapy: '37.3850',
   },

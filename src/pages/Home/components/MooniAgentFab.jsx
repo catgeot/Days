@@ -132,6 +132,27 @@ const MONTHLY_FAB_OBSTACLE_SELECTOR = [
 ].join(', ');
 
 const MONTHLY_CARD_SELECTOR = '[data-testid="home-watch-card"][data-monthly-switch="1"][data-monthly-placed="1"]';
+const HOME_MONTHLY_ENTRY_LINK_SELECTOR = '[data-testid="home-monthly-entry-link"]';
+
+function rectIfVisible(el) {
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 1 || rect.height < 1) return null;
+  return rect;
+}
+
+function collectHomeMonthlyHintObstacles() {
+  const obstacles = [];
+  const card = document.querySelector(MONTHLY_CARD_SELECTOR);
+  if (card) {
+    const cardRect = rectIfVisible(card);
+    if (cardRect) obstacles.push(cardRect);
+  } else {
+    const entryRect = rectIfVisible(document.querySelector(HOME_MONTHLY_ENTRY_LINK_SELECTOR));
+    if (entryRect) obstacles.push(entryRect);
+  }
+  return obstacles;
+}
 
 function positionClearingMonthlyCard(rest, root) {
   const clamped = clampPosition(rest);
@@ -146,6 +167,8 @@ function positionClearingMonthlyCard(rest, root) {
       if (rect.width >= 1 && rect.height >= 1) obstacles.push(rect);
     }
   }
+  const entryRect = rectIfVisible(document.querySelector(HOME_MONTHLY_ENTRY_LINK_SELECTOR));
+  if (entryRect) obstacles.push(entryRect);
   if (isMobileViewport()) {
     obstacles.push(...collectMooniFabObstacleRects(MOONI_FAB_MOBILE_CHROME_SELECTORS));
   }
@@ -363,6 +386,11 @@ export default function MooniAgentFab({
     const attachCard = () => {
       const card = document.querySelector('[data-testid="home-watch-card"][data-monthly-switch="1"]');
       watchCard(card);
+      const entry = document.querySelector(HOME_MONTHLY_ENTRY_LINK_SELECTOR);
+      if (entry && !observed.has(entry)) {
+        observed.add(entry);
+        observer.observe(entry);
+      }
       if (card === cardAttrTarget) return;
       cardMutation.disconnect();
       cardAttrTarget = card;
@@ -394,6 +422,8 @@ export default function MooniAgentFab({
         if (nodes.some((node) => node.nodeType === 1 && (
           node.matches?.('[data-testid="home-watch-card"]')
           || node.querySelector?.('[data-testid="home-watch-card"]')
+          || node.matches?.('[data-testid="home-monthly-entry-link"]')
+          || node.querySelector?.('[data-testid="home-monthly-entry-link"]')
           || node.matches?.('[data-testid="home-globe-country-menu"]')
           || node.querySelector?.('[data-testid="home-globe-country-menu"]')
           || node.matches?.('[data-testid="home-category-bar"]')
@@ -442,10 +472,8 @@ export default function MooniAgentFab({
         setHintExtraMarginBottom(0);
         return;
       }
-      const monthlyCard = document.querySelector(
-        '[data-testid="home-watch-card"][data-monthly-switch="1"][data-monthly-placed="1"]',
-      );
-      if (!monthlyCard) {
+      const obstacles = collectHomeMonthlyHintObstacles();
+      if (!obstacles.length) {
         setHintExtraMarginBottom(0);
         return;
       }
@@ -456,14 +484,13 @@ export default function MooniAgentFab({
         return;
       }
       const hintOnRight = shouldPlaceHintOnRight(pos.right);
-      const cardRect = monthlyCard.getBoundingClientRect();
       const extra = mooniFabHintExtraMarginBottom({
         fabRect,
         hintWidth: Math.min(hintRect.width || HINT_MAX_WIDTH, HINT_MAX_WIDTH),
         hintHeight: hintRect.height,
         hintOnRight,
         baseGap: MOONI_FAB_HINT_BASE_GAP,
-        obstacles: [cardRect],
+        obstacles,
       });
       setHintExtraMarginBottom(extra);
     };
@@ -481,6 +508,8 @@ export default function MooniAgentFab({
     observer.observe(document.body);
     const card = document.querySelector('[data-testid="home-watch-card"]');
     if (card) observer.observe(card);
+    const entry = document.querySelector(HOME_MONTHLY_ENTRY_LINK_SELECTOR);
+    if (entry) observer.observe(entry);
     window.addEventListener('resize', schedule);
     return () => {
       window.cancelAnimationFrame(frame);
