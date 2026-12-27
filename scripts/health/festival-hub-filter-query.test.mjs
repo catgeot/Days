@@ -69,4 +69,39 @@ describe('festival hub filter query', () => {
     });
     assert.equal(on.timeTab, 'window30');
   });
+
+  it('reads and writes custom date ranges in the query', () => {
+    const withRange = readFestivalHubFilterQuery(
+      new URLSearchParams('time=date&start=20261024&end=20261025'),
+      { ...defaults, dateChip: true },
+    );
+    assert.equal(withRange.timeTab, 'date');
+    assert.deepEqual(withRange.customRange, { start: '20261024', end: '20261025' });
+
+    const broken = readFestivalHubFilterQuery(
+      new URLSearchParams('time=date&region=32'),
+      { ...defaults, dateChip: true },
+    );
+    assert.equal(broken.timeTab, 'thisMonth');
+    assert.equal(broken.customRange, null);
+
+    const written = writeFestivalHubFilterQuery(new URLSearchParams(), {
+      defaultTime: 'thisMonth',
+      time: 'date',
+      dateStart: '20261024',
+      dateEnd: '20261025',
+    });
+    assert.equal(written.get('time'), 'date');
+    assert.equal(written.get('start'), '20261024');
+    assert.equal(written.get('end'), '20261025');
+
+    const cleared = writeFestivalHubFilterQuery(written, {
+      defaultTime: 'thisMonth',
+      time: 'window30',
+      dateStart: '',
+      dateEnd: '',
+    });
+    assert.equal(cleared.get('start'), null);
+    assert.equal(cleared.get('end'), null);
+  });
 });

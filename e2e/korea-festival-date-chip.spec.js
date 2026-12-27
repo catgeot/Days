@@ -14,6 +14,43 @@ async function expectPeriodChipPainted(page, activeId, idleId) {
   );
 }
 
+const PROMO_SOCIAL_DETAIL_STUBS = {
+  '2048902': {
+    ok: true,
+    contentId: '2048902',
+    intro: {
+      contentId: '2048902',
+      eventStartDate: '20261128',
+      eventEndDate: '20270110',
+      eventplace: '해운대해수욕장',
+    },
+    common: {
+      contentId: '2048902',
+      title: '해운대 빛축제',
+      addr1: '부산광역시 해운대구 해운대해변로 264',
+      mapx: '129.160384',
+      mapy: '35.158698',
+    },
+  },
+  '507599': {
+    ok: true,
+    contentId: '507599',
+    intro: {
+      contentId: '507599',
+      eventStartDate: '20270101',
+      eventEndDate: '20270131',
+      eventplace: '화천군 일원',
+    },
+    common: {
+      contentId: '507599',
+      title: '얼음나라화천 산천어축제',
+      addr1: '강원특별자치도 화천군',
+      mapx: '127.700000',
+      mapy: '38.100000',
+    },
+  },
+};
+
 const FIXTURE = [
   {
     contentId: '1001',
@@ -168,6 +205,15 @@ async function installTourApiFestivalRoutes(page, items, horizonItems = []) {
     }
     if (action === 'festivalDetail') {
       const id = String(route.request().postDataJSON()?.contentId || '');
+      const promoDetail = PROMO_SOCIAL_DETAIL_STUBS[id];
+      if (promoDetail) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(promoDetail),
+        });
+        return;
+      }
       const row = items.find((r) => String(r.contentId) === id);
       if (row) {
         await route.fulfill({
@@ -229,6 +275,13 @@ test.describe('Korea festival date chips', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: new Date('2026-10-16T03:00:00.000Z') });
+    await page.addInitScript(() => {
+      try {
+        sessionStorage.setItem('gateo:festival-hub-list-view:v1', 'legacy');
+      } catch {
+        /* ignore */
+      }
+    });
     await installTourApiFestivalRoutes(page, FIXTURE);
     await page.goto('/korea/');
     await expect(page.getByRole('heading', { name: /한국의 축제/ })).toBeVisible({
@@ -250,7 +303,7 @@ test.describe('Korea festival date chips', () => {
     await expect(heading).toHaveText('전국');
     await expect(heading).not.toContainText('"');
     await expect(heading).not.toContainText('축제 리스트');
-    await expect(page.locator('[data-festival-list-meta]')).toContainText('~11.14');
+    await expect(page.locator('[data-festival-list-meta]')).toContainText('10.16\u201311.14');
     await expect(page.locator('[data-festival-list-meta]')).not.toContainText('전국');
     const timeMajor = page.getByRole('button', { name: /시간 대분류/ });
     await expect(timeMajor).toContainText('기간');
@@ -319,6 +372,9 @@ test.describe('Korea festival date chips', () => {
     await sheet.locator('[data-ymd="20261024"]').click();
     await sheet.locator('[data-ymd="20261025"]').click();
     await sheet.getByRole('button', { name: '이 기간 보기' }).click();
+    await expect(page).toHaveURL(/[?&]time=date/);
+    await expect(page).toHaveURL(/[?&]start=20261024/);
+    await expect(page).toHaveURL(/[?&]end=20261025/);
     const dateChip = page.locator('[data-period-id="date"]');
     await expect(dateChip).toHaveAttribute('aria-pressed', 'true');
     await expect(dateChip).toContainText('날짜 선택');
@@ -337,6 +393,17 @@ test.describe('Korea festival date chips', () => {
     const window30Chip = page.locator('[data-period-id="window30"]');
     await expectPeriodChipPainted(page, 'date', 'window30');
     await expect(window30Chip).toHaveAttribute('aria-pressed', 'false');
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: /한국의 축제/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await dismissLocHint(page);
+    await expect(page).toHaveURL(/[?&]start=20261024/);
+    await expect(page).toHaveURL(/[?&]end=20261025/);
+    await expect(page.locator('[data-festival-list-meta]')).toContainText('10.24\u201310.25');
+    await expect(listCards(page).filter({ hasText: '강릉 주말 축제' })).toHaveCount(1);
+    await openTimeRow(page);
 
     await dateChip.click();
     await sheet.locator('[data-ymd="20270501"]').click();
@@ -651,5 +718,50 @@ test.describe('Korea festival soon section (mocked widen)', () => {
     await expect(page.locator('[data-festival-soon-section]')).toHaveCount(0);
     await page.getByRole('button', { name: /검색 초기화|닫기/ }).first().click().catch(() => {});
     await expect(gangwonChip).toContainText(gangwonLabel.match(/\d+/)?.[0] || '');
+  });
+});
+
+test.describe('Korea festival date hub hotfix I-03 I-04', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'ko-KR',
+    timezoneId: 'Asia/Seoul',
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-27T03:00:00.000Z') });
+    await installTourApiFestivalRoutes(page, FIXTURE);
+    await page.goto('/korea/');
+    await expect(page.getByRole('heading', { name: /한국의 축제/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await dismissLocHint(page);
+  });
+
+  test('I-03 default meta shows full window start and end', async ({ page }) => {
+    await expect(page.locator('[data-festival-list-meta]')).toContainText('12.27');
+    await expect(page.locator('[data-festival-list-meta]')).toContainText('1.25');
+    await expect(page.locator('[data-festival-list-meta]')).not.toContainText(/^~1\.25/m);
+  });
+
+  test('I-04 gangwon region hides busan social promo card', async ({ page }) => {
+    const promo = page.locator('[data-social-promo-festival-row]');
+    await expect(promo).toBeVisible({ timeout: 90_000 });
+    await expect(promo.getByText('해운대 빛축제')).toBeVisible({ timeout: 90_000 });
+    await page.goto('/korea/?region=32');
+    await expect(page.getByRole('heading', { name: /한국의 축제/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await dismissLocHint(page);
+    await expect(promo.getByText('해운대 빛축제')).toHaveCount(0);
+    const gangwonPromo = promo.getByText('화천');
+    if (await gangwonPromo.count()) {
+      await expect(gangwonPromo.first()).toBeVisible();
+    } else {
+      await expect(promo).toHaveCount(0);
+    }
   });
 });

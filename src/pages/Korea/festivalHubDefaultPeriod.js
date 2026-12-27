@@ -1,7 +1,6 @@
 import {
   formatFestivalMonthDay,
   formatFestivalRangeLabel,
-  formatWindow30RangeSuffix,
   formatWindow30UntilMetaLabel,
   replaceMonthTabWithDateChips,
   seoulTodayYmd,
@@ -33,7 +32,7 @@ export function festivalHubFlagOnRangeYmd(timeId, now = new Date(), customRange 
 
 /**
  * Period token for the flag-on meta line (#486 slot: after place, before count).
- * Unselected default keeps `~11.15`. The «한 달 이내» chip uses `11.15까지`.
+ * Unselected default shows the full window30 range (e.g. `10.17–11.15`). «한 달 이내» uses `11.15까지`.
  * @param {{
  *   timeTab: string,
  *   now?: Date,
@@ -50,16 +49,22 @@ export function festivalHubPeriodMetaLabel({
   locale = 'ko',
 }) {
   const today = seoulToday || seoulTodayYmd(now);
-  const en = String(locale || '').startsWith('en');
-  if (timeTab === 'thisMonth' || timeTab === 'window30') {
+  if (timeTab === 'thisMonth') {
+    const range = window30RangeYmd(now);
+    return formatFestivalRangeLabel(
+      range.eventStartDate,
+      range.eventEndDate,
+      today,
+    );
+  }
+  if (timeTab === 'window30') {
     const range = window30RangeYmd(now);
     const end = formatFestivalMonthDay(range.eventEndDate, today, {
       rangeStart: range.eventStartDate,
       rangeEnd: range.eventEndDate,
     });
     if (!end) return '';
-    if (timeTab === 'window30' || en) return formatWindow30UntilMetaLabel(end, locale);
-    return formatWindow30RangeSuffix(end);
+    return formatWindow30UntilMetaLabel(end, locale);
   }
   if (timeTab === 'date') {
     return formatFestivalRangeLabel(customRange?.start, customRange?.end, today);

@@ -488,8 +488,8 @@ test('promo strip on every region chip; filterSocialPromoCardsByRegion still fil
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(gangwon.show, true);
-  assert.equal(gangwon.cards.length, 2);
+  assert.equal(gangwon.show, false);
+  assert.equal(gangwon.cards.length, 0);
 
   const withoutUtm = resolveSocialPromoPresentation(ready, {
     searchActive: false,
@@ -526,8 +526,8 @@ test('promo strip on every region chip; filterSocialPromoCardsByRegion still fil
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(liveLike.show, true);
-  assert.equal(liveLike.cards.length, 2);
+  assert.equal(liveLike.show, false);
+  assert.equal(liveLike.cards.length, 0);
   assert.equal(socialPromoPlaceLabel(GUKHYANG), '함평');
   assert.equal(socialPromoRegionPlaceLabel(GUKHYANG), '전남 함평');
   assert.equal(
@@ -582,8 +582,8 @@ test('promo strip hidden on search; weekend and 내 주변 still show strip', ()
     cityName: 'all',
     dismissed: false,
   });
-  assert.equal(nearActive.show, true);
-  assert.equal(nearActive.cards.length, 2);
+  assert.equal(nearActive.show, false);
+  assert.equal(nearActive.cards.length, 0);
   assert.equal(nearActive.nearLine, null);
 
   const dismissed = resolveSocialPromoPresentation(ready, {
