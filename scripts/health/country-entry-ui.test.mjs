@@ -126,8 +126,72 @@ test('getOfficialAlarmMeaning — 1~4단계·특별여행주의보 공식 의미
   assert.equal(getOfficialAlarmMeaning({ lvl: 3 }), ALARM_OFFICIAL_MEANINGS[3]);
   assert.equal(getOfficialAlarmMeaning({ lvl: 4 }), ALARM_OFFICIAL_MEANINGS[4]);
   assert.equal(
-    getOfficialAlarmMeaning({ lvl: 1, remark: '특별여행주의보 발령' }),
+    getOfficialAlarmMeaning({
+      lvl: 1,
+      remark: '2.3단계 및 특별여행주의보 발령 지역을 제외한 지역',
+    }),
+    ALARM_OFFICIAL_MEANINGS[1],
+  );
+  assert.equal(
+    getOfficialAlarmMeaning({ lvl: 0, region_ty: '일부', remark: '단기 발령' }),
     ALARM_SPECIAL_TRAVEL_NOTICE_MEANING,
+  );
+});
+
+test('buildOfficialEntryDisplay — 베트남 단일 1단계 remark 전 지역 중복 없음 (케이스 A)', () => {
+  const vn = buildOfficialEntryDisplay({
+    country_iso2: 'VN',
+    visa_listed: true,
+    visa_status: 'exempt',
+    gnrl_pspt_visa_cn: '45일',
+    alarm_listed: true,
+    alarms: [{ lvl: 1, region_ty: '전체', remark: '전 지역' }],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.equal(vn.alarmDetail?.[0], '전 지역 · 신변안전 유의 · 통상 여행 가능');
+  assert.equal((vn.alarmDetail?.[0].match(/전 지역/g) || []).length, 1);
+});
+
+test('buildOfficialEntryDisplay — 태국 1단계 remark 특별여행주의보 오매칭 없음 (케이스 B)', () => {
+  const th = buildOfficialEntryDisplay({
+    country_iso2: 'TH',
+    visa_listed: true,
+    visa_status: 'exempt',
+    gnrl_pspt_visa_cn: '90일',
+    alarm_listed: true,
+    alarms: [
+      { lvl: 3, region_ty: '남부 국경 일부', remark: '' },
+      {
+        lvl: 1,
+        region_ty: '일부',
+        remark: '2.3단계 및 특별여행주의보 발령 지역을 제외한 지역',
+      },
+    ],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  const lvl1Line = th.alarmDetail?.find((line) => line.includes('제외한 지역'));
+  assert.ok(lvl1Line);
+  assert.equal(
+    lvl1Line,
+    '일부 · 1단계(여행유의) · 신변안전 유의 · 통상 여행 가능 · 2.3단계 및 특별여행주의보 발령 지역을 제외한 지역',
+  );
+  assert.match(th.alarmLine, /여행경보 3단계\(출국권고\)/);
+});
+
+test('buildOfficialEntryDisplay — 특별여행주의보 행 공식 의미 유지 (케이스 C)', () => {
+  const special = buildOfficialEntryDisplay({
+    country_iso2: 'XX',
+    visa_listed: false,
+    visa_status: 'unknown',
+    gnrl_pspt_visa_cn: null,
+    alarm_listed: true,
+    alarms: [{ lvl: 0, region_ty: '일부', remark: '단기 발령 지역' }],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.equal(special.alarmLine, '특별여행주의보');
+  assert.equal(
+    special.alarmDetail?.[0],
+    '일부 · 단기 위험 · 긴급 용무 외 여행 취소·연기 권장 · 단기 발령 지역',
   );
 });
 

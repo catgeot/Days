@@ -29,14 +29,26 @@ export function formatMofaSyncDateKst(syncedAtIso) {
 }
 
 /**
+ * @param {string | null | undefined} text
+ */
+function normalizeAlarmRegionRemarkText(text) {
+  return String(text || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[·.,]/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+}
+
+/**
  * @param {{ lvl?: number, region_ty?: string | null, remark?: string | null }} alarm
  */
 export function isSpecialTravelNoticeAlarm(alarm) {
-  const blob = `${String(alarm?.region_ty || '')} ${String(alarm?.remark || '')}`;
-  if (/특별\s*여행\s*주의보/.test(blob)) return true;
-  const raw = alarm?.lvl;
-  if (raw == null || raw === '') return false;
-  return Number(raw) === 0;
+  const lvlNum = Number(alarm?.lvl);
+  if (Number.isFinite(lvlNum) && lvlNum >= 1 && lvlNum <= 4) return false;
+  if (lvlNum === 0) return true;
+  const regionCompact = normalizeAlarmRegionRemarkText(alarm?.region_ty);
+  return regionCompact === '특별여행주의보';
 }
 
 /**
@@ -77,7 +89,12 @@ export function formatAlarmDetailLine(alarm, { multiStage = false, omitStageLabe
     parts.push(`${lvl}단계(${tag})`);
   }
   if (meaning) parts.push(meaning);
-  if (shortRemark) parts.push(shortRemark);
+  if (
+    shortRemark
+    && normalizeAlarmRegionRemarkText(shortRemark) !== normalizeAlarmRegionRemarkText(region)
+  ) {
+    parts.push(shortRemark);
+  }
 
   return parts.join(' · ');
 }
