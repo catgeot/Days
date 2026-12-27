@@ -10,7 +10,11 @@ import {
   iso2FromCountryLabel,
 } from '../../src/data/countryEntryIso.js';
 import {
+  ALARM_OFFICIAL_MEANINGS,
+  ALARM_SPECIAL_TRAVEL_NOTICE_MEANING,
   buildOfficialEntryDisplay,
+  formatAlarmDetailLine,
+  getOfficialAlarmMeaning,
   shouldShowOfficialEntryBlock,
 } from '../../src/components/PlaceCard/common/officialEntryInfoModel.js';
 import { replaceEtiasClaims, ETIAS_STATUS_TEXT_KO } from '../../src/components/PlaceCard/tabs/planner/etiasNotice.js';
@@ -114,6 +118,59 @@ test('buildOfficialEntryDisplay — NL 숨김·AU unknown·CN·TH·US', () => {
   );
   assert.equal(us.visaLine, '사증면제: 90일');
   assert.equal(us.alarmLine, null);
+});
+
+test('getOfficialAlarmMeaning — 1~4단계·특별여행주의보 공식 의미', () => {
+  assert.equal(getOfficialAlarmMeaning({ lvl: 1 }), ALARM_OFFICIAL_MEANINGS[1]);
+  assert.equal(getOfficialAlarmMeaning({ lvl: 2 }), ALARM_OFFICIAL_MEANINGS[2]);
+  assert.equal(getOfficialAlarmMeaning({ lvl: 3 }), ALARM_OFFICIAL_MEANINGS[3]);
+  assert.equal(getOfficialAlarmMeaning({ lvl: 4 }), ALARM_OFFICIAL_MEANINGS[4]);
+  assert.equal(
+    getOfficialAlarmMeaning({ lvl: 1, remark: '특별여행주의보 발령' }),
+    ALARM_SPECIAL_TRAVEL_NOTICE_MEANING,
+  );
+});
+
+test('buildOfficialEntryDisplay — 단일 단계 전 지역 중복 단계 라벨 제거·공식 의미', () => {
+  const vn = buildOfficialEntryDisplay({
+    country_iso2: 'VN',
+    visa_listed: true,
+    visa_status: 'exempt',
+    gnrl_pspt_visa_cn: '45일',
+    alarm_listed: true,
+    alarms: [{ lvl: 1, region_ty: '전체', remark: '' }],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.equal(vn.alarmLine, '여행경보 1단계(여행유의)');
+  assert.deepEqual(vn.alarmDetail, ['전 지역 · 신변안전 유의 · 통상 여행 가능']);
+  assert.ok(!vn.alarmDetail[0].includes('1단계(여행유의)'));
+});
+
+test('buildOfficialEntryDisplay — 다단계 지역별 안내 유지·의미 포함', () => {
+  const th = buildOfficialEntryDisplay({
+    country_iso2: 'TH',
+    visa_listed: true,
+    visa_status: 'exempt',
+    gnrl_pspt_visa_cn: '90일',
+    alarm_listed: true,
+    alarms: [
+      { lvl: 3, region_ty: '남부 국경 일부', remark: '' },
+      { lvl: 1, region_ty: '푸켓·팡아주', remark: '' },
+    ],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.match(th.alarmLine, /여행경보 3단계\(출국권고\) · 일부 지역/);
+  assert.equal(th.alarmDetail?.length, 2);
+  assert.match(th.alarmDetail[0], /남부 국경 일부 · 3단계\(출국권고\) · 여행 취소·연기 및 체류자 출국 권고/);
+  assert.match(th.alarmDetail[1], /푸켓·팡아주 · 1단계\(여행유의\) · 신변안전 유의 · 통상 여행 가능/);
+});
+
+test('formatAlarmDetailLine — 단일 단계·다지역은 단계 라벨 생략', () => {
+  const line = formatAlarmDetailLine(
+    { lvl: 2, region_ty: '일부', remark: '' },
+    { multiStage: false, omitStageLabel: true },
+  );
+  assert.equal(line, '일부 · 불필요한 여행 자제 · 신변안전 특별 유의');
 });
 
 test('shouldShowOfficialEntryBlock — 영어 화면 숨김', () => {
