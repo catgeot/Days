@@ -8,7 +8,7 @@ import {
 } from './officialEntryInfoModel.js';
 
 const ALARM_BADGE_CLASS =
-  'inline-flex items-center rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-50';
+  'inline-flex items-center rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-sm font-bold text-amber-50';
 
 /**
  * @param {{ location?: object | null, light?: boolean, className?: string }} props
@@ -27,12 +27,13 @@ export default function OfficialEntryInfo({ location, light = false, className =
   if (!ready) return null;
   if (!display.visaLine && !display.alarmLine) return null;
 
-  const textMain = light
-    ? 'text-[13px] font-semibold leading-snug text-[#111827]'
-    : 'text-[13px] font-semibold leading-snug text-sky-50';
-  const textSub = light
+  const textCaption = light
     ? 'text-[11px] leading-snug text-[#4b5563]'
     : 'text-[11px] leading-snug text-white/70';
+  const textBody = light
+    ? 'text-sm leading-[1.75] text-[#111827]'
+    : 'text-sm leading-[1.75] text-sky-50';
+  const textBodyStrong = `${textBody} font-semibold`;
   const linkClass = light
     ? 'font-semibold text-sky-800 underline underline-offset-2'
     : 'font-semibold text-sky-200 underline underline-offset-2';
@@ -44,22 +45,22 @@ export default function OfficialEntryInfo({ location, light = false, className =
 
   return (
     <div className={`${shell} ${className}`.trim()} data-official-entry-info="">
-      <p className={`${textSub} mb-1`}>대한민국 일반여권 기준 · 외교부 공식</p>
+      <p className={`${textCaption} mb-1`}>대한민국 일반여권 기준 · 외교부 공식</p>
       {display.visaLine ? (
-        <p className={textMain} data-official-entry-visa="">
+        <p className={textBodyStrong} data-official-entry-visa="">
           {display.visaLine}
         </p>
       ) : null}
       {display.alarmLine ? (
         <div className="mt-1.5 space-y-1">
-          <p className={`${textMain} flex flex-wrap items-center gap-1.5`} data-official-entry-alarm="">
-            <span className={light ? 'rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900' : ALARM_BADGE_CLASS}>
+          <p className={`${textBody} flex flex-wrap items-center gap-1.5`} data-official-entry-alarm="">
+            <span className={light ? 'rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900' : ALARM_BADGE_CLASS}>
               {display.alarmLine}
             </span>
             {showAlarmToggle ? (
               <button
                 type="button"
-                className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${light ? 'text-sky-900' : 'text-sky-100'}`}
+                className={`inline-flex items-center gap-0.5 text-[12px] font-semibold ${light ? 'text-sky-900' : 'text-sky-100'}`}
                 aria-expanded={alarmOpen}
                 onClick={() => setAlarmOpen((v) => !v)}
               >
@@ -69,19 +70,19 @@ export default function OfficialEntryInfo({ location, light = false, className =
             ) : null}
           </p>
           {alarmOpen && display.alarmDetail ? (
-            <ul className={`${textSub} list-disc space-y-1 pl-4`}>
+            <ul className={`${textBody} list-disc space-y-1 pl-4`}>
               {display.alarmDetail.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
           ) : null}
           {!showAlarmToggle && display.alarmDetail?.length === 1 ? (
-            <p className={textSub}>{display.alarmDetail[0]}</p>
+            <p className={textBody}>{display.alarmDetail[0]}</p>
           ) : null}
         </div>
       ) : null}
       {display.showFooter ? (
-        <p className={`${textSub} mt-2`} data-official-entry-synced="">
+        <p className={`${textCaption} mt-2`} data-official-entry-synced="">
           외교부 공공데이터 {display.syncedDate || '—'} 동기화
           {' · '}
           <a
