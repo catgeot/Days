@@ -418,7 +418,7 @@ function FreshnessHiddenFallback({ slot, locale, light }) {
   );
 }
 
-function FactSlotBody({ slot, slug, locale, light, location }) {
+function FactSlotBody({ slot, slug, locale, light, location, showOfficialEntry = true }) {
   const freshness = freshnessOf(slot, getFreshnessToday());
   const showCheckedChip = freshness.tier === 'fresh' && slot.checkedOn;
   const showWarn = freshness.tier === 'warn';
@@ -440,7 +440,7 @@ function FactSlotBody({ slot, slug, locale, light, location }) {
           {showCheckedChip ? (
             <FreshnessCheckedChip slot={slot} locale={locale} light={light} />
           ) : null}
-          {slot.id === 'entry' ? (
+          {showOfficialEntry && slot.id === 'entry' ? (
             <OfficialEntryInfo location={location} light={light} className="mb-3" />
           ) : null}
           <FactValue slot={slot} slug={slug} locale={locale} light={light} location={location} />
@@ -772,7 +772,14 @@ export function PlaceLocalInfoInline({
       />
       {open ? (
         <div id={panelId} className={light ? 'px-4 pb-4 text-[#111827]' : 'px-4 pb-4'}>
-          <FactSlotBody slot={slot} slug={card.slug} locale={locale} light={light} location={location} />
+          <FactSlotBody
+            slot={slot}
+            slug={card.slug}
+            locale={locale}
+            light={light}
+            location={location}
+            showOfficialEntry={presentation !== 'planner'}
+          />
         </div>
       ) : null}
     </section>

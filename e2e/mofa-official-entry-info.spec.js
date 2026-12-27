@@ -83,9 +83,11 @@ test.describe('MOFA official entry info', () => {
       waitUntil: 'domcontentloaded',
       timeout: 90_000,
     });
+    await expect(page.locator('[data-official-entry-info]')).toHaveCount(1);
     const visaOfficial = page.locator('[data-official-entry-info]').first();
     await expect(visaOfficial).toBeVisible({ timeout: 60_000 });
     await expect(visaOfficial).toContainText('외교부 공공데이터');
+    await visaOfficial.scrollIntoViewIfNeeded();
     await shot(page, 'mofa-entry-planner-visa-shanghai-390');
   });
 
