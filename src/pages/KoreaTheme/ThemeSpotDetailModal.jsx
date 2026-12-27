@@ -2092,7 +2092,7 @@ export default function ThemeSpotDetailModal({
                 fetchPriority="high"
                 decoding="async"
                 onError={() => markGalleryImageBroken(hero)}
-                className="aspect-[16/9] w-full object-cover pointer-events-none select-none md:aspect-auto md:h-[min(400px,45vh)] md:max-h-[min(400px,45vh)] md:object-contain md:bg-stone-100"
+                className="pointer-events-none mx-auto block h-auto max-h-[min(34vh,280px)] w-full max-w-full object-contain object-center select-none bg-stone-100 md:max-h-[min(38vh,360px)]"
               />
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-stone-900/55 px-2.5 py-1 text-[11px] font-bold text-white opacity-95 group-hover:bg-stone-900/70">
                 <Expand size={13} aria-hidden="true" />
@@ -2106,7 +2106,7 @@ export default function ThemeSpotDetailModal({
             </button>
           ) : (
             <div
-              className={`flex aspect-[16/9] w-full items-center justify-center md:aspect-[3/2] md:max-h-[min(400px,45vh)] ${
+              className={`flex aspect-[16/9] max-h-[min(34vh,280px)] w-full items-center justify-center md:max-h-[min(38vh,360px)] ${
                 isRestaurant
                   ? 'bg-orange-50 text-orange-800'
                   : 'bg-amber-50 text-amber-800'

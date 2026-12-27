@@ -8,7 +8,6 @@ import {
 } from '../../src/pages/Korea/festivalListThumb.js';
 import { festivalGridPlaceLabel } from '../../src/pages/Korea/festivalGridPlaceLabel.js';
 import {
-  FESTIVAL_HUB_COLUMN_LANDSCAPE_ASPECT_RATIOS,
   FESTIVAL_HUB_GRID_CLASS,
   FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS,
   FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS,
@@ -38,6 +37,7 @@ test('festival hub grid class — 2 col mobile, 3 md, 4 lg, items-start masonry 
   assert.match(FESTIVAL_HUB_GRID_CLASS, /grid-cols-2/);
   assert.match(FESTIVAL_HUB_GRID_CLASS, /md:grid-cols-3/);
   assert.match(FESTIVAL_HUB_GRID_CLASS, /lg:grid-cols-4/);
+  assert.match(FESTIVAL_HUB_GRID_CLASS, /min-\[1280px\]:grid-cols-5/);
   assert.match(FESTIVAL_HUB_GRID_CLASS, /items-start/);
   assert.doesNotMatch(FESTIVAL_HUB_GRID_CLASS, /columns-/);
 });
@@ -46,8 +46,10 @@ test('festival hub wide landscape card — full width below lg, col-span-2 on lg
   assert.match(FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS, /col-span-2/);
   assert.match(FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS, /md:col-span-3/);
   assert.match(FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS, /lg:col-span-2/);
-  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /lg:flex/);
-  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /col-span-2/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /lg:grid/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /lg:grid-cols-2/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:col-span-3/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:grid-cols-3/);
   const hub = readFileSync(join(root, 'src/pages/Korea/index.jsx'), 'utf8');
   assert.match(hub, /data-festival-grid-wide-slot/);
   assert.match(hub, /data-festival-grid-wide-row/);
@@ -56,7 +58,7 @@ test('festival hub wide landscape card — full width below lg, col-span-2 on lg
   assert.doesNotMatch(hub, /seg\.type === 'wide'[\s\S]*className="w-full"/);
 });
 
-test('planFestivalHubGridRender pairs wide row companions only at 4 columns', () => {
+test('planFestivalHubGridRender pairs wide row companions at 4+ columns', () => {
   const segments = [
     { type: 'wide', entry: { item: { id: 'w' }, index: 0 } },
     {
@@ -65,6 +67,7 @@ test('planFestivalHubGridRender pairs wide row companions only at 4 columns', ()
         { item: { id: 'a' }, index: 1 },
         { item: { id: 'b' }, index: 2 },
         { item: { id: 'c' }, index: 3 },
+        { item: { id: 'd' }, index: 4 },
       ],
     },
   ];
@@ -77,7 +80,13 @@ test('planFestivalHubGridRender pairs wide row companions only at 4 columns', ()
   assert.equal(desktop[0].type, 'wideRow');
   assert.equal(desktop[0].companions.length, 2);
   assert.equal(desktop[1].type, 'segment');
-  assert.equal(desktop[1].seg.entries.length, 1);
+  assert.equal(desktop[1].seg.entries.length, 2);
+  const fiveCol = planFestivalHubGridRender(segments, 5);
+  assert.equal(fiveCol.length, 2);
+  assert.equal(fiveCol[0].type, 'wideRow');
+  assert.equal(fiveCol[0].companions.length, 3);
+  assert.equal(fiveCol[1].type, 'segment');
+  assert.equal(fiveCol[1].seg.entries.length, 1);
 });
 
 test('partitionFestivalHubSegments and distributeFestivalHubMasonryColumns avoid lone-card holes and column-span fragmentation', () => {
@@ -124,7 +133,7 @@ test('partitionFestivalHubSegments and distributeFestivalHubMasonryColumns avoid
   );
 });
 
-test('festival hub masonry — layout follows each photo, enlarges column landscape cards with staggered ratios', () => {
+test('festival hub masonry — layout follows each photo natural aspect ratio in columns', () => {
   assert.deepEqual(festivalHubPhotoLayout(800, 1000), {
     aspectRatio: '0.8 / 1',
     wide: false,
@@ -161,19 +170,15 @@ test('festival hub masonry — layout follows each photo, enlarges column landsc
     enlargedLandscape: false,
   });
   assert.deepEqual(festivalHubPhotoLayout(940, 705, { inColumn: true, slotIndex: 0 }), {
-    aspectRatio: FESTIVAL_HUB_COLUMN_LANDSCAPE_ASPECT_RATIOS[0],
-    wide: false,
-    enlargedLandscape: true,
+    aspectRatio: `${940 / 705} / 1`,
+    wide: true,
+    enlargedLandscape: false,
   });
   assert.deepEqual(festivalHubPhotoLayout(940, 627, { inColumn: true, slotIndex: 1 }), {
-    aspectRatio: FESTIVAL_HUB_COLUMN_LANDSCAPE_ASPECT_RATIOS[1],
-    wide: false,
-    enlargedLandscape: true,
+    aspectRatio: `${940 / 627} / 1`,
+    wide: true,
+    enlargedLandscape: false,
   });
-  assert.notEqual(
-    festivalHubPhotoLayout(940, 705, { inColumn: true, slotIndex: 0 }).aspectRatio,
-    festivalHubPhotoLayout(940, 705, { inColumn: true, slotIndex: 1 }).aspectRatio,
-  );
   assert.deepEqual(festivalHubPhotoLayout(0, 100), {
     aspectRatio: null,
     wide: false,

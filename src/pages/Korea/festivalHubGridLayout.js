@@ -1,13 +1,13 @@
 /** Festival hub photo list — masonry columns (390 stays 2-col; wider viewports add columns). */
 export const FESTIVAL_HUB_GRID_CLASS =
-  'grid w-full grid-cols-2 items-start gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4 lg:gap-2.5';
+  'grid w-full grid-cols-2 items-start gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4 lg:gap-2.5 min-[1280px]:grid-cols-5 min-[1280px]:gap-2';
 
 /** Wide landscape hub cards: full row on mobile/tablet; half row (2/4) on lg+ grid. */
 export const FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS =
   'col-span-2 md:col-span-3 lg:col-span-2 min-w-0';
 
 export const FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS =
-  'col-span-2 hidden min-w-0 flex-col lg:flex';
+  'col-span-2 hidden min-w-0 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-2.5 min-[1280px]:col-span-3 min-[1280px]:grid-cols-3 min-[1280px]:gap-2';
 
 export const FESTIVAL_HUB_PHOTO_WIDE_MIN_RATIO = 1.3;
 export const FESTIVAL_HUB_PHOTO_LANDSCAPE_MIN_RATIO = 1.05;
@@ -39,14 +39,6 @@ export function festivalHubPhotoLayout(naturalWidth, naturalHeight, options = {}
     FESTIVAL_HUB_PHOTO_MAX_RATIO,
     Math.max(FESTIVAL_HUB_PHOTO_MIN_RATIO, ratio),
   );
-  const isLandscape = ratio >= FESTIVAL_HUB_PHOTO_LANDSCAPE_MIN_RATIO;
-  if (options?.inColumn && isLandscape) {
-    return {
-      aspectRatio: festivalHubColumnLandscapeAspectRatio(options.slotIndex),
-      wide: false,
-      enlargedLandscape: true,
-    };
-  }
   return {
     aspectRatio: `${clamped} / 1`,
     wide: ratio >= FESTIVAL_HUB_PHOTO_WIDE_MIN_RATIO,
@@ -130,20 +122,17 @@ export function distributeFestivalHubMasonryColumns(
   return cols.filter((col) => col.length > 0);
 }
 
-/** PC hub cards — keep photo+title+date on the first screen. */
-export const FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS =
-  'lg:max-h-[15.5rem]';
-
 /**
- * At 4-col desktop, pair each wide card with up to two list cards in the remaining columns.
+ * At lg+ (4+ columns), pair each wide card with list cards filling the remaining columns.
  * Mobile/tablet keep partition output unchanged (wide rows still span full width).
  */
 export function planFestivalHubGridRender(segments, columnCount = 2) {
   const list = segments || [];
   const cols = Math.max(1, Number(columnCount) || 2);
-  if (cols !== 4) {
+  if (cols < 4) {
     return list.map((seg) => ({ type: 'segment', seg }));
   }
+  const companionLimit = cols - 2;
   const plan = [];
   for (let i = 0; i < list.length; i += 1) {
     const seg = list[i];
@@ -153,7 +142,7 @@ export function planFestivalHubGridRender(segments, columnCount = 2) {
     }
     const next = list[i + 1];
     if (next?.type === 'columns' && next.entries?.length) {
-      const companions = next.entries.slice(0, 2);
+      const companions = next.entries.slice(0, companionLimit);
       const remainder = next.entries.slice(companions.length);
       plan.push({ type: 'wideRow', wide: seg.entry, companions });
       if (remainder.length) {

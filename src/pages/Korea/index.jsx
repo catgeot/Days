@@ -1043,6 +1043,7 @@ function FestivalRow({
 function useFestivalHubMasonryColumnCount() {
   const [columnCount, setColumnCount] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return 2;
+    if (window.matchMedia('(min-width: 1280px)').matches) return 5;
     if (window.matchMedia('(min-width: 1024px)').matches) return 4;
     if (window.matchMedia('(min-width: 768px)').matches) return 3;
     return 2;
@@ -1050,17 +1051,21 @@ function useFestivalHubMasonryColumnCount() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const xlQuery = window.matchMedia('(min-width: 1280px)');
     const lgQuery = window.matchMedia('(min-width: 1024px)');
     const mdQuery = window.matchMedia('(min-width: 768px)');
     const sync = () => {
-      if (lgQuery.matches) setColumnCount(4);
+      if (xlQuery.matches) setColumnCount(5);
+      else if (lgQuery.matches) setColumnCount(4);
       else if (mdQuery.matches) setColumnCount(3);
       else setColumnCount(2);
     };
     sync();
+    xlQuery.addEventListener?.('change', sync);
     lgQuery.addEventListener?.('change', sync);
     mdQuery.addEventListener?.('change', sync);
     return () => {
+      xlQuery.removeEventListener?.('change', sync);
       lgQuery.removeEventListener?.('change', sync);
       mdQuery.removeEventListener?.('change', sync);
     };

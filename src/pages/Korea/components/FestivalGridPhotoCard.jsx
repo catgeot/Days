@@ -14,10 +14,7 @@ import { formatFestivalDistKm } from '../lib/formatFestivalDistKm.js';
 import { festivalListDisplayTitleLines } from '../festivalDisplayTitle.js';
 import { festivalGridPlaceLabel } from '../festivalGridPlaceLabel.js';
 import { hasFestivalThumbnail } from '../socialPromoFestivalsLogic.js';
-import {
-  festivalHubPhotoLayout,
-  FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS,
-} from '../festivalHubGridLayout.js';
+import { festivalHubPhotoLayout } from '../festivalHubGridLayout.js';
 
 /**
  * @param {{
@@ -138,9 +135,9 @@ export default function FestivalGridPhotoCard({
     slotIndex,
   });
   const isWideCard = photoLayout.wide && !inColumn;
-  const photoFitClass = photoLayout.enlargedLandscape
-    ? 'object-cover'
-    : 'object-contain';
+  const thumbAspectStyle = photoLayout.aspectRatio
+    ? { aspectRatio: photoLayout.aspectRatio }
+    : undefined;
 
   const range = formatFestivalDetailDateRange(
     item.eventStartDate,
@@ -269,9 +266,6 @@ export default function FestivalGridPhotoCard({
       }`}
       data-festival-grid-card=""
       data-festival-grid-card-wide={isWideCard ? 'true' : undefined}
-      data-festival-grid-card-landscape-enlarged={
-        photoLayout.enlargedLandscape ? 'true' : undefined
-      }
       data-festival-grid-card-viewed={viewed ? 'true' : undefined}
     >
       <button
@@ -281,8 +275,10 @@ export default function FestivalGridPhotoCard({
         className="flex min-w-0 flex-1 flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/90 focus-visible:ring-offset-1"
       >
         <div
-          className={`relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-amber-100 to-stone-200 ${FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS}`}
-          style={photoLayout.aspectRatio ? { aspectRatio: photoLayout.aspectRatio } : undefined}
+          className={`relative w-full overflow-hidden bg-gradient-to-br from-amber-100 to-stone-200 ${
+            thumbAspectStyle ? '' : 'aspect-[4/5]'
+          }`}
+          style={thumbAspectStyle}
           data-festival-grid-thumb-frame=""
         >
           {showStaticFallback ? (
@@ -303,7 +299,7 @@ export default function FestivalGridPhotoCard({
                 fetchPriority={priorityThumb || scrollportEager ? 'high' : 'low'}
                 decoding={priorityThumb || scrollportEager ? 'sync' : 'async'}
                 referrerPolicy="no-referrer"
-                className={`absolute inset-0 z-[1] h-full w-full ${photoFitClass}`}
+                className="absolute inset-0 z-[1] h-full w-full object-contain"
                 pendingShimmer={false}
                 fallback={
                   <span className="absolute inset-0" data-festival-grid-thumb-fallback="">

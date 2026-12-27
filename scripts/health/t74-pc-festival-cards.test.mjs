@@ -4,6 +4,10 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import {
+  FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS,
+  festivalHubPhotoLayout,
+} from '../../src/pages/Korea/festivalHubGridLayout.js';
 import { nearbyMasonryColumnCountForWidth } from '../../src/pages/Korea/lib/festivalNearbyDistanceGroups.js';
 import { FESTIVAL_VIDEOS_MAX, FESTIVAL_VIDEOS_PAGE } from '../../src/utils/fetchFestivalVideos.js';
 
@@ -13,20 +17,36 @@ function read(rel) {
   return readFileSync(join(root, rel), 'utf8');
 }
 
-test('T-74 PC hub masonry keeps 3-4 columns, height cap, and shortest-column fill', () => {
+test('GAT-301 PC hub masonry uses natural photo ratio, five columns from 1280px, shortest-column fill', () => {
   const layout = read('src/pages/Korea/festivalHubGridLayout.js');
   const card = read('src/pages/Korea/components/FestivalGridPhotoCard.jsx');
   const hub = read('src/pages/Korea/index.jsx');
   assert.match(layout, /lg:grid-cols-4/);
   assert.match(layout, /md:grid-cols-3/);
-  assert.match(layout, /FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS/);
+  assert.match(layout, /min-\[1280px\]:grid-cols-5/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:col-span-3/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:grid-cols-3/);
+  assert.match(layout, /companionLimit = cols - 2/);
+  assert.doesNotMatch(layout, /FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS/);
   assert.match(layout, /typeof estimateHeight !== 'function'/);
-  assert.match(card, /FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS/);
+  assert.match(card, /object-contain/);
+  assert.doesNotMatch(card, /FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS/);
+  assert.doesNotMatch(card, /data-festival-grid-card-landscape-enlarged/);
+  assert.doesNotMatch(card, /object-cover/);
   assert.match(card, /data-festival-map-split-card/);
   assert.match(hub, /estimateFestivalHubMasonryHeight/);
+  assert.match(hub, /min-width: 1280px/);
+  assert.match(hub, /setColumnCount\(5\)/);
   assert.match(hub, /compactSplit=\{mapSplitActive\}/);
   assert.match(hub, /lg:flex-row-reverse/);
   assert.match(hub, /data-festival-map-pane/);
+
+  const inColumnLandscape = festivalHubPhotoLayout(940, 705, {
+    inColumn: true,
+    slotIndex: 0,
+  });
+  assert.equal(inColumnLandscape.enlargedLandscape, false);
+  assert.equal(inColumnLandscape.aspectRatio, `${940 / 705} / 1`);
 });
 
 test('T-74 map resize observes container size', () => {
@@ -63,8 +83,10 @@ test('T-74 festival detail hero blur, 2x thumbs, action row, food columns, video
   assert.match(sheet, /sectionId="nearCulture"/);
 });
 
-test('T-74 scenic modal caps hero height and uses high-contrast edge actions', () => {
+test('GAT-301 scenic modal caps hero with object-contain and high-contrast edge actions', () => {
   const modal = read('src/pages/KoreaTheme/ThemeSpotDetailModal.jsx');
-  assert.match(modal, /md:max-h-\[min\(400px,45vh\)\]/);
+  assert.match(modal, /max-h-\[min\(38vh,360px\)\]/);
+  assert.match(modal, /aspect-\[16\/9\]/);
+  assert.match(modal, /object-contain object-center/);
   assert.match(modal, /bg-amber-500 px-3.5 text-xs font-bold text-white/);
 });
