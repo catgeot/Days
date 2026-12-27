@@ -130,14 +130,53 @@ async function gridWideLayout(page) {
     const slotRect = slot.getBoundingClientRect();
     const rowRect = row.getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(row).columnGap || getComputedStyle(row).gap || '0');
-  const colCount =
-    rowRect.width >= 1270 ? 5 : rowRect.width >= 1020 ? 4 : rowRect.width >= 760 ? 3 : 2;
-  const colWidth = (rowRect.width - gap * (colCount - 1)) / colCount;
+    const colTracks = getComputedStyle(row).gridTemplateColumns
+      .split(/\s+/)
+      .filter((track) => track && track !== 'none');
+    const colCount = colTracks.length;
+    const colWidth = colCount > 0 ? parseFloat(colTracks[0]) : 0;
     return {
       rowWidth: rowRect.width,
       slotWidth: slotRect.width,
       colWidth,
-      ratio: slotRect.width / colWidth,
+      ratio: colWidth > 0 ? slotRect.width / colWidth : 0,
+      colCount,
+    };
+  });
+}
+
+async function wideRowCompanionLayout(page) {
+  return page.evaluate(() => {
+    const row = document.querySelector('[data-festival-grid-wide-row]');
+    const companion = document.querySelector('[data-festival-grid-wide-companion]');
+    if (!row || !companion) return null;
+    const rowRect = row.getBoundingClientRect();
+    const companionRect = companion.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(row).columnGap || getComputedStyle(row).gap || '0');
+    const colTracks = getComputedStyle(row).gridTemplateColumns
+      .split(/\s+/)
+      .filter((track) => track && track !== 'none');
+    const colCount = colTracks.length;
+    const colWidth = colCount > 0 ? parseFloat(colTracks[0]) : 0;
+    const cards = companion.querySelectorAll('[data-festival-id]');
+    const cardIds = [...cards].map((el) => el.getAttribute('data-festival-id'));
+    const companionStyle = getComputedStyle(companion);
+    const innerGap = parseFloat(companionStyle.columnGap || companionStyle.gap || '0');
+    const cardRects = [...cards].map((el) => el.getBoundingClientRect());
+    const firstRowY = cardRects[0]?.top ?? 0;
+    const firstRowCards = cardRects.filter((r) => Math.abs(r.top - firstRowY) < 2);
+    return {
+      colCount,
+      colWidth,
+      companionWidth: companionRect.width,
+      companionColRatio: companionRect.width / colWidth,
+      companionCardCount: cards.length,
+      firstRowCardCount: firstRowCards.length,
+      cardIds,
+      innerGap,
+      cardsSideBySide:
+        firstRowCards.length >= 3 &&
+        firstRowCards.every((r, i, arr) => i === 0 || r.left >= arr[i - 1].right - 2),
     };
   });
 }
@@ -188,8 +227,22 @@ test.describe('Korea festival grid wide slot layout', () => {
 
     const layout = await gridWideLayout(page);
     expect(layout).not.toBeNull();
+    expect(layout.colCount).toBe(5);
     expect(layout.ratio).toBeGreaterThan(1.45);
     expect(layout.ratio).toBeLessThan(2.25);
+
+    await expect(page.locator('[data-festival-grid-wide-companion]')).toBeVisible({
+      timeout: 60_000,
+    });
+    const companions = await wideRowCompanionLayout(page);
+    expect(companions).not.toBeNull();
+    expect(companions.companionCardCount).toBe(3);
+    expect(companions.firstRowCardCount).toBe(3);
+    expect(companions.cardIds).toEqual(['880004', '880005', '880006']);
+    expect(companions.cardIds.every((id) => id !== '880001')).toBe(true);
+    expect(companions.companionColRatio).toBeGreaterThan(2.55);
+    expect(companions.companionColRatio).toBeLessThan(3.45);
+    expect(companions.cardsSideBySide).toBe(true);
 
     await page.screenshot({
       path: join(OUT_DIR, 'korea-grid-wide-slot-after-1280.png'),

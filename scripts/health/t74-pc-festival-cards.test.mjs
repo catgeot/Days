@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { festivalHubPhotoLayout } from '../../src/pages/Korea/festivalHubGridLayout.js';
+import {
+  FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS,
+  festivalHubPhotoLayout,
+} from '../../src/pages/Korea/festivalHubGridLayout.js';
 import { nearbyMasonryColumnCountForWidth } from '../../src/pages/Korea/lib/festivalNearbyDistanceGroups.js';
 import { FESTIVAL_VIDEOS_MAX, FESTIVAL_VIDEOS_PAGE } from '../../src/utils/fetchFestivalVideos.js';
 
@@ -21,6 +24,9 @@ test('GAT-301 PC hub masonry uses natural photo ratio, five columns from 1280px,
   assert.match(layout, /lg:grid-cols-4/);
   assert.match(layout, /md:grid-cols-3/);
   assert.match(layout, /min-\[1280px\]:grid-cols-5/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:col-span-3/);
+  assert.match(FESTIVAL_HUB_GRID_WIDE_COMPANION_CLASS, /min-\[1280px\]:grid-cols-3/);
+  assert.match(layout, /companionLimit = cols - 2/);
   assert.doesNotMatch(layout, /FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS/);
   assert.match(layout, /typeof estimateHeight !== 'function'/);
   assert.match(card, /object-contain/);
@@ -80,6 +86,7 @@ test('T-74 festival detail hero blur, 2x thumbs, action row, food columns, video
 test('GAT-301 scenic modal caps hero with object-contain and high-contrast edge actions', () => {
   const modal = read('src/pages/KoreaTheme/ThemeSpotDetailModal.jsx');
   assert.match(modal, /max-h-\[min\(38vh,360px\)\]/);
+  assert.match(modal, /aspect-\[16\/9\]/);
   assert.match(modal, /object-contain object-center/);
   assert.match(modal, /bg-amber-500 px-3.5 text-xs font-bold text-white/);
 });

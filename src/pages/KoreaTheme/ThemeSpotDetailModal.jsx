@@ -2106,7 +2106,7 @@ export default function ThemeSpotDetailModal({
             </button>
           ) : (
             <div
-              className={`flex max-h-[min(34vh,280px)] w-full items-center justify-center md:max-h-[min(38vh,360px)] ${
+              className={`flex aspect-[16/9] max-h-[min(34vh,280px)] w-full items-center justify-center md:max-h-[min(38vh,360px)] ${
                 isRestaurant
                   ? 'bg-orange-50 text-orange-800'
                   : 'bg-amber-50 text-amber-800'
