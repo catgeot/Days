@@ -14,7 +14,8 @@ import {
 import { shouldShowFerryCard } from '../../../../utils/ferryBookingMatch.js';
 import { getRentalCarHomeSearchSubtext } from '../../../../utils/rentalAirportMatch.js';
 import { DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
-import { getOfficialVisaLinkItems } from './officialPreTravelUrl.js';
+import { getOfficialVisaLinkItems, resolveSafeOfficialPreTravelHref } from './officialPreTravelUrl.js';
+import { stripSingleAsteriskEmphasis } from '../../../../utils/placeInfoMarkdown.js';
 import { i18n } from '../../../../i18n/config';
 import { getLocalizedPlaceName } from '../../common/locationDisplay';
 import {
@@ -29,6 +30,15 @@ import {
 } from '../../../../utils/placeStaySearch.js';
 
 export { isMapPoiGygOnlyLocation } from './locationRules';
+
+const MOFA_SAFE_TRAVEL_HOME_HREF = 'https://www.0404.go.kr/';
+
+function toolkitCategoryStoredUrl(data) {
+    const raw = data?.url ?? data?.official_url;
+    if (raw == null || raw === 'null') return null;
+    const trimmed = String(raw).trim();
+    return trimmed || null;
+}
 
 function linkLabel(key, options) {
   return i18n.t(key, options);
@@ -56,7 +66,7 @@ function klookLocalePath() {
 export const cleanAdviceText = (text) => {
     if (!text) return text;
 
-    return text
+    return stripSingleAsteriskEmphasis(text)
         // 1. 콜론 뒤에 불필요하게 붙은 혼합 특수기호만 보수적으로 제거 (예: :*•, : •)
         .replace(/:\s*\*\s*•/g, ':')
         .replace(/:\s*•\s*/g, ': ')
@@ -304,18 +314,21 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
                 colorClass: 'bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200'
             });
 
-            if (data?.official_url && data.official_url !== 'null') {
-                 links.push({
-                    url: data.official_url,
-                    text: linkLabel('place.planner.links.officialSite'),
-                    colorClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
-                });
-            } else {
-                 links.push({
-                    url: `https://www.0404.go.kr/dev/country_search.moa`,
-                    text: linkLabel('place.planner.links.safeTravel'),
-                    colorClass: 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
-                });
+            {
+                const safeOfficial = resolveSafeOfficialPreTravelHref(toolkitCategoryStoredUrl(data));
+                if (safeOfficial) {
+                    links.push({
+                        url: safeOfficial,
+                        text: linkLabel('place.planner.links.officialSite'),
+                        colorClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200',
+                    });
+                } else {
+                    links.push({
+                        url: MOFA_SAFE_TRAVEL_HOME_HREF,
+                        text: linkLabel('place.planner.links.safeTravel'),
+                        colorClass: 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200',
+                    });
+                }
             }
             break;
         case 'visa': {
@@ -332,20 +345,21 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
                         colorClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
                     });
                 });
-            } else if (data?.official_url && data.official_url !== 'null' && data.official_url.startsWith('http')) {
-                // 2. 매칭된 정적 링크가 없고 AI가 반환한 URL이 유효할 때
-                 links.push({
-                    url: data.official_url,
-                    text: linkLabel('place.planner.links.visaInfo'),
-                    colorClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
-                });
             } else {
-                // 3. 둘 다 없으면 외교부 안전여행 (가장 보수적 접근)
-                 links.push({
-                    url: `https://www.0404.go.kr/dev/country_search.moa`,
-                    text: linkLabel('place.planner.links.safeTravel'),
-                    colorClass: 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
-                });
+                const safeStored = resolveSafeOfficialPreTravelHref(toolkitCategoryStoredUrl(data));
+                if (safeStored) {
+                    links.push({
+                        url: safeStored,
+                        text: linkLabel('place.planner.links.visaInfo'),
+                        colorClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200',
+                    });
+                } else {
+                    links.push({
+                        url: MOFA_SAFE_TRAVEL_HOME_HREF,
+                        text: linkLabel('place.planner.links.safeTravel'),
+                        colorClass: 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200',
+                    });
+                }
             }
             break;
         }

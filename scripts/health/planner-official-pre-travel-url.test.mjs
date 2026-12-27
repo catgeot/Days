@@ -9,6 +9,9 @@ import {
   isOfficialGovernmentHostname,
   resolveSafeOfficialPreTravelHref,
 } from '../../src/components/PlaceCard/tabs/planner/officialPreTravelUrl.js';
+import { getMultiLinks } from '../../src/components/PlaceCard/tabs/planner/utils.js';
+import { stripSingleAsteriskEmphasis } from '../../src/utils/placeInfoMarkdown.js';
+import { mapEssentialGuideToLocalInfoCard } from '../../src/data/placeVerifiedFacts/plannerLocalInfo.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -107,4 +110,67 @@ test('getOfficialVisaLinkItems — 중국·태국 도시 매칭 및 https 공식
       assert.equal(isOfficialGovernmentHostname(new URL(item.url).hostname), true, item.url);
     }
   }
+});
+
+test('getMultiLinks visa — categories.visa.url 반영·비공식·누락 시 0404 홈 fallback', () => {
+  const location = { name: '남극 기지', country: '남극' };
+
+  const fromStoredUrl = getMultiLinks({
+    type: 'visa',
+    data: { advice: '비자 안내', url: 'https://www.k-eta.go.kr/' },
+    location,
+  });
+  assert.equal(fromStoredUrl.length, 1);
+  assert.equal(fromStoredUrl[0].url, 'https://www.k-eta.go.kr/');
+
+  const fromOfficialUrlField = getMultiLinks({
+    type: 'visa',
+    data: { advice: '비자', official_url: 'https://www.k-eta.go.kr/portguide/visaslipIndex.do' },
+    location,
+  });
+  assert.equal(fromOfficialUrlField[0].url, 'https://www.k-eta.go.kr/portguide/visaslipIndex.do');
+
+  const unsafe = getMultiLinks({
+    type: 'visa',
+    data: { advice: '비자', url: 'https://www.welcomenepal.com/' },
+    location,
+  });
+  assert.equal(unsafe[0].url, 'https://www.0404.go.kr/');
+
+  const missing = getMultiLinks({
+    type: 'visa',
+    data: { advice: '비자만 있음' },
+    location,
+  });
+  assert.equal(missing[0].url, 'https://www.0404.go.kr/');
+});
+
+test('stripSingleAsteriskEmphasis — 단일 별표 제거·굵게 유지', () => {
+  assert.equal(
+    stripSingleAsteriskEmphasis('*출발 전 확인 권장.*'),
+    '출발 전 확인 권장.',
+  );
+  assert.equal(stripSingleAsteriskEmphasis('**굵게** 유지'), '**굵게** 유지');
+  assert.equal(
+    stripSingleAsteriskEmphasis(
+      '*출발 전 외교부 해외안전여행 확인 권장.* **필수**',
+    ),
+    '출발 전 외교부 해외안전여행 확인 권장. **필수**',
+  );
+});
+
+test('gallery local-info entry — 단일 별표 원문 미노출', () => {
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'hanoi', name: '하노이' },
+    {
+      categories: {
+        visa: { advice: '*출발 전 외교부 해외안전여행 확인 권장.* **중요**' },
+      },
+    },
+    { checkedAt: '2026-12-27' },
+  );
+  const entry = card.slots.find((slot) => slot.id === 'entry')?.value || '';
+  assert.doesNotMatch(entry, /^\*출발/u);
+  assert.match(entry, /출발 전 외교부 해외안전여행 확인 권장/);
+  assert.match(entry, /\*\*중요\*\*/);
 });

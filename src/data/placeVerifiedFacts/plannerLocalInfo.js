@@ -1,7 +1,7 @@
 import { CITY_SLOT_IDS, verifiedSlot } from './schema.js';
 import { verifiedFactSlots } from './localInfoLayout.js';
 import { essentialGuideHasContent } from '../../utils/toolkitPlaceIdResolve.js';
-import { classifyHref } from '../../utils/placeInfoMarkdown.js';
+import { classifyHref, stripSingleAsteriskEmphasis } from '../../utils/placeInfoMarkdown.js';
 
 const SLOT_LABELS = {
   entry: '입국',
@@ -14,7 +14,7 @@ const SLOT_LABELS = {
 };
 
 function readable(value) {
-  return String(value || '')
+  return stripSingleAsteriskEmphasis(String(value || ''))
     .replace(/`/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
