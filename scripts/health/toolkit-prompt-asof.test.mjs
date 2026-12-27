@@ -47,14 +47,15 @@ function addedBlocks(locale, prompts) {
       systemPrompt.indexOf('**[핵심 분석: 복잡도 평가]**'),
     );
     const timelineAdd = '목적지에 머무는 동안의 **1·2·3일 코스**는 아래 categories.itinerary에 담아 주시면, 현지 정보 화면의 「1·2·3일 동선」칸에 잘 맞습니다.';
-    const visaAdd = '사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록이 따로 있으니, 여기서는 **입국 절차·준비·현지 맥락**에 힘을 실어 주시면 읽기 좋습니다.';
+    const visaAdd = '사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록에 맡겨 주시면 됩니다. 여기에는 오늘 기준 아직 유효한 **입국 편의·비자 절차·여권/서류·공식 신청 링크(URL)**에 힘을 실어 주시면 읽기 좋습니다.';
+    const headingAdd = 'categories 항목 advice의 소제목은 `### 🗺️` 같은 마크다운·이모지 헤딩보다, 아래 예시처럼 `**소제목**` 스타일을 유지하면 화면이 깔끔하게 정리됩니다.';
     const cats = systemPrompt.slice(
       systemPrompt.indexOf('- "money" (object):'),
       systemPrompt.indexOf('URL이 있다면 반드시'),
     );
     const userDate = `오늘은 ${ASOF} (Asia/Seoul)입니다.`;
     const exampleAdds = userPrompt.slice(userPrompt.indexOf('"money":'));
-    return [dateBlock, timelineAdd, visaAdd, cats, userDate, exampleAdds].join('\n');
+    return [dateBlock, timelineAdd, visaAdd, headingAdd, cats, userDate, exampleAdds].join('\n');
   }
 
   const dateBlock = systemPrompt.slice(
@@ -62,11 +63,12 @@ function addedBlocks(locale, prompts) {
     systemPrompt.indexOf('**[Complexity]**'),
   );
   const timelineAdd = 'A 1·2·3 day stay plan for time in the destination fits the local-info itinerary slot well when it lives in categories.itinerary below.';
-  const visaAdd = 'Visa-waiver and travel-advisory listing text already appears in the app\'s official foreign-ministry block, so focusing visa advice on entry steps, what to prepare, and local context tends to read more clearly.';
+  const visaAdd = 'Visa-waiver and travel-advisory listing text can stay with the app\'s official foreign-ministry block. Visa advice reads more clearly when it puts weight on still-valid entry convenience, visa procedures, passport and documents, and official application links (URLs).';
+  const headingAdd = 'Subheads inside category advice stay cleaner on screen when they keep the example `**Heading**` style, rather than markdown or emoji headings such as `### 🗺️`.';
   const cats = systemPrompt.slice(systemPrompt.indexOf('Visa-waiver and travel-advisory'));
   const userDate = `Today is ${ASOF} (Asia/Seoul).`;
   const exampleAdds = userPrompt.slice(userPrompt.indexOf('"money":'));
-  return [dateBlock, timelineAdd, visaAdd, cats, userDate, exampleAdds].join('\n');
+  return [dateBlock, timelineAdd, visaAdd, headingAdd, cats, userDate, exampleAdds].join('\n');
 }
 
 test('toolkitPromptToday uses Asia/Seoul calendar date', () => {
@@ -108,14 +110,33 @@ test('KO/EN prompts request money, season, itinerary and role split', () => {
   }
 
   assert.match(ko.systemPrompt, /외교부 공식 블록/);
-  assert.match(ko.systemPrompt, /입국 절차·준비·현지 맥락/);
+  assert.match(ko.systemPrompt, /입국 편의·비자 절차·여권\/서류·공식 신청 링크\(URL\)/);
   assert.match(ko.systemPrompt, /categories\.itinerary/);
   assert.match(ko.systemPrompt, /journey_timeline\(인천→도착\)/);
 
   assert.match(en.systemPrompt, /official foreign-ministry block/);
-  assert.match(en.systemPrompt, /entry steps, what to prepare, and local context/);
+  assert.match(en.systemPrompt, /still-valid entry convenience, visa procedures, passport and documents, and official application links \(URLs\)/);
   assert.match(en.systemPrompt, /categories\.itinerary/);
   assert.match(en.systemPrompt, /journey_timeline \(Korea to arrival\)/);
+});
+
+test('KO/EN prompts keep still-valid deadlines, official URLs, and **heading** style', () => {
+  const ko = buildToolkitPrompts('ko', '하얼빈', '', 'harbin', ASOF);
+  const en = buildToolkitPrompts('en', 'Harbin', '', 'harbin', ASOF);
+
+  assert.match(ko.systemPrompt, /이미 지난 기한만/);
+  assert.match(ko.systemPrompt, /아직 유효한 기한\(예: 2028-12-31 무비자\)/);
+  assert.match(ko.systemPrompt, /공식 신청 루트\(URL\)/);
+  assert.match(ko.systemPrompt, /「수시로 변동」 같은 표현에 밀려 빠지지 않아/);
+  assert.match(ko.systemPrompt, /\*\*소제목\*\*/);
+  assert.match(ko.systemPrompt, /### 🗺️/);
+
+  assert.match(en.systemPrompt, /Leaving out only deadlines that have already passed/);
+  assert.match(en.systemPrompt, /visa-free stay through 2028-12-31/);
+  assert.match(en.systemPrompt, /official application routes \(URLs\)/);
+  assert.match(en.systemPrompt, /rules change often/);
+  assert.match(en.systemPrompt, /\*\*Heading\*\*/);
+  assert.match(en.systemPrompt, /### 🗺️/);
 });
 
 test('existing KO/EN core prompt sentences stay intact', () => {

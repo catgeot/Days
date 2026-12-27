@@ -16,7 +16,7 @@ export function buildToolkitPrompts(
 🚨 **Hard rule**: Do not include other destinations, countries, or arrival airports unrelated to "${locationName}". primary_arrival_airports_iata and the final arrival codes in the timeline must match this place.${slugHint}
 
 **[As-of date]**
-Today is ${asOfDate} (Asia/Seoul). Time-limited notes such as visa-free windows or entry rules read more clearly when they follow this date. If a deadline has already passed, writing it as still current can confuse travelers; when the timing is unclear, a short suggestion to confirm with the embassy or foreign ministry before departure is welcome.
+Today is ${asOfDate} (Asia/Seoul). Leaving out only deadlines that have already passed keeps the note current. Still-valid windows as of today (for example visa-free stay through 2028-12-31), entry convenience, visa guidance, and official application routes (URLs) read more clearly when they stay in, rather than being replaced by a vague "rules change often" line. When the timing is unclear, a short suggestion to confirm with the embassy or foreign ministry before departure is welcome.
 
 **[Complexity]**
 1. Set "is_complex": true when there is no nonstop flight from Korea (ICN) and travelers need ferries or multi-leg transport (e.g. Gili Meno, Boracay).
@@ -31,9 +31,10 @@ Today is ${asOfDate} (Asia/Seoul). Time-limited notes such as visa-free windows 
    - "pre_travel" (array): online visas, taxes, permits — each needs title, url, cost. Official government URLs only; otherwise url null and explain in advice.
    - "airport_transfer", "ferry_booking" (object or null)
    - Other category "advice" fields: practical markdown checklists, not vague prose.
+   - Subheads inside category advice stay cleaner on screen when they keep the example \`**Heading**\` style, rather than markdown or emoji headings such as \`### 🗺️\`.
    - Wrap searchable names in \`[@Name@]\` for smart links (e.g. \`- Book [@BlueWater Express@]\`).
    - Include visa, flight, accommodation, connectivity, transport, apps, map_poi, safety as in the schema.
-   - Visa-waiver and travel-advisory listing text already appears in the app's official foreign-ministry block, so focusing visa advice on entry steps, what to prepare, and local context tends to read more clearly.
+   - Visa-waiver and travel-advisory listing text can stay with the app's official foreign-ministry block. Visa advice reads more clearly when it puts weight on still-valid entry convenience, visa procedures, passport and documents, and official application links (URLs).
    - "money" (object): local currency, cash vs card, exchange and payment tips, tipping, and a rough daily budget in advice would connect to the money slot.
    - "season" (object): weather, peak vs off-peak, and a good time to visit in advice would connect to the season slot.
    - "itinerary" (object): a 1·2·3 day route while staying at the destination (day 1, day 2, day 3) in advice would help. Content distinct from journey_timeline (Korea to arrival) works well.
@@ -69,7 +70,7 @@ Example shape:
 🚨 **절대 규칙**: 요청 지명("${locationName}")과 무관한 다른 여행지·국가·도착 공항 내용을 넣지 마세요. primary_arrival_airports_iata·타임라인의 최종 도착 코드는 이 여행지에 맞아야 합니다.${slugHint}
 
 **[기준 날짜]**
-오늘은 ${asOfDate} (Asia/Seoul)입니다. 한시 무비자·입국 제도처럼 **기한이 있는 내용**은 이 날짜를 바탕으로 적어 주시면 좋겠어요. 이미 지난 날짜를 「~까지」처럼 쓰기보다는, 불확실하면 출발 전 대사관·외교부 등 공식 출처 확인을 권하는 한 줄을 곁들여 주세요.
+오늘은 ${asOfDate} (Asia/Seoul)입니다. 이미 지난 기한만 「~까지」처럼 남기지 않으면 좋겠어요. 오늘 기준으로 아직 유효한 기한(예: 2028-12-31 무비자)과 입국 편의·비자 안내·공식 신청 루트(URL)는 이 날짜를 바탕으로 그대로 적어 주시면, 「수시로 변동」 같은 표현에 밀려 빠지지 않아 읽기 좋습니다. 불확실하면 출발 전 대사관·외교부 등 공식 출처 확인을 권하는 한 줄을 곁들여 주세요.
 
 **[핵심 분석: 복잡도 평가]**
 1. 이 장소가 인천(한국)에서 출발했을 때, 직항이 없고 배를 타야 하거나, 다단계 교통수단(비행기->버스->페리 등)을 거쳐야 한다면 "is_complex": true로 설정하세요. (예: 길리 메노, 보라카이 등)
@@ -87,9 +88,10 @@ Example shape:
    - "airport_transfer" (object): 생판 모르는 곳에 도착해 현지인과 대면하는 것은 낯설고 두려운 경험일 수 있습니다. 여행자를 목적지나 숙소까지 안전하게 인도해 줄 수 있도록, 어느 나라든 상관없이 공항 픽업 및 이동수단 예약 정보를 포함해 주세요.
    - "ferry_booking" (object): 페리 등 해상 교통이 필수일 경우 추천 업체와 예약 링크. 해당 없으면 null.
    - 기타 아래 항목들의 "advice"는 짧은 서술형을 피하고 **실용적이고 구체적인 마크다운 체크리스트 및 꿀팁 형태**로 작성하세요. 사용자가 읽고 즉시 예약/행동할 수 있어야 합니다.
+     - categories 항목 advice의 소제목은 \`### 🗺️\` 같은 마크다운·이모지 헤딩보다, 아래 예시처럼 \`**소제목**\` 스타일을 유지하면 화면이 깔끔하게 정리됩니다.
      - 🚨 **스마트 링크 필수 규칙**: 사용자가 검색하거나 예약해야 할 핵심 명소명, 업체명, 교통수단, 필수 앱 이름 등은 반드시 \`[@이름@]\` 형태로 감싸서 작성하세요. 프론트엔드에서 이를 감지하여 구글 검색 및 예약 버튼으로 자동 변환합니다. (예: \`- [@Eka Jaya@] 쾌속선을 이용하세요\`, \`- 핵심 명소: [@우붓 몽키 포레스트@]\`)
      - "visa" (object): 비자 규정 요약
-       사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록이 따로 있으니, 여기서는 **입국 절차·준비·현지 맥락**에 힘을 실어 주시면 읽기 좋습니다.
+       사증면제·여행경보 **등재 문구**는 앱의 외교부 공식 블록에 맡겨 주시면 됩니다. 여기에는 오늘 기준 아직 유효한 **입국 편의·비자 절차·여권/서류·공식 신청 링크(URL)**에 힘을 실어 주시면 읽기 좋습니다.
      - "flight" (object): 항공권 예약시 도착 공항 정보는 여행의 시작점이자 복귀를 위한 최후의 보루로서 여행의 정체성을 보여주는 필수 정보입니다. 직항 여부, 소요 시간, 주요 취항사와 함께 도착 공항을 명시해 주세요. 최적의 예약 시기 및 비용 절감 팁도 포함하세요.
      - "accommodation" (object): 타겟별 지역 추천 (예: '휴양/호캉스: A지역', '관광/이동편의: B지역', '가성비: C지역')
      - "connectivity" (object): 현지 eSIM 사용 가능 여부, 대표 통신사 추천
