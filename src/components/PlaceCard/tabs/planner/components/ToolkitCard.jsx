@@ -24,6 +24,7 @@ import { THEME_COLORS } from '../constants';
 import { plannerLinkHint } from '../readableText';
 import { cleanAdviceText, getAdviceText, getMultiLinks } from '../utils';
 import { replaceEtiasClaims } from '../etiasNotice';
+import OfficialEntryInfo from '../../../common/OfficialEntryInfo.jsx';
 import { buildGygActivitiesSearchQuery } from '../locationRules';
 import { shouldShowFerryCard } from '../../../../../utils/ferryBookingMatch';
 import { canShowMrtTnaStrip } from '../../../../../utils/mrtTnaQuery';
@@ -106,6 +107,10 @@ const ToolkitCard = ({
                 </div>
                 <h3 className="font-bold text-gray-800 text-base">{title}</h3>
             </div>
+
+            {type === 'visa' ? (
+                <OfficialEntryInfo location={location} light className="mb-4" />
+            ) : null}
 
             {verifiedPlannerFirst ? (
                 <PlaceLocalInfoInline
