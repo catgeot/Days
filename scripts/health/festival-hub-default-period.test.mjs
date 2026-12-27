@@ -57,10 +57,10 @@ test('flag-on default range matches window30, not the 31-day device window', () 
   );
 });
 
-test('default meta uses ~end; 한 달 이내 chip uses the until label in the same slot', () => {
+test('default meta shows the full window30 range; 한 달 이내 chip uses the until label', () => {
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'ko' }),
-    '~11.15',
+    '10.17\u201311.15',
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'window30', now: SEOUL_NOON, locale: 'ko' }),
@@ -68,7 +68,7 @@ test('default meta uses ~end; 한 달 이내 chip uses the until label in the sa
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'en' }),
-    'until 11.15',
+    '10.17\u201311.15',
   );
   const base = buildFestivalPanelListMetaSegments({
     areaCode: 'all',
@@ -83,7 +83,7 @@ test('default meta uses ~end; 한 달 이내 chip uses the until label in the sa
       festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'ko' }),
     ),
   );
-  assert.equal(text, '전국 · ~11.15 · 221건 · 시·도별');
+  assert.equal(text, '전국 · 10.17\u201311.15 · 221건 · 시·도별');
   const dropped = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(
       insertWindow30MetaPeriodSegment(
@@ -93,7 +93,7 @@ test('default meta uses ~end; 한 달 이내 chip uses the until label in the sa
       '전국',
     ),
   );
-  assert.equal(dropped, '~11.15 · 221건 · 시·도별');
+  assert.equal(dropped, '10.17\u201311.15 · 221건 · 시·도별');
 });
 
 test('meta drops a region prefix only when it repeats the heading', () => {
@@ -121,11 +121,11 @@ test('meta drops a region prefix only when it repeats the heading', () => {
   });
   const gangneungMeta = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(
-      insertWindow30MetaPeriodSegment(gangneung, '~11.15'),
+      insertWindow30MetaPeriodSegment(gangneung, '10.17\u201311.15'),
       '강원도 강릉',
     ),
   );
-  assert.equal(gangneungMeta, '~11.15 · 4건');
+  assert.equal(gangneungMeta, '10.17\u201311.15 · 4건');
 
   const kept = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(

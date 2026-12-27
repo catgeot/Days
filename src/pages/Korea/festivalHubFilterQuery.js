@@ -1,4 +1,5 @@
 import koreaAreaCodes from '../Home/data/koreaAreaCodes.json' with { type: 'json' };
+import { isYmd } from './festivalDateFilter.js';
 import { FESTIVAL_TASTE_THEMES } from './festivalTasteTags.js';
 import { FESTIVAL_HUB_FULL_PERIOD_TAB } from './festivalHubClearPeriod.js';
 import { DEFAULT_AREA_CODE } from './koreaFestivalDefaults.js';
@@ -6,6 +7,8 @@ import { DEFAULT_AREA_CODE } from './koreaFestivalDefaults.js';
 export const FESTIVAL_TIME_QUERY = 'time';
 export const FESTIVAL_REGION_QUERY = 'region';
 export const FESTIVAL_TASTE_QUERY = 'taste';
+export const FESTIVAL_DATE_START_QUERY = 'start';
+export const FESTIVAL_DATE_END_QUERY = 'end';
 
 const BASE_TIME_IDS = new Set([
   'now',
@@ -86,7 +89,18 @@ export function readFestivalHubFilterQuery(searchParams, defaults) {
     tasteId = isFestivalHubTasteParam(tasteRaw) ? tasteRaw : 'all';
   }
 
-  return { timeTab, areaCode, tasteId, regionExplicit };
+  let customRange = null;
+  if (timeTab === 'date') {
+    const start = String(searchParams.get(FESTIVAL_DATE_START_QUERY) || '').trim();
+    const end = String(searchParams.get(FESTIVAL_DATE_END_QUERY) || '').trim();
+    if (isYmd(start) && isYmd(end) && end >= start) {
+      customRange = { start, end };
+    } else {
+      timeTab = defaultTime;
+    }
+  }
+
+  return { timeTab, areaCode, tasteId, regionExplicit, customRange };
 }
 
 /**
@@ -101,14 +115,37 @@ export function readFestivalHubFilterQuery(searchParams, defaults) {
  *   taste?: string,
  *   touchRegion?: boolean,
  *   clearFestival?: boolean,
+ *   dateStart?: string,
+ *   dateEnd?: string,
  * }} patch
  */
 export function writeFestivalHubFilterQuery(searchParams, patch) {
   const next = new URLSearchParams(searchParams);
   if (patch.clearFestival) next.delete('festival');
+  const effectiveTime = patch.time !== undefined
+    ? patch.time
+    : next.get(FESTIVAL_TIME_QUERY) || patch.defaultTime;
   if (patch.time !== undefined) {
     if (!patch.time || patch.time === patch.defaultTime) next.delete(FESTIVAL_TIME_QUERY);
     else next.set(FESTIVAL_TIME_QUERY, patch.time);
+  }
+  if (
+    patch.dateStart !== undefined
+    || patch.dateEnd !== undefined
+    || (patch.time !== undefined && patch.time !== 'date')
+  ) {
+    const timeForDates = patch.time !== undefined ? patch.time : effectiveTime;
+    if (
+      timeForDates === 'date'
+      && isYmd(String(patch.dateStart || ''))
+      && isYmd(String(patch.dateEnd || ''))
+    ) {
+      next.set(FESTIVAL_DATE_START_QUERY, String(patch.dateStart));
+      next.set(FESTIVAL_DATE_END_QUERY, String(patch.dateEnd));
+    } else {
+      next.delete(FESTIVAL_DATE_START_QUERY);
+      next.delete(FESTIVAL_DATE_END_QUERY);
+    }
   }
   if (patch.taste !== undefined) {
     if (!patch.taste || patch.taste === 'all') next.delete(FESTIVAL_TASTE_QUERY);

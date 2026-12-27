@@ -348,7 +348,7 @@ function hiddenPromo() {
 /**
  * Featured strip: default festival home (not search), all region·period·theme chips, until × dismiss.
  * @param {{ status: string, cards: Array<{ entry: object, item: object | null }> }} row
- * @param {{ searchActive?: boolean, dismissed?: boolean }} ctx
+ * @param {{ searchActive?: boolean, dismissed?: boolean, areaCode?: string, cityName?: string }} ctx
  */
 export function resolveSocialPromoPresentation(row, ctx = {}) {
   const searchActive = Boolean(ctx.searchActive);
@@ -358,10 +358,28 @@ export function resolveSocialPromoPresentation(row, ctx = {}) {
   }
   if (!row || row.status === 'empty') return hiddenPromo();
   if (row.status === 'loading') {
-    return { show: true, cards: row.cards, loading: true, nearLine: null };
+    let cards = row.cards || [];
+    if (!isNationwideRegionFilter(ctx.areaCode, ctx.cityName)) {
+      cards = filterSocialPromoCardsByRegion(cards, {
+        areaCode: ctx.areaCode,
+        cityName: ctx.cityName,
+      });
+    }
+    return {
+      show: cards.length > 0,
+      cards,
+      loading: true,
+      nearLine: null,
+    };
   }
   if (row.status === 'ready') {
-    const cards = row.cards || [];
+    let cards = row.cards || [];
+    if (!isNationwideRegionFilter(ctx.areaCode, ctx.cityName)) {
+      cards = filterSocialPromoCardsByRegion(cards, {
+        areaCode: ctx.areaCode,
+        cityName: ctx.cityName,
+      });
+    }
     return { show: cards.length > 0, cards, loading: false, nearLine: null };
   }
   return hiddenPromo();

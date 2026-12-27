@@ -1373,7 +1373,7 @@ export default function KoreaFestivalHub() {
   const initialHubFilters = initialHubFiltersRef.current;
   const [timeTab, setTimeTab] = useState(initialHubFilters.timeTab);
   const [customRange, setCustomRange] = useState(
-    /** @type {{ start: string, end: string } | null} */ (null),
+    /** @type {{ start: string, end: string } | null} */ (initialHubFilters.customRange),
   );
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
   const [tasteId, setTasteId] = useState(initialHubFilters.tasteId);
@@ -2267,8 +2267,10 @@ export default function KoreaFestivalHub() {
       resolveSocialPromoPresentation(socialPromoRow, {
         searchActive,
         dismissed: socialPromoDismissed,
+        areaCode,
+        cityName,
       }),
-    [socialPromoRow, searchActive, socialPromoDismissed],
+    [socialPromoRow, searchActive, socialPromoDismissed, areaCode, cityName],
   );
 
   const showSocialPromoRow = socialPromoPresentation.show;
@@ -3040,6 +3042,8 @@ export default function KoreaFestivalHub() {
     clearNear();
     writeHubFilters({
       time: nextTime,
+      dateStart: '',
+      dateEnd: '',
       taste: 'all',
       region: DEFAULT_AREA_CODE,
       touchRegion: true,
@@ -3060,7 +3064,12 @@ export default function KoreaFestivalHub() {
     setTimeTab(id);
     setChipPanel('time');
     clearSearchFilter();
-    writeHubFilters({ time: id, clearFestival: true });
+    writeHubFilters({
+      time: id,
+      dateStart: '',
+      dateEnd: '',
+      clearFestival: true,
+    });
   };
 
   const applyCustomRange = (range) => {
@@ -3069,7 +3078,12 @@ export default function KoreaFestivalHub() {
     setChipPanel('time');
     setDateSheetOpen(false);
     clearSearchFilter();
-    writeHubFilters({ time: 'date', clearFestival: true });
+    writeHubFilters({
+      time: 'date',
+      dateStart: range.start,
+      dateEnd: range.end,
+      clearFestival: true,
+    });
   };
 
   const clearPeriod = () => {
@@ -3078,7 +3092,7 @@ export default function KoreaFestivalHub() {
     setCustomRange(null);
     setDateSheetOpen(false);
     setChipPanel('time');
-    writeHubFilters({ time: nextTime });
+    writeHubFilters({ time: nextTime, dateStart: '', dateEnd: '' });
   };
 
   const selectTaste = (id) => {
