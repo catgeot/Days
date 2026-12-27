@@ -98,7 +98,7 @@ test('the reason box follows only the monthly card query', () => {
     monthKey: readPlaceMonthlyPickKey('?monthly=2026-12'),
   });
   assert.equal(fromCard.monthKey, '2026-12');
-  assert.equal(placeMonthlyReasonCopy(fromCard, 'en').reason, 'White Illum·Dec');
+  assert.equal(placeMonthlyReasonCopy(fromCard, 'en').reason, 'Winter lights ~Mar');
   assert.equal(
     resolvePlaceMonthlyPick({
       slug: 'sapporo',

@@ -142,7 +142,7 @@ export const MONTHLY_PICKS = {
     {
       slug: 'sapporo',
       reason: '화이트 일루 11/19~',
-      reason_en: 'White Illum·Dec',
+      reason_en: 'Winter lights ~Mar',
       best: '오도리 회장은 끝났고, 역앞통·남1조통·삿포로역 남쪽 광장·아카렌가 테라스 일루가 이어져요. 역앞통은 2027년 2월 11일까지, 나머지 세 곳은 2027년 3월 14일까지예요.',
       best_en: 'The Odori site has ended; lights continue on Ekimae-dori, Minami 1-jo-dori, Sapporo Station south plaza, and Akarenga Terrace. Ekimae-dori until 11 February 2027; the other three until 14 March 2027.',
       sources: [
