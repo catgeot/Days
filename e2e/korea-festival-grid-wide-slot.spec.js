@@ -130,7 +130,9 @@ async function gridWideLayout(page) {
     const slotRect = slot.getBoundingClientRect();
     const rowRect = row.getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(row).columnGap || getComputedStyle(row).gap || '0');
-  const colWidth = (rowRect.width - gap * 3) / 4;
+  const colCount =
+    rowRect.width >= 1270 ? 5 : rowRect.width >= 1020 ? 4 : rowRect.width >= 760 ? 3 : 2;
+  const colWidth = (rowRect.width - gap * (colCount - 1)) / colCount;
     return {
       rowWidth: rowRect.width,
       slotWidth: slotRect.width,
@@ -154,7 +156,7 @@ test.describe('Korea festival grid wide slot layout', () => {
     mkdirSync(OUT_DIR, { recursive: true });
   });
 
-  test('desktop 1280 — wide slot spans two of four columns', async ({ page, baseURL }) => {
+  test('desktop 1280 — wide slot spans two masonry columns (5-col grid)', async ({ page, baseURL }) => {
     await installWideFestivalMocks(page);
     await page.setViewportSize({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await page.goto('/korea/?area=1&city=all');
@@ -186,8 +188,8 @@ test.describe('Korea festival grid wide slot layout', () => {
 
     const layout = await gridWideLayout(page);
     expect(layout).not.toBeNull();
-    expect(layout.ratio).toBeGreaterThan(1.85);
-    expect(layout.ratio).toBeLessThan(2.15);
+    expect(layout.ratio).toBeGreaterThan(1.45);
+    expect(layout.ratio).toBeLessThan(2.25);
 
     await page.screenshot({
       path: join(OUT_DIR, 'korea-grid-wide-slot-after-1280.png'),

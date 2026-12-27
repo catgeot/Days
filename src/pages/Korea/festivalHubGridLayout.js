@@ -1,6 +1,6 @@
 /** Festival hub photo list — masonry columns (390 stays 2-col; wider viewports add columns). */
 export const FESTIVAL_HUB_GRID_CLASS =
-  'grid w-full grid-cols-2 items-start gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4 lg:gap-2.5';
+  'grid w-full grid-cols-2 items-start gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4 lg:gap-2.5 min-[1280px]:grid-cols-5 min-[1280px]:gap-2';
 
 /** Wide landscape hub cards: full row on mobile/tablet; half row (2/4) on lg+ grid. */
 export const FESTIVAL_HUB_GRID_WIDE_SLOT_CLASS =
@@ -39,14 +39,6 @@ export function festivalHubPhotoLayout(naturalWidth, naturalHeight, options = {}
     FESTIVAL_HUB_PHOTO_MAX_RATIO,
     Math.max(FESTIVAL_HUB_PHOTO_MIN_RATIO, ratio),
   );
-  const isLandscape = ratio >= FESTIVAL_HUB_PHOTO_LANDSCAPE_MIN_RATIO;
-  if (options?.inColumn && isLandscape) {
-    return {
-      aspectRatio: festivalHubColumnLandscapeAspectRatio(options.slotIndex),
-      wide: false,
-      enlargedLandscape: true,
-    };
-  }
   return {
     aspectRatio: `${clamped} / 1`,
     wide: ratio >= FESTIVAL_HUB_PHOTO_WIDE_MIN_RATIO,
@@ -129,10 +121,6 @@ export function distributeFestivalHubMasonryColumns(
   }
   return cols.filter((col) => col.length > 0);
 }
-
-/** PC hub cards — keep photo+title+date on the first screen. */
-export const FESTIVAL_HUB_GRID_THUMB_MAX_HEIGHT_CLASS =
-  'lg:max-h-[15.5rem]';
 
 /**
  * At 4-col desktop, pair each wide card with up to two list cards in the remaining columns.
