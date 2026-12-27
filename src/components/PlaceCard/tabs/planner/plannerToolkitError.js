@@ -1,4 +1,4 @@
-const SAFETY_HREF = 'https://www.0404.go.kr/dev/country_search.moa';
+const SAFETY_HREF = 'https://www.0404.go.kr/';
 
 function toolkitErrorMessage(error, data) {
   const fromData = data?.error;

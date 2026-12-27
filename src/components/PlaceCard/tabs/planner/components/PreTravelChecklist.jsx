@@ -10,6 +10,7 @@ import {
 import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirportMatch.js';
 import { plannerCaption, plannerMicroLabel } from '../readableText';
 import { scrollPlannerFlightSearchForm } from '../../../../../utils/placePlannerFocus.js';
+import { resolveSafeOfficialPreTravelHref } from '../officialPreTravelUrl.js';
 
 const PreTravelChecklist = ({
     items,
@@ -39,7 +40,9 @@ const PreTravelChecklist = ({
             <div className="flex-1">
                 {items && items.length > 0 && (
                     <div className="space-y-3">
-                        {items.map((item, idx) => (
+                        {items.map((item, idx) => {
+                            const safeHref = resolveSafeOfficialPreTravelHref(item.url);
+                            return (
                             <div key={idx} className="flex items-center justify-between bg-white/60 p-3 rounded-xl border border-amber-100">
                                 <div className="flex items-center gap-3">
                                     <CheckCircle2 size={18} className="text-amber-500 shrink-0" />
@@ -48,14 +51,15 @@ const PreTravelChecklist = ({
                                         {item.cost && <p className={`${plannerCaption} font-medium`}>{item.cost}</p>}
                                     </div>
                                 </div>
-                                {item.url && (
-                                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="shrink-0 flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                {safeHref ? (
+                                    <a href={safeHref} target="_blank" rel="noopener noreferrer" className="shrink-0 flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
                                         <span>{t('place.planner.preTravel.goLink')}</span>
                                         <ExternalLink size={12} />
                                     </a>
-                                )}
+                                ) : null}
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>

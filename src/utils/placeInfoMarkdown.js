@@ -1,6 +1,9 @@
 import { getMrtAccommodationSearchUrl } from './affiliate.js';
 import { isMrtDomesticLocation } from './mrtStayQuery.js';
 
+const BOLD_PLACEHOLDER_PREFIX = '\uE000B';
+const BOLD_PLACEHOLDER_SUFFIX = '\uE000';
+
 const BLOCKED_SCHEME = /^(?:javascript|data|vbscript|file|blob):/i;
 const HEADING_RE = /^(#{1,3})\s+(\S.*)$/;
 const BOLD_HEADING_RE = /^\*\*([^*].*?)\*\*$/;
@@ -14,6 +17,26 @@ const INLINE_RE =
  * @param {unknown} raw
  * @returns {{ kind: 'external', href: string } | { kind: 'blocked' }}
  */
+/**
+ * 단일 `*기울임*` 마크다운 구분자만 제거. `**굵게**`는 유지.
+ * @param {unknown} text
+ */
+export function stripSingleAsteriskEmphasis(text) {
+  const source = String(text ?? '');
+  /** @type {string[]} */
+  const boldSegments = [];
+  const protectedText = source.replace(/\*\*([^*\n]+)\*\*/g, (match) => {
+    const id = boldSegments.length;
+    boldSegments.push(match);
+    return `${BOLD_PLACEHOLDER_PREFIX}${id}${BOLD_PLACEHOLDER_SUFFIX}`;
+  });
+  const stripped = protectedText.replace(/\*([^*\n]+)\*/g, '$1');
+  return stripped.replace(
+    new RegExp(`${BOLD_PLACEHOLDER_PREFIX}(\\d+)${BOLD_PLACEHOLDER_SUFFIX}`, 'g'),
+    (_, index) => boldSegments[Number(index)] ?? '',
+  );
+}
+
 export function classifyHref(raw) {
   const value = String(raw ?? '').trim();
   if (!value || BLOCKED_SCHEME.test(value) || value.startsWith('//') || /\s/.test(value)) {
@@ -154,7 +177,7 @@ export function placeInfoNeedsStructure(text) {
  * @param {{ extractStayMarkers?: boolean }} [options]
  */
 export function parsePlaceInfoDocument(markdown, options = {}) {
-  const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
+  const lines = stripSingleAsteriskEmphasis(markdown).replace(/\r\n/g, '\n').split('\n');
   /** @type {Array<Record<string, unknown>>} */
   const blocks = [];
   /** @type {string[]} */
