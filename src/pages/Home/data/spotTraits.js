@@ -142,7 +142,7 @@ export const MONTHLY_PICKS = {
     {
       slug: 'sapporo',
       reason: '화이트 일루 11/19~',
-      reason_en: 'White Illumination·Dec',
+      reason_en: 'White Illum·Dec',
       best: '오도리 회장은 끝났고, 역앞통·남1조통·삿포로역 남쪽 광장·아카렌가 테라스 일루가 이어져요. 역앞통은 2027년 2월 11일까지, 나머지 세 곳은 2027년 3월 14일까지예요.',
       best_en: 'The Odori site has ended; lights continue on Ekimae-dori, Minami 1-jo-dori, Sapporo Station south plaza, and Akarenga Terrace. Ekimae-dori until 11 February 2027; the other three until 14 March 2027.',
       sources: [
@@ -168,7 +168,7 @@ export const MONTHLY_PICKS = {
     {
       slug: 'vienna',
       reason: 'Eistraum 1/6까지',
-      reason_en: 'Eistraum until Jan 6',
+      reason_en: 'Eistraum·Jan 6',
       best: '시청 광장 마켓은 12월 26일에 끝났어요. 시청 공원 Eistraum am Christkindlmarkt 아이스링크는 2027년 1월 6일까지 매일 10시부터 22시까지예요. 12월 31일은 휴무예요.',
       best_en: 'The Rathausplatz market ended on 26 December. The Eistraum am Christkindlmarkt rink in Rathauspark runs until 6 January 2027, daily 10:00–22:00, closed on 31 December.',
       sources: [
