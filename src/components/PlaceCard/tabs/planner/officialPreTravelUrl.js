@@ -26,12 +26,18 @@ export function isOfficialGovernmentHostname(hostname) {
   if (host === 'travel-europe.europa.eu' || host.endsWith('.europa.eu')) return true;
 
   const parts = host.split('.');
-  for (let i = 0; i < parts.length; i += 1) {
-    const label = parts[i];
-    if (label === 'gov' || label === 'govt' || label === 'gouv' || label === 'gob' || label === 'gv') {
-      return true;
-    }
-    if (label === 'go' && i < parts.length - 1) return true;
+  if (parts.length === 0) return false;
+
+  const officialSecondLevel = new Set(['gov', 'go', 'govt', 'gouv', 'gob', 'gv']);
+  const tld = parts[parts.length - 1];
+  if (tld === 'gov') return true;
+
+  if (
+    parts.length >= 3
+    && /^[a-z]{2}$/.test(tld)
+    && officialSecondLevel.has(parts[parts.length - 2])
+  ) {
+    return true;
   }
   return false;
 }

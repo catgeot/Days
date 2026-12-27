@@ -39,6 +39,9 @@ test('resolveSafeOfficialPreTravelHref — http·javascript·비공식 도메인
   assert.equal(resolveSafeOfficialPreTravelHref('http://tdac.immigration.go.th/'), null);
   assert.equal(resolveSafeOfficialPreTravelHref('javascript:alert(1)'), null);
   assert.equal(resolveSafeOfficialPreTravelHref('https://www.welcomenepal.com/visa'), null);
+  assert.equal(resolveSafeOfficialPreTravelHref('https://gov.evil.com/'), null);
+  assert.equal(resolveSafeOfficialPreTravelHref('https://go.evil.com/'), null);
+  assert.equal(resolveSafeOfficialPreTravelHref('https://www.go.com/'), null);
   assert.equal(resolveSafeOfficialPreTravelHref('not-a-url'), null);
   assert.equal(resolveSafeOfficialPreTravelHref(''), null);
 });
@@ -54,9 +57,13 @@ test('PreTravelChecklist — 안전 URL 가드 import 사용', () => {
 
 test('isOfficialGovernmentHostname — gov·go·europa 패턴', () => {
   assert.equal(isOfficialGovernmentHostname('esta.cbp.dhs.gov'), true);
+  assert.equal(isOfficialGovernmentHostname('www.gov.uk'), true);
   assert.equal(isOfficialGovernmentHostname('www.canada.ca'), false);
   assert.equal(isOfficialGovernmentHostname('travel-europe.europa.eu'), true);
   assert.equal(isOfficialGovernmentHostname('www.k-eta.go.kr'), true);
+  assert.equal(isOfficialGovernmentHostname('gov.evil.com'), false);
+  assert.equal(isOfficialGovernmentHostname('go.evil.com'), false);
+  assert.equal(isOfficialGovernmentHostname('www.go.com'), false);
 });
 
 test('getOfficialVisaLinkItems — 중국·태국 도시 매칭 및 https 공식 URL', () => {
