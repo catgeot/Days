@@ -7,8 +7,14 @@ import {
   shouldShowOfficialEntryBlock,
 } from './officialEntryInfoModel.js';
 
-const ALARM_BADGE_CLASS =
+const ALARM_BADGE_ALERT_DARK =
   'inline-flex items-center rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-sm font-bold text-amber-50';
+const ALARM_BADGE_ALERT_LIGHT =
+  'inline-flex items-center rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900';
+const ALARM_BADGE_REGIONAL_DARK =
+  'inline-flex items-center rounded-full border border-slate-300/35 bg-white/10 px-2 py-0.5 text-sm font-semibold text-slate-100';
+const ALARM_BADGE_REGIONAL_LIGHT =
+  'inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700';
 
 /**
  * @param {{ location?: object | null, light?: boolean, className?: string }} props
@@ -19,9 +25,16 @@ export default function OfficialEntryInfo({ location, light = false, className =
   const [alarmOpen, setAlarmOpen] = useState(false);
 
   const display = useMemo(
-    () => buildOfficialEntryDisplay(row, { hideAlarm }),
-    [row, hideAlarm],
+    () => buildOfficialEntryDisplay(row, { hideAlarm, locale: i18n.language }),
+    [row, hideAlarm, i18n.language],
   );
+
+  const alarmBadgeClass = (() => {
+    if (display.alarmTone === 'regional') {
+      return light ? ALARM_BADGE_REGIONAL_LIGHT : ALARM_BADGE_REGIONAL_DARK;
+    }
+    return light ? ALARM_BADGE_ALERT_LIGHT : ALARM_BADGE_ALERT_DARK;
+  })();
 
   if (!shouldShowOfficialEntryBlock(i18n.language)) return null;
   if (!ready) return null;
@@ -54,7 +67,7 @@ export default function OfficialEntryInfo({ location, light = false, className =
       {display.alarmLine ? (
         <div className="mt-1.5 space-y-1">
           <p className={`${textBody} flex flex-wrap items-center gap-1.5`} data-official-entry-alarm="">
-            <span className={light ? 'rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900' : ALARM_BADGE_CLASS}>
+            <span className={alarmBadgeClass} data-official-entry-alarm-tone={display.alarmTone || 'alert'}>
               {display.alarmLine}
             </span>
             {showAlarmToggle ? (

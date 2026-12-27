@@ -155,6 +155,7 @@ test('buildOfficialEntryDisplay — 베트남 단일 1단계 remark 전 지역 �
 test('buildOfficialEntryDisplay — 태국 1단계 remark 특별여행주의보 오매칭 없음 (케이스 B)', () => {
   const th = buildOfficialEntryDisplay({
     country_iso2: 'TH',
+    country_nm: '태국',
     visa_listed: true,
     visa_status: 'exempt',
     gnrl_pspt_visa_cn: '90일',
@@ -175,7 +176,8 @@ test('buildOfficialEntryDisplay — 태국 1단계 remark 특별여행주의보 
     lvl1Line,
     '일부 · 1단계(여행유의) · 신변안전 유의 · 통상 여행 가능 · 2.3단계 및 특별여행주의보 발령 지역을 제외한 지역',
   );
-  assert.match(th.alarmLine, /여행경보 3단계\(출국권고\)/);
+  assert.equal(th.alarmLine, '태국 일부 지역 여행경보 (1~3단계)');
+  assert.equal(th.alarmTone, 'regional');
 });
 
 test('buildOfficialEntryDisplay — 특별여행주의보 행 공식 의미 유지 (케이스 C)', () => {
@@ -189,6 +191,7 @@ test('buildOfficialEntryDisplay — 특별여행주의보 행 공식 의미 유�
     synced_at: '2026-12-27T00:00:00.000Z',
   });
   assert.equal(special.alarmLine, '특별여행주의보');
+  assert.equal(special.alarmTone, 'alert');
   assert.equal(
     special.alarmDetail?.[0],
     '일부 · 단기 위험 · 긴급 용무 외 여행 취소·연기 권장 · 단기 발령 지역',
@@ -206,6 +209,7 @@ test('buildOfficialEntryDisplay — 단일 단계 전 지역 중복 단계 라�
     synced_at: '2026-12-27T00:00:00.000Z',
   });
   assert.equal(vn.alarmLine, '여행경보 1단계(여행유의)');
+  assert.equal(vn.alarmTone, 'alert');
   assert.deepEqual(vn.alarmDetail, ['전 지역 · 신변안전 유의 · 통상 여행 가능']);
   assert.ok(!vn.alarmDetail[0].includes('1단계(여행유의)'));
 });
@@ -213,6 +217,7 @@ test('buildOfficialEntryDisplay — 단일 단계 전 지역 중복 단계 라�
 test('buildOfficialEntryDisplay — 다단계 지역별 안내 유지·의미 포함', () => {
   const th = buildOfficialEntryDisplay({
     country_iso2: 'TH',
+    country_nm: '태국',
     visa_listed: true,
     visa_status: 'exempt',
     gnrl_pspt_visa_cn: '90일',
@@ -223,10 +228,76 @@ test('buildOfficialEntryDisplay — 다단계 지역별 안내 유지·의미 �
     ],
     synced_at: '2026-12-27T00:00:00.000Z',
   });
-  assert.match(th.alarmLine, /여행경보 3단계\(출국권고\) · 일부 지역/);
+  assert.equal(th.alarmLine, '태국 일부 지역 여행경보 (1~3단계)');
+  assert.equal(th.alarmTone, 'regional');
   assert.equal(th.alarmDetail?.length, 2);
   assert.match(th.alarmDetail[0], /남부 국경 일부 · 3단계\(출국권고\) · 여행 취소·연기 및 체류자 출국 권고/);
   assert.match(th.alarmDetail[1], /푸켓·팡아주 · 1단계\(여행유의\) · 신변안전 유의 · 통상 여행 가능/);
+});
+
+test('buildOfficialEntryDisplay — 일부 지역 단일 단계·국가명 폴백·영문', () => {
+  const singlePartial = buildOfficialEntryDisplay({
+    country_iso2: 'TH',
+    country_nm: '태국',
+    alarm_listed: true,
+    alarms: [{ lvl: 3, region_ty: '남부 국경 일부', remark: '' }],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.equal(singlePartial.alarmLine, '태국 일부 지역 여행경보 (3단계)');
+  assert.equal(singlePartial.alarmTone, 'regional');
+
+  const fallback = buildOfficialEntryDisplay({
+    country_iso2: 'XX',
+    alarm_listed: true,
+    alarms: [
+      { lvl: 2, region_ty: '북부', remark: '' },
+      { lvl: 2, region_ty: '남부', remark: '' },
+    ],
+    synced_at: '2026-12-27T00:00:00.000Z',
+  });
+  assert.equal(fallback.alarmLine, '일부 지역 여행경보 (2단계)');
+
+  const enMulti = buildOfficialEntryDisplay(
+    {
+      country_iso2: 'TH',
+      country_nm: '태국',
+      country_eng_nm: 'Thailand',
+      alarm_listed: true,
+      alarms: [
+        { lvl: 3, region_ty: 'south', remark: '' },
+        { lvl: 1, region_ty: 'phuket', remark: '' },
+      ],
+      synced_at: '2026-12-27T00:00:00.000Z',
+    },
+    { locale: 'en-US' },
+  );
+  assert.equal(enMulti.alarmLine, 'Thailand regional travel alerts (Levels 1–3)');
+  assert.equal(enMulti.alarmTone, 'regional');
+  assert.match(enMulti.alarmDetail?.[0], /3단계\(출국권고\)/);
+
+  const enSingle = buildOfficialEntryDisplay(
+    {
+      country_iso2: 'TH',
+      country_eng_nm: 'Thailand',
+      alarm_listed: true,
+      alarms: [{ lvl: 2, region_ty: 'border', remark: '' }],
+      synced_at: '2026-12-27T00:00:00.000Z',
+    },
+    { locale: 'en' },
+  );
+  assert.equal(enSingle.alarmLine, 'Thailand regional travel alert (Level 2)');
+
+  const enNationwide = buildOfficialEntryDisplay(
+    {
+      country_iso2: 'VN',
+      alarm_listed: true,
+      alarms: [{ lvl: 1, region_ty: '전체', remark: '' }],
+      synced_at: '2026-12-27T00:00:00.000Z',
+    },
+    { locale: 'en' },
+  );
+  assert.equal(enNationwide.alarmLine, 'Travel advisory Level 1 (Travel notice)');
+  assert.equal(enNationwide.alarmTone, 'alert');
 });
 
 test('formatAlarmDetailLine — 단일 단계·다지역은 단계 라벨 생략', () => {
