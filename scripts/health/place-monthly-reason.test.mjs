@@ -50,15 +50,17 @@ test('November and December picks keep the card reason and add a sourced best-ti
   assert.equal(dubai.sources[0].url, 'https://www.dubaifitnesschallenge.com/en/');
 
   const sapporo = MONTHLY_PICKS['2026-12'].find((e) => e.slug === 'sapporo');
-  assert.match(sapporo.best, /11월 20일부터 12월 25일/);
-  assert.match(sapporo.best, /16:30부터 22:00/);
-  assert.match(sapporo.best, /12월 23일부터 25일만 24:00/);
-  assert.doesNotMatch(sapporo.best, /3월 14|자정/);
-  assert.match(sapporo.best_en, /20 November to 25 December 2026, 16:30–22:00/);
-  assert.doesNotMatch(sapporo.best_en, /March|midnight/);
+  assert.match(sapporo.best, /오도리 회장은 끝났고/);
+  assert.match(sapporo.best, /2월 11일까지/);
+  assert.match(sapporo.best, /3월 14일까지/);
+  assert.doesNotMatch(sapporo.best, /16:30부터 22:00/);
+  assert.match(sapporo.best_en, /Odori site has ended/);
+  assert.match(sapporo.best_en, /11 February 2027/);
+  assert.match(sapporo.best_en, /14 March 2027/);
+  assert.equal(sapporo.checked, '2026-12-27');
   assert.equal(
     sapporo.sources[0].url,
-    'https://www.sapporo.travel/white-illumination/event/illumination/odori/',
+    'https://www.sapporo.travel/white-illumination/',
   );
 });
 
@@ -96,7 +98,7 @@ test('the reason box follows only the monthly card query', () => {
     monthKey: readPlaceMonthlyPickKey('?monthly=2026-12'),
   });
   assert.equal(fromCard.monthKey, '2026-12');
-  assert.equal(placeMonthlyReasonCopy(fromCard, 'en').reason, 'Odori lights Nov–');
+  assert.equal(placeMonthlyReasonCopy(fromCard, 'en').reason, 'White Illumination·Dec');
   assert.equal(
     resolvePlaceMonthlyPick({
       slug: 'sapporo',
