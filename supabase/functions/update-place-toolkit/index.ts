@@ -12,6 +12,7 @@ import { resolveToolkitCreationGate } from "../_shared/toolkitCreationGate.js";
 import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
+import { fetchToolkitCountryEntryInfo } from "../_shared/toolkitCountryEntryInfo.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
 
 const corsHeaders = {
@@ -516,12 +517,27 @@ serve(async (req) => {
     }
 
     const asOf = toolkitPromptToday();
+    let countryEntry = null;
+    try {
+      countryEntry = await fetchToolkitCountryEntryInfo(supabaseAdmin, {
+        slug: slugNorm || slug || null,
+        country: generationCountry,
+        locationName: generationLocationName,
+      });
+    } catch (countryEntryError) {
+      console.warn(
+        '[update-place-toolkit] country_entry_info lookup skipped:',
+        (countryEntryError as Error)?.message ?? countryEntryError,
+      );
+      countryEntry = null;
+    }
     const { systemPrompt, userPrompt } = buildToolkitPrompts(
       toolkitLocale,
       generationLocationName,
       coordHint,
       slugNorm || slug || null,
       asOf,
+      countryEntry,
     );
 
     // Gemini 모델 폴백 (WRITE 3.8-flash → 3.7-flash)
