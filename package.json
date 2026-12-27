@@ -250,6 +250,7 @@
     "restore:place-wiki-archive": "node scripts/restore-place-wiki-from-archive.mjs",
     "verify:place-slug-resolve": "node scripts/verify-place-slug-resolve.mjs",
     "smoke:health": "node scripts/smoke-health.mjs",
+    "test:toolkit-prompt": "node --test scripts/health/toolkit-prompt-asof.test.mjs",
     "test:health": "node --import ./scripts/register-src-esm.mjs --import ./scripts/register-jsx-hook.mjs --test scripts/health/syntax-check.test.mjs scripts/health/*.test.mjs && node scripts/smoke-place-gallery-persist.mjs",
     "test:gemini-answer-sanitize": "node scripts/smoke-mooni-reply-leak.mjs",
     "smoke:gemini-models": "node scripts/smoke-gemini-models.mjs",
