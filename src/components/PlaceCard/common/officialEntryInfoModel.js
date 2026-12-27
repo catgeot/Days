@@ -7,6 +7,13 @@ export const ALARM_LABELS = {
   4: '여행금지',
 };
 
+const ALARM_LABELS_EN = {
+  1: 'Travel notice',
+  2: 'Reconsider travel',
+  3: 'Departure recommended',
+  4: 'Do not travel',
+};
+
 export const ALARM_OFFICIAL_MEANINGS = {
   1: '신변안전 유의 · 통상 여행 가능',
   2: '불필요한 여행 자제 · 신변안전 특별 유의',
@@ -102,6 +109,68 @@ export function formatAlarmDetailLine(alarm, { multiStage = false, omitStageLabe
 /**
  * @param {import('../../../services/countryEntryInfo.js').CountryEntryAlarm[]} alarms
  */
+function hasPartialRegionalAlarms(alarms) {
+  return alarms.some((a) => {
+    const rt = String(a.region_ty || '').trim();
+    return !rt || rt !== '전체';
+  });
+}
+
+/**
+ * @param {import('../../../services/countryEntryInfo.js').CountryEntryAlarm[]} alarms
+ */
+function numericAlarmLevels(alarms) {
+  return alarms
+    .filter((a) => !isSpecialTravelNoticeAlarm(a))
+    .map((a) => Number(a.lvl) || 0)
+    .filter((lvl) => lvl >= 1 && lvl <= 4);
+}
+
+/**
+ * @param {import('../../../services/countryEntryInfo.js').CountryEntryInfoRow} row
+ * @param {import('../../../services/countryEntryInfo.js').CountryEntryAlarm[]} alarms
+ * @param {boolean} en
+ */
+function buildPartialRegionalAlarmLine(row, alarms, en) {
+  const levels = numericAlarmLevels(alarms);
+  const minLvl = levels.length ? Math.min(...levels) : 0;
+  const maxLvl = levels.length ? Math.max(...levels) : 0;
+  const countryKo = String(row.country_nm || '').trim();
+  const countryEn = String(row.country_eng_nm || '').trim();
+  const country = en ? (countryEn || countryKo) : countryKo;
+
+  if (en) {
+    if (!country) {
+      if (minLvl > 0 && maxLvl > 0 && minLvl < maxLvl) {
+        return `Regional travel alerts (Levels ${minLvl}–${maxLvl})`;
+      }
+      if (maxLvl > 0) return `Regional travel alert (Level ${maxLvl})`;
+      return 'Regional travel alert';
+    }
+    if (minLvl > 0 && maxLvl > 0 && minLvl < maxLvl) {
+      return `${country} regional travel alerts (Levels ${minLvl}–${maxLvl})`;
+    }
+    if (maxLvl > 0) return `${country} regional travel alert (Level ${maxLvl})`;
+    return `${country} regional travel alert`;
+  }
+
+  if (!country) {
+    if (minLvl > 0 && maxLvl > 0 && minLvl < maxLvl) {
+      return `일부 지역 여행경보 (${minLvl}~${maxLvl}단계)`;
+    }
+    if (maxLvl > 0) return `일부 지역 여행경보 (${maxLvl}단계)`;
+    return '일부 지역 여행경보';
+  }
+  if (minLvl > 0 && maxLvl > 0 && minLvl < maxLvl) {
+    return `${country} 일부 지역 여행경보 (${minLvl}~${maxLvl}단계)`;
+  }
+  if (maxLvl > 0) return `${country} 일부 지역 여행경보 (${maxLvl}단계)`;
+  return `${country} 일부 지역 여행경보`;
+}
+
+/**
+ * @param {import('../../../services/countryEntryInfo.js').CountryEntryAlarm[]} alarms
+ */
 function buildAlarmDetailLines(alarms) {
   if (!alarms.length) return null;
   const sorted = [...alarms].sort((a, b) => (Number(b.lvl) || 0) - (Number(a.lvl) || 0));
@@ -118,12 +187,21 @@ function buildAlarmDetailLines(alarms) {
 
 /**
  * @param {import('../../../services/countryEntryInfo.js').CountryEntryInfoRow | null | undefined} row
- * @param {{ hideAlarm?: boolean }} [opts]
+ * @param {{ hideAlarm?: boolean, locale?: string }} [opts]
  */
-export function buildOfficialEntryDisplay(row, { hideAlarm = false } = {}) {
+export function buildOfficialEntryDisplay(row, { hideAlarm = false, locale = 'ko' } = {}) {
   if (!row) {
-    return { visaLine: null, alarmLine: null, alarmDetail: null, syncedDate: '', showFooter: false };
+    return {
+      visaLine: null,
+      alarmLine: null,
+      alarmDetail: null,
+      alarmTone: null,
+      syncedDate: '',
+      showFooter: false,
+    };
   }
+
+  const en = String(locale || 'ko').toLowerCase().startsWith('en');
 
   const iso = String(row.country_iso2 || '').toUpperCase();
   let visaLine = null;
@@ -140,6 +218,8 @@ export function buildOfficialEntryDisplay(row, { hideAlarm = false } = {}) {
     }
   }
 
+  /** @type {'alert' | 'regional' | null} */
+  let alarmTone = null;
   let alarmLine = null;
   let alarmDetail = null;
   const alarms = Array.isArray(row.alarms) ? row.alarms : [];
@@ -152,14 +232,21 @@ export function buildOfficialEntryDisplay(row, { hideAlarm = false } = {}) {
     const top = sorted[0];
     const topLvl = Number(top?.lvl) || 0;
     if (isSpecialTravelNoticeAlarm(top)) {
-      alarmLine = '특별여행주의보';
+      alarmLine = en ? 'Special travel notice' : '특별여행주의보';
+      alarmTone = 'alert';
     } else {
-      const label = ALARM_LABELS[/** @type {keyof typeof ALARM_LABELS} */ (topLvl)] || `단계 ${topLvl}`;
-      const partial = sorted.some((a) => {
-        const rt = String(a.region_ty || '').trim();
-        return rt && rt !== '전체';
-      });
-      alarmLine = `여행경보 ${topLvl}단계(${label})${partial ? ' · 일부 지역' : ''}`;
+      const partial = hasPartialRegionalAlarms(sorted);
+      if (partial) {
+        alarmLine = buildPartialRegionalAlarmLine(row, sorted, en);
+        alarmTone = 'regional';
+      } else {
+        const labelKo = ALARM_LABELS[/** @type {keyof typeof ALARM_LABELS} */ (topLvl)] || `단계 ${topLvl}`;
+        const labelEn = ALARM_LABELS_EN[/** @type {keyof typeof ALARM_LABELS_EN} */ (topLvl)] || `Level ${topLvl}`;
+        alarmLine = en
+          ? `Travel advisory Level ${topLvl} (${labelEn})`
+          : `여행경보 ${topLvl}단계(${labelKo})`;
+        alarmTone = 'alert';
+      }
     }
   }
 
@@ -173,6 +260,7 @@ export function buildOfficialEntryDisplay(row, { hideAlarm = false } = {}) {
     visaLine,
     alarmLine,
     alarmDetail,
+    alarmTone,
     syncedDate,
     showFooter,
     mofaUrl: mofaOverseasSafetyUrl(),
