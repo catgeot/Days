@@ -250,10 +250,11 @@ test.describe('LogBook review detail photo @mocked', () => {
       { waitUntil: 'domcontentloaded' },
     );
     await page.getByTestId('logbook-official-review-hub').waitFor({ state: 'visible', timeout: 60_000 });
+    const titleRow = page.getByTestId('logbook-official-review-hub-title-row');
+    await expect(titleRow).toContainText(/GATEO reviewer reviews/i);
     const toggle = page.getByTestId('logbook-official-review-hub-toggle');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const toggleText = await toggle.innerText();
-    expect(toggleText).toMatch(/GATEO reviewer reviews/i);
+    await expect(toggle).toHaveAttribute('aria-label', /GATEO reviewer reviews/i);
     const err = page.locator('text=/missing.*translation|i18n key/i');
     await expect(err).toHaveCount(0);
   });

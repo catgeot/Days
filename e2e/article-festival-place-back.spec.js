@@ -298,6 +298,12 @@ async function clickFestivalClose(page) {
   await page.locator('body > button[aria-label="닫기"]').click();
 }
 
+function koreaHomeFestivalOpenButton(page, festivalId) {
+  return page
+    .locator(`[data-festival-grid-card] button[data-festival-id="${festivalId}"]`)
+    .first();
+}
+
 async function shot(page, testInfo, name) {
   if (!/webkit/i.test(testInfo.project.name)) return;
   if (page.viewportSize()?.width !== 390) return;
@@ -459,7 +465,7 @@ test.describe('article festival and place back', () => {
   test('festival home and a direct deeplink still close onto the festival home', async ({ page }, testInfo) => {
     const errors = attachDiagnostics(page);
     await page.goto('/korea/', { waitUntil: 'domcontentloaded' });
-    const card = page.locator(`[data-festival-id="${FESTIVAL_ID}"]`);
+    const card = koreaHomeFestivalOpenButton(page, FESTIVAL_ID);
     await expect(card).toBeVisible({ timeout: 45_000 });
     await card.click();
     await expect(page).toHaveURL(new RegExp(`festival=${FESTIVAL_ID}`), { timeout: 30_000 });
