@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isGateoExploreMonthlyPickerEnabled } from '../../../../shared/gateoFeatureFlags';
+import { GATEO_SITEMAP_ANCHOR } from '../../lib/homeSitemapMenuArrivals.js';
 import {
   buildVisibleMonthlyPickCards,
   exploreV2MonthlyPickHeadline,
@@ -38,6 +39,7 @@ const ExploreMonthlyPickRow = ({
 
   return (
     <section
+      id={sectionTestId === 'explore-v2-monthly-section' ? GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY : undefined}
       data-testid={sectionTestId}
       data-explore-v2-excluded={excludedLabels.join(',') || undefined}
       className="mb-10 w-full animate-fade-in"

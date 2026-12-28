@@ -79,6 +79,11 @@ import ExploreMonthlyPicksSection from './SearchDiscovery/ExploreMonthlyPicksSec
 import { isExploreV2MonthlyRowVisible } from '../lib/exploreMonthlyPicks';
 import { exploreMobileScrollToTopBottomPx } from '../lib/exploreMonthlyPillMobileLayout';
 import { isGateoExploreMonthlyPickerEnabled } from '../../../shared/gateoFeatureFlags';
+import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from '../lib/homeSitemapMenuArrivals.js';
+import { scheduleGateoSitemapArrival } from '../../../shared/navigation/gateoSitemapMenuScroll.js';
 
 const pickVisibleElementRect = (...refs) => {
   for (const ref of refs) {
@@ -204,6 +209,48 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
   const inputRef = useRef(null);
   const scrollContainerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return undefined;
+    const hash = normalizeGateoSitemapHash(location.hash);
+    const exploreAnchors = new Set([
+    GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH,
+    GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY,
+    GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES,
+  ]);
+    if (!exploreAnchors.has(hash)) return undefined;
+
+    if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY || hash === GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES) {
+      setQuery('');
+      setDisambiguation(null);
+      setIsSearchHistoryOpen(false);
+      setActiveQuickSection(null);
+      setSelectedContinent('all');
+      setSelectedTheme('all');
+      setSelectedSubGroup(null);
+    }
+
+    if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH) {
+      return scheduleGateoSitemapArrival({
+        resolveScrollRoot: () => scrollContainerRef.current,
+        resolveElement: () => {
+          const el = document.getElementById(GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH);
+          return el instanceof HTMLElement ? el : null;
+        },
+        onReady: () => {
+          inputRef.current?.focus({ preventScroll: true });
+        },
+      });
+    }
+
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => scrollContainerRef.current,
+      resolveElement: () => {
+        const el = document.getElementById(hash);
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [isOpen, location.hash]);
 
   /** 모바일 키보드·입력 포커스 해제 — 선택 카드/결과 리스트가 보이도록 */
   const dismissSearchKeyboard = () => {
@@ -1221,6 +1268,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
     const exploreSearchAnchor = (
       <div
+        id={GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH}
         data-search-history-root="true"
         data-search-bar-anchor="true"
         className="relative min-w-0 w-full max-w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
@@ -1523,7 +1571,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             {!isSearching && (
               <div className="-mx-4 px-4 md:mx-0 md:px-0 pb-4 mb-6 md:mb-8 border-b border-white/[0.05] md:border-white/[0.08]">
 
-                <div className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0" data-explore-theme-chips="">
+                <div
+                  id={GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES}
+                  className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0"
+                  data-explore-theme-chips=""
+                >
                   {THEMES.map((theme) => {
                     const Icon = theme.icon;
                     const themeColors = CATEGORY_COLORS[theme.id];

@@ -14,6 +14,7 @@ import { getExploreMonthlyPickerSchedule } from '../../lib/homeWatchCardModel';
 import ExploreMonthlyFloatingMonthPill from './ExploreMonthlyFloatingMonthPill';
 import ExploreMonthlyPicker from './ExploreMonthlyPicker';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
+import { GATEO_SITEMAP_ANCHOR } from '../../lib/homeSitemapMenuArrivals.js';
 
 const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
   const { t, i18n } = useTranslation();
@@ -79,6 +80,7 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
     <>
       <section
         ref={sectionRef}
+        id={GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY}
         data-testid="explore-v2-monthly-section"
         data-explore-v2-excluded={excludedLabels.join(',') || undefined}
         className="mb-10 w-full animate-fade-in"

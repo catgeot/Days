@@ -13,6 +13,7 @@ import {
   HOME_SITEMAP_MENU_GROUPS,
   filterHomeSitemapMenuGroups,
 } from '../../src/pages/Home/lib/homeSitemapMenu.js';
+import { homeSitemapMenuDestinationKey } from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
 import ko from '../../src/i18n/locales/ko.json' with { type: 'json' };
 import en from '../../src/i18n/locales/en.json' with { type: 'json' };
 
@@ -37,6 +38,17 @@ test('runtime sitemap flag follows baked env', () => {
   globalThis.__VITE_ENV__[key] = '1';
   assert.equal(isGateoSitemapMenuEnabled(), true);
   globalThis.__VITE_ENV__[key] = prev ?? '';
+});
+
+test('sitemap menu rows map to unique destination keys', () => {
+  const groups = filterHomeSitemapMenuGroups({ loggedIn: true, socialLinksEnabled: true });
+  const keys = [];
+  for (const group of groups) {
+    for (const item of group.items) {
+      keys.push(homeSitemapMenuDestinationKey(item));
+    }
+  }
+  assert.equal(new Set(keys).size, keys.length, `duplicate keys: ${keys.filter((k, i) => keys.indexOf(k) !== i).join(', ')}`);
 });
 
 test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {

@@ -1,4 +1,4 @@
-import { REVIEW_HUB_HREF } from '../../../logbookOfficialReviews/logbookReviewHubArrival.js';
+import { homeSitemapMenuHrefForItemKey } from './homeSitemapMenuArrivals.js';
 
 /** @typedef {'navigate' | 'mooni' | 'logoPanel'} HomeSitemapMenuAction */
 
@@ -27,9 +27,9 @@ export const HOME_SITEMAP_MENU_GROUPS = [
     groupKey: 'find',
     titleKey: 'find',
     items: [
-      { itemKey: 'explore_search', action: 'navigate', to: '/explore', labelKey: 'exploreSearch' },
-      { itemKey: 'monthly_picks', action: 'navigate', to: '/explore', labelKey: 'monthlyPicks' },
-      { itemKey: 'theme_picks', action: 'navigate', to: '/explore', labelKey: 'themePicks' },
+      { itemKey: 'monthly_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('monthly_picks'), labelKey: 'monthlyPicks' },
+      { itemKey: 'theme_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('theme_picks'), labelKey: 'themePicks' },
+      { itemKey: 'explore_search', action: 'navigate', to: homeSitemapMenuHrefForItemKey('explore_search'), labelKey: 'exploreSearch' },
       { itemKey: 'mooni_ask', action: 'mooni', labelKey: 'mooniAsk' },
     ],
   },
@@ -37,30 +37,29 @@ export const HOME_SITEMAP_MENU_GROUPS = [
     groupKey: 'festival',
     titleKey: 'festival',
     items: [
-      { itemKey: 'korea_festivals', action: 'navigate', to: '/korea', labelKey: 'koreaFestivals' },
-      { itemKey: 'world_events', action: 'navigate', to: '/world-events', labelKey: 'worldEvents' },
-      { itemKey: 'korea_scenic', action: 'navigate', to: '/korea/theme/scenic', labelKey: 'koreaScenic' },
-      { itemKey: 'travel_courses', action: 'navigate', to: '/korea/theme/courses', labelKey: 'travelCourses' },
+      { itemKey: 'korea_festivals', action: 'navigate', to: homeSitemapMenuHrefForItemKey('korea_festivals'), labelKey: 'koreaFestivals' },
+      { itemKey: 'world_events', action: 'navigate', to: homeSitemapMenuHrefForItemKey('world_events'), labelKey: 'worldEvents' },
+      { itemKey: 'korea_scenic', action: 'navigate', to: homeSitemapMenuHrefForItemKey('korea_scenic'), labelKey: 'koreaScenic' },
+      { itemKey: 'travel_courses', action: 'navigate', to: homeSitemapMenuHrefForItemKey('travel_courses'), labelKey: 'travelCourses' },
     ],
   },
   {
     groupKey: 'record',
     titleKey: 'record',
     items: [
-      { itemKey: 'review_hub', action: 'navigate', to: REVIEW_HUB_HREF, labelKey: 'reviewHubLogbook' },
-      { itemKey: 'reviews', action: 'navigate', to: '/blog?type=review', labelKey: 'reviews' },
-      { itemKey: 'travelogues', action: 'navigate', to: '/blog?type=travelogue', labelKey: 'travelogues' },
-      { itemKey: 'how_reviews_made', action: 'navigate', to: '/blog/how-reviews-are-made', labelKey: 'howReviewsMade' },
-      { itemKey: 'ai_curation', action: 'navigate', to: '/blog', labelKey: 'aiCuration' },
-      { itemKey: 'calendar', action: 'navigate', to: '/blog', labelKey: 'calendar' },
-      { itemKey: 'write_entry', action: 'navigate', to: '/blog/write', labelKey: 'writeEntry' },
+      { itemKey: 'review_hub', action: 'navigate', to: homeSitemapMenuHrefForItemKey('review_hub'), labelKey: 'reviewHubLogbook' },
+      { itemKey: 'travelogues', action: 'navigate', to: homeSitemapMenuHrefForItemKey('travelogues'), labelKey: 'travelogues' },
+      { itemKey: 'how_reviews_made', action: 'navigate', to: homeSitemapMenuHrefForItemKey('how_reviews_made'), labelKey: 'howReviewsMade' },
+      { itemKey: 'write_entry', action: 'navigate', to: homeSitemapMenuHrefForItemKey('write_entry'), labelKey: 'writeEntry' },
+      { itemKey: 'ai_curation', action: 'navigate', to: homeSitemapMenuHrefForItemKey('ai_curation'), labelKey: 'aiCuration' },
+      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar' },
     ],
   },
   {
     groupKey: 'reels',
     titleKey: 'reels',
     items: [
-      { itemKey: 'social_places', action: 'navigate', to: '/social', labelKey: 'socialPlaces', requiresSocialFlag: true },
+      { itemKey: 'social_places', action: 'navigate', to: homeSitemapMenuHrefForItemKey('social_places'), labelKey: 'socialPlaces', requiresSocialFlag: true },
     ],
   },
   {
@@ -85,7 +84,7 @@ export const HOME_SITEMAP_MENU_GROUPS = [
         logoFocus: 'profile',
         labelKey: 'editProfile',
       },
-      { itemKey: 'sign_in', action: 'navigate', to: '/auth/login', labelKey: 'signIn', guestOnly: true },
+      { itemKey: 'sign_in', action: 'navigate', to: homeSitemapMenuHrefForItemKey('sign_in'), labelKey: 'signIn', guestOnly: true },
     ],
   },
 ];

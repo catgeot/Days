@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Home, Route } from 'lucide-react';
 import SEO from '../../components/SEO';
@@ -18,6 +18,8 @@ import ThemeModuleBackButton, {
   ThemeNavBackHint,
 } from './ThemeModuleBackButton';
 import CourseDetailModal from './CourseDetailModal';
+import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
+import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
 
 const RETURN_TO = '/korea/theme/courses';
 const AREAS = listKoreaThemeAreas();
@@ -56,6 +58,7 @@ function pickChipIdForArea(chips, areaCode) {
 export default function KoreaThemeCoursesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const areaFromQuery = String(searchParams.get('area') || '').trim();
   const courseFromQuery = String(
@@ -71,6 +74,19 @@ export default function KoreaThemeCoursesPage() {
   const [detailById, setDetailById] = useState({});
   const [detailLoadingId, setDetailLoadingId] = useState(null);
   const courseQueryAppliedRef = useRef('');
+  const mainScrollRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const hash = normalizeGateoSitemapHash(location.hash);
+    if (hash !== 'korea-courses-heading') return undefined;
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => mainScrollRef.current,
+      resolveElement: () => {
+        const el = document.getElementById('korea-courses-heading');
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [location.hash]);
 
   useEffect(() => {
     const path = areaFromQuery
@@ -257,7 +273,7 @@ export default function KoreaThemeCoursesPage() {
         </div>
       </header>
 
-      <main className="min-h-0 flex-1 overflow-y-auto">
+      <main ref={mainScrollRef} className="min-h-0 flex-1 overflow-y-auto">
         <div className="page-scroll-end-pad mx-auto w-full max-w-3xl px-3 pt-6 md:px-5 lg:max-w-6xl lg:px-8 xl:max-w-7xl">
           <section aria-labelledby="korea-courses-heading" className="space-y-4">
             <div className="flex items-center gap-2 text-stone-700">

@@ -195,9 +195,9 @@
     },
     "sitemapMenu": {
       "groups": {
-        "find": "찾기",
+        "find": "탐색",
         "festival": "축제 · 행사 · 명승",
-        "record": "기록",
+        "record": "로그북",
         "reels": "릴스",
         "my": "내 정보"
       },
