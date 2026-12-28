@@ -670,6 +670,7 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
     location,
     checkedAt: planner.checkedAt,
     status: planner.status,
+    locale,
   });
   const card = view.card;
   const filled = card ? verifiedFactSlots(card) : [];
