@@ -31,6 +31,7 @@ import {
 } from '../supabase/functions/_shared/plannerRefreshLog.js';
 import {
   requirePlannerRefreshToken,
+  resolvePlannerRefreshApplyExitCode,
   resolvePlannerRefreshExecutionLimit,
   runPlannerRefreshApplyBatch,
 } from '../supabase/functions/_shared/plannerRefreshApply.js';
@@ -399,6 +400,11 @@ async function main() {
   if (args.report) {
     mkdirSync(dirname(args.report), { recursive: true });
     writeFileSync(args.report, report);
+  }
+
+  const exitCode = resolvePlannerRefreshApplyExitCode({ mode, log });
+  if (exitCode !== 0) {
+    process.exit(exitCode);
   }
 }
 

@@ -14,7 +14,7 @@ import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
 import { fetchToolkitCountryEntryInfo } from "../_shared/toolkitCountryEntryInfo.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
-import { resolvePlannerRefreshBatchAuth } from "../_shared/plannerRefreshAuth.js";
+import { resolvePlannerRefreshHeaderGate } from "../_shared/plannerRefreshAuth.js";
 import {
   isPlannerRefreshApplyEnabled,
   PLANNER_REFRESH_MODEL,
@@ -391,10 +391,13 @@ serve(async (req) => {
 
     // ----- caller auth / overwrite guard / first-creation cost guard (before any Gemini call) -----
     const caller = await resolveCaller(req, supabaseAdmin);
-    const batchAuth = resolvePlannerRefreshBatchAuth(req, {
+    const refreshHeaderGate = resolvePlannerRefreshHeaderGate(req, {
       PLANNER_REFRESH_TOKEN: Deno.env.get('PLANNER_REFRESH_TOKEN') ?? '',
     });
-    const isBatchRefresh = batchAuth.ok;
+    if (refreshHeaderGate.kind === 'rejected') {
+      return jsonResponse({ success: false, error: refreshHeaderGate.error }, refreshHeaderGate.status);
+    }
+    const isBatchRefresh = refreshHeaderGate.kind === 'batch';
     if (isBatchRefresh && !isPlannerRefreshApplyEnabled({
       PLANNER_REFRESH_APPLY: Deno.env.get('PLANNER_REFRESH_APPLY') ?? '',
     })) {

@@ -6,7 +6,10 @@ import {
   isPlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../../supabase/functions/_shared/plannerRefreshFlags.js';
-import { resolvePlannerRefreshBatchAuth } from '../../supabase/functions/_shared/plannerRefreshAuth.js';
+import {
+  resolvePlannerRefreshBatchAuth,
+  resolvePlannerRefreshHeaderGate,
+} from '../../supabase/functions/_shared/plannerRefreshAuth.js';
 import {
   buildPlannerRefreshCorePlaceSet,
   listMonthlyPickSlugs,
@@ -41,6 +44,7 @@ import {
   buildPlannerRefreshEdgeHeaders,
   mapPlannerRefreshEdgeResult,
   requirePlannerRefreshToken,
+  resolvePlannerRefreshApplyExitCode,
   resolvePlannerRefreshExecutionLimit,
   runPlannerRefreshApplyBatch,
 } from '../../supabase/functions/_shared/plannerRefreshApply.js';
@@ -95,9 +99,30 @@ test('batch auth is fail-closed and does not use admin user tokens', () => {
   assert.equal(resolvePlannerRefreshBatchAuth(req, { PLANNER_REFRESH_TOKEN: 'other' }).ok, false);
   assert.equal(resolvePlannerRefreshBatchAuth(req, { PLANNER_REFRESH_TOKEN: 'batch-secret' }).ok, true);
   const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
-  assert.match(edge, /resolvePlannerRefreshBatchAuth/);
+  assert.match(edge, /resolvePlannerRefreshHeaderGate/);
   assert.match(edge, /planner refresh apply disabled/);
   assert.doesNotMatch(edge, /TOOLKIT_ADMIN_USER_IDS.*=.*PLANNER_REFRESH/);
+});
+
+test('planner refresh header gate rejects 401 when token sent but secret missing or mismatch', () => {
+  const withHeader = {
+    headers: { get: (name) => (name === 'x-planner-refresh-token' ? 'sent-token' : '') },
+  };
+  const unset = resolvePlannerRefreshHeaderGate(withHeader, {});
+  assert.equal(unset.kind, 'rejected');
+  assert.equal(unset.status, 401);
+  assert.match(unset.error, /not configured/);
+
+  const mismatch = resolvePlannerRefreshHeaderGate(withHeader, { PLANNER_REFRESH_TOKEN: 'other' });
+  assert.equal(mismatch.kind, 'rejected');
+  assert.equal(mismatch.status, 401);
+  assert.match(mismatch.error, /invalid/);
+
+  const absent = resolvePlannerRefreshHeaderGate({ headers: { get: () => '' } }, {});
+  assert.equal(absent.kind, 'absent');
+
+  const batch = resolvePlannerRefreshHeaderGate(withHeader, { PLANNER_REFRESH_TOKEN: 'sent-token' });
+  assert.equal(batch.kind, 'batch');
 });
 
 test('core set includes monthly picks and top viewed', () => {
@@ -529,6 +554,19 @@ test('mapPlannerRefreshEdgeResult covers success, keptExisting validation fail, 
   assert.equal(net.validation, 'fail');
   assert.equal(net.error, 'fetch failed');
   assert.equal(net.keptExisting, true);
+
+  const cached = mapPlannerRefreshEdgeResult({
+    placeId: 'tokyo',
+    reason: 'core_overdue',
+    previousLength: 200,
+    hadExisting: true,
+    response: { ok: true, status: 200 },
+    data: { success: true, cached: true, essentialGuide: completeGuide('cached') },
+  });
+  assert.equal(cached.validation, 'fail');
+  assert.equal(cached.updated, false);
+  assert.equal(cached.keptExisting, true);
+  assert.equal(cached.error, 'cached_response_not_refreshed');
 });
 
 test('runPlannerRefreshApplyBatch invokes sequentially and respects MAX_DAILY_LIMIT selection cap', async () => {
@@ -612,4 +650,52 @@ test('persistPlannerRefreshRun stores apply payload for cooldown reads', async (
   assert.equal(inserts.length, 1);
   assert.equal(inserts[0].mode, 'apply');
   assert.equal(inserts[0].results[0].nextLength, 120);
+});
+
+test('apply exit code is 1 only after failed refresh summary and script exits post-report', async () => {
+  const failedLog = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T00:05:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [{ placeId: 'paris', validation: 'fail', archived: false, updated: false, keptExisting: true }],
+    applyEnabled: true,
+  });
+  assert.equal(failedLog.summary.failed, 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: failedLog }), 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'dry_run', log: failedLog }), 0);
+  const okLog = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T00:05:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [{ placeId: 'paris', validation: 'pass', archived: true, updated: true, keptExisting: false }],
+    applyEnabled: true,
+  });
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: okLog }), 0);
+
+  const script = readFileSync(
+    new URL('../../scripts/planner-periodic-refresh.mjs', import.meta.url),
+    'utf8',
+  );
+  const reportIdx = script.indexOf('writeFileSync(args.report, report)');
+  const exitIdx = script.indexOf('process.exit(exitCode)');
+  assert.ok(reportIdx > 0 && exitIdx > reportIdx, 'apply should exit only after report is written');
+  assert.match(script, /resolvePlannerRefreshApplyExitCode/);
+
+  const inserts = [];
+  const supabase = {
+    from(table) {
+      assert.equal(table, 'place_toolkit_refresh_runs');
+      return {
+        insert(row) {
+          inserts.push(row);
+          return Promise.resolve({ error: null });
+        },
+      };
+    },
+  };
+  await persistPlannerRefreshRun(supabase, failedLog);
+  assert.equal(inserts.length, 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: failedLog }), 1);
 });

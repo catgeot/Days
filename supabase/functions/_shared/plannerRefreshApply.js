@@ -79,6 +79,15 @@ export function mapPlannerRefreshEdgeResult({
     return { ...base, error: String(fetchError) };
   }
   if (data?.success) {
+    if (data.cached === true) {
+      return {
+        ...base,
+        validation: 'fail',
+        updated: false,
+        keptExisting: true,
+        error: 'cached_response_not_refreshed',
+      };
+    }
     const nextLength = data.essentialGuide
       ? plannerGuideTextLength(data.essentialGuide)
       : previousLength;
@@ -86,7 +95,7 @@ export function mapPlannerRefreshEdgeResult({
       ...base,
       validation: 'pass',
       archived: Boolean(hadExisting),
-      updated: !data.cached,
+      updated: true,
       keptExisting: false,
       nextLength,
       error: null,
@@ -179,4 +188,11 @@ export async function runPlannerRefreshApplyBatch({
     );
   }
   return results;
+}
+
+/** apply 모드에서 persist·리포트 후 종료 코드 (failed>0 → 1). */
+export function resolvePlannerRefreshApplyExitCode({ mode, log }) {
+  if (mode !== 'apply') return 0;
+  const failed = Number(log?.summary?.failed ?? 0);
+  return failed > 0 ? 1 : 0;
 }
