@@ -57,6 +57,7 @@
 | 2026-12-09 | FB | https://www.facebook.com/reel/1677403127163165 | reel-19 | place:tour-126200 | 안동 도산서원 | 경북 안동 | live |
 | 2026-12-18 | IG | https://www.instagram.com/gateo_travel/reel/DhExmHtTR0b/ | reel-20 | place:gongsanseong | 공주 공산성 | 충남 | live |
 | 2026-12-18 | FB | https://www.facebook.com/reel/1861645039297275 | reel-20 | place:gongsanseong | 공주 공산성 | 충남 | live |
+| 2026-12-28 12:25 | IG | https://www.instagram.com/p/DheiBfhB4d4/ | fest-507599 | festival:507599 | 얼음나라화천 산천어축제 | 강원 화천 | live |
 
 ## 표 밖 메모 (삭제·댓글 기록)
 

@@ -56,11 +56,11 @@ test.describe('Social reels player order (mock / preview)', () => {
     await page.goto('/social?social_links=1&lang=ko', {
       waitUntil: 'domcontentloaded',
     });
-    await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'reel-20', {
+    await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'fest-507599', {
       timeout: 60_000,
     });
-    await expect(page.locator('[data-testid="social-hero"] h2')).toHaveText('공주 공산성');
-    await waitForCardThumbnails(page, ['reel-20', 'fest-507599', 'reel-19', 'reel-18', 'reel-17', 'reel-16']);
+    await expect(page.locator('[data-testid="social-hero"] h2')).toHaveText('얼음나라화천 산천어축제');
+    await waitForCardThumbnails(page, ['fest-507599', 'reel-20', 'reel-19', 'reel-18', 'reel-17', 'reel-16']);
     await clip(page, screenshotPath(slug, 'cards-after'), width);
 
     await page.locator('[data-testid="social-reels-open"]').click();
@@ -72,15 +72,13 @@ test.describe('Social reels player order (mock / preview)', () => {
     await page.locator('[data-testid="social-reel-close"]').click();
     await expect(player).toBeHidden();
 
-    await page
-      .locator('[data-testid="social-hero"] [data-testid="social-card-place-cta"]')
-      .click();
-    await expect(page).toHaveURL(/\/place\/gongsanseong/, { timeout: 30_000 });
+    await page.locator('[data-testid="social-hero"]').click();
+    await expect(page).toHaveURL(/\/korea\?festival=507599/, { timeout: 30_000 });
     await expect(player).toBeHidden();
     await clip(page, screenshotPath(slug, 'hero-place-cta-after'), width);
 
     await page.goto('/social?social_links=1&lang=ko', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'reel-20');
+    await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'fest-507599');
     await page.locator('[data-testid="social-reels-open"]').click();
     await expect(player).toBeVisible();
     await expect(player).toHaveAttribute('data-campaign', 'reel-20');
@@ -88,7 +86,7 @@ test.describe('Social reels player order (mock / preview)', () => {
     await page.locator('[data-testid="social-reel-close"]').click();
     await expect(player).toBeHidden();
 
-    const festCard = page.locator('[data-testid="social-card"][data-campaign="fest-507599"]').first();
+    const festCard = page.locator('[data-campaign="fest-507599"]').first();
     await festCard.scrollIntoViewIfNeeded();
     await festCard.click();
     await expect(page).toHaveURL(/\/korea\?festival=507599/, { timeout: 30_000 });
