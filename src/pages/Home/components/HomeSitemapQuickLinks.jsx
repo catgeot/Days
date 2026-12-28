@@ -212,7 +212,7 @@ export default function HomeSitemapQuickLinks({
   return (
     <div
       data-testid="home-sitemap-menu"
-      className="flex w-full max-w-[17.5rem] flex-col gap-1.5"
+      className="relative isolate z-[1] flex w-full max-w-[17.5rem] flex-col gap-1.5 rounded-2xl border border-white/10 bg-[#0b0f19]/95 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-md"
       onWheel={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
     >
@@ -229,11 +229,11 @@ export default function HomeSitemapQuickLinks({
       </div>
       <div
         data-testid="home-sitemap-menu-scroll"
-        className="flex max-h-[min(70dvh,calc(100dvh-12rem))] flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5 [-webkit-overflow-scrolling:touch]"
+        className="flex max-h-[min(70dvh,calc(100dvh-12rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl border border-white/5 bg-[#0b0f19]/92 p-1 pr-0.5 backdrop-blur-md [-webkit-overflow-scrolling:touch]"
       >
         {groups.map((group) => (
           <div key={group.groupKey} className="flex flex-col gap-1">
-            <p className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-white/45 break-keep">
+            <p className="rounded-md bg-[#0b0f19]/95 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/45 break-keep">
               {t(`home.sitemapMenu.groups.${group.titleKey}`)}
             </p>
             <div className="flex flex-col gap-1.5">
