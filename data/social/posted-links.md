@@ -4,6 +4,7 @@
 
 | 게시일 | 채널 | 게시 URL | 홍보번호 | 대상 | 표시 이름 | 지역 | 상태 |
 |---|---|---|---|---|---|---|---|
+| 2026-12-28 13:23 | FB | https://www.facebook.com/61594317396907/posts/122139247875477246/ | fest-507599 | festival:507599 | ❄️ 얼음나라화천 산천어축제 · 강원 | 강원 화천 | live |
 | 2026-10-29 | IG | https://www.instagram.com/reel/DfEAqMSiUzj/ | reel-01 | place:tour-127863 | 제주 추자도 |  | live |
 | 2026-10-30 | X | https://x.com/gateo_travel/status/2115995142603846063 | reel-01 | place:tour-127863 | 제주 추자도 |  | live |
 | 2026-10-30 | IG | https://www.instagram.com/reel/DfGleDtjb7O/ | reel-02 | place:muchangpo-beach | 무창포 해수욕장 바닷길 |  | live |
