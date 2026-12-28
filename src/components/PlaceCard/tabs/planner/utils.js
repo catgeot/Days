@@ -335,6 +335,9 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
             const uniqueLinks = getOfficialVisaLinkItems({
                 searchTarget,
                 advice: data?.advice || '',
+                slug: location?.slug,
+                country: location?.country,
+                countryEn: location?.countryEn ?? location?.country_en,
             });
 
             if (uniqueLinks.length > 0) {

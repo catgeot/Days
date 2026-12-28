@@ -7,8 +7,10 @@ import test from 'node:test';
 import {
   getOfficialVisaLinkItems,
   isOfficialGovernmentHostname,
+  resolveOfficialVisaDestinationIso2,
   resolveSafeOfficialPreTravelHref,
 } from '../../src/components/PlaceCard/tabs/planner/officialPreTravelUrl.js';
+import { OFFICIAL_VISA_LINKS } from '../../src/components/PlaceCard/tabs/planner/constants.js';
 import { getMultiLinks } from '../../src/components/PlaceCard/tabs/planner/utils.js';
 import { stripSingleAsteriskEmphasis } from '../../src/utils/placeInfoMarkdown.js';
 import { mapEssentialGuideToLocalInfoCard } from '../../src/data/placeVerifiedFacts/plannerLocalInfo.js';
@@ -69,14 +71,23 @@ test('isOfficialGovernmentHostname — gov·go·europa 패턴', () => {
   assert.equal(isOfficialGovernmentHostname('www.go.com'), false);
 });
 
+test('OFFICIAL_VISA_LINKS — 모든 항목에 iso2 목적지 코드 존재', () => {
+  for (const item of OFFICIAL_VISA_LINKS) {
+    assert.ok(Array.isArray(item.iso2) && item.iso2.length > 0, item.label);
+    for (const code of item.iso2) {
+      assert.match(code, /^[A-Z]{2}$/);
+    }
+  }
+});
+
 test('getOfficialVisaLinkItems — 중국·태국 도시 매칭 및 https 공식 URL', () => {
   const chinaCities = [
-    ['하얼빈', '중국'],
-    ['상하이', '중국'],
-    ['베이징', '중국'],
+    ['harbin', '하얼빈', '중국'],
+    ['shanghai', '상하이', '중국'],
+    ['beijing', '베이징', '중국'],
   ];
-  for (const [name, country] of chinaCities) {
-    const items = getOfficialVisaLinkItems({ searchTarget: `${name} ${country}` });
+  for (const [slug, name, country] of chinaCities) {
+    const items = getOfficialVisaLinkItems({ slug, country, searchTarget: `${name} ${country}` });
     assert.ok(items.length >= 1, name);
     assert.ok(
       items.some((item) => item.url.startsWith('https://kr.china-embassy.gov.cn/')),
@@ -97,12 +108,12 @@ test('getOfficialVisaLinkItems — 중국·태국 도시 매칭 및 https 공식
   }
 
   const thailandCities = [
-    ['방콕', '태국'],
-    ['카오락', '태국'],
-    ['푸껫', '태국'],
+    ['bangkok', '방콕', '태국'],
+    ['khao-lak', '카오락', '태국'],
+    ['phuket', '푸껫', '태국'],
   ];
-  for (const [name, country] of thailandCities) {
-    const items = getOfficialVisaLinkItems({ searchTarget: `${name} ${country}` });
+  for (const [slug, name, country] of thailandCities) {
+    const items = getOfficialVisaLinkItems({ slug, country, searchTarget: `${name} ${country}` });
     assert.ok(items.some((item) => item.url === 'https://tdac.immigration.go.th/'), name);
     assert.ok(items.some((item) => item.url === 'https://www.thaievisa.go.th/'), name);
     for (const item of items) {
@@ -110,6 +121,83 @@ test('getOfficialVisaLinkItems — 중국·태국 도시 매칭 및 https 공식
       assert.equal(isOfficialGovernmentHostname(new URL(item.url).hostname), true, item.url);
     }
   }
+});
+
+test('getOfficialVisaLinkItems — 오매핑 6건 (국가 ISO2 기준)', () => {
+  const chinaEmbassyUrl = 'https://kr.china-embassy.gov.cn/';
+  const chinaPortalUrl = 'https://www.visaforchina.cn/';
+  const indiaEvisaUrl = 'https://indianvisaonline.gov.in/evisa/';
+  const ukEtaUrl = 'https://www.gov.uk/eta';
+  const kEtaUrl = 'https://www.k-eta.go.kr/';
+  const thTdacUrl = 'https://tdac.immigration.go.th/';
+  const nzEtaUrl = 'https://nzeta.immigration.govt.nz/';
+  const auEtaHost = 'immi.homeaffairs.gov.au';
+
+  const assertNoUrls = (items, urls, label) => {
+    for (const bad of urls) {
+      assert.ok(!items.some((item) => item.url.includes(bad)), `${label}: ${bad}`);
+    }
+  };
+
+  for (const slug of ['hong-kong', 'macau']) {
+    const items = getOfficialVisaLinkItems({ slug, country: '중국' });
+    assertNoUrls(items, [chinaEmbassyUrl, chinaPortalUrl], slug);
+    assert.equal(resolveOfficialVisaDestinationIso2({ slug, country: '중국' }), slug === 'hong-kong' ? 'HK' : 'MO');
+  }
+
+  const diegoItems = getOfficialVisaLinkItems({
+    slug: 'diego-garcia',
+    country: '영국령 인도양 지역',
+    countryEn: 'Indian Ocean',
+  });
+  assert.equal(diegoItems.length, 0);
+  assert.equal(
+    resolveOfficialVisaDestinationIso2({
+      slug: 'diego-garcia',
+      country: '영국령 인도양 지역',
+    }),
+    null,
+  );
+  assertNoUrls(diegoItems, [indiaEvisaUrl, ukEtaUrl], 'diego-garcia');
+
+  for (const row of [
+    { slug: 'ascension', country: '영국령 어센션 섬' },
+    { slug: 'st-helena', country: '영국령 세인트 헬레나' },
+  ]) {
+    const items = getOfficialVisaLinkItems(row);
+    assertNoUrls(items, [ukEtaUrl], row.slug);
+    assert.equal(resolveOfficialVisaDestinationIso2(row), 'SH');
+  }
+
+  const domestic = [
+    { slug: 'seoul', country: '한국' },
+    { slug: 'busan', country: '한국' },
+    { slug: 'jeju', country: '한국' },
+    { slug: 'seogwipo', country: '한국' },
+    { slug: 'chuncheon', country: '한국' },
+    { slug: 'pyeongchang', country: '한국' },
+    { slug: 'hwacheon', country: '한국' },
+    { slug: 'yanggu', country: '한국' },
+  ];
+  for (const row of domestic) {
+    const items = getOfficialVisaLinkItems(row);
+    assertNoUrls(items, [kEtaUrl], row.slug);
+    assert.equal(resolveOfficialVisaDestinationIso2(row), null);
+  }
+
+  const kohLipe = getOfficialVisaLinkItems({ slug: 'koh-lipe', country: '태국' });
+  assert.equal(resolveOfficialVisaDestinationIso2({ slug: 'koh-lipe', country: '태국' }), 'TH');
+  assert.ok(kohLipe.some((item) => item.url === thTdacUrl), 'koh-lipe → 태국 TDAC');
+
+  const samoaAdvice =
+    '아피아 직항이 없어 오클랜드(AKL)·피지 난디(NAN) 등으로 경유하는 경우 뉴질랜드 NZeTA·호주 ETA가 필요할 수 있습니다.';
+  const samoaItems = getOfficialVisaLinkItems({
+    slug: 'samoa',
+    country: '사모아',
+    advice: samoaAdvice,
+  });
+  assert.equal(resolveOfficialVisaDestinationIso2({ slug: 'samoa', country: '사모아' }), 'WS');
+  assertNoUrls(samoaItems, [nzEtaUrl, auEtaHost], 'samoa-transit-advice');
 });
 
 test('getMultiLinks visa — categories.visa.url 반영·비공식·누락 시 0404 홈 fallback', () => {

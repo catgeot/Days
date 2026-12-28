@@ -1,3 +1,4 @@
+import { resolveCountryEntryIso } from '../../../../data/countryEntryIso.js';
 import { OFFICIAL_VISA_LINKS } from './constants.js';
 
 /** @type {Set<string> | null} */
@@ -65,43 +66,53 @@ export function resolveSafeOfficialPreTravelHref(rawUrl) {
 }
 
 /**
- * OFFICIAL_VISA_LINKS 키워드 매칭 (getMultiLinks visa 분기와 동일).
- * @param {{ searchTarget?: string, advice?: string }} params
+ * @param {{ slug?: string | null, country?: string | null, countryEn?: string | null }} input
+ * @returns {string | null}
  */
-export function getOfficialVisaLinkItems({ searchTarget = '', advice = '' } = {}) {
+export function resolveOfficialVisaDestinationIso2({ slug, country, countryEn } = {}) {
+  const resolution = resolveCountryEntryIso({ slug, country, countryEn });
+  if (!resolution?.iso2) return null;
+  return resolution.iso2;
+}
+
+/**
+ * @param {string[]} itemIso2List
+ * @param {string} destinationIso2
+ */
+function officialLinkMatchesDestinationIso2(itemIso2List, destinationIso2) {
+  return itemIso2List.includes(destinationIso2);
+}
+
+/**
+ * 목적지 국가(·특별행정구·속령) ISO2 기준 공식 비자 링크.
+ * @param {{
+ *   searchTarget?: string,
+ *   advice?: string,
+ *   slug?: string | null,
+ *   country?: string | null,
+ *   countryEn?: string | null,
+ * }} params
+ */
+export function getOfficialVisaLinkItems({
+  searchTarget: _searchTarget = '',
+  advice: _advice = '',
+  slug,
+  country,
+  countryEn,
+} = {}) {
+  const destinationIso2 = resolveOfficialVisaDestinationIso2({ slug, country, countryEn });
+  if (!destinationIso2) {
+    return [];
+  }
+
   const foundOfficialLinks = [];
-  const target = String(searchTarget).toLowerCase();
-  const adviceTarget = String(advice || '').toLowerCase();
 
   for (const item of OFFICIAL_VISA_LINKS) {
-    if (
-      item.label.includes('K-ETA')
-      && !(target.includes('한국') || target.includes('대한민국') || target.includes('서울'))
-    ) {
+    const isoList = Array.isArray(item.iso2) ? item.iso2 : [];
+    if (!officialLinkMatchesDestinationIso2(isoList, destinationIso2)) {
       continue;
     }
-
-    const visaTypeKeyword = item.keywords[0].toLowerCase();
-    const locationKeywords = item.keywords.slice(1).map((kw) => kw.toLowerCase());
-
-    const isLocationMatched = item.keywords.some((kw) => {
-      const kwLower = kw.toLowerCase();
-      if (!target.includes(kwLower)) return false;
-      if (kwLower === '인도' && target.includes('인도네시아')) return false;
-      return true;
-    });
-
-    const isAdviceMatched = adviceTarget.includes(visaTypeKeyword)
-      && locationKeywords.some((kw) => {
-        const kwLower = kw.toLowerCase();
-        if (!adviceTarget.includes(kwLower)) return false;
-        if (kwLower === '인도' && adviceTarget.includes('인도네시아')) return false;
-        return true;
-      });
-
-    if (isLocationMatched || isAdviceMatched) {
-      foundOfficialLinks.push(item);
-    }
+    foundOfficialLinks.push(item);
   }
 
   return Array.from(new Map(foundOfficialLinks.map((entry) => [entry.label, entry])).values());
