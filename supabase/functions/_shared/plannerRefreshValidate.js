@@ -134,8 +134,36 @@ export function findPastDeadlineSentences(text, todayIso) {
   return hits;
 }
 
+function pickRollingWindowStayDay(firstDay, secondDay) {
+  if (firstDay > secondDay) return secondDay;
+  if (secondDay > firstDay) return firstDay;
+  return firstDay;
+}
+
 function parseOfficialStayDays(term) {
-  const text = String(term || '');
+  const text = String(term || '').trim();
+  if (!text) return null;
+
+  const enWithin = text.match(/(\d+)\s*-?\s*days?\s+within\s+(\d+)\s*-?\s*days?/i);
+  if (enWithin) return Number(enWithin[1]);
+
+  const enAny = text.match(
+    /(?:up\s+to\s+)?(\d+)\s*-?\s*days?\s+in\s+any\s+(\d+)\s*-?\s*days?/i,
+  );
+  if (enAny) return Number(enAny[1]);
+
+  const dayMatches = [...text.matchAll(/(\d+)\s*일(?:간)?/g)];
+  if (dayMatches.length >= 2) {
+    const spanEnd = dayMatches[1].index + dayMatches[1][0].length;
+    const span = text.slice(dayMatches[0].index, spanEnd);
+    if (isRollingWindowSpan(span)) {
+      return pickRollingWindowStayDay(Number(dayMatches[0][1]), Number(dayMatches[1][1]));
+    }
+  }
+
+  const monthDay = text.match(/(\d+)\s*개월[\s\S]{0,40}?(\d+)\s*일(?:간)?/);
+  if (monthDay && isRollingWindowSpan(monthDay[0])) return Number(monthDay[2]);
+
   const stay = text.match(/(\d+)\s*일간/) || text.match(/(\d+)\s*days?\b/i);
   if (stay) return Number(stay[1]);
   const match = text.match(/(\d+)\s*(일|days?)/i);
