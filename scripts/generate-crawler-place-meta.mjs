@@ -327,7 +327,7 @@ async function writeHubPlaceMeta() {
     );
   }
   console.log(
-    `  hub place meta  ${Object.keys(hubPlaceMeta).length} eligible hubs (anon place_stats ${sources.statsCount}, place_chat_intro ${sources.introCount})`,
+    `  hub place meta  ${Object.keys(hubPlaceMeta).length} eligible hubs (anon place_stats ${sources.statsCount}, place_chat_intro ${sources.introCount}, rest ${sources.fetchResponseBytes} bytes)`,
   );
   console.log(`  hub place bundle  ${bundleBytes} bytes (safe ${EDGE_BUNDLE_SAFE_BYTES})`);
   console.log(`  hub place output  ${hubPlaceOutFile}`);
