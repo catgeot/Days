@@ -6,14 +6,19 @@ import test from 'node:test';
 
 import {
   APPLY_ENV_FLAG,
+  APPLY_ENV_VALUE,
+  CAPE_VERDE_VISA_ADVICE,
   ESTA_CURRENT_FEE,
   ETIAS_STATUS_LINE,
+  RUSSIA_VISA_FREE_ADVICE,
   UK_ETA_CURRENT_FEE,
   assertApplyAllowed,
   assertIdempotent,
+  isEstaItem,
   lhasaPermitPreserved,
   parseCliArgs,
   planRowPatch,
+  removeChinaLVisaPreTravel,
   replaceEstaFee,
   replaceOutdatedEtias,
   replaceUkEtaFee,
@@ -61,6 +66,15 @@ test('cleanup script refuses --apply without env flag', () => {
   assert.match(result.stderr, /거부/);
 });
 
+test('cleanup script refuses --apply even with env flag (pre-check hard block)', () => {
+  const result = spawnSync(process.execPath, ['scripts/t90-entry-body-cleanup.mjs', '--apply'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, [APPLY_ENV_FLAG]: APPLY_ENV_VALUE },
+  });
+  assert.equal(result.status, 2);
+});
+
 test('ESTA $21 replacement only touches ESTA items', () => {
   const guide = guideWithVisa('미국 경유 시 ESTA 필요', [
     { title: '미국 ESTA', url: 'https://esta.cbp.dhs.gov/', cost: '$21' },
@@ -70,6 +84,11 @@ test('ESTA $21 replacement only touches ESTA items', () => {
   assert.equal(next.categories.pre_travel[0].cost, ESTA_CURRENT_FEE);
   assert.equal(next.categories.pre_travel[1].cost, '$21');
   assert.equal(changes.length, 1);
+});
+
+test('isEstaItem uses word boundary — Homestay is not ESTA', () => {
+  assert.equal(isEstaItem({ title: 'Homestay booking', cost: '$21' }), false);
+  assert.equal(isEstaItem({ title: '미국 ESTA 신청', cost: '$21' }), true);
 });
 
 test('UK ETA £10 replacement only touches ETA items', () => {
@@ -114,6 +133,38 @@ test('Lhasa rewrite keeps Tibet permit guidance', () => {
   assert.match(advice, /30일/);
   assert.match(advice, /2028년 12월 31일/);
   assert.doesNotMatch(advice, /중국 L비자/);
+  assert.match(advice, /무사증 입국과 별도로/);
+  assert.doesNotMatch(advice, /비자 발급 후/);
+  assert.equal((advice.match(/\*\*티벳 입경 허가서 \(TTP\)\*\*/g) || []).length, 1);
+});
+
+test('Lhasa rewrite is idempotent (no duplicate TTP headers)', () => {
+  const first = rewriteChinaMainlandAdvice('lhasa', LHASA_ADVICE);
+  const second = rewriteChinaMainlandAdvice('lhasa', first.advice);
+  assert.equal(second.changed, false);
+  const row = {
+    place_id: 'lhasa',
+    essential_guide: guideWithVisa(LHASA_ADVICE),
+  };
+  assert.equal(assertIdempotent(row), true);
+});
+
+test('China pre_travel drops contradictory L-visa checklist items', () => {
+  const guide = guideWithVisa('visa body', [
+    { title: '중국 관광 비자 (L비자) 사전 발급', cost: '약 55,000원' },
+    { title: '여행자 보험', cost: '별도' },
+  ]);
+  const { guide: next, changes } = removeChinaLVisaPreTravel(guide);
+  assert.equal(changes.length, 1);
+  assert.equal(next.categories.pre_travel.length, 1);
+  assert.match(next.categories.pre_travel[0].title, /보험/);
+  const plan = planRowPatch({
+    place_id: 'zhangjiajie',
+    essential_guide: guideWithVisa('old', [
+      { title: '중국 관광비자(L) 발급', cost: '약 55,000원' },
+    ]),
+  });
+  assert.ok(plan.changes.some((c) => c.field === 'pre_travel'));
 });
 
 test('Hong Kong 90-day text is not rewritten as China mainland', () => {
@@ -125,14 +176,33 @@ test('Hong Kong 90-day text is not rewritten as China mainland', () => {
   assert.equal(plan.changes.length, 0);
 });
 
-test('judgment slugs are not auto-patched', () => {
-  for (const slug of ['samoa', 'falkland-islands', 'seychelles', 'tonga', 'budapest', 'cape-verde']) {
+test('pending judgment slugs are not auto-patched', () => {
+  for (const slug of ['samoa', 'falkland-islands', 'seychelles', 'tonga', 'budapest', 'moscow']) {
     const plan = planRowPatch({
       place_id: slug,
       essential_guide: guideWithVisa('기존 본문 60일 또는 1개월'),
     });
     assert.equal(plan.judgment, true);
     assert.equal(plan.changes.length, 0);
+  }
+});
+
+test('resolved judgment slugs get visa.advice replacement', () => {
+  const cape = planRowPatch({
+    place_id: 'cape-verde',
+    essential_guide: guideWithVisa('한국 여권 소지 시 30일 무비자 입국 가능'),
+  });
+  assert.equal(cape.judgment, false);
+  assert.equal(cape.afterAdvice.trim(), CAPE_VERDE_VISA_ADVICE.trim());
+
+  for (const slug of ['vladivostok', 'kamchatka']) {
+    const plan = planRowPatch({
+      place_id: slug,
+      essential_guide: guideWithVisa('e-Visa 16일 또는 무비자 제한 안내'),
+    });
+    assert.equal(plan.judgment, false);
+    assert.equal(plan.afterAdvice.trim(), RUSSIA_VISA_FREE_ADVICE.trim());
+    assert.equal(assertIdempotent({ place_id: slug, essential_guide: plan.nextGuide }), true);
   }
 });
 

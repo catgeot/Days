@@ -23,6 +23,9 @@ import {
   ESTA_FEE_SOURCE,
   ESTA_OLD_FEE,
   ETIAS_OUTDATED_SLUGS,
+  EMPTY_PLANNER_ESSENTIAL_GUIDE_SKELETON,
+  JUDGMENT_PENDING_SLUGS,
+  JUDGMENT_RESOLVED_SLUGS,
   JUDGMENT_SLUGS,
   STAY_AUTO_SLUGS,
   UK_ETA_CURRENT_FEE,
@@ -80,6 +83,9 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
   const byIso = Object.fromEntries(countries.map((row) => [row.country_iso2, row]));
   const planned = plans.filter((p) => p.changes.length > 0);
   const judgment = plans.filter((p) => p.judgment);
+  const judgmentResolvedPlans = planned.filter((p) =>
+    JUDGMENT_RESOLVED_SLUGS.includes(p.slug),
+  );
   const chinaPlans = planned.filter((p) => CHINA_MAINLAND_PATCH_SLUGS.includes(p.slug));
   const estaPlans = planned.filter((p) => p.changes.some((c) => String(c.before || '').includes(ESTA_OLD_FEE) || String(c.after || '').includes(ESTA_CURRENT_FEE)));
   const ukPlans = planned.filter((p) => UK_ETA_SLUGS.includes(p.slug));
@@ -94,7 +100,7 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
       const advice = getVisaAdvice(guide);
       const pre = JSON.stringify(getPreTravel(guide));
       const blob = `${advice}\n${pre}`;
-      if (/ETIAS|etias/.test(blob) && /2025년|2026년|시행 예정|도입 예정|도입 시|향후 도입/.test(blob)) {
+      if (/ETIAS|etias/.test(blob) && /2025년|2026년|시행 예정|도입 예정|도입 시|향후 도입|추후/.test(blob)) {
         return row.place_id;
       }
       return null;
@@ -123,7 +129,9 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
   lines.push(`| 영국 ETA ${UK_ETA_OLD_FEE}→${UK_ETA_CURRENT_FEE} | 2 | ${ukPlans.length} | london, edinburgh |`);
   lines.push(`| ETIAS 지난 예정 문장 | 11 | ${etiasPlans.length} | 설계 목록 11곳 |`);
   lines.push(`| 체류일수 자동 초안 | 4 | ${stayPlans.length} | 두바이·코스타리카·카오락·꼬리뻬 |`);
-  lines.push(`| 판단 필요 | ${JUDGMENT_SLUGS.length} | 0 | 자동 확정 안 함 |`);
+  lines.push(
+    `| 판단 필요 | ${JUDGMENT_SLUGS.length} | ${judgmentResolvedPlans.length} 확정 · ${JUDGMENT_PENDING_SLUGS.length} 유지 | 비서실장 확정 3곳 반영 |`,
+  );
   lines.push(`| 전체 변경 예정 행 |  | ${planned.length} | dry-run only |`);
   lines.push('');
 
@@ -148,6 +156,11 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
   lines.push('- 체류 일수는 외교부 `country_entry_info`와 같아야 한다.');
   lines.push('- 기존 플래너와 같이 `**소제목**` + `-` 글머리 구조를 지킨다.');
   lines.push('- 이번 스크립트는 행을 INSERT하지 않는다. 생성은 대표님 확인 뒤 별도 경로.');
+  lines.push('- 저장 시 `essential_guide` 최소 JSON 틀(11개 categories + `journey_timeline` 등):');
+  lines.push('');
+  lines.push(fence(JSON.stringify(EMPTY_PLANNER_ESSENTIAL_GUIDE_SKELETON, null, 2)));
+  lines.push('');
+  lines.push('- 위 틀의 `categories.visa.advice`에 아래 비자 초안을 넣고, `primary_arrival_airports_iata`·`journey_timeline`은 도시별로 채운다.');
   lines.push('');
   for (const slug of EMPTY_PLANNER_CREATE_SLUGS) {
     const spec = EMPTY_PLANNER_CREATE_SPEC[slug];
@@ -167,6 +180,30 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
   lines.push('');
   lines.push(fence(getVisaAdvice(saharaUnwrapped.guide)));
   lines.push('');
+
+  lines.push('## 판단 확정 반영 (3곳)');
+  lines.push('');
+  if (judgmentResolvedPlans.length) {
+    for (const plan of judgmentResolvedPlans) {
+      lines.push(`### ${plan.slug}`);
+      lines.push('');
+      for (const change of plan.changes) {
+        lines.push(`- 필드: \`${change.field}\` (비서실장 확정)`);
+        lines.push('');
+        lines.push('변경 전:');
+        lines.push('');
+        lines.push(fence(change.before));
+        lines.push('');
+        lines.push('변경 후:');
+        lines.push('');
+        lines.push(fence(change.after));
+        lines.push('');
+      }
+    }
+  } else {
+    lines.push('- (dry-run에서 변경 없음)');
+    lines.push('');
+  }
 
   lines.push('## 판단 필요(외교부 값 vs 기존 기준)');
   lines.push('');
@@ -188,7 +225,7 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
     kamchatka: ['RU', '180일 중 90일, 1회 연속 60일', '본문 16일 e-Visa', '협정 무비자와 불일치', '도시 본문이 협정과 다름'],
     'kamchatka-peninsula': ['RU', '180일 중 90일, 1회 연속 60일', '본문 60일 무비자', '한·러 협정 1회 60일', '캄차카 본문과 서로 다름'],
   };
-  for (const slug of JUDGMENT_SLUGS) {
+  for (const slug of JUDGMENT_PENDING_SLUGS) {
     const note = judgmentNotes[slug];
     if (!note) continue;
     const plan = judgment.find((p) => p.slug === slug);
@@ -255,7 +292,7 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
   lines.push('## 안전장치');
   lines.push('');
   lines.push('- 기본 실행은 dry-run이며 SELECT만 한다.');
-  lines.push(`- \`--apply\`는 \`${APPLY_ENV_FLAG}=YES\`가 없으면 즉시 종료한다.`);
+  lines.push(`- \`--apply\`는 환경변수와 관계없이 이번 단계에서 즉시 종료한다(exit 2). \`${APPLY_ENV_FLAG}=YES\`만으로는 적용되지 않는다.`);
   lines.push('- 판단 필요 slug는 apply 대상에서 제외한다.');
   lines.push('- 라싸 패치는 티베트/TTP 허가 문구가 결과에 남아 있는지 검사한다.');
   lines.push('- ESTA `$21`은 ESTA 항목에서만, 영국 `£10`은 ETA 항목에서만 바꾼다.');

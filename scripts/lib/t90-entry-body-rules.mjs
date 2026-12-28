@@ -69,6 +69,44 @@ export const JUDGMENT_SLUGS = [
   'kamchatka-peninsula',
 ];
 
+/** 비서실장 확정 — dry-run diff·자동 패치 대상 (나머지 JUDGMENT_SLUGS는 현행 유지) */
+export const JUDGMENT_RESOLVED_SLUGS = ['cape-verde', 'vladivostok', 'kamchatka'];
+
+export const JUDGMENT_PENDING_SLUGS = JUDGMENT_SLUGS.filter(
+  (slug) => !JUDGMENT_RESOLVED_SLUGS.includes(slug),
+);
+
+export const CAPE_VERDE_VISA_ADVICE = `**비자 및 입국 준비**
+- 출발 전 [@EASE 카보베르데@] 공식 사이트에서 사전 여행자 등록(EASE)과 공항보안세(TSA) 납부 요건을 확인하세요.
+- 최신 사증·입국 요건은 외교부 해외안전여행 및 주세네갈 한국대사관 공지를 출발 전 반드시 확인하세요.`;
+
+export const RUSSIA_VISA_FREE_ADVICE = `**한·러 사증면제협정 (관광 목적)**
+- 1회 입국당 최대 60일까지 무비자 체류가 가능합니다.
+- 180일 기간 중 누적 체류는 90일을 초과할 수 없습니다.
+- 출발 전 외교부 여행경보·최신 입국 공지를 반드시 확인하세요.`;
+
+export const LHASA_ADVICE_HEADER = '**라싸 입경을 위한 필수 서류**';
+
+export const EMPTY_PLANNER_ESSENTIAL_GUIDE_SKELETON = {
+  is_complex: false,
+  complexity_score: 0,
+  primary_arrival_airports_iata: [],
+  journey_timeline: [],
+  categories: {
+    pre_travel: [],
+    visa: { url: 'https://www.0404.go.kr/', advice: '' },
+    flight: { advice: '', url: null },
+    accommodation: { advice: '', url: null },
+    connectivity: { advice: '', url: null },
+    transport: { advice: '', url: null },
+    apps: { advice: '', url: null },
+    map_poi: { advice: '', url: null },
+    safety: { advice: '', url: 'https://www.0404.go.kr/' },
+    airport_transfer: { advice: '', url: null },
+    ferry_booking: null,
+  },
+};
+
 export const EMPTY_PLANNER_CREATE_SLUGS = ['bogota', 'almaty', 'tashkent'];
 
 const ETIAS_OUTDATED_RE =
@@ -147,9 +185,57 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function isEstaItem(item) {
+export function isEstaItem(item) {
   const blob = `${item?.title || ''} ${item?.url || ''} ${item?.cost || ''}`;
-  return /esta/i.test(blob) || /esta\.cbp\.dhs\.gov/i.test(blob);
+  return /\besta\b/i.test(blob) || /esta\.cbp\.dhs\.gov/i.test(blob);
+}
+
+function isChinaLVisaPreTravelItem(item) {
+  const blob = `${item?.title || ''} ${item?.cost || ''}`;
+  if (/중국\s*관광|관광\s*비자|관광비자|L\s*비자|L비자/.test(blob)) return true;
+  if (/55[,，]000/.test(blob) && /비자|L/i.test(blob)) return true;
+  return false;
+}
+
+export function removeChinaLVisaPreTravel(guide) {
+  const next = clone(guide);
+  const pre = getPreTravel(next);
+  if (!pre.length) return { guide: next, changes: [] };
+  const kept = [];
+  const removed = [];
+  for (const item of pre) {
+    if (isChinaLVisaPreTravelItem(item)) removed.push(item);
+    else kept.push(item);
+  }
+  if (!removed.length) return { guide: next, changes: [] };
+  next.categories.pre_travel = kept;
+  return {
+    guide: next,
+    changes: removed.map((item) => ({
+      field: 'pre_travel',
+      title: item.title,
+      before: item,
+      after: '(제거 — 30일 무사증 안내와 모순)',
+    })),
+  };
+}
+
+function normalizeLhasaPermitLines(lines) {
+  return lines.map((line) =>
+    line.replace(
+      /비자\s*발급\s*후,?\s*최소\s*출발\s*20일\s*전/,
+      '무사증 입국과 별도로, 출발 최소 20일 전부터 지정',
+    ),
+  );
+}
+
+function isLhasaAdviceCanonical(advice) {
+  const text = String(advice || '');
+  if (!text.includes(LHASA_ADVICE_HEADER)) return false;
+  if (!/30일/.test(text) || !/2028년\s*12월\s*31일/.test(text)) return false;
+  if (/1단계:\s*중국\s*관광\s*비자|중국\s*L비자가\s*반드시/.test(text)) return false;
+  const ttpHeaders = text.match(/\*\*티벳\s*입경\s*허가서\s*\(TTP\)\*\*/g) || [];
+  return ttpHeaders.length === 1;
 }
 
 function isUkEtaItem(item) {
@@ -263,17 +349,24 @@ export function rewriteChinaMainlandAdvice(slug, advice) {
     return { advice: original, changed: false };
   }
   if (slug === 'lhasa') {
+    if (isLhasaAdviceCanonical(original)) {
+      const normalized = normalizeLhasaPermitLines(original.split('\n')).join('\n');
+      return { advice: normalized, changed: normalized !== original };
+    }
     if (!LHASA_PERMIT_RE.test(original)) {
       throw new Error('lhasa visa advice is missing Tibet permit guidance');
     }
-    const permitBody = original
-      .split('\n')
-      .filter((line) => {
-        if (/1단계|중국 관광 비자|L비자|2단계 필수/.test(line)) return false;
-        return LHASA_PERMIT_RE.test(line) || /개인이 신청할 수 없|허가서 원본/.test(line);
-      });
+    const permitBody = normalizeLhasaPermitLines(
+      original
+        .split('\n')
+        .filter((line) => {
+          if (/1단계|중국 관광 비자|L비자|2단계 필수/.test(line)) return false;
+          if (/^\*\*티벳 입경 허가서 \(TTP\)\*\*$/.test(line.trim())) return false;
+          return LHASA_PERMIT_RE.test(line) || /개인이 신청할 수 없|허가서 원본/.test(line);
+        }),
+    );
     const next = [
-      '**라싸 입경을 위한 필수 서류**',
+      LHASA_ADVICE_HEADER,
       CHINA_VISA_FREE_LINE,
       '- 30일을 넘기거나 무비자 조건에 해당하지 않으면 출발 전 중국 비자가 필요합니다.',
       '- **티벳 입경 허가서 (TTP)**',
@@ -316,19 +409,42 @@ export function patchChinaMainland(slug, guide) {
   if (!CHINA_MAINLAND_PATCH_SLUGS.includes(slug)) {
     return { guide, changes: [] };
   }
-  const next = clone(guide);
+  let next = clone(guide);
+  const changes = [];
   if (!next.categories) next.categories = {};
   if (!next.categories.visa) next.categories.visa = { url: null, advice: '' };
+
+  const prePatched = removeChinaLVisaPreTravel(next);
+  next = prePatched.guide;
+  changes.push(...prePatched.changes);
+
   const before = String(next.categories.visa.advice || '');
   const rewritten = rewriteChinaMainlandAdvice(slug, before);
-  if (!rewritten.changed) return { guide: next, changes: [] };
-  next.categories.visa.advice = rewritten.advice;
+  if (rewritten.changed) {
+    next.categories.visa.advice = rewritten.advice;
+    changes.push({ field: 'visa.advice', before, after: rewritten.advice });
+  }
   if (slug === 'lhasa' && !LHASA_PERMIT_RE.test(next.categories.visa.advice)) {
     throw new Error('lhasa patch lost Tibet permit guidance');
   }
+  return { guide: next, changes };
+}
+
+export function patchJudgmentResolved(slug, guide) {
+  if (!JUDGMENT_RESOLVED_SLUGS.includes(slug)) {
+    return { guide, changes: [] };
+  }
+  const next = clone(guide);
+  if (!next.categories) next.categories = {};
+  if (!next.categories.visa) next.categories.visa = { url: null, advice: '' };
+  const target =
+    slug === 'cape-verde' ? CAPE_VERDE_VISA_ADVICE : RUSSIA_VISA_FREE_ADVICE;
+  const before = String(next.categories.visa.advice || '');
+  if (before.trim() === target.trim()) return { guide: next, changes: [] };
+  next.categories.visa.advice = target;
   return {
     guide: next,
-    changes: [{ field: 'visa.advice', before, after: rewritten.advice }],
+    changes: [{ field: 'visa.advice', before, after: target, judgmentResolved: true }],
   };
 }
 
@@ -391,7 +507,7 @@ export function planRowPatch(row) {
     return { slug, skipped: true, reason: 'essential_guide 없음', changes: [], nextGuide: null, judgment: false };
   }
 
-  if (JUDGMENT_SLUGS.includes(slug)) {
+  if (JUDGMENT_PENDING_SLUGS.includes(slug)) {
     return {
       slug,
       skipped: true,
@@ -438,6 +554,12 @@ export function planRowPatch(row) {
 
   if (STAY_AUTO_SLUGS.includes(slug)) {
     const patched = patchStayDays(slug, next);
+    next = patched.guide;
+    changes.push(...patched.changes);
+  }
+
+  if (JUDGMENT_RESOLVED_SLUGS.includes(slug)) {
+    const patched = patchJudgmentResolved(slug, next);
     next = patched.guide;
     changes.push(...patched.changes);
   }
