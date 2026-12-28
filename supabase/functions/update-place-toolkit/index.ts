@@ -14,10 +14,17 @@ import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
 import { fetchToolkitCountryEntryInfo } from "../_shared/toolkitCountryEntryInfo.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
+import { resolvePlannerRefreshBatchAuth } from "../_shared/plannerRefreshAuth.js";
+import {
+  isPlannerRefreshApplyEnabled,
+  PLANNER_REFRESH_MODEL,
+} from "../_shared/plannerRefreshFlags.js";
+import { archivePlannerRowBeforeRefresh } from "../_shared/plannerRefreshArchive.js";
+import { validatePlannerRefreshGuide } from "../_shared/plannerRefreshValidate.js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-planner-refresh-token',
 };
 
 const MAX_DESTINATION_AIRPORT_KM = 900;
@@ -384,6 +391,18 @@ serve(async (req) => {
 
     // ----- caller auth / overwrite guard / first-creation cost guard (before any Gemini call) -----
     const caller = await resolveCaller(req, supabaseAdmin);
+    const batchAuth = resolvePlannerRefreshBatchAuth(req, {
+      PLANNER_REFRESH_TOKEN: Deno.env.get('PLANNER_REFRESH_TOKEN') ?? '',
+    });
+    const isBatchRefresh = batchAuth.ok;
+    if (isBatchRefresh && !isPlannerRefreshApplyEnabled({
+      PLANNER_REFRESH_APPLY: Deno.env.get('PLANNER_REFRESH_APPLY') ?? '',
+    })) {
+      return jsonResponse({ success: false, error: 'planner refresh apply disabled' }, 403);
+    }
+    if (isBatchRefresh) {
+      caller.isAdmin = true;
+    }
     const cooldownMin = readPositiveIntEnv('TOOLKIT_ATTEMPT_COOLDOWN_MIN', 10);
     const hourlyCap = readPositiveIntEnv('TOOLKIT_PUBLIC_HOURLY_CAP', 30);
     const nowMs = Date.now();
@@ -463,6 +482,7 @@ serve(async (req) => {
       generationLng = coordCheck.lng;
 
       // 전역 시간당 상한 (최근 1시간 내 생성/시도된 행 수 — 시도 마커 포함)
+      // 배치 갱신은 최초 생성 상한과 섞지 않는다.
       const { count: recentCount, error: countErr } = await supabaseAdmin
         .from('place_toolkit')
         .select('place_id', { count: 'exact', head: true })
@@ -517,14 +537,33 @@ serve(async (req) => {
     }
 
     const asOf = toolkitPromptToday();
-    let countryEntry = null;
+    type ToolkitCountryEntry = Awaited<ReturnType<typeof fetchToolkitCountryEntryInfo>>;
+    let countryEntry: ToolkitCountryEntry = null;
     try {
-      countryEntry = await fetchToolkitCountryEntryInfo(supabaseAdmin, {
-        slug: slugNorm || slug || null,
-        country: generationCountry,
-        locationName: generationLocationName,
-      });
+      countryEntry = await fetchToolkitCountryEntryInfo(
+        supabaseAdmin,
+        {
+          slug: slugNorm || slug || null,
+          country: generationCountry != null ? String(generationCountry) : null,
+          locationName: generationLocationName,
+        },
+        { strictErrors: isBatchRefresh },
+      );
     } catch (countryEntryError) {
+      if (isBatchRefresh) {
+        console.error(
+          '[update-place-toolkit] country_entry_info lookup failed (batch fail-closed):',
+          (countryEntryError as Error)?.message ?? countryEntryError,
+        );
+        return jsonResponse(
+          {
+            success: false,
+            error: 'country_entry_info lookup failed',
+            keptExisting: true,
+          },
+          200,
+        );
+      }
       console.warn(
         '[update-place-toolkit] country_entry_info lookup skipped:',
         (countryEntryError as Error)?.message ?? countryEntryError,
@@ -663,6 +702,48 @@ serve(async (req) => {
       );
     }
 
+    if (isBatchRefresh) {
+      const previousGuide =
+        toolkitLocale === 'en'
+          ? existingRow?.essential_guide_en ?? existingRow?.essential_guide
+          : existingRow?.essential_guide ?? existingRow?.essential_guide_en;
+      const refreshValidation = validatePlannerRefreshGuide({
+        nextGuide: essentialGuideJson,
+        previousGuide,
+        todayIso: toolkitPromptToday(),
+        countryEntry,
+      });
+      if (!refreshValidation.ok) {
+        console.log(JSON.stringify({
+          type: 'planner-periodic-refresh',
+          placeId: canonicalPlaceId,
+          validation: 'fail',
+          errors: refreshValidation.errors,
+          keptExisting: true,
+          model: usedModel || PLANNER_REFRESH_MODEL,
+        }));
+        return jsonResponse({
+          success: false,
+          error: refreshValidation.errors[0] || 'planner refresh validation failed',
+          keptExisting: true,
+        }, 200);
+      }
+      if (existingRow) {
+        try {
+          await archivePlannerRowBeforeRefresh(supabaseAdmin, canonicalPlaceId, {
+            supersededBy: String(canonicalPlaceId),
+          });
+        } catch (archiveError) {
+          console.error('[update-place-toolkit] archive failed:', (archiveError as Error)?.message);
+          return jsonResponse({
+            success: false,
+            error: 'planner refresh archive failed',
+            keptExisting: true,
+          }, 503);
+        }
+      }
+    }
+
     // Upsert locale column into place_toolkit (canonical SSOT place_id)
     const guideColumn = toolkitLocale === 'en' ? 'essential_guide_en' : 'essential_guide';
     if (nonAdminClaimIso) {
@@ -699,6 +780,17 @@ serve(async (req) => {
         console.error('DB Update Error:', dbError);
         throw new Error(`Failed to update essential_guide in database: ${dbError.message}`);
       }
+    }
+
+    if (isBatchRefresh) {
+      console.log(JSON.stringify({
+        type: 'planner-periodic-refresh',
+        placeId: canonicalPlaceId,
+        validation: 'pass',
+        archived: Boolean(existingRow),
+        updated: true,
+        model: usedModel || PLANNER_REFRESH_MODEL,
+      }));
     }
 
     return new Response(JSON.stringify({

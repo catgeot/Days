@@ -182,20 +182,21 @@ export function formatToolkitOfficialEntryFacts(countryEntry, locale = 'ko') {
   return lines.join('\n');
 }
 
-async function fetchRowByIso2(supabaseAdmin, iso2) {
+async function fetchRowByIso2(supabaseAdmin, iso2, { strictErrors = false } = {}) {
   const { data, error } = await supabaseAdmin
     .from('country_entry_info')
     .select(COUNTRY_ENTRY_SELECT)
     .eq('country_iso2', iso2)
     .maybeSingle();
   if (error) {
+    if (strictErrors) throw new Error(error.message);
     console.warn('[update-place-toolkit] country_entry_info iso lookup failed:', error.message);
     return null;
   }
   return data ?? null;
 }
 
-async function fetchRowByCountryName(supabaseAdmin, name) {
+async function fetchRowByCountryName(supabaseAdmin, name, { strictErrors = false } = {}) {
   const label = normLabel(name);
   if (!label) return null;
 
@@ -206,6 +207,7 @@ async function fetchRowByCountryName(supabaseAdmin, name) {
     .limit(1)
     .maybeSingle();
   if (byKo.error) {
+    if (strictErrors) throw new Error(byKo.error.message);
     console.warn('[update-place-toolkit] country_entry_info name lookup failed:', byKo.error.message);
   } else if (byKo.data) {
     return byKo.data;
@@ -218,6 +220,7 @@ async function fetchRowByCountryName(supabaseAdmin, name) {
     .limit(1)
     .maybeSingle();
   if (byEn.error) {
+    if (strictErrors) throw new Error(byEn.error.message);
     console.warn('[update-place-toolkit] country_entry_info eng name lookup failed:', byEn.error.message);
     return null;
   }
@@ -229,25 +232,28 @@ async function fetchRowByCountryName(supabaseAdmin, name) {
  *
  * @param {any} supabaseAdmin
  * @param {{ slug?: string | null, country?: string | null, locationName?: string | null }} input
+ * @param {{ strictErrors?: boolean }} [options] strictErrors=true 이면 조회 오류를 삼키지 않고 throw
  * @returns {Promise<{ row: Record<string, unknown>, hideAlarm: boolean } | null>}
  */
-export async function fetchToolkitCountryEntryInfo(supabaseAdmin, input = {}) {
+export async function fetchToolkitCountryEntryInfo(supabaseAdmin, input = {}, options = {}) {
+  const strictErrors = options.strictErrors === true;
   try {
     if (!supabaseAdmin) return null;
     const lookup = resolveToolkitCountryEntryLookup(input);
     if (lookup.skip) return null;
 
     if (lookup.iso2) {
-      const row = await fetchRowByIso2(supabaseAdmin, lookup.iso2);
+      const row = await fetchRowByIso2(supabaseAdmin, lookup.iso2, { strictErrors });
       return row ? { row, hideAlarm: lookup.hideAlarm } : null;
     }
 
     for (const name of lookup.fallbackNames) {
-      const row = await fetchRowByCountryName(supabaseAdmin, name);
+      const row = await fetchRowByCountryName(supabaseAdmin, name, { strictErrors });
       if (row) return { row, hideAlarm: false };
     }
     return null;
   } catch (e) {
+    if (strictErrors) throw e;
     console.warn(
       '[update-place-toolkit] country_entry_info lookup skipped:',
       e instanceof Error ? e.message : e,

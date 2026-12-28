@@ -1,0 +1,298 @@
+const REQUIRED_CATEGORY_KEYS = [
+  'visa',
+  'flight',
+  'accommodation',
+  'connectivity',
+  'transport',
+  'apps',
+  'map_poi',
+  'safety',
+  'airport_transfer',
+];
+
+const LENGTH_DROP_RATIO = 0.6;
+const LENGTH_DROP_MIN_PREV = 800;
+
+function asObject(value) {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return asObject(JSON.parse(value));
+    } catch {
+      return null;
+    }
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 1 && value[0] && typeof value[0] === 'object') return value[0];
+    return null;
+  }
+  if (typeof value === 'object') {
+    if (value['0'] && typeof value['0'] === 'object' && !value.categories) {
+      return {
+        ...value['0'],
+        primary_arrival_airports_iata:
+          value.primary_arrival_airports_iata ?? value['0'].primary_arrival_airports_iata,
+      };
+    }
+    return value;
+  }
+  return null;
+}
+
+function categoryHasAdvice(value) {
+  if (value == null) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value === 'object') {
+    if (typeof value.advice === 'string' && value.advice.trim()) return true;
+    if (typeof value.summary === 'string' && value.summary.trim()) return true;
+    return false;
+  }
+  return false;
+}
+
+export function plannerGuideTextLength(guide) {
+  const obj = asObject(guide);
+  if (!obj) return 0;
+  return JSON.stringify(obj).length;
+}
+
+export function collectPlannerGuideText(guide) {
+  const obj = asObject(guide);
+  if (!obj) return '';
+  const chunks = [];
+  const walk = (node) => {
+    if (node == null) return;
+    if (typeof node === 'string') {
+      chunks.push(node);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    if (typeof node === 'object') {
+      for (const value of Object.values(node)) walk(value);
+    }
+  };
+  walk(obj);
+  return chunks.join('\n');
+}
+
+function parseIsoDate(year, month, day) {
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  if (!y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const iso = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const ms = Date.parse(`${iso}T00:00:00+09:00`);
+  return Number.isFinite(ms) ? iso : null;
+}
+
+const DEADLINE_HINT =
+  /(까지|까지는|until|through|deadline|expires?|만료|예정|부터\s*유효|valid until|by\s+\d)/i;
+
+export function findPastDeadlineSentences(text, todayIso) {
+  const today = String(todayIso || '').slice(0, 10);
+  if (!today) return [];
+  const hits = [];
+  const source = String(text || '');
+  const patterns = [
+    /(\d{4})-(\d{2})-(\d{2})/g,
+    /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/g,
+    /(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/g,
+  ];
+  for (const re of patterns) {
+    for (const match of source.matchAll(re)) {
+      const iso = parseIsoDate(match[1], match[2], match[3]);
+      if (!iso || iso >= today) continue;
+      const start = Math.max(0, match.index - 24);
+      const end = Math.min(source.length, match.index + match[0].length + 24);
+      const window = source.slice(start, end);
+      if (DEADLINE_HINT.test(window)) {
+        hits.push({ date: iso, snippet: window.replace(/\s+/g, ' ').trim() });
+      }
+    }
+  }
+
+  const monthOnly = /(\d{4})년\s*(\d{1,2})월(?!\s*\d{1,2}\s*일)/g;
+  const todayYm = today.slice(0, 7);
+  for (const match of source.matchAll(monthOnly)) {
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    if (!y || m < 1 || m > 12) continue;
+    const ym = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
+    if (ym >= todayYm) continue;
+    const start = Math.max(0, match.index - 24);
+    const end = Math.min(source.length, match.index + match[0].length + 24);
+    const window = source.slice(start, end);
+    if (DEADLINE_HINT.test(window)) {
+      hits.push({ date: `${ym}-01`, snippet: window.replace(/\s+/g, ' ').trim() });
+    }
+  }
+
+  return hits;
+}
+
+function parseOfficialStayDays(term) {
+  const text = String(term || '');
+  const stay = text.match(/(\d+)\s*일간/) || text.match(/(\d+)\s*days?\b/i);
+  if (stay) return Number(stay[1]);
+  const match = text.match(/(\d+)\s*(일|days?)/i);
+  return match ? Number(match[1]) : null;
+}
+
+const VISA_STAY_CONTEXT = /무사증|무비자|비자|체류|visa[-\s]?free|사증면제/i;
+
+function collectVisaCategoryAdvice(guide) {
+  const obj = asObject(guide);
+  const visa = obj?.categories?.visa;
+  if (!visa) return '';
+  if (typeof visa === 'string') return visa.trim();
+  if (typeof visa === 'object' && typeof visa.advice === 'string') return visa.advice.trim();
+  return '';
+}
+
+export function buildVisaStayScanText(guide) {
+  const parts = [];
+  const visaAdvice = collectVisaCategoryAdvice(guide);
+  if (visaAdvice) parts.push(visaAdvice);
+  const full = collectPlannerGuideText(guide);
+  for (const line of full.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed && VISA_STAY_CONTEXT.test(trimmed)) parts.push(trimmed);
+  }
+  return parts.join('\n');
+}
+
+function collectVisaFreeDays(guide) {
+  const days = new Set();
+  const source = buildVisaStayScanText(guide);
+  if (!source) return [];
+  const patterns = [
+    /무비자[^\d]{0,12}(\d+)\s*일/g,
+    /(\d+)\s*일[^\n]{0,12}무비자/g,
+    /무사증[^\d]{0,12}(\d+)\s*일/g,
+    /(\d+)\s*일[^\n]{0,12}무사증/g,
+    /최대\s*(\d+)\s*일/g,
+    /visa[-\s]?free[^\d]{0,16}(\d+)\s*days?/gi,
+    /(\d+)\s*days?[^\n]{0,16}visa[-\s]?free/gi,
+    /사증면제[^\d]{0,12}(\d+)\s*일/g,
+  ];
+  for (const re of patterns) {
+    for (const match of source.matchAll(re)) days.add(Number(match[1]));
+  }
+  return [...days].filter((n) => Number.isFinite(n) && n > 0);
+}
+
+export function findOfficialEntryConflicts(guide, countryEntry) {
+  const row = countryEntry?.row && typeof countryEntry.row === 'object' ? countryEntry.row : countryEntry;
+  if (!row || typeof row !== 'object') return [];
+  if (row.visa_listed !== true || !row.visa_status || row.visa_status === 'unknown') return [];
+
+  const text = collectPlannerGuideText(guide);
+  const conflicts = [];
+  const officialDays = parseOfficialStayDays(row.gnrl_pspt_visa_cn);
+  const bodyDays = collectVisaFreeDays(guide);
+
+  if (row.visa_status === 'exempt' && officialDays && bodyDays.length) {
+    for (const days of bodyDays) {
+      if (days !== officialDays) {
+        conflicts.push(`visa-free days ${days} != official ${officialDays}`);
+      }
+    }
+  }
+
+  if (row.visa_status === 'not_exempt' && bodyDays.length) {
+    conflicts.push('body claims visa-free stay but official status is not_exempt');
+  }
+
+  if (row.visa_status === 'exempt') {
+    const claimsRequired =
+      /(비자\s*(필수|필요)|visa required|must obtain a visa)/i.test(text) &&
+      !/(사증면제|무비자|visa[-\s]?free|visa exemption)/i.test(text);
+    if (claimsRequired) conflicts.push('body says visa required but official status is exempt');
+  }
+
+  return conflicts;
+}
+
+/**
+ * @param {Record<string, unknown> | { row?: Record<string, unknown> } | null} [args.countryEntry]
+ * @param {boolean} [args.countryEntryLookupFailed]
+ */
+export function validatePlannerRefreshGuide({
+  nextGuide,
+  previousGuide = null,
+  todayIso,
+  countryEntry = null,
+  countryEntryLookupFailed = false,
+} = {}) {
+  const errors = [];
+  if (countryEntryLookupFailed) {
+    errors.push('official entry lookup failed (fail-closed)');
+  }
+  const raw = nextGuide;
+  if (Array.isArray(raw) || (raw && typeof raw === 'object' && raw['0'] && !raw.categories)) {
+    errors.push('guide shape is wrapped array or {"0": ...}');
+  }
+  const guide = asObject(raw);
+  if (!guide) {
+    return { ok: false, errors: ['guide missing or unreadable'], checks: {} };
+  }
+
+  if (!Array.isArray(guide.journey_timeline) || guide.journey_timeline.length === 0) {
+    errors.push('journey_timeline missing');
+  }
+  const cats = guide.categories;
+  if (!cats || typeof cats !== 'object' || Array.isArray(cats)) {
+    errors.push('categories missing');
+  } else {
+    for (const key of REQUIRED_CATEGORY_KEYS) {
+      if (!categoryHasAdvice(cats[key])) errors.push(`required field missing: ${key}`);
+    }
+  }
+
+  const prevLen = plannerGuideTextLength(previousGuide);
+  const nextLen = plannerGuideTextLength(guide);
+  if (prevLen >= LENGTH_DROP_MIN_PREV && nextLen < Math.floor(prevLen * LENGTH_DROP_RATIO)) {
+    errors.push(`body length dropped sharply: ${prevLen} -> ${nextLen}`);
+  }
+
+  const past = findPastDeadlineSentences(collectPlannerGuideText(guide), todayIso);
+  if (past.length) {
+    errors.push(`past deadline sentence: ${past[0].date}`);
+  }
+
+  const conflicts = findOfficialEntryConflicts(guide, countryEntry);
+  if (conflicts.length) errors.push(`official entry conflict: ${conflicts[0]}`);
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    checks: {
+      requiredFields: REQUIRED_CATEGORY_KEYS,
+      previousLength: prevLen,
+      nextLength: nextLen,
+      pastDeadlines: past,
+      entryConflicts: conflicts,
+    },
+  };
+}
+
+export function listPlannerRefreshValidationPlan(previousGuide, todayIso, countryEntry) {
+  return {
+    requiredFields: ['journey_timeline', 'categories', ...REQUIRED_CATEGORY_KEYS],
+    lengthDrop:
+      plannerGuideTextLength(previousGuide) >= LENGTH_DROP_MIN_PREV
+        ? `fail if new length < ${Math.floor(plannerGuideTextLength(previousGuide) * LENGTH_DROP_RATIO)}`
+        : 'skip length drop (previous body short or empty)',
+    pastDeadlineBefore: todayIso,
+    officialEntry: countryEntry
+      ? {
+          visa_status: countryEntry.visa_status ?? countryEntry.row?.visa_status ?? null,
+          stay: countryEntry.gnrl_pspt_visa_cn ?? countryEntry.row?.gnrl_pspt_visa_cn ?? null,
+        }
+      : null,
+  };
+}

@@ -1,0 +1,74 @@
+# 플래너 주기 갱신 — 기본은 수동 dry-run.
+# 일일 cron은 대표님/비서실장 [사전 확인] GO 뒤에만 켠다.
+# GO 전 금지: 운영 DB 쓰기, PLANNER_REFRESH_APPLY=on, PLANNER_REFRESH_CRON_ENABLED=on.
+name: Planner periodic refresh
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true면 선정·비교만 하고 DB에 쓰지 않음'
+        type: boolean
+        default: true
+      limit:
+        description: '이번 실행 대상 수 (dry-run 기본 5, 운영 한도 10)'
+        type: string
+        default: '5'
+  # GO 이후에만 주석 해제 + 저장소 변수 PLANNER_REFRESH_CRON_ENABLED=on
+  # schedule:
+  #   - cron: '40 18 * * *'  # 03:40 KST
+
+concurrency:
+  group: planner-periodic-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.PLANNER_REFRESH_CRON_ENABLED == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dry-run planner refresh selection
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          PLANNER_REFRESH_APPLY: ''
+          PLANNER_REFRESH_CRON_ENABLED: ${{ vars.PLANNER_REFRESH_CRON_ENABLED }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${PLANNER_REFRESH_CRON_ENABLED:-}" != "on" ]; then
+            echo "cron disabled until GO"
+            exit 0
+          fi
+          DRY_RUN="${{ inputs.dry_run }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "This workflow revision only allows dry-run. Apply stays off until GO."
+            exit 1
+          fi
+          LIMIT="${{ inputs.limit || '5' }}"
+          npm run planner:refresh -- --dry-run --limit "$LIMIT" --trigger "${{ github.event_name }}" --report planner-refresh-dry-run.md
+
+      - name: Upload dry-run report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: planner-refresh-dry-run
+          path: planner-refresh-dry-run.md
+          if-no-files-found: ignore
+          retention-days: 14
