@@ -31,7 +31,7 @@ async function waitGlobe(page) {
 
 function shortcutColumn(page, viewName) {
   const testId = viewName === '390' ? 'home-mobile-shortcut-column' : 'home-desktop-shortcut-column';
-  return page.getByTestId(testId);
+  return page.locator(`[data-testid="${testId}"]:visible`);
 }
 
 async function expandMenu(page, viewName) {
@@ -40,7 +40,8 @@ async function expandMenu(page, viewName) {
   });
   await expand.waitFor({ state: 'visible', timeout: 60_000 });
   await expand.click();
-  await page.getByTestId('home-sitemap-menu').waitFor({ state: 'visible', timeout: 30_000 });
+  await shortcutColumn(page, viewName).getByTestId('home-sitemap-menu').waitFor({ state: 'visible', timeout: 30_000 });
+  return shortcutColumn(page, viewName);
 }
 
 async function clipShot(page, view, fileName) {
@@ -59,6 +60,29 @@ async function captureFlagOff(browser) {
     await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
     await waitGlobe(page);
     await clipShot(page, view, `home-flag-off-${view.name}.png`);
+    await page.close();
+  }
+}
+
+async function captureAccordionStates(browser) {
+  for (const view of views) {
+    const page = await browser.newPage({
+      viewport: { width: view.width, height: view.height },
+      ignoreHTTPSErrors: true,
+    });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    const column = await expandMenu(page, view.name);
+    await clipShot(page, view, `accordion-all-collapsed-${view.name}.png`);
+
+    await column.getByTestId('home-sitemap-group-toggle-find').click();
+    await page.waitForTimeout(400);
+    await clipShot(page, view, `accordion-find-expanded-${view.name}.png`);
+
+    await column.getByTestId('home-sitemap-group-toggle-record').click();
+    await page.waitForTimeout(400);
+    await clipShot(page, view, `accordion-record-expanded-${view.name}.png`);
+
     await page.close();
   }
 }
@@ -91,10 +115,15 @@ async function captureDeeplinks(browser) {
 async function main() {
   const browser = await chromium.launch();
   const flagOn = String(process.env.VITE_GATEO_SITEMAP_MENU || '').trim() === '1';
-  if (flagOn) {
-    await captureDeeplinks(browser);
-  } else {
+  const mode = String(process.env.CAPTURE_MODE || (flagOn ? 'all' : 'off')).trim();
+  if (mode === 'off' || !flagOn) {
     await captureFlagOff(browser);
+  }
+  if (flagOn && (mode === 'all' || mode === 'accordion')) {
+    await captureAccordionStates(browser);
+  }
+  if (flagOn && (mode === 'all' || mode === 'deeplink')) {
+    await captureDeeplinks(browser);
   }
   await browser.close();
   console.log(`OK → ${outDir} (flagOn=${flagOn})`);

@@ -91,6 +91,8 @@ test('Home wires logo panel focus and MOONi from sitemap menu', () => {
   assert.match(homeUi, /isGateoSitemapMenuEnabled/);
   assert.match(homeUi, /HomeSitemapQuickLinks/);
   assert.match(sitemap, /sitemap_menu_item_click/);
+  assert.match(sitemap, /aria-expanded/);
+  assert.match(sitemap, /home-sitemap-group-toggle/);
   assert.match(homeUi, /sitemap_menu_open/);
   assert.match(read('src/pages/Home/components/LogoPanel.jsx'), /openFocus/);
   assert.match(read('vite.config.js'), /sitemapMenuBuildFlag/);

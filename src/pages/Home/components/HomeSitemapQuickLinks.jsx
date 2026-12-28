@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   CalendarDays,
   Clapperboard,
@@ -15,6 +15,7 @@ import {
   Building2,
   BookOpen,
   ChevronUp,
+  ChevronRight,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -68,6 +69,10 @@ const ITEM_CHIP = {
   sign_in: 'border-blue-500/45 bg-[#0c1018]',
 };
 
+function sitemapGroupPanelId(groupKey) {
+  return `home-sitemap-group-panel-${groupKey}`;
+}
+
 function trackSitemapItemClick({ groupKey, itemKey, toPath, loggedIn }) {
   trackEvent('sitemap_menu_item_click', {
     group: groupKey,
@@ -93,6 +98,11 @@ export default function HomeSitemapQuickLinks({
     }),
     [loggedIn],
   );
+  const [expandedGroupKey, setExpandedGroupKey] = useState(null);
+
+  const toggleGroup = useCallback((groupKey) => {
+    setExpandedGroupKey((prev) => (prev === groupKey ? null : groupKey));
+  }, []);
 
   const handleNavigate = useCallback((groupKey, item, to) => {
     trackSitemapItemClick({ groupKey, itemKey: item.itemKey, toPath: to, loggedIn });
@@ -229,16 +239,46 @@ export default function HomeSitemapQuickLinks({
         data-testid="home-sitemap-menu-scroll"
         className="flex max-h-[min(70dvh,calc(100dvh-12rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl border border-white/5 bg-[#0b0f19]/92 p-1 pr-0.5 backdrop-blur-md [-webkit-overflow-scrolling:touch]"
       >
-        {groups.map((group) => (
-          <div key={group.groupKey} className="flex flex-col gap-1">
-            <p className="rounded-md bg-[#0b0f19]/95 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/45 break-keep">
-              {t(`home.sitemapMenu.groups.${group.titleKey}`)}
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {group.items.map((item) => renderRow(group.groupKey, item))}
+        {groups.map((group) => {
+          const panelId = sitemapGroupPanelId(group.groupKey);
+          const expanded = expandedGroupKey === group.groupKey;
+          const groupLabel = t(`home.sitemapMenu.groups.${group.titleKey}`);
+          return (
+            <div key={group.groupKey} className="flex flex-col gap-1">
+              <button
+                type="button"
+                data-testid={`home-sitemap-group-toggle-${group.groupKey}`}
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => toggleGroup(group.groupKey)}
+                className="flex min-h-11 w-full items-center gap-1.5 rounded-md bg-[#0b0f19]/95 px-1.5 py-1.5 text-left touch-manipulation transition-colors hover:bg-[#121824]/95 active:scale-[0.99]"
+              >
+                <span
+                  className="flex h-5 w-5 shrink-0 items-center justify-center text-white/55"
+                  aria-hidden="true"
+                >
+                  {expanded ? (
+                    <span className="text-[11px] leading-none">▾</span>
+                  ) : (
+                    <ChevronRight size={14} strokeWidth={2.5} className="opacity-80" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 text-[10px] font-semibold uppercase tracking-wider text-white/45 break-keep">
+                  {groupLabel}
+                </span>
+              </button>
+              {expanded ? (
+                <div
+                  id={panelId}
+                  data-testid={`home-sitemap-group-panel-${group.groupKey}`}
+                  className="flex flex-col gap-1.5"
+                >
+                  {group.items.map((item) => renderRow(group.groupKey, item))}
+                </div>
+              ) : null}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
