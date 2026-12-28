@@ -15,7 +15,10 @@ import { shouldShowFerryCard } from '../../../../utils/ferryBookingMatch.js';
 import { getRentalCarHomeSearchSubtext } from '../../../../utils/rentalAirportMatch.js';
 import { DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
 import { getOfficialVisaLinkItems, resolveSafeOfficialPreTravelHref } from './officialPreTravelUrl.js';
-import { stripSingleAsteriskEmphasis } from '../../../../utils/placeInfoMarkdown.js';
+import {
+    buildStayRegionSearchUrl,
+    stripSingleAsteriskEmphasis,
+} from '../../../../utils/placeInfoMarkdown.js';
 import { i18n } from '../../../../i18n/config';
 import { getLocalizedPlaceName } from '../../common/locationDisplay';
 import {
@@ -142,18 +145,14 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
                     }
                 }
 
+                const staySuffix = mrtQuerySuffix('stay');
                 regions.forEach(region => {
-                    // 상위 여행지명(searchQuery)과 겹치지 않으면 합쳐서 검색하여 결과 퀄리티 상승
-                    const isOverlapping = region.includes(searchQuery) || searchQuery.includes(region);
-                    const finalSearchTerm = isOverlapping ? region : `${region} ${searchQuery}`;
+                    const regionUrl = buildStayRegionSearchUrl(location, region, staySuffix);
+                    if (!regionUrl) return;
 
                     links.push({
-                        isMrt: true,
-                        mrtQuery: buildPlannerMrtStayQuery(
-                            { ...location, name: finalSearchTerm, name_ko: finalSearchTerm },
-                            mrtQuerySuffix('stay'),
-                        ),
-                        text: linkLabel('place.planner.links.regionStay', { region: finalSearchTerm }),
+                        url: regionUrl,
+                        text: linkLabel('place.planner.links.regionStay', { region }),
                         colorClass: 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
                     });
                 });

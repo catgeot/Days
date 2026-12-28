@@ -1055,7 +1055,7 @@
         "stayWithPlace": "{{place}} 숙소"
       },
       "links": {
-        "regionStay": "[{{region}}] 숙박 찾기",
+        "regionStay": "{{region}} 숙박 찾기",
         "hotelTripcom": "{{name}} 호텔 (Trip.com)",
         "staySearch": "{{name}} 숙소 검색",
         "guesthouse": "한인민박 검색",

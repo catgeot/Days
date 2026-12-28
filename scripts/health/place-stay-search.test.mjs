@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { getMultiLinks } from '../../src/components/PlaceCard/tabs/planner/utils.js';
 import { getMrtAccommodationSearchUrl } from '../../src/utils/affiliate.js';
 import { getPlaceStayBaseArea } from '../../src/data/placeStayLodgingGuidance.js';
+import { buildStayRegionSearchUrl } from '../../src/utils/placeInfoMarkdown.js';
 import {
   buildPlannerMrtStayQuery,
   resolvePlannerMrtStayKeyword,
   resolvePlannerStayDisplayName,
 } from '../../src/utils/placeStaySearch.js';
 import { resolveMrtStayQuery } from '../../src/utils/mrtStayQuery.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const koLocale = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ko.json'), 'utf8'));
 
 const SIMILAN = {
   slug: 'similan-islands',
@@ -34,6 +42,15 @@ const PARIS = {
   country: '프랑스',
   country_en: 'France',
   stayAdmin: { city: 'Paris' },
+};
+
+const GALAPAGOS = {
+  slug: 'galapagos',
+  name: '갈라파고스',
+  name_en: 'Galapagos',
+  name_ko: '갈라파고스',
+  country: '에콰도르',
+  country_en: 'Ecuador',
 };
 
 test('similan — stayBaseArea, MRT keyword, planner labels and URLs', () => {
@@ -76,4 +93,38 @@ test('paris — overseas keyword stable with country disambiguation', () => {
   const phrase = buildPlannerMrtStayQuery(PARIS, '숙소');
   assert.match(phrase, /파리/);
   assert.match(phrase, /숙소/);
+});
+
+test('galapagos — region buttons match body stay links and guesthouse keeps base area', () => {
+  const islands = ['산타크루즈 섬', '산크리스토발 섬', '이사벨라 섬'];
+  const advice = islands.map((name) => `[@${name}@]에서 크루즈 전후 숙소`).join('\n');
+
+  const links = getMultiLinks({
+    type: 'accommodation',
+    data: { advice },
+    location: GALAPAGOS,
+  });
+
+  const regionLinks = links.filter((link) => link.url && !link.isMrt);
+  assert.equal(regionLinks.length, 3);
+
+  for (const island of islands) {
+    const expectedUrl = buildStayRegionSearchUrl(GALAPAGOS, island, '숙소');
+    const row = regionLinks.find((link) => link.text.includes(island));
+    assert.ok(row, `missing region button for ${island}`);
+    assert.equal(row.url, expectedUrl);
+    const keyword = new URL(row.url).searchParams.get('keyword') ?? '';
+    assert.match(keyword, new RegExp(island.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.doesNotMatch(row.text, /[[\]]/);
+    assert.match(row.text, new RegExp(island));
+  }
+
+  const guest = links.find((link) => link.isMrt && link.text.includes('한인민박'));
+  assert.ok(guest);
+  assert.equal(guest.mrtQuery, buildPlannerMrtStayQuery(GALAPAGOS, '한인민박'));
+  assert.match(guest.mrtQuery, /푸에르토아요라/);
+  assert.doesNotMatch(guest.mrtQuery, /산타크루즈/);
+
+  const regionStayTemplate = koLocale.place?.planner?.links?.regionStay ?? '';
+  assert.doesNotMatch(regionStayTemplate, /[[\]]/);
 });
