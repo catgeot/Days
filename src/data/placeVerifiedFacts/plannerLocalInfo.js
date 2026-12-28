@@ -2,6 +2,7 @@ import { CITY_SLOT_IDS, verifiedSlot } from './schema.js';
 import { verifiedFactSlots } from './localInfoLayout.js';
 import { essentialGuideHasContent } from '../../utils/toolkitPlaceIdResolve.js';
 import { classifyHref, stripSingleAsteriskEmphasis } from '../../utils/placeInfoMarkdown.js';
+import { applyCountryEntryFeesToPreTravelItems } from '../countryEntryExtra.js';
 
 const SLOT_LABELS = {
   entry: '입국',
@@ -56,9 +57,10 @@ function firstAdvice(guide, keys) {
   return '';
 }
 
-function preTravelText(guide) {
-  const items = category(guide, 'pre_travel');
-  if (!Array.isArray(items)) return adviceOf(items);
+function preTravelText(guide, location) {
+  const rawItems = category(guide, 'pre_travel');
+  if (!Array.isArray(rawItems)) return adviceOf(rawItems);
+  const items = applyCountryEntryFeesToPreTravelItems(rawItems, location);
   return items
     .map((item) => {
       if (typeof item === 'string') return readable(item);
@@ -117,7 +119,7 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
   if (!guide || typeof guide !== 'object') return null;
   if (!essentialGuideHasContent(guide)) return null;
 
-  const entry = joinParts([firstAdvice(guide, ['visa']), preTravelText(guide)]);
+  const entry = joinParts([firstAdvice(guide, ['visa']), preTravelText(guide, location)]);
   const airport = joinParts([
     firstAdvice(guide, ['airport_transfer']),
     firstAdvice(guide, ['transport']),
