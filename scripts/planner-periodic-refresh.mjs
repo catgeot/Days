@@ -26,7 +26,11 @@ import {
   plannerGuideTextLength,
   validatePlannerRefreshGuide,
 } from '../supabase/functions/_shared/plannerRefreshValidate.js';
-import { buildPlannerRefreshRunLog, formatPlannerRefreshRunLog } from '../supabase/functions/_shared/plannerRefreshLog.js';
+import {
+  buildPlannerRefreshRunLog,
+  formatPlannerRefreshRunLog,
+  persistPlannerRefreshRun,
+} from '../supabase/functions/_shared/plannerRefreshLog.js';
 import { resolveCountryEntryIso } from '../src/data/countryEntryIso.js';
 import travelSpotsList from '../src/pages/Home/data/travelSpots-list.json' with { type: 'json' };
 import { citiesData } from '../src/pages/Home/data/citiesData.js';
@@ -40,6 +44,7 @@ const SUPABASE_KEY = String(
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     '',
 ).trim();
+const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 function parseArgs(argv) {
   const out = {
@@ -222,9 +227,6 @@ async function main() {
   if (args.apply && mode !== 'apply') {
     fail('apply requested but PLANNER_REFRESH_APPLY is not on — refusing writes');
   }
-  if (mode === 'apply') {
-    fail('apply mode is gated for a later GO; this revision only supports dry-run');
-  }
 
   const startedAt = new Date().toISOString();
   const todayIso = toolkitPromptToday();
@@ -311,6 +313,26 @@ async function main() {
     cronEnabled: isPlannerRefreshCronEnabled(process.env),
     model: PLANNER_REFRESH_MODEL,
   });
+
+  if (mode === 'apply') {
+    if (!SUPABASE_SERVICE_ROLE_KEY) {
+      fail('apply mode requires SUPABASE_SERVICE_ROLE_KEY to persist refresh runs');
+    }
+    const persistClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    try {
+      await persistPlannerRefreshRun(persistClient, log);
+    } catch (persistError) {
+      console.error(
+        JSON.stringify({
+          event: 'planner_refresh_run_persist_failed',
+          error: persistError?.message || String(persistError),
+        }),
+      );
+    }
+    fail('apply mode is gated for a later GO; per-place toolkit refresh not invoked in this revision');
+  }
 
   const report = renderMarkdownReport({ todayIso, mode, core, selection, samples, log });
   console.log(report);

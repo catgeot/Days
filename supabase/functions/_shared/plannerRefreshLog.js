@@ -42,3 +42,25 @@ export function buildPlannerRefreshRunLog({
 export function formatPlannerRefreshRunLog(log) {
   return JSON.stringify(log);
 }
+
+export function buildPlannerRefreshRunInsertRow(log) {
+  return {
+    started_at: log.startedAt,
+    finished_at: log.finishedAt,
+    mode: log.mode,
+    selected: log.selected,
+    results: log.results,
+    summary: log.summary,
+    apply_enabled: Boolean(log.applyEnabled),
+    cron_enabled: Boolean(log.cronEnabled),
+  };
+}
+
+export async function persistPlannerRefreshRun(supabase, log) {
+  const { error } = await supabase
+    .from('place_toolkit_refresh_runs')
+    .insert(buildPlannerRefreshRunInsertRow(log));
+  if (error) {
+    throw new Error(`place_toolkit_refresh_runs insert failed: ${error.message}`);
+  }
+}

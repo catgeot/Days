@@ -31,7 +31,10 @@ import {
   findPastDeadlineSentences,
   validatePlannerRefreshGuide,
 } from '../../supabase/functions/_shared/plannerRefreshValidate.js';
-import { buildPlannerRefreshRunLog } from '../../supabase/functions/_shared/plannerRefreshLog.js';
+import {
+  buildPlannerRefreshRunInsertRow,
+  buildPlannerRefreshRunLog,
+} from '../../supabase/functions/_shared/plannerRefreshLog.js';
 import { shouldInvokePlaceToolkitUpdate } from '../../src/shared/place/placePlannerEligibility.js';
 
 const NOW = new Date('2026-12-28T01:00:00.000Z');
@@ -379,6 +382,51 @@ test('validation catches month-only past deadlines, visa-day conflicts, and look
   });
   assert.equal(lookupFail.ok, false);
   assert.match(lookupFail.errors.join(' '), /fail-closed/);
+});
+
+test('visa stay scan ignores itinerary and accommodation max-day phrases', () => {
+  const guide = completeGuide('schengen');
+  guide.categories.visa.advice = 'ok 사증면제 90일';
+  guide.categories.map_poi.advice = '근교 여행은 최대 3일 코스로 잡으면 좋아요';
+  guide.categories.accommodation.advice = '성수기에는 최대 2일 전까지 무료 취소';
+  const entry = { visa_listed: true, visa_status: 'exempt', gnrl_pspt_visa_cn: '90일간' };
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: guide,
+      previousGuide: completeGuide('old'),
+      todayIso: '2026-12-28',
+      countryEntry: entry,
+    }).ok,
+    true,
+  );
+  const visaConflict = completeGuide('bad-visa');
+  visaConflict.categories.visa.advice = '최대 15일까지 체류 가능';
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: visaConflict,
+      previousGuide: completeGuide('old'),
+      todayIso: '2026-12-28',
+      countryEntry: entry,
+    }).ok,
+    false,
+  );
+});
+
+test('refresh run insert row maps log fields for cooldown persistence', () => {
+  const log = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T01:00:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [{ placeId: 'paris', validation: 'fail', archived: false, updated: false, keptExisting: true }],
+    applyEnabled: true,
+    cronEnabled: false,
+  });
+  const row = buildPlannerRefreshRunInsertRow(log);
+  assert.equal(row.mode, 'apply');
+  assert.equal(row.apply_enabled, true);
+  assert.equal(row.results[0].validation, 'fail');
+  assert.equal(row.summary.failed, 1);
 });
 
 test('recent validation failures stay out of the daily selection cap', () => {

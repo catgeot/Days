@@ -142,9 +142,33 @@ function parseOfficialStayDays(term) {
   return match ? Number(match[1]) : null;
 }
 
-function collectVisaFreeDays(text) {
+const VISA_STAY_CONTEXT = /무사증|무비자|비자|체류|visa[-\s]?free|사증면제/i;
+
+function collectVisaCategoryAdvice(guide) {
+  const obj = asObject(guide);
+  const visa = obj?.categories?.visa;
+  if (!visa) return '';
+  if (typeof visa === 'string') return visa.trim();
+  if (typeof visa === 'object' && typeof visa.advice === 'string') return visa.advice.trim();
+  return '';
+}
+
+export function buildVisaStayScanText(guide) {
+  const parts = [];
+  const visaAdvice = collectVisaCategoryAdvice(guide);
+  if (visaAdvice) parts.push(visaAdvice);
+  const full = collectPlannerGuideText(guide);
+  for (const line of full.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed && VISA_STAY_CONTEXT.test(trimmed)) parts.push(trimmed);
+  }
+  return parts.join('\n');
+}
+
+function collectVisaFreeDays(guide) {
   const days = new Set();
-  const source = String(text || '');
+  const source = buildVisaStayScanText(guide);
+  if (!source) return [];
   const patterns = [
     /무비자[^\d]{0,12}(\d+)\s*일/g,
     /(\d+)\s*일[^\n]{0,12}무비자/g,
@@ -169,7 +193,7 @@ export function findOfficialEntryConflicts(guide, countryEntry) {
   const text = collectPlannerGuideText(guide);
   const conflicts = [];
   const officialDays = parseOfficialStayDays(row.gnrl_pspt_visa_cn);
-  const bodyDays = collectVisaFreeDays(text);
+  const bodyDays = collectVisaFreeDays(guide);
 
   if (row.visa_status === 'exempt' && officialDays && bodyDays.length) {
     for (const days of bodyDays) {
