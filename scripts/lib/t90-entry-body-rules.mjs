@@ -128,6 +128,29 @@ const ETIAS_STALE_CLAIM_RE =
 
 const LHASA_PERMIT_RE = /티벳|티베트|TTP|입경\s*허가|허가증|허가서/;
 
+/** 읽기 전용: ETIAS 시행 예정 등 지나간 일정 문구 */
+export function findEtiasStaleScheduleClaims(guide) {
+  const hits = [];
+  const advice = getVisaAdvice(guide);
+  if (advice) {
+    for (const line of advice.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (ETIAS_OUTDATED_RE.test(trimmed) && ETIAS_STALE_CLAIM_RE.test(trimmed)) {
+        hits.push({ field: 'visa.advice', snippet: trimmed });
+      }
+    }
+  }
+  for (const item of getPreTravel(guide)) {
+    const blob = `${item?.title || ''} ${item?.cost || ''}`.trim();
+    if (!blob) continue;
+    if (ETIAS_OUTDATED_RE.test(blob) && ETIAS_STALE_CLAIM_RE.test(blob)) {
+      hits.push({ field: 'pre_travel', title: String(item?.title || ''), snippet: blob });
+    }
+  }
+  return hits;
+}
+
 export function parseCliArgs(argv = process.argv.slice(2)) {
   const apply = argv.includes('--apply');
   const dryRunFlag = argv.includes('--dry-run');

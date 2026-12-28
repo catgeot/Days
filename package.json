@@ -31,6 +31,7 @@
     "smoke:tourapi": "node scripts/smoke-tourapi.mjs",
     "sync:tourapi-attractions": "node scripts/sync-tourapi-attractions.mjs",
     "sync:mofa-entry-info": "node scripts/sync-mofa-entry-info.mjs",
+    "audit:t90-entry-mismatch": "node --import ./scripts/register-src-esm.mjs scripts/audit-t90-entry-mismatch.mjs",
     "planner:refresh": "node --import ./scripts/register-src-esm.mjs scripts/planner-periodic-refresh.mjs",
     "test:planner-refresh": "node --import ./scripts/register-src-esm.mjs --test scripts/health/planner-periodic-refresh.test.mjs",
     "smoke:tourapi-attractions": "node scripts/smoke-tourapi-attractions.mjs",

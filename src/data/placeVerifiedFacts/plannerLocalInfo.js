@@ -57,10 +57,12 @@ function firstAdvice(guide, keys) {
   return '';
 }
 
-function preTravelText(guide, location) {
+function preTravelText(guide, location, options = {}) {
   const rawItems = category(guide, 'pre_travel');
   if (!Array.isArray(rawItems)) return adviceOf(rawItems);
-  const items = applyCountryEntryFeesToPreTravelItems(rawItems, location);
+  const items = applyCountryEntryFeesToPreTravelItems(rawItems, location, {
+    locale: options.locale,
+  });
   return items
     .map((item) => {
       if (typeof item === 'string') return readable(item);
@@ -119,7 +121,10 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
   if (!guide || typeof guide !== 'object') return null;
   if (!essentialGuideHasContent(guide)) return null;
 
-  const entry = joinParts([firstAdvice(guide, ['visa']), preTravelText(guide, location)]);
+  const entry = joinParts([
+    firstAdvice(guide, ['visa']),
+    preTravelText(guide, location, { locale: options.locale }),
+  ]);
   const airport = joinParts([
     firstAdvice(guide, ['airport_transfer']),
     firstAdvice(guide, ['transport']),
@@ -166,12 +171,16 @@ export function resolvePlaceLocalInfoView({
   location = null,
   checkedAt = '',
   status = 'ready',
+  locale = 'ko',
 } = {}) {
   const curatedFilled = curated && verifiedFactSlots(curated).length > 0 ? curated : null;
   if (status === 'loading') {
     return { mode: curatedFilled ? 'curated' : 'loading', card: curatedFilled };
   }
-  const planner = mapEssentialGuideToLocalInfoCard(location, guide, { checkedAt });
+  const planner = mapEssentialGuideToLocalInfoCard(location, guide, {
+    checkedAt,
+    locale,
+  });
   if (planner && verifiedFactSlots(planner).length > 0) {
     return { mode: 'planner', card: planner };
   }

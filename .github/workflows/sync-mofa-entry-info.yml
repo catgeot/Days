@@ -3,6 +3,7 @@ name: Sync MOFA country entry info
 
 permissions:
   contents: read
+  actions: write
 
 on:
   schedule:
@@ -54,3 +55,28 @@ jobs:
             exit 1
           fi
           npm run sync:mofa-entry-info
+
+      - name: Audit entry info mismatches (read-only)
+        if: success() || failure()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SUPABASE_URL// /}" ] || [ -z "${SUPABASE_SERVICE_ROLE_KEY// /}" ]; then
+            echo "Skipping mismatch audit: Supabase secrets unavailable."
+            exit 0
+          fi
+          npm run audit:t90-entry-mismatch -- --write-report || audit_status=$?
+          audit_status=${audit_status:-0}
+          echo "audit_exit=${audit_status} (non-blocking)"
+          exit 0
+
+      - name: Upload mismatch audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t90-entry-mismatch-audit
+          path: docs/qa/t90-entry-mismatch-audit.md
+          if-no-files-found: ignore
