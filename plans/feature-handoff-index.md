@@ -14,6 +14,31 @@
 
 ## 활성 목록
 
+### T-90 입국·비자 국가 단위 통합 — 2단계-A
+
+| | |
+|--|--|
+| **상태** | **2단계-A 코드 PR** · `7815ffa9e` · PR [#1209](https://github.com/catgeot/Days/pull/1209) · 병합 전 |
+| **브랜치** | `cursor/t90-entry-unification-2a-03ee` |
+| **일지** | [`2026-12-28-project-log.md`](./2026-12-28-project-log.md) |
+| **Preview** | git `https://days-git-cursor-t90-entry-unification-2a-03ee-catgeots-projects.vercel.app/place/bangkok` |
+| **VERIFY** | `test:health` 2696 pass · lint · build PASS |
+| **금지** | 2단계-B 일일 점검 워크플로 · 운영 DB 쓰기 · feature에 `plans/**` 커밋 · PR 병합(사람 Preview 전) |
+| **남은 일** | 사람이 Preview에서 방콕·뉴욕·런던·서울 입국 탭을 본다 |
+
+**다음 제시어**
+
+```
+T-90 입국 #3, 2단계-B 일일 불일치 점검
+@plans/feature-handoff-index.md
+@plans/2026-12-28-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/t90-entry-unification-2a-03ee · PR #1209 · Preview /place/bangkok
+금지: 2단계-B를 2단계-A PR에 섞기 · 운영 DB 쓰기 · feature에 plans 커밋
+작업: 외교부 동기화 뒤 국가 값과 도시 본문·요금 대조 목록
+검증: 관련 단위 테스트 · npm run test:health · npm run lint · npm run build
+```
+
 ### T-74 PC 축제·명소 카드·모달
 
 | | |
