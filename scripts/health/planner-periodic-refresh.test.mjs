@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   isPlannerRefreshApplyEnabled,
   isPlannerRefreshCronEnabled,
+  resolvePlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../../supabase/functions/_shared/plannerRefreshFlags.js';
 import {
@@ -90,6 +91,12 @@ test('apply and cron flags stay off unless explicitly on', () => {
   assert.equal(
     resolvePlannerRefreshMode({ applyRequested: true, env: { PLANNER_REFRESH_APPLY: 'on' } }),
     'apply',
+  );
+  assert.equal(resolvePlannerRefreshCronEnabled({ trigger: 'schedule', env: {} }), true);
+  assert.equal(resolvePlannerRefreshCronEnabled({ trigger: 'workflow_dispatch', env: {} }), false);
+  assert.equal(
+    resolvePlannerRefreshCronEnabled({ trigger: 'cli', env: { PLANNER_REFRESH_CRON_ENABLED: 'on' } }),
+    true,
   );
 });
 
@@ -551,14 +558,19 @@ test('recent validation failures stay out of the daily selection cap', () => {
   assert.ok(selected.includes('ok-longtail'));
 });
 
-test('workflow stays dispatch-only and prompt/model files stay wired', () => {
+test('workflow has daily schedule apply and dispatch dry-run defaults', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/planner-periodic-refresh.yml', import.meta.url), 'utf8');
   assert.match(workflow, /workflow_dispatch/);
-  assert.match(workflow, /# schedule:/);
-  assert.doesNotMatch(workflow, /^\s+schedule:/m);
+  assert.match(workflow, /cron: '40 18 \* \* \*'/);
+  assert.match(workflow, /^\s+schedule:/m);
+  assert.doesNotMatch(workflow, /PLANNER_REFRESH_CRON_ENABLED/);
   assert.match(workflow, /inputs:\s*\n\s*mode:/m);
   assert.match(workflow, /PLANNER_REFRESH_TOKEN:/);
-  assert.match(workflow, /PLANNER_REFRESH_APPLY: \$\{\{ github\.event\.inputs\.mode == 'apply'/);
+  assert.match(
+    workflow,
+    /PLANNER_REFRESH_APPLY: \$\{\{ \(github\.event_name == 'schedule' \|\| github\.event\.inputs\.mode == 'apply'\)/,
+  );
+  assert.match(workflow, /schedule" \]; then[\s\S]*MODE="apply"[\s\S]*LIMIT=10/);
   const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
   assert.match(edge, /buildToolkitPrompts/);
   assert.match(edge, /GEMINI_WRITE_TRY_ORDER/);
@@ -710,10 +722,12 @@ test('persistPlannerRefreshRun stores apply payload for cooldown reads', async (
       },
     ],
     applyEnabled: true,
+    cronEnabled: true,
   });
   await persistPlannerRefreshRun(supabase, log);
   assert.equal(inserts.length, 1);
   assert.equal(inserts[0].mode, 'apply');
+  assert.equal(inserts[0].cron_enabled, true);
   assert.equal(inserts[0].results[0].nextLength, 120);
 });
 

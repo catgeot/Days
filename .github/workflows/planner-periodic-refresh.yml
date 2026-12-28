@@ -1,6 +1,4 @@
-# 플래너 주기 갱신 — 기본은 수동 dry-run.
-# 일일 cron은 대표님/비서실장 [사전 확인] GO 뒤에만 켠다.
-# GO 전 금지: PLANNER_REFRESH_CRON_ENABLED=on (일일 cron).
+# 플래너 주기 갱신 — workflow_dispatch(dry-run 기본) + 매일 03:40 KST 정기 apply(10곳).
 name: Planner periodic refresh
 
 permissions:
@@ -20,9 +18,8 @@ on:
         description: '이번 실행 대상 수 (기본 5, 최대 10)'
         type: string
         default: '5'
-  # GO 이후에만 주석 해제 + 저장소 변수 PLANNER_REFRESH_CRON_ENABLED=on
-  # schedule:
-  #   - cron: '40 18 * * *'  # 03:40 KST
+  schedule:
+    - cron: '40 18 * * *' # 03:40 KST
 
 concurrency:
   group: planner-periodic-refresh
@@ -30,7 +27,6 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.event_name == 'workflow_dispatch' || vars.PLANNER_REFRESH_CRON_ENABLED == 'on'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -52,23 +48,23 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          PLANNER_REFRESH_TOKEN: ${{ github.event.inputs.mode == 'apply' && secrets.PLANNER_REFRESH_TOKEN || '' }}
-          PLANNER_REFRESH_APPLY: ${{ github.event.inputs.mode == 'apply' && 'on' || '' }}
-          PLANNER_REFRESH_CRON_ENABLED: ${{ vars.PLANNER_REFRESH_CRON_ENABLED }}
+          PLANNER_REFRESH_TOKEN: ${{ (github.event_name == 'schedule' || github.event.inputs.mode == 'apply') && secrets.PLANNER_REFRESH_TOKEN || '' }}
+          PLANNER_REFRESH_APPLY: ${{ (github.event_name == 'schedule' || github.event.inputs.mode == 'apply') && 'on' || '' }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${PLANNER_REFRESH_CRON_ENABLED:-}" != "on" ]; then
-            echo "cron disabled until GO"
-            exit 0
-          fi
-          MODE="${{ github.event.inputs.mode || 'dry-run' }}"
-          LIMIT_RAW="${{ github.event.inputs.limit || '5' }}"
-          LIMIT="$LIMIT_RAW"
-          if [ "$LIMIT" -gt 10 ] 2>/dev/null; then
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            MODE="apply"
             LIMIT=10
-          fi
-          if [ "$LIMIT" -lt 1 ] 2>/dev/null; then
-            LIMIT=1
+          else
+            MODE="${{ github.event.inputs.mode || 'dry-run' }}"
+            LIMIT_RAW="${{ github.event.inputs.limit || '5' }}"
+            LIMIT="$LIMIT_RAW"
+            if [ "$LIMIT" -gt 10 ] 2>/dev/null; then
+              LIMIT=10
+            fi
+            if [ "$LIMIT" -lt 1 ] 2>/dev/null; then
+              LIMIT=1
+            fi
           fi
           ARGS=(--limit "$LIMIT" --trigger "${{ github.event_name }}" --report planner-refresh-report.md)
           if [ "$MODE" = "apply" ]; then

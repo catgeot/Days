@@ -13,7 +13,7 @@ import { toolkitPromptToday } from '../supabase/functions/_shared/toolkitPromptD
 import {
   PLANNER_REFRESH_MODEL,
   isPlannerRefreshApplyEnabled,
-  isPlannerRefreshCronEnabled,
+  resolvePlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../supabase/functions/_shared/plannerRefreshFlags.js';
 import { buildPlannerRefreshCorePlaceSet } from '../supabase/functions/_shared/plannerRefreshCorePlaces.js';
@@ -196,7 +196,7 @@ function renderMarkdownReport({ todayIso, mode, core, selection, samples, log, a
     `- 선정 대기열: ${selection.counts.queued}곳 · 이번 실행 ${samples.length}곳`,
     `- 운영 쓰기: ${isApply ? 'update-place-toolkit Edge 순차 호출' : '하지 않음'}`,
     '',
-    `## ${isApply ? '적용' : '시범'} ${samples.length}곳`,
+    `## ${isApply ? '적용' : '드라이런'} ${samples.length}곳`,
     '',
   ];
   const resultByPlace = new Map((applyResults || []).map((row) => [row.placeId, row]));
@@ -233,11 +233,6 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     fail('Need SUPABASE_URL/VITE_SUPABASE_URL and anon or service key for read-only dry-run');
-  }
-
-  if (args.trigger === 'schedule' && !isPlannerRefreshCronEnabled(process.env)) {
-    console.log('planner refresh cron disabled (PLANNER_REFRESH_CRON_ENABLED!=on)');
-    return;
   }
 
   const mode = resolvePlannerRefreshMode({ applyRequested: args.apply, env: process.env });
@@ -355,7 +350,7 @@ async function main() {
             keptExisting: true,
           })),
     applyEnabled: isPlannerRefreshApplyEnabled(process.env),
-    cronEnabled: isPlannerRefreshCronEnabled(process.env),
+    cronEnabled: resolvePlannerRefreshCronEnabled({ trigger: args.trigger, env: process.env }),
     model: PLANNER_REFRESH_MODEL,
   });
 
