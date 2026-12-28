@@ -14,6 +14,31 @@
 
 ## 활성 목록
 
+### GAT-300 플래너 외교부 공식 사실
+
+| | |
+|--|--|
+| **상태** | **#1 서버 함수·프롬프트** · tip `0f46d7dbd` · PR [#1193](https://github.com/catgeot/Days/pull/1193) · Edge 미배포 · 병합 전 |
+| **브랜치** | `cursor/toolkit-mofa-facts-14ec` |
+| **플랜** | 신규 기획서 없음 · 일지 핸드오프 |
+| **일지** | [`2026-12-27-project-log.md`](./2026-12-27-project-log.md) |
+| **금지** | 운영 DB 쓰기 · 에이전트 Edge 배포 · UI/JSON 스키마 변경 · feature에 `plans/**` 커밋 · PR 병합(사람 검토 전) |
+| **VERIFY** | `test:health` 2627 pass · lint · build PASS |
+| **남은 일** | 사람이 PR #1193을 본 뒤 `update-place-toolkit`을 배포한다. 배포 전에는 생성 프롬프트가 바뀌지 않는다 |
+
+**다음 제시어**
+
+```
+GAT-300 #2, Edge 배포 후 플래너 재생성 확인
+@plans/feature-handoff-index.md
+@plans/2026-12-27-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/toolkit-mofa-facts-14ec · PR #1193
+금지: 운영 DB 쓰기 · 에이전트 Edge 배포 · UI 변경 · feature에 plans 커밋
+작업: 사람이 update-place-toolkit을 배포한 뒤 중국 장소 플래너 visa·safety가 공식 30일 ~28.12.31과 맞는지 본다
+검증: npm run test:health · npm run lint · npm run build
+```
+
 ### T-74 PC 축제·명소 카드·모달
 
 | | |
