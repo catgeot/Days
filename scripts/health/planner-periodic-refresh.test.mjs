@@ -450,11 +450,27 @@ test('schengen rolling-window visa phrases pass at official 90 days', () => {
   crossLine.categories.visa.advice = '무비자 체류 요약은 아래 비자 안내를 확인하세요';
   crossLine.categories.safety.advice = '180일 기간 내 최대 90일 무비자 초과 시 입국 거절 위험이 있습니다.';
   assert.equal(findOfficialEntryConflicts(crossLine, SCHENGEN_ENTRY).length, 0);
+
+  const afterKeywordRolling = [
+    '무비자(180일 중 90일)',
+    '무비자로 180일 이내 최대 90일',
+    '사증면제: 180일 내 90일',
+    '사증면제: 180일 기간 내 90일',
+    '무비자 체류(최근 180일 중 90일)',
+    'Visa-free (90 days within 180 days)',
+    'Visa-free: 180 days ... 90 days for Korean passport holders',
+  ];
+  for (const phrase of afterKeywordRolling) {
+    const guide = completeGuide('schengen-after-kw');
+    guide.categories.visa.advice = phrase;
+    assert.equal(findOfficialEntryConflicts(guide, SCHENGEN_ENTRY).length, 0, phrase);
+  }
 });
 
 test('schengen wrong stay length still conflicts with official 90 days', () => {
   const badPhrases = [
     '180일 무비자 체류 가능',
+    '무비자 180일 체류 가능',
     '최대 180일 무비자',
     '180-day visa-free stay for Koreans',
   ];
