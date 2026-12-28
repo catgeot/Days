@@ -155,33 +155,76 @@ function collectVisaCategoryAdvice(guide) {
 
 export function buildVisaStayScanText(guide) {
   const parts = [];
+  const seen = new Set();
+  const pushLine = (line) => {
+    const trimmed = String(line || '').trim();
+    if (!trimmed || seen.has(trimmed)) return;
+    seen.add(trimmed);
+    parts.push(trimmed);
+  };
   const visaAdvice = collectVisaCategoryAdvice(guide);
-  if (visaAdvice) parts.push(visaAdvice);
+  if (visaAdvice) pushLine(visaAdvice);
   const full = collectPlannerGuideText(guide);
   for (const line of full.split('\n')) {
     const trimmed = line.trim();
-    if (trimmed && VISA_STAY_CONTEXT.test(trimmed)) parts.push(trimmed);
+    if (trimmed && VISA_STAY_CONTEXT.test(trimmed)) pushLine(trimmed);
   }
   return parts.join('\n');
+}
+
+function isRollingWindowSpan(span) {
+  return /(?:중|이내|기간\s*내|동안|까지|최근|within|in\s+any)/i.test(span);
+}
+
+function addVisaFreeDaysFromLine(line, days) {
+  const trimmed = String(line || '').trim();
+  if (!trimmed) return;
+
+  for (const match of trimmed.matchAll(/(\d+)\s*days?\s+within\s+(\d+)\s*-?\s*days?/gi)) {
+    days.add(Number(match[1]));
+  }
+  for (const match of trimmed.matchAll(/(\d+)\s*days?\s+in\s+any\s+(\d+)\s*-?\s*day/gi)) {
+    days.add(Number(match[1]));
+  }
+  for (const match of trimmed.matchAll(/(\d+)\s*-?\s*days?\s+visa[-\s]?free/gi)) {
+    days.add(Number(match[1]));
+  }
+
+  const afterKeyword = [
+    /무비자[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
+    /무사증[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
+    /visa[-\s]?free[^\d\n]{0,16}(\d+)\s*days?/gi,
+    /사증면제[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
+  ];
+  for (const re of afterKeyword) {
+    for (const match of trimmed.matchAll(re)) days.add(Number(match[1]));
+  }
+
+  const beforeKeywords = [/무비자/i, /무사증/i, /visa[-\s]?free/i];
+  for (const kw of beforeKeywords) {
+    const hit = kw.exec(trimmed);
+    if (!hit) continue;
+    const before = trimmed.slice(0, hit.index);
+    const dayHits = [...before.matchAll(/(\d+)\s*일(?:간)?/g)];
+    if (!dayHits.length) continue;
+    const span = before.slice(dayHits[0].index);
+    if (dayHits.length >= 2 && isRollingWindowSpan(span)) {
+      days.add(Number(dayHits[dayHits.length - 1][1]));
+    } else {
+      days.add(Number(dayHits[dayHits.length - 1][1]));
+    }
+  }
+
+  if (VISA_STAY_CONTEXT.test(trimmed)) {
+    for (const match of trimmed.matchAll(/최대\s*(\d+)\s*일/g)) days.add(Number(match[1]));
+  }
 }
 
 function collectVisaFreeDays(guide) {
   const days = new Set();
   const source = buildVisaStayScanText(guide);
   if (!source) return [];
-  const patterns = [
-    /무비자[^\d]{0,12}(\d+)\s*일/g,
-    /(\d+)\s*일[^\n]{0,12}무비자/g,
-    /무사증[^\d]{0,12}(\d+)\s*일/g,
-    /(\d+)\s*일[^\n]{0,12}무사증/g,
-    /최대\s*(\d+)\s*일/g,
-    /visa[-\s]?free[^\d]{0,16}(\d+)\s*days?/gi,
-    /(\d+)\s*days?[^\n]{0,16}visa[-\s]?free/gi,
-    /사증면제[^\d]{0,12}(\d+)\s*일/g,
-  ];
-  for (const re of patterns) {
-    for (const match of source.matchAll(re)) days.add(Number(match[1]));
-  }
+  for (const line of source.split('\n')) addVisaFreeDaysFromLine(line, days);
   return [...days].filter((n) => Number.isFinite(n) && n > 0);
 }
 

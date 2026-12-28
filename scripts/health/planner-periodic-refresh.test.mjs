@@ -418,6 +418,55 @@ test('validation catches month-only past deadlines, visa-day conflicts, and look
   assert.match(lookupFail.errors.join(' '), /fail-closed/);
 });
 
+const SCHENGEN_ENTRY = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '솅겐국가 최종 출국일(단속일) 기준으로 이전 180일 이내 90일간',
+};
+
+test('schengen rolling-window visa phrases pass at official 90 days', () => {
+  const phrases = [
+    '180일 중 90일 무비자 체류 가능',
+    '180일 기간 내 최대 90일 무비자',
+    '180일 이내 최대 90일 무비자 체류',
+    '180일 동안 최대 90일간 무비자',
+    '최근 180일 중 최대 90일까지 무비자',
+    'Visa-free: 90 days within 180 days for Korean passport holders',
+    '90 days in any 180-day period, visa-free entry',
+  ];
+  for (const phrase of phrases) {
+    const guide = completeGuide('schengen-ok');
+    guide.categories.visa.advice = `사증면제 90일 — ${phrase}`;
+    assert.equal(findOfficialEntryConflicts(guide, SCHENGEN_ENTRY).length, 0, phrase);
+  }
+
+  const multi = completeGuide('schengen-multiline');
+  multi.categories.visa.advice = '무비자·사증면제 90일 (본문 상세 참고)';
+  multi.categories.transport.advice =
+    '입국 후 체류: 180일 중 90일 무비자 규정을 지켜야 합니다. 초과 시 과태료.';
+  assert.equal(findOfficialEntryConflicts(multi, SCHENGEN_ENTRY).length, 0);
+
+  const crossLine = completeGuide('schengen-cross');
+  crossLine.categories.visa.advice = '무비자 체류 요약은 아래 비자 안내를 확인하세요';
+  crossLine.categories.safety.advice = '180일 기간 내 최대 90일 무비자 초과 시 입국 거절 위험이 있습니다.';
+  assert.equal(findOfficialEntryConflicts(crossLine, SCHENGEN_ENTRY).length, 0);
+});
+
+test('schengen wrong stay length still conflicts with official 90 days', () => {
+  const badPhrases = [
+    '180일 무비자 체류 가능',
+    '최대 180일 무비자',
+    '180-day visa-free stay for Koreans',
+  ];
+  for (const phrase of badPhrases) {
+    const guide = completeGuide('schengen-bad');
+    guide.categories.visa.advice = phrase;
+    const conflicts = findOfficialEntryConflicts(guide, SCHENGEN_ENTRY);
+    assert.ok(conflicts.length > 0, phrase);
+    assert.match(conflicts.join(' '), /visa-free days 180 != official 90/i);
+  }
+});
+
 test('visa stay scan ignores itinerary and accommodation max-day phrases', () => {
   const guide = completeGuide('schengen');
   guide.categories.visa.advice = 'ok 사증면제 90일';
