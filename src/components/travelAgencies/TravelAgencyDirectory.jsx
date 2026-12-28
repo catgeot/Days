@@ -162,8 +162,8 @@ function AgencyRow({
   );
 }
 
-function TravelAgencyBeside({ title, clearButton, body, children }) {
-  const [open, setOpen] = useState(false);
+function TravelAgencyBeside({ title, clearButton, body, children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   const summary = (
     <button
       type="button"
@@ -190,7 +190,13 @@ function TravelAgencyBeside({ title, clearButton, body, children }) {
 /**
  * @param {{ variant?: 'panel'|'explore'|'planner', className?: string, children?: Function }} props
  */
-const TravelAgencyDirectory = ({ variant = 'panel', className = '', children = null }) => {
+const TravelAgencyDirectory = ({
+  variant = 'panel',
+  className = '',
+  children = null,
+  defaultBesideOpen = false,
+  defaultDetailsOpen = false,
+}) => {
   const { t, i18n } = useTranslation();
   const { visits, removeVisit, clearVisits } = useTravelAgencyVisits();
   const styles = VARIANT[variant] || VARIANT.panel;
@@ -277,7 +283,12 @@ const TravelAgencyDirectory = ({ variant = 'panel', className = '', children = n
 
   if (typeof children === 'function') {
     return (
-      <TravelAgencyBeside title={t('home.agencies.title')} clearButton={clearButton} body={body}>
+      <TravelAgencyBeside
+        title={t('home.agencies.title')}
+        clearButton={clearButton}
+        body={body}
+        defaultOpen={defaultBesideOpen}
+      >
         {children}
       </TravelAgencyBeside>
     );
@@ -286,7 +297,7 @@ const TravelAgencyDirectory = ({ variant = 'panel', className = '', children = n
   if (variant === 'panel') {
     return (
       <section className={`${styles.wrap} ${className}`.trim()} aria-label={t('home.agencies.title')}>
-        <details className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+        <details className="rounded-xl border border-white/10 bg-white/5 px-3 py-2" open={defaultDetailsOpen || undefined}>
           <summary className="cursor-pointer py-1 text-lg font-bold text-white">
             <span className="inline-flex items-center gap-2">
               <Building2 size={16} className={styles.headingIcon} />

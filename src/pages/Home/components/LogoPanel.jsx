@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LogIn, LogOut, Plane, Star, BookOpen, ChevronRight, X } from 'lucide-react';
 import TrustLinkBar from '../../../shared/layout/TrustLinkBar';
 import { useAccountProfile } from '../../../shared/Auth/useAccountProfile';
@@ -56,7 +56,18 @@ const BucketListCard = ({ trip, onTripSelect, onToggleBookmark }) => {
   );
 };
 
-const LogoPanel = ({ isOpen, onClose, user, bucketList, onLogout, onToggleBookmark, onTripSelect }) => {
+/** @typedef {'bucketList' | 'connectedAgencies' | 'profile'} LogoPanelOpenFocus */
+
+const LogoPanel = ({
+  isOpen,
+  onClose,
+  user,
+  bucketList,
+  onLogout,
+  onToggleBookmark,
+  onTripSelect,
+  openFocus = null,
+}) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { openReport } = useReport();
@@ -66,9 +77,24 @@ const LogoPanel = ({ isOpen, onClose, user, bucketList, onLogout, onToggleBookma
   const avatarUrl = user ? account.avatarUrl : '';
   const profileName = user ? (account.label || user.email.split('@')[0]) : '';
 
+  const bucketListSectionRef = useRef(null);
+
   useEffect(() => {
-    if (!isOpen) setProfileOpen(false);
-  }, [isOpen]);
+    if (!isOpen) {
+      setProfileOpen(false);
+      return;
+    }
+    if (openFocus === 'profile' && user) {
+      setProfileOpen(true);
+      return;
+    }
+    setProfileOpen(false);
+    if (openFocus === 'bucketList' && user) {
+      queueMicrotask(() => {
+        bucketListSectionRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      });
+    }
+  }, [isOpen, openFocus, user]);
 
   // 닫힌 채 transform 만으로 치우면 데스크톱 WebGL 레이어가 리뷰 위에 그려질 수 있다.
   useEffect(() => {
@@ -141,7 +167,10 @@ const LogoPanel = ({ isOpen, onClose, user, bucketList, onLogout, onToggleBookma
 
           {user ? (
             <div className="space-y-6 animate-fade-in">
-              <TravelAgencyDirectory variant="panel">
+              <TravelAgencyDirectory
+                variant="panel"
+                defaultBesideOpen={openFocus === 'connectedAgencies'}
+              >
                 {({ summary, body, open }) => (
                   <div className="space-y-3">
                     <div className="flex items-stretch gap-3">
@@ -189,7 +218,7 @@ const LogoPanel = ({ isOpen, onClose, user, bucketList, onLogout, onToggleBookma
                 )}
               </TravelAgencyDirectory>
 
-              <div>
+              <div ref={bucketListSectionRef}>
                 <div className="flex justify-between items-end mb-4 px-1">
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     <Star size={16} className="text-yellow-400 fill-yellow-400" />
@@ -220,7 +249,10 @@ const LogoPanel = ({ isOpen, onClose, user, bucketList, onLogout, onToggleBookma
             </div>
           ) : (
             <div className="space-y-8 animate-fade-in pb-10">
-              <TravelAgencyDirectory variant="panel" />
+              <TravelAgencyDirectory
+                variant="panel"
+                defaultDetailsOpen={openFocus === 'connectedAgencies'}
+              />
 
               <div className="flex flex-col items-center text-center space-y-8">
                 <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-2 border border-white/10">

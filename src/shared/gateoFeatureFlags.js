@@ -73,6 +73,11 @@ export const GATEO_ENV_FLAG_NAMES = {
    */
   LOGBOOK_MY_RECORDS: 'VITE_GATEO_LOGBOOK_MY_RECORDS',
   /**
+   * Home «축제 · 행사 · 명승 · 리뷰» expanded sitemap menu (5 groups).
+   * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_SITEMAP_MENU=1`.
+   */
+  SITEMAP_MENU: 'VITE_GATEO_SITEMAP_MENU',
+  /**
    * Session trip window (stay dates/guests) across reload and place navigation.
    * Default off. Vite bakes `1` only for Vercel Preview or non-production `VITE_GATEO_TRIP_WINDOW_PERSIST=1`.
    */
@@ -145,6 +150,7 @@ const GATEO_VITE_ENV_READERS = {
   VITE_GATEO_PLACE_DIRECTIONS: () => import.meta.env.VITE_GATEO_PLACE_DIRECTIONS,
   VITE_GATEO_PLACE_REVIEW_CARDS: () => import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS,
   VITE_GATEO_LOGBOOK_MY_RECORDS: () => import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS,
+  VITE_GATEO_SITEMAP_MENU: () => import.meta.env.VITE_GATEO_SITEMAP_MENU,
   VITE_GATEO_TRIP_WINDOW_PERSIST: () => import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST,
   VITE_GATEO_PLACE_BOOKING_CLICK: () => import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK,
   VITE_GATEO_SHARE_TO_FRIEND: () => import.meta.env.VITE_GATEO_SHARE_TO_FRIEND,
@@ -554,6 +560,11 @@ export function isGateoPlaceReviewCardsEnabled() {
 /** LogBook «내 기록» merge. Default off. Preview builds bake the flag on. */
 export function isGateoLogbookMyRecordsEnabled() {
   return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.LOGBOOK_MY_RECORDS);
+}
+
+/** Home sitemap quick links. Default off. Preview builds bake the flag on. */
+export function isGateoSitemapMenuEnabled() {
+  return readGateoEnvFlag(GATEO_ENV_FLAG_NAMES.SITEMAP_MENU);
 }
 
 /** Stay/flight booking condition session store. Default off. Preview builds bake the flag on. */

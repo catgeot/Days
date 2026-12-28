@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+import { sitemapMenuBuildFlag } from '../lib/gateo-vercel-build-env.mjs';
+import {
+  GATEO_ENV_FLAG_NAMES,
+  isGateoSitemapMenuEnabled,
+} from '../../src/shared/gateoFeatureFlags.js';
+import {
+  HOME_SITEMAP_MENU_GROUPS,
+  filterHomeSitemapMenuGroups,
+} from '../../src/pages/Home/lib/homeSitemapMenu.js';
+import ko from '../../src/i18n/locales/ko.json' with { type: 'json' };
+import en from '../../src/i18n/locales/en.json' with { type: 'json' };
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+function read(rel) {
+  return readFileSync(join(root, rel), 'utf8');
+}
+
+test('sitemap menu flag is off in production and on in preview', () => {
+  assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_SITEMAP_MENU: '1' }), '');
+  assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'preview' }), '1');
+  assert.equal(sitemapMenuBuildFlag({ VITE_GATEO_SITEMAP_MENU: '1' }), '1');
+  assert.equal(sitemapMenuBuildFlag({ VITE_GATEO_SITEMAP_MENU: '0', VERCEL_ENV: 'preview' }), '');
+});
+
+test('runtime sitemap flag follows baked env', () => {
+  const key = GATEO_ENV_FLAG_NAMES.SITEMAP_MENU;
+  const prev = globalThis.__VITE_ENV__?.[key];
+  globalThis.__VITE_ENV__[key] = '';
+  assert.equal(isGateoSitemapMenuEnabled(), false);
+  globalThis.__VITE_ENV__[key] = '1';
+  assert.equal(isGateoSitemapMenuEnabled(), true);
+  globalThis.__VITE_ENV__[key] = prev ?? '';
+});
+
+test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {
+  const record = HOME_SITEMAP_MENU_GROUPS.find((g) => g.groupKey === 'record');
+  assert.ok(record);
+  const keys = record.items.map((i) => i.itemKey);
+  assert.ok(keys.includes('how_reviews_made'));
+  assert.ok(keys.includes('review_hub'));
+  const how = record.items.find((i) => i.itemKey === 'how_reviews_made');
+  assert.equal(how.to, '/blog/how-reviews-are-made');
+});
+
+test('guest my-info group shows sign-in and hides nothing required for logo panel', () => {
+  const groups = filterHomeSitemapMenuGroups({ loggedIn: false, socialLinksEnabled: true });
+  const my = groups.find((g) => g.groupKey === 'my');
+  assert.ok(my);
+  assert.ok(my.items.some((i) => i.itemKey === 'sign_in'));
+  assert.ok(my.items.some((i) => i.itemKey === 'connected_agencies'));
+  assert.ok(my.items.some((i) => i.itemKey === 'my_bucket_list'));
+});
+
+test('ko and en sitemap menu copy covers every item key', () => {
+  for (const group of HOME_SITEMAP_MENU_GROUPS) {
+    assert.ok(ko.home.sitemapMenu.groups[group.titleKey], group.titleKey);
+    assert.ok(en.home.sitemapMenu.groups[group.titleKey], group.titleKey);
+    for (const item of group.items) {
+      assert.ok(ko.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
+      assert.ok(en.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
+    }
+  }
+});
+
+test('Home wires logo panel focus and MOONi from sitemap menu', () => {
+  const home = read('src/pages/Home/index.jsx');
+  const homeUi = read('src/pages/Home/components/HomeUI.jsx');
+  const sitemap = read('src/pages/Home/components/HomeSitemapQuickLinks.jsx');
+  assert.match(home, /logoPanelOpenFocus/);
+  assert.match(home, /openLogoPanelWithFocus/);
+  assert.match(home, /openMooniFromSitemapMenu/);
+  assert.match(homeUi, /isGateoSitemapMenuEnabled/);
+  assert.match(homeUi, /HomeSitemapQuickLinks/);
+  assert.match(sitemap, /sitemap_menu_item_click/);
+  assert.match(homeUi, /sitemap_menu_open/);
+  assert.match(read('src/pages/Home/components/LogoPanel.jsx'), /openFocus/);
+  assert.match(read('vite.config.js'), /sitemapMenuBuildFlag/);
+});

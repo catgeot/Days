@@ -193,6 +193,37 @@
         "label": "리뷰 창고"
       }
     },
+    "sitemapMenu": {
+      "groups": {
+        "find": "찾기",
+        "festival": "축제 · 행사 · 명승",
+        "record": "기록",
+        "reels": "릴스",
+        "my": "내 정보"
+      },
+      "items": {
+        "exploreSearch": { "label": "여행지 검색" },
+        "monthlyPicks": { "label": "월별 여행지 추천" },
+        "themePicks": { "label": "테마별 여행지" },
+        "mooniAsk": { "label": "MOONi에게 물어보기" },
+        "koreaFestivals": { "label": "한국의 축제" },
+        "worldEvents": { "label": "세계의 행사" },
+        "koreaScenic": { "label": "한국의 명승" },
+        "travelCourses": { "label": "여행 코스" },
+        "reviewHubLogbook": { "label": "리뷰 창고 · 로그북" },
+        "reviews": { "label": "리뷰" },
+        "travelogues": { "label": "기행문" },
+        "howReviewsMade": { "label": "제작 과정" },
+        "aiCuration": { "label": "AI 큐레이션" },
+        "calendar": { "label": "달력" },
+        "writeEntry": { "label": "기록 남기기" },
+        "socialPlaces": { "label": "릴스에 나온 곳" },
+        "myBucketList": { "label": "나의 버킷리스트" },
+        "connectedAgencies": { "label": "연결된 여행사" },
+        "editProfile": { "label": "프로필 수정" },
+        "signIn": { "label": "로그인" }
+      }
+    },
     "socialEntry": {
       "label": "릴스에 나온 곳",
       "aria": "{{label}}으로 이동"
