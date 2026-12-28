@@ -338,6 +338,26 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*restoreMooniChatFromPlanner/,
     /^[+-].*mooniRestoreScrollTop/,
     /^[+-].*setMooniRestoreScrollTop/,
+    /^[+-].*logoPanelOpenFocus/,
+    /^[+-].*setLogoPanelOpenFocus/,
+    /^[+-].*openMooniFromSitemapMenu/,
+    /^[+-].*openLogoPanelWithFocus/,
+    /^[+-].*closeLogoPanel/,
+    /^[+-].*sitemap_menu/,
+    /^[+-].*onOpenLogoPanelFocus/,
+    /^[+-].*onOpenMooniFromMenu/,
+    /^[+-].*openFocus=\{logoPanelOpenFocus\}/,
+    /^[+-].*placement: 'sitemap_menu'/,
+    /^[+-].*entry: 'sitemap_menu'/,
+    /^[+-].*trackMooniOpenIfRising/,
+    /^[+-].*ui_lang: locale/,
+    /^[+-]\s*\}, \[handleStartChat, isChatOpen, locale\]\);$/,
+    /^[+-]\s*handleStartChat\('MOONi', \{ entry: 'sitemap_menu' \}\);$/,
+    /^[+-]\s*setIsLogoPanelOpen\(true\);$/,
+    /^[+-]\s*setIsLogoPanelOpen\(false\);$/,
+    /^[+-]\s*setLogoPanelOpenFocus\(focus \|\| null\);$/,
+    /^[+-]\s*setLogoPanelOpenFocus\(null\);$/,
+    /^[+-]\s*onLogoClick=\{\(\) => openLogoPanelWithFocus\(null\)\}$/,
     /^[+-].*onPlannerHandoff/,
     /^[+-].*peekMooniChatPlannerReturn/,
     /^[+-].*consumeMooniChatPlannerReturn/,
@@ -724,7 +744,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
         (/prevPathRef\.current = '\/'/.test(diff) && /home_monthly_switch=1/.test(diff)) ||
         (/healStatsPlace/.test(diff) &&
           /startStatsIntroEnsure/.test(diff) &&
-          /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/.test(diff)))
+          /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/.test(diff)) ||
+        (/openMooniFromSitemapMenu/.test(diff) && /logoPanelOpenFocus/.test(diff)))
     ) {
       return;
     }
