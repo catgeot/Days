@@ -78,7 +78,11 @@ export const JUDGMENT_PENDING_SLUGS = JUDGMENT_SLUGS.filter(
 
 export const CAPE_VERDE_VISA_ADVICE = `**비자 및 입국 준비**
 - 출발 전 [@EASE 카보베르데@] 공식 사이트에서 사전 여행자 등록(EASE)과 공항보안세(TSA) 납부 요건을 확인하세요.
+- 유효기간이 6개월 이상 남은 여권을 지참하세요.
 - 최신 사증·입국 요건은 외교부 해외안전여행 및 주세네갈 한국대사관 공지를 출발 전 반드시 확인하세요.`;
+
+export const LHASA_TTP_BODY_LINE =
+  '무사증 입국과 별도로, 출발 최소 20일 전에는 공인된 티벳 현지 여행사를 통해 TTP 발급 절차를 시작해야 합니다. 개인이 신청할 수 없으며, 투어 예약 시 여행사가 대행합니다.';
 
 export const RUSSIA_VISA_FREE_ADVICE = `**한·러 사증면제협정 (관광 목적)**
 - 1회 입국당 최대 60일까지 무비자 체류가 가능합니다.
@@ -197,6 +201,35 @@ function isChinaLVisaPreTravelItem(item) {
   return false;
 }
 
+function isRussiaEVisaPreTravelItem(item) {
+  const blob = `${item?.title || ''} ${item?.url || ''} ${item?.cost || ''}`;
+  if (/evisa\.kdmid\.ru/i.test(blob)) return true;
+  return /러시아/.test(blob) && /E-Visa|e-Visa|E-비자|전자비자/i.test(blob);
+}
+
+export function removeRussiaEVisaPreTravel(guide) {
+  const next = clone(guide);
+  const pre = getPreTravel(next);
+  if (!pre.length) return { guide: next, changes: [] };
+  const kept = [];
+  const removed = [];
+  for (const item of pre) {
+    if (isRussiaEVisaPreTravelItem(item)) removed.push(item);
+    else kept.push(item);
+  }
+  if (!removed.length) return { guide: next, changes: [] };
+  next.categories.pre_travel = kept;
+  return {
+    guide: next,
+    changes: removed.map((item) => ({
+      field: 'pre_travel',
+      title: item.title,
+      before: item,
+      after: '(제거 — 한·러 무비자 안내와 모순)',
+    })),
+  };
+}
+
 export function removeChinaLVisaPreTravel(guide) {
   const next = clone(guide);
   const pre = getPreTravel(next);
@@ -221,12 +254,17 @@ export function removeChinaLVisaPreTravel(guide) {
 }
 
 function normalizeLhasaPermitLines(lines) {
-  return lines.map((line) =>
-    line.replace(
+  return lines.map((line) => {
+    let out = line.replace(
       /비자\s*발급\s*후,?\s*최소\s*출발\s*20일\s*전/,
-      '무사증 입국과 별도로, 출발 최소 20일 전부터 지정',
-    ),
-  );
+      '무사증 입국과 별도로, 출발 최소 20일 전',
+    );
+    out = out.replace(
+      /출발\s*최소\s*20일\s*전부터\s*지정에는/,
+      '출발 최소 20일 전에는',
+    );
+    return out;
+  });
 }
 
 function isLhasaAdviceCanonical(advice) {
@@ -434,18 +472,24 @@ export function patchJudgmentResolved(slug, guide) {
   if (!JUDGMENT_RESOLVED_SLUGS.includes(slug)) {
     return { guide, changes: [] };
   }
-  const next = clone(guide);
+  let next = clone(guide);
   if (!next.categories) next.categories = {};
   if (!next.categories.visa) next.categories.visa = { url: null, advice: '' };
   const target =
     slug === 'cape-verde' ? CAPE_VERDE_VISA_ADVICE : RUSSIA_VISA_FREE_ADVICE;
   const before = String(next.categories.visa.advice || '');
-  if (before.trim() === target.trim()) return { guide: next, changes: [] };
-  next.categories.visa.advice = target;
-  return {
-    guide: next,
-    changes: [{ field: 'visa.advice', before, after: target, judgmentResolved: true }],
-  };
+  const changes = [];
+  if (before.trim() !== target.trim()) {
+    next.categories.visa.advice = target;
+    changes.push({ field: 'visa.advice', before, after: target, judgmentResolved: true });
+  }
+  if (slug === 'vladivostok' || slug === 'kamchatka') {
+    const prePatched = removeRussiaEVisaPreTravel(next);
+    next = prePatched.guide;
+    changes.push(...prePatched.changes);
+  }
+  if (!changes.length) return { guide: next, changes: [] };
+  return { guide: next, changes };
 }
 
 const STAY_PATCHERS = {

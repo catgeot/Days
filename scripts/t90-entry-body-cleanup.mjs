@@ -192,11 +192,23 @@ function buildReport({ rows, countries, plans, missingCreate, queriedAt }) {
         lines.push('');
         lines.push('변경 전:');
         lines.push('');
-        lines.push(fence(change.before));
+        lines.push(
+          fence(
+            typeof change.before === 'string'
+              ? change.before
+              : JSON.stringify(change.before, null, 2),
+          ),
+        );
         lines.push('');
         lines.push('변경 후:');
         lines.push('');
-        lines.push(fence(change.after));
+        lines.push(
+          fence(
+            typeof change.after === 'string'
+              ? change.after
+              : JSON.stringify(change.after, null, 2),
+          ),
+        );
         lines.push('');
       }
     }

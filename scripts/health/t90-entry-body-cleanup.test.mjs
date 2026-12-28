@@ -10,6 +10,7 @@ import {
   CAPE_VERDE_VISA_ADVICE,
   ESTA_CURRENT_FEE,
   ETIAS_STATUS_LINE,
+  LHASA_TTP_BODY_LINE,
   RUSSIA_VISA_FREE_ADVICE,
   UK_ETA_CURRENT_FEE,
   assertApplyAllowed,
@@ -19,6 +20,7 @@ import {
   parseCliArgs,
   planRowPatch,
   removeChinaLVisaPreTravel,
+  removeRussiaEVisaPreTravel,
   replaceEstaFee,
   replaceOutdatedEtias,
   replaceUkEtaFee,
@@ -135,18 +137,37 @@ test('Lhasa rewrite keeps Tibet permit guidance', () => {
   assert.doesNotMatch(advice, /중국 L비자/);
   assert.match(advice, /무사증 입국과 별도로/);
   assert.doesNotMatch(advice, /비자 발급 후/);
+  assert.doesNotMatch(advice, /전부터 지정에는/);
   assert.equal((advice.match(/\*\*티벳 입경 허가서 \(TTP\)\*\*/g) || []).length, 1);
+  const ttpLine = advice.split('\n').find((line) => line.includes('TTP 발급 절차'));
+  assert.equal(ttpLine.trim(), LHASA_TTP_BODY_LINE);
 });
 
 test('Lhasa rewrite is idempotent (no duplicate TTP headers)', () => {
   const first = rewriteChinaMainlandAdvice('lhasa', LHASA_ADVICE);
   const second = rewriteChinaMainlandAdvice('lhasa', first.advice);
   assert.equal(second.changed, false);
+  const third = rewriteChinaMainlandAdvice('lhasa', second.advice);
+  assert.equal(third.changed, false);
   const row = {
     place_id: 'lhasa',
     essential_guide: guideWithVisa(LHASA_ADVICE),
   };
   assert.equal(assertIdempotent(row), true);
+});
+
+test('Lhasa rewrite fixes legacy TTP wording on re-apply', () => {
+  const legacy =
+    '**라싸 입경을 위한 필수 서류**\n' +
+    '- 대한민국 일반여권 소지자는 한시적 일방조치로 2028년 12월 31일까지 최대 30일간 무사증(무비자) 입국이 가능합니다.\n' +
+    '- **티벳 입경 허가서 (TTP)**\n' +
+    '무사증 입국과 별도로, 출발 최소 20일 전부터 지정에는 공인된 티벳 현지 여행사를 통해 TTP 발급 절차를 시작해야 합니다. 개인이 신청할 수 없으며, 투어 예약 시 여행사가 대행합니다.';
+  const fixed = rewriteChinaMainlandAdvice('lhasa', legacy);
+  assert.equal(fixed.changed, true);
+  const ttpLine = fixed.advice.split('\n').find((line) => line.includes('TTP 발급 절차'));
+  assert.equal(ttpLine.trim(), LHASA_TTP_BODY_LINE);
+  const again = rewriteChinaMainlandAdvice('lhasa', fixed.advice);
+  assert.equal(again.changed, false);
 });
 
 test('China pre_travel drops contradictory L-visa checklist items', () => {
@@ -194,16 +215,48 @@ test('resolved judgment slugs get visa.advice replacement', () => {
   });
   assert.equal(cape.judgment, false);
   assert.equal(cape.afterAdvice.trim(), CAPE_VERDE_VISA_ADVICE.trim());
+  assert.match(cape.afterAdvice, /6개월 이상 남은 여권/);
+  assert.match(cape.afterAdvice, /EASE/);
+  assert.match(cape.afterAdvice, /TSA/);
 
   for (const slug of ['vladivostok', 'kamchatka']) {
+    const pre =
+      slug === 'kamchatka'
+        ? [
+            { title: '러시아 E-Visa 발급', cost: '약 $52', url: 'https://evisa.kdmid.ru/' },
+            {
+              title: '현지 헬기/오프로드 투어 사전 예약',
+              cost: '투어별 상이',
+              url: 'https://kamchatkaland.com/',
+            },
+          ]
+        : [{ title: '러시아 E-Visa 신청', cost: '약 $52', url: 'https://evisa.kdmid.ru/' }];
     const plan = planRowPatch({
       place_id: slug,
-      essential_guide: guideWithVisa('e-Visa 16일 또는 무비자 제한 안내'),
+      essential_guide: guideWithVisa('e-Visa 16일 또는 무비자 제한 안내', pre),
     });
     assert.equal(plan.judgment, false);
     assert.equal(plan.afterAdvice.trim(), RUSSIA_VISA_FREE_ADVICE.trim());
+    assert.ok(plan.changes.some((c) => c.field === 'pre_travel' && /E-Visa/.test(c.title || '')));
+    const afterPre = plan.nextGuide.categories.pre_travel;
+    assert.equal(afterPre.some((item) => /E-Visa|evisa\.kdmid/i.test(`${item.title} ${item.url}`)), false);
+    if (slug === 'kamchatka') {
+      assert.equal(afterPre.length, 1);
+      assert.match(afterPre[0].title, /헬기/);
+    }
     assert.equal(assertIdempotent({ place_id: slug, essential_guide: plan.nextGuide }), true);
   }
+});
+
+test('removeRussiaEVisaPreTravel drops only Russia e-Visa rows', () => {
+  const guide = guideWithVisa(RUSSIA_VISA_FREE_ADVICE, [
+    { title: '러시아 E-Visa 신청', cost: '약 $52', url: 'https://evisa.kdmid.ru/' },
+    { title: '여행자 보험', cost: '별도' },
+  ]);
+  const { guide: next, changes } = removeRussiaEVisaPreTravel(guide);
+  assert.equal(changes.length, 1);
+  assert.equal(next.categories.pre_travel.length, 1);
+  assert.match(next.categories.pre_travel[0].title, /보험/);
 });
 
 test('Sahara wrapped guide unwraps and keeps Morocco 90-day advice', () => {
