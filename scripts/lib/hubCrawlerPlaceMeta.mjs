@@ -252,6 +252,31 @@ export function buildHubCrawlerPlaceMeta({
   return meta;
 }
 
+export const PLACE_STATS_CRAWLER_SELECT_LEGACY =
+  'place_id,image_url,gallery_urls,view_count,total_score';
+/** PostgREST alias — first gallery slot only (crawler `photoFromStatsRow` uses index 0 when valid). */
+export const PLACE_STATS_CRAWLER_SELECT_LIGHT =
+  'place_id,image_url,view_count,total_score,gallery_first:gallery_urls->0';
+
+export function shouldFetchProdHubCrawlerSources(env = process.env) {
+  const force = String(env.GATEO_HUB_CRAWLER_PROD_READ || env.FORCE_HUB_CRAWLER_PROD_READ || '')
+    .trim()
+    .toLowerCase();
+  if (force === '1' || force === 'true' || force === 'yes') return true;
+  if (env.VERCEL_ENV === 'production') return true;
+  if (env.CI === 'true' || env.GITHUB_ACTIONS === 'true') return false;
+  if (env.VERCEL_ENV === 'preview') return false;
+  return true;
+}
+
+export function normalizePlaceStatsCrawlerRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  if (!Object.prototype.hasOwnProperty.call(row, 'gallery_first')) return row;
+  const { gallery_first, ...rest } = row;
+  const gallery_urls = gallery_first == null ? [] : [gallery_first];
+  return { ...rest, gallery_urls };
+}
+
 export function canReadProdSupabase(env = process.env) {
   const url = String(env.VITE_SUPABASE_URL || '').trim();
   const key = String(env.VITE_SUPABASE_ANON_KEY || '').trim();
@@ -265,10 +290,13 @@ export function canReadProdSupabase(env = process.env) {
   if (FAKE_SUPABASE_HOSTS.has(host) || key === 'test-anon-key' || key === 'e2e-anon-placeholder') {
     return { ok: false, reason: 'placeholder Supabase credentials' };
   }
+  if (!shouldFetchProdHubCrawlerSources(env)) {
+    return { ok: false, reason: 'hub crawler prod scan skipped for CI/preview build' };
+  }
   return { ok: true, url: url.replace(/\/$/, ''), key };
 }
 
-async function fetchAllRows(baseUrl, key, table, select, pageSize) {
+async function fetchAllRows(baseUrl, key, table, select, pageSize, statsOut) {
   const rows = [];
   let start = 0;
   for (;;) {
@@ -282,7 +310,9 @@ async function fetchAllRows(baseUrl, key, table, select, pageSize) {
     if (!response.ok) {
       throw new Error(`${table} anon read failed: HTTP ${response.status}`);
     }
-    const chunk = await response.json();
+    const raw = await response.text();
+    if (statsOut) statsOut.responseBytes += Buffer.byteLength(raw, 'utf8');
+    const chunk = JSON.parse(raw);
     if (!Array.isArray(chunk)) {
       throw new Error(`${table} anon read returned a non-list payload`);
     }
@@ -296,19 +326,23 @@ async function fetchAllRows(baseUrl, key, table, select, pageSize) {
 export async function fetchProdHubCrawlerSources(env = process.env) {
   const access = canReadProdSupabase(env);
   if (!access.ok) return access;
-  const stats = await fetchAllRows(
+  const fetchStats = { responseBytes: 0 };
+  const statsRaw = await fetchAllRows(
     access.url,
     access.key,
     'place_stats',
-    'place_id,image_url,gallery_urls,view_count,total_score',
+    PLACE_STATS_CRAWLER_SELECT_LIGHT,
     60,
+    fetchStats,
   );
+  const stats = statsRaw.map(normalizePlaceStatsCrawlerRow);
   const intros = await fetchAllRows(
     access.url,
     access.key,
     'place_chat_intro',
     'destination_key,summary',
     400,
+    fetchStats,
   );
   const introByKey = new Map();
   for (const row of intros) {
@@ -322,5 +356,78 @@ export async function fetchProdHubCrawlerSources(env = process.env) {
     introByKey,
     statsCount: stats.length,
     introCount: intros.length,
+    fetchResponseBytes: fetchStats.responseBytes,
+  };
+}
+
+/** Compare lightweight gallery-first rows against full `gallery_urls` for crawler photo parity. */
+export async function auditHubCrawlerGalleryPhotoParity(env = process.env) {
+  const url = String(env.VITE_SUPABASE_URL || '').trim();
+  const key = String(env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!url || !key) {
+    return { ok: false, reason: 'missing Supabase credentials' };
+  }
+  const baseUrl = url.replace(/\/$/, '');
+  const pageSize = 60;
+  const diffs = [];
+  let legacyBytes = 0;
+  let lightBytes = 0;
+  let rowCount = 0;
+  let start = 0;
+  for (;;) {
+    const legacyRes = await fetch(
+      `${baseUrl}/rest/v1/place_stats?select=${encodeURIComponent(PLACE_STATS_CRAWLER_SELECT_LEGACY)}`,
+      {
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          Range: `${start}-${start + pageSize - 1}`,
+        },
+      },
+    );
+    const lightRes = await fetch(
+      `${baseUrl}/rest/v1/place_stats?select=${encodeURIComponent(PLACE_STATS_CRAWLER_SELECT_LIGHT)}`,
+      {
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          Range: `${start}-${start + pageSize - 1}`,
+        },
+      },
+    );
+    if (!legacyRes.ok || !lightRes.ok) {
+      return { ok: false, reason: `HTTP legacy=${legacyRes.status} light=${lightRes.status}` };
+    }
+    const legacyText = await legacyRes.text();
+    const lightText = await lightRes.text();
+    legacyBytes += Buffer.byteLength(legacyText, 'utf8');
+    lightBytes += Buffer.byteLength(lightText, 'utf8');
+    const legacyChunk = JSON.parse(legacyText);
+    const lightChunk = JSON.parse(lightText).map(normalizePlaceStatsCrawlerRow);
+    if (!Array.isArray(legacyChunk) || !Array.isArray(lightChunk)) {
+      return { ok: false, reason: 'non-list payload' };
+    }
+    for (let i = 0; i < legacyChunk.length; i += 1) {
+      const legacyPhoto = photoFromStatsRow(legacyChunk[i]);
+      const lightPhoto = photoFromStatsRow(lightChunk[i]);
+      if (legacyPhoto !== lightPhoto) {
+        diffs.push({
+          place_id: legacyChunk[i]?.place_id || lightChunk[i]?.place_id,
+          legacyPhoto,
+          lightPhoto,
+        });
+      }
+    }
+    rowCount += legacyChunk.length;
+    if (legacyChunk.length < pageSize) break;
+    start += pageSize;
+  }
+  return {
+    ok: true,
+    rowCount,
+    legacyBytes,
+    lightBytes,
+    diffCount: diffs.length,
+    diffs: diffs.slice(0, 20),
   };
 }

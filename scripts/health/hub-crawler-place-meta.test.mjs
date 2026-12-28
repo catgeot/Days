@@ -15,7 +15,10 @@ import {
   indexPlaceStatsRows,
   isHubCrawlerMetaEligible,
   lookupHubPlaceStats,
+  normalizePlaceStatsCrawlerRow,
+  photoFromStatsRow,
   resolveHubOverview,
+  shouldFetchProdHubCrawlerSources,
 } from '../lib/hubCrawlerPlaceMeta.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -35,6 +38,56 @@ function locCount(slug, tab = '') {
 function sitemapHasFour(slug) {
   return PLACE_TABS.every((tab) => locCount(slug, tab) === 1);
 }
+
+test('CI and Vercel preview skip prod hub crawler scan unless forced', () => {
+  assert.equal(shouldFetchProdHubCrawlerSources({ VERCEL_ENV: 'production' }), true);
+  assert.equal(shouldFetchProdHubCrawlerSources({ CI: 'true' }), false);
+  assert.equal(shouldFetchProdHubCrawlerSources({ GITHUB_ACTIONS: 'true' }), false);
+  assert.equal(shouldFetchProdHubCrawlerSources({ VERCEL_ENV: 'preview' }), false);
+  assert.equal(
+    shouldFetchProdHubCrawlerSources({ CI: 'true', GATEO_HUB_CRAWLER_PROD_READ: '1' }),
+    true,
+  );
+  assert.equal(shouldFetchProdHubCrawlerSources({}), true);
+});
+
+test('lightweight place_stats row uses gallery_first as single-element gallery_urls', () => {
+  const url = 'https://images.example/a.jpg';
+  assert.equal(
+    photoFromStatsRow(
+      normalizePlaceStatsCrawlerRow({
+        place_id: 'x',
+        image_url: '',
+        gallery_first: { urls: { regular: url } },
+      }),
+    ),
+    url,
+  );
+  assert.equal(
+    photoFromStatsRow(
+      normalizePlaceStatsCrawlerRow({
+        place_id: 'y',
+        image_url: 'https://cover.example/c.jpg',
+        gallery_first: { urls: { regular: url } },
+      }),
+    ),
+    'https://cover.example/c.jpg',
+  );
+  const fullPhoto = photoFromStatsRow({
+    place_id: 'z',
+    image_url: '',
+    gallery_urls: ['', { urls: { regular: 'https://images.example/fallback.jpg' } }],
+  });
+  const lightPhoto = photoFromStatsRow(
+    normalizePlaceStatsCrawlerRow({
+      place_id: 'z',
+      image_url: '',
+      gallery_first: '',
+    }),
+  );
+  assert.notEqual(fullPhoto, lightPhoto);
+  assert.equal(lightPhoto, '');
+});
 
 test('existing 276 travel-spot crawler meta file is unchanged', () => {
   const bytes = readFileSync(join(root, 'src/edge/crawlerPlaceMeta.generated.js'));
