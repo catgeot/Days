@@ -1290,7 +1290,7 @@
         "stayWithPlace": "{{place}} accommodation"
       },
       "links": {
-        "regionStay": "[{{region}}] Find stays",
+        "regionStay": "{{region}} Find stays",
         "hotelTripcom": "{{name}} hotels (Trip.com)",
         "staySearch": "Search stays in {{name}}",
         "guesthouse": "Korean guesthouses",
