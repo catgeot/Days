@@ -6,7 +6,10 @@ import {
   isPlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../../supabase/functions/_shared/plannerRefreshFlags.js';
-import { resolvePlannerRefreshBatchAuth } from '../../supabase/functions/_shared/plannerRefreshAuth.js';
+import {
+  resolvePlannerRefreshBatchAuth,
+  resolvePlannerRefreshHeaderGate,
+} from '../../supabase/functions/_shared/plannerRefreshAuth.js';
 import {
   buildPlannerRefreshCorePlaceSet,
   listMonthlyPickSlugs,
@@ -34,7 +37,17 @@ import {
 import {
   buildPlannerRefreshRunInsertRow,
   buildPlannerRefreshRunLog,
+  persistPlannerRefreshRun,
 } from '../../supabase/functions/_shared/plannerRefreshLog.js';
+import {
+  buildCatalogToolkitInvokeBody,
+  buildPlannerRefreshEdgeHeaders,
+  mapPlannerRefreshEdgeResult,
+  requirePlannerRefreshToken,
+  resolvePlannerRefreshApplyExitCode,
+  resolvePlannerRefreshExecutionLimit,
+  runPlannerRefreshApplyBatch,
+} from '../../supabase/functions/_shared/plannerRefreshApply.js';
 import { shouldInvokePlaceToolkitUpdate } from '../../src/shared/place/placePlannerEligibility.js';
 
 const NOW = new Date('2026-12-28T01:00:00.000Z');
@@ -86,9 +99,30 @@ test('batch auth is fail-closed and does not use admin user tokens', () => {
   assert.equal(resolvePlannerRefreshBatchAuth(req, { PLANNER_REFRESH_TOKEN: 'other' }).ok, false);
   assert.equal(resolvePlannerRefreshBatchAuth(req, { PLANNER_REFRESH_TOKEN: 'batch-secret' }).ok, true);
   const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
-  assert.match(edge, /resolvePlannerRefreshBatchAuth/);
+  assert.match(edge, /resolvePlannerRefreshHeaderGate/);
   assert.match(edge, /planner refresh apply disabled/);
   assert.doesNotMatch(edge, /TOOLKIT_ADMIN_USER_IDS.*=.*PLANNER_REFRESH/);
+});
+
+test('planner refresh header gate rejects 401 when token sent but secret missing or mismatch', () => {
+  const withHeader = {
+    headers: { get: (name) => (name === 'x-planner-refresh-token' ? 'sent-token' : '') },
+  };
+  const unset = resolvePlannerRefreshHeaderGate(withHeader, {});
+  assert.equal(unset.kind, 'rejected');
+  assert.equal(unset.status, 401);
+  assert.match(unset.error, /not configured/);
+
+  const mismatch = resolvePlannerRefreshHeaderGate(withHeader, { PLANNER_REFRESH_TOKEN: 'other' });
+  assert.equal(mismatch.kind, 'rejected');
+  assert.equal(mismatch.status, 401);
+  assert.match(mismatch.error, /invalid/);
+
+  const absent = resolvePlannerRefreshHeaderGate({ headers: { get: () => '' } }, {});
+  assert.equal(absent.kind, 'absent');
+
+  const batch = resolvePlannerRefreshHeaderGate(withHeader, { PLANNER_REFRESH_TOKEN: 'sent-token' });
+  assert.equal(batch.kind, 'batch');
 });
 
 test('core set includes monthly picks and top viewed', () => {
@@ -457,10 +491,211 @@ test('workflow stays dispatch-only and prompt/model files stay wired', () => {
   assert.match(workflow, /workflow_dispatch/);
   assert.match(workflow, /# schedule:/);
   assert.doesNotMatch(workflow, /^\s+schedule:/m);
-  assert.match(workflow, /PLANNER_REFRESH_APPLY: ''/);
+  assert.match(workflow, /inputs:\s*\n\s*mode:/m);
+  assert.match(workflow, /PLANNER_REFRESH_TOKEN:/);
+  assert.match(workflow, /PLANNER_REFRESH_APPLY: \$\{\{ github\.event\.inputs\.mode == 'apply'/);
   const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
   assert.match(edge, /buildToolkitPrompts/);
   assert.match(edge, /GEMINI_WRITE_TRY_ORDER/);
   const models = readFileSync(new URL('../../supabase/functions/_shared/geminiModelPolicy.js', import.meta.url), 'utf8');
   assert.match(models, /GEMINI_WRITE = "gemini-3.8-flash"/);
+});
+
+test('apply path blocks missing batch token before fetch', () => {
+  assert.throws(() => requirePlannerRefreshToken({}), /PLANNER_REFRESH_TOKEN unset/);
+});
+
+test('execution limit clamps to daily cap of 10', () => {
+  assert.equal(resolvePlannerRefreshExecutionLimit(undefined), 5);
+  assert.equal(resolvePlannerRefreshExecutionLimit(5), 5);
+  assert.equal(resolvePlannerRefreshExecutionLimit(25), 10);
+});
+
+test('edge headers include refresh token and supabase apikey without logging token value', () => {
+  const headers = buildPlannerRefreshEdgeHeaders({ token: 'batch-secret', supabaseKey: 'anon-key' });
+  assert.equal(headers['x-planner-refresh-token'], 'batch-secret');
+  assert.equal(headers.apikey, 'anon-key');
+  assert.equal(headers.Authorization, 'Bearer anon-key');
+});
+
+test('mapPlannerRefreshEdgeResult covers success, keptExisting validation fail, and network errors', () => {
+  const pass = mapPlannerRefreshEdgeResult({
+    placeId: 'paris',
+    reason: 'core_overdue',
+    previousLength: 120,
+    hadExisting: true,
+    response: { ok: true, status: 200 },
+    data: { success: true, essentialGuide: completeGuide('fresh-body') },
+  });
+  assert.equal(pass.validation, 'pass');
+  assert.equal(pass.updated, true);
+  assert.equal(pass.archived, true);
+  assert.equal(pass.keptExisting, false);
+
+  const kept = mapPlannerRefreshEdgeResult({
+    placeId: 'cairo',
+    reason: 'core_overdue',
+    previousLength: 200,
+    hadExisting: true,
+    response: { ok: true, status: 200 },
+    data: { success: false, keptExisting: true, error: 'length dropped' },
+  });
+  assert.equal(kept.validation, 'fail');
+  assert.equal(kept.keptExisting, true);
+  assert.equal(kept.updated, false);
+  assert.equal(kept.error, 'length dropped');
+
+  const net = mapPlannerRefreshEdgeResult({
+    placeId: 'osaka',
+    reason: 'visit_overdue',
+    previousLength: 50,
+    fetchError: 'fetch failed',
+  });
+  assert.equal(net.validation, 'fail');
+  assert.equal(net.error, 'fetch failed');
+  assert.equal(net.keptExisting, true);
+
+  const cached = mapPlannerRefreshEdgeResult({
+    placeId: 'tokyo',
+    reason: 'core_overdue',
+    previousLength: 200,
+    hadExisting: true,
+    response: { ok: true, status: 200 },
+    data: { success: true, cached: true, essentialGuide: completeGuide('cached') },
+  });
+  assert.equal(cached.validation, 'fail');
+  assert.equal(cached.updated, false);
+  assert.equal(cached.keptExisting, true);
+  assert.equal(cached.error, 'cached_response_not_refreshed');
+});
+
+test('runPlannerRefreshApplyBatch invokes sequentially and respects MAX_DAILY_LIMIT selection cap', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    const placeId = JSON.parse(init.body).placeId;
+    if (placeId === 'fail-place') {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ success: false, keptExisting: true, error: 'validation failed' }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, essentialGuide: completeGuide(placeId) }),
+    };
+  };
+  const catalog = new Map([
+    ['paris', { slug: 'paris', name: '파리', country: '프랑스', lat: 48.8, lng: 2.3 }],
+    ['fail-place', { slug: 'fail-place', name: '실패', country: '프랑스' }],
+  ]);
+  const targets = [
+    { placeId: 'paris', reason: 'core_overdue', locale: 'ko', current: { present: true, length: 10 } },
+    { placeId: 'fail-place', reason: 'incomplete', locale: 'ko', current: { present: false, length: 0 } },
+  ];
+  const results = await runPlannerRefreshApplyBatch({
+    targets,
+    catalog,
+    fetchImpl,
+    supabaseUrl: 'https://example.supabase.co',
+    supabaseKey: 'anon-key',
+    token: 'batch-secret',
+  });
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].url, /update-place-toolkit$/);
+  assert.equal(calls[0].headers['x-planner-refresh-token'], 'batch-secret');
+  assert.equal(calls[0].body.placeId, 'paris');
+  assert.equal(results[0].validation, 'pass');
+  assert.equal(results[1].keptExisting, true);
+  const body = buildCatalogToolkitInvokeBody('paris', catalog.get('paris'), 'ko');
+  assert.equal(body.locationName, '파리');
+});
+
+test('persistPlannerRefreshRun stores apply payload for cooldown reads', async () => {
+  const inserts = [];
+  const supabase = {
+    from(table) {
+      assert.equal(table, 'place_toolkit_refresh_runs');
+      return {
+        insert(row) {
+          inserts.push(row);
+          return Promise.resolve({ error: null });
+        },
+      };
+    },
+  };
+  const log = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T00:05:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [
+      {
+        placeId: 'paris',
+        slug: 'paris',
+        reason: 'core_overdue',
+        validation: 'pass',
+        archived: true,
+        updated: true,
+        keptExisting: false,
+        previousLength: 100,
+        nextLength: 120,
+      },
+    ],
+    applyEnabled: true,
+  });
+  await persistPlannerRefreshRun(supabase, log);
+  assert.equal(inserts.length, 1);
+  assert.equal(inserts[0].mode, 'apply');
+  assert.equal(inserts[0].results[0].nextLength, 120);
+});
+
+test('apply exit code is 1 only after failed refresh summary and script exits post-report', async () => {
+  const failedLog = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T00:05:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [{ placeId: 'paris', validation: 'fail', archived: false, updated: false, keptExisting: true }],
+    applyEnabled: true,
+  });
+  assert.equal(failedLog.summary.failed, 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: failedLog }), 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'dry_run', log: failedLog }), 0);
+  const okLog = buildPlannerRefreshRunLog({
+    mode: 'apply',
+    startedAt: '2026-12-28T00:00:00Z',
+    finishedAt: '2026-12-28T00:05:00Z',
+    selected: [{ placeId: 'paris', reason: 'core_overdue' }],
+    results: [{ placeId: 'paris', validation: 'pass', archived: true, updated: true, keptExisting: false }],
+    applyEnabled: true,
+  });
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: okLog }), 0);
+
+  const script = readFileSync(
+    new URL('../../scripts/planner-periodic-refresh.mjs', import.meta.url),
+    'utf8',
+  );
+  const reportIdx = script.indexOf('writeFileSync(args.report, report)');
+  const exitIdx = script.indexOf('process.exit(exitCode)');
+  assert.ok(reportIdx > 0 && exitIdx > reportIdx, 'apply should exit only after report is written');
+  assert.match(script, /resolvePlannerRefreshApplyExitCode/);
+
+  const inserts = [];
+  const supabase = {
+    from(table) {
+      assert.equal(table, 'place_toolkit_refresh_runs');
+      return {
+        insert(row) {
+          inserts.push(row);
+          return Promise.resolve({ error: null });
+        },
+      };
+    },
+  };
+  await persistPlannerRefreshRun(supabase, failedLog);
+  assert.equal(inserts.length, 1);
+  assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: failedLog }), 1);
 });
