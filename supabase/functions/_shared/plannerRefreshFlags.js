@@ -1,4 +1,4 @@
-/** GO 전에는 운영 쓰기·일일 cron을 켜지 않는다. 값이 정확히 on 일 때만 허용. */
+/** 운영 쓰기·수동 cron 표시는 env 값이 정확히 on 일 때만. GHA schedule 은 trigger 로 cron 기록. */
 
 export const PLANNER_REFRESH_DAILY_LIMIT = 10;
 export const PLANNER_REFRESH_DRY_RUN_SAMPLE = 5;
@@ -18,6 +18,11 @@ export function isPlannerRefreshCronEnabled(env = {}) {
   return String(env.PLANNER_REFRESH_CRON_ENABLED ?? '')
     .trim()
     .toLowerCase() === 'on';
+}
+
+export function resolvePlannerRefreshCronEnabled({ trigger = 'cli', env = {} } = {}) {
+  if (String(trigger).trim().toLowerCase() === 'schedule') return true;
+  return isPlannerRefreshCronEnabled(env);
 }
 
 export function resolvePlannerRefreshMode({ applyRequested = false, env = {} } = {}) {
