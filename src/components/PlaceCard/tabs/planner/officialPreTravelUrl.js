@@ -1,5 +1,8 @@
 import { resolveCountryEntryIso } from '../../../../data/countryEntryIso.js';
-import { OFFICIAL_VISA_LINKS } from './constants.js';
+import {
+  getOfficialVisaLinksForIso2,
+  OFFICIAL_VISA_LINKS,
+} from '../../../../data/countryEntryExtra.js';
 
 /** @type {Set<string> | null} */
 let officialVisaLinkHosts = null;
@@ -76,14 +79,6 @@ export function resolveOfficialVisaDestinationIso2({ slug, country, countryEn } 
 }
 
 /**
- * @param {string[]} itemIso2List
- * @param {string} destinationIso2
- */
-function officialLinkMatchesDestinationIso2(itemIso2List, destinationIso2) {
-  return itemIso2List.includes(destinationIso2);
-}
-
-/**
  * 목적지 국가(·특별행정구·속령) ISO2 기준 공식 비자 링크.
  * @param {{
  *   searchTarget?: string,
@@ -101,19 +96,5 @@ export function getOfficialVisaLinkItems({
   countryEn,
 } = {}) {
   const destinationIso2 = resolveOfficialVisaDestinationIso2({ slug, country, countryEn });
-  if (!destinationIso2) {
-    return [];
-  }
-
-  const foundOfficialLinks = [];
-
-  for (const item of OFFICIAL_VISA_LINKS) {
-    const isoList = Array.isArray(item.iso2) ? item.iso2 : [];
-    if (!officialLinkMatchesDestinationIso2(isoList, destinationIso2)) {
-      continue;
-    }
-    foundOfficialLinks.push(item);
-  }
-
-  return Array.from(new Map(foundOfficialLinks.map((entry) => [entry.label, entry])).values());
+  return getOfficialVisaLinksForIso2(destinationIso2);
 }

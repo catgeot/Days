@@ -63,6 +63,7 @@ import { placeInfoNeedsStructure } from '../../../utils/placeInfoMarkdown.js';
 import AirportPickupLegRow from '../../../shared/affiliate/AirportPickupLegRow.jsx';
 import PlaceInfoMarkdown from './PlaceInfoMarkdown.jsx';
 import OfficialEntryInfo from './OfficialEntryInfo.jsx';
+import OfficialVisaLinkButtons from './OfficialVisaLinkButtons.jsx';
 import { parseSmartLinks } from './CopyableText.jsx';
 import { replaceEtiasClaims } from '../tabs/planner/etiasNotice.js';
 import {
@@ -418,7 +419,15 @@ function FreshnessHiddenFallback({ slot, locale, light }) {
   );
 }
 
-function FactSlotBody({ slot, slug, locale, light, location, showOfficialEntry = true }) {
+function FactSlotBody({
+  slot,
+  slug,
+  locale,
+  light,
+  location,
+  showOfficialEntry = true,
+  showOfficialVisaLinks = true,
+}) {
   const freshness = freshnessOf(slot, getFreshnessToday());
   const showCheckedChip = freshness.tier === 'fresh' && slot.checkedOn;
   const showWarn = freshness.tier === 'warn';
@@ -444,6 +453,9 @@ function FactSlotBody({ slot, slug, locale, light, location, showOfficialEntry =
             <OfficialEntryInfo location={location} light={light} className="mb-3" />
           ) : null}
           <FactValue slot={slot} slug={slug} locale={locale} light={light} location={location} />
+          {showOfficialVisaLinks && slot.id === 'entry' ? (
+            <OfficialVisaLinkButtons location={location} light={light} />
+          ) : null}
           {slot.id === 'airport' ? (
             <AirportPickupLegRow
               row={airportPickupRowForPlace({ slug })}
@@ -779,6 +791,7 @@ export function PlaceLocalInfoInline({
             light={light}
             location={location}
             showOfficialEntry={presentation !== 'planner'}
+            showOfficialVisaLinks={presentation !== 'planner'}
           />
         </div>
       ) : null}

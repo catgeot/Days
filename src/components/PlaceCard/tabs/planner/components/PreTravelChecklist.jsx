@@ -11,6 +11,7 @@ import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirpo
 import { plannerCaption, plannerMicroLabel } from '../readableText';
 import { scrollPlannerFlightSearchForm } from '../../../../../utils/placePlannerFocus.js';
 import { resolveSafeOfficialPreTravelHref } from '../officialPreTravelUrl.js';
+import { applyCountryEntryFeesToPreTravelItems } from '../../../../../data/countryEntryExtra.js';
 
 const PreTravelChecklist = ({
     items,
@@ -20,8 +21,11 @@ const PreTravelChecklist = ({
     eventTripWindow,
     scrollContainerRef = null,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const tripcomHotelOverride = getTripcomHotelOverrideUrlForLocation(location);
+    const displayItems = applyCountryEntryFeesToPreTravelItems(items, location, {
+        locale: i18n?.language,
+    });
     const mrtQuery = t('place.planner.mrtQuery.stayWithPlace', { place: locationName || '' });
     const linkTarget = getPartnerLinkTarget();
     const tripcomLinkRel = getTripcomLinkRel(linkTarget);
@@ -38,9 +42,9 @@ const PreTravelChecklist = ({
             </h3>
 
             <div className="flex-1">
-                {items && items.length > 0 && (
+                {displayItems && displayItems.length > 0 && (
                     <div className="space-y-3">
-                        {items.map((item, idx) => {
+                        {displayItems.map((item, idx) => {
                             const safeHref = resolveSafeOfficialPreTravelHref(item.url);
                             return (
                             <div key={idx} className="flex items-center justify-between bg-white/60 p-3 rounded-xl border border-amber-100">

@@ -3,17 +3,25 @@
  * 운영 DB 쓰기는 하지 않는다. 변환·검증만 담당한다.
  */
 
+import {
+  ESTA_OLD_FEE,
+  ESTA_CURRENT_FEE,
+  UK_ETA_OLD_FEE,
+  UK_ETA_CURRENT_FEE,
+} from '../../src/data/countryEntryExtra.js';
+
 export const APPLY_ENV_FLAG = 'T90_ENTRY_BODY_ALLOW_APPLY';
 export const APPLY_ENV_VALUE = 'YES';
 
-export const ESTA_OLD_FEE = '$21';
-export const ESTA_CURRENT_FEE = '$40.62';
-export const ESTA_FEE_SOURCE = 'https://esta.cbp.dhs.gov/esta/';
-export const ESTA_FEE_CHECKED_AT = '2026-12-28';
-
-export const UK_ETA_OLD_FEE = '£10';
-export const UK_ETA_CURRENT_FEE = '£20';
-export const UK_ETA_FEE_SOURCE = 'https://www.gov.uk/eta';
+export {
+  ESTA_OLD_FEE,
+  ESTA_CURRENT_FEE,
+  ESTA_FEE_SOURCE,
+  ESTA_FEE_CHECKED_AT,
+  UK_ETA_OLD_FEE,
+  UK_ETA_CURRENT_FEE,
+  UK_ETA_FEE_SOURCE,
+} from '../../src/data/countryEntryExtra.js';
 
 export const ETIAS_STATUS_LINE =
   '- ETIAS(유럽 전자여행허가)는 아직 시행 전이며 현재 신청을 받지 않습니다. 시작일은 EU가 시행 몇 달 전에 공지합니다. (EU 공식 사이트 travel-europe.europa.eu, 2026-12-28 확인)';
