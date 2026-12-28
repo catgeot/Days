@@ -1,6 +1,8 @@
 -- T-89 플래너 주기 갱신 안전장치.
 -- 운영 DB에 직접 적용하지 말 것. 대표님/비서실장 GO 뒤에만 적용.
 
+ALTER TABLE public.place_toolkit_archive DROP CONSTRAINT IF EXISTS place_toolkit_archive_place_id_key;
+
 ALTER TABLE public.place_toolkit_archive
   ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ DEFAULT now(),
   ADD COLUMN IF NOT EXISTS archive_reason TEXT,

@@ -537,14 +537,33 @@ serve(async (req) => {
     }
 
     const asOf = toolkitPromptToday();
-    let countryEntry = null;
+    type ToolkitCountryEntry = Awaited<ReturnType<typeof fetchToolkitCountryEntryInfo>>;
+    let countryEntry: ToolkitCountryEntry = null;
     try {
-      countryEntry = await fetchToolkitCountryEntryInfo(supabaseAdmin, {
-        slug: slugNorm || slug || null,
-        country: generationCountry,
-        locationName: generationLocationName,
-      });
+      countryEntry = await fetchToolkitCountryEntryInfo(
+        supabaseAdmin,
+        {
+          slug: slugNorm || slug || null,
+          country: generationCountry != null ? String(generationCountry) : null,
+          locationName: generationLocationName,
+        },
+        { strictErrors: isBatchRefresh },
+      );
     } catch (countryEntryError) {
+      if (isBatchRefresh) {
+        console.error(
+          '[update-place-toolkit] country_entry_info lookup failed (batch fail-closed):',
+          (countryEntryError as Error)?.message ?? countryEntryError,
+        );
+        return jsonResponse(
+          {
+            success: false,
+            error: 'country_entry_info lookup failed',
+            keptExisting: true,
+          },
+          200,
+        );
+      }
       console.warn(
         '[update-place-toolkit] country_entry_info lookup skipped:',
         (countryEntryError as Error)?.message ?? countryEntryError,
@@ -712,7 +731,7 @@ serve(async (req) => {
       if (existingRow) {
         try {
           await archivePlannerRowBeforeRefresh(supabaseAdmin, canonicalPlaceId, {
-            supersededBy: canonicalPlaceId,
+            supersededBy: String(canonicalPlaceId),
           });
         } catch (archiveError) {
           console.error('[update-place-toolkit] archive failed:', (archiveError as Error)?.message);

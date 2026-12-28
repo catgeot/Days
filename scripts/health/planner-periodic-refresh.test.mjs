@@ -14,17 +14,23 @@ import {
 import {
   classifyPlannerRowShape,
   isPlannerRefreshDue,
+  MAX_DAILY_LIMIT,
   selectPlannerRefreshTargets,
 } from '../../supabase/functions/_shared/plannerRefreshSelect.js';
+import {
+  archivePlannerRowBeforeRefresh,
+  buildPlannerRefreshArchiveRow,
+  buildPlannerRefreshRollbackPatch,
+} from '../../supabase/functions/_shared/plannerRefreshArchive.js';
+import {
+  buildRefreshFailureCooldownMap,
+  isPlaceInRefreshFailureCooldown,
+} from '../../supabase/functions/_shared/plannerRefreshRunCooldown.js';
 import {
   findOfficialEntryConflicts,
   findPastDeadlineSentences,
   validatePlannerRefreshGuide,
 } from '../../supabase/functions/_shared/plannerRefreshValidate.js';
-import {
-  buildPlannerRefreshArchiveRow,
-  buildPlannerRefreshRollbackPatch,
-} from '../../supabase/functions/_shared/plannerRefreshArchive.js';
 import { buildPlannerRefreshRunLog } from '../../supabase/functions/_shared/plannerRefreshLog.js';
 import { shouldInvokePlaceToolkitUpdate } from '../../src/shared/place/placePlannerEligibility.js';
 
@@ -105,7 +111,7 @@ test('selection priority is core overdue, incomplete/empty, visit overdue, then 
     row('rocky-mountains', '2026-08-21T00:00:00Z', null, { essential_guide_en: completeGuide('rocky') }),
     row('kings-canyon', '2026-07-20T00:00:00Z', [completeGuide('kings')]),
     row('sahara-desert', '2026-05-19T00:00:00Z', { 0: completeGuide('sahara'), primary_arrival_airports_iata: ['ALG'] }),
-    row('mauritius', '2026-04-09T00:00:00Z'),
+    row('mauritius', '2025-04-09T00:00:00Z'),
     row('osaka', '2025-12-01T00:00:00Z'),
     row('fresh-core', '2026-12-01T00:00:00Z'),
   ];
@@ -127,9 +133,9 @@ test('selection priority is core overdue, incomplete/empty, visit overdue, then 
     corePlaceIds: ['paris', 'cairo', 'fresh-core'],
     visitOverduePlaceIds: ['osaka'],
     now: NOW,
-    limit: 20,
-  }).selected.filter((item) => item.reason === 'longtail_oldest');
-  assert.equal(longtail[0].placeId, 'mauritius');
+    limit: 10,
+  }).queued.filter((item) => item.reason === 'longtail_oldest');
+  assert.equal(longtail[0]?.placeId, 'mauritius');
 });
 
 test('incomplete shape detection covers english-only, array, and zero-key wrap', () => {
@@ -235,6 +241,167 @@ test('visitor detail view still does not invoke planner generation', () => {
     }),
     false,
   );
+});
+
+test('migration drops place_id unique so the same place can be archived twice', () => {
+  const sql = readFileSync(
+    new URL('../../supabase/migrations/20261228120000_place_toolkit_periodic_refresh.sql', import.meta.url),
+    'utf8',
+  );
+  assert.match(sql, /DROP CONSTRAINT IF EXISTS place_toolkit_archive_place_id_key/);
+
+  const archives = [];
+  const supabase = {
+    from(table) {
+      assert.equal(table, 'place_toolkit_archive');
+      return {
+        insert(payload) {
+          archives.push(payload);
+          return Promise.resolve({ error: null });
+        },
+      };
+    },
+  };
+  const toolkitRow = row('paris', '2026-04-10T00:00:00Z');
+  toolkitRow.id = 'tk-1';
+  const payload = buildPlannerRefreshArchiveRow(toolkitRow, { supersededBy: 'paris' });
+  return Promise.all([
+    supabase.from('place_toolkit_archive').insert(payload),
+    supabase.from('place_toolkit_archive').insert(payload),
+  ]).then(() => {
+    assert.equal(archives.length, 2);
+    assert.equal(archives[0].place_id, 'paris');
+    assert.equal(archives[1].place_id, 'paris');
+  });
+});
+
+test('archivePlannerRowBeforeRefresh inserts a new row on each periodic refresh', async () => {
+  const archives = [];
+  let selectCalls = 0;
+  const supabase = {
+    from(table) {
+      if (table === 'place_toolkit') {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          maybeSingle() {
+            selectCalls += 1;
+            return Promise.resolve({
+              data: row('similan', '2026-05-01T00:00:00Z'),
+              error: null,
+            });
+          },
+        };
+      }
+      if (table === 'place_toolkit_archive') {
+        return {
+          insert(payload) {
+            archives.push(payload);
+            return Promise.resolve({ error: null });
+          },
+        };
+      }
+      throw new Error(`unexpected table ${table}`);
+    },
+  };
+  await archivePlannerRowBeforeRefresh(supabase, 'similan', { supersededBy: 'similan' });
+  await archivePlannerRowBeforeRefresh(supabase, 'similan', { supersededBy: 'similan' });
+  assert.equal(selectCalls, 2);
+  assert.equal(archives.length, 2);
+});
+
+test('long-tail selection respects 1-year due window and hard daily cap of 10', () => {
+  const rows = [
+    row('fresh-longtail', '2026-12-20T00:00:00Z'),
+    row('due-longtail', '2025-11-01T00:00:00Z'),
+  ];
+  const selected = selectPlannerRefreshTargets({
+    rows,
+    corePlaceIds: [],
+    now: NOW,
+    limit: 10,
+  }).selected.map((item) => item.placeId);
+  assert.ok(!selected.includes('fresh-longtail'));
+  assert.ok(selected.includes('due-longtail'));
+
+  const capped = selectPlannerRefreshTargets({
+    rows: Array.from({ length: 15 }, (_, i) => row(`place-${i}`, '2020-01-01T00:00:00Z')),
+    corePlaceIds: [],
+    now: NOW,
+    limit: 25,
+  });
+  assert.equal(MAX_DAILY_LIMIT, 10);
+  assert.equal(capped.selected.length, 10);
+});
+
+test('validation catches month-only past deadlines, visa-day conflicts, and lookup fail-closed', () => {
+  const monthStale = completeGuide();
+  monthStale.categories.visa.advice = '2025년 11월까지 한시적으로 무비자 체류 가능';
+  assert.ok(findPastDeadlineSentences(monthStale.categories.visa.advice, '2026-12-28').length > 0);
+  const monthFail = validatePlannerRefreshGuide({
+    nextGuide: monthStale,
+    previousGuide: completeGuide(),
+    todayIso: '2026-12-28',
+    countryEntry: { visa_listed: true, visa_status: 'exempt', gnrl_pspt_visa_cn: '90일' },
+  });
+  assert.equal(monthFail.ok, false);
+
+  const visaPhrase = completeGuide();
+  visaPhrase.categories.visa.advice = '무사증 15일 체류 가능';
+  assert.ok(
+    findOfficialEntryConflicts(visaPhrase, {
+      visa_listed: true,
+      visa_status: 'exempt',
+      gnrl_pspt_visa_cn: '30일',
+    }).length > 0,
+  );
+  const maxDays = completeGuide();
+  maxDays.categories.visa.advice = '최대 15일까지 체류';
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: maxDays,
+      previousGuide: completeGuide(),
+      todayIso: '2026-12-28',
+      countryEntry: { visa_listed: true, visa_status: 'exempt', gnrl_pspt_visa_cn: '30일' },
+    }).ok,
+    false,
+  );
+
+  const lookupFail = validatePlannerRefreshGuide({
+    nextGuide: completeGuide('ok'),
+    previousGuide: completeGuide('old'),
+    todayIso: '2026-12-28',
+    countryEntryLookupFailed: true,
+  });
+  assert.equal(lookupFail.ok, false);
+  assert.match(lookupFail.errors.join(' '), /fail-closed/);
+});
+
+test('recent validation failures stay out of the daily selection cap', () => {
+  const rows = [row('repeat-fail', '2020-01-01T00:00:00Z'), row('ok-longtail', '2020-02-01T00:00:00Z')];
+  const failureMap = buildRefreshFailureCooldownMap(
+    [
+      {
+        finished_at: '2026-12-27T12:00:00Z',
+        results: [{ placeId: 'repeat-fail', validation: 'fail' }],
+      },
+    ],
+    { now: NOW },
+  );
+  assert.equal(isPlaceInRefreshFailureCooldown('repeat-fail', failureMap, { now: NOW }), true);
+  const selected = selectPlannerRefreshTargets({
+    rows,
+    corePlaceIds: [],
+    refreshFailureCooldown: failureMap,
+    now: NOW,
+    limit: 10,
+  }).selected.map((item) => item.placeId);
+  assert.ok(!selected.includes('repeat-fail'));
+  assert.ok(selected.includes('ok-longtail'));
 });
 
 test('workflow stays dispatch-only and prompt/model files stay wired', () => {

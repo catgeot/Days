@@ -24,6 +24,9 @@ ${facts}
   };
 }
 
+/**
+ * @param {{ row: Record<string, unknown>, hideAlarm: boolean } | Record<string, unknown> | null} [countryEntry]
+ */
 export function buildToolkitPrompts(
   locale,
   locationName,

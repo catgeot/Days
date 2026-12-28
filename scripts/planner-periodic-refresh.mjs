@@ -20,6 +20,7 @@ import {
 } from '../supabase/functions/_shared/plannerRefreshFlags.js';
 import { buildPlannerRefreshCorePlaceSet } from '../supabase/functions/_shared/plannerRefreshCorePlaces.js';
 import { selectPlannerRefreshTargets } from '../supabase/functions/_shared/plannerRefreshSelect.js';
+import { buildRefreshFailureCooldownMap } from '../supabase/functions/_shared/plannerRefreshRunCooldown.js';
 import {
   listPlannerRefreshValidationPlan,
   plannerGuideTextLength,
@@ -249,6 +250,19 @@ async function main() {
     'country_iso2, visa_status, gnrl_pspt_visa_cn, visa_listed',
   );
   const visitOverduePlaceIds = await fetchVisitOverdue(supabase);
+  let refreshFailureCooldown = null;
+  try {
+    const { data: refreshRuns, error: runsErr } = await supabase
+      .from('place_toolkit_refresh_runs')
+      .select('started_at, finished_at, results')
+      .order('finished_at', { ascending: false, nullsFirst: false })
+      .limit(30);
+    if (!runsErr) {
+      refreshFailureCooldown = buildRefreshFailureCooldownMap(refreshRuns || [], { now: new Date() });
+    }
+  } catch {
+    refreshFailureCooldown = null;
+  }
   const topViewed = resolveTopViewedSlugs(statsRows, catalog);
   const core = buildPlannerRefreshCorePlaceSet({ topViewedPlaceIds: topViewed });
   const limit = Number.isFinite(args.limit) && args.limit > 0 ? args.limit : PLANNER_REFRESH_DRY_RUN_SAMPLE;
@@ -256,8 +270,9 @@ async function main() {
     rows: toolkitRows,
     corePlaceIds: core.slugs,
     visitOverduePlaceIds,
+    refreshFailureCooldown,
     now: new Date(),
-    limit: Math.max(limit, PLANNER_REFRESH_DAILY_LIMIT),
+    limit: PLANNER_REFRESH_DAILY_LIMIT,
   });
   const samples = selection.selected.slice(0, limit).map((item) => {
     const entry = countryEntryForPlace(item.placeId, catalog, new Map(entryRows.map((row) => [row.country_iso2, row])));

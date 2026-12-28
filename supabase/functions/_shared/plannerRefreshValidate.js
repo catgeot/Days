@@ -114,6 +114,23 @@ export function findPastDeadlineSentences(text, todayIso) {
       }
     }
   }
+
+  const monthOnly = /(\d{4})년\s*(\d{1,2})월(?!\s*\d{1,2}\s*일)/g;
+  const todayYm = today.slice(0, 7);
+  for (const match of source.matchAll(monthOnly)) {
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    if (!y || m < 1 || m > 12) continue;
+    const ym = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
+    if (ym >= todayYm) continue;
+    const start = Math.max(0, match.index - 24);
+    const end = Math.min(source.length, match.index + match[0].length + 24);
+    const window = source.slice(start, end);
+    if (DEADLINE_HINT.test(window)) {
+      hits.push({ date: `${ym}-01`, snippet: window.replace(/\s+/g, ' ').trim() });
+    }
+  }
+
   return hits;
 }
 
@@ -131,6 +148,9 @@ function collectVisaFreeDays(text) {
   const patterns = [
     /무비자[^\d]{0,12}(\d+)\s*일/g,
     /(\d+)\s*일[^\n]{0,12}무비자/g,
+    /무사증[^\d]{0,12}(\d+)\s*일/g,
+    /(\d+)\s*일[^\n]{0,12}무사증/g,
+    /최대\s*(\d+)\s*일/g,
     /visa[-\s]?free[^\d]{0,16}(\d+)\s*days?/gi,
     /(\d+)\s*days?[^\n]{0,16}visa[-\s]?free/gi,
     /사증면제[^\d]{0,12}(\d+)\s*일/g,
@@ -173,13 +193,21 @@ export function findOfficialEntryConflicts(guide, countryEntry) {
   return conflicts;
 }
 
+/**
+ * @param {Record<string, unknown> | { row?: Record<string, unknown> } | null} [args.countryEntry]
+ * @param {boolean} [args.countryEntryLookupFailed]
+ */
 export function validatePlannerRefreshGuide({
   nextGuide,
   previousGuide = null,
   todayIso,
   countryEntry = null,
+  countryEntryLookupFailed = false,
 } = {}) {
   const errors = [];
+  if (countryEntryLookupFailed) {
+    errors.push('official entry lookup failed (fail-closed)');
+  }
   const raw = nextGuide;
   if (Array.isArray(raw) || (raw && typeof raw === 'object' && raw['0'] && !raw.categories)) {
     errors.push('guide shape is wrapped array or {"0": ...}');

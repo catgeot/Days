@@ -3,6 +3,9 @@ import {
   PLANNER_REFRESH_DAILY_LIMIT,
   PLANNER_REFRESH_LONGTAIL_MONTHS,
 } from './plannerRefreshFlags.js';
+import { isPlaceInRefreshFailureCooldown } from './plannerRefreshRunCooldown.js';
+
+export const MAX_DAILY_LIMIT = 10;
 import {
   PLANNER_REFRESH_EMPTY_PLACE_IDS,
   PLANNER_REFRESH_INCOMPLETE_PLACE_IDS,
@@ -88,6 +91,7 @@ export function selectPlannerRefreshTargets({
   incompletePlaceIds = PLANNER_REFRESH_INCOMPLETE_PLACE_IDS,
   emptyPlaceIds = PLANNER_REFRESH_EMPTY_PLACE_IDS,
   visitOverduePlaceIds = [],
+  refreshFailureCooldown = null,
   now = new Date(),
   limit = PLANNER_REFRESH_DAILY_LIMIT,
 } = {}) {
@@ -106,6 +110,7 @@ export function selectPlannerRefreshTargets({
   const push = (placeId, reason, extra = {}) => {
     const id = normId(placeId);
     if (!id || seen.has(id)) return;
+    if (isPlaceInRefreshFailureCooldown(id, refreshFailureCooldown, { now })) return;
     seen.add(id);
     const row = byId.get(id) ?? null;
     picked.push({
@@ -162,9 +167,22 @@ export function selectPlannerRefreshTargets({
     longtail.push({ placeId: id, row, updatedAt: rowUpdatedAt(row) });
   }
   longtail.sort(compareOldest);
-  for (const item of longtail) push(item.placeId, 'longtail_oldest');
+  for (const item of longtail) {
+    if (
+      !isPlannerRefreshDue({
+        updatedAt: item.updatedAt,
+        isCore: false,
+        now,
+      })
+    ) {
+      continue;
+    }
+    push(item.placeId, 'longtail_oldest');
+  }
 
-  const cap = Number.isFinite(Number(limit)) && Number(limit) > 0 ? Math.floor(Number(limit)) : PLANNER_REFRESH_DAILY_LIMIT;
+  const requested =
+    Number.isFinite(Number(limit)) && Number(limit) > 0 ? Math.floor(Number(limit)) : PLANNER_REFRESH_DAILY_LIMIT;
+  const cap = Math.min(requested, MAX_DAILY_LIMIT);
   return {
     selected: picked.slice(0, cap),
     queued: picked,

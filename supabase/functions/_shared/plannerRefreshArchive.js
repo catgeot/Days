@@ -1,6 +1,7 @@
 import { PLANNER_REFRESH_ARCHIVE_REASON } from './plannerRefreshFlags.js';
 
-export function buildPlannerRefreshArchiveRow(row, { archivedAt = new Date().toISOString(), supersededBy = null } = {}) {
+export function buildPlannerRefreshArchiveRow(row, options = {}) {
+  const { archivedAt = new Date().toISOString(), supersededBy = null } = options;
   if (!row || typeof row !== 'object') {
     throw new Error('archive source row required');
   }
@@ -26,7 +27,11 @@ export function buildPlannerRefreshRollbackPatch(archiveRow) {
   };
 }
 
-export async function archivePlannerRowBeforeRefresh(supabase, placeId, { supersededBy = null } = {}) {
+/**
+ * @param {{ supersededBy?: string | null }} [options]
+ */
+export async function archivePlannerRowBeforeRefresh(supabase, placeId, options = {}) {
+  const { supersededBy = null } = options;
   const { data: row, error: selErr } = await supabase
     .from('place_toolkit')
     .select('*')
