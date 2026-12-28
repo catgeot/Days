@@ -215,13 +215,16 @@
         "travelogues": { "label": "기행문" },
         "howReviewsMade": { "label": "제작 과정" },
         "aiCuration": { "label": "AI 큐레이션" },
+        "curationStudio": { "label": "큐레이션 스튜디오" },
         "calendar": { "label": "달력" },
         "writeEntry": { "label": "기록 남기기" },
         "socialPlaces": { "label": "릴스에 나온 곳" },
         "myBucketList": { "label": "나의 버킷리스트" },
         "connectedAgencies": { "label": "연결된 여행사" },
         "editProfile": { "label": "프로필 수정" },
-        "signIn": { "label": "로그인" }
+        "myTravelLog": { "label": "내 여행 기록" },
+        "signIn": { "label": "로그인" },
+        "signOut": { "label": "로그아웃" }
       }
     },
     "socialEntry": {

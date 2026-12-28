@@ -5,6 +5,7 @@ import {
   Compass,
   Globe2,
   LogIn,
+  LogOut,
   Map,
   MessageSquare,
   PenTool,
@@ -24,6 +25,11 @@ import { isGateoSocialLinksEnabled } from '../../../shared/gateoFeatureFlags.js'
 import {
   filterHomeSitemapMenuGroups,
 } from '../lib/homeSitemapMenu.js';
+import {
+  beginSitemapMenuLoginHandoff,
+  resolveSitemapMenuReturnPath,
+  stashSitemapMenuLogoFocus,
+} from '../lib/homeSitemapMenuAuthHandoff.js';
 
 const ITEM_ICONS = {
   explore_search: Search,
@@ -45,6 +51,9 @@ const ITEM_ICONS = {
   connected_agencies: Building2,
   edit_profile: User,
   sign_in: LogIn,
+  sign_out: LogOut,
+  my_travel_log: BookOpen,
+  curation_studio: Sparkles,
 };
 
 const ITEM_CHIP = {
@@ -67,6 +76,9 @@ const ITEM_CHIP = {
   connected_agencies: 'border-blue-400/40 bg-[#0c1018]',
   edit_profile: 'border-purple-400/40 bg-[#120e18]',
   sign_in: 'border-blue-500/45 bg-[#0c1018]',
+  sign_out: 'border-rose-400/40 bg-[#160e12]',
+  my_travel_log: 'border-blue-400/40 bg-[#0c1018]',
+  curation_studio: 'border-sky-400/45 bg-[#0c1218]',
 };
 
 function sitemapGroupPanelId(groupKey) {
@@ -87,6 +99,7 @@ export default function HomeSitemapQuickLinks({
   onCollapse,
   onOpenMooniChat,
   onOpenLogoPanel,
+  onLogout,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -108,6 +121,18 @@ export default function HomeSitemapQuickLinks({
     trackSitemapItemClick({ groupKey, itemKey: item.itemKey, toPath: to, loggedIn });
     onCollapse();
     navigate(to);
+  }, [loggedIn, navigate, onCollapse]);
+
+  const handleLoginGate = useCallback((groupKey, item, returnTo) => {
+    const target = returnTo || resolveSitemapMenuReturnPath('/');
+    trackSitemapItemClick({
+      groupKey,
+      itemKey: item.itemKey,
+      toPath: `/auth/login?from=${encodeURIComponent(target)}`,
+      loggedIn,
+    });
+    onCollapse();
+    beginSitemapMenuLoginHandoff(navigate, target);
   }, [loggedIn, navigate, onCollapse]);
 
   const renderRow = (groupKey, item) => {
@@ -143,13 +168,46 @@ export default function HomeSitemapQuickLinks({
       );
     }
 
-    if (item.action === 'logoPanel') {
+    if (item.action === 'logout') {
       return (
         <button
           key={item.itemKey}
           type="button"
           className={`${rowClass} text-left`}
           onClick={() => {
+            trackSitemapItemClick({
+              groupKey,
+              itemKey: item.itemKey,
+              toPath: 'action:logout',
+              loggedIn,
+            });
+            onCollapse();
+            onLogout?.();
+          }}
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
+            <Icon size={15} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
+            {label}
+          </span>
+        </button>
+      );
+    }
+
+    if (item.action === 'logoPanel') {
+      const needsLogin = item.loginOnly && !loggedIn;
+      return (
+        <button
+          key={item.itemKey}
+          type="button"
+          className={`${rowClass} text-left`}
+          onClick={() => {
+            if (needsLogin) {
+              stashSitemapMenuLogoFocus(item.logoFocus);
+              handleLoginGate(groupKey, item, resolveSitemapMenuReturnPath('/'));
+              return;
+            }
             trackSitemapItemClick({
               groupKey,
               itemKey: item.itemKey,
@@ -171,8 +229,26 @@ export default function HomeSitemapQuickLinks({
     }
 
     if (item.to?.startsWith('/')) {
+      if (item.loginOnly && !loggedIn) {
+        return (
+          <button
+            key={item.itemKey}
+            type="button"
+            className={`${rowClass} text-left`}
+            onClick={() => handleLoginGate(groupKey, item, item.to)}
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
+              <Icon size={15} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
+              {label}
+            </span>
+          </button>
+        );
+      }
+
       const loginState = item.itemKey === 'sign_in'
-        ? { state: { from: `${window.location.pathname}${window.location.search}` } }
+        ? { state: { from: resolveSitemapMenuReturnPath('/') } }
         : undefined;
       return (
         <Link

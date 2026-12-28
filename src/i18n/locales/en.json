@@ -215,13 +215,16 @@
         "travelogues": { "label": "Travelogues" },
         "howReviewsMade": { "label": "How we make reviews" },
         "aiCuration": { "label": "AI curation" },
+        "curationStudio": { "label": "Curation studio" },
         "calendar": { "label": "Calendar" },
         "writeEntry": { "label": "Write a log" },
         "socialPlaces": { "label": "Places from our reels" },
         "myBucketList": { "label": "My bucket list" },
         "connectedAgencies": { "label": "Connected agencies" },
         "editProfile": { "label": "Edit profile" },
-        "signIn": { "label": "Sign in" }
+        "myTravelLog": { "label": "My travel log" },
+        "signIn": { "label": "Sign in" },
+        "signOut": { "label": "Sign out" }
       }
     },
     "socialEntry": {

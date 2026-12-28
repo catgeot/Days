@@ -7,6 +7,7 @@ import ChatModal from './components/ChatModal';
 import MooniAgentFab from './components/MooniAgentFab';
 import SearchDiscoveryModal from './components/SearchDiscoveryModal';
 import LogoPanel from './components/LogoPanel';
+import { consumeSitemapMenuLogoFocus } from './lib/homeSitemapMenuAuthHandoff.js';
 import HomePlaceCardSummary from './components/HomePlaceCardSummary';
 import HomeDocumentHead from './HomeDocumentHead';
 import HomePlaceSummaryDocumentHead from './HomePlaceSummaryDocumentHead.jsx';
@@ -626,6 +627,12 @@ function Home() {
     setLogoPanelOpenFocus(focus || null);
     setIsLogoPanelOpen(true);
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const focus = consumeSitemapMenuLogoFocus();
+    if (focus) openLogoPanelWithFocus(focus);
+  }, [user, openLogoPanelWithFocus]);
 
   const closeLogoPanel = useCallback(() => {
     setIsLogoPanelOpen(false);

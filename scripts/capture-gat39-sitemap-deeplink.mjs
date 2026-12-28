@@ -83,6 +83,10 @@ async function captureAccordionStates(browser) {
     await page.waitForTimeout(400);
     await clipShot(page, view, `accordion-record-expanded-${view.name}.png`);
 
+    await column.getByTestId('home-sitemap-group-toggle-my').click();
+    await page.waitForTimeout(400);
+    await clipShot(page, view, `accordion-guest-my-expanded-${view.name}.png`);
+
     await page.close();
   }
 }

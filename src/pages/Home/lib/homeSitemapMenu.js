@@ -1,6 +1,6 @@
 import { homeSitemapMenuHrefForItemKey } from './homeSitemapMenuArrivals.js';
 
-/** @typedef {'navigate' | 'mooni' | 'logoPanel'} HomeSitemapMenuAction */
+/** @typedef {'navigate' | 'mooni' | 'logoPanel' | 'logout'} HomeSitemapMenuAction */
 
 /**
  * @typedef {object} HomeSitemapMenuItem
@@ -50,9 +50,10 @@ export const HOME_SITEMAP_MENU_GROUPS = [
       { itemKey: 'review_hub', action: 'navigate', to: homeSitemapMenuHrefForItemKey('review_hub'), labelKey: 'reviewHubLogbook' },
       { itemKey: 'travelogues', action: 'navigate', to: homeSitemapMenuHrefForItemKey('travelogues'), labelKey: 'travelogues' },
       { itemKey: 'how_reviews_made', action: 'navigate', to: homeSitemapMenuHrefForItemKey('how_reviews_made'), labelKey: 'howReviewsMade' },
-      { itemKey: 'write_entry', action: 'navigate', to: homeSitemapMenuHrefForItemKey('write_entry'), labelKey: 'writeEntry' },
+      { itemKey: 'write_entry', action: 'navigate', to: homeSitemapMenuHrefForItemKey('write_entry'), labelKey: 'writeEntry', loginOnly: true },
       { itemKey: 'ai_curation', action: 'navigate', to: homeSitemapMenuHrefForItemKey('ai_curation'), labelKey: 'aiCuration' },
-      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar' },
+      { itemKey: 'curation_studio', action: 'navigate', to: homeSitemapMenuHrefForItemKey('curation_studio'), labelKey: 'curationStudio' },
+      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar', loginOnly: true },
     ],
   },
   {
@@ -71,6 +72,7 @@ export const HOME_SITEMAP_MENU_GROUPS = [
         action: 'logoPanel',
         logoFocus: 'bucketList',
         labelKey: 'myBucketList',
+        loginOnly: true,
       },
       {
         itemKey: 'connected_agencies',
@@ -83,8 +85,17 @@ export const HOME_SITEMAP_MENU_GROUPS = [
         action: 'logoPanel',
         logoFocus: 'profile',
         labelKey: 'editProfile',
+        loginOnly: true,
+      },
+      {
+        itemKey: 'my_travel_log',
+        action: 'navigate',
+        to: homeSitemapMenuHrefForItemKey('my_travel_log'),
+        labelKey: 'myTravelLog',
+        loginOnly: true,
       },
       { itemKey: 'sign_in', action: 'navigate', to: homeSitemapMenuHrefForItemKey('sign_in'), labelKey: 'signIn', guestOnly: true },
+      { itemKey: 'sign_out', action: 'logout', labelKey: 'signOut', loginOnly: true },
     ],
   },
 ];

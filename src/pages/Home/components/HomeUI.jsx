@@ -356,6 +356,7 @@ const HomeUI = React.memo(({
         onCollapse={collapseQuickLinks}
         onOpenMooniChat={onOpenMooniFromMenu}
         onOpenLogoPanel={onOpenLogoPanelFocus}
+        onLogout={onLogout}
       />
     ) : (
       <div className="flex flex-col items-start gap-2">

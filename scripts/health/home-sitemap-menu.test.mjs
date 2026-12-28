@@ -14,6 +14,10 @@ import {
   filterHomeSitemapMenuGroups,
 } from '../../src/pages/Home/lib/homeSitemapMenu.js';
 import { homeSitemapMenuDestinationKey } from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
+import {
+  HOME_SITEMAP_FEATURE_INVENTORY,
+  collectMenuItemKeysFromGroups,
+} from '../../src/pages/Home/lib/homeSitemapMenuInventory.js';
 import ko from '../../src/i18n/locales/ko.json' with { type: 'json' };
 import en from '../../src/i18n/locales/en.json' with { type: 'json' };
 
@@ -61,13 +65,47 @@ test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {
   assert.equal(how.to, '/blog/how-reviews-are-made');
 });
 
-test('guest my-info group shows sign-in and hides nothing required for logo panel', () => {
+test('guest menu hides login-only rows and shows sign-in', () => {
   const groups = filterHomeSitemapMenuGroups({ loggedIn: false, socialLinksEnabled: true });
-  const my = groups.find((g) => g.groupKey === 'my');
-  assert.ok(my);
-  assert.ok(my.items.some((i) => i.itemKey === 'sign_in'));
-  assert.ok(my.items.some((i) => i.itemKey === 'connected_agencies'));
-  assert.ok(my.items.some((i) => i.itemKey === 'my_bucket_list'));
+  const keys = collectMenuItemKeysFromGroups(groups);
+  assert.ok(keys.has('sign_in'));
+  assert.ok(keys.has('connected_agencies'));
+  assert.equal(keys.has('sign_out'), false);
+  assert.equal(keys.has('edit_profile'), false);
+  assert.equal(keys.has('my_bucket_list'), false);
+  assert.equal(keys.has('my_travel_log'), false);
+  assert.equal(keys.has('write_entry'), false);
+  assert.equal(keys.has('calendar'), false);
+});
+
+test('logged-in menu shows profile, travel log, logout; hides sign-in', () => {
+  const groups = filterHomeSitemapMenuGroups({ loggedIn: true, socialLinksEnabled: true });
+  const keys = collectMenuItemKeysFromGroups(groups);
+  assert.ok(keys.has('edit_profile'));
+  assert.ok(keys.has('my_travel_log'));
+  assert.ok(keys.has('sign_out'));
+  assert.ok(keys.has('my_bucket_list'));
+  assert.equal(keys.has('sign_in'), false);
+});
+
+test('feature inventory covers every menu item or documents omission', () => {
+  const menuKeys = new Set(
+    HOME_SITEMAP_MENU_GROUPS.flatMap((g) => g.items.map((i) => i.itemKey)),
+  );
+  const inventoryMenuKeys = new Set();
+  for (const row of HOME_SITEMAP_FEATURE_INVENTORY) {
+    assert.ok(row.featureId);
+    assert.ok(row.location);
+    if (row.menuItemKey) {
+      assert.ok(!row.omitReason, row.featureId);
+      inventoryMenuKeys.add(row.menuItemKey);
+    } else {
+      assert.ok(row.omitReason, row.featureId);
+    }
+  }
+  for (const key of menuKeys) {
+    assert.ok(inventoryMenuKeys.has(key), `missing inventory for menu item ${key}`);
+  }
 });
 
 test('ko and en sitemap menu copy covers every item key', () => {
@@ -93,6 +131,8 @@ test('Home wires logo panel focus and MOONi from sitemap menu', () => {
   assert.match(sitemap, /sitemap_menu_item_click/);
   assert.match(sitemap, /aria-expanded/);
   assert.match(sitemap, /home-sitemap-group-toggle/);
+  assert.match(sitemap, /beginSitemapMenuLoginHandoff/);
+  assert.match(home, /consumeSitemapMenuLogoFocus/);
   assert.match(homeUi, /sitemap_menu_open/);
   assert.match(read('src/pages/Home/components/LogoPanel.jsx'), /openFocus/);
   assert.match(read('vite.config.js'), /sitemapMenuBuildFlag/);

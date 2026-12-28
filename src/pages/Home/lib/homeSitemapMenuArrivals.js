@@ -28,6 +28,8 @@ const ITEM_HREF = Object.freeze({
   calendar: `/blog#${GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}`,
   social_places: '/social',
   sign_in: '/auth/login',
+  my_travel_log: '/blog?tab=mine',
+  curation_studio: '/blog/curation',
 });
 
 /**
@@ -45,6 +47,7 @@ export function homeSitemapMenuHrefForItemKey(itemKey) {
  */
 export function homeSitemapMenuDestinationKey(item) {
   if (item.action === 'mooni') return 'action:mooni';
+  if (item.action === 'logout') return 'action:logout';
   if (item.action === 'logoPanel') return `action:logoPanel:${item.logoFocus || ''}`;
   if (item.action === 'navigate') {
     const href = String(item.to || '').trim();
