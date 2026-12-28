@@ -474,6 +474,71 @@ test('schengen rolling-window visa phrases pass at official 90 days', () => {
   }
 });
 
+const OSLO_ENTRY = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '180일 중 90일',
+};
+
+test('oslo rolling-window official term parses stay days as 90 not 180', () => {
+  const okGuide = completeGuide('oslo');
+  okGuide.categories.visa.advice = '한국 여권 무비자 90일 체류 가능';
+  assert.equal(findOfficialEntryConflicts(okGuide, OSLO_ENTRY).length, 0);
+
+  const rollingOfficials = [
+    '180일 중 90일',
+    '180일 중 90일간',
+    '180일 이내 90일',
+    '180일 내 90일',
+    '180일 기간 중 90일',
+    '최초 입국일 기준 180일 중 90일',
+    '6개월 중 90일',
+    '90 days within 180 days',
+    '90 days in any 180-day period',
+    'up to 90 days in any 180 days',
+  ];
+  for (const official of rollingOfficials) {
+    const guide = completeGuide('oslo-rolling');
+    guide.categories.visa.advice = '무비자 90일 체류';
+    assert.equal(
+      findOfficialEntryConflicts(guide, { ...OSLO_ENTRY, gnrl_pspt_visa_cn: official }).length,
+      0,
+      official,
+    );
+  }
+
+  for (const badAdvice of ['무비자 30일 체류', '무비자 180일 체류 가능']) {
+    const bad = completeGuide('oslo-bad');
+    bad.categories.visa.advice = badAdvice;
+    const conflicts = findOfficialEntryConflicts(bad, OSLO_ENTRY);
+    assert.ok(conflicts.length > 0, badAdvice);
+    assert.match(conflicts.join(' '), /visa-free days (30|180) != official 90/);
+  }
+});
+
+test('simple official stay strings still parse as before', () => {
+  const cases = [
+    { official: '90일간', body: '무비자 90일' },
+    { official: '90일', body: '무비자 90일' },
+    { official: '30일', body: '무비자 30일' },
+    { official: '90 days', body: 'visa-free 90 days' },
+    { official: '최대 90일', body: '무비자 최대 90일' },
+  ];
+  for (const { official, body } of cases) {
+    const guide = completeGuide('simple');
+    guide.categories.visa.advice = body;
+    assert.equal(
+      findOfficialEntryConflicts(guide, {
+        visa_listed: true,
+        visa_status: 'exempt',
+        gnrl_pspt_visa_cn: official,
+      }).length,
+      0,
+      official,
+    );
+  }
+});
+
 test('schengen wrong stay length still conflicts with official 90 days', () => {
   const badPhrases = [
     '180일 무비자 체류 가능',
