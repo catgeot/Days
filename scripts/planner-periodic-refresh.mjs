@@ -11,8 +11,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { toolkitPromptToday } from '../supabase/functions/_shared/toolkitPromptDate.js';
 import {
-  PLANNER_REFRESH_DAILY_LIMIT,
-  PLANNER_REFRESH_DRY_RUN_SAMPLE,
   PLANNER_REFRESH_MODEL,
   isPlannerRefreshApplyEnabled,
   isPlannerRefreshCronEnabled,
@@ -31,6 +29,11 @@ import {
   formatPlannerRefreshRunLog,
   persistPlannerRefreshRun,
 } from '../supabase/functions/_shared/plannerRefreshLog.js';
+import {
+  requirePlannerRefreshToken,
+  resolvePlannerRefreshExecutionLimit,
+  runPlannerRefreshApplyBatch,
+} from '../supabase/functions/_shared/plannerRefreshApply.js';
 import { resolveCountryEntryIso } from '../src/data/countryEntryIso.js';
 import travelSpotsList from '../src/pages/Home/data/travelSpots-list.json' with { type: 'json' };
 import { citiesData } from '../src/pages/Home/data/citiesData.js';
@@ -177,28 +180,41 @@ function summarizeGuide(row) {
   };
 }
 
-function renderMarkdownReport({ todayIso, mode, core, selection, samples, log }) {
+function renderMarkdownReport({ todayIso, mode, core, selection, samples, log, applyResults = null }) {
+  const isApply = mode === 'apply';
+  const title = isApply
+    ? `플래너 주기 갱신 적용 결과 (${todayIso})`
+    : `플래너 주기 갱신 드라이런 비교 (${todayIso})`;
   const lines = [
-    `# 플래너 주기 갱신 드라이런 비교 (${todayIso})`,
+    `# ${title}`,
     '',
     `- 모드: ${mode}`,
     `- 모델: ${PLANNER_REFRESH_MODEL} (기존 update-place-toolkit 경로, 프롬프트 유지)`,
     `- 핵심 묶음: ${core.slugs.length}곳 (월별 ${core.sources.monthly.length} · 홍보 ${core.sources.promo.length} · 축제지역 ${core.sources.festivalRegions.length} · 사이트추천 ${core.sources.siteRecommended.length} · 조회상위 ${core.sources.topViewed.length})`,
     `- 핵심 기한 초과: ${selection.counts.coreOverdue}곳`,
-    `- 선정 대기열: ${selection.counts.queued}곳 · 이번 샘플 ${samples.length}곳`,
-    `- 운영 쓰기: 하지 않음`,
+    `- 선정 대기열: ${selection.counts.queued}곳 · 이번 실행 ${samples.length}곳`,
+    `- 운영 쓰기: ${isApply ? 'update-place-toolkit Edge 순차 호출' : '하지 않음'}`,
     '',
-    '## 시범 5곳',
+    `## ${isApply ? '적용' : '시범'} ${samples.length}곳`,
     '',
   ];
+  const resultByPlace = new Map((applyResults || []).map((row) => [row.placeId, row]));
   samples.forEach((sample, index) => {
+    const outcome = resultByPlace.get(sample.placeId);
     lines.push(`### ${index + 1}. ${sample.placeId}`);
     lines.push(`- 선정 이유: ${sample.reason}`);
     lines.push(`- 핵심 여부: ${sample.isCore ? '핵심(6개월)' : '롱테일(1년)'}`);
     lines.push(`- 현재 toolkit_updated_at: ${sample.updatedAt || '행 없음'}`);
     lines.push(`- 현재 본문: locale=${sample.current.locale || '없음'} · length=${sample.current.length} · shape=${sample.shape}`);
     lines.push(`- 현재 본문 검증: ${sample.currentValidation.ok ? '통과' : `실패 (${sample.currentValidation.errors.join('; ')})`}`);
-    lines.push(`- 예상 변경: 기존 update-place-toolkit 프롬프트로 ${sample.locale} 본문 재생성. 검증 실패 시 기존 본문 유지.`);
+    if (outcome) {
+      lines.push(
+        `- 실행 결과: validation=${outcome.validation} · archived=${outcome.archived} · updated=${outcome.updated} · keptExisting=${outcome.keptExisting} · length ${outcome.previousLength}→${outcome.nextLength}`,
+      );
+      if (outcome.error) lines.push(`- 오류: ${outcome.error}`);
+    } else {
+      lines.push(`- 예상 변경: 기존 update-place-toolkit 프롬프트로 ${sample.locale} 본문 재생성. 검증 실패 시 기존 본문 유지.`);
+    }
     lines.push(`- 검증 항목: 필수 칸(${sample.validationPlan.requiredFields.join(', ')}) · 길이(${sample.validationPlan.lengthDrop}) · 지난 날짜 예정 문장(< ${sample.validationPlan.pastDeadlineBefore}) · 공식 입국 충돌(${sample.validationPlan.officialEntry ? JSON.stringify(sample.validationPlan.officialEntry) : '해당 없음'})`);
     lines.push(`- 보관: 갱신 전 place_toolkit_archive (archive_reason=periodic-refresh)`);
     lines.push('');
@@ -267,16 +283,16 @@ async function main() {
   }
   const topViewed = resolveTopViewedSlugs(statsRows, catalog);
   const core = buildPlannerRefreshCorePlaceSet({ topViewedPlaceIds: topViewed });
-  const limit = Number.isFinite(args.limit) && args.limit > 0 ? args.limit : PLANNER_REFRESH_DRY_RUN_SAMPLE;
+  const executionLimit = resolvePlannerRefreshExecutionLimit(args.limit);
   const selection = selectPlannerRefreshTargets({
     rows: toolkitRows,
     corePlaceIds: core.slugs,
     visitOverduePlaceIds,
     refreshFailureCooldown,
     now: new Date(),
-    limit: PLANNER_REFRESH_DAILY_LIMIT,
+    limit: executionLimit,
   });
-  const samples = selection.selected.slice(0, limit).map((item) => {
+  const samples = selection.selected.map((item) => {
     const entry = countryEntryForPlace(item.placeId, catalog, new Map(entryRows.map((row) => [row.country_iso2, row])));
     const previous = item.row?.essential_guide ?? item.row?.essential_guide_en ?? null;
     const currentValidation = previous
@@ -296,28 +312,53 @@ async function main() {
     };
   });
 
+  let applyResults = null;
+  const finishedAt = () => new Date().toISOString();
+
+  if (mode === 'apply') {
+    if (!SUPABASE_SERVICE_ROLE_KEY) {
+      fail('apply mode requires SUPABASE_SERVICE_ROLE_KEY to persist refresh runs');
+    }
+    let refreshToken;
+    try {
+      refreshToken = requirePlannerRefreshToken(process.env);
+    } catch (tokenError) {
+      fail(tokenError?.message || String(tokenError));
+    }
+    const invokeKey = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_KEY;
+    applyResults = await runPlannerRefreshApplyBatch({
+      targets: samples,
+      catalog,
+      fetchImpl: fetch,
+      supabaseUrl: SUPABASE_URL,
+      supabaseKey: invokeKey,
+      token: refreshToken,
+    });
+  }
+
   const log = buildPlannerRefreshRunLog({
     mode,
     startedAt,
-    finishedAt: new Date().toISOString(),
+    finishedAt: finishedAt(),
     selected: samples,
-    results: samples.map((sample) => ({
-      placeId: sample.placeId,
-      reason: sample.reason,
-      validation: 'planned',
-      archived: false,
-      updated: false,
-      keptExisting: true,
-    })),
+    results:
+      mode === 'apply'
+        ? applyResults
+        : samples.map((sample) => ({
+            placeId: sample.placeId,
+            slug: sample.placeId,
+            reason: sample.reason,
+            validation: 'planned',
+            archived: false,
+            updated: false,
+            keptExisting: true,
+          })),
     applyEnabled: isPlannerRefreshApplyEnabled(process.env),
     cronEnabled: isPlannerRefreshCronEnabled(process.env),
     model: PLANNER_REFRESH_MODEL,
   });
 
   if (mode === 'apply') {
-    if (!SUPABASE_SERVICE_ROLE_KEY) {
-      fail('apply mode requires SUPABASE_SERVICE_ROLE_KEY to persist refresh runs');
-    }
     const persistClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -330,11 +371,30 @@ async function main() {
           error: persistError?.message || String(persistError),
         }),
       );
+      fail(persistError?.message || String(persistError));
     }
-    fail('apply mode is gated for a later GO; per-place toolkit refresh not invoked in this revision');
+    console.log(
+      JSON.stringify({
+        event: 'planner_refresh_apply_summary',
+        mode,
+        selected: log.summary.selected,
+        passed: log.summary.passed,
+        failed: log.summary.failed,
+        updated: log.summary.updated,
+        keptExisting: log.summary.keptExisting,
+      }),
+    );
   }
 
-  const report = renderMarkdownReport({ todayIso, mode, core, selection, samples, log });
+  const report = renderMarkdownReport({
+    todayIso,
+    mode,
+    core,
+    selection,
+    samples,
+    log,
+    applyResults,
+  });
   console.log(report);
   if (args.report) {
     mkdirSync(dirname(args.report), { recursive: true });
