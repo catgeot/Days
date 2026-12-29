@@ -59,7 +59,9 @@
     "common": {
       "or": "OR",
       "email": "EMAIL",
-      "password": "PASSWORD"
+      "password": "PASSWORD",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "login": {
       "backTitle": "Go back",
