@@ -1236,6 +1236,28 @@ export default function ThemeSpotDetailModal({
   }, [spot?.id]);
 
   useEffect(() => {
+    const sheet = scrollRef.current;
+    if (!sheet || !selectedCourse) return undefined;
+
+    const pinnedTop = sheet.scrollTop;
+    const freezeSheetScroll = () => {
+      if (sheet.scrollTop !== pinnedTop) sheet.scrollTop = pinnedTop;
+    };
+
+    const prevOverflow = sheet.style.overflow;
+    const prevOverscroll = sheet.style.overscrollBehavior;
+    sheet.style.overflow = 'hidden';
+    sheet.style.overscrollBehavior = 'none';
+    sheet.addEventListener('scroll', freezeSheetScroll);
+
+    return () => {
+      sheet.removeEventListener('scroll', freezeSheetScroll);
+      sheet.style.overflow = prevOverflow;
+      sheet.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [selectedCourse]);
+
+  useEffect(() => {
     if (activeImage >= galleryUrls.length) {
       setActiveImage(0);
     }
