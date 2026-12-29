@@ -24,16 +24,6 @@ import { homeSitemapMenuHrefForItemKey } from './homeSitemapMenuArrivals.js';
 /** @type {HomeSitemapMenuGroup[]} */
 export const HOME_SITEMAP_MENU_GROUPS = [
   {
-    groupKey: 'find',
-    titleKey: 'find',
-    items: [
-      { itemKey: 'monthly_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('monthly_picks'), labelKey: 'monthlyPicks' },
-      { itemKey: 'theme_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('theme_picks'), labelKey: 'themePicks' },
-      { itemKey: 'explore_search', action: 'navigate', to: homeSitemapMenuHrefForItemKey('explore_search'), labelKey: 'exploreSearch' },
-      { itemKey: 'mooni_ask', action: 'mooni', labelKey: 'mooniAsk' },
-    ],
-  },
-  {
     groupKey: 'festival',
     titleKey: 'festival',
     items: [
@@ -41,6 +31,16 @@ export const HOME_SITEMAP_MENU_GROUPS = [
       { itemKey: 'world_events', action: 'navigate', to: homeSitemapMenuHrefForItemKey('world_events'), labelKey: 'worldEvents' },
       { itemKey: 'korea_scenic', action: 'navigate', to: homeSitemapMenuHrefForItemKey('korea_scenic'), labelKey: 'koreaScenic' },
       { itemKey: 'travel_courses', action: 'navigate', to: homeSitemapMenuHrefForItemKey('travel_courses'), labelKey: 'travelCourses' },
+    ],
+  },
+  {
+    groupKey: 'find',
+    titleKey: 'find',
+    items: [
+      { itemKey: 'monthly_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('monthly_picks'), labelKey: 'monthlyPicks' },
+      { itemKey: 'theme_picks', action: 'navigate', to: homeSitemapMenuHrefForItemKey('theme_picks'), labelKey: 'themePicks' },
+      { itemKey: 'explore_search', action: 'navigate', to: homeSitemapMenuHrefForItemKey('explore_search'), labelKey: 'exploreSearch' },
+      { itemKey: 'mooni_ask', action: 'mooni', labelKey: 'mooniAsk' },
     ],
   },
   {

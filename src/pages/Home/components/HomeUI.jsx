@@ -211,6 +211,7 @@ const HomeUI = React.memo(({
   const [mobileRegionsExpanded, setMobileRegionsExpanded] = useState(true);
   /** 좌상단 바로가기 — 기본 접힘 · 탭으로 펼침 (모바일·PC) */
   const [mobileQuickLinksExpanded, setMobileQuickLinksExpanded] = useState(false);
+  const sitemapCollapsedPillRef = useRef(null);
   const mobileCategoryBarRef = useRef(null);
   const mobileRegionsAuxRef = useRef(null);
   const showMobileSubregionBar = Boolean(
@@ -300,6 +301,32 @@ const HomeUI = React.memo(({
     setMobileQuickLinksExpanded(false);
   }, []);
 
+  const sitemapMenuOpen = sitemapMenuEnabled && mobileQuickLinksExpanded;
+
+  useEffect(() => {
+    if (!sitemapMenuOpen) return undefined;
+    const onDocPointerDown = (event) => {
+      if (!(event.target instanceof Node)) return;
+      if (event.target.closest('[data-testid="home-sitemap-menu"]')) return;
+      collapseQuickLinks();
+    };
+    document.addEventListener('pointerdown', onDocPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onDocPointerDown, true);
+  }, [sitemapMenuOpen, collapseQuickLinks]);
+
+  useEffect(() => {
+    if (!sitemapMenuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (event.isComposing) return;
+      event.preventDefault();
+      collapseQuickLinks();
+      sitemapCollapsedPillRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [sitemapMenuOpen, collapseQuickLinks]);
+
   const expandQuickLinks = useCallback(() => {
     onFaceRegionsDismiss?.();
     setMobileQuickLinksExpanded(true);
@@ -337,16 +364,23 @@ const HomeUI = React.memo(({
   const renderQuickLinks = () => (
     showMobileQuickLinksCollapsed ? (
       <button
+        ref={sitemapMenuEnabled ? sitemapCollapsedPillRef : undefined}
         type="button"
         onClick={expandQuickLinks}
-        className="quick-links-banner-breathe group relative flex w-auto max-w-[15.5rem] md:w-max md:max-w-none items-center gap-1.5 rounded-xl border border-white/20 bg-[#101010]/95 px-2.5 py-1.5 backdrop-blur-sm transition-all hover:border-amber-400/60 hover:bg-[#161616] touch-manipulation active:scale-[0.98]"
+        className={`quick-links-banner-breathe group relative flex w-auto max-w-[15.5rem] md:w-max md:max-w-none items-center rounded-xl border border-white/20 bg-[#101010]/95 backdrop-blur-sm transition-all hover:border-amber-400/60 hover:bg-[#161616] touch-manipulation active:scale-[0.98] ${
+          sitemapMenuEnabled ? 'home-sitemap-collapsed-pill' : 'gap-1.5 px-2.5 py-1.5'
+        }`}
         aria-label={`${t('home.quickLinks.expandMenu')} — ${mobileQuickLinks.map((item) => item.label).join(', ')}`}
         title={t('home.quickLinks.expandMenu')}
       >
         <QuickLinksCollapsedLabel items={mobileQuickLinks} />
         <ChevronDown
-          size={13}
-          className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-white/75"
+          size={sitemapMenuEnabled ? 16 : 13}
+          className={
+            sitemapMenuEnabled
+              ? 'home-sitemap-collapsed-chevron shrink-0 transition-transform duration-200 group-hover:translate-y-0.5'
+              : 'shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-white/75'
+          }
           aria-hidden="true"
         />
       </button>
@@ -427,6 +461,7 @@ const HomeUI = React.memo(({
         yieldToMobileGlobeMenu={Boolean(
           !isMdUp && faceRegionsOpen && mobileRegionsExpanded && selectedCategory,
         )}
+        yieldToSitemapMenu={sitemapMenuOpen}
       />
       <div className="fixed top-0 left-0 right-0 z-[100] p-4 md:p-6 flex flex-col gap-2 md:grid md:grid-cols-12 md:items-start md:gap-3 pointer-events-none w-full max-md:overflow-x-clip">
         <div
@@ -477,8 +512,12 @@ const HomeUI = React.memo(({
           >
             {/* self-start·w-max: 가로로 늘리면 z-100 띠가 우측 로그북 펜(z-70) 탭을 먹는다. */}
             {renderQuickLinks()}
-            <HomeSocialEntryLink />
-            <HomeMonthlyEntryLink />
+            {sitemapMenuOpen ? null : (
+              <>
+                <HomeSocialEntryLink />
+                <HomeMonthlyEntryLink />
+              </>
+            )}
           </div>
         ) : null}
 
@@ -493,35 +532,49 @@ const HomeUI = React.memo(({
             Chrome+WebGL: 반투명/blur만으로는 지도로 클릭이 뚫림 → 불투명 실드·칩 BG.
             translate3d/isolate 레이어 승격은 쓰지 않음 — URL바·resize 후 paint/hit 어긋남(명승→큐레이션) 유발.
           */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-auto absolute -inset-x-2 -inset-y-2 z-0 rounded-2xl bg-[#070707]/92 ${
-              faceRegionsOpen && !isTourCinema ? 'max-md:-bottom-14' : ''
-            }`}
-          />
-          <div className="relative z-10 flex flex-col items-start gap-2">
-            <div className="flex items-center gap-1">
+          <div className="relative w-fit max-w-full">
+            {!sitemapMenuOpen ? (
               <div
-                role="button"
-                tabIndex={0}
-                onClick={onLogoClick}
-                onKeyDown={handleLogoActivate}
-                aria-label={t('layout.nav.logoOpen')}
-                className="cursor-pointer group touch-manipulation"
-              >
-                <h1 className="group-hover:opacity-90 transition-opacity origin-left">
-                  <Logo />
-                </h1>
-              </div>
-              {!isTourCinema && !isPlaceCardVisible ? <LocaleToggle compact /> : null}
-            </div>
-            {!isTourCinema ? (
-              <div data-testid="home-desktop-shortcut-column" className="flex flex-col items-start gap-2 pb-1">
-                {renderQuickLinks()}
-                <HomeSocialEntryLink />
-                <HomeMonthlyEntryLink />
-              </div>
+                aria-hidden="true"
+                className={`pointer-events-auto absolute -inset-2 z-0 rounded-2xl bg-[#070707]/92 ${
+                  faceRegionsOpen && !isTourCinema ? 'max-md:-bottom-14' : ''
+                }`}
+              />
             ) : null}
+            <div className="relative z-10 flex flex-col items-start gap-2">
+              <div className="relative flex items-center gap-1">
+                {sitemapMenuOpen ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-auto absolute -inset-2 z-0 rounded-2xl bg-[#070707]/92"
+                  />
+                ) : null}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={onLogoClick}
+                  onKeyDown={handleLogoActivate}
+                  aria-label={t('layout.nav.logoOpen')}
+                  className="cursor-pointer group touch-manipulation"
+                >
+                  <h1 className="group-hover:opacity-90 transition-opacity origin-left">
+                    <Logo />
+                  </h1>
+                </div>
+                {!isTourCinema && !isPlaceCardVisible ? <LocaleToggle compact /> : null}
+              </div>
+              {!isTourCinema ? (
+                <div data-testid="home-desktop-shortcut-column" className="flex flex-col items-start gap-2 pb-1">
+                  {renderQuickLinks()}
+                  {sitemapMenuOpen ? null : (
+                    <>
+                      <HomeSocialEntryLink />
+                      <HomeMonthlyEntryLink />
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
 

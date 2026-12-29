@@ -458,8 +458,12 @@ export function shouldHideHomeWatchCard({
   siteNotice = false,
   /** Mobile globe country/subregion menu open — yields the highlights bar. */
   mobileGlobeRegionsMenu = false,
+  /** Home sitemap menu open (GAT-325 flag) — same yield as shortcut chips. */
+  sitemapMenu = false,
 } = {}) {
-  return Boolean(placeCard || explore || mooniChat || cinema || siteNotice || mobileGlobeRegionsMenu);
+  return Boolean(
+    placeCard || explore || mooniChat || cinema || siteNotice || mobileGlobeRegionsMenu || sitemapMenu,
+  );
 }
 
 export function isHomeWatchDismissed(now = Date.now(), storage = defaultStorage()) {
