@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test, expect } from './fixtures.js';
+import { stitchPngHorizontal } from './lib/stitchPngHorizontal.mjs';
 
 // Auth storage key is `sb-<host>-auth-token`. This config's Vite uses example.supabase.co.
 process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
@@ -13,6 +14,7 @@ import {
 } from './fixtures/logbook-owner-edit-mocks.js';
 
 const OUT_DIR = '/opt/cursor/artifacts/logbook-default-feed';
+const GAT324_DIR = '/opt/cursor/artifacts/gat324';
 
 const TINY_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC',
@@ -70,18 +72,57 @@ function shotName(page, name) {
   return `${width}-${name}.png`;
 }
 
-async function shot(page, name) {
+async function shot(page, name, outDir = OUT_DIR) {
   const viewport = page.viewportSize();
   const width = viewport?.width ?? 390;
   const height = viewport?.height ?? 844;
   await page.screenshot({
-    path: join(OUT_DIR, shotName(page, name)),
-    clip: { x: 0, y: 0, width, height },
+    path: join(outDir, shotName(page, name)),
+    clip: { x: 0, y: 0, width, height: Math.min(height, 520) },
   });
+}
+
+/** @param {import('@playwright/test').Page} page */
+async function assertLogbookDashboardHeader(page, { mode }) {
+  await expect(page.getByTestId('logbook-dashboard-sailboat-icon')).toBeVisible();
+  if (mode === 'public') {
+    await expect(page.getByTestId('logbook-dashboard-heading')).toHaveText('공개 로그북');
+  } else {
+    await expect(page.getByTestId('logbook-dashboard-heading')).toHaveText('내 로그북');
+    await expect(page.getByTestId('logbook-dashboard-subtitle')).toContainText(/여행 기록|개가 있어요/);
+  }
+}
+
+/** @param {import('@playwright/test').Page} page */
+async function assertTabToolbarLayout(page) {
+  const layout = await page.evaluate(() => {
+    const tabs = document.querySelector('[data-testid="logbook-dashboard-tabs"]');
+    const write = document.querySelector('[data-testid="logbook-write-cta"]');
+    const tabButtons = tabs ? [...tabs.querySelectorAll('button')] : [];
+    const tabTops = tabButtons.map((b) => b.getBoundingClientRect().top);
+    const tabTopSpread = tabTops.length ? Math.max(...tabTops) - Math.min(...tabTops) : 0;
+    const mineBtn = tabButtons.find((b) => /내 기록/.test(b.textContent || ''));
+    const mineRect = mineBtn?.getBoundingClientRect();
+    const writeRect = write?.getBoundingClientRect();
+    let overlapsMineWrite = false;
+    if (mineRect && writeRect) {
+      overlapsMineWrite = !(
+        mineRect.right <= writeRect.left
+        || writeRect.right <= mineRect.left
+        || mineRect.bottom <= writeRect.top
+        || writeRect.bottom <= mineRect.top
+      );
+    }
+    return { tabTopSpread, overlapsMineWrite, tabCount: tabButtons.length };
+  });
+  expect(layout.tabCount).toBe(2);
+  expect(layout.tabTopSpread).toBeLessThanOrEqual(2);
+  expect(layout.overlapsMineWrite).toBe(false);
 }
 
 test.beforeAll(async () => {
   await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(GAT324_DIR, { recursive: true });
 });
 
 test.describe('logbook default explore feed', () => {
@@ -91,6 +132,8 @@ test.describe('logbook default explore feed', () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
     await expect(page.getByRole('heading', { name: '공개 로그북' })).toBeVisible({ timeout: 30_000 });
+    await assertLogbookDashboardHeader(page, { mode: 'public' });
+    await assertTabToolbarLayout(page);
 
     const hubToggle = page.getByTestId('logbook-official-review-hub-toggle');
     await expect(hubToggle).toBeVisible({ timeout: 30_000 });
@@ -160,6 +203,8 @@ test.describe('logbook default explore feed', () => {
     await expect(mine).toHaveClass(/text-blue-600/);
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
     await expect(page.getByTestId('logbook-calendar-toggle')).toBeVisible();
+    await assertLogbookDashboardHeader(page, { mode: 'mine' });
+    await assertTabToolbarLayout(page);
     await shot(page, 'mine');
 
     await page.goBack();
@@ -212,6 +257,14 @@ test.describe('logbook default explore feed', () => {
     ]);
   });
 
+  test('mine list shows owner pen name instead of traveler fallback', async ({ page }) => {
+    await openLoggedInBlog(page);
+    await page.getByRole('button', { name: '내 기록' }).click();
+    const main = page.locator('[data-logbook-main-scroll]');
+    await expect(main.getByText('E2E 작성자')).toBeVisible({ timeout: 30_000 });
+    await expect(main.getByText('여행자')).toHaveCount(0);
+  });
+
   test('owner detail back lands on tab=mine', async ({ page }) => {
     await seedAuthSession(page, OWNER_ID);
     await installLogbookReportRoutes(page, OWNER_ID);
@@ -219,6 +272,49 @@ test.describe('logbook default explore feed', () => {
     await expect(page.getByRole('heading', { name: '메롱' })).toBeVisible({ timeout: 30_000 });
     await page.locator('[data-logbook-detail-back]').click();
     await expect(page).toHaveURL(/[?&]tab=mine(?:&|$)/);
+  });
+});
+
+test.describe('GAT-324 logbook header captures', () => {
+  test('feed and mine compare screenshots', async ({ page, browserName }, testInfo) => {
+    const width = page.viewportSize()?.width ?? 390;
+    const tag = `${width}-${browserName}`;
+    const isGat324 = testInfo.project.name === 'webkit-logbook-default-feed-360'
+      || testInfo.project.name === 'webkit-logbook-default-feed-390'
+      || testInfo.project.name === 'chromium-logbook-default-feed-1280';
+    if (!isGat324) return;
+
+    await openLoggedInBlog(page);
+    await assertLogbookDashboardHeader(page, { mode: 'public' });
+    await assertTabToolbarLayout(page);
+    const feedPath = join(GAT324_DIR, `${tag}-ko-feed.png`);
+    await page.screenshot({
+      path: feedPath,
+      clip: { x: 0, y: 0, width, height: Math.min(page.viewportSize()?.height ?? 844, 520) },
+    });
+
+    await page.getByRole('button', { name: '내 기록' }).click();
+    await assertLogbookDashboardHeader(page, { mode: 'mine' });
+    await assertTabToolbarLayout(page);
+    const minePath = join(GAT324_DIR, `${tag}-ko-mine.png`);
+    await page.screenshot({
+      path: minePath,
+      clip: { x: 0, y: 0, width, height: Math.min(page.viewportSize()?.height ?? 844, 520) },
+    });
+    stitchPngHorizontal([feedPath, minePath], join(GAT324_DIR, `${tag}-ko-compare.png`));
+  });
+
+  test('390 english mine header', async ({ page, browserName }, testInfo) => {
+    if (testInfo.project.name !== 'webkit-logbook-default-feed-390') return;
+    await openLoggedInBlog(page);
+    await page.goto('/blog?lang=en', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('logbook-dashboard-heading')).toHaveText('Public LogBook', { timeout: 30_000 });
+    await page.getByRole('button', { name: 'My entries' }).click();
+    await expect(page.getByTestId('logbook-dashboard-heading')).toHaveText('My LogBook');
+    await page.screenshot({
+      path: join(GAT324_DIR, '390-webkit-en-mine.png'),
+      clip: { x: 0, y: 0, width: 390, height: 520 },
+    });
   });
 });
 

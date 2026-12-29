@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '../../../shared/api/supabase';
 import { readSessionUser } from '../../../shared/Auth/sessionUser.js';
-import { attachAuthorLabels } from '../utils/reportAuthor';
+import { attachAuthorLabels, reportAuthorLabel } from '../utils/reportAuthor';
+import { fetchUserProfile } from '../../../shared/api/supabase';
 import { hydrateLogbookReportList } from '../utils/logbookPrivateImages.js';
 import { sortLogbookFeedRows } from '../../../utils/logbookEditorial';
 import { filterPublicLogbookFeedRows } from '../../../utils/logbookPublicFeed';
@@ -75,6 +76,17 @@ export const useDashboardData = () => {
       rows = filterPublicLogbookFeedRows(rows);
       if (rows.length) {
         rows = await attachAuthorLabels(rows);
+        if (user?.id) {
+          const ownProfile = await fetchUserProfile(user.id);
+          const ownName = typeof ownProfile?.display_name === 'string' ? ownProfile.display_name.trim() : '';
+          if (ownName) {
+            rows = rows.map((row) => (
+              row.user_id === user.id
+                ? { ...row, author_label: reportAuthorLabel(user.id, ownName) }
+                : row
+            ));
+          }
+        }
       }
     }
 

@@ -1100,15 +1100,18 @@ test.describe('place visit story cards', () => {
     test.setTimeout(180_000);
     const REVIEW_DELAY_MS = 2_200;
     const REPORT_DELAY_MS = 3_600;
+    const GALLERY_DELAY_MS = 600;
     const SAMPLE_TOTAL_MS = 8_000;
     const MAX_WHOLE_LOAD_SHIFT_PX = 80;
     const MAX_STORY_COLLAPSE_SHIFT_PX = 80;
 
     await page.setViewportSize({ width: 1280, height: 900 });
+    await seedPlaceReviewCountHint(page, 'london', 0);
     await seedPlaceTravelogueCountHint(page, 'london', 1);
     await installDelayedPlaceMocks(page, {
       reviewDelayMs: REVIEW_DELAY_MS,
       reportDelayMs: REPORT_DELAY_MS,
+      galleryDelayMs: GALLERY_DELAY_MS,
       countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
       emptyReviewSlugs: ['london'],
     });

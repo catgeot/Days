@@ -38,6 +38,14 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'chromium-logbook-default-feed-360',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 360, height: 800 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
       name: 'chromium-logbook-default-feed-390',
       use: {
         ...devices['Desktop Chrome'],
@@ -50,6 +58,22 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
+      name: 'webkit-logbook-default-feed-360',
+      use: {
+        ...devices['iPhone 12'],
+        viewport: { width: 360, height: 800 },
+        deviceScaleFactor: 1,
+      },
+    },
+    {
+      name: 'webkit-logbook-default-feed-390',
+      use: {
+        ...devices['iPhone 12'],
+        viewport: { width: 390, height: 844 },
         deviceScaleFactor: 1,
       },
     },
