@@ -332,6 +332,7 @@ const HomeWatchCard = ({
   isTourCinema = false,
   isFlightCinema = false,
   yieldToMobileGlobeMenu = false,
+  yieldToSitemapMenu = false,
 }) => {
   const { t, i18n } = useTranslation();
   const isEnUi = String(i18n.language || '')
@@ -418,6 +419,7 @@ const HomeWatchCard = ({
     cinema: isTourCinema || isFlightCinema,
     siteNotice,
     mobileGlobeRegionsMenu: yieldToMobileGlobeMenu,
+    sitemapMenu: yieldToSitemapMenu,
   });
   const shown = enabled && !homeMonthlyEntryActive && !hidden && !dismissed && slots.length > 0;
 
@@ -590,7 +592,7 @@ const HomeWatchCard = ({
       data-preview-open={monthly && schedule.previewOpen ? '1' : undefined}
       data-globe-drag-passthrough={globeDrag ? 'true' : 'false'}
       aria-label={title}
-      data-home-watch-yielded={yieldToMobileGlobeMenu ? '1' : undefined}
+      data-home-watch-yielded={yieldToMobileGlobeMenu || yieldToSitemapMenu ? '1' : undefined}
       className={`fixed z-[54] box-border ${
         globeDrag
           ? '!pointer-events-none [&_*]:!pointer-events-none'

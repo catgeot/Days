@@ -263,9 +263,9 @@ test('dismiss stores only a 7-day timestamp', () => {
   assert.match(saved.get(HOME_WATCH_DISMISS_KEY), /^\d+$/);
 });
 
-test('home watch card hides for place, explore, MOONi, cinema, and site notice', () => {
+test('home watch card hides for place, explore, MOONi, cinema, site notice, and sitemap menu', () => {
   assert.equal(shouldHideHomeWatchCard(), false);
-  for (const key of ['placeCard', 'explore', 'mooniChat', 'cinema', 'siteNotice']) {
+  for (const key of ['placeCard', 'explore', 'mooniChat', 'cinema', 'siteNotice', 'sitemapMenu']) {
     assert.equal(shouldHideHomeWatchCard({ [key]: true }), true);
   }
 });

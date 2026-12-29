@@ -461,6 +461,7 @@ const HomeUI = React.memo(({
         yieldToMobileGlobeMenu={Boolean(
           !isMdUp && faceRegionsOpen && mobileRegionsExpanded && selectedCategory,
         )}
+        yieldToSitemapMenu={sitemapMenuOpen}
       />
       <div className="fixed top-0 left-0 right-0 z-[100] p-4 md:p-6 flex flex-col gap-2 md:grid md:grid-cols-12 md:items-start md:gap-3 pointer-events-none w-full max-md:overflow-x-clip">
         <div
