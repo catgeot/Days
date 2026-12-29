@@ -9,6 +9,7 @@ import HomeButton from './HomeButton';
 import UserProfile from './UserProfile';
 import SlideViewer from './SlideViewer';
 import PublicNav from './PublicNav';
+import { signLogbookImageList } from '../utils/logbookPrivateImages.js';
 
 const Sidebar = ({ user }) => {
   const { t } = useTranslation();
@@ -48,9 +49,11 @@ const Sidebar = ({ user }) => {
       }
 
       if (reportData) {
-        reportData.forEach(item => {
-          if (Array.isArray(item.images)) collectedImages.push(...item.images);
-        });
+        for (const item of reportData) {
+          if (Array.isArray(item.images)) {
+            collectedImages.push(...await signLogbookImageList(item.images));
+          }
+        }
       }
 
       if (collectedImages.length > 0) {

@@ -3,6 +3,7 @@ import { supabase } from '../shared/api/supabase';
 import { incrementPlaceReviewViewOnce } from '../shared/placeReviewViewIncrement.js';
 import { computePlaceReviewStats } from '../utils/placeReviewStats';
 import { gateCanonicalPlaceWriteKeyWithAlias } from '../shared/place/placeWriteGateLookup.js';
+import { fillMissingReviewAuthors } from '../pages/DailyReport/utils/reportAuthor.js';
 
 function mapReviewRows(data, user) {
   return (data || []).map((review) => ({
@@ -14,7 +15,7 @@ function mapReviewRows(data, user) {
 
 const PLACE_REVIEW_SELECT = `
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url
@@ -92,7 +93,8 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
         if (!extra.error) extraRows = extra.data || [];
       }
 
-      setAllReviews(mapReviewRows(mergeReviewRows(data, extraRows), user));
+      const merged = await fillMissingReviewAuthors(mergeReviewRows(data, extraRows));
+      setAllReviews(mapReviewRows(merged, user));
       setLoadedSlug(placeSlug);
     } catch (err) {
       console.error('Error fetching place reviews:', err);
@@ -146,7 +148,7 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
         }])
         .select(`
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url
@@ -156,8 +158,9 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
 
       if (insertError) throw insertError;
 
+      const [filled] = await fillMissingReviewAuthors([data]);
       const newReview = {
-        ...data,
+        ...filled,
         likes_count: 0,
         is_liked: false
       };
@@ -187,7 +190,7 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
         .eq('user_id', user.id)
         .select(`
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url
@@ -197,11 +200,12 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
 
       if (updateError) throw updateError;
 
+      const [filled] = await fillMissingReviewAuthors([data]);
       setAllReviews((prev) =>
         prev.map((r) => {
           if (r.id === reviewId) {
             return {
-              ...data,
+              ...filled,
               likes_count: r.likes_count,
               is_liked: r.is_liked
             };
@@ -209,7 +213,7 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
           return r;
         }),
       );
-      return { data, error: null };
+      return { data: filled, error: null };
     } catch (err) {
       console.error('Error updating review:', err);
       return { data: null, error: err.message };

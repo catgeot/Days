@@ -18,6 +18,8 @@ import LogbookStoryEditor from './components/LogbookStoryEditor';
 import { canonicalPlaceWriteSlug } from '../Home/lib/placeSlugReadKeys.js';
 import { resolveCanonicalPlace } from '../Home/lib/resolveCanonicalPlace.js';
 import { gateCanonicalPlaceWriteKeyWithAlias } from '../../shared/place/placeWriteGateLookup.js';
+import { uploadLogbookStorageImage } from './utils/uploadLogbookStorageImage.js';
+import { signLogbookImageList } from './utils/logbookPrivateImages.js';
 
 const Write = () => {
   const { t } = useTranslation();
@@ -44,6 +46,8 @@ const Write = () => {
   const [mapLocation, setMapLocation] = useState('');
   const [existingPlaceSlug, setExistingPlaceSlug] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [reportIsPublic, setReportIsPublic] = useState(false);
+  const [existingImagePreviews, setExistingImagePreviews] = useState([]);
   const [locationLoading, setLocationLoading] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -54,9 +58,10 @@ const Write = () => {
 
   const {
     imageFiles, previewUrls, existingImages, setExistingImages,
-    handleImageChange, removeNewImage, removeExistingImage, heroImageUrl,
+    handleImageChange, removeNewImage, removeExistingImage, heroImageUrl: mediaHeroUrl,
     isCompressing, compressProgress
   } = useLogbookMedia();
+  const heroImageUrl = previewUrls[0] || existingImagePreviews[0] || mediaHeroUrl;
 
   const {
     isAILoading, backupData, handleAIPolish, handleRestoreBackup
@@ -87,6 +92,8 @@ const Write = () => {
           setExistingPlaceSlug(String(data.place_slug ?? '').trim());
           setDate(data.date);
           setExistingImages(data.images || []);
+          setExistingImagePreviews(await signLogbookImageList(data.images || []));
+          setReportIsPublic(Boolean(data.is_public));
         } else {
           alert(t('logbook.write.notFound'));
           navigate('/blog?tab=mine', { replace: true });
@@ -157,14 +164,10 @@ const Write = () => {
     let finalImageUrls = [...existingImages];
 
     try {
-      const uploadPromises = imageFiles.map(async (file) => {
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
-        const { error } = await supabase.storage.from('images').upload(fileName, file);
-        if (error) throw error;
-        const { data } = supabase.storage.from('images').getPublicUrl(fileName);
-        return data.publicUrl;
-      });
+      const uploadPromises = imageFiles.map((file) => uploadLogbookStorageImage(file, {
+        isPublic: reportIsPublic,
+        userId: user.id,
+      }));
 
       const newUrls = await Promise.all(uploadPromises);
       finalImageUrls = [...finalImageUrls, ...newUrls];
@@ -328,8 +331,11 @@ const Write = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
               {existingImages.map((url, idx) => (
                 <div key={`exist-${idx}`} className="relative aspect-square group">
-                  <img src={url} className="w-full h-full object-cover rounded-2xl border border-gray-200 group-hover:border-gray-300 transition-all" />
-                  <button onClick={() => removeExistingImage(idx)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 shadow-md scale-0 group-hover:scale-100 transition-transform"><X size={12} /></button>
+                  <img src={existingImagePreviews[idx] || url} className="w-full h-full object-cover rounded-2xl border border-gray-200 group-hover:border-gray-300 transition-all" />
+                  <button onClick={() => {
+                    removeExistingImage(idx);
+                    setExistingImagePreviews((prev) => prev.filter((_, i) => i !== idx));
+                  }} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 shadow-md scale-0 group-hover:scale-100 transition-transform"><X size={12} /></button>
                 </div>
               ))}
               {previewUrls.map((url, idx) => (
@@ -411,6 +417,8 @@ const Write = () => {
                 onBlur={handleFieldBlur}
                 disabled={isAILoading || isCompressing}
                 galleryImages={[...existingImages, ...previewUrls]}
+                previewImages={[...existingImagePreviews, ...previewUrls]}
+                uploadIsPublic={reportIsPublic}
                 aiToolbar={(
                   <div className="flex gap-2 shrink-0">
                     <button type="button" onClick={() => handleAIPolish('essay', imageFiles)} disabled={isAILoading || isCompressing} className="group flex items-center gap-2 px-4 py-2 bg-purple-50 border border-purple-200 text-purple-600 rounded-full text-[10px] font-black hover:bg-purple-100 hover:text-purple-700 transition-all">

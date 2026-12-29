@@ -174,6 +174,14 @@ export async function installLogbookReportRoutes(page, sessionUserId) {
     }),
   );
 
+  await page.route('**/rest/v1/profile_author_cards**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ id: OWNER_ID, display_name: 'E2E 작성자' }]),
+    }),
+  );
+
   await page.route('**/rest/v1/report_likes**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
   );

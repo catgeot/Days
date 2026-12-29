@@ -412,7 +412,7 @@ export const ReviewItem = ({
                   </span>
                 ) : (
                   <>
-                    {review.user?.display_name || t('place.reviews.anonymous')}
+                    {String(review.user?.display_name || '').trim() || t('logbook.common.traveler')}
                     {!review.is_public && (
                       <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">{t('place.reviews.private')}</span>
                     )}

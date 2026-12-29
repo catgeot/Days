@@ -102,7 +102,7 @@ export function PlaceVisitStoryCardScroller({
           const editorial = Boolean(story.editorial || source?.is_editorial);
           const reviewer = editorial
             ? formatGateoReviewerBadge(source?.persona_label)
-            : travelerName(source, t('place.reviews.anonymous'));
+            : travelerName(source, t('logbook.common.traveler'));
           const badge = editorial ? officialBadge : travelerBadge;
           const tone = editorial ? 'official' : 'traveler';
           const line = keyLines[index] || story.title;

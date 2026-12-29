@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { supabase } from '../../../shared/api/supabase';
 import { readSessionUser } from '../../../shared/Auth/sessionUser.js';
 import { attachAuthorLabels } from '../utils/reportAuthor';
+import { hydrateLogbookReportList } from '../utils/logbookPrivateImages.js';
 import { sortLogbookFeedRows } from '../../../utils/logbookEditorial';
 import { filterPublicLogbookFeedRows } from '../../../utils/logbookPublicFeed';
 import { isGateoLogbookMyRecordsEnabled } from '../../../shared/gateoFeatureFlags.js';
@@ -78,6 +79,7 @@ export const useDashboardData = () => {
     }
 
     if (!error && rows) {
+      rows = await hydrateLogbookReportList(rows);
       setReports(sortLogbookFeedRows(rows));
       const dataYears = rows.map(r => new Date(r.date).getFullYear());
       const now = new Date();

@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import { publicProfilePhotos } from '../../shared/Auth/profileAvatar';
 import ProfilePhotoLightbox from '../../shared/Auth/ProfilePhotoLightbox';
 import { fetchAuthorProfiles, reportAuthorLabel } from './utils/reportAuthor';
+import { hydrateLogbookReportMedia } from './utils/logbookPrivateImages.js';
 import LogbookBody from './components/LogbookBody';
 import EditorialArticleHeader from './components/EditorialArticleHeader';
 import EditorialWritingNote from './components/EditorialWritingNote';
@@ -176,7 +177,7 @@ const PublicViewer = () => {
         return;
       }
 
-      setReport(data);
+      setReport(await hydrateLogbookReportMedia(data));
       setSeenCount(null);
       setPlaceCount(null);
       setCommentCount(readLogbookCommentCount(data));
@@ -196,7 +197,7 @@ const PublicViewer = () => {
         const profiles = await fetchAuthorProfiles([data.user_id]);
         const prof = profiles.get(data.user_id);
         displayName = prof?.display_name || '';
-        photos = publicProfilePhotos(prof);
+        photos = prof?.profile_public === false ? [] : publicProfilePhotos(prof);
       }
       setAuthorLabel(reportAuthorLabel(data.user_id, displayName));
       setAuthorPhotos(photos);
@@ -439,12 +440,12 @@ const PublicViewer = () => {
                       aria-label={t('authPage.account.viewPhoto', { name: authorLabel })}
                     >
                       <img src={authorAvatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                      <span className="truncate max-w-[min(100%,220px)]" title={authorLabel}>{authorLabel}</span>
                     </button>
                   ) : (
                     <span className="text-gray-500 text-sm flex items-center gap-1.5 font-medium">
                       <User size={14} className="text-gray-400 shrink-0" />
-                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                      <span className="truncate max-w-[min(100%,220px)]" title={authorLabel}>{authorLabel}</span>
                     </span>
                   )
                 )}

@@ -14,6 +14,7 @@ import {
   writePlaceReviewCountHintCache,
 } from './placeReviewCountHintCache.js';
 import { fetchPlaceReviewCountHint } from './placeReviewCountProbe.js';
+import { fillMissingReviewAuthors } from '../../../pages/DailyReport/utils/reportAuthor.js';
 
 export function reviewPlaceSlug(location) {
   const idStr = location?.id != null ? String(location.id) : '';
@@ -70,7 +71,7 @@ export function useVisitStories(location) {
     const reviewSelect = isGateoPlaceReviewCardsEnabled()
       ? supabase
         .from('place_reviews')
-        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles(display_name)')
+        .select('id, user_id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles!user_id(display_name)')
       : supabase
         .from('place_reviews')
         .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at');
@@ -100,7 +101,9 @@ export function useVisitStories(location) {
         }
         setReviews([]);
       } else {
-        setReviews((data || []).filter(placeReviewVisibleInVisitStories));
+        void fillMissingReviewAuthors((data || []).filter(placeReviewVisibleInVisitStories)).then((filled) => {
+          if (!cancelled) setReviews(filled);
+        });
       }
     });
 
