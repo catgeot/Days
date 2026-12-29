@@ -17,6 +17,7 @@ import {
   BookOpen,
   ChevronUp,
   ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -334,7 +335,7 @@ export default function HomeSitemapQuickLinks({
                   aria-hidden="true"
                 >
                   {expanded ? (
-                    <span className="text-[11px] leading-none">▾</span>
+                    <ChevronDown size={14} strokeWidth={2.5} className="opacity-80" />
                   ) : (
                     <ChevronRight size={14} strokeWidth={2.5} className="opacity-80" />
                   )}

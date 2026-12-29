@@ -81,7 +81,14 @@ export function scheduleGateoSitemapArrival(options) {
       const scrollRoot = options.resolveScrollRoot?.() ?? null;
       const offset = options.headerOffset ?? measureGateoSitemapHeaderOffset(scrollRoot);
       scrollGateoTargetIntoView(scrollRoot, el, { headerOffset: offset, behavior: 'auto' });
-      options.onReady?.(el, scrollRoot);
+      if (options.onReady) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (cancelled) return;
+            options.onReady?.(el, scrollRoot);
+          });
+        });
+      }
       return;
     }
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -94,5 +101,71 @@ export function scheduleGateoSitemapArrival(options) {
   return () => {
     cancelled = true;
     if (timer) window.clearTimeout(timer);
+  };
+}
+
+export const GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR = 'data-gateo-sitemap-arrival-focus';
+
+/**
+ * Focus explore search input after sitemap hash scroll (retries until layout settles).
+ * @param {() => HTMLInputElement | null | undefined} getInput
+ * @param {{ anchorEl?: HTMLElement | null, maxAttempts?: number, attemptDelayMs?: number }} [options]
+ * @returns {() => void}
+ */
+export function scheduleGateoSitemapExploreSearchFocus(getInput, options = {}) {
+  const maxAttempts = options.maxAttempts ?? 24;
+  const attemptDelayMs = options.attemptDelayMs ?? 50;
+  const anchorEl = options.anchorEl instanceof HTMLElement ? options.anchorEl : null;
+  let cancelled = false;
+  let attempts = 0;
+  let timer = 0;
+
+  const clearAnchorHighlight = () => {
+    anchorEl?.removeAttribute(GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR);
+  };
+
+  const applyAnchorHighlight = () => {
+    anchorEl?.setAttribute(GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR, '');
+  };
+
+  const tryFocus = () => {
+    if (cancelled) return;
+    const input = getInput();
+    if (!(input instanceof HTMLInputElement)) {
+      if (attempts++ < maxAttempts) {
+        timer = window.setTimeout(() => requestAnimationFrame(tryFocus), attemptDelayMs);
+      }
+      return;
+    }
+
+    input.focus({ preventScroll: true });
+    const focused = document.activeElement === input;
+    if (focused) {
+      clearAnchorHighlight();
+      return;
+    }
+
+    if (attempts++ < maxAttempts) {
+      timer = window.setTimeout(() => requestAnimationFrame(tryFocus), attemptDelayMs);
+      return;
+    }
+
+    applyAnchorHighlight();
+    const len = input.value?.length ?? 0;
+    try {
+      input.setSelectionRange(len, len);
+    } catch {
+      /* read-only or unsupported */
+    }
+  };
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(tryFocus);
+  });
+
+  return () => {
+    cancelled = true;
+    if (timer) window.clearTimeout(timer);
+    clearAnchorHighlight();
   };
 }

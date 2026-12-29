@@ -119,6 +119,22 @@ test('ko and en sitemap menu copy covers every item key', () => {
   }
 });
 
+test('explore search sitemap arrival schedules deferred input focus', () => {
+  const scroll = read('src/shared/navigation/gateoSitemapMenuScroll.js');
+  const modal = read('src/pages/Home/components/SearchDiscoveryModal.jsx');
+  assert.match(scroll, /scheduleGateoSitemapExploreSearchFocus/);
+  assert.match(scroll, /data-gateo-sitemap-arrival-focus/);
+  assert.match(modal, /scheduleGateoSitemapExploreSearchFocus/);
+  assert.match(modal, /data-testid="explore-search-input"/);
+});
+
+test('sitemap group toggles use lucide chevron pair', () => {
+  const sitemap = read('src/pages/Home/components/HomeSitemapQuickLinks.jsx');
+  assert.match(sitemap, /ChevronDown/);
+  assert.match(sitemap, /ChevronRight/);
+  assert.doesNotMatch(sitemap, /▾/);
+});
+
 test('Home wires logo panel focus and MOONi from sitemap menu', () => {
   const home = read('src/pages/Home/index.jsx');
   const homeUi = read('src/pages/Home/components/HomeUI.jsx');

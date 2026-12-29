@@ -83,7 +83,10 @@ import {
   GATEO_SITEMAP_ANCHOR,
   normalizeGateoSitemapHash,
 } from '../lib/homeSitemapMenuArrivals.js';
-import { scheduleGateoSitemapArrival } from '../../../shared/navigation/gateoSitemapMenuScroll.js';
+import {
+  scheduleGateoSitemapArrival,
+  scheduleGateoSitemapExploreSearchFocus,
+} from '../../../shared/navigation/gateoSitemapMenuScroll.js';
 
 const pickVisibleElementRect = (...refs) => {
   for (const ref of refs) {
@@ -231,16 +234,22 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }
 
     if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH) {
-      return scheduleGateoSitemapArrival({
+      let cancelFocus = () => {};
+      const cancelArrival = scheduleGateoSitemapArrival({
         resolveScrollRoot: () => scrollContainerRef.current,
         resolveElement: () => {
           const el = document.getElementById(GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH);
           return el instanceof HTMLElement ? el : null;
         },
-        onReady: () => {
-          inputRef.current?.focus({ preventScroll: true });
+        onReady: (anchorEl) => {
+          cancelFocus();
+          cancelFocus = scheduleGateoSitemapExploreSearchFocus(() => inputRef.current, { anchorEl });
         },
       });
+      return () => {
+        cancelArrival();
+        cancelFocus();
+      };
     }
 
     return scheduleGateoSitemapArrival({
@@ -1271,7 +1280,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         id={GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH}
         data-search-history-root="true"
         data-search-bar-anchor="true"
-        className="relative min-w-0 w-full max-w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
+        className="relative min-w-0 w-full max-w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] data-[gateo-sitemap-arrival-focus]:border-blue-400/60 data-[gateo-sitemap-arrival-focus]:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
       >
         <form
             onSubmit={(e) => {
@@ -1299,6 +1308,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               </span>
             <input
               ref={inputRef}
+              data-testid="explore-search-input"
               type="text"
               inputMode="text"
               enterKeyHint="search"
