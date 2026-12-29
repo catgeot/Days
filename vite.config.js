@@ -9,6 +9,7 @@ import { resolve } from 'path';
 import {
   isGateoVercelPreviewBuild,
   logbookMyRecordsBuildFlag,
+  sitemapMenuBuildFlag,
   placeReviewCardsBuildFlag,
   placeTravelogueCardBuildFlag,
   tripWindowPersistBuildFlag,
@@ -156,6 +157,7 @@ export default defineConfig({
     'import.meta.env.VITE_GATEO_PLACE_REVIEW_CARDS': JSON.stringify(placeReviewCardsBuildFlag()),
     'import.meta.env.VITE_GATEO_PLACE_TRAVELOGUE_CARD': JSON.stringify(placeTravelogueCardBuildFlag()),
     'import.meta.env.VITE_GATEO_LOGBOOK_MY_RECORDS': JSON.stringify(logbookMyRecordsBuildFlag()),
+    'import.meta.env.VITE_GATEO_SITEMAP_MENU': JSON.stringify(sitemapMenuBuildFlag()),
     'import.meta.env.VITE_GATEO_TRIP_WINDOW_PERSIST': JSON.stringify(tripWindowPersistBuildFlag()),
     'import.meta.env.VITE_GATEO_PLACE_BOOKING_CLICK': JSON.stringify(placeBookingClickBuildFlag()),
     'import.meta.env.VITE_GATEO_FLOATING_TOOLBAR': JSON.stringify(floatingToolbarBuildFlag()),

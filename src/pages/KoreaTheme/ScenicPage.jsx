@@ -28,6 +28,8 @@ import {
   X,
 } from 'lucide-react';
 import SEO from '../../components/SEO';
+import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
+import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
 import {
   KOREA_NEAR_ME_FILLED_ACTIVE,
   KOREA_NEAR_ME_FILLED_IDLE,
@@ -944,6 +946,19 @@ export default function KoreaThemeScenicPage() {
   const mobileSearchRootRef = useRef(null);
   const mobileSearchToggleRef = useRef(null);
   const mainScrollRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const hash = normalizeGateoSitemapHash(location.hash);
+    if (hash !== 'korea-scenic-curated-heading') return undefined;
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => mainScrollRef.current,
+      resolveElement: () => {
+        const el = document.getElementById('korea-scenic-curated-heading');
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [location.hash]);
+
   /** 분류칩 클릭 직후 목록 높이 변화로 스크롤이 튀지 않게 칩 위치 고정 */
   const chipScrollPinRef = useRef(null);
   const chipScrollPinGenRef = useRef(0);

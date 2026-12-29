@@ -20,6 +20,7 @@ import {
   logbookReadingMinutes,
   samePlaceCount,
 } from '../../../utils/logbookReadingMeta';
+import { GATEO_SITEMAP_ANCHOR } from '../../Home/lib/homeSitemapMenuArrivals.js';
 import {
   buildLogbookTravelogueFeed,
   shouldShowLogbookChipRowFade,
@@ -230,7 +231,10 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
   }
 
   return (
-    <div className="bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm overflow-hidden min-h-[500px] min-w-0 w-full flex flex-col transition-all">
+    <div
+      id={GATEO_SITEMAP_ANCHOR.LOGBOOK_TRAVELOGUES}
+      className="bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm overflow-hidden min-h-[500px] min-w-0 w-full flex flex-col transition-all"
+    >
 
       <div className="border-b border-gray-200 bg-white/80 backdrop-blur-xl sticky top-0 z-10 min-w-0">
       <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:flex-wrap justify-between items-center gap-4 min-w-0">

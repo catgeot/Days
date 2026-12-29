@@ -1,5 +1,5 @@
-import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   CalendarDays,
@@ -29,6 +29,11 @@ import WorldEventScrollTopButton, {
   scrollWorldEventMainToTop,
   useWorldEventScrollTop,
 } from './WorldEventScrollTopButton';
+import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from '../Home/lib/homeSitemapMenuArrivals.js';
+import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
 
 function chipClass(active) {
   return `shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
@@ -140,6 +145,7 @@ export default function WorldEventsHub() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const regionId = searchParams.get('region') || 'all';
@@ -190,6 +196,18 @@ export default function WorldEventsHub() {
         });
   const mainScrollRef = useRef(null);
   const showScrollTop = useWorldEventScrollTop(mainScrollRef);
+
+  useLayoutEffect(() => {
+    const hash = normalizeGateoSitemapHash(location.hash);
+    if (hash !== GATEO_SITEMAP_ANCHOR.WORLD_EVENTS) return undefined;
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => mainScrollRef.current,
+      resolveElement: () => {
+        const el = document.getElementById(GATEO_SITEMAP_ANCHOR.WORLD_EVENTS);
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [location.hash]);
 
   return (
     <div className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-stone-100 text-stone-900">
@@ -270,7 +288,10 @@ export default function WorldEventsHub() {
             </p>
           </div>
 
-          <div className="page-scroll-end-pad mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            id={GATEO_SITEMAP_ANCHOR.WORLD_EVENTS}
+            className="page-scroll-end-pad mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {events.length === 0 ? (
               <p className="col-span-full px-1 py-6 text-sm text-stone-500">
                 {t('worldEventsHub.empty')}

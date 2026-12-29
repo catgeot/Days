@@ -24,6 +24,8 @@ import {
   parseLogbookFeedType,
 } from '../../logbookOfficialReviews/logbookFeedBranch.js';
 import { resolveLogbookPublicDashboardSubtitle } from './logbookPublicDashboardSubtitle.js';
+import { useLogbookSitemapMenuArrival } from './hooks/useLogbookSitemapMenuArrival.js';
+import { GATEO_SITEMAP_ANCHOR } from '../Home/lib/homeSitemapMenuArrivals.js';
 
 const MY_RECORDS_PATH = '/blog?tab=mine';
 
@@ -65,6 +67,14 @@ const Dashboard = () => {
   if (isPublicMode && showCalendar) setShowCalendar(false);
 
   const isMobileViewport = () => window.matchMedia('(max-width: 1023px)').matches;
+
+  useLogbookSitemapMenuArrival({
+    isPublicMode,
+    showMineCalendar,
+    setShowCuration,
+    setShowCalendar,
+    isMobileViewport,
+  });
 
   const handleCurationToggle = () => {
     setShowCuration((prev) => {
@@ -342,13 +352,17 @@ const Dashboard = () => {
             }`}
           >
             {showCuration && (
-              <div className={showCalendar && showMineCalendar ? 'col-span-1 lg:col-span-2 h-full' : 'h-full'}>
+              <div
+                id={GATEO_SITEMAP_ANCHOR.LOGBOOK_CURATION}
+                className={showCalendar && showMineCalendar ? 'col-span-1 lg:col-span-2 h-full' : 'h-full'}
+              >
                 <AICurationCard />
               </div>
             )}
 
             {showCalendar && showMineCalendar && (
               <div
+                id={GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}
                 data-testid="logbook-calendar-card"
                 className={`h-full ${showCuration ? 'col-span-1' : 'max-w-md'}`}
               >

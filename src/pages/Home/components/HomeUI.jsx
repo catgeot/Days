@@ -14,6 +14,7 @@ import {
   ChevronUp,
   User,
   LogOut,
+  Clapperboard,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,10 @@ import TrustLinkBar from '../../../shared/layout/TrustLinkBar';
 import HomeWatchCard from './HomeWatchCard';
 import HomeSocialEntryLink from './HomeSocialEntryLink';
 import HomeMonthlyEntryLink from './HomeMonthlyEntryLink';
+import HomeSitemapQuickLinks from './HomeSitemapQuickLinks.jsx';
 import { REVIEW_HUB_HREF } from '../../../logbookOfficialReviews/logbookReviewHubArrival.js';
+import { isGateoSitemapMenuEnabled, isGateoSocialLinksEnabled } from '../../../shared/gateoFeatureFlags.js';
+import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 
 const MOBILE_QUICK_LINK_DEFS = [
   {
@@ -153,8 +157,11 @@ const HomeUI = React.memo(({
   onTourEnd,
   onTourBarClose,
   onTourBarStartTour,
+  onOpenLogoPanelFocus,
+  onOpenMooniFromMenu,
 }) => {
   const { t, i18n } = useTranslation();
+  const sitemapMenuEnabled = isGateoSitemapMenuEnabled();
   const mobileQuickLinks = React.useMemo(
     () =>
       MOBILE_QUICK_LINK_DEFS.map((item) =>
@@ -166,6 +173,24 @@ const HomeUI = React.memo(({
       })),
     [t],
   );
+  const legacyExpandedQuickLinks = React.useMemo(() => {
+    const links = [...mobileQuickLinks];
+    if (isGateoSocialLinksEnabled()) {
+      links.push({
+        key: 'social',
+        to: '/social',
+        icon: Clapperboard,
+        chipClass:
+          'border-fuchsia-400/40 bg-[#130f18] shadow-[0_0_14px_rgba(232,121,249,0.16)] hover:border-fuchsia-300/60 hover:bg-[#18121f]',
+        iconWrapClass:
+          'border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-200 group-hover:bg-fuchsia-500/25',
+        shortLabel: t('home.socialEntry.label'),
+        label: t('home.socialEntry.label'),
+      });
+    }
+    return links;
+  }, [mobileQuickLinks, t]);
+
   const categoryLabel = (id) => t(`home.category.${id}`, { defaultValue: CATEGORY_LABELS[id] || id });
   const [, setInputValue] = useState('');
   const navigate = useNavigate();
@@ -267,7 +292,21 @@ const HomeUI = React.memo(({
     );
   };
 
-  const [mobileQuickLinkFirst, ...mobileQuickLinkRest] = mobileQuickLinks;
+  const [mobileQuickLinkFirst, ...mobileQuickLinkRest] = sitemapMenuEnabled
+    ? mobileQuickLinks
+    : legacyExpandedQuickLinks;
+
+  const collapseQuickLinks = useCallback(() => {
+    setMobileQuickLinksExpanded(false);
+  }, []);
+
+  const expandQuickLinks = useCallback(() => {
+    onFaceRegionsDismiss?.();
+    setMobileQuickLinksExpanded(true);
+    if (sitemapMenuEnabled) {
+      trackEvent('sitemap_menu_open', { logged_in: Boolean(user) });
+    }
+  }, [onFaceRegionsDismiss, sitemapMenuEnabled, user]);
 
   const renderSearchPill = () => (
     <>
@@ -299,10 +338,7 @@ const HomeUI = React.memo(({
     showMobileQuickLinksCollapsed ? (
       <button
         type="button"
-        onClick={() => {
-          onFaceRegionsDismiss?.();
-          setMobileQuickLinksExpanded(true);
-        }}
+        onClick={expandQuickLinks}
         className="quick-links-banner-breathe group relative flex w-auto max-w-[15.5rem] md:w-max md:max-w-none items-center gap-1.5 rounded-xl border border-white/20 bg-[#101010]/95 px-2.5 py-1.5 backdrop-blur-sm transition-all hover:border-amber-400/60 hover:bg-[#161616] touch-manipulation active:scale-[0.98]"
         aria-label={`${t('home.quickLinks.expandMenu')} — ${mobileQuickLinks.map((item) => item.label).join(', ')}`}
         title={t('home.quickLinks.expandMenu')}
@@ -314,13 +350,21 @@ const HomeUI = React.memo(({
           aria-hidden="true"
         />
       </button>
+    ) : sitemapMenuEnabled ? (
+      <HomeSitemapQuickLinks
+        user={user}
+        onCollapse={collapseQuickLinks}
+        onOpenMooniChat={onOpenMooniFromMenu}
+        onOpenLogoPanel={onOpenLogoPanelFocus}
+        onLogout={onLogout}
+      />
     ) : (
       <div className="flex flex-col items-start gap-2">
         <div className="flex max-w-[17.5rem] items-stretch gap-1.5">
           {renderMobileQuickLink(mobileQuickLinkFirst, 'min-w-0 flex-1 max-w-none')}
           <button
             type="button"
-            onClick={() => setMobileQuickLinksExpanded(false)}
+            onClick={collapseQuickLinks}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-black/70 text-white shadow-[0_0_14px_rgba(255,255,255,0.14)] touch-manipulation transition-colors hover:border-white/50 hover:bg-black/85 active:scale-[0.97]"
             aria-label={t('home.quickLinks.collapseMenu')}
             title={t('home.quickLinks.collapseTitle')}
@@ -472,7 +516,7 @@ const HomeUI = React.memo(({
               {!isTourCinema && !isPlaceCardVisible ? <LocaleToggle compact /> : null}
             </div>
             {!isTourCinema ? (
-              <div className="flex flex-col items-start gap-2 pb-1">
+              <div data-testid="home-desktop-shortcut-column" className="flex flex-col items-start gap-2 pb-1">
                 {renderQuickLinks()}
                 <HomeSocialEntryLink />
                 <HomeMonthlyEntryLink />

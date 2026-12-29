@@ -1,0 +1,118 @@
+import { test, expect } from './fixtures.js';
+
+const ARTIFACT_DIR = '/opt/cursor/artifacts/gat39-r5';
+const ARRIVAL_FOCUS_MS = 1500;
+const TYPE_SAMPLE = '서울';
+
+async function waitGlobe(page) {
+  await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
+}
+
+function shortcutColumn(page) {
+  const width = page.viewportSize()?.width ?? 390;
+  const testId = width <= 600 ? 'home-mobile-shortcut-column' : 'home-desktop-shortcut-column';
+  return page.locator(`[data-testid="${testId}"]:visible`);
+}
+
+async function expandSitemapMenu(page) {
+  const column = shortcutColumn(page);
+  const expand = column.getByRole('button', {
+    name: /바로가기 메뉴 펼치기|Expand quick links/i,
+  });
+  await expect(expand).toBeVisible({ timeout: 60_000 });
+  await expand.click();
+  await expect(column.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
+  return column;
+}
+
+async function openExploreSearchFromMenu(page) {
+  const column = await expandSitemapMenu(page);
+  await column.getByTestId('home-sitemap-group-toggle-find').click();
+  const link = column.getByRole('link', { name: /^여행지 검색$/ });
+  await expect(link).toBeVisible({ timeout: 15_000 });
+  await link.click();
+  await expect(page).toHaveURL(/\/explore#gateo-sitemap-explore-search/, { timeout: 30_000 });
+  return Date.now();
+}
+
+function exploreHeaderTestId(page) {
+  const width = page.viewportSize()?.width ?? 390;
+  return width <= 600 ? 'explore-header-mobile' : 'explore-header-desktop';
+}
+
+function visibleExploreSearchInput(page) {
+  return page.getByTestId(exploreHeaderTestId(page)).getByTestId('explore-search-input');
+}
+
+async function readVisibleExploreSearchFocus(page) {
+  const headerTestId = exploreHeaderTestId(page);
+  return page.evaluate((id) => {
+    const header = document.querySelector(`[data-testid="${id}"]`);
+    const input = header?.querySelector('[data-testid="explore-search-input"]');
+    if (!(input instanceof HTMLInputElement)) {
+      return { ready: false, focused: false, value: '', activeTag: document.activeElement?.tagName || '' };
+    }
+    const headerVisible = header instanceof HTMLElement && getComputedStyle(header).display !== 'none';
+    return {
+      ready: headerVisible,
+      focused: document.activeElement === input,
+      value: input.value,
+      activeTag: document.activeElement?.tagName || '',
+      activeTestId: document.activeElement?.getAttribute?.('data-testid') || '',
+    };
+  }, headerTestId);
+}
+
+async function expectExploreSearchArrivalFocus(page, arrivedAt) {
+  const input = visibleExploreSearchInput(page);
+  const remaining = Math.max(1, ARRIVAL_FOCUS_MS - (Date.now() - arrivedAt));
+  await expect.poll(async () => {
+    const state = await readVisibleExploreSearchFocus(page);
+    return state.ready && state.focused;
+  }, { timeout: remaining }).toBe(true);
+  expect(Date.now() - arrivedAt).toBeLessThanOrEqual(ARRIVAL_FOCUS_MS);
+
+  await expect(input).toBeVisible();
+  await page.keyboard.type(TYPE_SAMPLE);
+  await expect(input).toHaveValue(TYPE_SAMPLE);
+  const afterType = await readVisibleExploreSearchFocus(page);
+  expect(afterType.focused).toBe(true);
+  expect(afterType.value).toBe(TYPE_SAMPLE);
+  await page.waitForTimeout(1000);
+  const persisted = await readVisibleExploreSearchFocus(page);
+  expect(persisted.focused).toBe(true);
+  expect(persisted.value).toBe(TYPE_SAMPLE);
+  await expect(input).toHaveValue(TYPE_SAMPLE);
+}
+
+async function clipViewport(page, fileName) {
+  const { width = 390, height = 844 } = page.viewportSize() ?? {};
+  await page.screenshot({
+    path: `${ARTIFACT_DIR}/${fileName}`,
+    clip: { x: 0, y: 0, width, height },
+  });
+}
+
+test.describe('GAT-39 sitemap menu — 여행지 검색 포커스', () => {
+  test('menu → explore hash focuses visible search and accepts typing', async ({ page }, testInfo) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    const arrivedAt = await openExploreSearchFromMenu(page);
+    await expectExploreSearchArrivalFocus(page, arrivedAt);
+    const tag = testInfo.project.name.includes('1280') ? '1280' : '390';
+    await clipViewport(page, `explore-search-focus-${tag}.png`);
+  });
+});
+
+test.describe('GAT-39 sitemap menu — 묶음 Chevron', () => {
+  test('collapsed vs expanded group icons', async ({ page }, testInfo) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    const column = await expandSitemapMenu(page);
+    const tag = testInfo.project.name.includes('1280') ? '1280' : '390';
+    await clipViewport(page, `accordion-collapsed-${tag}.png`);
+    await column.getByTestId('home-sitemap-group-toggle-find').click();
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+    await clipViewport(page, `accordion-find-expanded-${tag}.png`);
+  });
+});

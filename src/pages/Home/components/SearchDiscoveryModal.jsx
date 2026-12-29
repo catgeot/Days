@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { Search, X, Compass, Globe2, Layers, ArrowUp, Users, Palmtree, Waves, Landmark } from 'lucide-react';
@@ -79,6 +80,15 @@ import ExploreMonthlyPicksSection from './SearchDiscovery/ExploreMonthlyPicksSec
 import { isExploreV2MonthlyRowVisible } from '../lib/exploreMonthlyPicks';
 import { exploreMobileScrollToTopBottomPx } from '../lib/exploreMonthlyPillMobileLayout';
 import { isGateoExploreMonthlyPickerEnabled } from '../../../shared/gateoFeatureFlags';
+import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from '../lib/homeSitemapMenuArrivals.js';
+import {
+  resolveVisibleExploreSearchInput,
+  scheduleGateoSitemapArrival,
+  scheduleGateoSitemapExploreSearchArrival,
+} from '../../../shared/navigation/gateoSitemapMenuScroll.js';
 
 const pickVisibleElementRect = (...refs) => {
   for (const ref of refs) {
@@ -122,6 +132,43 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const [exploreOpen, setExploreOpen] = useState(() => (
+    isOpen || (typeof window !== 'undefined' && window.location.pathname.startsWith('/explore'))
+  ));
+
+  useLayoutEffect(() => {
+    const readOpen = () => window.location.pathname.startsWith('/explore');
+    const syncOpen = () => {
+      const next = readOpen();
+      flushSync(() => {
+        setExploreOpen((prev) => (prev === next ? prev : next));
+      });
+    };
+    syncOpen();
+    window.addEventListener('popstate', syncOpen);
+    const hist = window.history;
+    const rawPush = hist.pushState.bind(hist);
+    const rawReplace = hist.replaceState.bind(hist);
+    hist.pushState = (...args) => {
+      const ret = rawPush(...args);
+      syncOpen();
+      return ret;
+    };
+    hist.replaceState = (...args) => {
+      const ret = rawReplace(...args);
+      syncOpen();
+      return ret;
+    };
+    return () => {
+      window.removeEventListener('popstate', syncOpen);
+      hist.pushState = rawPush;
+      hist.replaceState = rawReplace;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    setExploreOpen(isOpen || (typeof window !== 'undefined' && window.location.pathname.startsWith('/explore')));
+  }, [isOpen]);
 
   const [query, setQuery] = useState(initialQuery);
   const [selectedContinent, setSelectedContinent] = useState('all');
@@ -202,12 +249,48 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }
   }, [location.pathname, isOpen]);
 
-  const inputRef = useRef(null);
   const scrollContainerRef = useRef(null);
+
+  const getVisibleSearchInput = () => resolveVisibleExploreSearchInput();
+
+  useLayoutEffect(() => {
+    if (!exploreOpen) return undefined;
+    const hash = normalizeGateoSitemapHash(window.location.hash || location.hash);
+    const exploreAnchors = new Set([
+    GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH,
+    GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY,
+    GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES,
+  ]);
+    if (!exploreAnchors.has(hash)) return undefined;
+
+    if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY || hash === GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES) {
+      setQuery('');
+      setDisambiguation(null);
+      setIsSearchHistoryOpen(false);
+      setActiveQuickSection(null);
+      setSelectedContinent('all');
+      setSelectedTheme('all');
+      setSelectedSubGroup(null);
+    }
+
+    if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH) {
+      return scheduleGateoSitemapExploreSearchArrival({
+        resolveScrollRoot: () => scrollContainerRef.current,
+      });
+    }
+
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => scrollContainerRef.current,
+      resolveElement: () => {
+        const el = document.getElementById(hash);
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [exploreOpen, location.hash]);
 
   /** 모바일 키보드·입력 포커스 해제 — 선택 카드/결과 리스트가 보이도록 */
   const dismissSearchKeyboard = () => {
-    inputRef.current?.blur();
+    getVisibleSearchInput()?.blur();
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -251,7 +334,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   };
 
   useEffect(() => {
-    if (isOpen) {
+    if (exploreOpen) {
       const restored = peekExploreReturn();
       const appliedId = exploreRestoreAppliedIdRef.current;
       if (restored && appliedId !== restored.id) {
@@ -299,7 +382,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       setDisambiguation(null);
     }
     return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
+  }, [exploreOpen]);
 
   /** 타이핑 → 검색바 드롭다운용 제안 (큐레이션·SSOT 즉시, Mapbox는 비허브만) */
   useEffect(() => {
@@ -1221,6 +1304,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
     const exploreSearchAnchor = (
       <div
+        data-gateo-sitemap-explore-search=""
         data-search-history-root="true"
         data-search-bar-anchor="true"
         className="relative min-w-0 w-full max-w-full rounded-2xl focus-within:border-blue-400/60 focus-within:shadow-[0_0_25px_rgba(59,130,246,0.2)] transition-all"
@@ -1250,7 +1334,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 {t('home.explore.searchPlaceholder')}
               </span>
             <input
-              ref={inputRef}
+              data-testid="explore-search-input"
               type="text"
               inputMode="text"
               enterKeyHint="search"
@@ -1287,7 +1371,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   setTypoHint(null);
                   setAiLimitLinks([]);
                   setHybridSuggestions([]);
-                  inputRef.current?.focus();
+                  getVisibleSearchInput()?.focus();
                 }}
                 className="p-3 text-gray-400 transition-colors hover:text-white md:p-2"
               >
@@ -1445,10 +1529,13 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     );
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${isFromPlaceCard ? '' : 'animate-fade-in'}`}>
+    <div
+      hidden={!exploreOpen}
+      aria-hidden={!exploreOpen}
+      inert={!exploreOpen ? true : undefined}
+      className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${exploreOpen && !isFromPlaceCard ? 'animate-fade-in' : ''} ${exploreOpen ? '' : 'hidden'}`}
+    >
       {/* 글로벌 스크롤바 상시 노출을 위한 인라인 스타일 */}
       <style dangerouslySetInnerHTML={{__html: `
         .custom-scrollbar::-webkit-scrollbar { display: none; }
@@ -1523,7 +1610,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
             {!isSearching && (
               <div className="-mx-4 px-4 md:mx-0 md:px-0 pb-4 mb-6 md:mb-8 border-b border-white/[0.05] md:border-white/[0.08]">
 
-                <div className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0" data-explore-theme-chips="">
+                <div
+                  id={GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES}
+                  className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0"
+                  data-explore-theme-chips=""
+                >
                   {THEMES.map((theme) => {
                     const Icon = theme.icon;
                     const themeColors = CATEGORY_COLORS[theme.id];

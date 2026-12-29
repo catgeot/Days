@@ -193,6 +193,40 @@
         "label": "Review hub"
       }
     },
+    "sitemapMenu": {
+      "groups": {
+        "find": "Explore",
+        "festival": "Festivals · Events · Scenic",
+        "record": "Logbook",
+        "reels": "Reels",
+        "my": "My account"
+      },
+      "items": {
+        "exploreSearch": { "label": "Search destinations" },
+        "monthlyPicks": { "label": "Monthly picks" },
+        "themePicks": { "label": "Trips by theme" },
+        "mooniAsk": { "label": "Ask MOONi" },
+        "koreaFestivals": { "label": "Korea festivals" },
+        "worldEvents": { "label": "World events" },
+        "koreaScenic": { "label": "Korea scenic spots" },
+        "travelCourses": { "label": "Travel courses" },
+        "reviewHubLogbook": { "label": "Review hub · Logbook" },
+        "reviews": { "label": "Reviews" },
+        "travelogues": { "label": "Travelogues" },
+        "howReviewsMade": { "label": "How we make reviews" },
+        "aiCuration": { "label": "AI curation" },
+        "curationStudio": { "label": "Curation studio" },
+        "calendar": { "label": "Calendar" },
+        "writeEntry": { "label": "Write a log" },
+        "socialPlaces": { "label": "Places from our reels" },
+        "myBucketList": { "label": "My bucket list" },
+        "connectedAgencies": { "label": "Connected agencies" },
+        "editProfile": { "label": "Edit profile" },
+        "myTravelLog": { "label": "My travel log" },
+        "signIn": { "label": "Sign in" },
+        "signOut": { "label": "Sign out" }
+      }
+    },
     "socialEntry": {
       "label": "Places from our reels",
       "aria": "Go to {{label}}"

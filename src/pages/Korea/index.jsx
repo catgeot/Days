@@ -254,6 +254,11 @@ import {
 } from './festivalLocationHint.js';
 import { useFestivalLocationBoot } from './useFestivalLocationBoot.js';
 import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from '../Home/lib/homeSitemapMenuArrivals.js';
+import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import {
   buildFestivalIndexHeadlineContent,
   festivalHubRegionHeading,
   festivalIndexTimePhrase,
@@ -1479,6 +1484,19 @@ export default function KoreaFestivalHub() {
   const mobileSearchRootRef = useRef(null);
   const mobileSearchToggleRef = useRef(null);
   const mainScrollRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const hash = normalizeGateoSitemapHash(location.hash);
+    if (hash !== GATEO_SITEMAP_ANCHOR.KOREA_FESTIVALS) return undefined;
+    return scheduleGateoSitemapArrival({
+      resolveScrollRoot: () => mainScrollRef.current,
+      resolveElement: () => {
+        const el = document.getElementById(GATEO_SITEMAP_ANCHOR.KOREA_FESTIVALS);
+        return el instanceof HTMLElement ? el : null;
+      },
+    });
+  }, [location.hash]);
+
   const pendingHubListScrollRestoreRef = useRef(/** @type {number[] | null} */ (null));
   const hubListScrollRestoreCancelRef = useRef(/** @type {null | (() => void)} */ (null));
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -3909,6 +3927,7 @@ export default function KoreaFestivalHub() {
             }`}
           >
             <div
+              id={GATEO_SITEMAP_ANCHOR.KOREA_FESTIVALS}
               className={`shrink-0 flex-col border-b border-stone-200 lg:px-5 ${
                 festivalGridCompactChrome
                   ? 'gap-0.5 px-3 py-1.5 lg:py-2'

@@ -7,6 +7,7 @@ import ChatModal from './components/ChatModal';
 import MooniAgentFab from './components/MooniAgentFab';
 import SearchDiscoveryModal from './components/SearchDiscoveryModal';
 import LogoPanel from './components/LogoPanel';
+import { consumeSitemapMenuLogoFocus } from './lib/homeSitemapMenuAuthHandoff.js';
 import HomePlaceCardSummary from './components/HomePlaceCardSummary';
 import HomeDocumentHead from './HomeDocumentHead';
 import HomePlaceSummaryDocumentHead from './HomePlaceSummaryDocumentHead.jsx';
@@ -239,6 +240,7 @@ function Home() {
   const [mooniRestoreScrollTop, setMooniRestoreScrollTop] = useState(null);
   const [chatDraft, setChatDraft] = useState(null);
   const [isLogoPanelOpen, setIsLogoPanelOpen] = useState(false);
+  const [logoPanelOpenFocus, setLogoPanelOpenFocus] = useState(null);
 
   const setIsPlaceCardOpen = (isOpen) => {
     if (!isOpen) {
@@ -612,6 +614,30 @@ function Home() {
       boundSpot,
     });
   }, [handleStartChat, isChatOpen, locale, selectedLocation]);
+
+  const openMooniFromSitemapMenu = useCallback(() => {
+    trackMooniOpenIfRising(isChatOpen, true, {
+      placement: 'sitemap_menu',
+      ui_lang: locale,
+    });
+    handleStartChat('MOONi', { entry: 'sitemap_menu' });
+  }, [handleStartChat, isChatOpen, locale]);
+
+  const openLogoPanelWithFocus = useCallback((focus = null) => {
+    setLogoPanelOpenFocus(focus || null);
+    setIsLogoPanelOpen(true);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const focus = consumeSitemapMenuLogoFocus();
+    if (focus) openLogoPanelWithFocus(focus);
+  }, [user, openLogoPanelWithFocus]);
+
+  const closeLogoPanel = useCallback(() => {
+    setIsLogoPanelOpen(false);
+    setLogoPanelOpenFocus(null);
+  }, []);
 
   const restoreMooniChatFromPlanner = useCallback(() => {
     const bundle = consumeMooniChatPlannerReturn();
@@ -2516,7 +2542,9 @@ function Home() {
             }
             handleStartChat('MOONi', p);
           }}
-          onLogoClick={() => setIsLogoPanelOpen(true)}
+          onLogoClick={() => openLogoPanelWithFocus(null)}
+          onOpenLogoPanelFocus={openLogoPanelWithFocus}
+          onOpenMooniFromMenu={openMooniFromSitemapMenu}
           relatedPlaces={relatedPlaces} isTagLoading={isTagLoading}
           selectedCategory={category} onCategorySelect={handleCategorySelect}
           faceRegionsOpen={faceRegionsOpen}
@@ -2554,7 +2582,8 @@ function Home() {
 
         <LogoPanel
           isOpen={isLogoPanelOpen}
-          onClose={() => setIsLogoPanelOpen(false)}
+          onClose={closeLogoPanel}
+          openFocus={logoPanelOpenFocus}
           user={user}
           bucketList={bucketList}
           onLogout={() => supabase.auth.signOut()}
