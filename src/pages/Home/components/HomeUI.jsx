@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Search, Ticket, MessageSquare, X, Trash2,
   Palmtree, Mountain, Building2, Landmark, Compass,
@@ -212,6 +213,19 @@ const HomeUI = React.memo(({
   /** 좌상단 바로가기 — 기본 접힘 · 탭으로 펼침 (모바일·PC) */
   const [mobileQuickLinksExpanded, setMobileQuickLinksExpanded] = useState(false);
   const sitemapCollapsedPillRef = useRef(null);
+  const restoreSitemapPillFocusAfterEscRef = useRef(false);
+  const focusCollapsedSitemapPillIfPending = useCallback((node) => {
+    if (node) sitemapCollapsedPillRef.current = node;
+    const pill = node || sitemapCollapsedPillRef.current;
+    if (!(pill instanceof HTMLButtonElement) || !restoreSitemapPillFocusAfterEscRef.current) return;
+    pill.focus({ preventScroll: true });
+    if (document.activeElement === pill) {
+      restoreSitemapPillFocusAfterEscRef.current = false;
+    }
+  }, []);
+  const assignSitemapCollapsedPillRef = useCallback((node) => {
+    focusCollapsedSitemapPillIfPending(node);
+  }, [focusCollapsedSitemapPillIfPending]);
   const mobileCategoryBarRef = useRef(null);
   const mobileRegionsAuxRef = useRef(null);
   const showMobileSubregionBar = Boolean(
@@ -320,12 +334,19 @@ const HomeUI = React.memo(({
       if (event.key !== 'Escape') return;
       if (event.isComposing) return;
       event.preventDefault();
-      collapseQuickLinks();
-      sitemapCollapsedPillRef.current?.focus();
+      event.stopPropagation();
+      restoreSitemapPillFocusAfterEscRef.current = true;
+      flushSync(() => {
+        setMobileQuickLinksExpanded(false);
+      });
+      focusCollapsedSitemapPillIfPending();
+      if (restoreSitemapPillFocusAfterEscRef.current) {
+        requestAnimationFrame(() => focusCollapsedSitemapPillIfPending());
+      }
     };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [sitemapMenuOpen, collapseQuickLinks]);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [sitemapMenuOpen, focusCollapsedSitemapPillIfPending]);
 
   const expandQuickLinks = useCallback(() => {
     onFaceRegionsDismiss?.();
@@ -364,7 +385,7 @@ const HomeUI = React.memo(({
   const renderQuickLinks = () => (
     showMobileQuickLinksCollapsed ? (
       <button
-        ref={sitemapMenuEnabled ? sitemapCollapsedPillRef : undefined}
+        ref={sitemapMenuEnabled ? assignSitemapCollapsedPillRef : undefined}
         type="button"
         onClick={expandQuickLinks}
         className={`quick-links-banner-breathe group relative flex w-auto max-w-[15.5rem] md:w-max md:max-w-none items-center rounded-xl border border-white/20 bg-[#101010]/95 backdrop-blur-sm transition-all hover:border-amber-400/60 hover:bg-[#161616] touch-manipulation active:scale-[0.98] ${

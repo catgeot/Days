@@ -14,15 +14,28 @@ function shortcutColumn(page) {
   return page.locator(`[data-testid="${testId}"]:visible`);
 }
 
-async function expandSitemapMenu(page) {
-  const column = shortcutColumn(page);
-  const expand = column.getByRole('button', {
+function sitemapExpandPill(column) {
+  return column.getByRole('button', {
     name: /바로가기 메뉴 펼치기|Expand quick links/i,
   });
+}
+
+async function expandSitemapMenu(page) {
+  const column = shortcutColumn(page);
+  const expand = sitemapExpandPill(column);
   await expect(expand).toBeVisible({ timeout: 60_000 });
   await expand.click();
   await expect(column.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
   return column;
+}
+
+async function expectSitemapExpandPillFocused(page) {
+  const column = shortcutColumn(page);
+  const pill = sitemapExpandPill(column);
+  await expect(pill).toBeVisible({ timeout: 15_000 });
+  await expect.poll(async () => pill.evaluate((el) => document.activeElement === el), {
+    timeout: 5_000,
+  }).toBe(true);
 }
 
 async function openExploreSearchFromMenu(page) {
@@ -101,6 +114,31 @@ test.describe('GAT-39 sitemap menu — 여행지 검색 포커스', () => {
     await expectExploreSearchArrivalFocus(page, arrivedAt);
     const tag = testInfo.project.name.includes('1280') ? '1280' : '390';
     await clipViewport(page, `explore-search-focus-${tag}.png`);
+  });
+});
+
+test.describe('GAT-39 sitemap menu — Esc 포커스 복원', () => {
+  test('click open → Esc returns focus to collapsed pill', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    await expandSitemapMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('home-sitemap-menu')).toHaveCount(0);
+    await expectSitemapExpandPillFocused(page);
+  });
+
+  test('Enter open → Esc returns focus to collapsed pill', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    const column = shortcutColumn(page);
+    const pill = sitemapExpandPill(column);
+    await expect(pill).toBeVisible({ timeout: 60_000 });
+    await pill.focus();
+    await page.keyboard.press('Enter');
+    await expect(column.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('home-sitemap-menu')).toHaveCount(0);
+    await expectSitemapExpandPillFocused(page);
   });
 });
 
