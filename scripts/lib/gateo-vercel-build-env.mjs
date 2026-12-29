@@ -57,16 +57,15 @@ export function logbookMyRecordsBuildFlag(env = process.env) {
 
 /**
  * `VITE_GATEO_SITEMAP_MENU` baked value.
- * Preview builds are on. Production stays off even if the var is `1`.
- * Local and e2e can set `1`. Explicit `0` / `false` / `off` stays off.
+ * Vercel production and preview default on. Local/e2e default off unless set to `1`.
+ * Explicit `0` / `false` / `off` disables on any build.
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {'1' | ''}
  */
 export function sitemapMenuBuildFlag(env = process.env) {
   const explicit = String(env.VITE_GATEO_SITEMAP_MENU || '').trim().toLowerCase();
   if (explicit === '0' || explicit === 'false' || explicit === 'off') return '';
-  if (env.VERCEL_ENV === 'production') return '';
-  if (env.VERCEL_ENV === 'preview') return '1';
+  if (env.VERCEL_ENV === 'production' || env.VERCEL_ENV === 'preview') return '1';
   if (explicit === '1' || explicit === 'true' || explicit === 'yes') return '1';
   return '';
 }
