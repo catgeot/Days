@@ -15,7 +15,7 @@ function mapReviewRows(data, user) {
 
 const PLACE_REVIEW_SELECT = `
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url
@@ -148,7 +148,7 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
         }])
         .select(`
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url
@@ -190,7 +190,7 @@ export const usePlaceReviews = (placeSlug, user, placeSlugReadKeys = []) => {
         .eq('user_id', user.id)
         .select(`
           *,
-          user:profiles(
+          user:profiles!user_id(
             id,
             display_name,
             avatar_url

@@ -46,14 +46,17 @@ WHERE images::text ILIKE '%gateo-private:logbook-private/%'
 
 ## 2. 백업 방법
 
+**만드는 시점**: GAT-320 마이그레이션(`20261229120000_account_privacy_gat320.sql`)과 이 PR은 `images-backup-gat320`을 만들지 않아요. 로컬 `supabase start` 뒤에도 이 버킷이 없는 것이 맞아요. 버킷·백업 테이블·정책은 **기존 비공개 사진 이관 창을 열 때**, 아래 2.1 SQL로 한 번 만들어요. 이관 GO 전에는 실행하지 않아요.
+
 1. 이전 창을 잡기 전에 대상 기록 `id`, `user_id`, `images`, `content`, `is_public`만 읽기 전용으로보보내요. 개인 본문 전체를 채팅·이슈에 붙이지 않아요.
-2. Storage: `images` 버킷에서 대상 객체 키 목록을 복사해 별도 백업 버킷 `images-backup-gat320`에 **복사만** 해요. 원본은 지우지 않아요.
-3. DB: 대상 행을 `reports_images_backup_gat320` 백업 테이블에 `CREATE TABLE … AS SELECT`로 복사해요.
-4. 백업 행 수와 객체 수가 1절 집계와 같은지 확인한 뒤에만 이전을 시작해요.
+2. 이관 창 시작 시 2.1 SQL로 비공개 백업 버킷 `images-backup-gat320`과 백업 테이블을 만들어요.
+3. Storage: `images` 버킷에서 대상 객체 키 목록을 복사해 `images-backup-gat320`에 **복사만** 해요. 원본은 지우지 않아요.
+4. DB: 대상 행을 `reports_images_backup_gat320` 백업 테이블에 `CREATE TABLE … AS SELECT`로 복사해요.
+5. 백업 행 수와 객체 수가 1절 집계와 같은지 확인한 뒤에만 이전을 시작해요.
 
-### 2.1 백업 버킷·백업 테이블 준비 SQL (문서용, 여기서 실행하지 않음)
+### 2.1 백업 버킷·백업 테이블 준비 SQL (이관 창에서만, 여기서 실행하지 않음)
 
-백업 버킷은 **반드시 비공개**(`public = false`)예요. 백업 테이블은 RLS를 켜고 **일반 정책은 두지 않아요**. `service_role`만 읽고 써요.
+백업 버킷은 **반드시 비공개**(`public = false`)예요. `anon`·`authenticated`용 `storage.objects` 정책은 두지 않아요. 정책이 없으면 일반 사용자는 객체를 읽거나 쓸 수 없고, 복사·복구는 `service_role`만 해요. 백업 테이블은 RLS를 켜고 **일반 정책은 두지 않아요**. `service_role`만 읽고 써요.
 
 ```sql
 -- Storage: 전용 백업 버킷 (비공개)
@@ -67,6 +70,11 @@ VALUES (
 )
 ON CONFLICT (id) DO UPDATE
 SET public = EXCLUDED.public;
+
+-- 비공개 버킷 + 일반 정책 없음 = anon/authenticated 접근 불가.
+-- 실수로 열린 정책이 있으면 이관 전에 지워요.
+DROP POLICY IF EXISTS "images_backup_gat320_anon_all" ON storage.objects;
+DROP POLICY IF EXISTS "images_backup_gat320_authenticated_all" ON storage.objects;
 
 -- DB: 이전 전 스냅샷 (스키마는 운영 reports와 동일하게 맞춤)
 CREATE TABLE IF NOT EXISTS public.reports_images_backup_gat320 (
@@ -159,15 +167,15 @@ WHERE r.id = b.id;
 | 파일:줄 | 읽기 경로 | 비공개 프로필(`profile_public = false`)일 때 화면·동작 | 회귀 |
 |---------|-----------|--------------------------------------------------------|------|
 | `src/pages/DailyReport/utils/reportAuthor.js:28` | `profile_author_cards` → 실패 시 `profiles` 폴백 | 필명 유지, 아바타·`avatar_urls` 빈 값 (`attachAuthorLabels` / `fillMissingReviewAuthors`) | 폴백만 쓰이면 RLS로 타인 필명 누락 가능 |
-| `src/pages/DailyReport/utils/reportAuthor.js:33` | `profiles` 직접 SELECT (뷰 미배포·스키마 오류 시) | 타인 행 조회 불가 → 빈 맵 → UUID 앞 8자·「여행자」 폴백 | **회귀 위험** |
+| `src/pages/DailyReport/utils/reportAuthor.js:33` | `profiles` 직접 SELECT (뷰 미배포·스키마 오류 시) | 타인 행 조회 불가 → 빈 맵 → 「여행자」 폴백. id 조각은 쓰지 않음 | 필명 누락 가능 |
 | `src/pages/DailyReport/hooks/useDashboardData.js:77` | `attachAuthorLabels` → 위 뷰 | 공개 피드 카드: 필명 O, 사진 X | — |
 | `src/pages/DailyReport/components/RecentList.jsx:447` | `author_label` / `author_avatar` (위 훅) | 공개 모드 목록에 필명·(공개 시만) 썸네일 | — |
 | `src/pages/DailyReport/PublicViewer.jsx:197` | `fetchAuthorProfiles` | 공개 글 상단: 필명 O, 비공개면 사진 X | — |
 | `src/pages/DailyReport/components/LogbookComments.jsx:20` | `fetchAuthorProfiles` | 댓글: 필명 O, 비공개면 아바타 X | — |
 | `src/components/PlaceCard/hooks/useRelatedBlogs.js:26` | `attachAuthorLabels` | 장소 연관 로그북: 필명 O | — |
-| `src/hooks/usePlaceReviews.js:18,151,193` | PostgREST embed `user:profiles(...)` + `fillMissingReviewAuthors` | RLS로 embed 비면 뷰로 필명·아바타 보강 | embed만 쓰는 코드 경로 없음(항상 fill) |
+| `src/hooks/usePlaceReviews.js:18,151,193` | PostgREST embed `user:profiles!user_id(...)` + `fillMissingReviewAuthors` | RLS로 embed 비면 뷰로 필명·아바타 보강 | 힌트 없으면 로컬 이중 관계에서 PGRST201 |
 | `src/components/PlaceCard/tabs/ReviewsTab.jsx:401-415` | `review.user` (위 훅 결과) | 후기: 필명 O, 비공개면 이니셜·사진 X | — |
-| `src/components/PlaceCard/hooks/useVisitStories.js:74` | embed `user:profiles(display_name)` + `fillMissingReviewAuthors` | 방문 스토리 카드: 필명 O (fill 경유) | — |
+| `src/components/PlaceCard/hooks/useVisitStories.js:74` | `user_id` + embed `user:profiles!user_id(display_name)` + `fillMissingReviewAuthors` | 방문 스토리 카드: 필명 O (fill 경유) | `user_id` 없으면 fill이 건너뛰어 「익명 사용자」 |
 | `src/components/PlaceCard/common/PlaceVisitStoryCards.jsx:24` | `source.user.display_name` (fill 이후) | 필명 없으면 i18n 폴백 문구 | fill 실패 시 익명 폴백 |
 | `src/shared/api/supabase.js:112` | `profiles` `select *` | **본인만** (RLS `auth.uid() = id`) | — |
 | `src/shared/Auth/useAccountProfile.js:23` | `fetchUserProfile` | 로고 패널·계정: 본인 필명·사진 | — |
@@ -178,8 +186,8 @@ WHERE r.id = b.id;
 
 **회귀 위험 요약 (코드 수정 없이 모니터링)**
 
-- `reportAuthor.js`의 **`profiles` 폴백**(뷰 미적용·PostgREST 오류): 타인 필명이 UUID/여행자 폴백으로 바뀔 수 있어요.
-- `usePlaceReviews` / `useVisitStories`의 **FK embed `profiles`**: 마이그레이션 전·뷰 장애 시 embed가 비고 `fillMissingReviewAuthors`가 실패하면 후기·방문 스토리에서 익명 폴백이 늘 수 있어요 (현재 코드는 fill 호출함).
+- `reportAuthor.js`의 **`profiles` 폴백**(뷰 미적용·PostgREST 오류): 타인 필명이 「여행자」로 바뀔 수 있어요. id 조각은 화면에 나가지 않아요.
+- `usePlaceReviews` / `useVisitStories`의 **FK embed `profiles!user_id`**: 운영 FK 이름은 `fk_place_reviews_profiles`, 로컬 QA 기준선 이름은 `place_reviews_user_id_fkey`라서 열 힌트를 써요. 마이그레이션 전·뷰 장애 시 embed가 비고 `fillMissingReviewAuthors`가 실패하면 후기·방문 스토리에서 익명 폴백이 늘 수 있어요 (현재 코드는 fill 호출함).
 
 ## 7. 스테이징 TLS 실패로 시험하지 못한 범위
 
@@ -190,5 +198,5 @@ WHERE r.id = b.id;
 | 실제 비밀번호 변경·설정 메일 발송 | 운영 Auth에서 테스트 계정으로 「비밀번호 변경 메일」·소셜 전용 「설정 메일」 요청 → 수신·링크 도메인 |
 | 실제 RLS(`profiles`·`reports`) | 비공개 프로필 계정 A, 계정 B로 REST/앱에서 A 프로필 직접 조회 거절, 공개 글에는 A 필명만 노출 |
 | `logbook-private` 업로드·**signed URL** 표시 | 비공개 기록에 사진 첨부 → 저장 → 재로그인 후 미리보기·본문 URL이 signed이고 만료 후 갱신되는지 |
-| 재설정 링크 세션 + `secure_password_change` | 메일 링크 recovery 세션에서 비밀번호 저장 성공, 일반 로그인 세션에서 `updateUser({ password })`만 보내면 거절 |
+| 재설정 링크 세션 + `require_current_password` | 메일 링크 recovery 세션에서 비밀번호 저장 성공, 일반 로그인 세션에서 `updateUser({ password })`만 보내면 거절. `secure_password_change`만으로는 로그인 24시간 안 세션을 막지 못함 |
 | 이관 4단계(29건 signed URL·93개 삭제) | 본 문서 4절·비서실장 GO 후 운영에서만 |

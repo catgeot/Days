@@ -3,11 +3,10 @@ import { i18n } from '../../../i18n/config';
 import { publicProfilePhotos } from '../../../shared/Auth/profileAvatar';
 import { isEditorialLogbook } from '../../../utils/logbookEditorial';
 
-/** 공개 글: 프로필 닉네임이 없으면 사용자 UUID 앞 8자 */
+/** 공개 글: 필명을 못 얻으면 중립 표기. id 조각은 화면에 쓰지 않음 */
 export function reportAuthorLabel(userId, displayName) {
   const name = typeof displayName === 'string' ? displayName.trim() : '';
   if (name) return name;
-  if (userId && typeof userId === 'string') return userId.slice(0, 8);
   return i18n.t('logbook.common.traveler');
 }
 

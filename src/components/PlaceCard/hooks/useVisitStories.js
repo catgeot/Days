@@ -71,7 +71,7 @@ export function useVisitStories(location) {
     const reviewSelect = isGateoPlaceReviewCardsEnabled()
       ? supabase
         .from('place_reviews')
-        .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles(display_name)')
+        .select('id, user_id, content, content_blocks, persona_label, is_public, is_editorial, created_at, images, user:profiles!user_id(display_name)')
       : supabase
         .from('place_reviews')
         .select('id, content, content_blocks, persona_label, is_public, is_editorial, created_at');
