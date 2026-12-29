@@ -31,6 +31,8 @@ import EditorialLogbookBadge from './EditorialLogbookBadge';
 import LogbookReadFacts from './LogbookReadFacts';
 import LogbookReactionSlot from './LogbookReactionSlot';
 import { useLogbookLikes } from '../hooks/useLogbookLikes';
+import { usePenNameContext } from '../context/PenNameContext';
+import { reportAuthorLabel } from '../utils/reportAuthor';
 
 const GATEO_PUBLIC_SOURCE_URL = 'https://www.gateo.kr/';
 
@@ -167,6 +169,7 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
 
 const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWrite }) => {
   const { t } = useTranslation();
+  const { displayName: penDisplayName } = usePenNameContext();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { viewMode, setViewMode } = useLogbookFeedViewMode();
@@ -456,6 +459,11 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
                             <User size={12} className="text-gray-400 shrink-0" />
                           )}
                           <span className="truncate">{report.author_label}</span>
+                        </span>
+                      ) : !isPublicMode ? (
+                        <span className="flex items-center gap-1 text-gray-600 font-semibold truncate" title={t('logbook.common.author')}>
+                          <User size={12} className="text-gray-400 shrink-0" />
+                          <span className="truncate">{reportAuthorLabel(report.user_id, penDisplayName)}</span>
                         </span>
                       ) : (
                         <span className="text-[11px] font-medium text-gray-400">

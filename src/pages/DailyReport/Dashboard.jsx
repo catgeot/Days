@@ -288,22 +288,28 @@ const Dashboard = () => {
         <div className="mb-6 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex min-w-0 items-center gap-2">
-              {isPublicMode && <Sailboat className="text-blue-500" size={24} />}
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight drop-shadow-sm">
-                {isPublicMode ? t('logbook.dashboard.titlePublic') : t('logbook.dashboard.title')}
+              <Sailboat className="shrink-0 text-blue-500" size={24} aria-hidden data-testid="logbook-dashboard-sailboat-icon" />
+              <h2
+                data-testid="logbook-dashboard-heading"
+                className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight drop-shadow-sm"
+              >
+                {isPublicMode ? t('logbook.dashboard.titlePublic') : t('logbook.dashboard.titleMine')}
               </h2>
             </div>
             {!user ? headerActions : null}
           </div>
 
-          <p className="text-gray-500 text-sm font-medium flex flex-wrap gap-2 items-center">
+          <p
+            data-testid="logbook-dashboard-subtitle"
+            className="text-gray-500 text-sm font-medium flex flex-wrap gap-2 items-center"
+          >
             {isPublicMode
               ? publicSubtitle
               : mineLoginNotice
                 ? null
                 : loading
                   ? t('logbook.dashboard.syncing')
-                  : t('logbook.dashboard.countPrivate', { count: reports.length })}
+                  : t('logbook.dashboard.countPrivateSummary', { count: reports.length })}
           </p>
 
           {showMyRecords ? (
@@ -319,30 +325,45 @@ const Dashboard = () => {
           ) : null}
 
           {!myRecordsEnabled && user ? (
-          <div className="flex flex-nowrap items-center justify-between gap-1.5 w-full min-w-0">
-              <div className="flex bg-gray-100 p-1 rounded-lg">
+          <div
+            data-testid="logbook-dashboard-tab-toolbar"
+            className="flex w-full min-w-0 flex-col gap-2 min-[480px]:flex-row min-[480px]:flex-nowrap min-[480px]:items-center min-[480px]:justify-between"
+          >
+              <div
+                data-testid="logbook-dashboard-tabs"
+                className="flex w-full min-w-0 shrink-0 flex-nowrap bg-gray-100 p-1 rounded-lg self-start"
+              >
                 <button
+                  type="button"
                   onClick={() => handleTabChange('public')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                     isPublicMode ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  <span className="flex items-center gap-1">
-                    {t('logbook.dashboard.tabFeed')}
-                  </span>
+                  {t('logbook.dashboard.tabFeed')}
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleTabChange('mine')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                     !isPublicMode ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
                   {t('logbook.dashboard.tabMine')}
                 </button>
               </div>
-            {headerActions}
+            <div
+              data-testid="logbook-dashboard-header-actions"
+              className="flex w-full min-w-0 justify-end min-[480px]:w-auto min-[480px]:ml-auto"
+            >
+              {headerActions}
+            </div>
           </div>
-          ) : user ? headerActions : null}
+          ) : user ? (
+            <div data-testid="logbook-dashboard-header-actions" className="flex w-full min-w-0 justify-end">
+              {headerActions}
+            </div>
+          ) : null}
         </div>
 
         {(showCuration || (showCalendar && showMineCalendar)) && (

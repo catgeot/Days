@@ -166,13 +166,54 @@ export async function installLogbookReportRoutes(page, sessionUserId) {
     route.fulfill({ status: 200, contentType: 'application/json', body: '4' }),
   );
 
-  await page.route('**/rest/v1/profiles**', (route) =>
-    route.fulfill({
+  await page.route('**/rest/v1/profiles**', (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    }
+    const url = new URL(route.request().url());
+    const idParam = url.searchParams.get('id')?.replace(/^eq\./, '') || '';
+    const profile = sessionUserId && (!idParam || idParam === OWNER_ID)
+      ? { id: OWNER_ID, display_name: 'E2E 작성자', profile_public: true }
+      : null;
+    const accept = route.request().headers().accept || '';
+    const wantsObject = accept.includes('application/vnd.pgrst.object+json');
+    if (!profile) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '[]',
+      });
+    }
+    if (wantsObject) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/vnd.pgrst.object+json',
+        body: JSON.stringify(profile),
+      });
+    }
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([{ id: OWNER_ID, display_name: 'E2E 작성자' }]),
-    }),
-  );
+      body: JSON.stringify([profile]),
+    });
+  });
+
+  await page.route('**/rest/v1/profile_author_cards**', (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    const url = new URL(route.request().url());
+    const idParam = url.searchParams.get('id')?.replace(/^in\.\(/, '').replace(/\)$/, '') || '';
+    const ids = idParam.split(',').map((s) => s.replace(/^"|"$/g, '').trim()).filter(Boolean);
+    const rows = ids.includes(OWNER_ID) && sessionUserId
+      ? [{ id: OWNER_ID, display_name: 'E2E 작성자', profile_public: true }]
+      : [];
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(rows),
+    });
+  });
 
   await page.route('**/rest/v1/profile_author_cards**', (route) =>
     route.fulfill({
