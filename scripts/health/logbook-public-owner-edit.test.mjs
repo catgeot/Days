@@ -61,6 +61,7 @@ test('Detail reuses LogbookOwnerEditButton compact variant', () => {
   assert.match(detail, /data-logbook-detail-toolbar/);
   assert.match(detail, /data-logbook-detail-share/);
   assert.match(detail, /shrink-0 whitespace-nowrap/);
+  assert.match(detail, /removeOwnedLogbookStorage/);
 });
 
 test('LogbookOwnerEditButton public vs compact variants', () => {

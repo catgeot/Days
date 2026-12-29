@@ -17,6 +17,7 @@ import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnipp
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
 import { hydrateLogbookReportMedia, publishPrivateLogbookMedia } from './utils/logbookPrivateImages.js';
+import { removeOwnedLogbookStorage } from './utils/logbookReportStorageCleanup.js';
 import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { fetchSamePlaceCount, logbookPlaceKey, logbookReadingMinutes } from '../../utils/logbookReadingMeta';
 import LogbookReadFacts from './components/LogbookReadFacts';
@@ -180,6 +181,9 @@ const Detail = () => {
       const user = await readSessionUser();
       if (!user) return;
 
+      const imagesForCleanup = report?.storedImages ?? report?.images;
+      const contentForCleanup = report?.storedContent ?? report?.content;
+
       const { error } = await supabase.from('reports').delete().eq('id', id).eq('user_id', user.id);
 
       if(error) {
@@ -187,6 +191,13 @@ const Detail = () => {
          alert(t('logbook.detail.deleteFail'));
          return;
       }
+
+      void removeOwnedLogbookStorage(supabase, {
+        images: imagesForCleanup,
+        content: contentForCleanup,
+        userId: user.id,
+      });
+
       navigate('/blog?tab=mine', { replace: true });
     }
   };
@@ -414,7 +425,7 @@ const Detail = () => {
             />
           </div>
 
-          <LogbookArticleHead report={report} />
+          <LogbookArticleHead report={report} includeContentLeadDek={false} />
 
           {!hasPlaceholders && visibleGalleryUrls.length > 0 && (
             <div className={`mb-10 grid gap-3 rounded-2xl overflow-hidden
