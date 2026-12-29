@@ -100,6 +100,9 @@ export const HOME_SITEMAP_MENU_GROUPS = [
   },
 ];
 
+/** Accordion open on menu expand unless a caller sets another initial group. */
+export const HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP = 'festival';
+
 /**
  * @param {{ loggedIn: boolean, socialLinksEnabled: boolean }} options
  * @returns {HomeSitemapMenuGroup[]}

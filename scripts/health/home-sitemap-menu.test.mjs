@@ -11,6 +11,7 @@ import {
 } from '../../src/shared/gateoFeatureFlags.js';
 import {
   HOME_SITEMAP_MENU_GROUPS,
+  HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP,
   filterHomeSitemapMenuGroups,
 } from '../../src/pages/Home/lib/homeSitemapMenu.js';
 import { homeSitemapMenuDestinationKey } from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
@@ -137,6 +138,12 @@ test('explore search sitemap arrival focuses the visible input once', () => {
   assert.doesNotMatch(modal, /if \(!isOpen\) return null/);
   assert.match(modal, /hist\.pushState/);
   assert.match(modal, /\[exploreOpen\]/);
+});
+
+test('sitemap menu defaults to festival group expanded on open', () => {
+  assert.equal(HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP, 'festival');
+  const sitemap = read('src/pages/Home/components/HomeSitemapQuickLinks.jsx');
+  assert.match(sitemap, /HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP/);
 });
 
 test('sitemap group toggles use lucide chevron pair', () => {

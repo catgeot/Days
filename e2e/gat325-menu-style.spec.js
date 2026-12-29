@@ -7,13 +7,16 @@ import { test, expect } from './fixtures.js';
 import { OWNER_ID, seedAuthSession, installLogbookReportRoutes } from './fixtures/logbook-owner-edit-mocks.js';
 
 const ARTIFACT_DIR = '/opt/cursor/artifacts/menu-style-r5';
+const ARTIFACT_MENU_DEFAULT = '/opt/cursor/artifacts/menu-default-open';
 
 async function waitGlobe(page) {
   await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
 }
 
 function shortcutColumn(page) {
-  return page.getByTestId('home-mobile-shortcut-column');
+  const width = page.viewportSize()?.width ?? 390;
+  const testId = width <= 600 ? 'home-mobile-shortcut-column' : 'home-desktop-shortcut-column';
+  return page.locator(`[data-testid="${testId}"]:visible`);
 }
 
 async function gotoHome(page, lang = 'ko', { loggedIn = false } = {}) {
@@ -62,6 +65,24 @@ async function menuPanelMetrics(page) {
   });
 }
 
+async function menuFooterClearance(page) {
+  return page.evaluate(() => {
+    const menu = document.querySelector('[data-testid="home-sitemap-menu"]');
+    const menuBottom = menu?.getBoundingClientRect().bottom ?? 0;
+    let aboutTop = null;
+    for (const el of document.querySelectorAll('[data-testid="home-about-row"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) {
+        aboutTop = aboutTop === null ? r.top : Math.min(aboutTop, r.top);
+      }
+    }
+    return {
+      menuBottom: Math.round(menuBottom * 10) / 10,
+      aboutTop: aboutTop === null ? null : Math.round(aboutTop * 10) / 10,
+    };
+  });
+}
+
 async function clipViewport(page, fileName) {
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
   const { width = 390, height = 844 } = page.viewportSize() ?? {};
@@ -87,7 +108,6 @@ test.describe('GAT-325 — 지금 볼 거리 띠 yield', () => {
     await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
     await expect(page.locator('[data-testid="home-social-entry-link"]:visible')).toHaveCount(0);
 
-    await column.getByTestId('home-sitemap-group-toggle-festival').click();
     await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
     await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
 
@@ -126,6 +146,85 @@ test.describe('GAT-325 — 지금 볼 거리 띠 yield', () => {
   });
 });
 
+test.describe('GAT-325 — 기본 축제 그룹 펼침', () => {
+  test('열 때 축제, 탐색 누르면 축제 접힘, 닫았다 다시 열면 축제', async ({ page }) => {
+    await gotoHome(page);
+    let column = await expandSitemapMenu(page);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toHaveCount(0);
+
+    await column.getByTestId('home-sitemap-group-toggle-find').click();
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toHaveCount(0);
+
+    await collapseSitemapMenu(page);
+    column = await expandSitemapMenu(page);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+  });
+
+  test('360 — 패널 하단이 About 줄 위', async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.includes('360'), '360 viewport only');
+    await gotoHome(page);
+    await expandSitemapMenu(page);
+    const clearance = await menuFooterClearance(page);
+    expect(clearance.aboutTop).not.toBeNull();
+    expect(clearance.menuBottom).toBeLessThanOrEqual(clearance.aboutTop);
+    fs.mkdirSync(ARTIFACT_MENU_DEFAULT, { recursive: true });
+    fs.writeFileSync(
+      path.join(ARTIFACT_MENU_DEFAULT, 'panel-clearance-360-ko.json'),
+      JSON.stringify(clearance, null, 2),
+    );
+  });
+});
+
+test.describe('GAT-325 — menu-default-open 캡처', () => {
+  test('390·360 WebKit ko·en + 1280 Chromium', async ({ page }, testInfo) => {
+    const project = testInfo.project.name;
+    const is1280 = project.includes('1280');
+    if (is1280) {
+      test.skip(!project.includes('chromium'), '1280 capture is Chromium');
+      await gotoHome(page, 'ko');
+      const column = await expandSitemapMenu(page);
+      await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+      fs.mkdirSync(ARTIFACT_MENU_DEFAULT, { recursive: true });
+      await clipViewportTo(ARTIFACT_MENU_DEFAULT, page, '1280-ko-01-festival-expanded.png');
+      return;
+    }
+
+    test.skip(!project.includes('webkit'), 'WebKit captures only');
+    const tag = viewportTag(page);
+    for (const lang of ['ko', 'en']) {
+      await gotoHome(page, lang);
+      const lt = localeTag(page);
+      const column = await expandSitemapMenu(page);
+      await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+      fs.mkdirSync(ARTIFACT_MENU_DEFAULT, { recursive: true });
+      await clipViewportTo(
+        ARTIFACT_MENU_DEFAULT,
+        page,
+        `${tag}-${lt}-01-festival-expanded.png`,
+      );
+      await column.getByTestId('home-sitemap-group-toggle-find').click();
+      await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+      await clipViewportTo(
+        ARTIFACT_MENU_DEFAULT,
+        page,
+        `${tag}-${lt}-02-find-expanded.png`,
+      );
+      await collapseSitemapMenu(page);
+    }
+  });
+});
+
+async function clipViewportTo(dir, page, fileName) {
+  fs.mkdirSync(dir, { recursive: true });
+  const { width = 390, height = 844 } = page.viewportSize() ?? {};
+  await page.screenshot({
+    path: path.join(dir, fileName),
+    clip: { x: 0, y: 0, width, height },
+  });
+}
+
 test.describe('GAT-325 — r5 WebKit 캡처', () => {
   test('릴스 그룹·로그인 record·띠 복귀 12장', async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.includes('webkit'), 'WebKit captures only');
@@ -139,7 +238,6 @@ test.describe('GAT-325 — r5 WebKit 캡처', () => {
       await expect(column.getByTestId('home-sitemap-group-toggle-reels')).toBeVisible();
       await expect(page.getByTestId('home-watch-card')).toHaveCount(0);
 
-      await column.getByTestId('home-sitemap-group-toggle-festival').click();
       await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
       if (tag === '360') {
         const metrics = await menuPanelMetrics(page);

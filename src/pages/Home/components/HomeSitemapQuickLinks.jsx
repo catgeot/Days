@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   Clapperboard,
@@ -25,6 +25,7 @@ import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import { isGateoSocialLinksEnabled } from '../../../shared/gateoFeatureFlags.js';
 import {
   filterHomeSitemapMenuGroups,
+  HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP,
 } from '../lib/homeSitemapMenu.js';
 import {
   beginSitemapMenuLoginHandoff,
@@ -121,12 +122,25 @@ function blocksSitemapPointerLeaveClose() {
   return false;
 }
 
+function visibleAboutRowTop() {
+  if (typeof document === 'undefined') return null;
+  let top = null;
+  for (const el of document.querySelectorAll('[data-testid="home-about-row"]')) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 1 && rect.height > 1) {
+      top = top === null ? rect.top : Math.min(top, rect.top);
+    }
+  }
+  return top;
+}
+
 export default function HomeSitemapQuickLinks({
   user,
   onCollapse,
   onOpenMooniChat,
   onOpenLogoPanel,
   onLogout,
+  initialExpandedGroupKey,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -140,7 +154,55 @@ export default function HomeSitemapQuickLinks({
     }),
     [loggedIn],
   );
-  const [expandedGroupKey, setExpandedGroupKey] = useState(null);
+  const [expandedGroupKey, setExpandedGroupKey] = useState(
+    () => initialExpandedGroupKey ?? HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP,
+  );
+
+  useLayoutEffect(() => {
+    const menuEl = menuRef.current;
+    if (!menuEl) return undefined;
+    const scrollEl = menuEl.querySelector('[data-testid="home-sitemap-menu-scroll"]');
+    if (!(scrollEl instanceof HTMLElement)) return undefined;
+
+    const gapAboveFooterPx = 8;
+
+    const applyScrollMaxHeight = () => {
+      const aboutTop = visibleAboutRowTop();
+      if (aboutTop === null) {
+        scrollEl.style.maxHeight = '';
+        return;
+      }
+      const menuTop = menuEl.getBoundingClientRect().top;
+      const closeRow = menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
+      const closeRowHeight = closeRow?.getBoundingClientRect().height ?? 0;
+      const menuStyles = getComputedStyle(menuEl);
+      const padY =
+        (parseFloat(menuStyles.paddingTop) || 0) + (parseFloat(menuStyles.paddingBottom) || 0);
+      const flexGap = parseFloat(menuStyles.gap) || 0;
+      const budget =
+        aboutTop - gapAboveFooterPx - menuTop - closeRowHeight - flexGap - padY;
+      if (!Number.isFinite(budget) || budget < 96) {
+        scrollEl.style.maxHeight = '';
+        return;
+      }
+      const cssDefault = getComputedStyle(scrollEl).maxHeight;
+      const cssPx = cssDefault.endsWith('px') ? parseFloat(cssDefault) : Number.POSITIVE_INFINITY;
+      scrollEl.style.maxHeight = `${Math.floor(Math.min(budget, cssPx))}px`;
+    };
+
+    applyScrollMaxHeight();
+    const observer = new ResizeObserver(applyScrollMaxHeight);
+    observer.observe(document.body);
+    for (const el of document.querySelectorAll('[data-testid="home-about-row"]')) {
+      observer.observe(el);
+    }
+    window.addEventListener('resize', applyScrollMaxHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', applyScrollMaxHeight);
+      scrollEl.style.maxHeight = '';
+    };
+  }, [expandedGroupKey, groups]);
 
   const clearPointerLeaveTimer = useCallback(() => {
     if (pointerLeaveTimerRef.current) {

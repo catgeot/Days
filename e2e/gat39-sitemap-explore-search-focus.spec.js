@@ -110,7 +110,8 @@ test.describe('GAT-39 sitemap menu — 묶음 Chevron', () => {
     await waitGlobe(page);
     const column = await expandSitemapMenu(page);
     const tag = testInfo.project.name.includes('1280') ? '1280' : '390';
-    await clipViewport(page, `accordion-collapsed-${tag}.png`);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+    await clipViewport(page, `accordion-festival-default-${tag}.png`);
     await column.getByTestId('home-sitemap-group-toggle-find').click();
     await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
     await clipViewport(page, `accordion-find-expanded-${tag}.png`);
