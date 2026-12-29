@@ -5,7 +5,7 @@ import { Camera, Check, Loader2, Lock, UserRoundPen, X } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
 import { supabase } from '../api/supabase';
 import { MOBILE_INPUT_TEXT_CLASS, useDeferredViewportSyncOnBlur } from '../hooks/useMobileInputViewport';
-import { resetIosZoomAfterInput } from '../lib/mobileViewport';
+import { maskEmailAddress, passwordResetWaitSeconds, PASSWORD_RESET_COOLDOWN_MS } from './passwordChange.js';
 import { usePenName } from '../../pages/DailyReport/hooks/usePenName';
 import { useAccountProfile } from './useAccountProfile';
 import { PROFILE_PHOTO_LIMIT } from './profileAvatar';
@@ -36,11 +36,10 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoHint, setPhotoHint] = useState('');
   const [penHint, setPenHint] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [passwordError, setPasswordError] = useState('');
-  const [passwordOk, setPasswordOk] = useState(false);
+  const [passwordOk, setPasswordOk] = useState('');
+  const passwordSentAtRef = useRef(0);
   const [identities, setIdentities] = useState([]);
   const [identitiesReady, setIdentitiesReady] = useState(false);
   const [linkBusy, setLinkBusy] = useState('');
@@ -199,24 +198,30 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
     });
   };
 
-  const onPassword = async (event) => {
-    event.preventDefault();
+  const onPasswordMail = async () => {
+    const email = String(user?.email || '').trim();
+    if (!email) return;
     setPasswordError('');
-    setPasswordOk(false);
-    if (password !== confirm) {
-      setPasswordError(t('authPage.updatePassword.mismatch'));
+    setPasswordOk('');
+    const elapsed = Date.now() - passwordSentAtRef.current;
+    if (passwordSentAtRef.current && elapsed < PASSWORD_RESET_COOLDOWN_MS) {
+      const wait = Math.ceil((PASSWORD_RESET_COOLDOWN_MS - elapsed) / 1000);
+      setPasswordError(t('authPage.account.passwordWait', { seconds: wait }));
       return;
     }
     setPasswordBusy(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/update-password`,
+      });
       if (error) throw error;
-      resetIosZoomAfterInput();
-      setPassword('');
-      setConfirm('');
-      setPasswordOk(true);
+      passwordSentAtRef.current = Date.now();
+      setPasswordOk(t('authPage.account.passwordMailSent', { email: maskEmailAddress(email) }));
     } catch (error) {
-      setPasswordError(error.message || t('authPage.updatePassword.fail'));
+      const wait = passwordResetWaitSeconds(error);
+      setPasswordError(wait
+        ? t('authPage.account.passwordWait', { seconds: wait })
+        : t('authPage.account.passwordMailFail'));
     } finally {
       setPasswordBusy(false);
     }
@@ -238,6 +243,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
   };
 
   const linked = new Set(identities.map((row) => row.provider));
+  const socialOnly = identitiesReady && identities.length > 0 && !linked.has('email');
   const previewName = pen.displayName.trim() || account.label;
   const cover = photos[0] || '';
   const atLimit = photos.length >= PROFILE_PHOTO_LIMIT;
@@ -441,43 +447,26 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                   {penHint ? <p className="text-[10px] font-bold text-emerald-600">{penHint}</p> : null}
                 </section>
 
+                {user.email ? (
                 <section className="space-y-3 border-t border-gray-100 pt-5">
                   <h2 className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">
                     <Lock size={12} className="text-purple-500" />
-                    {t('authPage.account.password')}
+                    {socialOnly ? t('authPage.account.passwordSet') : t('authPage.account.password')}
                   </h2>
-                  <form onSubmit={onPassword} className="space-y-3">
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="new-password"
-                      placeholder={t('authPage.updatePassword.placeholder')}
-                      className={`w-full rounded-lg border border-gray-200 bg-white/80 px-3 py-2.5 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 outline-none placeholder:text-gray-400 focus:border-purple-400 focus:ring-1 focus:ring-purple-400`}
-                    />
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={confirm}
-                      onChange={(e) => setConfirm(e.target.value)}
-                      autoComplete="new-password"
-                      placeholder={t('authPage.updatePassword.confirmPlaceholder')}
-                      className={`w-full rounded-lg border border-gray-200 bg-white/80 px-3 py-2.5 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 outline-none placeholder:text-gray-400 focus:border-purple-400 focus:ring-1 focus:ring-purple-400`}
-                    />
+                  <div className="space-y-3">
                     {passwordError ? <p className="break-keep text-xs font-medium text-red-600">{passwordError}</p> : null}
-                    {passwordOk ? <p className="break-keep text-xs font-medium text-emerald-600">{t('authPage.updatePassword.successStay')}</p> : null}
+                    {passwordOk ? <p className="break-keep text-xs font-medium text-emerald-600">{passwordOk}</p> : null}
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => void onPasswordMail()}
                       disabled={passwordBusy}
                       className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                     >
-                      {passwordBusy ? <Loader2 size={16} className="animate-spin" /> : <>{t('authPage.updatePassword.submit')} <Check size={14} /></>}
+                      {passwordBusy ? <Loader2 size={16} className="animate-spin" /> : <>{socialOnly ? t('authPage.account.passwordSetMail') : t('authPage.account.passwordChangeMail')} <Check size={14} /></>}
                     </button>
-                  </form>
+                  </div>
                 </section>
+                ) : null}
 
                 <section className="space-y-3 border-t border-gray-100 pt-5">
                   <h2 className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{t('authPage.account.accounts')}</h2>

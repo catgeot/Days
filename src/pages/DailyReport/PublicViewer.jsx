@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import { publicProfilePhotos } from '../../shared/Auth/profileAvatar';
 import ProfilePhotoLightbox from '../../shared/Auth/ProfilePhotoLightbox';
 import { fetchAuthorProfiles, reportAuthorLabel } from './utils/reportAuthor';
+import { hydrateLogbookReportMedia } from './utils/logbookPrivateImages.js';
 import LogbookBody from './components/LogbookBody';
 import EditorialArticleHeader from './components/EditorialArticleHeader';
 import EditorialWritingNote from './components/EditorialWritingNote';
@@ -176,7 +177,7 @@ const PublicViewer = () => {
         return;
       }
 
-      setReport(data);
+      setReport(await hydrateLogbookReportMedia(data));
       setSeenCount(null);
       setPlaceCount(null);
       setCommentCount(readLogbookCommentCount(data));
@@ -196,7 +197,7 @@ const PublicViewer = () => {
         const profiles = await fetchAuthorProfiles([data.user_id]);
         const prof = profiles.get(data.user_id);
         displayName = prof?.display_name || '';
-        photos = publicProfilePhotos(prof);
+        photos = prof?.profile_public === false ? [] : publicProfilePhotos(prof);
       }
       setAuthorLabel(reportAuthorLabel(data.user_id, displayName));
       setAuthorPhotos(photos);

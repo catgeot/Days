@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bold,
   Italic,
@@ -24,6 +24,8 @@ import {
   toggleLineHeading,
 } from '../utils/logbookEditorMarkdown.js';
 import { uploadLogbookStorageImage } from '../utils/uploadLogbookStorageImage.js';
+import { signLogbookContent } from '../utils/logbookPrivateImages.js';
+import { readSessionUser } from '../../../shared/Auth/sessionUser.js';
 
 function ToolbarButton({ onClick, disabled, active, title, children }) {
   return (
@@ -50,6 +52,8 @@ export default function LogbookStoryEditor({
   disabled = false,
   onBlur,
   galleryImages = [],
+  previewImages,
+  uploadIsPublic = false,
   aiToolbar,
 }) {
   const { t } = useTranslation();
@@ -58,6 +62,8 @@ export default function LogbookStoryEditor({
   const [mode, setMode] = useState('edit');
   const [bodyUploading, setBodyUploading] = useState(false);
   const [showMomentMenu, setShowMomentMenu] = useState(false);
+  const [previewContent, setPreviewContent] = useState(content);
+  const displayGallery = previewImages || galleryImages;
 
   const applyEdit = useCallback(
     (nextValue, selectionStart, selectionEnd) => {
@@ -71,6 +77,17 @@ export default function LogbookStoryEditor({
     },
     [onChange],
   );
+
+  useEffect(() => {
+    if (mode !== 'preview') return undefined;
+    let cancelled = false;
+    void signLogbookContent(content).then((signed) => {
+      if (!cancelled) setPreviewContent(signed);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [content, mode]);
 
   const withSelection = useCallback((fn) => {
     const el = textareaRef.current;
@@ -112,7 +129,11 @@ export default function LogbookStoryEditor({
 
     setBodyUploading(true);
     try {
-      const url = await uploadLogbookStorageImage(file);
+      const user = await readSessionUser();
+      const url = await uploadLogbookStorageImage(file, {
+        isPublic: uploadIsPublic,
+        userId: user?.id,
+      });
       const alt = t('logbook.write.editor.bodyImageAlt');
       const snippet = `![${alt}](${url})`;
       const el = textareaRef.current;
@@ -214,8 +235,8 @@ export default function LogbookStoryEditor({
         <div className="flex-1 min-h-[400px] rounded-2xl border border-dashed border-gray-200 bg-white/80 p-4 sm:p-6 overflow-y-auto">
           {content.trim() ? (
             <LogbookBody
-              content={content}
-              images={galleryImages}
+              content={previewContent}
+              images={displayGallery}
               imageFrameClass="my-8 rounded-2xl overflow-hidden border border-gray-200 shadow-sm"
               imageClass="w-full h-auto object-cover"
               showImageOverlay={false}

@@ -25,14 +25,45 @@ export async function fetchAuthorProfiles(ids) {
   ];
   let rows = [];
   for (const select of selects) {
+    const viewResult = await supabase.from('profile_author_cards').select(select).in('id', ids);
+    if (!viewResult.error) {
+      rows = viewResult.data || [];
+      break;
+    }
     const result = await supabase.from('profiles').select(select).in('id', ids);
     if (!result.error) {
       rows = result.data || [];
       break;
     }
-    if (!schemaColumnMissing(result.error)) break;
+    if (!schemaColumnMissing(result.error) && !schemaColumnMissing(viewResult.error)) break;
   }
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+export async function fillMissingReviewAuthors(rows) {
+  if (!rows?.length) return rows;
+  const missingIds = [...new Set(
+    rows
+      .filter((row) => row?.user_id && !row?.user?.display_name)
+      .map((row) => row.user_id),
+  )];
+  if (!missingIds.length) return rows;
+  const byId = await fetchAuthorProfiles(missingIds);
+  return rows.map((row) => {
+    if (!row?.user_id || row?.user?.display_name) return row;
+    const profile = byId.get(row.user_id);
+    if (!profile) return row;
+    const photos = profile.profile_public === false ? [] : publicProfilePhotos(profile);
+    return {
+      ...row,
+      user: {
+        ...(row.user || {}),
+        id: row.user_id,
+        display_name: profile.display_name,
+        avatar_url: photos[0] || '',
+      },
+    };
+  });
 }
 
 export async function attachAuthorLabels(rows) {
@@ -43,7 +74,9 @@ export async function attachAuthorLabels(rows) {
 
   return rows.map((r) => {
     const profile = byId.get(r.user_id);
-    const photos = isEditorialLogbook(r) ? [] : publicProfilePhotos(profile);
+    const photos = isEditorialLogbook(r) || profile?.profile_public === false
+      ? []
+      : publicProfilePhotos(profile);
     return {
       ...r,
       author_label: isEditorialLogbook(r)

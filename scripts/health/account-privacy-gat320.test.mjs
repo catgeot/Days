@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  maskEmailAddress,
+  passwordResetWaitSeconds,
+  validateNewPassword,
+} from '../../src/shared/Auth/passwordChange.js';
+import {
+  isPrivateLogbookRef,
+  makePrivateLogbookRef,
+  privateLogbookObjectPath,
+} from '../../src/pages/DailyReport/utils/logbookPrivateImages.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+test('maskEmailAddress hides most of the local part', () => {
+  assert.equal(maskEmailAddress('hello@example.com'), 'he○○@e…');
+  assert.equal(maskEmailAddress(''), '○○@…');
+});
+
+test('validateNewPassword rejects blanks, short values, and mismatch', () => {
+  assert.equal(validateNewPassword('        ', '        ').code, 'blank');
+  assert.equal(validateNewPassword('short', 'short').code, 'short');
+  assert.equal(validateNewPassword('longenough', 'different1').code, 'mismatch');
+  assert.equal(validateNewPassword('longenough', 'longenough').ok, true);
+});
+
+test('passwordResetWaitSeconds reads supabase wait text', () => {
+  assert.equal(passwordResetWaitSeconds({ message: 'For security purposes, you can only request this after 12 seconds.' }), 12);
+  assert.equal(passwordResetWaitSeconds({ message: 'email rate limit exceeded' }), 60);
+});
+
+test('private logbook refs round-trip', () => {
+  const ref = makePrivateLogbookRef('user-1/photo.jpg');
+  assert.equal(isPrivateLogbookRef(ref), true);
+  assert.equal(privateLogbookObjectPath(ref), 'user-1/photo.jpg');
+  assert.equal(isPrivateLogbookRef('https://example.com/a.jpg'), false);
+});
+
+test('privacy migration and auth config stay in the repo', () => {
+  const migration = readFileSync(fileURLToPath(new URL('../../supabase/migrations/20261229120000_account_privacy_gat320.sql', import.meta.url)), 'utf8');
+  const config = readFileSync(fileURLToPath(new URL('../../supabase/config.toml', import.meta.url)), 'utf8');
+  assert.match(migration, /profile_author_cards/);
+  assert.match(migration, /여행자/);
+  assert.match(migration, /logbook-private/);
+  assert.match(migration, /profiles_select_own_public_or_ops/);
+  assert.match(config, /secure_password_change = true/);
+  assert.match(config, /minimum_password_length = 8/);
+  assert.match(config, /\[auth\.email\.notification\.password_changed\]/);
+});

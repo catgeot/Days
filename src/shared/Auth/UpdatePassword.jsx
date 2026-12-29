@@ -6,6 +6,11 @@ import { Lock, Loader2, Check, X } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
+import {
+  PASSWORD_MIN_LENGTH,
+  koreanPasswordUpdateError,
+  validateNewPassword,
+} from './passwordChange.js';
 
 const UpdatePassword = () => {
   const { t } = useTranslation();
@@ -48,14 +53,17 @@ const UpdatePassword = () => {
   const handleUpdate = async (e) => {
     e.preventDefault();
     setError('');
-    if (password !== confirm) {
-      setError(t('authPage.updatePassword.mismatch'));
+    const checked = validateNewPassword(password, confirm);
+    if (!checked.ok) {
+      if (checked.code === 'blank') setError(t('authPage.updatePassword.blank'));
+      else if (checked.code === 'short') setError(t('authPage.updatePassword.tooShort'));
+      else setError(t('authPage.updatePassword.mismatch'));
       return;
     }
     setLoading(true);
 
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
+      const { error: updateError } = await supabase.auth.updateUser({ password: checked.password });
       if (updateError) throw updateError;
 
       resetIosZoomAfterInput();
@@ -70,7 +78,7 @@ const UpdatePassword = () => {
       setOk(true);
       window.setTimeout(() => navigate('/'), 1200);
     } catch (err) {
-      setError(err.message || t('authPage.updatePassword.fail'));
+      setError(koreanPasswordUpdateError(err, t));
     } finally {
       setLoading(false);
     }
@@ -96,7 +104,7 @@ const UpdatePassword = () => {
           <p className="text-xs text-gray-500 mt-1">{t('authPage.updatePassword.signedInSubtitle')}</p>
         </div>
 
-        <form onSubmit={handleUpdate} className="space-y-4">
+        <form onSubmit={handleUpdate} className="space-y-4" noValidate>
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.updatePassword.newPassword')}</label>
             <div className="relative group">
@@ -106,7 +114,7 @@ const UpdatePassword = () => {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={PASSWORD_MIN_LENGTH}
                 className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
                 placeholder={t('authPage.updatePassword.placeholder')}
                 value={password}
@@ -125,7 +133,7 @@ const UpdatePassword = () => {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={PASSWORD_MIN_LENGTH}
                 className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
                 placeholder={t('authPage.updatePassword.confirmPlaceholder')}
                 value={confirm}

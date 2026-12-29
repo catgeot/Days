@@ -14,6 +14,7 @@ import {
   writePlaceReviewCountHintCache,
 } from './placeReviewCountHintCache.js';
 import { fetchPlaceReviewCountHint } from './placeReviewCountProbe.js';
+import { fillMissingReviewAuthors } from '../../../pages/DailyReport/utils/reportAuthor.js';
 
 export function reviewPlaceSlug(location) {
   const idStr = location?.id != null ? String(location.id) : '';
@@ -100,7 +101,9 @@ export function useVisitStories(location) {
         }
         setReviews([]);
       } else {
-        setReviews((data || []).filter(placeReviewVisibleInVisitStories));
+        void fillMissingReviewAuthors((data || []).filter(placeReviewVisibleInVisitStories)).then((filled) => {
+          if (!cancelled) setReviews(filled);
+        });
       }
     });
 

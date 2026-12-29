@@ -16,6 +16,7 @@ import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
+import { hydrateLogbookReportMedia, publishPrivateLogbookMedia } from './utils/logbookPrivateImages.js';
 import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { fetchSamePlaceCount, logbookPlaceKey, logbookReadingMinutes } from '../../utils/logbookReadingMeta';
 import LogbookReadFacts from './components/LogbookReadFacts';
@@ -121,7 +122,12 @@ const Detail = () => {
         console.warn("[Safe Path] 존재하지 않거나 권한이 없는 기록입니다.");
         navigate('/blog?tab=mine', { replace: true });
       } else {
-        setReport(data);
+        const hydrated = await hydrateLogbookReportMedia(data);
+        setReport({
+          ...hydrated,
+          storedImages: data.images,
+          storedContent: data.content,
+        });
         setIsPublic(data.is_public || false);
       }
     };
@@ -206,8 +212,23 @@ const Detail = () => {
 
     // 1. [Pessimistic First] 비공개 상태면 DB부터 공개로 업데이트
     if (!isPublic) {
-      const { error } = await supabase.from('reports').update({ is_public: true }).eq('id', id).eq('user_id', user.id);
+      const published = await publishPrivateLogbookMedia({
+        ...report,
+        images: report.storedImages || report.images,
+        content: report.storedContent || report.content,
+      });
+      const { error } = await supabase.from('reports').update({
+        is_public: true,
+        images: published.images,
+        content: published.content,
+      }).eq('id', id).eq('user_id', user.id);
       if (error) return alert(t('logbook.detail.shareFail'));
+      const hydrated = await hydrateLogbookReportMedia({ ...report, ...published, is_public: true });
+      setReport({
+        ...hydrated,
+        storedImages: published.images,
+        storedContent: published.content,
+      });
       setIsPublic(true);
     }
 

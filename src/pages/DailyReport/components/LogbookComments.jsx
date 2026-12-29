@@ -20,7 +20,7 @@ async function withAuthorLabels(rows) {
   const byId = await fetchAuthorProfiles(ids);
   return rows.map((row) => {
     const profile = byId.get(row.user_id);
-    const photos = publicProfilePhotos(profile);
+    const photos = profile?.profile_public === false ? [] : publicProfilePhotos(profile);
     return {
       ...row,
       author_label: reportAuthorLabel(row.user_id, profile?.display_name),
