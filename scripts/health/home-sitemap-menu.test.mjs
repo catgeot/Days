@@ -119,13 +119,22 @@ test('ko and en sitemap menu copy covers every item key', () => {
   }
 });
 
-test('explore search sitemap arrival schedules deferred input focus', () => {
+test('explore search sitemap arrival focuses the visible input once', () => {
   const scroll = read('src/shared/navigation/gateoSitemapMenuScroll.js');
   const modal = read('src/pages/Home/components/SearchDiscoveryModal.jsx');
-  assert.match(scroll, /scheduleGateoSitemapExploreSearchFocus/);
-  assert.match(scroll, /data-gateo-sitemap-arrival-focus/);
-  assert.match(modal, /scheduleGateoSitemapExploreSearchFocus/);
+  assert.match(scroll, /focusGateoSitemapExploreSearchOnce/);
+  assert.match(scroll, /scheduleGateoSitemapExploreSearchArrival/);
+  assert.match(scroll, /resolveVisibleExploreSearchInput/);
+  assert.match(scroll, /isGateoSitemapMenuOpen/);
+  assert.doesNotMatch(scroll, /scheduleGateoSitemapExploreSearchFocus/);
+  assert.doesNotMatch(scroll, /data-gateo-sitemap-arrival-focus/);
+  assert.match(modal, /scheduleGateoSitemapExploreSearchArrival/);
   assert.match(modal, /data-testid="explore-search-input"/);
+  assert.doesNotMatch(modal, /id=\{GATEO_SITEMAP_ANCHOR\.EXPLORE_SEARCH\}/);
+  assert.match(modal, /hidden=\{!exploreOpen\}/);
+  assert.doesNotMatch(modal, /if \(!isOpen\) return null/);
+  assert.match(modal, /hist\.pushState/);
+  assert.match(modal, /\[exploreOpen\]/);
 });
 
 test('sitemap group toggles use lucide chevron pair', () => {

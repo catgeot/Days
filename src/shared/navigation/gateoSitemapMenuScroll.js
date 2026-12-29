@@ -104,68 +104,91 @@ export function scheduleGateoSitemapArrival(options) {
   };
 }
 
-export const GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR = 'data-gateo-sitemap-arrival-focus';
+export const GATEO_EXPLORE_SEARCH_ANCHOR_ATTR = 'data-gateo-sitemap-explore-search';
 
 /**
- * Focus explore search input after sitemap hash scroll (retries until layout settles).
- * @param {() => HTMLInputElement | null | undefined} getInput
- * @param {{ anchorEl?: HTMLElement | null, maxAttempts?: number, attemptDelayMs?: number }} [options]
+ * @param {HTMLElement | null | undefined} header
+ */
+function isVisibleExploreHeader(header) {
+  if (!(header instanceof HTMLElement)) return false;
+  if (header.closest('[hidden], [aria-hidden="true"], [inert]')) return false;
+  if (typeof getComputedStyle === 'function' && getComputedStyle(header).display === 'none') {
+    return false;
+  }
+  return header.getClientRects().length > 0;
+}
+
+/** Visible explore header only — desktop/mobile headers both stay mounted. */
+export function resolveVisibleExploreSearchHeader() {
+  if (typeof document === 'undefined') return null;
+  for (const testId of ['explore-header-desktop', 'explore-header-mobile']) {
+    const header = document.querySelector(`[data-testid="${testId}"]`);
+    if (isVisibleExploreHeader(header)) return header;
+  }
+  return null;
+}
+
+export function resolveVisibleExploreSearchAnchor() {
+  const header = resolveVisibleExploreSearchHeader();
+  if (!header) return null;
+  const el = header.querySelector(`[${GATEO_EXPLORE_SEARCH_ANCHOR_ATTR}]`);
+  return el instanceof HTMLElement ? el : null;
+}
+
+export function resolveVisibleExploreSearchInput() {
+  const header = resolveVisibleExploreSearchHeader();
+  if (!header) return null;
+  const input = header.querySelector('[data-testid="explore-search-input"]');
+  return input instanceof HTMLInputElement ? input : null;
+}
+
+export function isGateoSitemapMenuOpen() {
+  if (typeof document === 'undefined') return false;
+  return Boolean(document.querySelector('[data-testid="home-sitemap-menu"]'));
+}
+
+/** One-shot focus of the visible explore search field. */
+export function focusGateoSitemapExploreSearchOnce() {
+  const input = resolveVisibleExploreSearchInput();
+  if (!(input instanceof HTMLInputElement)) return false;
+  input.focus({ preventScroll: true });
+  return document.activeElement === input;
+}
+
+/**
+ * Wait until the sitemap menu is gone and the visible explore search is mounted,
+ * then scroll and focus once. Layout-effect callers hit the ready path immediately.
+ * @param {{ resolveScrollRoot?: () => HTMLElement | null, maxWaitMs?: number }} [options]
  * @returns {() => void}
  */
-export function scheduleGateoSitemapExploreSearchFocus(getInput, options = {}) {
-  const maxAttempts = options.maxAttempts ?? 24;
-  const attemptDelayMs = options.attemptDelayMs ?? 50;
-  const anchorEl = options.anchorEl instanceof HTMLElement ? options.anchorEl : null;
+export function scheduleGateoSitemapExploreSearchArrival(options = {}) {
+  const maxWait = options.maxWaitMs ?? DEFAULT_MAX_MS;
+  const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let cancelled = false;
-  let attempts = 0;
-  let timer = 0;
+  let raf = 0;
 
-  const clearAnchorHighlight = () => {
-    anchorEl?.removeAttribute(GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR);
-  };
-
-  const applyAnchorHighlight = () => {
-    anchorEl?.setAttribute(GATEO_SITEMAP_ARRIVAL_FOCUS_ATTR, '');
-  };
-
-  const tryFocus = () => {
+  const attempt = () => {
     if (cancelled) return;
-    const input = getInput();
-    if (!(input instanceof HTMLInputElement)) {
-      if (attempts++ < maxAttempts) {
-        timer = window.setTimeout(() => requestAnimationFrame(tryFocus), attemptDelayMs);
+    if (!isGateoSitemapMenuOpen()) {
+      const anchor = resolveVisibleExploreSearchAnchor();
+      const input = resolveVisibleExploreSearchInput();
+      if (anchor && input) {
+        const scrollRoot = options.resolveScrollRoot?.() ?? null;
+        const offset = measureGateoSitemapHeaderOffset(scrollRoot);
+        scrollGateoTargetIntoView(scrollRoot, anchor, { headerOffset: offset, behavior: 'auto' });
+        focusGateoSitemapExploreSearchOnce();
+        return;
       }
-      return;
     }
-
-    input.focus({ preventScroll: true });
-    const focused = document.activeElement === input;
-    if (focused) {
-      clearAnchorHighlight();
-      return;
-    }
-
-    if (attempts++ < maxAttempts) {
-      timer = window.setTimeout(() => requestAnimationFrame(tryFocus), attemptDelayMs);
-      return;
-    }
-
-    applyAnchorHighlight();
-    const len = input.value?.length ?? 0;
-    try {
-      input.setSelectionRange(len, len);
-    } catch {
-      /* read-only or unsupported */
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - start < maxWait) {
+      raf = requestAnimationFrame(attempt);
     }
   };
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(tryFocus);
-  });
-
+  attempt();
   return () => {
     cancelled = true;
-    if (timer) window.clearTimeout(timer);
-    clearAnchorHighlight();
+    if (raf) cancelAnimationFrame(raf);
   };
 }

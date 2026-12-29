@@ -1,6 +1,8 @@
 import { test, expect } from './fixtures.js';
 
-const ARTIFACT_DIR = '/opt/cursor/artifacts/gat39-r4';
+const ARTIFACT_DIR = '/opt/cursor/artifacts/gat39-r5';
+const ARRIVAL_FOCUS_MS = 1500;
+const TYPE_SAMPLE = '서울';
 
 async function waitGlobe(page) {
   await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
@@ -30,6 +32,7 @@ async function openExploreSearchFromMenu(page) {
   await expect(link).toBeVisible({ timeout: 15_000 });
   await link.click();
   await expect(page).toHaveURL(/\/explore#gateo-sitemap-explore-search/, { timeout: 30_000 });
+  return Date.now();
 }
 
 function exploreHeaderTestId(page) {
@@ -41,24 +44,45 @@ function visibleExploreSearchInput(page) {
   return page.getByTestId(exploreHeaderTestId(page)).getByTestId('explore-search-input');
 }
 
-async function readExploreSearchFocusState(page) {
+async function readVisibleExploreSearchFocus(page) {
   const headerTestId = exploreHeaderTestId(page);
   return page.evaluate((id) => {
     const header = document.querySelector(`[data-testid="${id}"]`);
     const input = header?.querySelector('[data-testid="explore-search-input"]');
-    if (!(input instanceof HTMLInputElement)) return 'missing';
-    if (document.activeElement === input) return 'focused';
-    const anchor = document.getElementById('gateo-sitemap-explore-search');
-    if (anchor?.hasAttribute('data-gateo-sitemap-arrival-focus')) return 'highlight';
-    return 'idle';
+    if (!(input instanceof HTMLInputElement)) {
+      return { ready: false, focused: false, value: '', activeTag: document.activeElement?.tagName || '' };
+    }
+    const headerVisible = header instanceof HTMLElement && getComputedStyle(header).display !== 'none';
+    return {
+      ready: headerVisible,
+      focused: document.activeElement === input,
+      value: input.value,
+      activeTag: document.activeElement?.tagName || '',
+      activeTestId: document.activeElement?.getAttribute?.('data-testid') || '',
+    };
   }, headerTestId);
 }
 
-async function expectExploreSearchArrivalFocus(page) {
+async function expectExploreSearchArrivalFocus(page, arrivedAt) {
   const input = visibleExploreSearchInput(page);
-  await expect(input).toBeVisible({ timeout: 60_000 });
-  await expect.poll(() => readExploreSearchFocusState(page), { timeout: 15_000 }).not.toBe('idle');
-  await expect.poll(() => readExploreSearchFocusState(page), { timeout: 15_000 }).not.toBe('missing');
+  const remaining = Math.max(1, ARRIVAL_FOCUS_MS - (Date.now() - arrivedAt));
+  await expect.poll(async () => {
+    const state = await readVisibleExploreSearchFocus(page);
+    return state.ready && state.focused;
+  }, { timeout: remaining }).toBe(true);
+  expect(Date.now() - arrivedAt).toBeLessThanOrEqual(ARRIVAL_FOCUS_MS);
+
+  await expect(input).toBeVisible();
+  await page.keyboard.type(TYPE_SAMPLE);
+  await expect(input).toHaveValue(TYPE_SAMPLE);
+  const afterType = await readVisibleExploreSearchFocus(page);
+  expect(afterType.focused).toBe(true);
+  expect(afterType.value).toBe(TYPE_SAMPLE);
+  await page.waitForTimeout(1000);
+  const persisted = await readVisibleExploreSearchFocus(page);
+  expect(persisted.focused).toBe(true);
+  expect(persisted.value).toBe(TYPE_SAMPLE);
+  await expect(input).toHaveValue(TYPE_SAMPLE);
 }
 
 async function clipViewport(page, fileName) {
@@ -70,11 +94,11 @@ async function clipViewport(page, fileName) {
 }
 
 test.describe('GAT-39 sitemap menu — 여행지 검색 포커스', () => {
-  test('menu → explore hash focuses search or highlights field', async ({ page }, testInfo) => {
+  test('menu → explore hash focuses visible search and accepts typing', async ({ page }, testInfo) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitGlobe(page);
-    await openExploreSearchFromMenu(page);
-    await expectExploreSearchArrivalFocus(page);
+    const arrivedAt = await openExploreSearchFromMenu(page);
+    await expectExploreSearchArrivalFocus(page, arrivedAt);
     const tag = testInfo.project.name.includes('1280') ? '1280' : '390';
     await clipViewport(page, `explore-search-focus-${tag}.png`);
   });
