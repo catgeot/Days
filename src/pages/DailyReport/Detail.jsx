@@ -17,6 +17,7 @@ import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnipp
 import { resolveLogbookContentImageAlt } from '../../utils/logbookImageAlt.js';
 import { logbookHeroImageUrl, logbookImageUrlList } from '../../utils/logbookImageSrc';
 import { hydrateLogbookReportMedia, publishPrivateLogbookMedia } from './utils/logbookPrivateImages.js';
+import { removeOwnedLogbookStorage } from './utils/logbookReportStorageCleanup.js';
 import LogbookResolvedImage from '../../components/LogbookResolvedImage.jsx';
 import { fetchSamePlaceCount, logbookPlaceKey, logbookReadingMinutes } from '../../utils/logbookReadingMeta';
 import LogbookReadFacts from './components/LogbookReadFacts';
@@ -179,6 +180,12 @@ const Detail = () => {
     if (window.confirm(t('logbook.detail.deleteConfirm'))) {
       const user = await readSessionUser();
       if (!user) return;
+
+      await removeOwnedLogbookStorage(supabase, {
+        images: report?.storedImages ?? report?.images,
+        content: report?.storedContent ?? report?.content,
+        userId: user.id,
+      });
 
       const { error } = await supabase.from('reports').delete().eq('id', id).eq('user_id', user.id);
 
@@ -414,7 +421,7 @@ const Detail = () => {
             />
           </div>
 
-          <LogbookArticleHead report={report} />
+          <LogbookArticleHead report={report} includeContentLeadDek={false} />
 
           {!hasPlaceholders && visibleGalleryUrls.length > 0 && (
             <div className={`mb-10 grid gap-3 rounded-2xl overflow-hidden

@@ -71,7 +71,7 @@ export function extractLogbookLeadParagraph(raw) {
 /**
  * Subtitle under the title: explicit `dek` on the row, else first body lead (not the title).
  */
-export function resolveLogbookDek(report, { maxLeadLen = 480 } = {}) {
+export function resolveLogbookDek(report, { maxLeadLen = 480, includeContentLead = true } = {}) {
   if (!report) return '';
   const titleNorm = normalizePlain(report.title);
   const explicit = normalizePlain(report.dek ?? report.excerpt ?? '');
@@ -80,6 +80,8 @@ export function resolveLogbookDek(report, { maxLeadLen = 480 } = {}) {
       ? `${explicit.slice(0, maxLeadLen).trim()}…`
       : explicit;
   }
+
+  if (!includeContentLead) return '';
 
   const lead = extractLogbookLeadParagraph(report.content);
   const leadNorm = normalizePlain(lead);

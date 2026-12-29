@@ -15,7 +15,12 @@ const report = {
 };
 
 assert.equal(resolveLogbookDek(report), lead);
+assert.equal(resolveLogbookDek(report, { includeContentLead: false }), '');
 assert.equal(resolveLogbookDek({ title: longTitle, dek: '짧은 부제', content: lead }), '짧은 부제');
+assert.equal(
+  resolveLogbookDek({ title: longTitle, dek: '짧은 부제', content: lead }, { includeContentLead: false }),
+  '짧은 부제',
+);
 assert.equal(resolveLogbookDek({ title: longTitle, dek: longTitle, content: lead }), lead);
 assert.equal(resolveLogbookDek({ title: '제목만', content: '' }), '');
 assert.ok(resolveLogbookFeedExcerpt(report).includes('석양'));

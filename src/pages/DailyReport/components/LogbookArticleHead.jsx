@@ -12,9 +12,10 @@ export default function LogbookArticleHead({
   title,
   readerDek = false,
   editorialTitle = false,
+  includeContentLeadDek = true,
 }) {
   const headline = title ?? report?.title ?? '';
-  const dek = resolveLogbookDek(report);
+  const dek = resolveLogbookDek(report, { includeContentLead: includeContentLeadDek });
   const dekClass = readerDek ? LOGBOOK_READER_DEK_CLASS : LOGBOOK_DETAIL_DEK_CLASS;
   const titleClass = editorialTitle ? LOGBOOK_EDITORIAL_TITLE_CLASS : LOGBOOK_DETAIL_TITLE_CLASS;
 
