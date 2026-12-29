@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   Clapperboard,
@@ -82,6 +82,16 @@ const ITEM_CHIP = {
   curation_studio: 'border-sky-400/45 bg-[#0c1218]',
 };
 
+const GROUP_UI = {
+  festival: { icon: CalendarDays, className: 'home-sitemap-menu-group-festival' },
+  find: { icon: Compass, className: 'home-sitemap-menu-group-find' },
+  record: { icon: BookOpen, className: 'home-sitemap-menu-group-record' },
+  reels: { icon: Clapperboard, className: 'home-sitemap-menu-group-reels' },
+  my: { icon: User, className: 'home-sitemap-menu-group-my' },
+};
+
+const POINTER_LEAVE_CLOSE_MS = 400;
+
 function sitemapGroupPanelId(groupKey) {
   return `home-sitemap-group-panel-${groupKey}`;
 }
@@ -95,6 +105,22 @@ function trackSitemapItemClick({ groupKey, itemKey, toPath, loggedIn }) {
   });
 }
 
+function blocksSitemapPointerLeaveClose() {
+  if (typeof document === 'undefined') return true;
+  const active = document.activeElement;
+  if (active instanceof Element && active.closest('[data-testid="home-sitemap-menu"]')) {
+    return true;
+  }
+  if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+    if (active.closest('[data-testid="home-sitemap-menu"]')) return true;
+    if (active.matches('[data-testid="explore-search-input"]')) return true;
+  }
+  if (active instanceof HTMLElement && active.isContentEditable) {
+    return true;
+  }
+  return false;
+}
+
 export default function HomeSitemapQuickLinks({
   user,
   onCollapse,
@@ -105,6 +131,8 @@ export default function HomeSitemapQuickLinks({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const loggedIn = Boolean(user);
+  const menuRef = useRef(null);
+  const pointerLeaveTimerRef = useRef(null);
   const groups = useMemo(
     () => filterHomeSitemapMenuGroups({
       loggedIn,
@@ -114,9 +142,25 @@ export default function HomeSitemapQuickLinks({
   );
   const [expandedGroupKey, setExpandedGroupKey] = useState(null);
 
+  const clearPointerLeaveTimer = useCallback(() => {
+    if (pointerLeaveTimerRef.current) {
+      window.clearTimeout(pointerLeaveTimerRef.current);
+      pointerLeaveTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearPointerLeaveTimer(), [clearPointerLeaveTimer]);
+
   const toggleGroup = useCallback((groupKey) => {
     setExpandedGroupKey((prev) => (prev === groupKey ? null : groupKey));
   }, []);
+
+  const handleGroupClick = useCallback((event, groupKey) => {
+    toggleGroup(groupKey);
+    if (event.nativeEvent.pointerType === 'mouse') {
+      event.currentTarget.blur();
+    }
+  }, [toggleGroup]);
 
   const handleNavigate = useCallback((groupKey, item, to) => {
     trackSitemapItemClick({ groupKey, itemKey: item.itemKey, toPath: to, loggedIn });
@@ -136,11 +180,40 @@ export default function HomeSitemapQuickLinks({
     beginSitemapMenuLoginHandoff(navigate, target);
   }, [loggedIn, navigate, onCollapse]);
 
+  const schedulePointerLeaveClose = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    clearPointerLeaveTimer();
+    pointerLeaveTimerRef.current = window.setTimeout(() => {
+      pointerLeaveTimerRef.current = null;
+      if (blocksSitemapPointerLeaveClose()) return;
+      onCollapse();
+    }, POINTER_LEAVE_CLOSE_MS);
+  }, [clearPointerLeaveTimer, onCollapse]);
+
+  const handleMenuPointerLeave = useCallback((event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    schedulePointerLeaveClose();
+  }, [schedulePointerLeaveClose]);
+
+  const handleMenuPointerEnter = useCallback(() => {
+    clearPointerLeaveTimer();
+  }, [clearPointerLeaveTimer]);
+
   const renderRow = (groupKey, item) => {
     const Icon = ITEM_ICONS[item.itemKey] || Compass;
     const chipClass = ITEM_CHIP[item.itemKey] || 'border-white/20 bg-[#101010]/95';
     const label = t(`home.sitemapMenu.items.${item.labelKey}.label`);
-    const rowClass = `group flex min-h-11 w-full max-w-[17.5rem] items-center gap-2 rounded-xl border px-2.5 py-2 transition-colors touch-manipulation ${chipClass} hover:border-white/35 hover:bg-[#161616] active:scale-[0.99]`;
+    const rowClass = `home-sitemap-menu-item group flex w-full items-center gap-[5.25px] rounded-xl border px-[5.25px] py-[6.125px] transition-colors touch-manipulation ${chipClass} hover:border-white/35 hover:bg-[#161616] active:scale-[0.99]`;
+
+    const iconWrap = (
+      <span className="home-sitemap-menu-item-icon flex shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
+        <Icon size={13} strokeWidth={2.25} aria-hidden="true" />
+      </span>
+    );
+    const labelWrap = (
+      <span className="home-sitemap-menu-item-label text-white">{label}</span>
+    );
 
     if (item.action === 'mooni') {
       return (
@@ -159,12 +232,8 @@ export default function HomeSitemapQuickLinks({
             onOpenMooniChat?.();
           }}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-            <Icon size={15} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-            {label}
-          </span>
+          {iconWrap}
+          {labelWrap}
         </button>
       );
     }
@@ -186,12 +255,8 @@ export default function HomeSitemapQuickLinks({
             onLogout?.();
           }}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-            <Icon size={15} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-            {label}
-          </span>
+          {iconWrap}
+          {labelWrap}
         </button>
       );
     }
@@ -219,12 +284,8 @@ export default function HomeSitemapQuickLinks({
             onOpenLogoPanel?.(item.logoFocus);
           }}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-            <Icon size={15} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-            {label}
-          </span>
+          {iconWrap}
+          {labelWrap}
         </button>
       );
     }
@@ -238,12 +299,8 @@ export default function HomeSitemapQuickLinks({
             className={`${rowClass} text-left`}
             onClick={() => handleLoginGate(groupKey, item, item.to)}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-              <Icon size={15} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-              {label}
-            </span>
+            {iconWrap}
+            {labelWrap}
           </button>
         );
       }
@@ -267,12 +324,8 @@ export default function HomeSitemapQuickLinks({
             onCollapse();
           }}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-            <Icon size={15} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-            {label}
-          </span>
+          {iconWrap}
+          {labelWrap}
         </Link>
       );
     }
@@ -284,71 +337,68 @@ export default function HomeSitemapQuickLinks({
         className={`${rowClass} text-left`}
         onClick={() => handleNavigate(groupKey, item, item.to)}
       >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/90">
-          <Icon size={15} aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-wide text-white break-keep">
-          {label}
-        </span>
+        {iconWrap}
+        {labelWrap}
       </button>
     );
   };
 
   return (
     <div
+      ref={menuRef}
       data-testid="home-sitemap-menu"
-      className="relative isolate z-[1] flex w-full max-w-[17.5rem] flex-col gap-1.5 rounded-2xl border border-white/10 bg-[#0b0f19]/95 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-md"
+      className="relative z-[1]"
       onWheel={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
+      onPointerEnter={handleMenuPointerEnter}
+      onPointerLeave={handleMenuPointerLeave}
     >
       <div className="flex items-stretch justify-end gap-1.5">
         <button
           type="button"
           onClick={onCollapse}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-black/70 text-white shadow-[0_0_14px_rgba(255,255,255,0.14)] touch-manipulation transition-colors hover:border-white/50 hover:bg-black/85 active:scale-[0.97]"
+          className="home-sitemap-menu-close shrink-0 touch-manipulation transition-colors hover:border-amber-300/60 hover:bg-[#1c1710] active:scale-[0.97]"
           aria-label={t('home.quickLinks.collapseMenu')}
           title={t('home.quickLinks.collapseTitle')}
         >
-          <ChevronUp size={20} strokeWidth={2.5} aria-hidden="true" />
+          <ChevronUp strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
       <div
         data-testid="home-sitemap-menu-scroll"
-        className="flex max-h-[min(70dvh,calc(100dvh-12rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl border border-white/5 bg-[#0b0f19]/92 p-1 pr-0.5 backdrop-blur-md [-webkit-overflow-scrolling:touch]"
+        className="[-webkit-overflow-scrolling:touch]"
       >
         {groups.map((group) => {
           const panelId = sitemapGroupPanelId(group.groupKey);
           const expanded = expandedGroupKey === group.groupKey;
           const groupLabel = t(`home.sitemapMenu.groups.${group.titleKey}`);
+          const groupUi = GROUP_UI[group.groupKey] || GROUP_UI.find;
+          const GroupIcon = groupUi.icon;
           return (
-            <div key={group.groupKey} className="flex flex-col gap-1">
+            <div key={group.groupKey} className="home-sitemap-menu-section">
               <button
                 type="button"
                 data-testid={`home-sitemap-group-toggle-${group.groupKey}`}
                 aria-expanded={expanded}
                 aria-controls={panelId}
-                onClick={() => toggleGroup(group.groupKey)}
-                className="flex min-h-11 w-full items-center gap-1.5 rounded-md bg-[#0b0f19]/95 px-1.5 py-1.5 text-left touch-manipulation transition-colors hover:bg-[#121824]/95 active:scale-[0.99]"
+                onClick={(event) => handleGroupClick(event, group.groupKey)}
+                className={`home-sitemap-menu-group ${groupUi.className}`}
               >
-                <span
-                  className="flex h-5 w-5 shrink-0 items-center justify-center text-white/55"
-                  aria-hidden="true"
-                >
-                  {expanded ? (
-                    <ChevronDown size={14} strokeWidth={2.5} className="opacity-80" />
-                  ) : (
-                    <ChevronRight size={14} strokeWidth={2.5} className="opacity-80" />
-                  )}
+                <span className="home-sitemap-menu-group-icon" aria-hidden="true">
+                  <GroupIcon strokeWidth={2.25} />
                 </span>
-                <span className="min-w-0 flex-1 text-[10px] font-semibold uppercase tracking-wider text-white/45 break-keep">
-                  {groupLabel}
-                </span>
+                <span className="home-sitemap-menu-group-name">{groupLabel}</span>
+                {expanded ? (
+                  <ChevronDown className="home-sitemap-menu-group-arrow" strokeWidth={2.5} aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="home-sitemap-menu-group-arrow" strokeWidth={2.5} aria-hidden="true" />
+                )}
               </button>
               {expanded ? (
                 <div
                   id={panelId}
                   data-testid={`home-sitemap-group-panel-${group.groupKey}`}
-                  className="flex flex-col gap-1.5"
+                  className={`home-sitemap-menu-items ${groupUi.className}`}
                 >
                   {group.items.map((item) => renderRow(group.groupKey, item))}
                 </div>
