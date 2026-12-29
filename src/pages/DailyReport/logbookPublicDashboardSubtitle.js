@@ -37,8 +37,10 @@ export function resolveLogbookPublicDashboardSubtitle({
   const reviewsReady = reviewHubEnabled && !reviewsLoading && !reviewsLoadFailed;
 
   if (reviewsReady) {
+    const total = travelogueCount + reviewCount;
     return t('logbook.dashboard.countPublicCombined', {
-      total: travelogueCount + reviewCount,
+      count: total,
+      total,
       travelogues: travelogueCount,
       reviews: reviewCount,
     });
