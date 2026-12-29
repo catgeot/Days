@@ -27,10 +27,12 @@ function read(rel) {
   return readFileSync(join(root, rel), 'utf8');
 }
 
-test('sitemap menu flag is off in production and on in preview', () => {
-  assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_SITEMAP_MENU: '1' }), '');
+test('sitemap menu flag defaults on in production and preview', () => {
+  assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'production' }), '1');
+  assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'production', VITE_GATEO_SITEMAP_MENU: '1' }), '1');
   assert.equal(sitemapMenuBuildFlag({ VERCEL_ENV: 'preview' }), '1');
   assert.equal(sitemapMenuBuildFlag({ VITE_GATEO_SITEMAP_MENU: '1' }), '1');
+  assert.equal(sitemapMenuBuildFlag({ VITE_GATEO_SITEMAP_MENU: '0', VERCEL_ENV: 'production' }), '');
   assert.equal(sitemapMenuBuildFlag({ VITE_GATEO_SITEMAP_MENU: '0', VERCEL_ENV: 'preview' }), '');
 });
 
