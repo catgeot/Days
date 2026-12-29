@@ -852,6 +852,8 @@ html.mooni-fab-dragging * {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  width: max-content;
+  max-width: 100%;
   padding: 1px;
   max-height: min(600px, calc(100dvh - 260px));
   overflow-y: auto;
@@ -894,10 +896,11 @@ html.mooni-fab-dragging * {
 
 .home-sitemap-menu-group {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   gap: 5.25px;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   min-height: 44px;
   padding: 6.125px 5.25px;
   border: 1px solid rgba(var(--sitemap-group-rgb), 0.48);
@@ -927,6 +930,7 @@ html.mooni-fab-dragging * {
   width: 24.5px;
   height: 24.5px;
   flex: none;
+  margin-top: 1px;
   border: 1px solid rgba(var(--sitemap-group-rgb), 0.35);
   border-radius: 8px;
   background: rgba(var(--sitemap-group-rgb), 0.15);
@@ -939,9 +943,10 @@ html.mooni-fab-dragging * {
 }
 
 .home-sitemap-menu-group-name {
-  flex: 0 1 auto;
-  white-space: nowrap;
+  flex: 1 1 auto;
   min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .home-sitemap-menu-group-arrow {

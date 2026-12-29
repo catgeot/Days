@@ -532,14 +532,22 @@ const HomeUI = React.memo(({
             translate3d/isolate 레이어 승격은 쓰지 않음 — URL바·resize 후 paint/hit 어긋남(명승→큐레이션) 유발.
           */}
           <div className="relative w-fit max-w-full">
-            <div
-              aria-hidden="true"
-              className={`pointer-events-auto absolute -inset-2 z-0 rounded-2xl bg-[#070707]/92 ${
-                faceRegionsOpen && !isTourCinema ? 'max-md:-bottom-14' : ''
-              }`}
-            />
+            {!sitemapMenuOpen ? (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-auto absolute -inset-2 z-0 rounded-2xl bg-[#070707]/92 ${
+                  faceRegionsOpen && !isTourCinema ? 'max-md:-bottom-14' : ''
+                }`}
+              />
+            ) : null}
             <div className="relative z-10 flex flex-col items-start gap-2">
-              <div className="flex items-center gap-1">
+              <div className="relative flex items-center gap-1">
+                {sitemapMenuOpen ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-auto absolute -inset-2 z-0 rounded-2xl bg-[#070707]/92"
+                  />
+                ) : null}
                 <div
                   role="button"
                   tabIndex={0}
