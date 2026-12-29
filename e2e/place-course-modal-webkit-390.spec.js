@@ -133,12 +133,25 @@ async function scrollMetrics(page, scenicDialog) {
   }, await scenicDialog.elementHandle());
 }
 
-async function readStableSheet(page, spotDialog, consecutive = 2) {
+/** WebKit: poll 간격만으로는 같은 틱에서 연속 샘플이 나올 수 있어 rAF 2회 대기. */
+async function waitTwoAnimationFrames(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve);
+        });
+      }),
+  );
+}
+
+async function readStableSheet(page, spotDialog, consecutive = 3) {
   const readings = [];
   let stable = null;
   await expect
     .poll(
       async () => {
+        await waitTwoAnimationFrames(page);
         const { sheet } = await scrollMetrics(page, spotDialog);
         readings.push(sheet);
         if (readings.length > consecutive) readings.shift();
