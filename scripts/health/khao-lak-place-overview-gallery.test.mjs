@@ -23,6 +23,8 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLACEHOLDER_RE = /업데이트 중|being updated/i;
 const HANGUL_RE = /[\u3131-\u318e\uac00-\ud7a3]/;
+const E2E_STOCK_SRC = /unsplash|pexels|example\.invalid/i;
+const E2E_GALLERY_IMG = '[data-place-gallery-photo-grid] img';
 
 const SLUGS = [
   'nang-thong-beach',
@@ -108,6 +110,22 @@ test('six khao lak galleries stay inside the verified commons set', () => {
   for (const slug of empty) {
     assert.deepEqual(curatedPlaceGallery(slug), []);
   }
+});
+
+test('khao lak place QA E2E scopes stock checks to gallery photo grid', () => {
+  const spec = readFileSync(join(root, 'e2e/khao-lak-place-qa.spec.js'), 'utf8');
+  assert.match(spec, /PLACE_GALLERY_PHOTO_LOCATOR = '\[data-place-gallery-photo-grid\] img'/);
+  assert.match(spec, /page\.locator\(PLACE_GALLERY_PHOTO_LOCATOR\)/);
+
+  const exploreMonthlyThumb =
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Northern_Lights_above_Iceland_%28Unsplash%29.jpg/1280px-Northern_Lights_above_Iceland_%28Unsplash%29.jpg';
+  assert.equal(E2E_STOCK_SRC.test(exploreMonthlyThumb), true, 'substring Unsplash false positive');
+  assert.equal(
+    E2E_STOCK_SRC.test('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=560'),
+    true,
+    'real unsplash must still fail when inside grid',
+  );
+  assert.equal(E2E_GALLERY_IMG.includes('data-place-gallery-photo-grid'), true);
 });
 
 test('gallery hook returns the locked set before stock or place_stats', () => {
