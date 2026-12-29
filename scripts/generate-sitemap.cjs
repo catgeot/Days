@@ -92,9 +92,13 @@ function loadCrawlerPlaceMetaSlugs() {
     path.join(repoRoot, 'src/edge/crawlerPlaceMeta.generated.js'),
     'utf8',
   );
-  for (const match of placeSrc.matchAll(/^  "([a-z0-9]+(?:-[a-z0-9]+)*)": \{/gm)) {
-    slugs.add(match[1]);
+  const marker = 'export default ';
+  const idx = placeSrc.indexOf(marker);
+  if (idx < 0) {
+    throw new Error('crawlerPlaceMeta.generated.js is missing export default');
   }
+  const meta = JSON.parse(placeSrc.slice(idx + marker.length).replace(/;?\s*$/, ''));
+  for (const slug of Object.keys(meta)) slugs.add(slug);
   for (const slug of hubCrawlerPlaceSlugs) slugs.add(slug);
   return slugs;
 }
