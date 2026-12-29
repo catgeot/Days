@@ -440,12 +440,12 @@ const PublicViewer = () => {
                       aria-label={t('authPage.account.viewPhoto', { name: authorLabel })}
                     >
                       <img src={authorAvatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                      <span className="truncate max-w-[min(100%,220px)]" title={authorLabel}>{authorLabel}</span>
                     </button>
                   ) : (
                     <span className="text-gray-500 text-sm flex items-center gap-1.5 font-medium">
                       <User size={14} className="text-gray-400 shrink-0" />
-                      <span className="truncate max-w-[min(100%,220px)]" title={report.user_id || ''}>{authorLabel}</span>
+                      <span className="truncate max-w-[min(100%,220px)]" title={authorLabel}>{authorLabel}</span>
                     </span>
                   )
                 )}
