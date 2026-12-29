@@ -5,7 +5,6 @@ import {
 } from './logbookPrivateImages.js';
 
 const IMAGES_BUCKET = 'images';
-const PUBLIC_LOGBOOK_OBJECT_PREFIX = 'logbook/';
 
 function normalizeUserId(userId) {
   return String(userId || '').trim().toLowerCase();
@@ -30,6 +29,19 @@ function imagesBucketLogbookPath(value) {
   return '';
 }
 
+/** App public uploads use logbook/{userId}/… when ownership is path-verifiable (see uploadLogbookStorageImage). */
+function isOwnPublicLogbookObjectPath(objectPath, userId) {
+  const uid = normalizeUserId(userId);
+  if (!uid || !objectPath) return false;
+  const parts = String(objectPath).split('/');
+  if (parts[0] !== 'logbook' || parts.length < 3) return false;
+  return parts[1].toLowerCase() === uid;
+}
+
+function maybeCollectPublicLogbookPath(publicPath, userId, publicPaths) {
+  if (publicPath && isOwnPublicLogbookObjectPath(publicPath, userId)) publicPaths.add(publicPath);
+}
+
 function collectPrivateRef(ref, userId, privatePaths) {
   if (!isPrivateLogbookRef(ref)) return;
   const objectPath = privateLogbookObjectPath(ref);
@@ -39,8 +51,7 @@ function collectPrivateRef(ref, userId, privatePaths) {
 function collectImageValue(value, userId, privatePaths, publicPaths) {
   if (typeof value === 'string') {
     collectPrivateRef(value, userId, privatePaths);
-    const publicPath = imagesBucketLogbookPath(value);
-    if (publicPath) publicPaths.add(publicPath);
+    maybeCollectPublicLogbookPath(imagesBucketLogbookPath(value), userId, publicPaths);
     return;
   }
   if (value && typeof value === 'object') {
@@ -61,8 +72,7 @@ function collectPrivateRefsFromText(text, userId, privatePaths, publicPaths) {
   const urlRe = /https?:\/\/[^\s)"']+/g;
   match = urlRe.exec(source);
   while (match) {
-    const publicPath = imagesBucketLogbookPath(match[0]);
-    if (publicPath) publicPaths.add(publicPath);
+    maybeCollectPublicLogbookPath(imagesBucketLogbookPath(match[0]), userId, publicPaths);
     match = urlRe.exec(source);
   }
 }

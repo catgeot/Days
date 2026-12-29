@@ -181,11 +181,8 @@ const Detail = () => {
       const user = await readSessionUser();
       if (!user) return;
 
-      await removeOwnedLogbookStorage(supabase, {
-        images: report?.storedImages ?? report?.images,
-        content: report?.storedContent ?? report?.content,
-        userId: user.id,
-      });
+      const imagesForCleanup = report?.storedImages ?? report?.images;
+      const contentForCleanup = report?.storedContent ?? report?.content;
 
       const { error } = await supabase.from('reports').delete().eq('id', id).eq('user_id', user.id);
 
@@ -194,6 +191,13 @@ const Detail = () => {
          alert(t('logbook.detail.deleteFail'));
          return;
       }
+
+      void removeOwnedLogbookStorage(supabase, {
+        images: imagesForCleanup,
+        content: contentForCleanup,
+        userId: user.id,
+      });
+
       navigate('/blog?tab=mine', { replace: true });
     }
   };
