@@ -996,9 +996,8 @@ html.mooni-fab-dragging * {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  width: 100%;
+  width: auto;
   min-width: 0;
-  box-sizing: border-box;
   margin-left: 13px;
   padding-left: 8px;
   border-left: 1px solid rgba(var(--sitemap-group-rgb), 0.35);
