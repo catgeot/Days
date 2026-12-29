@@ -52,18 +52,14 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   pen text;
 BEGIN
-  pen := '여행자' || lpad((100000 + floor(random() * 900000)::int)::text, 6, '0');
-  INSERT INTO public.profiles (id, display_name, avatar_url)
-  VALUES (
-    NEW.id,
-    pen,
-    NULLIF(btrim(COALESCE(NEW.raw_user_meta_data ->> 'avatar_url', '')), '')
-  )
+  pen := '여행자' || pg_catalog.lpad((100000 + pg_catalog.floor(pg_catalog.random() * 900000)::int)::text, 6, '0');
+  INSERT INTO public.profiles (id, display_name, avatar_url, status)
+  VALUES (NEW.id, pen, '', 'active')
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;

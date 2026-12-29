@@ -44,6 +44,8 @@ test('privacy migration and auth config stay in the repo', () => {
   assert.match(migration, /여행자/);
   assert.match(migration, /logbook-private/);
   assert.match(migration, /profiles_select_own_public_or_ops/);
+  assert.match(migration, /SET search_path = ''/);
+  assert.match(migration, /handle_new_user[\s\S]*VALUES \(NEW\.id, pen, '', 'active'\)/);
   assert.match(config, /secure_password_change = true/);
   assert.match(config, /minimum_password_length = 8/);
   assert.match(config, /\[auth\.email\.notification\.password_changed\]/);

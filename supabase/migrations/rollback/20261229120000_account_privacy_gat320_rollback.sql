@@ -1,7 +1,18 @@
 -- Manual rollback for 20261229120000_account_privacy_gat320.sql.
 -- Not a forward migration. Do not run against prod unless the forward migration should be undone.
--- Restores the previous public SELECT on profiles. Does not restore handle_new_user body
--- (that function lived outside this repo). Recreate the prior trigger body from a backup if needed.
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, display_name, avatar_url, status)
+  VALUES (new.id, split_part(new.email, '@', 1), '', 'active');
+  RETURN NEW;
+END;
+$$;
 
 DROP POLICY IF EXISTS "profiles_select_own_public_or_ops" ON public.profiles;
 
