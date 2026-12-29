@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../api/supabase';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, Lock, Loader2, ArrowRight, Check, X } from 'lucide-react';
+import { Mail, Loader2, ArrowRight, Check, X } from 'lucide-react';
+import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
 import AuthBenefits from './AuthBenefits';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
@@ -141,20 +142,14 @@ const Login = () => {
                 {t('authPage.login.forgotPassword')}
               </Link>
             </div>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock size={16} className="text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-              </div>
-              <input
-                type="password"
-                required
-                className="w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-              />
-            </div>
+            <PasswordInput
+              required
+              className="w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
           </div>
 
           <div className="flex items-center gap-2 cursor-pointer group w-fit" onClick={() => setRememberEmail(!rememberEmail)}>

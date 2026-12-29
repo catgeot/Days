@@ -59,7 +59,9 @@
     "common": {
       "or": "OR",
       "email": "이메일",
-      "password": "비밀번호"
+      "password": "비밀번호",
+      "showPassword": "비밀번호 보기",
+      "hidePassword": "비밀번호 숨기기"
     },
     "login": {
       "backTitle": "이전으로 돌아가기",

@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../api/supabase';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Loader2, Check, X } from 'lucide-react';
+import { Loader2, Check, X } from 'lucide-react';
+import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
@@ -107,40 +108,28 @@ const UpdatePassword = () => {
         <form onSubmit={handleUpdate} className="space-y-4" noValidate>
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.updatePassword.newPassword')}</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock size={16} className="text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-              </div>
-              <input
-                type="password"
-                required
-                minLength={PASSWORD_MIN_LENGTH}
-                className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
-                placeholder={t('authPage.updatePassword.placeholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-              />
-            </div>
+            <PasswordInput
+              required
+              minLength={PASSWORD_MIN_LENGTH}
+              className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
+              placeholder={t('authPage.updatePassword.placeholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+            />
           </div>
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.updatePassword.confirmPassword')}</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock size={16} className="text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-              </div>
-              <input
-                type="password"
-                required
-                minLength={PASSWORD_MIN_LENGTH}
-                className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
-                placeholder={t('authPage.updatePassword.confirmPlaceholder')}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-              />
-            </div>
+            <PasswordInput
+              required
+              minLength={PASSWORD_MIN_LENGTH}
+              className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
+              placeholder={t('authPage.updatePassword.confirmPlaceholder')}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+            />
           </div>
 
           {error ? (

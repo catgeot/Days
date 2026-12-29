@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../api/supabase';
-import { UserPlus, Mail, Lock, X, Loader2 } from 'lucide-react';
+import { UserPlus, Mail, X, Loader2 } from 'lucide-react';
+import PasswordInput from './PasswordInput';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import AuthBenefits from './AuthBenefits';
@@ -109,20 +110,14 @@ const Signup = () => {
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.signup.password')}</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock size={16} className="text-gray-400 group-focus-within:text-purple-500 transition-colors" />
-              </div>
-              <input
-                type="password"
-                required
-                className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
-                placeholder={t('authPage.signup.passwordPlaceholder')}
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+            <PasswordInput
+              required
+              className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
+              placeholder={t('authPage.signup.passwordPlaceholder')}
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
 
           <button
