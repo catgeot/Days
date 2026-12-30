@@ -154,6 +154,7 @@ export default function HomeSitemapQuickLinks({
   const loggedIn = Boolean(user);
   const menuRef = useRef(null);
   const pointerLeaveTimerRef = useRef(null);
+  const suppressPointerLeaveCloseUntilEnterRef = useRef(false);
   const groups = useMemo(
     () => filterHomeSitemapMenuGroups({
       loggedIn,
@@ -227,9 +228,11 @@ export default function HomeSitemapQuickLinks({
   const handleGroupClick = useCallback((event, groupKey) => {
     toggleGroup(groupKey);
     if (event.nativeEvent.pointerType === 'mouse') {
+      clearPointerLeaveTimer();
+      suppressPointerLeaveCloseUntilEnterRef.current = true;
       event.currentTarget.blur();
     }
-  }, [toggleGroup]);
+  }, [clearPointerLeaveTimer, toggleGroup]);
 
   const handleNavigate = useCallback((groupKey, item, to) => {
     trackSitemapItemClick({ groupKey, itemKey: item.itemKey, toPath: to, loggedIn });
@@ -262,11 +265,13 @@ export default function HomeSitemapQuickLinks({
 
   const handleMenuPointerLeave = useCallback((event) => {
     if (event.pointerType && event.pointerType !== 'mouse') return;
+    if (suppressPointerLeaveCloseUntilEnterRef.current) return;
     schedulePointerLeaveClose();
   }, [schedulePointerLeaveClose]);
 
   const handleMenuPointerEnter = useCallback(() => {
     clearPointerLeaveTimer();
+    suppressPointerLeaveCloseUntilEnterRef.current = false;
   }, [clearPointerLeaveTimer]);
 
   const renderRow = (groupKey, item) => {

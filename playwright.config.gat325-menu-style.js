@@ -67,5 +67,14 @@ export default defineConfig({
         locale: 'ko-KR',
       },
     },
+    {
+      name: 'chromium-gat325-1440-ko',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1,
+        locale: 'ko-KR',
+      },
+    },
   ],
 });
