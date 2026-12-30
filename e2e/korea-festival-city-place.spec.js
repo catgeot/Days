@@ -5,7 +5,8 @@ const WITH_PLACE = '3571001';
 const NO_PLACE = '3571002';
 const WITH_TITLE = 'E2E 서울 도시 축제';
 const NO_TITLE = 'E2E 장소 없는 축제';
-const SHOT_DIR = '/opt/cursor/artifacts/festival-city-place';
+const SHOT_DIR =
+  process.env.FESTIVAL_CITY_PLACE_SHOT_DIR || '/opt/cursor/artifacts/festival-city-place';
 
 function ymd(date) {
   const y = date.getFullYear();
@@ -144,16 +145,20 @@ async function measurePrimaryScroller(dialog) {
   });
 }
 
-async function scrollPrimaryToBottom(dialog) {
-  await dialog.evaluate((el) => {
-    const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const contentScrolls =
-      contentCol instanceof HTMLElement &&
-      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
-    const primary = contentScrolls ? contentCol : el;
-    const target = Math.max(0, primary.scrollHeight - primary.clientHeight);
-    primary.scrollTop = target;
-  });
+async function scrollPrimaryToTarget(dialog, minTop) {
+  await dialog.evaluate(
+    (el, min) => {
+      const contentCol = el.querySelector('[data-festival-sheet-content]');
+      const contentScrolls =
+        contentCol instanceof HTMLElement &&
+        ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+      const primary = contentScrolls ? contentCol : el;
+      const max = Math.max(0, primary.scrollHeight - primary.clientHeight);
+      const floor = Math.min(min, max);
+      primary.scrollTop = Math.min(max, Math.max(primary.scrollTop, floor));
+    },
+    minTop,
+  );
 }
 
 test.describe('festival detail city place link', () => {
@@ -175,7 +180,14 @@ test.describe('festival detail city place link', () => {
     });
     const link = dialog.locator('a[data-festival-city-place]');
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveText('이 도시 여행지 보기');
+    await expect(link).toHaveText('종로 여행지 보기');
+    await expect(dialog.locator('[data-festival-detail-action-row] a[data-festival-city-place]')).toHaveCount(
+      1,
+    );
+    const directions = dialog.locator('[data-festival-venue-directions]');
+    await expect(directions).toHaveCount(1);
+    const directionsHref = await directions.getAttribute('href');
+    expect(directionsHref).toMatch(/^https:\/\/map\.kakao\.com\/link\/to\//);
     await expect(link).toHaveAttribute('href', '/place/jongno');
     await expect(dialog.getByText('서울에서 이어지는 축제 본문입니다.').first()).toBeVisible({
       timeout: 30_000,
@@ -195,13 +207,22 @@ test.describe('festival detail city place link', () => {
       });
     }
 
+    await link.scrollIntoViewIfNeeded();
+
     let before = 0;
     await expect.poll(async () => {
-      await scrollPrimaryToBottom(dialog);
+      const { scrollTop, maxScrollTop } = await measurePrimaryScroller(dialog);
+      const minRequired = Math.min(120, maxScrollTop);
+      if (scrollTop < minRequired) {
+        await scrollPrimaryToTarget(dialog, minRequired);
+      }
       const top = (await measurePrimaryScroller(dialog)).scrollTop;
-      const stable = top > 80 && top === before;
+      const linkVisible = await link.isVisible();
+      const reachedTarget =
+        top >= Math.min(120, maxScrollTop) || (maxScrollTop > 0 && top === maxScrollTop);
+      const stable = top > 0 && top === before;
       before = top;
-      return stable;
+      return stable && reachedTarget && linkVisible;
     }, { timeout: 8_000 }).toBe(true);
 
     await link.click();
@@ -234,7 +255,8 @@ test.describe('festival detail city place link', () => {
     });
     await expect(dialog.getByText('짧은 개요')).toBeVisible({ timeout: 30_000 });
     await expect(dialog.locator('a[data-festival-city-place]')).toHaveCount(0);
-    await expect(dialog.getByText('이 도시 여행지 보기')).toHaveCount(0);
+    await expect(dialog.getByText(/여행지 보기/)).toHaveCount(0);
+    await expect(dialog.locator('[data-festival-venue-directions]')).toHaveCount(0);
     const internalPlaceLinks = await dialog.locator('a[href^="/place/"]').count();
     expect(internalPlaceLinks).toBe(0);
   });

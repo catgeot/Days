@@ -1,5 +1,11 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  buildKakaoMapWebDirectionsUrl,
+  normalizeDirectionsTarget,
+} from '../../utils/placeDirectionsUrl.js';
 import { openExternalHomepageFromAnchorClick } from './lib/festivalHomepageProtocol.js';
 
 function ReserveLine() {
@@ -12,8 +18,29 @@ function ReserveLine() {
   );
 }
 
-function SummaryRow({ label, children, dataKey, singleLine = false }) {
-  if (!children) return null;
+function FestivalVenueKakaoDirections({ target }) {
+  const { t } = useTranslation();
+  const normalized = useMemo(() => normalizeDirectionsTarget(target), [target]);
+  const href = useMemo(() => buildKakaoMapWebDirectionsUrl(normalized), [normalized]);
+  if (!href) return null;
+  const placeName = String(normalized?.name ?? '').trim();
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-festival-venue-directions=""
+      data-kakao-map-directions=""
+      aria-label={t('place.directions.kakao.ariaLabel', { name: placeName })}
+      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-800/30 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-950 shadow-sm transition-colors hover:border-emerald-900/45 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+    >
+      {t('place.directions.kakao.label')}
+    </a>
+  );
+}
+
+function SummaryRow({ label, children, dataKey, singleLine = false, trailing = null }) {
+  if (!children && !trailing) return null;
   return (
     <div className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 sm:grid-cols-[4.75rem_minmax(0,1fr)]">
       <dt className="text-[10px] font-bold uppercase tracking-wide text-stone-400 pt-0.5">
@@ -23,11 +50,18 @@ function SummaryRow({ label, children, dataKey, singleLine = false }) {
         className={
           singleLine
             ? 'min-w-0 truncate whitespace-nowrap text-sm font-medium leading-snug text-stone-800'
-            : 'text-sm font-medium leading-snug text-stone-800 whitespace-pre-wrap break-keep'
+            : 'min-w-0 text-sm font-medium leading-snug text-stone-800 whitespace-pre-wrap break-keep'
         }
         {...(dataKey ? { [`data-festival-summary-${dataKey}`]: '' } : {})}
       >
-        {children}
+        {trailing ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+            {children ? <span className="min-w-0 flex-1">{children}</span> : null}
+            {trailing}
+          </div>
+        ) : (
+          children
+        )}
       </dd>
     </div>
   );
@@ -61,6 +95,11 @@ const lodgingCtaClass =
  *   hideEventHours?: boolean,
  *   lodgingJumpLabel?: string,
  *   onLodgingJump?: () => void,
+ *   cityPlaceHref?: string,
+ *   cityPlaceLabel?: string,
+ *   cityPlaceReturnTo?: string,
+ *   onCityPlaceClick?: (event: React.MouseEvent) => void,
+ *   venueDirectionsTarget?: Record<string, unknown> | null,
  * }} props
  */
 export function FestivalDetailFirstSummary({
@@ -85,7 +124,13 @@ export function FestivalDetailFirstSummary({
   hideEventHours = false,
   lodgingJumpLabel,
   onLodgingJump,
+  cityPlaceHref,
+  cityPlaceLabel,
+  cityPlaceReturnTo,
+  onCityPlaceClick,
+  venueDirectionsTarget = null,
 }) {
+  const showCityPlace = Boolean(cityPlaceHref && cityPlaceLabel);
   const showOfficial = Boolean(homepage) && !hideOfficialHomepage;
   const reserveTime = reserveDetail && !timeText && !hideEventHours;
   const reserveFee = reserveDetail && !feeText;
@@ -102,7 +147,7 @@ export function FestivalDetailFirstSummary({
   }, [reserveDetail, reserveSlack, timeText, feeText, placeText, showOfficial]);
   const hasFacts =
     dateText || timeText || feeText || placeText || bookingSlot || mooniSlot || showOfficial || footnote
-    || afterPlace
+    || afterPlace || showCityPlace
     || reserveTime || reserveFee || reserveOfficial;
   if (!hasFacts) return null;
 
@@ -125,7 +170,15 @@ export function FestivalDetailFirstSummary({
         <SummaryRow label={feeLabel} dataKey="fee">
           {feeText || (reserveFee ? <ReserveLine /> : null)}
         </SummaryRow>
-        <SummaryRow label={placeLabel} dataKey="place">
+        <SummaryRow
+          label={placeLabel}
+          dataKey="place"
+          trailing={
+            venueDirectionsTarget ? (
+              <FestivalVenueKakaoDirections target={venueDirectionsTarget} />
+            ) : null
+          }
+        >
           {placeText ? (
             <>
               {placeText}
@@ -141,7 +194,8 @@ export function FestivalDetailFirstSummary({
       ) : null}
       {reserveSlack ? <div className="h-2.5" data-festival-summary-slack="" aria-hidden="true" /> : null}
       {footnote}
-      {(bookingSlot || mooniSlot || showOfficial || reserveOfficial || (lodgingJumpLabel && onLodgingJump)) && (
+      {(bookingSlot || mooniSlot || showOfficial || reserveOfficial || showCityPlace
+        || (lodgingJumpLabel && onLodgingJump)) && (
         <div className="mt-3 flex flex-col gap-2">
           {bookingSlot}
           <div
@@ -158,6 +212,19 @@ export function FestivalDetailFirstSummary({
               >
                 {lodgingJumpLabel}
               </button>
+            ) : null}
+            {showCityPlace ? (
+              <Link
+                to={cityPlaceHref}
+                state={{
+                  returnTo: cityPlaceReturnTo || '/korea',
+                }}
+                data-festival-city-place=""
+                className={officialLinkClass}
+                onClick={onCityPlaceClick}
+              >
+                {cityPlaceLabel}
+              </Link>
             ) : null}
             {showOfficial ? (
               <a

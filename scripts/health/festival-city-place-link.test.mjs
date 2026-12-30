@@ -67,7 +67,9 @@ test('festival city place link reuses the primary hub and hides when none resolv
   const ko = readJson('src/i18n/locales/ko.json');
   const en = readJson('src/i18n/locales/en.json');
   assert.equal(ko.korea.festival.detail.cityPlace, '이 도시 여행지 보기');
+  assert.equal(ko.korea.festival.detail.cityPlaceNamed, '{{city}} 여행지 보기');
   assert.equal(en.korea.festival.detail.cityPlace, "See this city's destination");
+  assert.equal(en.korea.festival.detail.cityPlaceNamed, 'See {{city}}');
 
   assert.equal(resolveFestivalCityPlaceLink(null), null);
   assert.equal(
