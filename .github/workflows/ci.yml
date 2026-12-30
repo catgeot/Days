@@ -1,4 +1,4 @@
-# PR·main — lint(src no-undef) + production build gate + 12 blocking Playwright jobs (incl. Festival hero credit)
+# PR·main — lint(src no-undef) + production build gate + 13 blocking Playwright jobs (incl. Festival hero credit)
 # Playwright image tag must match package-lock @playwright/test version (currently 1.60.0).
 # Jobs on mcr.microsoft.com/playwright:*-jammy must not run `playwright install --with-deps`
 # (browsers + OS libraries are preinstalled; --with-deps re-runs apt and flakes on mirror sync).
@@ -205,6 +205,36 @@ jobs:
           CI: true
           DEV_SSL: '0'
         run: npx playwright test -c playwright.config.home-festival-quick-link.js --reporter=line
+
+
+  festival-hub-switch-e2e:
+    name: IB-03 festival hub switch E2E (WebKit 390 · Chromium 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — festival-hub-switch
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          CI: true
+          DEV_SSL: '0'
+        run: npx playwright test -c playwright.config.festival-hub-switch.js --reporter=line
 
 
   gat39-sitemap-menu-e2e:

@@ -258,6 +258,7 @@ import {
   normalizeGateoSitemapHash,
 } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 import {
   buildFestivalIndexHeadlineContent,
   festivalHubRegionHeading,
@@ -3591,6 +3592,8 @@ export default function KoreaFestivalHub() {
                 )}
               </div>
             </div>
+
+            <FestivalHubSwitch current="festival" />
 
             {fromTheme && !mapImmersive ? (
               <p className="mt-1.5 text-xs leading-relaxed text-stone-600 break-keep">

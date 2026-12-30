@@ -36,6 +36,7 @@ import {
   normalizeGateoSitemapHash,
 } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 
 function chipClass(active) {
   return `shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
@@ -241,12 +242,6 @@ export default function WorldEventsHub() {
                 </h1>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <Link
-                  to="/korea"
-                  className="hidden rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100 sm:inline-flex"
-                >
-                  {t('worldEventsHub.koreaLink')}
-                </Link>
                 <button
                   type="button"
                   onClick={() => navigate('/')}
@@ -257,6 +252,7 @@ export default function WorldEventsHub() {
                 </button>
               </div>
             </div>
+            <FestivalHubSwitch current="worldEvents" />
           </div>
         </div>
       </header>

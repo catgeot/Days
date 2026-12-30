@@ -301,6 +301,7 @@
     "test:e2e:editorial-blog-head-meta": "playwright test --config=playwright.config.editorial-blog-head-meta.js",
     "test:e2e:planner-related-spots-fold": "DEV_SSL=0 playwright test --config=playwright.config.planner-related-spots-fold.js",
     "test:e2e:home-monthly": "DEV_SSL=0 playwright test --config=playwright.config.home-monthly.js",
+    "test:e2e:festival-hub-switch": "DEV_SSL=0 playwright test --config=playwright.config.festival-hub-switch.js --reporter=line",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

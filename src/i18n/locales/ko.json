@@ -2204,6 +2204,13 @@
       "niche": "소규모·니치"
     }
   },
+  "festivalHubSwitch": {
+    "ariaLabel": "축제·행사·명승·여행 코스",
+    "festival": "축제",
+    "worldEvents": "행사",
+    "scenic": "명승",
+    "courses": "여행 코스"
+  },
   "worldEventDetail": {
     "seoTitle": "{{title}} — 세계 행사 — GATEO",
     "seoDescription": "행사 일정·숙소·플래너로 이어지는 세계 행사 상세",
