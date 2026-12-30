@@ -99,6 +99,64 @@ test.describe('IB-06 explore style chips @mocked', () => {
     });
   }
 
+  test('sitemap 스타일별 — 칩 클릭 시 패널 scrollTop 유지 (390)', async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.includes('390'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSitemapExploreLink(page, /^스타일별 여행지$/);
+    const scrollArea = page.locator('.modal-scroll-area').first();
+    await expect(scrollArea).toBeVisible({ timeout: 45_000 });
+    const chipRow = page.locator('[data-explore-theme-chips]');
+    await assertInExploreFirstScreen(page, chipRow);
+
+    const paradiseChip = chipRow.getByRole('button', { name: '휴양' });
+    await expect(paradiseChip).toBeVisible();
+
+    const snapshot = await scrollArea.evaluate((root) => {
+      const chips = document.querySelector('[data-explore-theme-chips]');
+      return {
+        scrollTop: root.scrollTop,
+        chipTop: chips instanceof HTMLElement ? chips.getBoundingClientRect().top : null,
+      };
+    });
+
+    await paradiseChip.click();
+    await expect(page).toHaveURL(/\/explore\/paradise(\/|$|\?)/);
+
+    await expect
+      .poll(
+        async () => {
+          const top = await chipRow.evaluate((el) => el.getBoundingClientRect().top);
+          return Math.abs(top - snapshot.chipTop);
+        },
+        { timeout: 15_000 },
+      )
+      .toBeLessThanOrEqual(4);
+  });
+
+  test('sitemap 스타일별 — 칩 클릭 시 패널 scrollTop 유지 (1280)', async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.includes('1280'));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openSitemapExploreLink(page, /^스타일별 여행지$/);
+    const scrollArea = page.locator('.modal-scroll-area').first();
+    const chipRow = page.locator('[data-explore-theme-chips]');
+    const paradiseChip = chipRow.getByRole('button', { name: '휴양' });
+    await expect(paradiseChip).toBeVisible({ timeout: 45_000 });
+
+    const chipTopBefore = await chipRow.evaluate((el) => el.getBoundingClientRect().top);
+    await paradiseChip.click();
+    await expect(page).toHaveURL(/\/explore\/paradise(\/|$|\?)/);
+
+    await expect
+      .poll(
+        async () => {
+          const top = await chipRow.evaluate((el) => el.getBoundingClientRect().top);
+          return Math.abs(top - chipTopBefore);
+        },
+        { timeout: 15_000 },
+      )
+      .toBeLessThanOrEqual(4);
+  });
+
   test('7 theme chips keep ids and /explore routes (390)', async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.includes('390'));
     await page.setViewportSize({ width: 390, height: 844 });

@@ -205,6 +205,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   const originalSearchStartedRef = useRef('');
   const exploreRestoreAppliedIdRef = useRef(null);
   const pendingExploreScrollRef = useRef(null);
+  const exploreFilterScrollPreserveRef = useRef(null);
   const suppressSearchHistoryRef = useRef(false);
   const exploreRestorePendingRef = useRef(false);
 
@@ -253,8 +254,57 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
   const getVisibleSearchInput = () => resolveVisibleExploreSearchInput();
 
+  const rememberExploreFilterScroll = () => {
+    const root = scrollContainerRef.current;
+    if (!(root instanceof HTMLElement)) return;
+    const chips = root.querySelector('[data-explore-theme-chips]');
+    if (chips instanceof HTMLElement) {
+      const rootRect = root.getBoundingClientRect();
+      exploreFilterScrollPreserveRef.current = {
+        chipOffset: chips.getBoundingClientRect().top - rootRect.top,
+        scrollTop: root.scrollTop,
+      };
+      return;
+    }
+    exploreFilterScrollPreserveRef.current = { chipOffset: null, scrollTop: root.scrollTop };
+  };
+
+  const restoreExploreFilterScroll = () => {
+    const saved = exploreFilterScrollPreserveRef.current;
+    if (saved == null) return;
+    const root = scrollContainerRef.current;
+    if (!(root instanceof HTMLElement)) return;
+    const chips = root.querySelector('[data-explore-theme-chips]');
+    if (saved.chipOffset != null && chips instanceof HTMLElement) {
+      const rootRect = root.getBoundingClientRect();
+      const delta = chips.getBoundingClientRect().top - rootRect.top - saved.chipOffset;
+      if (Math.abs(delta) > 0.5) {
+        root.scrollTop += delta;
+      }
+      return;
+    }
+    root.scrollTop = saved.scrollTop;
+  };
+
+  const navigateExplorePath = (pathname) => {
+    rememberExploreFilterScroll();
+    const hash = normalizeGateoSitemapHash(window.location.hash || location.hash);
+    const sitemapExploreHashes = new Set([
+      GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH,
+      GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY,
+      GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES,
+    ]);
+    if (sitemapExploreHashes.has(hash)) {
+      navigate({ pathname, search: location.search, hash: '' });
+      return;
+    }
+    navigate(pathname);
+  };
+
   useLayoutEffect(() => {
     if (!exploreOpen) return undefined;
+    const explorePrimary = location.pathname.split('/')[2];
+    if (explorePrimary) return undefined;
     const hash = normalizeGateoSitemapHash(window.location.hash || location.hash);
     const exploreAnchors = new Set([
     GATEO_SITEMAP_ANCHOR.EXPLORE_SEARCH,
@@ -286,7 +336,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         return el instanceof HTMLElement ? el : null;
       },
     });
-  }, [exploreOpen, location.hash]);
+  }, [exploreOpen, location.hash, location.pathname]);
 
   /** 모바일 키보드·입력 포커스 해제 — 선택 카드/결과 리스트가 보이도록 */
   const dismissSearchKeyboard = () => {
@@ -635,19 +685,11 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
   }, [isOpen, isSearchHistoryOpen, activeQuickSection, recentSearches.length, recentVisitedDestinations.length, keywordVisitHistory.length, isSearching, query, showSearchDropdown, hybridSuggestions.length]);
 
   const handleContinentSelect = (id) => {
-    if (id === 'all') {
-      navigate('/explore');
-    } else {
-      navigate(`/explore/${id}`);
-    }
+    navigateExplorePath(id === 'all' ? '/explore' : `/explore/${id}`);
   };
 
   const handleThemeSelect = (id) => {
-    if (id === 'all') {
-      navigate('/explore');
-    } else {
-      navigate(`/explore/${id}`);
-    }
+    navigateExplorePath(id === 'all' ? '/explore' : `/explore/${id}`);
   };
 
   const handleSpotSelect = (spot) => {
@@ -1060,9 +1102,39 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }
   }, [filterGroups, selectedSubGroup, selectedContinent, selectedTheme, navigate]);
 
+  useLayoutEffect(() => {
+    if (!exploreOpen || exploreFilterScrollPreserveRef.current == null) return undefined;
+    const chipOffset = exploreFilterScrollPreserveRef.current.chipOffset;
+    restoreExploreFilterScroll();
+    let innerRaf = 0;
+    const outerRaf = requestAnimationFrame(() => {
+      restoreExploreFilterScroll();
+      innerRaf = requestAnimationFrame(() => {
+        restoreExploreFilterScroll();
+        requestAnimationFrame(() => {
+          restoreExploreFilterScroll();
+          const root = scrollContainerRef.current;
+          const chips = root?.querySelector?.('[data-explore-theme-chips]');
+          if (
+            chipOffset != null
+            && root instanceof HTMLElement
+            && chips instanceof HTMLElement
+            && Math.abs(chips.getBoundingClientRect().top - root.getBoundingClientRect().top - chipOffset) <= 2
+          ) {
+            exploreFilterScrollPreserveRef.current = null;
+          }
+        });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outerRaf);
+      if (innerRaf) cancelAnimationFrame(innerRaf);
+    };
+  }, [exploreOpen, location.pathname, selectedSubGroup, isCurationMode, filterGroups]);
+
   const handleSubGroupSelect = (id) => {
     const currentPrimary = selectedContinent !== 'all' ? selectedContinent : selectedTheme;
-    navigate(`/explore/${currentPrimary}/${id}`);
+    navigateExplorePath(`/explore/${currentPrimary}/${id}`);
   };
 
   const handleScroll = (e) => {
