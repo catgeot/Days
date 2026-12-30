@@ -40,7 +40,7 @@ const HOME_LINK_CLASS =
   'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] px-1.5 rounded-lg text-[11px] font-bold';
 
 const PANEL_SECTION_TITLE =
-  'text-sm font-semibold leading-snug text-amber-200 lg:text-base';
+  'text-base font-bold leading-snug text-amber-200';
 
 const VARIANT = {
   panel: {
