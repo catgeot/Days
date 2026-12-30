@@ -54,9 +54,9 @@ test('festival city place link reuses the primary hub and hides when none resolv
     mapx: '126.978',
     mapy: '37.566',
   });
-  assert.equal(seoul?.slug, 'jongno');
-  assert.equal(festivalCityPlaceHref(seoul.slug, false), '/place/jongno');
-  assert.equal(festivalCityPlaceHref(seoul.slug, true), '/place/jongno?lang=en');
+  assert.equal(seoul?.slug, 'seoul');
+  assert.equal(festivalCityPlaceHref(seoul.slug, false), '/place/seoul');
+  assert.equal(festivalCityPlaceHref(seoul.slug, true), '/place/seoul?lang=en');
 
   const seogwipo = resolveFestivalCityPlaceLink(
     readJson('src/pages/Home/data/placeCrosslinkFestivalSeed.json').items.find(
@@ -174,7 +174,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '129.3214690000',
       mapy: '35.5572230000',
       ungated: 'junggu',
-      expect: null,
+      expect: 'ulsan',
     },
     {
       contentId: '3522322',
@@ -183,7 +183,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.6144291728',
       mapy: '37.4765685240',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
     },
     {
       contentId: '2433596',
@@ -192,7 +192,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.427699293474',
       mapy: '37.458350712273',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
     },
     {
       contentId: '3492276',
@@ -201,7 +201,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.632619',
       mapy: '37.476334',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
     },
     {
       contentId: '3578130',
@@ -210,7 +210,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '129.2935190325',
       mapy: '35.5316566254',
       ungated: 'gyeongju',
-      expect: null,
+      expect: 'ulsan',
     },
     {
       contentId: '4137577',
@@ -228,7 +228,7 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '127.3880172850',
       mapy: '36.3664690154',
       ungated: 'jeonju',
-      expect: null,
+      expect: 'daejeon',
     },
     {
       contentId: '386053',
@@ -247,9 +247,14 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
     const place = resolveFestivalCityPlaceLink(row);
     assert.equal(place?.slug ?? null, row.expect, row.contentId);
     if (row.expect) {
-      const gate = festivalCityPlaceHubGate(row, resolveCityAttractionHub(row.expect));
+      const hub = resolveCityAttractionHub(row.expect);
+      const gate = festivalCityPlaceHubGate(row, hub);
       assert.equal(gate.ok, true, row.contentId);
-      assert.ok(gate.km > 30 && gate.km <= 50, `${row.contentId} ${gate.km}`);
+      if (row.expect === 'pyeongchang') {
+        assert.ok(gate.km > 30 && gate.km <= 50, `${row.contentId} ${gate.km}`);
+      } else if (/^(seoul|busan|incheon|daegu|gwangju|daejeon|ulsan)$/.test(row.expect)) {
+        assert.ok(gate.km <= 30, `${row.contentId} ${gate.km}`);
+      }
     }
   }
 
@@ -259,5 +264,103 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
     mapx: '126.650',
     mapy: '37.390',
   });
-  assert.equal(yeonsu?.slug, 'yeonsu');
+  assert.equal(yeonsu?.slug, 'incheon', 'metro gu ignores district hub yeonsu');
+});
+
+test('metro gu always uses sido city hub even when a district hub exists', () => {
+  const wolmiJemul = {
+    contentId: '127585',
+    title: '월미도',
+    addr1: '인천광역시 제물포구 월미문화로 36',
+    mapx: '126.599',
+    mapy: '37.466',
+  };
+  const wolmiJung = {
+    contentId: '127585-jung',
+    title: '월미도(중구)',
+    addr1: '인천광역시 중구 월미도길 1',
+    mapx: '126.599',
+    mapy: '37.466',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(wolmiJemul)?.slug, 'incheon');
+  assert.equal(resolveFestivalCityPlaceLink(wolmiJung)?.slug, 'incheon');
+
+  const hwacheon = {
+    contentId: '507599',
+    title: '화천 산천어축제',
+    addr1: '강원특별자치도 화천군 화천읍',
+    mapx: '127.708',
+    mapy: '38.106',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(hwacheon)?.slug, 'hwacheon');
+
+  const ganghwa = {
+    contentId: 'ganghwa-fixture',
+    addr1: '인천광역시 강화군 강화읍',
+    mapx: '126.485',
+    mapy: '37.746',
+  };
+  const ongjin = {
+    contentId: 'ongjin-fixture',
+    addr1: '인천광역시 옹진군 북도면',
+    mapx: '126.301',
+    mapy: '37.966',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(ganghwa)?.slug, 'ganghwa');
+  assert.notEqual(resolveFestivalCityPlaceLink(ganghwa)?.slug, 'incheon');
+  assert.equal(resolveFestivalCityPlaceLink(ongjin), null);
+
+  const incheonGu = resolveFestivalCityPlaceLink({
+    contentId: 'incheon-not-seoul',
+    addr1: '인천광역시 제물포구',
+    mapx: '126.614',
+    mapy: '37.476',
+  });
+  assert.equal(incheonGu?.slug, 'incheon');
+  assert.notEqual(incheonGu?.slug, 'seoul', 'wrong sido hub must not win');
+
+  const jongnoMetro = resolveFestivalCityPlaceLink({
+    contentId: '3571001',
+    title: '서울 종로 축제',
+    addr1: '서울특별시 종로구',
+    mapx: '126.978',
+    mapy: '37.566',
+  });
+  assert.equal(jongnoMetro?.slug, 'seoul');
+  assert.notEqual(jongnoMetro?.slug, 'jongno');
+
+  const suseongLight = {
+    contentId: '2641128',
+    title: '수성빛예술제',
+    addr1: '대구광역시 수성구 무학로 112 (두산동)',
+    mapx: '128.6205782501',
+    mapy: '35.8293753137',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(suseongLight)?.slug, 'daegu');
+
+  for (const hubId of ['seoul', 'incheon', 'daejeon', 'daegu', 'gwangju', 'busan', 'ulsan']) {
+    const hub = resolveCityAttractionHub(hubId);
+    const gate = festivalCityPlaceHubGate(suseongLight, hub);
+    assert.equal(gate.ok, hubId === 'daegu', `hub ${hubId}`);
+  }
+});
+
+test('live QA anchors: seoul gu and busan gu metro city place', () => {
+  const seoulGangdong = {
+    contentId: '4124907',
+    title: '2026 쉬엄쉬엄모닝',
+    addr1: '서울특별시 강동구 선사로 83-19 (천호동)',
+    mapx: '127.1179813872',
+    mapy: '37.5452481279',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(seoulGangdong)?.slug, 'seoul');
+
+  const busanJung = {
+    contentId: '3576410',
+    title: '광복로 겨울빛 트리축제',
+    addr1: '부산광역시 중구 광복로 72-1 (광복동2가)',
+    mapx: '129.0327114585',
+    mapy: '35.0985979131',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(busanJung)?.slug, 'busan');
 });

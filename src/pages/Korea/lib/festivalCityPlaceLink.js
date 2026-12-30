@@ -4,7 +4,8 @@ import { extractTourAttractionSigungu } from '../../Home/lib/koreaTourAttraction
 import { stripKoAdminSuffix } from '../../../utils/mrtStayQuery.js';
 import { detectSidoCode } from '../festivalRegionTags.js';
 import { festivalLngLat } from '../koreaFestivalCorridors.js';
-import { areaCodeForHubId } from '../koreaHubSeeds.js';
+import koreaAreaCodes from '../../Home/data/koreaAreaCodes.json' with { type: 'json' };
+import { areaCodeForHubId, hubIdsForArea } from '../koreaHubSeeds.js';
 
 /** 축제 좌표와 허브 좌표. 이 안이고 행정구역이 같을 때만 링크. */
 export const FESTIVAL_CITY_PLACE_MAX_KM = 30;
@@ -14,6 +15,9 @@ export const FESTIVAL_CITY_PLACE_MAX_KM = 30;
  * 구·시는 30km를 유지한다.
  */
 export const FESTIVAL_CITY_PLACE_SAME_COUNTY_MAX_KM = 50;
+
+/** 서울·6대 광역시 areaCode — festivalRegionTags METRO_AREA_CODES와 동일 */
+const METRO_SIDO_CODES = new Set(['1', '2', '3', '4', '5', '6', '7']);
 
 const SIDO_QUALIFIERS = [
   '서울',
@@ -109,9 +113,32 @@ function hubMatchesSigungu(hub, sigungu) {
   return aliases.some((alias) => aliasHasSigungu(alias, token, core));
 }
 
+function isMetroSido(sido) {
+  return METRO_SIDO_CODES.has(String(sido || ''));
+}
+
+function isMetroDistrictGu(sigungu) {
+  return /구$/u.test(String(sigungu || '').trim());
+}
+
+function metroGuUsesCityHubOnly(item) {
+  const admin = festivalAdmin(item);
+  return isMetroSido(admin.sido) && isMetroDistrictGu(admin.sigungu);
+}
+
+function metroSidoOfficialName(sido) {
+  return String(koreaAreaCodes?.areas?.[String(sido)]?.name || '').trim();
+}
+
+function hubNameIsMetroSidoCity(name, sido) {
+  const official = metroSidoOfficialName(sido);
+  return official && compact(name) === compact(official);
+}
+
 function hubIsSidoCity(hub, sido) {
   const name = String(hub?.name || '').trim();
   if (!name || !sido) return false;
+  if (hubNameIsMetroSidoCity(name, sido)) return true;
   if (/(?:구|군)$/u.test(name)) return false;
   const fromAddr = detectSidoCode(name) || detectSidoCode(`${name}광역시`) || detectSidoCode(`${name}특별시`);
   if (fromAddr && String(fromAddr) === String(sido)) return true;
@@ -134,9 +161,12 @@ export function festivalCityPlaceHubGate(item, hub) {
   if (!admin.sido) return { ok: false, reason: 'no-sido' };
   const hubSido = hubSidoCode(hub);
   if (!hubSido || hubSido !== String(admin.sido)) return { ok: false, reason: 'sido-mismatch' };
-  const sigunguOk = admin.sigungu
-    ? hubMatchesSigungu(hub, admin.sigungu)
-    : hubIsSidoCity(hub, admin.sido);
+  const metroGuCityOnly = isMetroSido(admin.sido) && isMetroDistrictGu(admin.sigungu);
+  const sigunguOk = metroGuCityOnly
+    ? hubIsSidoCity(hub, admin.sido)
+    : admin.sigungu
+      ? hubMatchesSigungu(hub, admin.sigungu)
+      : hubIsSidoCity(hub, admin.sido);
   if (!sigunguOk) return { ok: false, reason: 'sigungu-mismatch' };
 
   const pt = festivalLngLat(item?.mapx, item?.mapy);
@@ -159,17 +189,48 @@ export function festivalCityPlaceHubGate(item, hub) {
  * @param {Record<string, unknown> | null | undefined} item
  * @returns {{ slug: string } | null}
  */
-export function festivalCityPlaceFromCross(festivalCross, item) {
+function slugFromNearbyRow(row, item) {
+  const hubId = String(row?.hubId || '').trim().toLowerCase();
+  if (!hubId) return null;
+  const hub = resolveCityAttractionHub(hubId);
+  const slug = String(hub?.hubId || '').trim().toLowerCase();
+  if (!slug) return null;
+  const gate = festivalCityPlaceHubGate(item, hub);
+  if (!gate.ok) return null;
+  return { slug };
+}
+
+function resolveMetroGuCityHub(festivalCross, item) {
+  const admin = festivalAdmin(item);
   const rows = Array.isArray(festivalCross?.nearbyHubs) ? festivalCross.nearbyHubs : [];
   for (const row of rows) {
     const hubId = String(row?.hubId || '').trim().toLowerCase();
     if (!hubId) continue;
     const hub = resolveCityAttractionHub(hubId);
+    if (!hubIsSidoCity(hub, admin.sido)) continue;
+    const hit = slugFromNearbyRow(row, item);
+    if (hit) return hit;
+  }
+  for (const hubId of hubIdsForArea(admin.sido)) {
+    const hub = resolveCityAttractionHub(hubId);
+    if (!hubIsSidoCity(hub, admin.sido)) continue;
     const slug = String(hub?.hubId || '').trim().toLowerCase();
     if (!slug) continue;
     const gate = festivalCityPlaceHubGate(item, hub);
     if (!gate.ok) continue;
     return { slug };
+  }
+  return null;
+}
+
+export function festivalCityPlaceFromCross(festivalCross, item) {
+  if (metroGuUsesCityHubOnly(item)) {
+    return resolveMetroGuCityHub(festivalCross, item);
+  }
+  const rows = Array.isArray(festivalCross?.nearbyHubs) ? festivalCross.nearbyHubs : [];
+  for (const row of rows) {
+    const hit = slugFromNearbyRow(row, item);
+    if (hit) return hit;
   }
   return null;
 }
