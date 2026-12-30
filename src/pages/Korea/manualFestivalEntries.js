@@ -61,6 +61,18 @@ export function shouldManualWinOverTourApiRow(tourRow, manualEntry, now = new Da
   ) {
     return true;
   }
+  if (
+    manualEntry.officialHomepage
+    && tourInterval.start === manualInterval.start
+    && tourInterval.end === manualInterval.end
+  ) {
+    const manualAddr = String(manualEntry.addr1 || '').trim();
+    const tourAddr = String(tourRow?.addr1 || '').trim();
+    if (manualAddr && tourAddr && manualAddr !== tourAddr) return true;
+    const manualPlace = String(manualEntry.eventplace || '').trim();
+    const tourPlace = String(tourRow?.eventplace || '').trim();
+    if (manualPlace && tourPlace && manualPlace !== tourPlace) return true;
+  }
   return false;
 }
 
@@ -142,6 +154,7 @@ export function manualFestivalListItem(entry, now = new Date()) {
     titleEn: entry.titleEn,
     eventStartDate: entry.eventStartDate,
     eventEndDate: entry.eventEndDate,
+    eventplace: entry.eventplace || '',
     addr1: entry.addr1,
     mapx: entry.mapx,
     mapy: entry.mapy,
