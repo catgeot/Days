@@ -53,10 +53,6 @@ function sectionToggle() {
   return document.querySelector('[data-testid="logo-panel-agencies-toggle"]');
 }
 
-function connectedToggle() {
-  return document.querySelector('[data-testid="logo-panel-connected-agencies-toggle"]');
-}
-
 function mountLoggedInPanel(props) {
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -95,36 +91,34 @@ async function rerender(props) {
   });
 }
 
-test('logo panel: menu connectedAgencies opens agency area with visited first, connected collapsed', async () => {
+function assertBothListsExpanded() {
+  assert.ok(document.querySelector('[data-testid="logo-panel-agencies-expand"]'));
+  assert.ok(document.querySelector('[data-testid="logo-panel-connected-agencies-list"]'));
+  assert.equal(document.querySelector('[data-testid="logo-panel-connected-agencies-toggle"]'), null);
+  assert.match(document.body.textContent, /마이리얼트립|Klook|klook/i);
+}
+
+test('logo panel: menu connectedAgencies expands visited and connected lists together', async () => {
   await mountLoggedInPanel({ panelOpen: true, expandAgenciesOnOpen: true });
   const toggle = sectionToggle();
   assert.ok(toggle);
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
-  assert.ok(document.querySelector('[data-testid="logo-panel-agencies-expand"]'));
   assert.ok(document.querySelector('[data-testid="logo-panel-visited-empty"]'));
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
-  assert.equal(document.querySelector('[data-testid="logo-panel-connected-agencies-list"]'), null);
-
-  await act(async () => {
-    connectedToggle().click();
-  });
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'true');
-  assert.ok(document.querySelector('[data-testid="logo-panel-connected-agencies-list"]'));
-  assert.match(document.body.textContent, /마이리얼트립|Klook|klook/i);
+  assertBothListsExpanded();
 
   await act(async () => {
     toggle.click();
   });
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('[data-testid="logo-panel-agencies-expand"]'), null);
 
   await rerender({ panelOpen: false, expandAgenciesOnOpen: true });
   await rerender({ panelOpen: true, expandAgenciesOnOpen: true });
-  const toggleAgain = sectionToggle();
-  assert.equal(toggleAgain.getAttribute('aria-expanded'), 'true');
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
+  assert.equal(sectionToggle().getAttribute('aria-expanded'), 'true');
+  assertBothListsExpanded();
 });
 
-test('logo panel: logo open keeps agencies collapsed by default', async () => {
+test('logo panel: logo open keeps entire agency area collapsed', async () => {
   await mountLoggedInPanel({ panelOpen: true, expandAgenciesOnOpen: false });
   const toggle = sectionToggle();
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
@@ -134,21 +128,27 @@ test('logo panel: logo open keeps agencies collapsed by default', async () => {
     toggle.click();
   });
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
+  assertBothListsExpanded();
+
+  await act(async () => {
+    toggle.click();
+  });
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('[data-testid="logo-panel-agencies-expand"]'), null);
 
   await rerender({ panelOpen: false, expandAgenciesOnOpen: false });
   await rerender({ panelOpen: true, expandAgenciesOnOpen: false });
   assert.equal(sectionToggle().getAttribute('aria-expanded'), 'false');
 });
 
-test('logo panel guest: visited empty copy and menu focus re-opens agency area', async () => {
+test('logo panel guest: visited empty copy; menu focus opens both lists', async () => {
   await mountGuestPanel({ panelOpen: true, expandAgenciesOnOpen: true });
   const toggle = sectionToggle();
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
   const empty = document.querySelector('[data-testid="logo-panel-visited-empty"]');
   assert.ok(empty);
   assert.match(empty.textContent, /여행사 사이트에 다녀오면/);
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
+  assertBothListsExpanded();
 
   await act(async () => {
     toggle.click();
@@ -174,5 +174,5 @@ test('logo panel guest: visited empty copy and menu focus re-opens agency area',
     );
   });
   assert.equal(sectionToggle().getAttribute('aria-expanded'), 'true');
-  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
+  assertBothListsExpanded();
 });

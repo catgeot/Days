@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Building2, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { ExternalLink, Building2, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TRAVEL_AGENCIES, getTravelAgencyById } from '../../data/travelAgencies.js';
 import { getTravelAgencyHomeUrl, resolveTravelAgencyOpenUrl } from '../../utils/travelAgencyHome.js';
@@ -176,20 +176,6 @@ function usePanelAgencyExpand(panelOpen, expandWhenOpen) {
   return [expanded, setExpanded];
 }
 
-function useConnectedCatalogExpand(panelOpen) {
-  const [expanded, setExpanded] = useState(false);
-  const wasPanelOpen = useRef(false);
-
-  useEffect(() => {
-    if (panelOpen && !wasPanelOpen.current) {
-      setExpanded(false);
-    }
-    wasPanelOpen.current = panelOpen;
-  }, [panelOpen]);
-
-  return [expanded, setExpanded];
-}
-
 function PanelAgencySummaryButton({ open, onToggle, connectedCount, active = false }) {
   const { t } = useTranslation();
   return (
@@ -262,7 +248,6 @@ const TravelAgencyDirectory = ({
   const catalog = TRAVEL_AGENCIES;
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [stackOpen, setStackOpen] = usePanelAgencyExpand(panelOpen, expandAgenciesOnOpen);
-  const [connectedOpen, setConnectedOpen] = useConnectedCatalogExpand(panelOpen);
 
   const catalogRows = catalog.map((agency) => {
     const href = getTravelAgencyHomeUrl(agency.id);
@@ -363,31 +348,15 @@ const TravelAgencyDirectory = ({
 
       <p className={styles.hint}>{t('home.agencies.hint')}</p>
 
-      <button
-        type="button"
-        data-testid="logo-panel-connected-agencies-toggle"
-        aria-expanded={connectedOpen}
-        onClick={() => setConnectedOpen((value) => !value)}
-        className="flex w-full min-h-[3.5rem] items-center gap-3 rounded-xl border border-amber-500/55 bg-[#171f30] px-3 py-2.5 text-left text-amber-300"
+      <h4
+        className="pt-1 text-base font-bold text-amber-300"
+        data-testid="logo-panel-connected-agencies-heading"
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-base font-bold">{t('home.agencies.panelConnectedHeading')}</span>
-          <span className="text-xs text-gray-400">{t('home.agencies.panelConnectedHint')}</span>
-        </span>
-        <span className="shrink-0 text-sm text-gray-200">
-          {t('home.agencies.panelConnectedPlaces', { count: catalog.length })}
-        </span>
-        <ChevronDown
-          size={20}
-          className={`shrink-0 transition-transform ${connectedOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      {connectedOpen ? (
-        <div className={styles.catalogGrid} data-testid="logo-panel-connected-agencies-list">
-          {catalogRows}
-        </div>
-      ) : null}
+        {t('home.agencies.panelConnectedSectionTitle', { count: catalog.length })}
+      </h4>
+      <div className={styles.catalogGrid} data-testid="logo-panel-connected-agencies-list">
+        {catalogRows}
+      </div>
     </div>
   );
 
