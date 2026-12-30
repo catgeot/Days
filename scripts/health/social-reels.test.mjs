@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
 const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
-const FLAG_OFF_HTML_SHA256 = '2bc7fe4291157a799af6069d04b6cd5286d264afa653b6e2add913e11f55633e';
+const FLAG_OFF_HTML_SHA256 = '2f3e7485831702a75383a8ca8b40c07db3ce517572f05725e7d0224ac186e634';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -651,6 +651,7 @@ test('flag off matches the pre-change /social HTML with reel data present', asyn
   const html = container.innerHTML;
   const htmlSha = createHash('sha256').update(html).digest('hex');
   assert.equal(htmlSha, FLAG_OFF_HTML_SHA256);
+  assert.ok(document.querySelector('[data-testid="social-account-outbound-links"]'));
   assert.equal(container.querySelectorAll('button').length, 0);
   assert.equal(document.querySelector('[data-testid="social-reels-open"]'), null);
   assert.equal(document.querySelector('video'), null);

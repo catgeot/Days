@@ -28,7 +28,7 @@ const TAB_SURFACE = {
 };
 
 const LINK_BASE =
-  'flex min-w-0 flex-1 basis-0 items-center justify-center truncate rounded-full border px-1 py-1 text-center text-[10px] font-bold leading-tight transition-colors sm:px-2 sm:py-1.5 sm:text-[11px]';
+  'flex min-w-0 flex-1 basis-0 items-center justify-center truncate rounded-full border px-1 py-1 text-center text-[12px] font-bold leading-tight transition-colors sm:px-2 sm:py-1.5 sm:text-[11px]';
 
 /**
  * @param {{ current: import('./festivalHubSwitchTabs.js').FestivalHubSwitchPage }} props

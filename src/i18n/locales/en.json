@@ -238,7 +238,7 @@
         "find": "Explore",
         "festival": "Festivals · Events · Scenic",
         "record": "Logbook",
-        "reels": "Reels",
+        "reels": "Reels · SNS",
         "my": "My account"
       },
       "items": {
@@ -259,6 +259,8 @@
         "calendar": { "label": "Calendar" },
         "writeEntry": { "label": "Write a log" },
         "socialPlaces": { "label": "Places from our reels" },
+        "socialInstagram": { "label": "GATEO on Instagram" },
+        "socialFacebook": { "label": "GATEO on Facebook" },
         "myBucketList": { "label": "My bucket list" },
         "connectedAgencies": { "label": "Connected agencies" },
         "editProfile": { "label": "Edit profile" },

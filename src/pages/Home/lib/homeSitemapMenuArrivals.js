@@ -49,6 +49,10 @@ export function homeSitemapMenuDestinationKey(item) {
   if (item.action === 'mooni') return 'action:mooni';
   if (item.action === 'logout') return 'action:logout';
   if (item.action === 'logoPanel') return `action:logoPanel:${item.logoFocus || ''}`;
+  if (item.action === 'external') {
+    const href = String(item.href || '').trim();
+    return href ? `external:${href}` : `external:${item.itemKey}:missing`;
+  }
   if (item.action === 'navigate') {
     const href = String(item.to || '').trim();
     if (!href) return `navigate:${item.itemKey}:missing`;
