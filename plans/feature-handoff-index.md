@@ -14,6 +14,31 @@
 
 ## 활성 목록
 
+### 로그인 흐름 — 게이트 되돌이·한글화
+
+| | |
+|--|--|
+| **상태** | **#1 코드 PR** · `bf1976654` · PR [#1231](https://github.com/catgeot/Days/pull/1231) · 병합 전 |
+| **브랜치** | `cursor/login-flow-16e5` |
+| **일지** | [`2026-12-30-project-log.md`](./2026-12-30-project-log.md) |
+| **Preview** | git `https://days-git-cursor-login-flow-16e5-catgeots-projects.vercel.app/blog` |
+| **VERIFY** | `test:health` 2747 pass · lint · build PASS · `test:e2e:login-flow` 6 pass |
+| **금지** | PR 병합(사람 Preview 전) · 약관·메일 템플릿·비밀번호 보기 버튼 · feature에 `plans/**` 커밋 |
+| **남은 일** | 사람이 Preview에서 로그북 기록 남기기 → 로그인 X → 로그북 복귀를 본다 |
+
+**다음 제시어**
+
+```
+로그인 흐름 #2, Preview 피드백 반영
+@plans/feature-handoff-index.md
+@plans/2026-12-30-project-log.md
+@plans/docs-on-main-workflow.md
+브랜치 cursor/login-flow-16e5 · PR #1231 · Preview git /blog
+금지: PR 병합(사람 Preview OK 전) · 약관·메일 템플릿 · feature에 plans 커밋
+작업: Preview 피드백만 같은 브랜치에서 조정
+검증: npm run test:health · npm run lint · npm run build · npm run test:e2e:login-flow
+```
+
 ### T-90 입국·비자 국가 단위 통합 — 2단계-A
 
 | | |
