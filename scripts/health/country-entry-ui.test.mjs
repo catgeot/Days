@@ -34,6 +34,18 @@ test('resolveCountryEntryIso — slug 우선 (HK·MO·GU·하와이 hideAlarm·n
     hideAlarm: true,
   });
   assert.equal(resolveCountryEntryIso({ slug: 'saipan', country: '북마리아나 제도' }), null);
+  assert.equal(
+    resolveCountryEntryIso({
+      slug: 'falkland-islands',
+      country: '영국',
+      countryEn: 'United Kingdom',
+    }),
+    null,
+  );
+  assert.deepEqual(resolveCountryEntryIso({ slug: 'london', country: '영국', countryEn: 'UK' }), {
+    iso2: 'GB',
+    hideAlarm: false,
+  });
   assert.equal(resolveCountryEntryIso({ slug: 'vatican', country: '바티칸' }), null);
   assert.equal(resolveCountryEntryIso({ slug: 'seoul', country: '한국' }), null);
   assert.equal(resolveCountryEntryIso({ country: '대한민국', countryEn: 'South Korea' }), null);
