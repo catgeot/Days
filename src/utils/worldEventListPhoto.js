@@ -85,6 +85,31 @@ export function isUnsplashListPhoto(image) {
 }
 
 /**
+ * Hub list fallback when Unsplash cache/DB has no colorful thumb — SSOT heroImage / heroImages[0].
+ * @param {import('./worldEvents').WorldEvent | null | undefined} event
+ * @returns {{ url: string, source: 'seed', captionKo?: string, captionEn?: string } | null}
+ */
+export function pickWorldEventStaticListPhoto(event) {
+  if (!event) return null;
+  const heroImage = String(event.heroImage || '').trim();
+  if (heroImage.startsWith('http')) {
+    return { url: heroImage, source: 'seed' };
+  }
+  const heroImages = Array.isArray(event.heroImages) ? event.heroImages : [];
+  for (const image of heroImages) {
+    const url = String(image?.url || '').trim();
+    if (!url.startsWith('http')) continue;
+    return {
+      url,
+      source: 'seed',
+      captionKo: image.captionKo,
+      captionEn: image.captionEn,
+    };
+  }
+  return null;
+}
+
+/**
  * List cards use Unsplash only — Wikimedia seeds stay on the detail page.
  * @param {Array<{ url?: string, source?: string, captionKo?: string, captionEn?: string, photographer?: string, color?: string }>} images
  * @returns {{ url: string, source: 'unsplash', captionKo?: string, captionEn?: string, photographer?: string, color?: string } | null}

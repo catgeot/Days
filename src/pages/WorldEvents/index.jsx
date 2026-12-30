@@ -14,6 +14,7 @@ import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
 import { tripWindowPresetsFromEvent } from '../../utils/worldEventTripPresets';
 import { fetchWorldEventListPhotos } from '../../utils/fetchWorldEventListPhotos';
 import {
+  pickWorldEventStaticListPhoto,
   readWorldEventListPhotoCache,
   removeWorldEventListPhotoCacheEntry,
 } from '../../utils/worldEventListPhoto';
@@ -323,22 +324,19 @@ export default function WorldEventsHub() {
                       photo={photoById[event.id]}
                       onPhotoError={(eventId) => {
                         removeWorldEventListPhotoCacheEntry(eventId);
+                        const failedEvent = allEvents.find((item) => item.id === eventId);
+                        const staticPhoto = failedEvent
+                          ? pickWorldEventStaticListPhoto(failedEvent)
+                          : null;
                         setPhotoById((current) => {
-                          if (!current[eventId]) return current;
                           const next = { ...current };
-                          delete next[eventId];
+                          if (staticPhoto) {
+                            next[eventId] = staticPhoto;
+                          } else {
+                            delete next[eventId];
+                          }
                           return next;
                         });
-                        const failedEvent = allEvents.find((item) => item.id === eventId);
-                        if (failedEvent) {
-                          fetchWorldEventListPhotos([failedEvent], locale, {
-                            onPhotos: (next) => {
-                              setPhotoById((current) => ({ ...current, ...next }));
-                            },
-                          }).then((next) => {
-                            setPhotoById((current) => ({ ...current, ...next }));
-                          });
-                        }
                       }}
                     />
                   </Fragment>

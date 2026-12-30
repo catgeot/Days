@@ -23,6 +23,7 @@ import {
   isUnsplashListPhoto,
   pickMappedUnsplashListPhoto,
   pickWorldEventListPhoto,
+  pickWorldEventStaticListPhoto,
   isLikelyGrayscaleColor,
 } from '../src/utils/worldEventListPhoto.js';
 import {
@@ -187,11 +188,17 @@ for (const eventId of listPhotoProbeIds) {
   );
 }
 
+assert.ok(
+  pickWorldEventStaticListPhoto(rose)?.url?.startsWith('http'),
+  'list static fallback uses SSOT heroImage',
+);
+
 const listPhotoSrc = readFileSync(join(root, 'src/utils/fetchWorldEventListPhotos.js'), 'utf8');
 assert.match(listPhotoSrc, /event_hero_gallery/, 'list photos read Unsplash gallery cache');
-assert.match(listPhotoSrc, /buildWorldEventPhotoSearchKeywords/, 'list photos score Unsplash captions');
-assert.match(listPhotoSrc, /isHangulPhotoQuery/, 'list photos skip Hangul Unsplash queries');
-assert.match(listPhotoSrc, /onPhotos/, 'list photos emit DB hits before Unsplash pool finishes');
+assert.match(listPhotoSrc, /pickWorldEventStaticListPhoto/, 'list photos use SSOT hero fallback');
+assert.match(listPhotoSrc, /onPhotos/, 'list photos emit progressive updates');
+assert.doesNotMatch(listPhotoSrc, /fetchUnsplashImages/, 'list photos do not live-search Unsplash on hub load');
+assert.doesNotMatch(listPhotoSrc, /api\.unsplash\.com/, 'list photos do not call Unsplash API directly');
 assert.doesNotMatch(listPhotoSrc, /fetchWikimedia/, 'list photos do not call Wikimedia');
 
 const viennaEvents = getWorldEventsForSlug('vienna');
@@ -216,7 +223,8 @@ assert.match(hubSrc, /locale={locale}/, 'WorldEvents hub passes locale to cards'
 assert.match(hubSrc, /fetchWorldEventListPhotos/, 'WorldEvents hub fetches Unsplash list photos');
 assert.match(hubSrc, /photo=\{photoById\[event\.id\]\}/, 'WorldEvents hub passes Unsplash thumb to cards');
 assert.match(hubSrc, /aspect-\[16\/10\]/, 'WorldEvents hub card uses landscape list photo');
-assert.match(hubSrc, /onPhotos/, 'WorldEvents hub paints DB Unsplash thumbs before live search finishes');
+assert.match(hubSrc, /onPhotos/, 'WorldEvents hub paints list thumbs progressively');
+assert.match(hubSrc, /pickWorldEventStaticListPhoto/, 'WorldEvents hub falls back to SSOT hero on broken thumb');
 assert.match(hubSrc, /images\.unsplash\.com|photoUrl/, 'WorldEvents hub card renders list photo');
 assert.doesNotMatch(hubSrc, /worldEventsHub\.card\.placeCta/, 'WorldEvents hub list cards omit place CTA');
 assert.doesNotMatch(hubSrc, /place\.worldEvents\.plannerCta/, 'WorldEvents hub list cards omit planner CTA');
