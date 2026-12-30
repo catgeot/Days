@@ -49,10 +49,12 @@ afterEach(async () => {
   container = null;
 });
 
-function agenciesToggle() {
-  return [...document.querySelectorAll('button')].find((node) =>
-    node.textContent.includes('방문한 여행사'),
-  );
+function sectionToggle() {
+  return document.querySelector('[data-testid="logo-panel-agencies-toggle"]');
+}
+
+function connectedToggle() {
+  return document.querySelector('[data-testid="logo-panel-connected-agencies-toggle"]');
 }
 
 function mountLoggedInPanel(props) {
@@ -93,11 +95,21 @@ async function rerender(props) {
   });
 }
 
-test('logo panel: menu connectedAgencies expands on each panel open', async () => {
+test('logo panel: menu connectedAgencies opens agency area with visited first, connected collapsed', async () => {
   await mountLoggedInPanel({ panelOpen: true, expandAgenciesOnOpen: true });
-  const toggle = agenciesToggle();
+  const toggle = sectionToggle();
   assert.ok(toggle);
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.ok(document.querySelector('[data-testid="logo-panel-agencies-expand"]'));
+  assert.ok(document.querySelector('[data-testid="logo-panel-visited-empty"]'));
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('[data-testid="logo-panel-connected-agencies-list"]'), null);
+
+  await act(async () => {
+    connectedToggle().click();
+  });
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'true');
+  assert.ok(document.querySelector('[data-testid="logo-panel-connected-agencies-list"]'));
   assert.match(document.body.textContent, /마이리얼트립|Klook|klook/i);
 
   await act(async () => {
@@ -107,37 +119,41 @@ test('logo panel: menu connectedAgencies expands on each panel open', async () =
 
   await rerender({ panelOpen: false, expandAgenciesOnOpen: true });
   await rerender({ panelOpen: true, expandAgenciesOnOpen: true });
-  const toggleAgain = agenciesToggle();
+  const toggleAgain = sectionToggle();
   assert.equal(toggleAgain.getAttribute('aria-expanded'), 'true');
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
 });
 
 test('logo panel: logo open keeps agencies collapsed by default', async () => {
   await mountLoggedInPanel({ panelOpen: true, expandAgenciesOnOpen: false });
-  const toggle = agenciesToggle();
+  const toggle = sectionToggle();
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('[data-testid="logo-panel-agencies-expand"]'), null);
 
   await act(async () => {
     toggle.click();
   });
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
 
   await rerender({ panelOpen: false, expandAgenciesOnOpen: false });
   await rerender({ panelOpen: true, expandAgenciesOnOpen: false });
-  assert.equal(agenciesToggle().getAttribute('aria-expanded'), 'false');
+  assert.equal(sectionToggle().getAttribute('aria-expanded'), 'false');
 });
 
-test('logo panel guest: details expand and re-expand from menu focus', async () => {
+test('logo panel guest: visited empty copy and menu focus re-opens agency area', async () => {
   await mountGuestPanel({ panelOpen: true, expandAgenciesOnOpen: true });
-  const details = document.querySelector('details');
-  assert.ok(details);
-  assert.equal(details.open, true);
-  const summary = details.querySelector('summary');
-  assert.equal(summary.getAttribute('aria-expanded'), 'true');
+  const toggle = sectionToggle();
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  const empty = document.querySelector('[data-testid="logo-panel-visited-empty"]');
+  assert.ok(empty);
+  assert.match(empty.textContent, /여행사 사이트에 다녀오면/);
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
 
   await act(async () => {
-    summary.click();
+    toggle.click();
   });
-  assert.equal(details.open, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 
   await act(async () => {
     root.render(
@@ -157,6 +173,6 @@ test('logo panel guest: details expand and re-expand from menu focus', async () 
       }),
     );
   });
-  const detailsAgain = document.querySelector('details');
-  assert.equal(detailsAgain.open, true);
+  assert.equal(sectionToggle().getAttribute('aria-expanded'), 'true');
+  assert.equal(connectedToggle().getAttribute('aria-expanded'), 'false');
 });
