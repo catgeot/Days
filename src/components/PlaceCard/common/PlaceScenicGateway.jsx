@@ -80,7 +80,7 @@ export default function PlaceScenicGateway({
   variant = 'dark',
   className = '',
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const routeLocation = useLocation();
 
   const returnPath = useMemo(() => {
@@ -109,6 +109,13 @@ export default function PlaceScenicGateway({
     if (!location || scenicInfo?.type !== 'hub') return null;
     return listRegionalScenicPlaceCardsIfEnabled(location);
   }, [location, scenicInfo?.type]);
+
+  const regionalHubLabel = useMemo(() => {
+    if (!regionalCards?.hubName) return '';
+    const lang = String(i18n.language || '').toLowerCase();
+    if (regionalCards.hubNameEn && lang.startsWith('en')) return regionalCards.hubNameEn;
+    return regionalCards.hubName;
+  }, [regionalCards, i18n.language]);
 
   const handleHubListClick = useCallback(() => {
     if (!returnPath) return;
@@ -145,8 +152,8 @@ export default function PlaceScenicGateway({
 
   if (scenicInfo.type === 'hub' && regionalCards?.spots?.length) {
     const hubTitle = t('place.scenicGateway.hubSectionTitle', {
-      hub: regionalCards.hubName,
-      defaultValue: `${regionalCards.hubName} 지역 명소`,
+      hub: regionalHubLabel,
+      defaultValue: `${regionalHubLabel} 지역 명소`,
     });
 
     return (
@@ -205,7 +212,7 @@ export default function PlaceScenicGateway({
             className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 text-[13px] font-bold text-amber-100 hover:bg-amber-400/20"
           >
             {t('place.scenicGateway.viewAllCount', {
-              hub: regionalCards.hubName,
+              hub: regionalHubLabel,
               count: regionalCards.totalSpots || regionalCards.spots.length,
             })}
           </Link>

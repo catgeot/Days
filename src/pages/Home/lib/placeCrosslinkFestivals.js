@@ -6,6 +6,23 @@ export const PLACE_CROSSLINK_HUB_GROUPS = {
   jeju: ['jeju', 'seogwipo'],
 };
 
+/** Regional scenic gateway titles when a primary hub merges sibling hubs (not SSOT hub names). */
+export const PLACE_CROSSLINK_SCENIC_HUB_LABELS = {
+  jeju: { name: '제주', name_en: 'Jeju' },
+};
+
+/**
+ * @param {string} primaryHubId
+ * @param {string[]} expandedHubIds
+ * @returns {{ name: string, name_en?: string } | null}
+ */
+export function crosslinkMergedScenicHubLabel(primaryHubId, expandedHubIds) {
+  const ids = Array.isArray(expandedHubIds) ? expandedHubIds : [];
+  if (ids.length <= 1) return null;
+  const key = String(primaryHubId || '').trim().toLowerCase();
+  return PLACE_CROSSLINK_SCENIC_HUB_LABELS[key] || null;
+}
+
 /** @deprecated use PLACE_CROSSLINK_HUB_GROUPS */
 export const PLACE_CROSSLINK_FESTIVAL_HUB_GROUPS = PLACE_CROSSLINK_HUB_GROUPS;
 
