@@ -5,15 +5,31 @@ import { Link } from 'react-router-dom';
 import { Mail, Loader2, ArrowLeft, Send } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
+import AuthFieldHint from './AuthFieldHint';
+import { mapAuthErrorMessage } from './authErrorMessage.js';
+import { validateAuthEmail } from './authFormValidation.js';
 
 const ForgotPassword = () => {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
+  const [emailError, setEmailError] = useState('');
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
+    const emailCode = validateAuthEmail(email);
+    if (emailCode === 'required') {
+      setEmailError(t('authPage.validation.emailRequired'));
+      setMessage(null);
+      return;
+    }
+    if (emailCode === 'invalid') {
+      setEmailError(t('authPage.validation.emailInvalid'));
+      setMessage(null);
+      return;
+    }
+    setEmailError('');
     setLoading(true);
     setMessage(null);
 
@@ -25,7 +41,7 @@ const ForgotPassword = () => {
       if (error) throw error;
       setMessage({ type: 'success', text: t('authPage.forgot.success') });
     } catch (error) {
-      setMessage({ type: 'error', text: t('authPage.forgot.error', { message: error.message }) });
+      setMessage({ type: 'error', text: mapAuthErrorMessage(error, t) });
     } finally {
       setLoading(false);
     }
@@ -49,22 +65,25 @@ const ForgotPassword = () => {
           </div>
         )}
 
-        <form onSubmit={handleResetPassword} className="space-y-4">
+        <form onSubmit={handleResetPassword} className="space-y-4" noValidate>
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.email')}</label>
+            <label htmlFor="auth-forgot-email" className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.email')}</label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Mail size={16} className="text-gray-400 group-focus-within:text-blue-500 transition-colors" />
               </div>
               <input
+                id="auth-forgot-email"
                 type="email"
-                required
                 className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-all`}
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={emailError ? 'true' : 'false'}
+                aria-describedby={emailError ? 'auth-forgot-email-error' : undefined}
               />
             </div>
+            <AuthFieldHint id="auth-forgot-email-error">{emailError}</AuthFieldHint>
           </div>
 
           <button

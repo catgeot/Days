@@ -57,16 +57,34 @@
   },
   "authPage": {
     "common": {
-      "or": "OR",
+      "or": "또는",
       "email": "이메일",
       "password": "비밀번호",
       "showPassword": "비밀번호 보기",
       "hidePassword": "비밀번호 숨기기"
     },
+    "errors": {
+      "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않아요",
+      "emailRateLimit": "메일 발송이 잠시 제한되었어요. 잠시 뒤 다시 시도해 주세요.",
+      "rateLimit": "요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.",
+      "emailNotConfirmed": "이메일 인증을 먼저 완료해 주세요.",
+      "userExists": "이미 가입된 이메일이에요. 로그인해 주세요.",
+      "weakPassword": "비밀번호는 8자 이상이어야 해요.",
+      "invalidEmail": "이메일 형식이 올바르지 않아요.",
+      "expired": "링크가 만료되었거나 유효하지 않아요. 다시 시도해 주세요.",
+      "network": "연결이 불안정해요. 잠시 뒤 다시 시도해 주세요.",
+      "generic": "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."
+    },
+    "validation": {
+      "emailRequired": "이메일을 입력해 주세요.",
+      "emailInvalid": "이메일 형식이 올바르지 않아요.",
+      "passwordRequired": "비밀번호를 입력해 주세요.",
+      "passwordShort": "비밀번호는 8자 이상이어야 해요."
+    },
     "login": {
       "backTitle": "이전으로 돌아가기",
-      "title": "Welcome Back",
-      "subtitle": "당신의 여정을 기다리고 있습니다.",
+      "title": "다시 만나서 반가워요",
+      "subtitle": "여정이 기다리고 있어요.",
       "forgotPassword": "비밀번호를 잊으셨나요?",
       "rememberEmail": "이메일 기억하기",
       "submit": "로그인",
@@ -74,7 +92,7 @@
       "signUpLink": "회원가입"
     },
     "signup": {
-      "backTitle": "메인으로 돌아가기",
+      "backTitle": "이전으로 돌아가기",
       "title": "📝 회원가입",
       "subtitle": "나만의 여행 스케치와 로그북을 시작해보세요.",
       "email": "이메일",
@@ -84,6 +102,13 @@
       "hasAccount": "이미 계정이 있으신가요?",
       "loginLink": "로그인 하러 가기",
       "confirmEmailAlert": "회원가입 확인 메일을 보냈습니다! 📧\n\n이메일 함을 확인하여 링크를 클릭하면 가입이 완료됩니다."
+    },
+    "consent": {
+      "email": "가입하면 [[terms]]에 동의하고 [[privacy]]을 확인한 것으로 봐요.",
+      "social": "Google 또는 Kakao로 계속하면 [[terms]]에 동의하고 [[privacy]]을 확인한 것으로 봐요.",
+      "age": "GATEO 회원 가입은 만 14세 이상만 할 수 있어요.",
+      "terms": "이용약관",
+      "privacy": "개인정보처리방침"
     },
     "benefits": {
       "title": "가입하면",
@@ -105,12 +130,12 @@
       }
     },
     "forgot": {
-      "title": "Reset Password",
+      "title": "비밀번호 재설정",
       "subtitle": "가입하신 이메일로 재설정 링크를 보내드립니다.",
       "submit": "링크 보내기",
       "backToLogin": "로그인으로 돌아가기",
       "success": "재설정 링크를 이메일로 보냈습니다! 메일함을 확인해주세요.",
-      "error": "오류가 발생했습니다: {{message}}"
+      "error": "재설정 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요."
     },
     "updatePassword": {
       "title": "새 비밀번호",
@@ -129,7 +154,9 @@
       "signedInSubtitle": "로그인된 계정의 새 비밀번호를 입력해 주세요.",
       "submit": "변경 완료",
       "successStay": "비밀번호가 변경되었습니다.",
-      "successAlert": "비밀번호가 성공적으로 변경되었습니다! 다시 로그인해주세요."
+      "successAlert": "비밀번호가 성공적으로 변경되었습니다! 다시 로그인해주세요.",
+      "expiredNotice": "메일 링크가 만료되었거나 이미 사용되었어요. 메일을 다시 받아 주세요.",
+      "resendMail": "메일 다시 받기"
     },
     "account": {
       "open": "프로필",

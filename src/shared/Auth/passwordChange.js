@@ -40,16 +40,18 @@ export function validateNewPassword(password, confirm) {
 
 export function koreanPasswordUpdateError(error, t) {
   const message = String(error?.message || '');
-  if (/at least 8|least 8 characters|Password should be at least/i.test(message)) {
+  const code = String(error?.code || error?.error_code || '');
+  const haystack = `${code} ${message}`;
+  if (/at least 8|least 8 characters|Password should be at least/i.test(haystack)) {
     return t('authPage.updatePassword.tooShort');
   }
-  if (/different from the old password|should be different/i.test(message)) {
+  if (/different from the old password|should be different/i.test(haystack)) {
     return t('authPage.updatePassword.sameAsOld');
   }
-  if (/reauthentication|current password|nonce/i.test(message)) {
+  if (/reauthentication|current password|nonce/i.test(haystack)) {
     return t('authPage.updatePassword.needReauth');
   }
-  if (/session|expired|invalid/i.test(message) && /token|session|jwt/i.test(message)) {
+  if (/session|expired|invalid/i.test(haystack) && /token|session|jwt/i.test(haystack)) {
     return t('authPage.updatePassword.sessionExpired');
   }
   return t('authPage.updatePassword.fail');

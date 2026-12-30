@@ -7,25 +7,52 @@ import PasswordInput from './PasswordInput';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import AuthBenefits from './AuthBenefits';
-import { sanitizeAuthPostLoginPath } from './authPostLoginPath.js';
+import AuthFieldHint from './AuthFieldHint';
+import AuthConsentNotice from './AuthConsentNotice';
+import FooterModal from '../../pages/Home/components/FooterModal';
+import { readAuthReturnPath } from './authReturnPath.js';
+import { closeAuthScreen } from './authCloseNavigation.js';
+import { mapAuthErrorMessage } from './authErrorMessage.js';
+import { validateAuthCredentials } from './authFormValidation.js';
 
 const Signup = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = sanitizeAuthPostLoginPath(location.state?.from, '/');
+  const from = readAuthReturnPath(location, '/');
+  const closeTo = location.state?.closeTo;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [formError, setFormError] = useState('');
+  const [footerOpen, setFooterOpen] = useState(false);
+  const [footerTab, setFooterTab] = useState('terms');
 
-  const handleGoHome = () => {
+  const openLegal = (tab) => {
+    setFooterTab(tab);
+    setFooterOpen(true);
+  };
+
+  const fieldMessage = (code, kind) => {
+    if (!code) return '';
+    if (kind === 'email' && code === 'required') return t('authPage.validation.emailRequired');
+    if (kind === 'email' && code === 'invalid') return t('authPage.validation.emailInvalid');
+    if (kind === 'password' && code === 'required') return t('authPage.validation.passwordRequired');
+    if (kind === 'password' && code === 'short') return t('authPage.validation.passwordShort');
+    return '';
+  };
+
+  const handleClose = () => {
     resetIosZoomAfterInput();
-    navigate(from);
+    closeAuthScreen(navigate, { closeTo });
   };
 
   const handleSocialLogin = async (provider) => {
     setLoading(true);
+    setFormError('');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -35,7 +62,7 @@ const Signup = () => {
       });
       if (error) throw error;
     } catch (error) {
-      alert(error.message);
+      setFormError(mapAuthErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
@@ -43,6 +70,12 @@ const Signup = () => {
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    const checked = validateAuthCredentials({ email, password, requirePasswordMin: true });
+    setEmailError(fieldMessage(checked.email, 'email'));
+    setPasswordError(fieldMessage(checked.password, 'password'));
+    setFormError('');
+    if (checked.email || checked.password) return;
+
     setLoading(true);
 
     try {
@@ -57,10 +90,10 @@ const Signup = () => {
       if (error) throw error;
 
       alert(t('authPage.signup.confirmEmailAlert'));
-      navigate('/auth/login', { state: { from } });
+      navigate('/auth/login', { state: { from, closeTo } });
 
     } catch (error) {
-      alert(error.message);
+      setFormError(mapAuthErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
@@ -77,7 +110,8 @@ const Signup = () => {
       <div className="w-full max-w-sm bg-white/95 backdrop-blur-xl border border-gray-200 p-6 rounded-3xl shadow-2xl relative">
 
         <button
-          onClick={handleGoHome}
+          type="button"
+          onClick={handleClose}
           className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-800 hover:bg-gray-100/50 rounded-full transition-all z-50"
           title={t('authPage.signup.backTitle')}
         >
@@ -89,36 +123,46 @@ const Signup = () => {
           <p className="text-xs text-gray-500 mt-1">{t('authPage.signup.subtitle')}</p>
         </div>
 
-        <form onSubmit={handleSignup} className="space-y-3">
+        <form onSubmit={handleSignup} className="space-y-3" noValidate>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.signup.email')}</label>
+            <label htmlFor="auth-signup-email" className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.signup.email')}</label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Mail size={16} className="text-gray-400 group-focus-within:text-blue-500 transition-colors" />
               </div>
               <input
+                id="auth-signup-email"
                 type="email"
-                required
                 className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-all`}
                 placeholder="email@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={emailError ? 'true' : 'false'}
+                aria-describedby={emailError ? 'auth-signup-email-error' : undefined}
               />
             </div>
+            <AuthFieldHint id="auth-signup-email-error">{emailError}</AuthFieldHint>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.signup.password')}</label>
+            <label htmlFor="auth-signup-password" className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.signup.password')}</label>
             <PasswordInput
-              required
+              id="auth-signup-password"
               className={`w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 ${MOBILE_INPUT_TEXT_CLASS} text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all`}
               placeholder={t('authPage.signup.passwordPlaceholder')}
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={passwordError ? 'true' : 'false'}
+              aria-describedby={passwordError ? 'auth-signup-password-error' : undefined}
             />
+            <AuthFieldHint id="auth-signup-password-error">{passwordError}</AuthFieldHint>
           </div>
+
+          {formError ? (
+            <p role="alert" className="text-xs text-red-600 font-medium break-keep px-0.5">{formError}</p>
+          ) : null}
 
           <button
             disabled={loading}
@@ -128,6 +172,13 @@ const Signup = () => {
           </button>
 
         </form>
+
+        <AuthConsentNotice
+          variant="email"
+          showAgeNotice
+          onOpenTerms={() => openLegal('terms')}
+          onOpenPrivacy={() => openLegal('privacy')}
+        />
 
         <div className="flex items-center gap-3 my-4 opacity-60">
           <div className="flex-1 border-t border-gray-300"></div>
@@ -164,14 +215,25 @@ const Signup = () => {
           </button>
         </div>
 
+        <AuthConsentNotice
+          variant="social"
+          onOpenTerms={() => openLegal('terms')}
+          onOpenPrivacy={() => openLegal('privacy')}
+        />
+
         <div className="mt-5 text-center text-xs text-gray-500">
           {t('authPage.signup.hasAccount')}{' '}
-          <Link to="/auth/login" state={{ from }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
+          <Link to="/auth/login" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
             {t('authPage.signup.loginLink')}
           </Link>
         </div>
       </div>
       </div>
+      <FooterModal
+        isOpen={footerOpen}
+        onClose={() => setFooterOpen(false)}
+        initialTab={footerTab}
+      />
     </div>
   );
 };
