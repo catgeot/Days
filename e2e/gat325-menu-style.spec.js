@@ -246,6 +246,27 @@ test.describe('GAT-325 — PC 마우스 그룹 전환 후 메뉴 유지', () => 
     await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
     await expect(column.getByTestId('home-sitemap-menu')).toHaveCount(0);
   });
+
+  test('메뉴가 길어진 뒤 메뉴 안에서 움직이고 밖으로 나가면 접힘', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page);
+    const column = await expandSitemapMenu(page);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-find');
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+
+    const menu = column.getByTestId('home-sitemap-menu');
+    const box = await menu.boundingBox();
+    expect(box).toBeTruthy();
+    const centerX = Math.floor(box.x + box.width / 2);
+    await page.mouse.move(centerX, Math.floor(box.y + 36));
+    await page.mouse.move(centerX, Math.floor(box.y + 44));
+
+    await moveMouseOutsideMenu(page);
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toHaveCount(0);
+  });
 });
 
 test.describe('GAT-325 — 기본 축제 그룹 펼침', () => {

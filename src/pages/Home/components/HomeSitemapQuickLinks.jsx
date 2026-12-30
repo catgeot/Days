@@ -274,6 +274,11 @@ export default function HomeSitemapQuickLinks({
     suppressPointerLeaveCloseUntilEnterRef.current = false;
   }, [clearPointerLeaveTimer]);
 
+  const handleMenuPointerMove = useCallback((event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    suppressPointerLeaveCloseUntilEnterRef.current = false;
+  }, []);
+
   const renderRow = (groupKey, item) => {
     const Icon = ITEM_ICONS[item.itemKey] || Compass;
     const chipClass = ITEM_CHIP[item.itemKey] || 'border-white/20 bg-[#101010]/95';
@@ -456,6 +461,7 @@ export default function HomeSitemapQuickLinks({
       onTouchMove={(e) => e.stopPropagation()}
       onPointerEnter={handleMenuPointerEnter}
       onPointerLeave={handleMenuPointerLeave}
+      onPointerMove={handleMenuPointerMove}
     >
       <div className="flex items-stretch justify-end gap-1.5">
         <button
