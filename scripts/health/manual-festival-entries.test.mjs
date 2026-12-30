@@ -216,6 +216,10 @@ test('1882134 official venue wins over TourAPI rows with matching 2027 dates', (
   assert.match(summary.placeText, /태봉로 1769/);
   assert.doesNotMatch(summary.placeText, /장흥리 725/);
   assert.match(summary.timeText, /10:00/);
+  assert.match(detail.intro.usetimefestival, /2027 요금은 미발표/);
+  assert.doesNotMatch(detail.intro.program, /알통구보|연날리기|눈썰매/);
+  assert.doesNotMatch(detail.common.overview, /물윗길/);
+  assert.equal(entry.images?.length ?? 0, 0);
 });
 
 test('638576 manual entry has official fields and as-of line', () => {
