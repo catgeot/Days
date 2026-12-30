@@ -196,10 +196,10 @@ function PanelAgencySummaryButton({ open, onToggle, connectedCount, active = fal
         </span>
         <span className="flex min-w-0 flex-col gap-0.5 text-left">
           <span className="truncate text-base font-bold text-white lg:text-lg">
-            {t('home.logoPanel.agenciesButtonTitle')}
+            {t('home.agencies.title')}
           </span>
           <span className="truncate text-xs text-gray-400 lg:text-sm">
-            {t('home.logoPanel.agenciesButtonConnectedCount', { count: connectedCount })}
+            {t('home.agencies.panelConnectedCount', { count: connectedCount })}
           </span>
         </span>
       </span>
@@ -352,7 +352,7 @@ const TravelAgencyDirectory = ({
         className="pt-1 text-base font-bold text-amber-300"
         data-testid="logo-panel-connected-agencies-heading"
       >
-        {t('home.logoPanel.agenciesConnectedSectionTitle', { count: catalog.length })}
+        {t('home.agencies.panelConnectedSectionTitle', { count: catalog.length })}
       </h4>
       <div className={styles.catalogGrid} data-testid="logo-panel-connected-agencies-list">
         {catalogRows}
@@ -377,7 +377,7 @@ const TravelAgencyDirectory = ({
 
   if (variant === 'panel') {
     return (
-      <section className={`${styles.wrap} ${className}`.trim()} aria-label={t('home.logoPanel.agenciesButtonTitle')}>
+      <section className={`${styles.wrap} ${className}`.trim()} aria-label={t('home.agencies.title')}>
         <PanelAgencySummaryButton
           open={stackOpen}
           onToggle={() => setStackOpen((value) => !value)}

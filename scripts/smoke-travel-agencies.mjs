@@ -200,16 +200,13 @@ assert.match(qa, /branch:\s*'cursor\/agencies-85ab'/, 'qa share branch');
 
 const ko = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ko.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(root, 'src/i18n/locales/en.json'), 'utf8'));
-for (const key of ['agenciesButtonTitle', 'agenciesButtonConnectedCount', 'agenciesConnectedSectionTitle']) {
-  assert.equal(typeof ko.home.logoPanel[key], 'string', `ko home.logoPanel.${key}`);
-  assert.equal(typeof en.home.logoPanel[key], 'string', `en home.logoPanel.${key}`);
-  assert.ok(ko.home.logoPanel[key].length > 0);
-  assert.ok(en.home.logoPanel[key].length > 0);
-}
-assert.equal(ko.home.logoPanel.agenciesButtonTitle, '여행사');
-assert.equal(en.home.logoPanel.agenciesButtonTitle, 'Agencies');
+assert.doesNotMatch(panel, /agenciesButtonTitle|home\.logoPanel\.myRecords/, '패널 버튼 신규 명칭 키 미사용');
+assert.match(panel, /home\.logoPanel\.myTravelLog/, '패널 내 기록 버튼 home.logoPanel.myTravelLog');
+assert.match(directory, /home\.agencies\.title/, '패널 방문한 여행사 버튼 home.agencies.title');
 for (const key of [
   'title',
+  'panelConnectedCount',
+  'panelConnectedSectionTitle',
   'visitedEmptyPanel',
   'plannerToggle',
   'visitedTitle',
@@ -228,6 +225,10 @@ assert.equal(typeof ko.home.explore.agenciesVisitedCount, 'string');
 assert.equal(typeof en.home.explore.agenciesVisitedCount, 'string');
 assert.equal(ko.home.agencies.title, '방문한 여행사');
 assert.equal(en.home.agencies.title, 'Visited agencies');
+assert.equal(ko.home.logoPanel.myTravelLog, '나의 여행 기록');
+assert.equal(en.home.logoPanel.myTravelLog, 'My Travel Log');
+assert.equal(typeof ko.home.logoPanel.myLogbookSubtitle, 'string');
+assert.equal(typeof en.home.logoPanel.myLogbookSubtitle, 'string');
 assert.equal(ko.home.agencies.plannerToggle, '방문한 여행사 ({{count}})');
 assert.equal(en.home.agencies.plannerToggle, 'Visited agencies ({{count}})');
 assert.equal(ko.home.agencies.openHome, '홈');

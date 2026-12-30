@@ -221,7 +221,7 @@ const LogoPanel = ({
                               </span>
                               <span className="flex min-w-0 flex-col gap-0.5 text-left">
                                 <span className="truncate text-base font-bold text-white lg:text-lg">
-                                  {t('home.logoPanel.myRecords')}
+                                  {t('home.logoPanel.myTravelLog')}
                                 </span>
                                 <span className="truncate text-xs text-gray-400 lg:text-sm">
                                   {t('home.logoPanel.myLogbookSubtitle')}

@@ -260,7 +260,7 @@
         "writeEntry": { "label": "Write a log" },
         "socialPlaces": { "label": "Places from our reels" },
         "myBucketList": { "label": "My bucket list" },
-        "connectedAgencies": { "label": "Agencies" },
+        "connectedAgencies": { "label": "Connected agencies" },
         "editProfile": { "label": "Edit profile" },
         "myTravelLog": { "label": "My records" },
         "signIn": { "label": "Sign in" },
@@ -894,7 +894,6 @@
     },
     "logoPanel": {
       "myTravelLog": "My Travel Log",
-      "myRecords": "My records",
       "myLogbookSubtitle": "My logbook",
       "myBucketList": "My Bucket List",
       "bucketEmpty": "No saved destinations yet.",
@@ -904,13 +903,12 @@
       "signIn": "Sign in",
       "signOut": "Sign out",
       "changePassword": "Change password",
-      "backHome": "Home",
-      "agenciesButtonTitle": "Agencies",
-      "agenciesButtonConnectedCount": "Connected agencies · {{count}}",
-      "agenciesConnectedSectionTitle": "Connected agencies · {{count}}"
+      "backHome": "Home"
     },
     "agencies": {
       "title": "Visited agencies",
+      "panelConnectedCount": "Connected agencies · {{count}}",
+      "panelConnectedSectionTitle": "Connected agencies · {{count}}",
       "plannerToggle": "Visited agencies ({{count}})",
       "visitedTitle": "Agencies I opened",
       "visitedEmpty": "No agencies opened on this device yet. Stay and tour links you open will show up here.",

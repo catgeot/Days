@@ -260,7 +260,7 @@
         "writeEntry": { "label": "기록 남기기" },
         "socialPlaces": { "label": "릴스에 나온 곳" },
         "myBucketList": { "label": "나의 버킷리스트" },
-        "connectedAgencies": { "label": "여행사" },
+        "connectedAgencies": { "label": "연결된 여행사" },
         "editProfile": { "label": "프로필 수정" },
         "myTravelLog": { "label": "내 기록" },
         "signIn": { "label": "로그인" },
@@ -659,7 +659,6 @@
     },
     "logoPanel": {
       "myTravelLog": "나의 여행 기록",
-      "myRecords": "내 기록",
       "myLogbookSubtitle": "내 로그북",
       "myBucketList": "나의 버킷리스트",
       "bucketEmpty": "아직 저장한 여행지가 없습니다.",
@@ -669,13 +668,12 @@
       "signIn": "로그인",
       "signOut": "로그아웃",
       "changePassword": "비밀번호 변경",
-      "backHome": "홈으로",
-      "agenciesButtonTitle": "여행사",
-      "agenciesButtonConnectedCount": "연결된 여행사 {{count}}곳",
-      "agenciesConnectedSectionTitle": "연결된 여행사 · {{count}}곳"
+      "backHome": "홈으로"
     },
     "agencies": {
       "title": "방문한 여행사",
+      "panelConnectedCount": "연결된 여행사 {{count}}곳",
+      "panelConnectedSectionTitle": "연결된 여행사 · {{count}}곳",
       "plannerToggle": "방문한 여행사 ({{count}})",
       "visitedTitle": "내가 방문한 여행사",
       "visitedEmpty": "아직 이 기기에서 연 여행사가 없습니다. 숙소·투어를 열면 여기에 남습니다.",
