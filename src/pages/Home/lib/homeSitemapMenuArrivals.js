@@ -24,12 +24,11 @@ const ITEM_HREF = Object.freeze({
   travelogues: `/blog?type=travelogue#${GATEO_SITEMAP_ANCHOR.LOGBOOK_TRAVELOGUES}`,
   how_reviews_made: '/blog/how-reviews-are-made',
   write_entry: '/blog/write',
-  ai_curation: `/blog#${GATEO_SITEMAP_ANCHOR.LOGBOOK_CURATION}`,
   calendar: `/blog#${GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}`,
   social_places: '/social',
   sign_in: '/auth/login',
   my_travel_log: '/blog?tab=mine',
-  curation_studio: '/blog/curation',
+  curation: '/blog/curation',
 });
 
 /**

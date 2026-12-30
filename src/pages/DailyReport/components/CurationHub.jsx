@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,6 +17,11 @@ import {
   X,
   Trash2,
   SlidersHorizontal,
+  Waves,
+  Mountain,
+  Building2,
+  Landmark,
+  Moon,
 } from 'lucide-react';
 import { supabase } from '../../../shared/api/supabase';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
@@ -41,16 +46,35 @@ import {
   readCurationTasteSurvey,
   writeCurationTasteSurvey,
 } from '../lib/curationHistory';
-import {
-  destinationLabel,
-  RECENT_SEARCH_KEY,
-  safeLoadRecentList,
-  safeLoadRecentVisited,
-} from '../../Home/lib/exploreRecentHistory';
 import { formatCurationTasteGroupTitle, formatCurationTasteLabel } from '../../../i18n/logbookUi';
 
 const linkBtnClass =
   'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+
+const TASTE_CARD_TONE = {
+  sea: 'bg-blue-50 text-blue-600',
+  nature: 'bg-emerald-50 text-emerald-600',
+  city: 'bg-sky-50 text-sky-700',
+  culture: 'bg-amber-50 text-amber-700',
+  adventure: 'bg-indigo-50 text-indigo-600',
+  quiet: 'bg-violet-50 text-violet-600',
+};
+
+const TASTE_CARD_ICON = {
+  sea: Waves,
+  nature: Mountain,
+  city: Building2,
+  culture: Landmark,
+  adventure: Compass,
+  quiet: Moon,
+};
+
+const MY_RECOMMENDATIONS_PREVIEW_MAX = 3;
+
+function resetLogbookMainScrollTop() {
+  const el = document.querySelector('[data-logbook-main-scroll]');
+  if (el instanceof HTMLElement) el.scrollTop = 0;
+}
 
 function curationPrimaryLocation(item, locale) {
   const isEn = String(locale || '').toLowerCase().startsWith('en');
@@ -201,6 +225,7 @@ function CurationResultPanel({
 
   const handleSaveCuration = async (e) => {
     e.stopPropagation();
+    e.currentTarget.blur();
     if (isSaving || isSaved || !data) return;
     if (!user) {
       onNeedLogin?.();
@@ -322,6 +347,7 @@ function CurationResultPanel({
 
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={handleSaveCuration}
             disabled={isSaving}
             aria-label={isSaved ? t('logbook.curationHub.favoriteSaved') : t('logbook.curationHub.favorite')}
@@ -620,6 +646,71 @@ function TasteSurveyModal({ open, mode = 'first', selected, onToggleTag, onSkip,
   );
 }
 
+function TasteSelectionPanel({ loading, onPickTaste, onOpenDetailPicker, onSkip }) {
+  const { t } = useTranslation();
+  return (
+    <section
+      className="bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6"
+      data-testid="curation-taste-panel"
+      aria-labelledby="curation-taste-heading"
+    >
+      <h3 id="curation-taste-heading" className="text-lg font-bold text-gray-900">
+        {t('logbook.curationHub.tastePickTitle')}
+      </h3>
+      <p className="text-sm text-gray-500 font-light break-keep mt-1.5 mb-4">
+        {t('logbook.curationHub.tastePickBody')}
+      </p>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3" data-testid="curation-taste-grid">
+        {CURATION_TASTE_TAG_OPTIONS.map((opt) => {
+          const Icon = TASTE_CARD_ICON[opt.id] || Compass;
+          const tone = TASTE_CARD_TONE[opt.id] || 'bg-blue-50 text-blue-600';
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              data-testid={`curation-taste-card-${opt.id}`}
+              disabled={loading}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onPickTaste(opt.id);
+              }}
+              className="min-h-[4.5rem] sm:min-h-[5.5rem] flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-3 sm:px-3.5 text-left font-bold text-gray-900 text-sm sm:text-[15px] transition-colors hover:border-blue-200 hover:bg-blue-50/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span
+                className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}
+                aria-hidden
+              >
+                <Icon size={22} strokeWidth={1.75} />
+              </span>
+              <span className="break-keep">{formatCurationTasteLabel(t, opt)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="curation-taste-detail"
+          disabled={loading}
+          onClick={onOpenDetailPicker}
+          className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
+        >
+          {t('logbook.curationHub.pickDetail')}
+        </button>
+        <button
+          type="button"
+          data-testid="curation-taste-skip"
+          disabled={loading}
+          onClick={onSkip}
+          className="text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-800 disabled:opacity-50"
+        >
+          {t('logbook.curationHub.skipFind')}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 const CurationHub = ({ compact = false } = {}) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -634,24 +725,24 @@ const CurationHub = ({ compact = false } = {}) => {
 
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [loadingText, setLoadingText] = useState(() => t('logbook.curationHub.loadingDefault'));
-  /** 목록에서 연 본문 — 클릭할수록 아래로 쌓임(토글) · 메인 교체 없음 */
   const [openStack, setOpenStack] = useState([]);
   const [showTasteSurvey, setShowTasteSurvey] = useState(false);
-  const [surveyMode, setSurveyMode] = useState('first');
   const [surveyTags, setSurveyTags] = useState(() => readCurationTasteSurvey()?.tags || []);
-  const mainStageRef = useRef(null);
+  const [historyExpanded, setHistoryExpanded] = useState(false);
+  const generateInFlightRef = useRef(false);
+  const pendingMainScrollPinRef = useRef(false);
+  const prevCurationStatusRef = useRef(status);
 
-  const focusMainStage = () => {
-    const el = mainStageRef.current;
-    if (!el || typeof el.scrollIntoView !== 'function') return;
-    requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  };
-
-  useEffect(() => {
-    if (status !== 'loading') return;
-    focusMainStage();
+  useLayoutEffect(() => {
+    const prev = prevCurationStatusRef.current;
+    prevCurationStatusRef.current = status;
+    if (pendingMainScrollPinRef.current && prev === 'loading' && status === 'result') {
+      resetLogbookMainScrollTop();
+      pendingMainScrollPinRef.current = false;
+    }
+    if (status === 'error') {
+      pendingMainScrollPinRef.current = false;
+    }
   }, [status]);
 
   useEffect(() => {
@@ -699,47 +790,44 @@ const CurationHub = ({ compact = false } = {}) => {
   };
 
   const runCuration = async (tasteTags) => {
+    if (status === 'loading' || generateInFlightRef.current) return;
+    generateInFlightRef.current = true;
+    pendingMainScrollPinRef.current = true;
+    resetLogbookMainScrollTop();
     setOpenStack([]);
     setShowTasteSurvey(false);
-    const { reports, saved } = await fetchTasteSources();
-    await generateCuration(reports, saved, { tasteTags });
+    setHistoryExpanded(false);
+    try {
+      const { reports, saved } = await fetchTasteSources();
+      await generateCuration(reports, saved, { tasteTags });
+    } finally {
+      generateInFlightRef.current = false;
+    }
   };
 
-  const handleCuration = async () => {
-    const { reports, saved } = await fetchTasteSources();
-    const hasDbTaste = reports.length > 0 || saved.length > 0;
-    const hasExploreTaste =
-      safeLoadRecentList(RECENT_SEARCH_KEY).length > 0 ||
-      safeLoadRecentVisited().some((item) => Boolean(destinationLabel(item)));
-    const storedSurvey = readCurationTasteSurvey();
-    if (!hasDbTaste && !hasExploreTaste && !storedSurvey?.tags?.length) {
-      setSurveyMode('first');
-      setSurveyTags([]);
-      setShowTasteSurvey(true);
-      return;
-    }
-    setOpenStack([]);
-    await generateCuration(reports, saved, { tasteTags: storedSurvey?.tags });
+  const handleRetryCuration = () => {
+    pendingMainScrollPinRef.current = true;
+    resetLogbookMainScrollTop();
+    void retryCuration();
+  };
+
+  const handlePickTaste = (tagId) => {
+    writeCurationTasteSurvey({ tags: [tagId], updatedAt: Date.now() });
+    void runCuration([tagId]);
   };
 
   const openResetTasteSurvey = () => {
     const stored = readCurationTasteSurvey();
-    setSurveyMode('reset');
     setSurveyTags(stored?.tags || []);
     setShowTasteSurvey(true);
   };
 
   const closeTasteSurvey = () => {
     setShowTasteSurvey(false);
-    setSurveyMode('first');
   };
 
   const handleTasteSurveySkip = () => {
-    if (surveyMode === 'reset') {
-      closeTasteSurvey();
-      return;
-    }
-    void runCuration([]);
+    closeTasteSurvey();
   };
 
   const handleTasteSurveyConfirm = () => {
@@ -821,31 +909,8 @@ const CurationHub = ({ compact = false } = {}) => {
     </div>
   ) : null;
 
-  const idleOrLoading =
-    status === 'idle' ? (
-      <div className="bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm flex flex-col min-h-[280px] relative overflow-hidden">
-        <div className="p-8 flex flex-col items-center justify-center w-full text-center z-10">
-          <div className="w-14 h-14 bg-blue-50/80 rounded-full flex items-center justify-center mb-5 border border-blue-100">
-            <Compass size={24} className="text-blue-500" />
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 mb-2">{t('logbook.curationHub.idleTitle')}</h3>
-          <p className="text-sm text-gray-500 mb-6 max-w-sm font-light break-keep">
-            {t('logbook.curationHub.idleBody')}
-          </p>
-          <button
-            type="button"
-            onClick={handleCuration}
-            className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-full transition-all shadow-md hover:shadow-lg active:scale-95"
-          >
-            <Sparkles size={16} /> {t('logbook.curationHub.startExplore')}
-          </button>
-        </div>
-      </div>
-    ) : status === 'loading' ? (
-      <CurationLoadingSkeleton loadingText={loadingText} />
-    ) : status === 'error' ? (
-      <CurationErrorCard message={errorMessage} onRetry={() => void retryCuration()} />
-    ) : null;
+  const loadingStage =
+    status === 'loading' ? <CurationLoadingSkeleton loadingText={loadingText} /> : null;
 
   if (compact) {
     return (
@@ -861,17 +926,26 @@ const CurationHub = ({ compact = false } = {}) => {
               saveCurationData={saveCurationData}
               onNeedLogin={() => setShowLoginPrompt(true)}
             />
+          ) : status === 'loading' ? (
+            loadingStage
+          ) : status === 'error' ? (
+            <CurationErrorCard message={errorMessage} onRetry={handleRetryCuration} />
           ) : (
-            idleOrLoading
+            <TasteSelectionPanel
+              loading={false}
+              onPickTaste={handlePickTaste}
+              onOpenDetailPicker={openResetTasteSurvey}
+              onSkip={() => void runCuration([])}
+            />
           )}
         </div>
         {loginPrompt}
         <TasteSurveyModal
           open={showTasteSurvey}
-          mode={surveyMode}
+          mode="reset"
           selected={surveyTags}
           onToggleTag={(id) =>
-            setSurveyTags((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]))
+            setSurveyTags((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
           }
           onSkip={handleTasteSurveySkip}
           onConfirm={handleTasteSurveyConfirm}
@@ -882,14 +956,54 @@ const CurationHub = ({ compact = false } = {}) => {
 
   const hasHistory = Boolean(history?.length);
   const showResultBody = status === 'result' && Boolean(curationData);
-  const showExecutionMain = !showResultBody && (status === 'idle' || status === 'loading' || status === 'error');
+  const isLoading = status === 'loading';
+  const mainLocation = curationData?.location;
+  const listHistory = (history || []).filter((item) => item?.location && item.location !== mainLocation);
+  const previewSlots = Math.max(0, MY_RECOMMENDATIONS_PREVIEW_MAX - (showResultBody ? 1 : 0));
+  const visibleListHistory = historyExpanded ? listHistory : listHistory.slice(0, previewSlots);
+  const hasMoreHistory = listHistory.length > visibleListHistory.length;
+  const mineOrderClass = hasHistory ? 'order-1' : 'order-2 lg:order-2';
+  const tasteOrderClass = hasHistory ? 'order-2' : 'order-1 lg:order-1';
 
   return (
     <>
-      <div className="space-y-6">
-        <div ref={mainStageRef} className="scroll-mt-6 space-y-4" tabIndex={-1}>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <section
+          className={`${mineOrderClass} bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6`}
+          data-testid="curation-my-recommendations"
+          aria-labelledby="curation-mine-heading"
+        >
+          <div className="flex flex-wrap items-baseline gap-2 mb-1">
+            <h3 id="curation-mine-heading" className="text-lg font-bold text-gray-900">
+              {t('logbook.curationHub.myRecommended')}
+            </h3>
+            <span className="text-xs font-medium text-gray-500" data-testid="curation-my-count">
+              {history?.length || 0}
+            </span>
+          </div>
+          {hasHistory ? (
+            <p className="text-sm text-gray-500 font-light break-keep mb-4">
+              {t('logbook.curationHub.myRecommendedBody')}
+            </p>
+          ) : null}
+
+          {!hasHistory && !showResultBody && status !== 'loading' && status !== 'error' ? (
+            <div className="min-h-[11rem] flex flex-col items-center justify-center text-center text-sm text-gray-500 gap-2 py-6">
+              <Compass className="text-blue-300" size={30} aria-hidden />
+              <p className="break-keep">{t('logbook.curationHub.myRecommendedEmpty')}</p>
+            </div>
+          ) : null}
+
+          {isLoading ? <div className="mb-4">{loadingStage}</div> : null}
+
+          {status === 'error' && !showResultBody ? (
+            <div className="mb-4">
+              <CurationErrorCard message={errorMessage} onRetry={handleRetryCuration} />
+            </div>
+          ) : null}
+
           {showResultBody ? (
-            <>
+            <div className="space-y-3 mb-4">
               <CurationResultPanel
                 data={curationData}
                 onResetTaste={openResetTasteSurvey}
@@ -901,52 +1015,52 @@ const CurationHub = ({ compact = false } = {}) => {
               <p className="text-[11px] text-gray-400 font-light break-keep px-1">
                 {t('logbook.curationHub.hint')}
               </p>
-            </>
+            </div>
           ) : null}
 
-          {showExecutionMain ? idleOrLoading : null}
-        </div>
+          {visibleListHistory.length > 0 ? (
+            <HistoryList
+              history={visibleListHistory}
+              mainLocation={mainLocation}
+              openStack={openStack}
+              onToggle={toggleStackItem}
+              onDismiss={handleDismiss}
+              onResetTaste={openResetTasteSurvey}
+              user={user}
+              savedTrips={savedTrips}
+              saveCurationData={saveCurationData}
+              onNeedLogin={() => setShowLoginPrompt(true)}
+            />
+          ) : null}
 
-        {hasHistory ? (
-          <section className="bg-white/60 backdrop-blur-xl rounded-3xl border border-gray-200 shadow-sm">
-            <div className="sticky max-md:top-[env(safe-area-inset-top,0px)] md:top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-t-3xl border-b border-gray-100 bg-white/95 backdrop-blur-md shadow-[0_1px_0_rgba(0,0,0,0.03)]">
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="text-sm font-bold text-gray-900">{t('logbook.curationHub.myCuration')}</h3>
-                <span className="text-[10px] font-mono text-gray-400">{history.length}</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleCuration}
-                disabled={status === 'loading'}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-50 flex-shrink-0"
-              >
-                <Sparkles size={14} /> {t('logbook.curationHub.findNew')}
-              </button>
-            </div>
-            <div className="p-5 pt-4">
-              <HistoryList
-                history={history}
-                mainLocation={curationData?.location}
-                openStack={openStack}
-                onToggle={toggleStackItem}
-                onDismiss={handleDismiss}
-                onResetTaste={openResetTasteSurvey}
-                user={user}
-                savedTrips={savedTrips}
-                saveCurationData={saveCurationData}
-                onNeedLogin={() => setShowLoginPrompt(true)}
-              />
-            </div>
-          </section>
-        ) : null}
+          {hasMoreHistory ? (
+            <button
+              type="button"
+              data-testid="curation-history-more"
+              className="mt-3 w-full text-sm font-bold text-blue-600 hover:text-blue-700 py-2"
+              onClick={() => setHistoryExpanded(true)}
+            >
+              {t('logbook.curationHub.showMoreHistory')}
+            </button>
+          ) : null}
+        </section>
+
+        <div className={tasteOrderClass}>
+          <TasteSelectionPanel
+            loading={isLoading}
+            onPickTaste={handlePickTaste}
+            onOpenDetailPicker={openResetTasteSurvey}
+            onSkip={() => void runCuration([])}
+          />
+        </div>
       </div>
       {loginPrompt}
       <TasteSurveyModal
         open={showTasteSurvey}
-        mode={surveyMode}
+        mode="reset"
         selected={surveyTags}
         onToggleTag={(id) =>
-          setSurveyTags((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]))
+          setSurveyTags((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
         }
         onSkip={handleTasteSurveySkip}
         onConfirm={handleTasteSurveyConfirm}

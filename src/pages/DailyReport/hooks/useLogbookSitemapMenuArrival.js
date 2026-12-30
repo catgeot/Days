@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   GATEO_SITEMAP_ANCHOR,
   normalizeGateoSitemapHash,
@@ -14,7 +14,6 @@ import {
  * @param {{
  *   isPublicMode: boolean,
  *   showMineCalendar: boolean,
- *   setShowCuration: (fn: (prev: boolean) => boolean) => void,
  *   setShowCalendar: (fn: (prev: boolean) => boolean) => void,
  *   isMobileViewport?: () => boolean,
  * }} options
@@ -22,11 +21,11 @@ import {
 export function useLogbookSitemapMenuArrival({
   isPublicMode,
   showMineCalendar,
-  setShowCuration,
   setShowCalendar,
   isMobileViewport = () => window.matchMedia('(max-width: 1023px)').matches,
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   useLayoutEffect(() => {
     if (!location.pathname.startsWith('/blog') || location.pathname !== '/blog') {
@@ -37,13 +36,14 @@ export function useLogbookSitemapMenuArrival({
       return undefined;
     }
 
-    const mobile = isMobileViewport();
     if (hash === GATEO_SITEMAP_ANCHOR.LOGBOOK_CURATION) {
-      setShowCuration(() => true);
-      if (mobile) setShowCalendar(() => false);
-    } else if (hash === GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR && showMineCalendar) {
+      navigate('/blog/curation', { replace: true });
+      return undefined;
+    }
+
+    const mobile = isMobileViewport();
+    if (hash === GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR && showMineCalendar) {
       setShowCalendar(() => true);
-      if (mobile) setShowCuration(() => false);
     }
 
     const targetId = hash;
@@ -69,8 +69,8 @@ export function useLogbookSitemapMenuArrival({
     location.search,
     isPublicMode,
     showMineCalendar,
-    setShowCuration,
     setShowCalendar,
     isMobileViewport,
+    navigate,
   ]);
 }

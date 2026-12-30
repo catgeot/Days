@@ -329,7 +329,8 @@ test.describe('logbook my records flag on', () => {
     await expect(page.getByTestId('logbook-write-cta')).toHaveCount(0);
     await expect(page.getByTestId('logbook-feed-branch-review')).toBeVisible();
     await expect(page.getByTestId('logbook-feed-branch-travelogue')).toBeVisible();
-    await expect(page.getByRole('button', { name: '추천' })).toBeVisible();
+    await expect(page.getByTestId('logbook-dashboard-curation-link')).toBeVisible();
+    await expect(page.getByTestId('logbook-dashboard-curation-link')).toHaveAttribute('href', '/blog/curation');
     await expect(page.getByRole('button', { name: '달력' })).toHaveCount(0);
     await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
 
@@ -399,7 +400,8 @@ test.describe('logbook my records flag on', () => {
     await expect.poll(() => new URL(page.url()).searchParams.get('tab')).toBe(null);
     await expect(page.getByTestId('logbook-calendar-toggle')).toHaveCount(0);
     await expect(page.getByTestId('logbook-calendar-card')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '추천' })).toBeVisible();
+    await expect(page.getByTestId('logbook-dashboard-curation-link')).toBeVisible();
+    await expect(page.getByTestId('logbook-dashboard-curation-link')).toHaveAttribute('href', '/blog/curation');
   });
 
   test('zero records stays on the list and does not open write', async ({ page }) => {

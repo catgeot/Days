@@ -254,8 +254,7 @@
         "reviews": { "label": "리뷰" },
         "travelogues": { "label": "기행문" },
         "howReviewsMade": { "label": "제작 과정" },
-        "aiCuration": { "label": "AI 큐레이션" },
-        "curationStudio": { "label": "큐레이션 스튜디오" },
+        "curation": { "label": "큐레이션" },
         "calendar": { "label": "달력" },
         "writeEntry": { "label": "기록 남기기" },
         "socialPlaces": { "label": "릴스에 나온 곳" },
@@ -2417,7 +2416,7 @@
       "mineLoginTitle": "로그인하면 내 기록을 볼 수 있어요",
       "mineLoginBody": "로그인 후 내가 남긴 기록 목록으로 돌아옵니다.",
       "write": "기록 남기기",
-      "curation": "추천",
+      "curation": "큐레이션",
       "calendar": "달력"
     },
     "feedBranch": {
@@ -2500,6 +2499,10 @@
         "empty": "이 조건의 리뷰가 없어요."
       }
     },
+    "curationPromo": {
+      "title": "내 취향에 맞는 여행지 찾기",
+      "cta": "큐레이션"
+    },
     "curationCard": {
       "title": "당신만을 위한 큐레이션",
       "body": "전용 페이지에서 숨은 낙원·실용 팁·나의 추천 목록을 한곳에서 봅니다.",
@@ -2514,7 +2517,7 @@
       "seoTitle": "AI 여행 큐레이션 · 숨은 낙원 추천",
       "seoDescription": "취향에 맞는 숨은 낙원을 AI가 추천합니다. 여행 블로그·큐레이션 팁·계절·이야기를 한 페이지에서 읽고, 지도·장소카드로 이어집니다.",
       "seoKeywords": "여행 큐레이션, 숨은 낙원, AI 여행 추천, 여행 블로그, GATEO, 큐레이션, 여행지 추천",
-      "subtitle": "숨은 낙원을 추천받고, 이 페이지에서 팁·계절·이야기를 바로 읽으세요. 지나간 추천은 목록에서 다시 엽니다.",
+      "subtitle": "취향을 골라 숨은 여행지를 찾아보고, 지난 추천도 다시 확인하세요.",
       "scrollTop": "맨 위로",
       "scrollUp": "위로"
     },
@@ -2560,6 +2563,14 @@
       "idleBody": "아직 발견하지 못한 숨겨진 낙원을 찾아, 이 페이지 안에서 실용·숨은 정보까지 바로 보여 드립니다.",
       "startExplore": "낙원 탐색 시작",
       "hint": "지구본·장소 카드는 더 깊게 볼 때만. 기본 읽기는 이 페이지에 머무릅니다. 목록에서 본문을 열고, 취향에 안 맞으면 휴지로 지울 수 있습니다.",
+      "tastePickTitle": "취향 선택",
+      "tastePickBody": "취향을 하나 누르면 바로 여행지를 찾아 드려요.",
+      "pickDetail": "자세히 고르기",
+      "skipFind": "건너뛰고 찾기",
+      "myRecommended": "내 추천 여행지",
+      "myRecommendedBody": "여행지를 누르면 이 자리에서 소개를 다시 볼 수 있어요.",
+      "myRecommendedEmpty": "취향을 고르면 여기에 여행지가 모여요.",
+      "showMoreHistory": "더 보기",
       "myCuration": "나의 큐레이션",
       "findNew": "새로운 낙원 찾기",
       "fail": "큐레이션에 실패했습니다. 잠시 후 다시 시도해 주세요.",
