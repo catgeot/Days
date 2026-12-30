@@ -42,6 +42,7 @@ export const SLUG_COUNTRY_ENTRY_ISO = {
   bermuda: null,
   'midway-atoll': null,
   'pitcairn-islands': null,
+  'falkland-islands': null,
   'st-helena': { iso2: 'SH' },
   ascension: { iso2: 'SH' },
   'ascension-island': { iso2: 'SH' },
