@@ -98,7 +98,7 @@ test('IB-09 SearchDiscoveryModal keeps mobile-only chip scrollbar hide', () => {
     'utf8',
   );
   assert.match(modal, /custom-scrollbar--md-up-only/);
-  assert.doesNotMatch(modal, /modal-scroll-area/);
+  assert.match(modal, /modal-scroll-area[\s\S]*gateo-scrollbar/);
 });
 
 test('IB-09 GlobeFace hidden chip scroll class preserved', () => {

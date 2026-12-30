@@ -1731,7 +1731,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="gateo-scrollbar flex-1 overflow-y-auto h-full relative scroll-pb-[max(11rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] md:scroll-pb-[max(9rem,calc(4rem+env(safe-area-inset-bottom,0px)))]"
+          className="modal-scroll-area gateo-scrollbar flex-1 overflow-y-auto h-full relative scroll-pb-[max(11rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] md:scroll-pb-[max(9rem,calc(4rem+env(safe-area-inset-bottom,0px)))]"
         >
           {/* 모바일 전용 Header (스크롤 시 네이티브하게 자연스럽게 올라감) */}
           {headerContent(true)}
