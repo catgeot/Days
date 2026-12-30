@@ -145,16 +145,20 @@ async function measurePrimaryScroller(dialog) {
   });
 }
 
-async function scrollPrimaryToBottom(dialog) {
-  await dialog.evaluate((el) => {
-    const contentCol = el.querySelector('[data-festival-sheet-content]');
-    const contentScrolls =
-      contentCol instanceof HTMLElement &&
-      ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
-    const primary = contentScrolls ? contentCol : el;
-    const target = Math.max(0, primary.scrollHeight - primary.clientHeight);
-    primary.scrollTop = target;
-  });
+async function scrollPrimaryToTarget(dialog, minTop) {
+  await dialog.evaluate(
+    (el, min) => {
+      const contentCol = el.querySelector('[data-festival-sheet-content]');
+      const contentScrolls =
+        contentCol instanceof HTMLElement &&
+        ['auto', 'scroll'].includes(getComputedStyle(contentCol).overflowY);
+      const primary = contentScrolls ? contentCol : el;
+      const max = Math.max(0, primary.scrollHeight - primary.clientHeight);
+      const floor = Math.min(min, max);
+      primary.scrollTop = Math.min(max, Math.max(primary.scrollTop, floor));
+    },
+    minTop,
+  );
 }
 
 test.describe('festival detail city place link', () => {
@@ -205,6 +209,22 @@ test.describe('festival detail city place link', () => {
 
     await link.scrollIntoViewIfNeeded();
 
+    let before = 0;
+    await expect.poll(async () => {
+      const { scrollTop, maxScrollTop } = await measurePrimaryScroller(dialog);
+      const minRequired = Math.min(120, maxScrollTop);
+      if (scrollTop < minRequired) {
+        await scrollPrimaryToTarget(dialog, minRequired);
+      }
+      const top = (await measurePrimaryScroller(dialog)).scrollTop;
+      const linkVisible = await link.isVisible();
+      const reachedTarget =
+        top >= Math.min(120, maxScrollTop) || (maxScrollTop > 0 && top === maxScrollTop);
+      const stable = top > 0 && top === before;
+      before = top;
+      return stable && reachedTarget && linkVisible;
+    }, { timeout: 8_000 }).toBe(true);
+
     await link.click();
     await expect(page).toHaveURL(/\/place\/jongno(?:\?|$)/, { timeout: 30_000 });
     await expect(page.locator('[data-place-chrome-hit]')).toBeVisible({ timeout: 30_000 });
@@ -221,6 +241,10 @@ test.describe('festival detail city place link', () => {
     await expect(page.locator('#korea-festival-sheet-title')).toContainText(WITH_TITLE, {
       timeout: 30_000,
     });
+    await expect.poll(async () => {
+      const top = (await measurePrimaryScroller(page.getByRole('dialog'))).scrollTop;
+      return Math.abs(top - before);
+    }, { timeout: 8_000 }).toBeLessThanOrEqual(48);
   });
 
   test('a festival with no city place does not render the line', async ({ page }) => {
