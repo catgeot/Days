@@ -345,6 +345,24 @@ test('empty list shows the empty state without a more button', async () => {
   assert.equal(document.querySelector('[data-testid="social-more"]'), null);
 });
 
+test('flag on header lists verified SNS links in new tab with external marker', async () => {
+  await render('/social?social_links=1', { cards: sampleCards.slice(0, 1), now: NOW });
+  const block = document.querySelector('[data-testid="social-account-outbound-links"]');
+  assert.ok(block);
+  const ig = document.querySelector('[data-testid="social-account-link-instagram"]');
+  const fb = document.querySelector('[data-testid="social-account-link-facebook"]');
+  assert.equal(ig?.getAttribute('href'), 'https://www.instagram.com/gateo_travel/');
+  assert.equal(ig?.getAttribute('target'), '_blank');
+  assert.equal(ig?.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(
+    fb?.getAttribute('href'),
+    'https://www.facebook.com/profile.php?id=61594317396907',
+  );
+  assert.equal(fb?.getAttribute('target'), '_blank');
+  assert.equal(fb?.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(document.querySelectorAll('[data-testid^="social-account-link-"] svg').length, 2);
+});
+
 test('flag on shows cards, ended festivals below, and buffers events once', async () => {
   await render('/social?social_links=1&qa=1', { cards: sampleCards, now: NOW });
   const hero = document.querySelector('[data-testid="social-hero"]');

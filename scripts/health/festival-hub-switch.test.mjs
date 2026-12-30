@@ -28,4 +28,10 @@ assert.deepEqual(
   ['/korea', '/world-events', '/korea/theme/scenic', '/korea/theme/courses'],
 );
 
+const switchSrc = readFileSync(
+  join(root, 'src/shared/navigation/FestivalHubSwitch.jsx'),
+  'utf8',
+);
+assert.match(switchSrc, /text-\[12px\]/);
+
 console.log('festival-hub-switch.test.mjs OK');

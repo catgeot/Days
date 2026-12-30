@@ -18,6 +18,9 @@ import {
   ChevronUp,
   ChevronRight,
   ChevronDown,
+  ExternalLink,
+  Facebook,
+  Instagram,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +52,8 @@ const ITEM_ICONS = {
   calendar: CalendarDays,
   write_entry: PenTool,
   social_places: Clapperboard,
+  social_instagram: Instagram,
+  social_facebook: Facebook,
   my_bucket_list: Star,
   connected_agencies: Building2,
   edit_profile: User,
@@ -74,6 +79,8 @@ const ITEM_CHIP = {
   calendar: 'border-amber-300/35 bg-[#14110e]',
   write_entry: 'border-rose-400/40 bg-[#160e12]',
   social_places: 'border-fuchsia-400/40 bg-[#130f18]',
+  social_instagram: 'border-pink-400/40 bg-[#140f14]',
+  social_facebook: 'border-blue-400/45 bg-[#0c1018]',
   my_bucket_list: 'border-yellow-400/40 bg-[#141208]',
   connected_agencies: 'border-blue-400/40 bg-[#0c1018]',
   edit_profile: 'border-purple-400/40 bg-[#120e18]',
@@ -276,6 +283,36 @@ export default function HomeSitemapQuickLinks({
     const labelWrap = (
       <span className="home-sitemap-menu-item-label text-white">{label}</span>
     );
+    const externalMark = item.action === 'external' ? (
+      <ExternalLink size={11} className="ml-auto shrink-0 opacity-75" aria-hidden="true" />
+    ) : null;
+
+    if (item.action === 'external') {
+      const href = String(item.href || '').trim();
+      if (!href) return null;
+      return (
+        <a
+          key={item.itemKey}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={rowClass}
+          onClick={() => {
+            trackSitemapItemClick({
+              groupKey,
+              itemKey: item.itemKey,
+              toPath: href,
+              loggedIn,
+            });
+            onCollapse();
+          }}
+        >
+          {iconWrap}
+          {labelWrap}
+          {externalMark}
+        </a>
+      );
+    }
 
     if (item.action === 'mooni') {
       return (

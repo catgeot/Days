@@ -238,7 +238,7 @@
         "find": "탐색",
         "festival": "축제 · 행사 · 명승",
         "record": "로그북",
-        "reels": "릴스",
+        "reels": "릴스 · SNS",
         "my": "내 정보"
       },
       "items": {
@@ -259,6 +259,8 @@
         "calendar": { "label": "달력" },
         "writeEntry": { "label": "기록 남기기" },
         "socialPlaces": { "label": "릴스에 나온 곳" },
+        "socialInstagram": { "label": "GATEO 인스타그램" },
+        "socialFacebook": { "label": "GATEO 페이스북" },
         "myBucketList": { "label": "나의 버킷리스트" },
         "connectedAgencies": { "label": "연결된 여행사" },
         "editProfile": { "label": "프로필 수정" },

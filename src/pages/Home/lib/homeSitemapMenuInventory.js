@@ -36,6 +36,8 @@ export const HOME_SITEMAP_FEATURE_INVENTORY = [
   { featureId: 'curation_studio', location: '`/blog/curation` 큐레이션 스튜디오', menuItemKey: 'curation_studio', omitReason: null },
   { featureId: 'logbook_calendar', location: '`/blog` 달력 칸', menuItemKey: 'calendar', omitReason: null },
   { featureId: 'social_reels', location: '`/social` 릴스 장소', menuItemKey: 'social_places', omitReason: null },
+  { featureId: 'social_instagram', location: 'GATEO Instagram 프로필', menuItemKey: 'social_instagram', omitReason: null },
+  { featureId: 'social_facebook', location: 'GATEO Facebook 페이지', menuItemKey: 'social_facebook', omitReason: null },
   { featureId: 'logo_bucket_list', location: '로고 패널 나의 버킷리스트', menuItemKey: 'my_bucket_list', omitReason: null },
   { featureId: 'logo_connected_agencies', location: '로고 패널 방문·연결 여행사', menuItemKey: 'connected_agencies', omitReason: null },
   { featureId: 'logo_profile_edit', location: '로고 패널 프로필 수정', menuItemKey: 'edit_profile', omitReason: null },

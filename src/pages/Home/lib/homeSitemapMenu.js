@@ -1,12 +1,14 @@
 import { homeSitemapMenuHrefForItemKey } from './homeSitemapMenuArrivals.js';
+import { GATEO_SOCIAL_ACCOUNTS } from '../../Social/socialAccounts.js';
 
-/** @typedef {'navigate' | 'mooni' | 'logoPanel' | 'logout'} HomeSitemapMenuAction */
+/** @typedef {'navigate' | 'mooni' | 'logoPanel' | 'logout' | 'external'} HomeSitemapMenuAction */
 
 /**
  * @typedef {object} HomeSitemapMenuItem
  * @property {string} itemKey — analytics `item`
  * @property {string} labelKey — i18n `home.sitemapMenu.items.*.label`
  * @property {string} [to]
+ * @property {string} [href] — external navigate rows
  * @property {HomeSitemapMenuAction} action
  * @property {'bucketList' | 'connectedAgencies' | 'profile'} [logoFocus]
  * @property {boolean} [loginOnly]
@@ -61,6 +63,12 @@ export const HOME_SITEMAP_MENU_GROUPS = [
     titleKey: 'reels',
     items: [
       { itemKey: 'social_places', action: 'navigate', to: homeSitemapMenuHrefForItemKey('social_places'), labelKey: 'socialPlaces', requiresSocialFlag: true },
+      ...GATEO_SOCIAL_ACCOUNTS.map((account) => ({
+        itemKey: account.menuItemKey,
+        action: 'external',
+        href: account.href,
+        labelKey: account.labelKey,
+      })),
     ],
   },
   {

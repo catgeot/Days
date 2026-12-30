@@ -81,6 +81,16 @@ test('guest menu hides login-only rows and shows sign-in', () => {
   assert.equal(keys.has('calendar'), false);
 });
 
+test('social flag off hides social places but keeps outbound SNS links', () => {
+  const groups = filterHomeSitemapMenuGroups({ loggedIn: true, socialLinksEnabled: false });
+  const reels = groups.find((g) => g.groupKey === 'reels');
+  assert.ok(reels, 'reels group remains when SNS links are always listed');
+  const keys = reels.items.map((i) => i.itemKey);
+  assert.equal(keys.includes('social_places'), false);
+  assert.ok(keys.includes('social_instagram'));
+  assert.ok(keys.includes('social_facebook'));
+});
+
 test('logged-in menu shows profile, travel log, logout; hides sign-in', () => {
   const groups = filterHomeSitemapMenuGroups({ loggedIn: true, socialLinksEnabled: true });
   const keys = collectMenuItemKeysFromGroups(groups);

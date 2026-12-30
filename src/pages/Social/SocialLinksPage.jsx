@@ -14,6 +14,7 @@ import {
 import generated from './data/socialLinks.generated.json';
 import SocialReelsPlayer from './SocialReelsPlayer.jsx';
 import { buildSocialReelPlaylist, readSocialReelCatalog } from './socialReels.js';
+import SocialAccountOutboundLinks from './SocialAccountOutboundLinks.jsx';
 import {
   formatSocialPostedDate,
   formatSocialStartBadge,
@@ -604,7 +605,9 @@ export default function SocialLinksPage({ cards, now, reels }) {
           </h1>
           <p className="mt-1 break-keep text-sm text-white/70">
             인스타그램·페이스북 게시물에 나온 곳이에요.
-          </p>{reelPlaylist.length > 0 ? (
+          </p>
+          <SocialAccountOutboundLinks className="mt-4 flex flex-wrap gap-2" />
+          {reelPlaylist.length > 0 ? (
             <button
               type="button"
               ref={reelOpenRef}
