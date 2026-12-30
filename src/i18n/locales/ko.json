@@ -217,7 +217,7 @@
       "items": {
         "exploreSearch": { "label": "여행지 검색" },
         "monthlyPicks": { "label": "월별 여행지" },
-        "themePicks": { "label": "테마별 여행지" },
+        "themePicks": { "label": "스타일별 여행지" },
         "mooniAsk": { "label": "MOONi에게 물어보기" },
         "koreaFestivals": { "label": "한국의 축제" },
         "worldEvents": { "label": "세계의 행사" },

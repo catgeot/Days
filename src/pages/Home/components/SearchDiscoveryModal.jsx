@@ -1076,6 +1076,81 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     }
   };
 
+  const renderExploreStylePicksSection = () => {
+    if (isSearching) return null;
+    return (
+      <section
+        id={GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES}
+        className="-mx-4 px-4 md:mx-0 md:px-0 pb-4 mb-6 md:mb-8 border-b border-white/[0.05] md:border-white/[0.08] w-full"
+        aria-labelledby="explore-style-picks-heading"
+      >
+        <h2
+          id="explore-style-picks-heading"
+          data-testid="explore-style-picks-heading"
+          className="mb-3 text-base font-bold text-white md:text-lg"
+        >
+          {t('home.sitemapMenu.items.themePicks.label')}
+        </h2>
+        <div
+          className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0"
+          data-explore-theme-chips=""
+        >
+          {THEMES.map((theme) => {
+            const Icon = theme.icon;
+            const themeColors = CATEGORY_COLORS[theme.id];
+            const isSelected = selectedTheme === theme.id;
+
+            const selectedStyle = themeColors
+              ? themeColors
+              : 'bg-white/10 text-white border-white/20';
+
+            return (
+              <button
+                key={theme.id}
+                onClick={() => handleThemeSelect(theme.id)}
+                className={`flex items-center gap-1.5 px-4 py-2 md:px-5 md:py-3 rounded-2xl whitespace-nowrap text-xs md:text-base transition-all border shrink-0 ${
+                  isSelected
+                    ? `${selectedStyle} font-bold`
+                    : 'bg-white/[0.02] text-gray-300 border-white/[0.15] hover:bg-white/[0.08] hover:text-white'
+                }`}
+              >
+                <Icon size={14} className={isSelected && themeColors ? '' : isSelected ? 'text-white' : 'text-gray-400'} />
+                {localizedExploreThemeLabel(t, theme.id, theme.label)}
+              </button>
+            );
+          })}
+        </div>
+
+        {filterGroups && (
+          <div className="flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto custom-scrollbar gap-3 w-full pb-2">
+            {filterGroups.map((g) => {
+              const Icon = g.icon || Compass;
+              return (
+                <button
+                  key={g.id}
+                  onClick={() => handleSubGroupSelect(g.id)}
+                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl whitespace-nowrap text-sm font-extrabold transition-all shrink-0 ${
+                    selectedSubGroup === g.id
+                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] border border-white/20 scale-105 origin-left'
+                      : 'bg-white/[0.05] text-gray-300 border border-white/[0.2] hover:bg-white/[0.1] hover:text-white'
+                  }`}
+                >
+                  <Icon size={18} className={selectedSubGroup === g.id ? 'text-white drop-shadow-md' : 'text-gray-400'} />
+                  {g.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    );
+  };
+
+  const renderExploreMonthlyBlock = () =>
+    exploreV2MonthlyVisible ? (
+      <ExploreMonthlyPicksSection onSelectSpot={handleSpotSelect} />
+    ) : null;
+
   const renderContent = () => {
     if (searchNoResultQuery && searchNoResultQuery === query.trim()) {
       return (
@@ -1186,9 +1261,8 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
     if (isCurationMode && curationData) {
       return (
         <div className="space-y-12 pb-10 w-full pt-4">
-          {exploreV2MonthlyVisible ? (
-            <ExploreMonthlyPicksSection onSelectSpot={handleSpotSelect} />
-          ) : null}
+          {renderExploreMonthlyBlock()}
+          {renderExploreStylePicksSection()}
           <CurationSection
             title={t('home.explore.curation.islandTitle')}
             subtitle={t('home.explore.curation.islandSubtitle')}
@@ -1259,8 +1333,8 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
       return (
         <div className="w-full animate-fade-in-up pb-20 pt-4">
-          {/* 사용자 피드백: 상단 배너 노출 보류 */}
-          {/* renderDynamicBanner() */}
+          {renderExploreMonthlyBlock()}
+          {renderExploreStylePicksSection()}
           <div className="block">
             {/* Result Stats */}
             <div className="mb-6 text-sm font-medium text-gray-500 flex items-center gap-2">
@@ -1606,67 +1680,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           {headerContent(true)}
 
           <div className="mx-auto w-full min-w-0 max-w-6xl p-4 md:p-8 xl:p-10 pb-[max(11rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] md:pb-[max(9rem,calc(4rem+env(safe-area-inset-bottom,0px)))]">
-            {/* 2단 분류 탭 영역 */}
-            {!isSearching && (
-              <div className="-mx-4 px-4 md:mx-0 md:px-0 pb-4 mb-6 md:mb-8 border-b border-white/[0.05] md:border-white/[0.08]">
-
-                <div
-                  id={GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES}
-                  className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0"
-                  data-explore-theme-chips=""
-                >
-                  {THEMES.map((theme) => {
-                    const Icon = theme.icon;
-                    const themeColors = CATEGORY_COLORS[theme.id];
-                    const isSelected = selectedTheme === theme.id;
-
-                    const selectedStyle = themeColors
-                      ? themeColors
-                      : 'bg-white/10 text-white border-white/20';
-
-                    return (
-                      <button
-                        key={theme.id}
-                        onClick={() => handleThemeSelect(theme.id)}
-                        className={`flex items-center gap-1.5 px-4 py-2 md:px-5 md:py-3 rounded-2xl whitespace-nowrap text-xs md:text-base transition-all border shrink-0 ${
-                          isSelected
-                            ? `${selectedStyle} font-bold`
-                            : 'bg-white/[0.02] text-gray-300 border-white/[0.15] hover:bg-white/[0.08] hover:text-white'
-                        }`}
-                      >
-                        <Icon size={14} className={isSelected && themeColors ? '' : isSelected ? 'text-white' : 'text-gray-400'} />
-                        {localizedExploreThemeLabel(t, theme.id, theme.label)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* 모바일 전용 3열 탭: 세부 카테고리 (가장 눈에 띄는 화려한 메인 버튼 스타일로 부각) */}
-                {filterGroups && (
-                  <div className="flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto custom-scrollbar gap-3 w-full pb-2">
-                    {filterGroups.map((g) => {
-                      const Icon = g.icon || Compass;
-                      return (
-                        <button
-                          key={g.id}
-                          onClick={() => handleSubGroupSelect(g.id)}
-                          className={`flex items-center gap-2 px-5 py-3 rounded-2xl whitespace-nowrap text-sm font-extrabold transition-all shrink-0 ${
-                            selectedSubGroup === g.id
-                              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] border border-white/20 scale-105 origin-left'
-                              : 'bg-white/[0.05] text-gray-300 border border-white/[0.2] hover:bg-white/[0.1] hover:text-white'
-                          }`}
-                        >
-                          <Icon size={18} className={selectedSubGroup === g.id ? 'text-white drop-shadow-md' : 'text-gray-400'} />
-                          {g.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 메인 렌더링 영역 */}
             {renderContent()}
 
           </div>

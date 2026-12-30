@@ -217,7 +217,7 @@
       "items": {
         "exploreSearch": { "label": "Search destinations" },
         "monthlyPicks": { "label": "Monthly picks" },
-        "themePicks": { "label": "Trips by theme" },
+        "themePicks": { "label": "Trips by style" },
         "mooniAsk": { "label": "Ask MOONi" },
         "koreaFestivals": { "label": "Korea festivals" },
         "worldEvents": { "label": "World events" },
