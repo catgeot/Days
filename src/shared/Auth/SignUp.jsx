@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../api/supabase';
 import { UserPlus, Mail, X, Loader2 } from 'lucide-react';
@@ -9,6 +9,7 @@ import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import AuthBenefits from './AuthBenefits';
 import AuthFieldHint from './AuthFieldHint';
 import AuthConsentNotice from './AuthConsentNotice';
+import AuthModeTabs from './AuthModeTabs';
 import FooterModal from '../../pages/Home/components/FooterModal';
 import { readAuthReturnPath } from './authReturnPath.js';
 import { closeAuthScreen } from './authCloseNavigation.js';
@@ -119,6 +120,7 @@ const Signup = () => {
         </button>
 
         <div className="text-center mb-5">
+          <AuthModeTabs mode="signup" from={from} closeTo={closeTo} />
           <h1 className="text-xl font-bold tracking-tight text-gray-900">{t('authPage.signup.title')}</h1>
           <p className="text-xs text-gray-500 mt-1">{t('authPage.signup.subtitle')}</p>
         </div>
@@ -221,12 +223,6 @@ const Signup = () => {
           onOpenPrivacy={() => openLegal('privacy')}
         />
 
-        <div className="mt-5 text-center text-xs text-gray-500">
-          {t('authPage.signup.hasAccount')}{' '}
-          <Link to="/auth/login" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
-            {t('authPage.signup.loginLink')}
-          </Link>
-        </div>
       </div>
       </div>
       <FooterModal

@@ -27,6 +27,7 @@ const ITEM_HREF = Object.freeze({
   calendar: `/blog#${GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}`,
   social_places: '/social',
   sign_in: '/auth/login',
+  sign_up: '/auth/signup',
   my_travel_log: '/blog?tab=mine',
   curation: '/blog/curation',
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { LogIn } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const LogoPanelGuestSignInCard = ({ onSignIn }) => {
+const LogoPanelGuestSignInCard = ({ onSignIn, onSignUp }) => {
   const { t } = useTranslation();
 
   return (
@@ -20,6 +20,17 @@ const LogoPanelGuestSignInCard = ({ onSignIn }) => {
         <LogIn size={18} className="transition-transform group-hover:-translate-x-0.5" />
         {t('home.logoPanel.signIn')}
       </button>
+      <p className="text-center text-sm text-gray-300">
+        {t('home.logoPanel.signUpPrompt')}{' '}
+        <button
+          type="button"
+          onClick={onSignUp}
+          data-testid="logo-panel-guest-sign-up"
+          className="font-bold text-white underline underline-offset-2 hover:text-blue-200"
+        >
+          {t('home.logoPanel.signUp')}
+        </button>
+      </p>
     </section>
   );
 };

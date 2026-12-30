@@ -29,6 +29,7 @@ import { isGateoSocialLinksEnabled } from '../../../shared/gateoFeatureFlags.js'
 import {
   filterHomeSitemapMenuGroups,
   HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP,
+  HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS,
 } from '../lib/homeSitemapMenu.js';
 import {
   beginSitemapMenuLoginHandoff,
@@ -183,12 +184,15 @@ export default function HomeSitemapQuickLinks({
       const menuTop = menuEl.getBoundingClientRect().top;
       const closeRow = menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
       const closeRowHeight = closeRow?.getBoundingClientRect().height ?? 0;
+      const authRow = menuEl.querySelector('[data-testid="home-sitemap-menu-auth"]');
+      const authRowHeight = authRow?.getBoundingClientRect().height ?? 0;
       const menuStyles = getComputedStyle(menuEl);
       const padY =
         (parseFloat(menuStyles.paddingTop) || 0) + (parseFloat(menuStyles.paddingBottom) || 0);
       const flexGap = parseFloat(menuStyles.gap) || 0;
+      const authGap = authRow ? flexGap : 0;
       const budget =
-        aboutTop - gapAboveFooterPx - menuTop - closeRowHeight - flexGap - padY;
+        aboutTop - gapAboveFooterPx - menuTop - closeRowHeight - authRowHeight - flexGap - authGap - padY;
       if (!Number.isFinite(budget) || budget < 96) {
         scrollEl.style.maxHeight = '';
         return;
@@ -210,7 +214,7 @@ export default function HomeSitemapQuickLinks({
       window.removeEventListener('resize', applyScrollMaxHeight);
       scrollEl.style.maxHeight = '';
     };
-  }, [expandedGroupKey, groups]);
+  }, [expandedGroupKey, groups, loggedIn]);
 
   const clearPointerLeaveTimer = useCallback(() => {
     if (pointerLeaveTimerRef.current) {
@@ -517,6 +521,38 @@ export default function HomeSitemapQuickLinks({
           );
         })}
       </div>
+      {!loggedIn ? (
+        <div
+          data-testid="home-sitemap-menu-auth"
+          className="home-sitemap-menu-auth"
+        >
+          {HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS.map((item, index) => {
+            const from = resolveSitemapMenuReturnPath('/');
+            return (
+              <React.Fragment key={item.itemKey}>
+                {index > 0 ? <span className="home-sitemap-menu-auth-rule" aria-hidden="true" /> : null}
+                <Link
+                  to={item.to}
+                  state={{ from }}
+                  data-testid={`home-sitemap-menu-${item.itemKey.replace('_', '-')}`}
+                  className="home-sitemap-menu-auth-link"
+                  onClick={() => {
+                    trackSitemapItemClick({
+                      groupKey: 'guest_auth',
+                      itemKey: item.itemKey,
+                      toPath: item.to,
+                      loggedIn,
+                    });
+                    onCollapse();
+                  }}
+                >
+                  {t(`home.sitemapMenu.items.${item.labelKey}.label`)}
+                </Link>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
 import {
   HOME_SITEMAP_MENU_GROUPS,
   HOME_SITEMAP_MENU_DEFAULT_EXPANDED_GROUP,
+  HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS,
   filterHomeSitemapMenuGroups,
 } from '../../src/pages/Home/lib/homeSitemapMenu.js';
 import { homeSitemapMenuDestinationKey } from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
@@ -68,10 +69,11 @@ test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {
   assert.equal(how.to, '/blog/how-reviews-are-made');
 });
 
-test('guest menu hides login-only rows and shows sign-in', () => {
+test('guest menu hides login-only rows and moves sign-in out of my group', () => {
   const groups = filterHomeSitemapMenuGroups({ loggedIn: false, socialLinksEnabled: true });
   const keys = collectMenuItemKeysFromGroups(groups);
-  assert.ok(keys.has('sign_in'));
+  assert.equal(keys.has('sign_in'), false);
+  assert.equal(keys.has('sign_up'), false);
   assert.ok(keys.has('connected_agencies'));
   assert.equal(keys.has('sign_out'), false);
   assert.equal(keys.has('edit_profile'), false);
@@ -79,6 +81,12 @@ test('guest menu hides login-only rows and shows sign-in', () => {
   assert.equal(keys.has('my_travel_log'), false);
   assert.equal(keys.has('write_entry'), false);
   assert.equal(keys.has('calendar'), false);
+  assert.deepEqual(
+    HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS.map((item) => item.itemKey),
+    ['sign_in', 'sign_up'],
+  );
+  assert.equal(HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS[0].to, '/auth/login');
+  assert.equal(HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS[1].to, '/auth/signup');
 });
 
 test('social flag off hides social places but keeps outbound SNS links', () => {
@@ -99,12 +107,14 @@ test('logged-in menu shows profile, travel log, logout; hides sign-in', () => {
   assert.ok(keys.has('sign_out'));
   assert.ok(keys.has('my_bucket_list'));
   assert.equal(keys.has('sign_in'), false);
+  assert.equal(keys.has('sign_up'), false);
 });
 
 test('feature inventory covers every menu item or documents omission', () => {
-  const menuKeys = new Set(
-    HOME_SITEMAP_MENU_GROUPS.flatMap((g) => g.items.map((i) => i.itemKey)),
-  );
+  const menuKeys = new Set([
+    ...HOME_SITEMAP_MENU_GROUPS.flatMap((g) => g.items.map((i) => i.itemKey)),
+    ...HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS.map((i) => i.itemKey),
+  ]);
   const inventoryMenuKeys = new Set();
   for (const row of HOME_SITEMAP_FEATURE_INVENTORY) {
     assert.ok(row.featureId);
@@ -129,6 +139,10 @@ test('ko and en sitemap menu copy covers every item key', () => {
       assert.ok(ko.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
       assert.ok(en.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
     }
+  }
+  for (const item of HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS) {
+    assert.ok(ko.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
+    assert.ok(en.home.sitemapMenu.items[item.labelKey]?.label, item.labelKey);
   }
 });
 
