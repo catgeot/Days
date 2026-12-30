@@ -14,7 +14,7 @@ export const HOME_SITEMAP_FEATURE_INVENTORY = [
   { featureId: 'home_globe', location: '홈 `/` 지구본', menuItemKey: null, omitReason: '지구본 화면 본체·줌/회전은 검색·카테고리와 연동된 캔버스' },
   { featureId: 'explore_search', location: '탐색 모달 `/explore` 검색·대륙·테마 칩', menuItemKey: 'explore_search', omitReason: null },
   { featureId: 'explore_monthly', location: '탐색 모달 월별 추천 섹션', menuItemKey: 'monthly_picks', omitReason: null },
-  { featureId: 'explore_themes', location: '탐색 모달 테마별 칩', menuItemKey: 'theme_picks', omitReason: null },
+  { featureId: 'explore_themes', location: '탐색 모달 스타일별 칩', menuItemKey: 'theme_picks', omitReason: null },
   { featureId: 'home_search_bar', location: '홈 상단 검색창(스마트 검색)', menuItemKey: null, omitReason: '지구본 화면 고정 UI·메뉴는 탐색 모달 딥링크로 동일 기능 안내' },
   { featureId: 'home_category_chips', location: '홈 하단 카테고리(휴양·자연 등)', menuItemKey: null, omitReason: '지구본 뷰 전환 전용 칩·메뉴는 테마별 여행지(explore)와 같은 SSOT' },
   { featureId: 'globe_share_view', location: '지구본 툴바 공유', menuItemKey: null, omitReason: '현재 지도 카메라/URL 공유·지구본 화면에서만 의미 있음' },
