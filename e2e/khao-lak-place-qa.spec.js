@@ -10,6 +10,8 @@ import { hubAttractionOverview } from '../src/data/hubAttractionOverviews.js';
 
 const PLACEHOLDER = /업데이트 중|being updated/i;
 const STOCK_SRC = /unsplash|pexels|example\.invalid/i;
+/** Locked place gallery tiles only — not hidden 탐색/사이트맵 월별 픽·MRT 선행 카드 등 공통 크롬. */
+const PLACE_GALLERY_PHOTO_LOCATOR = '[data-place-gallery-photo-grid] img';
 const FESTIVAL_IDS = ['2754421', '3028462', '506470'];
 const PLACE_SLUGS = [
   'nang-thong-beach',
@@ -457,7 +459,7 @@ test.describe('khao lak place qa', () => {
       const body = await page.locator('body').innerText();
       expect(body).not.toMatch(PLACEHOLDER);
       const allowed = new Set((curatedPlaceGallery(slug) || []).map((image) => image.urls.regular));
-      const srcs = await page.locator('img').evaluateAll((nodes) =>
+      const srcs = await page.locator(PLACE_GALLERY_PHOTO_LOCATOR).evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute('src') || '').filter(Boolean),
       );
       const gallerySrcs = srcs.filter((src) => /wikimedia|unsplash|pexels|example\.invalid/i.test(src));
