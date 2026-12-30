@@ -37,7 +37,11 @@ function livePlaceName(placeSlug, locale) {
   const slug = String(placeSlug || '').trim();
   if (!slug) return '';
   const localized = crawlerPlaceMeta?.[slug]?.gallery?.[locale === 'en' ? 'en' : 'ko']?.placeName;
-  return String(localized || '').trim() || placeLabelFromSlug(slug);
+  const name = String(localized || '').trim();
+  if (name) return name;
+  // ko titles must not fall back to the raw slug (`hwacheon 기행문 · …`).
+  if (locale === 'en') return placeLabelFromSlug(slug);
+  return '';
 }
 
 function liveCountryName(placeSlug, locale) {

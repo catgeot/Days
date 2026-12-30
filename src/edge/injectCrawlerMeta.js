@@ -187,7 +187,7 @@ export function buildCrawlerEditorialBodyHtml(meta) {
   const placeName = String(meta?.placeName || '').trim();
   const placeSlug = String(meta?.placeSlug || '').trim();
   const placeHref = placeSlug ? (locale === 'en' ? `/place/${placeSlug}?lang=en` : `/place/${placeSlug}`) : '';
-  const placeLink = placeHref
+  const placeLink = placeHref && placeName
     ? locale === 'en'
       ? `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} travel guide</a></p>`
       : `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} 여행 가이드</a></p>`

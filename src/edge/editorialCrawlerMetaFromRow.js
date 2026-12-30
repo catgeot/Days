@@ -52,12 +52,13 @@ export function buildEditorialCrawlerMetaBundle(row, options = {}) {
   const slug = String(row.slug || '').trim();
   const spotsBySlug = options.spotsBySlug || null;
   const spot = spotsBySlug?.[row.place_slug] || null;
+  const slugLabel = placeLabelFromSlug(row.place_slug);
   const placeNameKo = spot
     ? getLocalizedPlaceName(spot, 'ko') || spot.name
-    : placeLabelFromSlug(row.place_slug);
+    : '';
   const placeNameEn = spot
     ? getLocalizedPlaceName(spot, 'en') || spot.name_en || spot.name
-    : placeNameKo;
+    : slugLabel;
   const countryKo = spot ? getLocalizedCountryName(spot, 'ko') : '';
   const countryEn = spot ? getLocalizedCountryName(spot, 'en') : '';
   const headline = String(row.title || '').trim();
