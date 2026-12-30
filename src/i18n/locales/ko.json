@@ -661,6 +661,7 @@
     },
     "logoPanel": {
       "myTravelLog": "나의 여행 기록",
+      "myLogbookSubtitle": "내 로그북",
       "myBucketList": "나의 버킷리스트",
       "bucketEmpty": "아직 저장한 여행지가 없습니다.",
       "bucketEmptyHint": "지구본에서 도시를 클릭하고 담아보세요.",
@@ -673,9 +674,12 @@
     },
     "agencies": {
       "title": "방문한 여행사",
+      "panelConnectedCount": "연결된 여행사 {{count}}곳",
+      "panelConnectedSectionTitle": "연결된 여행사 · {{count}}곳",
       "plannerToggle": "방문한 여행사 ({{count}})",
       "visitedTitle": "내가 방문한 여행사",
       "visitedEmpty": "아직 이 기기에서 연 여행사가 없습니다. 숙소·투어를 열면 여기에 남습니다.",
+      "visitedEmptyPanel": "여행사 사이트에 다녀오면 여기서 다시 확인할 수 있어요.",
       "catalogTitle": "연결된 여행사",
       "hint": "예약한 사이트를 저장하지 않았어도, 게이트오에서 열었던 여행사로 바로 돌아갈 수 있습니다. 예약 확인은 해당 사이트 로그인이 필요할 수 있습니다.",
       "clearVisits": "방문 기록 지우기",

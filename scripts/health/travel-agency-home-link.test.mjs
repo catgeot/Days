@@ -105,6 +105,9 @@ function mount(variant) {
 
 function catalogRoot(variant) {
   if (variant === 'planner') return document.getElementById('planner-connected-agencies');
+  if (variant === 'panel') {
+    return document.querySelector('[data-testid="logo-panel-connected-agencies-list"]');
+  }
   return [...document.querySelectorAll('p')].find((node) => node.textContent === '연결된 여행사')
     ?.nextElementSibling;
 }
@@ -177,6 +180,18 @@ test('visited agencies stay in the catalog and the home control does not rewrite
 
   for (const variant of ['panel', 'explore', 'planner']) {
     await mount(variant);
+    if (variant === 'panel') {
+      const panelToggle = document.querySelector('[data-testid="logo-panel-agencies-toggle"]');
+      assert.ok(panelToggle, 'panel visited agencies toggle');
+      assert.equal(panelToggle.getAttribute('aria-expanded'), 'false');
+      await act(async () => {
+        panelToggle.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+      });
+      assert.equal(
+        document.querySelector('[data-testid="logo-panel-agencies-toggle"]')?.getAttribute('aria-expanded'),
+        'true',
+      );
+    }
     if (variant === 'planner') {
       const toggle = document.querySelector('[data-testid="planner-visited-agencies-toggle"]');
       assert.ok(toggle, 'planner visited agencies toggle');

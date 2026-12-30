@@ -896,6 +896,7 @@
     },
     "logoPanel": {
       "myTravelLog": "My Travel Log",
+      "myLogbookSubtitle": "My logbook",
       "myBucketList": "My Bucket List",
       "bucketEmpty": "No saved destinations yet.",
       "bucketEmptyHint": "Click a city on the globe to add it.",
@@ -908,9 +909,12 @@
     },
     "agencies": {
       "title": "Visited agencies",
+      "panelConnectedCount": "Connected agencies · {{count}}",
+      "panelConnectedSectionTitle": "Connected agencies · {{count}}",
       "plannerToggle": "Visited agencies ({{count}})",
       "visitedTitle": "Agencies I opened",
       "visitedEmpty": "No agencies opened on this device yet. Stay and tour links you open will show up here.",
+      "visitedEmptyPanel": "Travel agency sites you visit will show up here so you can revisit them.",
       "catalogTitle": "Connected agencies",
       "hint": "Even if you did not bookmark the booking site, you can return to agencies opened from GATEO. You may need to sign in on that site to see reservations.",
       "clearVisits": "Clear visit history",

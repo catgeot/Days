@@ -154,19 +154,17 @@ assert.match(gygWidget, /recordTravelAgencyVisit/, 'GYG 더보기·라벨 클릭
 const panel = readFileSync(join(root, 'src/pages/Home/components/LogoPanel.jsx'), 'utf8');
 assert.match(panel, /TravelAgencyDirectory/, '로고패널에 여행사 목록');
 assert.match(panel, /variant="panel"/, '로고패널 panel variant');
+assert.match(panel, /lg:w-\[600px\]/, '로고패널 PC 600px');
+assert.match(panel, /LogoPanelGuestSignInCard/, '비로그인 안내 카드 분리');
+assert.match(panel, /lg:grid-cols-3/, '버킷리스트 PC 3열');
 
 const directory = readFileSync(join(root, 'src/components/travelAgencies/TravelAgencyDirectory.jsx'), 'utf8');
 assert.match(directory, /variant === 'panel'/, '로고패널 접힘 variant');
-assert.match(
-  directory,
-  /<details className="rounded-xl border border-white\/10/,
-  '로고패널 방문한 여행사 details',
-);
-assert.doesNotMatch(
-  directory,
-  /<details[^>]*\bopen\b/,
-  '여행사 목록 기본 펼침 금지',
-);
+assert.match(directory, /data-testid="logo-panel-agencies-toggle"/, '로고패널 여행사 토글');
+assert.match(directory, /logo-panel-connected-agencies-heading/, '연결된 여행사 제목');
+assert.match(directory, /data-testid="logo-panel-connected-agencies-list"/, '연결된 여행사 목록');
+assert.doesNotMatch(directory, /logo-panel-connected-agencies-toggle/, '연결된 여행사 별도 접힘 토글 없음');
+assert.match(directory, /logo-panel-visited-empty/, '방문 빈 목록 안내');
 assert.match(directory, /data-testid="planner-visited-agencies-toggle"/, '플래너 방문한 여행사 1줄 버튼');
 assert.match(directory, /aria-expanded=\{plannerOpen\}/, '플래너 방문한 여행사 aria-expanded');
 assert.match(directory, /const \[plannerOpen, setPlannerOpen\] = useState\(false\)/, '플래너 방문한 여행사 기본 접힘');
@@ -202,7 +200,22 @@ assert.match(qa, /branch:\s*'cursor\/agencies-85ab'/, 'qa share branch');
 
 const ko = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ko.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(root, 'src/i18n/locales/en.json'), 'utf8'));
-for (const key of ['title', 'plannerToggle', 'visitedTitle', 'catalogTitle', 'hint', 'clearVisits', 'openHome', 'openHomeAria']) {
+assert.doesNotMatch(panel, /agenciesButtonTitle|home\.logoPanel\.myRecords/, '패널 버튼 신규 명칭 키 미사용');
+assert.match(panel, /home\.logoPanel\.myTravelLog/, '패널 내 기록 버튼 home.logoPanel.myTravelLog');
+assert.match(directory, /home\.agencies\.title/, '패널 방문한 여행사 버튼 home.agencies.title');
+for (const key of [
+  'title',
+  'panelConnectedCount',
+  'panelConnectedSectionTitle',
+  'visitedEmptyPanel',
+  'plannerToggle',
+  'visitedTitle',
+  'catalogTitle',
+  'hint',
+  'clearVisits',
+  'openHome',
+  'openHomeAria',
+]) {
   assert.equal(typeof ko.home.agencies[key], 'string', `ko home.agencies.${key}`);
   assert.equal(typeof en.home.agencies[key], 'string', `en home.agencies.${key}`);
   assert.ok(ko.home.agencies[key].length > 0);
@@ -212,6 +225,10 @@ assert.equal(typeof ko.home.explore.agenciesVisitedCount, 'string');
 assert.equal(typeof en.home.explore.agenciesVisitedCount, 'string');
 assert.equal(ko.home.agencies.title, '방문한 여행사');
 assert.equal(en.home.agencies.title, 'Visited agencies');
+assert.equal(ko.home.logoPanel.myTravelLog, '나의 여행 기록');
+assert.equal(en.home.logoPanel.myTravelLog, 'My Travel Log');
+assert.equal(typeof ko.home.logoPanel.myLogbookSubtitle, 'string');
+assert.equal(typeof en.home.logoPanel.myLogbookSubtitle, 'string');
 assert.equal(ko.home.agencies.plannerToggle, '방문한 여행사 ({{count}})');
 assert.equal(en.home.agencies.plannerToggle, 'Visited agencies ({{count}})');
 assert.equal(ko.home.agencies.openHome, '홈');

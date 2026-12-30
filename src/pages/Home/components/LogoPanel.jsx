@@ -12,6 +12,7 @@ import { hydrateLocationFromSavedTrip, getSavedTripDisplayName } from '../lib/pl
 import TravelAgencyDirectory from '../../../components/travelAgencies/TravelAgencyDirectory';
 import AccountProfile from '../../../shared/Auth/AccountProfile';
 import ProfilePhotoCount from '../../../shared/Auth/ProfilePhotoCount';
+import LogoPanelGuestSignInCard from './LogoPanelGuestSignInCard';
 
 const DEFAULT_THUMB =
   'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=400&q=80';
@@ -79,6 +80,10 @@ const LogoPanel = ({
 
   const bucketListSectionRef = useRef(null);
 
+  const goSignIn = () => {
+    navigate('/auth/login', { state: { from: window.location.pathname + window.location.search } });
+  };
+
   useEffect(() => {
     if (!isOpen) {
       setProfileOpen(false);
@@ -96,7 +101,6 @@ const LogoPanel = ({
     }
   }, [isOpen, openFocus, user]);
 
-  // 닫힌 채 transform 만으로 치우면 데스크톱 WebGL 레이어가 리뷰 위에 그려질 수 있다.
   useEffect(() => {
     if (isOpen) {
       setConceal(false);
@@ -108,7 +112,6 @@ const LogoPanel = ({
 
   return (
     <>
-      {/* z-[130]+ — PlaceCardSummary z-60 · FlightCinemaBar z-120 위 (모바일 풀폭 시 덮어 가림) */}
       <div
         aria-hidden={conceal ? true : undefined}
         className={`fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${isOpen ? 'z-[130] opacity-100' : 'z-0 opacity-0 pointer-events-none'} ${conceal ? 'invisible' : ''}`}
@@ -117,9 +120,10 @@ const LogoPanel = ({
 
       <div
         aria-hidden={conceal ? true : undefined}
-        className={`fixed top-0 left-0 h-full w-full md:w-[450px] bg-[#0a0a0a] border-r border-white/10 transform transition-transform duration-500 ease-out shadow-2xl flex flex-col overflow-hidden ${isOpen ? 'z-[140] translate-x-0' : 'z-0 -translate-x-full'} ${conceal ? 'invisible pointer-events-none' : ''}`}
+        className={`fixed top-0 left-0 h-full w-full lg:w-[600px] bg-[#0b0f19] border-r border-amber-500/60 transform transition-transform duration-500 ease-out shadow-2xl flex flex-col overflow-hidden ${isOpen ? 'z-[140] translate-x-0' : 'z-0 -translate-x-full'} ${conceal ? 'invisible pointer-events-none' : ''}`}
+        data-testid="logo-panel-shell"
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/5 bg-black/50 p-4 backdrop-blur-md md:p-6">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/5 bg-black/50 p-4 backdrop-blur-md lg:px-4 lg:py-4">
           <div className="min-w-0">
             {profileOpen && user ? (
               <p className="truncate text-sm font-bold text-white">{t('authPage.account.title')}</p>
@@ -133,9 +137,10 @@ const LogoPanel = ({
                 type="button"
                 onClick={onLogout}
                 title={t('home.logoPanel.signOut')}
-                className="rounded-full border border-white/10 p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-red-400"
+                className="flex min-h-10 items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-red-400"
               >
-                <LogOut size={18} />
+                <LogOut size={18} className="shrink-0" />
+                <span className="text-[11px] font-bold">{t('home.logoPanel.signOut')}</span>
               </button>
             ) : null}
             {profileOpen && user ? (
@@ -163,7 +168,7 @@ const LogoPanel = ({
         {profileOpen && user ? (
           <AccountProfile embedded embeddedCloseInParent onBack={() => setProfileOpen(false)} />
         ) : (
-        <div className="gateo-scrollbar h-full overflow-x-hidden overflow-y-auto overscroll-contain p-4 md:p-6 space-y-6">
+        <div className="gateo-scrollbar h-full overflow-x-hidden overflow-y-auto overscroll-contain p-4 space-y-6 lg:px-4 lg:py-4">
 
           {user ? (
             <div className="space-y-6 animate-fade-in">
@@ -174,12 +179,12 @@ const LogoPanel = ({
               >
                 {({ summary, body, open }) => (
                   <div className="space-y-3">
-                    <div className="flex items-stretch gap-3">
+                    <div className="flex items-stretch gap-3 lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-3">
                       <button
                         type="button"
                         onClick={() => setProfileOpen(true)}
-                        title={t('authPage.account.open')}
-                        className="relative w-[38%] max-w-[11.5rem] shrink-0 aspect-square overflow-hidden rounded-2xl border border-white/10 bg-white/5 text-left"
+                        title={t('home.sitemapMenu.items.editProfile.label')}
+                        className="relative w-[38%] max-w-[11.5rem] shrink-0 aspect-square overflow-hidden rounded-2xl border border-amber-500/50 bg-white/5 text-left lg:h-[264px] lg:w-[264px] lg:max-w-none"
                       >
                         {avatarUrl ? (
                           <img src={avatarUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -191,27 +196,41 @@ const LogoPanel = ({
                         <span className="absolute top-2 right-2">
                           <ProfilePhotoCount count={account.photoCount} />
                         </span>
-                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-2.5 pb-2 pt-8">
-                          <span className="block text-[10px] font-bold uppercase tracking-wider text-blue-200">{t('authPage.account.open')}</span>
-                          <span className="block truncate text-xs font-bold text-white">{profileName}</span>
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-3 pb-3 pt-10 lg:pt-12">
+                          <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-300 lg:text-xs">
+                            {t('home.sitemapMenu.items.editProfile.label')}
+                            <ChevronRight size={14} className="shrink-0 opacity-90" aria-hidden />
+                          </span>
+                          <span className="mt-0.5 block truncate text-sm font-bold text-white lg:text-lg">{profileName}</span>
                         </span>
                       </button>
-                      <div className="flex min-w-0 flex-1 flex-col gap-2">
-                        <div className="flex min-h-0 flex-1">{summary}</div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            openReport('dashboard');
-                            onClose();
-                          }}
-                          className="flex-1 group flex items-center justify-between gap-2 py-2.5 px-3 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/30 rounded-xl transition-all"
-                        >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <BookOpen size={16} className="text-blue-400 shrink-0" />
-                            <span className="text-sm font-bold text-white truncate">{t('home.logoPanel.myTravelLog')}</span>
-                          </span>
-                          <ChevronRight size={16} className="text-blue-500 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
+                      <div className="flex min-w-0 flex-1 flex-col gap-2 lg:min-h-[264px] lg:gap-3">
+                        <div className="flex min-h-0 flex-1 flex-col gap-2 lg:min-h-[264px]">
+                          <div className="flex min-h-0 flex-1">{summary}</div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              openReport('dashboard');
+                              onClose();
+                            }}
+                            className="group flex min-h-[3.25rem] flex-1 items-center justify-between gap-2 rounded-2xl border border-blue-500/40 bg-blue-600/10 px-3 py-2.5 transition-all hover:bg-blue-600/20 lg:min-h-0 lg:flex-1 lg:px-4 lg:py-3"
+                          >
+                            <span className="flex min-w-0 flex-1 items-center gap-3">
+                              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 lg:h-12 lg:w-12">
+                                <BookOpen size={22} className="shrink-0" />
+                              </span>
+                              <span className="flex min-w-0 flex-col gap-0.5 text-left">
+                                <span className="truncate text-base font-bold text-white lg:text-lg">
+                                  {t('home.logoPanel.myTravelLog')}
+                                </span>
+                                <span className="truncate text-xs text-gray-400 lg:text-sm">
+                                  {t('home.logoPanel.myLogbookSubtitle')}
+                                </span>
+                              </span>
+                            </span>
+                            <ChevronRight size={20} className="shrink-0 text-blue-500 transition-transform group-hover:translate-x-0.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                     {open ? body : null}
@@ -229,7 +248,7 @@ const LogoPanel = ({
                 </div>
 
                 {isOpen && bucketList.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                     {bucketList.map((trip) => (
                       <BucketListCard
                         key={trip.id}
@@ -249,32 +268,14 @@ const LogoPanel = ({
               </div>
             </div>
           ) : (
-            <div className="space-y-8 animate-fade-in pb-10">
+            <div className="space-y-6 animate-fade-in pb-10">
+              <LogoPanelGuestSignInCard onSignIn={goSignIn} />
+
               <TravelAgencyDirectory
                 variant="panel"
                 panelOpen={isOpen}
                 expandAgenciesOnOpen={openFocus === 'connectedAgencies'}
               />
-
-              <div className="flex flex-col items-center text-center space-y-8">
-                <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-2 border border-white/10">
-                  <BookOpen size={28} className="text-gray-600" />
-                </div>
-                <div className="space-y-3">
-                  <h3 className="text-xl font-bold text-white tracking-tight">{t('home.logoPanel.signInTitle')}</h3>
-                  <p className="text-gray-500 text-xs leading-relaxed max-w-[240px]">
-                    {t('home.logoPanel.signInBody')}
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => navigate('/auth/login', { state: { from: window.location.pathname + window.location.search } })}
-                  className="w-full max-w-[180px] py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg shadow-blue-900/30 transition-all flex items-center justify-center gap-2 group text-sm"
-                >
-                  <LogIn size={16} className="group-hover:-translate-x-1 transition-transform" />
-                  {t('home.logoPanel.signIn')}
-                </button>
-              </div>
             </div>
           )}
         </div>
