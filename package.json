@@ -208,6 +208,7 @@
     "audit:docs-handoff-sync": "node scripts/audit-docs-handoff-sync.mjs",
     "audit:logbook-official-reviews-pr0": "node scripts/audit-logbook-official-reviews-pr0.mjs",
     "smoke:world-events-hub": "node scripts/smoke-world-events-hub.mjs",
+    "test:e2e:world-events-hub-unsplash": "DEV_SSL=0 playwright test --config=playwright.config.world-events-hub-unsplash.js --reporter=line",
     "smoke:world-events-detail": "node scripts/smoke-world-events-detail.mjs",
     "audit:event-travel-guide": "node scripts/audit-event-travel-guide.mjs",
     "smoke:event-travel-guide": "node scripts/smoke-event-travel-guide.mjs",

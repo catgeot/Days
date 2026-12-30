@@ -23,6 +23,7 @@ import {
   isUnsplashListPhoto,
   pickMappedUnsplashListPhoto,
   pickWorldEventListPhoto,
+  pickWorldEventStaticListPhoto,
   isLikelyGrayscaleColor,
 } from '../src/utils/worldEventListPhoto.js';
 import {
@@ -138,6 +139,11 @@ assert.equal(scored?.url, 'https://images.unsplash.com/photo-parade', 'list phot
 
 const listPhotoCacheSrc = readFileSync(join(root, 'src/utils/worldEventListPhoto.js'), 'utf8');
 assert.match(listPhotoCacheSrc, /list-photo-v3-color/, 'list photo session cache bumped to skip black-and-white thumbs');
+assert.match(
+  listPhotoCacheSrc,
+  /isUnsplashListPhoto\(photo\)/,
+  'list photo session cache keeps Unsplash only',
+);
 
 const bwMapped = pickMappedUnsplashListPhoto(
   [
@@ -187,11 +193,25 @@ for (const eventId of listPhotoProbeIds) {
   );
 }
 
+assert.equal(
+  pickWorldEventStaticListPhoto(rose),
+  null,
+  'list SSOT picker skips Wikimedia heroImage on rose parade',
+);
+assert.equal(
+  pickWorldEventStaticListPhoto({
+    id: 'e2e-unsplash-hero',
+    heroImage: 'https://images.unsplash.com/photo-e2e-ssot-hero?w=800',
+  })?.url,
+  'https://images.unsplash.com/photo-e2e-ssot-hero?w=800',
+  'list SSOT picker allows images.unsplash.com heroImage only',
+);
+
 const listPhotoSrc = readFileSync(join(root, 'src/utils/fetchWorldEventListPhotos.js'), 'utf8');
 assert.match(listPhotoSrc, /event_hero_gallery/, 'list photos read Unsplash gallery cache');
-assert.match(listPhotoSrc, /buildWorldEventPhotoSearchKeywords/, 'list photos score Unsplash captions');
-assert.match(listPhotoSrc, /isHangulPhotoQuery/, 'list photos skip Hangul Unsplash queries');
-assert.match(listPhotoSrc, /onPhotos/, 'list photos emit DB hits before Unsplash pool finishes');
+assert.match(listPhotoSrc, /onPhotos/, 'list photos emit progressive updates');
+assert.doesNotMatch(listPhotoSrc, /fetchUnsplashImages/, 'list photos do not live-search Unsplash on hub load');
+assert.doesNotMatch(listPhotoSrc, /upload\.wikimedia/, 'list photos do not embed Wikimedia URLs');
 assert.doesNotMatch(listPhotoSrc, /fetchWikimedia/, 'list photos do not call Wikimedia');
 
 const viennaEvents = getWorldEventsForSlug('vienna');
@@ -216,7 +236,12 @@ assert.match(hubSrc, /locale={locale}/, 'WorldEvents hub passes locale to cards'
 assert.match(hubSrc, /fetchWorldEventListPhotos/, 'WorldEvents hub fetches Unsplash list photos');
 assert.match(hubSrc, /photo=\{photoById\[event\.id\]\}/, 'WorldEvents hub passes Unsplash thumb to cards');
 assert.match(hubSrc, /aspect-\[16\/10\]/, 'WorldEvents hub card uses landscape list photo');
-assert.match(hubSrc, /onPhotos/, 'WorldEvents hub paints DB Unsplash thumbs before live search finishes');
+assert.match(hubSrc, /onPhotos/, 'WorldEvents hub paints list thumbs progressively');
+assert.doesNotMatch(
+  hubSrc,
+  /pickWorldEventStaticListPhoto/,
+  'WorldEvents hub onPhotoError does not swap in SSOT seeds',
+);
 assert.match(hubSrc, /images\.unsplash\.com|photoUrl/, 'WorldEvents hub card renders list photo');
 assert.doesNotMatch(hubSrc, /worldEventsHub\.card\.placeCta/, 'WorldEvents hub list cards omit place CTA');
 assert.doesNotMatch(hubSrc, /place\.worldEvents\.plannerCta/, 'WorldEvents hub list cards omit planner CTA');

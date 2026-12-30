@@ -329,16 +329,6 @@ export default function WorldEventsHub() {
                           delete next[eventId];
                           return next;
                         });
-                        const failedEvent = allEvents.find((item) => item.id === eventId);
-                        if (failedEvent) {
-                          fetchWorldEventListPhotos([failedEvent], locale, {
-                            onPhotos: (next) => {
-                              setPhotoById((current) => ({ ...current, ...next }));
-                            },
-                          }).then((next) => {
-                            setPhotoById((current) => ({ ...current, ...next }));
-                          });
-                        }
                       }}
                     />
                   </Fragment>
