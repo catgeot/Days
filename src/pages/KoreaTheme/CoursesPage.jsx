@@ -17,6 +17,7 @@ import {
 import ThemeModuleBackButton, {
   ThemeNavBackHint,
 } from './ThemeModuleBackButton';
+import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 import CourseDetailModal from './CourseDetailModal';
 import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
@@ -268,6 +269,7 @@ export default function KoreaThemeCoursesPage() {
                 </button>
               </div>
             </div>
+            <FestivalHubSwitch current="courses" />
             <ThemeNavBackHint />
           </div>
         </div>

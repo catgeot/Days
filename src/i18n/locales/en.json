@@ -2472,6 +2472,13 @@
       "niche": "Niche cities"
     }
   },
+  "festivalHubSwitch": {
+    "ariaLabel": "Festivals, events, scenic sites & routes",
+    "festival": "Festivals",
+    "worldEvents": "World events",
+    "scenic": "Scenic sites",
+    "courses": "Travel routes"
+  },
   "worldEventDetail": {
     "seoTitle": "{{title}} — World events — GATEO",
     "seoDescription": "Event dates, stays, and planner links for world events on GATEO",

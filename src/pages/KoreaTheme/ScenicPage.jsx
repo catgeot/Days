@@ -184,6 +184,7 @@ import {
 import ThemeModuleBackButton, {
   ThemeNavBackHint,
 } from './ThemeModuleBackButton';
+import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 import ThemeSpotDetailModal from './ThemeSpotDetailModal';
 import {
   groupScenicByRegion,
@@ -4450,6 +4451,7 @@ export default function KoreaThemeScenicPage() {
                 )}
               </div>
             </div>
+            <FestivalHubSwitch current="scenic" />
             {searchOpen ? (
               <div ref={mobileSearchRootRef} className="relative mt-2 lg:hidden">
                 <form
