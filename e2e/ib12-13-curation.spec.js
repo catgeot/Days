@@ -2,6 +2,11 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test, expect } from './fixtures.js';
 import { buildGeminiProxyMockBody } from './gemini-proxy-mock-response.js';
+import {
+  OWNER_ID,
+  seedAuthSession,
+  installLogbookReportRoutes,
+} from './fixtures/logbook-owner-edit-mocks.js';
 
 const OUT_DIR = '/cursor/stores/bot/briefs/2026-12-30-ib12-13-curation/result';
 
@@ -83,6 +88,43 @@ test.beforeAll(async () => {
 });
 
 test.describe('IB-12/13 curation @mocked', () => {
+  test('390 logged in first visit — taste tap keeps main scroll at top', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-ib12-13-390', '390 mobile only');
+    await installNetworkMocks(page);
+    await seedAuthSession(page, OWNER_ID);
+    await installLogbookReportRoutes(page, OWNER_ID);
+    await page.route('**/rest/v1/saved_trips**', (route) => {
+      if (route.request().method() !== 'GET') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+    await page.addInitScript(() => {
+      localStorage.removeItem('gateo_curation_data');
+      localStorage.removeItem('gateo_curation_history');
+      localStorage.removeItem('gateo_curation_rejected');
+      localStorage.removeItem('gateo_curation_taste_survey');
+      sessionStorage.removeItem('gateo_curation_data');
+    });
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    const mainScroll = page.locator('[data-logbook-main-scroll]');
+    await mainScroll.evaluate((el) => {
+      el.scrollTop = 680;
+    });
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect.poll(
+      async () => mainScroll.evaluate((el) => el.scrollTop),
+      { timeout: 10_000 },
+    ).toBeLessThan(40);
+    const heading = page.getByRole('heading', { name: /E2E 큐레이션 목/ });
+    await expect(heading).toBeInViewport();
+    await expect(page.getByTestId('curation-my-recommendations')).toBeInViewport();
+  });
+
   test('first visit — taste cards run curation once (mock)', async ({ page }) => {
     const stats = await installNetworkMocks(page);
     await page.addInitScript(() => {

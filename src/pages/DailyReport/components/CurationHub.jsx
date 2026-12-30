@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -70,6 +70,11 @@ const TASTE_CARD_ICON = {
 };
 
 const MY_RECOMMENDATIONS_PREVIEW_MAX = 3;
+
+function resetLogbookMainScrollTop() {
+  const el = document.querySelector('[data-logbook-main-scroll]');
+  if (el instanceof HTMLElement) el.scrollTop = 0;
+}
 
 function curationPrimaryLocation(item, locale) {
   const isEn = String(locale || '').toLowerCase().startsWith('en');
@@ -663,7 +668,10 @@ function TasteSelectionPanel({ loading, onPickTaste, onOpenDetailPicker, onSkip 
               type="button"
               data-testid={`curation-taste-card-${opt.id}`}
               disabled={loading}
-              onClick={() => onPickTaste(opt.id)}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onPickTaste(opt.id);
+              }}
               className="min-h-[4.5rem] sm:min-h-[5.5rem] flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-3 sm:px-3.5 text-left font-bold text-gray-900 text-sm sm:text-[15px] transition-colors hover:border-blue-200 hover:bg-blue-50/40 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span
@@ -720,6 +728,11 @@ const CurationHub = ({ compact = false } = {}) => {
   const [surveyTags, setSurveyTags] = useState(() => readCurationTasteSurvey()?.tags || []);
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const generateInFlightRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (status !== 'loading' && status !== 'result') return;
+    resetLogbookMainScrollTop();
+  }, [status, curationData?.location]);
 
   useEffect(() => {
     if (status !== 'loading') return;
