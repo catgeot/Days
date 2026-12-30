@@ -83,8 +83,8 @@
     },
     "login": {
       "backTitle": "이전으로 돌아가기",
-      "title": "Welcome Back",
-      "subtitle": "당신의 여정을 기다리고 있습니다.",
+      "title": "다시 만나서 반가워요",
+      "subtitle": "여정이 기다리고 있어요.",
       "forgotPassword": "비밀번호를 잊으셨나요?",
       "rememberEmail": "이메일 기억하기",
       "submit": "로그인",
