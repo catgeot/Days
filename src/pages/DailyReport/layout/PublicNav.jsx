@@ -67,7 +67,7 @@ const PublicNav = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 py-6 bg-gray-50/50">
+    <div className="gateo-scrollbar--light flex-1 overflow-y-auto px-4 py-6 bg-gray-50/50">
       <div className="space-y-1">
         <button
           onClick={() => navigate(blogPathWithParams((next) => {
