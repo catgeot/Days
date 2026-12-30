@@ -83,7 +83,7 @@ test.describe('LogBook feed branch and review archive @mocked', () => {
     await expect(page).toHaveURL(/type=travelogue/);
     await expect(page.getByTestId('logbook-feed-branch-travelogue')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('logbook-official-review-hub')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: /여행 기록/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^기행문/ })).toBeVisible();
 
     await tap(page, page.getByTestId('logbook-feed-branch-review'));
     await expect(page).toHaveURL(/type=review/);

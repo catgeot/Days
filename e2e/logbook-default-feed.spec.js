@@ -415,7 +415,7 @@ test.describe('logbook my records flag on', () => {
     });
     await page.goto('/blog?tab=mine', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('아직 남긴 기록이 없어요')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('기록된 여정이 없습니다.')).toHaveCount(0);
+    await expect(page.getByText('기록된 여정이 없어요.')).toHaveCount(0);
     await expect(page.getByTestId('logbook-my-records-write')).toBeVisible();
     await expect(page.getByTestId('logbook-my-records-login')).toHaveCount(0);
     await expect.poll(() => new URL(page.url()).pathname).toBe('/blog');

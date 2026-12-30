@@ -2629,8 +2629,9 @@
       "travelogue": "Travelogues"
     },
     "recentList": {
-      "title": "Recent entries",
-      "titleCompact": "Travel logs (summary)",
+      "title": "Travel stories",
+      "titleTravelogue": "Travelogues",
+      "titleMine": "My records",
       "searchPlaceholder": "Search memories...",
       "clearSearch": "Clear search",
       "viewGrid": "Grid",
@@ -2639,12 +2640,11 @@
       "viewGroup": "Entry layout",
       "emptyTitle": "No journeys logged yet.",
       "emptyTitleMyRecords": "You have not posted any records yet.",
-      "emptyBody": "Write your first story.",
+      "emptyBody": "Share your first travel story.",
       "emptyCta": "Create new entry",
       "noResults": "No memories found for \"{{term}}\".",
       "showAll": "Show all",
       "footer": "{{count}} entries total",
-      "footerCompact": "(summarized)",
       "readCount": "{{count}} reads",
       "placeGroup": "Places",
       "placeAll": "All",
@@ -2833,9 +2833,12 @@
       "changeProfile": "Change profile"
     },
     "write": {
-      "terminal": "Logbook Terminal",
       "editTitle": "Edit entry",
-      "newTitle": "New journey entry",
+      "newTitle": "Write entry",
+      "travelDateLabel": "Travel date",
+      "locationFieldLabel": "Trip location",
+      "addMomentLabel": "Add photo",
+      "photosMaxHint": "You can upload up to 10 photos.",
       "restore": "Restore original",
       "update": "Update entry",
       "saveToGateo": "Save to GATEO",
@@ -2851,7 +2854,7 @@
       "penNameHint": "Also used on place stories and public logbook cards. You can change it in the sidebar too.",
       "penNameSaved": "Pen name saved.",
       "compressing": "Optimizing file size...",
-      "progress": "Progress: {{current}} / {{total}}",
+      "progress": "Processing photos {{current}} / {{total}}",
       "titleFieldLabel": "Title",
       "titleHint": "Keep it short. Put longer lines in the body lead.",
       "dekLabel": "Subtitle · one-line summary",
@@ -2892,7 +2895,7 @@
         "momentSlot": "Moment {{n}}",
         "bodyImageAlt": "Travel photo",
         "bodyImageFail": "Could not upload body photo. Check login and network.",
-        "hint": "Use the toolbar for headings, bold, links, and inline photos. Gallery shots from “Captured moments” can be inserted via the gallery icon as [Photo N] placeholders. Body is stored as Markdown and rendered safely like Phase 1.",
+        "hint": "Use the toolbar for bold, headings, links, and inline photos. Photos from “Captured moments” can be inserted in the body with the gallery icon.",
         "previewEmpty": "Nothing to preview yet."
       }
     },
