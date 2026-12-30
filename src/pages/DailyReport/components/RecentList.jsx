@@ -26,6 +26,7 @@ import {
   shouldShowLogbookChipRowFade,
   travelogueRowsForPlace,
 } from '../../../utils/logbookTravelogueFeed.js';
+import { LOGBOOK_FEED_TYPE } from '../../../logbookOfficialReviews/logbookFeedBranch.js';
 import { logbookCommentsHref, readLogbookCommentCount, readLogbookLikeCount } from '../../../utils/logbookReactions';
 import EditorialLogbookBadge from './EditorialLogbookBadge';
 import LogbookReadFacts from './LogbookReadFacts';
@@ -167,7 +168,7 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
   );
 }
 
-const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWrite }) => {
+const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList = false, onWrite }) => {
   const { t } = useTranslation();
   const { displayName: penDisplayName } = usePenNameContext();
   const navigate = useNavigate();
@@ -208,6 +209,11 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
   const { resolveLike, toggleLike } = useLogbookLikes(reports, reactionsEnabled);
 
   const isCompact = filteredReports.length > 5;
+  const listTitleKey = useMemo(() => {
+    if (feedType === LOGBOOK_FEED_TYPE.TRAVELOGUE) return 'logbook.recentList.titleTravelogue';
+    if (!isPublicMode) return 'logbook.recentList.titleMine';
+    return 'logbook.recentList.title';
+  }, [feedType, isPublicMode]);
   const cardLayout = viewMode !== 'list';
   const cardDense = viewMode === 'grid' && isCompact;
   const feedGridCols =
@@ -242,8 +248,11 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
       <div className="border-b border-gray-200 bg-white/80 backdrop-blur-xl sticky top-0 z-10 min-w-0">
       <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:flex-wrap justify-between items-center gap-4 min-w-0">
         <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2 self-start sm:self-center tracking-tight">
-          <ClipboardList className="text-blue-500" size={20} />
-          {isCompact ? t('logbook.recentList.titleCompact') : t('logbook.recentList.title')}
+          <ClipboardList className="text-blue-500" size={20} aria-hidden />
+          <span>{t(listTitleKey)}</span>
+          {filteredReports.length > 0 ? (
+            <span className="text-sm font-semibold text-gray-400 tabular-nums">{filteredReports.length}</span>
+          ) : null}
         </h3>
 
         <div className="flex items-center gap-3 w-full sm:w-auto min-w-0 sm:max-w-full sm:flex-1 sm:justify-end">
@@ -580,7 +589,7 @@ const RecentList = ({ reports, loading, isPublicMode, writeInList = false, onWri
 
       {filteredReports.length > 0 && (
         <div className="bg-gray-50 border-t border-gray-200 p-3.5 text-center flex-shrink-0 text-xs text-gray-500 font-medium tracking-wide">
-          {t('logbook.recentList.footer', { count: filteredReports.length })} {isCompact && <span className="text-gray-400 ml-1">{t('logbook.recentList.footerCompact')}</span>}
+          {t('logbook.recentList.footer', { count: filteredReports.length })}
         </div>
       )}
     </div>
