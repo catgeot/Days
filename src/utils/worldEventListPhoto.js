@@ -85,45 +85,32 @@ export function isUnsplashListPhoto(image) {
 }
 
 /**
- * SSOT heroImage/heroImages when URL is Unsplash only (Wikimedia seeds stay on detail).
+ * Hub list fallback — same curated SSOT URLs as the detail hero (heroImage, then heroImages).
  * @param {import('./worldEvents').WorldEvent | null | undefined} event
- * @returns {{ url: string, source: 'unsplash', captionKo?: string, captionEn?: string, color?: string } | null}
+ * @returns {{ url: string, source: 'seed', captionKo?: string, captionEn?: string } | null}
  */
 export function pickWorldEventStaticListPhoto(event) {
   if (!event) return null;
-  const candidates = [];
   const heroImage = String(event.heroImage || '').trim();
   if (heroImage.startsWith('http')) {
-    candidates.push({ url: heroImage });
+    return { url: heroImage, source: 'seed' };
   }
-  for (const image of Array.isArray(event.heroImages) ? event.heroImages : []) {
+  const heroImages = Array.isArray(event.heroImages) ? event.heroImages : [];
+  for (const image of heroImages) {
     const url = String(image?.url || '').trim();
     if (!url.startsWith('http')) continue;
-    candidates.push({
+    return {
       url,
-      source: image.source,
+      source: 'seed',
       captionKo: image.captionKo,
       captionEn: image.captionEn,
-      color: image.color,
-    });
-  }
-  for (const item of candidates) {
-    if (!isUnsplashListPhoto(item)) continue;
-    if (isCaptionBlackAndWhite(item)) continue;
-    if (item.color && isLikelyGrayscaleColor(item.color)) continue;
-    return {
-      url: item.url,
-      source: 'unsplash',
-      captionKo: item.captionKo,
-      captionEn: item.captionEn,
-      color: item.color,
     };
   }
   return null;
 }
 
 /**
- * List cards use Unsplash only — Wikimedia seeds stay on the detail page.
+ * event_hero_gallery rows — colorful Unsplash thumbs only (Wikimedia DB rows are skipped here).
  * @param {Array<{ url?: string, source?: string, captionKo?: string, captionEn?: string, photographer?: string, color?: string }>} images
  * @returns {{ url: string, source: 'unsplash', captionKo?: string, captionEn?: string, photographer?: string, color?: string } | null}
  */
