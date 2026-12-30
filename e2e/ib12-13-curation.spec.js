@@ -7,6 +7,7 @@ import {
   seedAuthSession,
   installLogbookReportRoutes,
 } from './fixtures/logbook-owner-edit-mocks.js';
+import { createLoggedInSavedTripsMock } from './mooni-festival-logged-in-routes.js';
 
 const OUT_DIR = '/cursor/stores/bot/briefs/2026-12-30-ib12-13-curation/result';
 
@@ -123,6 +124,72 @@ test.describe('IB-12/13 curation @mocked', () => {
     const heading = page.getByRole('heading', { name: /E2E 큐레이션 목/ });
     await expect(heading).toBeInViewport();
     await expect(page.getByTestId('curation-my-recommendations')).toBeInViewport();
+  });
+
+  test('after result — favorite keeps main scroll position', async ({ page }) => {
+    const savedTripsMock = createLoggedInSavedTripsMock();
+    await savedTripsMock.attach(page);
+    await installNetworkMocks(page);
+    await seedAuthSession(page, OWNER_ID);
+    await installLogbookReportRoutes(page, OWNER_ID);
+    await page.addInitScript(() => {
+      localStorage.removeItem('gateo_curation_data');
+      localStorage.removeItem('gateo_curation_history');
+      localStorage.removeItem('gateo_curation_rejected');
+      localStorage.removeItem('gateo_curation_taste_survey');
+      sessionStorage.removeItem('gateo_curation_data');
+    });
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const prefix = 'sb-';
+            const key = Object.keys(localStorage).find(
+              (k) => k.startsWith(prefix) && k.endsWith('-auth-token'),
+            );
+            if (!key) return false;
+            try {
+              const raw = localStorage.getItem(key);
+              return Boolean(JSON.parse(raw || '{}')?.user?.id);
+            } catch {
+              return false;
+            }
+          }),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    const mainScroll = page.locator('[data-logbook-main-scroll]');
+    const width = page.viewportSize()?.width ?? 390;
+    const desiredScroll = width <= 600 ? 600 : 460;
+    const beforeFavorite = await mainScroll.evaluate((el, desired) => {
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      el.scrollTop = Math.min(desired, max);
+      return el.scrollTop;
+    }, desiredScroll);
+    expect(beforeFavorite).toBeGreaterThan(80);
+    const favoriteBtn = page
+      .getByTestId('curation-my-recommendations')
+      .getByRole('button', { name: /^즐겨찾기$/ })
+      .first();
+    const saveResponse = page.waitForResponse(
+      (res) => /\/rest\/v1\/saved_trips/i.test(res.url()) && res.request().method() === 'POST',
+    );
+    // Playwright click scrolls the target into view; we assert user scroll position is preserved.
+    await favoriteBtn.evaluate((btn) => btn.click());
+    const saveRes = await saveResponse;
+    expect(saveRes.ok()).toBe(true);
+    await expect
+      .poll(async () => mainScroll.evaluate((el) => el.scrollTop), { timeout: 10_000 })
+      .toBeGreaterThan(beforeFavorite - 20);
+    await expect
+      .poll(async () => mainScroll.evaluate((el) => el.scrollTop), { timeout: 10_000 })
+      .toBeLessThan(beforeFavorite + 20);
   });
 
   test('first visit — taste cards run curation once (mock)', async ({ page }) => {

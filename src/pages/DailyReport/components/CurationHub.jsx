@@ -225,6 +225,7 @@ function CurationResultPanel({
 
   const handleSaveCuration = async (e) => {
     e.stopPropagation();
+    e.currentTarget.blur();
     if (isSaving || isSaved || !data) return;
     if (!user) {
       onNeedLogin?.();
@@ -346,6 +347,7 @@ function CurationResultPanel({
 
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={handleSaveCuration}
             disabled={isSaving}
             aria-label={isSaved ? t('logbook.curationHub.favoriteSaved') : t('logbook.curationHub.favorite')}
@@ -728,11 +730,20 @@ const CurationHub = ({ compact = false } = {}) => {
   const [surveyTags, setSurveyTags] = useState(() => readCurationTasteSurvey()?.tags || []);
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const generateInFlightRef = useRef(false);
+  const pendingMainScrollPinRef = useRef(false);
+  const prevCurationStatusRef = useRef(status);
 
   useLayoutEffect(() => {
-    if (status !== 'loading' && status !== 'result') return;
-    resetLogbookMainScrollTop();
-  }, [status, curationData?.location]);
+    const prev = prevCurationStatusRef.current;
+    prevCurationStatusRef.current = status;
+    if (pendingMainScrollPinRef.current && prev === 'loading' && status === 'result') {
+      resetLogbookMainScrollTop();
+      pendingMainScrollPinRef.current = false;
+    }
+    if (status === 'error') {
+      pendingMainScrollPinRef.current = false;
+    }
+  }, [status]);
 
   useEffect(() => {
     if (status !== 'loading') return;
@@ -781,6 +792,8 @@ const CurationHub = ({ compact = false } = {}) => {
   const runCuration = async (tasteTags) => {
     if (status === 'loading' || generateInFlightRef.current) return;
     generateInFlightRef.current = true;
+    pendingMainScrollPinRef.current = true;
+    resetLogbookMainScrollTop();
     setOpenStack([]);
     setShowTasteSurvey(false);
     setHistoryExpanded(false);
@@ -790,6 +803,12 @@ const CurationHub = ({ compact = false } = {}) => {
     } finally {
       generateInFlightRef.current = false;
     }
+  };
+
+  const handleRetryCuration = () => {
+    pendingMainScrollPinRef.current = true;
+    resetLogbookMainScrollTop();
+    void retryCuration();
   };
 
   const handlePickTaste = (tagId) => {
@@ -910,7 +929,7 @@ const CurationHub = ({ compact = false } = {}) => {
           ) : status === 'loading' ? (
             loadingStage
           ) : status === 'error' ? (
-            <CurationErrorCard message={errorMessage} onRetry={() => void retryCuration()} />
+            <CurationErrorCard message={errorMessage} onRetry={handleRetryCuration} />
           ) : (
             <TasteSelectionPanel
               loading={false}
@@ -979,7 +998,7 @@ const CurationHub = ({ compact = false } = {}) => {
 
           {status === 'error' && !showResultBody ? (
             <div className="mb-4">
-              <CurationErrorCard message={errorMessage} onRetry={() => void retryCuration()} />
+              <CurationErrorCard message={errorMessage} onRetry={handleRetryCuration} />
             </div>
           ) : null}
 
