@@ -674,9 +674,9 @@ test.describe('LogBook review hub navigation @mocked', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openHub(page, HUB_PATH_EN);
     const titleRow = page.getByTestId('logbook-official-review-hub-title-row');
-    await expect(titleRow).toContainText(/GATEO reviewer reviews/i);
+    await expect(titleRow).toContainText(/Review hub/i);
     const hubToggle = page.getByTestId('logbook-official-review-hub-toggle');
-    await expect(hubToggle).toHaveAttribute('aria-label', /GATEO reviewer reviews/i);
+    await expect(hubToggle).toHaveAttribute('aria-label', /Review hub/i);
     const card = page.getByTestId('logbook-official-review-hub-item').first();
     const reviewer = card.getByTestId('logbook-official-review-hub-card-reviewer');
     await expect(reviewer).toBeVisible();
