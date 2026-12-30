@@ -328,6 +328,21 @@ test('metro gu always uses sido city hub even when a district hub exists', () =>
   });
   assert.equal(jongnoMetro?.slug, 'seoul');
   assert.notEqual(jongnoMetro?.slug, 'jongno');
+
+  const suseongLight = {
+    contentId: '2641128',
+    title: '수성빛예술제',
+    addr1: '대구광역시 수성구 무학로 112 (두산동)',
+    mapx: '128.6205782501',
+    mapy: '35.8293753137',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(suseongLight)?.slug, 'daegu');
+
+  for (const hubId of ['seoul', 'incheon', 'daejeon', 'daegu', 'gwangju', 'busan', 'ulsan']) {
+    const hub = resolveCityAttractionHub(hubId);
+    const gate = festivalCityPlaceHubGate(suseongLight, hub);
+    assert.equal(gate.ok, hubId === 'daegu', `hub ${hubId}`);
+  }
 });
 
 test('live QA anchors: seoul gu and busan gu metro city place', () => {

@@ -4,6 +4,7 @@ import { extractTourAttractionSigungu } from '../../Home/lib/koreaTourAttraction
 import { stripKoAdminSuffix } from '../../../utils/mrtStayQuery.js';
 import { detectSidoCode } from '../festivalRegionTags.js';
 import { festivalLngLat } from '../koreaFestivalCorridors.js';
+import koreaAreaCodes from '../../Home/data/koreaAreaCodes.json' with { type: 'json' };
 import { areaCodeForHubId, hubIdsForArea } from '../koreaHubSeeds.js';
 
 /** 축제 좌표와 허브 좌표. 이 안이고 행정구역이 같을 때만 링크. */
@@ -125,9 +126,19 @@ function metroGuUsesCityHubOnly(item) {
   return isMetroSido(admin.sido) && isMetroDistrictGu(admin.sigungu);
 }
 
+function metroSidoOfficialName(sido) {
+  return String(koreaAreaCodes?.areas?.[String(sido)]?.name || '').trim();
+}
+
+function hubNameIsMetroSidoCity(name, sido) {
+  const official = metroSidoOfficialName(sido);
+  return official && compact(name) === compact(official);
+}
+
 function hubIsSidoCity(hub, sido) {
   const name = String(hub?.name || '').trim();
   if (!name || !sido) return false;
+  if (hubNameIsMetroSidoCity(name, sido)) return true;
   if (/(?:구|군)$/u.test(name)) return false;
   const fromAddr = detectSidoCode(name) || detectSidoCode(`${name}광역시`) || detectSidoCode(`${name}특별시`);
   if (fromAddr && String(fromAddr) === String(sido)) return true;
