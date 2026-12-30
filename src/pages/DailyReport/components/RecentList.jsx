@@ -29,6 +29,7 @@ import {
 import { LOGBOOK_FEED_TYPE } from '../../../logbookOfficialReviews/logbookFeedBranch.js';
 import { logbookCommentsHref, readLogbookCommentCount, readLogbookLikeCount } from '../../../utils/logbookReactions';
 import EditorialLogbookBadge from './EditorialLogbookBadge';
+import LogbookPlaceRegionDropdown from './LogbookPlaceRegionDropdown.jsx';
 import LogbookReadFacts from './LogbookReadFacts';
 import LogbookReactionSlot from './LogbookReactionSlot';
 import { useLogbookLikes } from '../hooks/useLogbookLikes';
@@ -224,6 +225,8 @@ const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList
           ? '2-4'
           : '1-2'
         : 'list';
+  const showPlaceRegionDropdown =
+    isPublicMode && feedType === LOGBOOK_FEED_TYPE.TRAVELOGUE && placeChips.length > 0;
 
   if (loading) {
     return (
@@ -310,7 +313,16 @@ const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList
           </div>
         </div>
       </div>
-        {placeChips.length > 0 && (
+        {showPlaceRegionDropdown ? (
+          <LogbookPlaceRegionDropdown
+            chips={placeChips}
+            activePlace={activePlace}
+            onSelect={selectPlace}
+            allLabel={t('logbook.recentList.placeAll')}
+            groupLabel={t('logbook.recentList.placeGroup')}
+            placeholderLabel={t('logbook.recentList.placeSelect')}
+          />
+        ) : placeChips.length > 0 ? (
           <PlaceChipScroller
             chips={placeChips}
             activePlace={activePlace}
@@ -318,7 +330,7 @@ const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList
             allLabel={t('logbook.recentList.placeAll')}
             groupLabel={t('logbook.recentList.placeGroup')}
           />
-        )}
+        ) : null}
       </div>
 
       <div className="p-5 sm:p-6 flex-1 bg-transparent min-w-0">

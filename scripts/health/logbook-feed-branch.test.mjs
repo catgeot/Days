@@ -326,6 +326,8 @@ test('travelogue header, chip, and list share one published feed', () => {
   assert.match(recent, /buildLogbookTravelogueFeed/);
   assert.match(recent, /xl:flex-wrap/);
   assert.match(recent, /더 보기/);
+  assert.match(recent, /LogbookPlaceRegionDropdown/);
+  assert.match(recent, /LOGBOOK_FEED_TYPE\.TRAVELOGUE/);
 });
 
 test('region scope chips hide a zero count unless that chip is selected', () => {
