@@ -8,6 +8,8 @@ import { OWNER_ID, seedAuthSession, installLogbookReportRoutes } from './fixture
 
 const ARTIFACT_DIR = '/opt/cursor/artifacts/menu-style-r5';
 const ARTIFACT_MENU_DEFAULT = '/opt/cursor/artifacts/menu-default-open';
+const POINTER_LEAVE_CLOSE_MS = 400;
+const POINTER_LEAVE_SETTLE_MS = POINTER_LEAVE_CLOSE_MS + 250;
 
 async function waitGlobe(page) {
   await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
@@ -47,6 +49,40 @@ async function collapseSitemapMenu(page) {
     name: /바로가기 메뉴 접기|Collapse quick links/i,
   }).click();
   await expect(column.getByTestId('home-sitemap-menu')).toHaveCount(0);
+}
+
+function isDesktopChromiumPointerProject(testInfo) {
+  const name = testInfo.project.name;
+  return name.includes('chromium-gat325-1280') || name.includes('chromium-gat325-1440');
+}
+
+async function mouseClickTestId(page, column, testId) {
+  const target = column.getByTestId(testId);
+  await expect(target).toBeVisible({ timeout: 15_000 });
+  const box = await target.boundingBox();
+  expect(box).toBeTruthy();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+async function moveMouseOutsideMenu(page) {
+  const menu = page.locator('[data-testid="home-sitemap-menu"]:visible').first();
+  const box = await menu.boundingBox();
+  expect(box).toBeTruthy();
+  const viewport = page.viewportSize() ?? { width: 1280, height: 800 };
+  const x = Math.floor(Math.min(box.x + box.width + 64, viewport.width - 8));
+  const y = Math.floor(Math.min(box.y + box.height / 2, viewport.height - 8));
+  await page.mouse.move(x, y);
+}
+
+async function moveMouseIntoMenu(page, column) {
+  const menu = column.getByTestId('home-sitemap-menu');
+  const box = await menu.boundingBox();
+  expect(box).toBeTruthy();
+  await page.mouse.move(
+    Math.floor(box.x + box.width / 2),
+    Math.floor(box.y + 16),
+  );
 }
 
 function rectsOverlap(a, b) {
@@ -143,6 +179,93 @@ test.describe('GAT-325 — 지금 볼 거리 띠 yield', () => {
     });
     expect(overlap.cardVisible).toBe(false);
     expect(overlap.overlaps).toBe(false);
+  });
+});
+
+test.describe('GAT-325 — PC 마우스 그룹 전환 후 메뉴 유지', () => {
+  test('축제 펼침 → 내 정보 머리글 클릭 후 포인터 이탈해도 메뉴·패널 유지', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page);
+    const column = await expandSitemapMenu(page);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-my');
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toHaveCount(0);
+    await expect(column.getByTestId('home-sitemap-group-panel-my')).toBeVisible();
+
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toBeVisible();
+    await expect(column.getByTestId('home-sitemap-group-panel-my')).toBeVisible();
+
+    const signIn = column.getByRole('link', { name: /^로그인$/ });
+    await expect(signIn).toBeVisible();
+    const signInBox = await signIn.boundingBox();
+    expect(signInBox).toBeTruthy();
+    await page.mouse.move(signInBox.x + signInBox.width / 2, signInBox.y + signInBox.height / 2);
+    await page.mouse.click(signInBox.x + signInBox.width / 2, signInBox.y + signInBox.height / 2);
+    await expect(page).toHaveURL(/\/auth\/login/, { timeout: 30_000 });
+  });
+
+  test('탐색 → 릴스·SNS 그룹 전환 후에도 메뉴 유지', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page);
+    const column = await expandSitemapMenu(page);
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-find');
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-reels');
+    await expect(column.getByTestId('home-sitemap-group-panel-reels')).toBeVisible();
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toBeVisible();
+    await expect(column.getByTestId('home-sitemap-group-panel-reels')).toBeVisible();
+  });
+
+  test('로그북·리뷰 → 내 정보 그룹 전환 후에도 메뉴 유지', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page, 'ko', { loggedIn: true });
+    const column = await expandSitemapMenu(page);
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-record');
+    await expect(column.getByTestId('home-sitemap-group-panel-record')).toBeVisible();
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-my');
+    await expect(column.getByTestId('home-sitemap-group-panel-my')).toBeVisible();
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toBeVisible();
+    await expect(column.getByTestId('home-sitemap-group-panel-my')).toBeVisible();
+  });
+
+  test('메뉴 재진입 후 포인터 이탈 시 접힘', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page);
+    const column = await expandSitemapMenu(page);
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-my');
+    await expect(column.getByTestId('home-sitemap-group-panel-my')).toBeVisible();
+
+    await moveMouseOutsideMenu(page);
+    await expect(column.getByTestId('home-sitemap-menu')).toBeVisible();
+    await moveMouseIntoMenu(page, column);
+    await moveMouseOutsideMenu(page);
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toHaveCount(0);
+  });
+
+  test('메뉴가 길어진 뒤 메뉴 안에서 움직이고 밖으로 나가면 접힘', async ({ page }, testInfo) => {
+    test.skip(!isDesktopChromiumPointerProject(testInfo), '1280·1440 Chromium desktop only');
+    await gotoHome(page);
+    const column = await expandSitemapMenu(page);
+    await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+
+    await mouseClickTestId(page, column, 'home-sitemap-group-toggle-find');
+    await expect(column.getByTestId('home-sitemap-group-panel-find')).toBeVisible();
+
+    const menu = column.getByTestId('home-sitemap-menu');
+    const box = await menu.boundingBox();
+    expect(box).toBeTruthy();
+    const centerX = Math.floor(box.x + box.width / 2);
+    await page.mouse.move(centerX, Math.floor(box.y + 36));
+    await page.mouse.move(centerX, Math.floor(box.y + 44));
+
+    await moveMouseOutsideMenu(page);
+    await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);
+    await expect(column.getByTestId('home-sitemap-menu')).toHaveCount(0);
   });
 });
 
