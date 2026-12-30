@@ -14,9 +14,10 @@ async function ensureOutDir() {
 
 /** @param {import('@playwright/test').Page} page */
 async function shot(page, name) {
+  const viewport = page.viewportSize() || { width: 390, height: 844 };
   await page.screenshot({
     path: join(OUT_DIR, `${name}.png`),
-    clip: { x: 0, y: 0, width: 390, height: 844 },
+    clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
   });
 }
 
@@ -182,3 +183,59 @@ test.describe('login flow 390', () => {
     await expect(page).toHaveURL(/\/auth\/forgot-password/);
   });
 });
+
+test.describe('signup consent notices', () => {
+  test.beforeAll(async () => {
+    await ensureOutDir();
+  });
+
+  test('login and signup show consent lines and open terms and privacy tabs', async ({ page }, testInfo) => {
+    const width = testInfo.project.use.viewport?.width || 390;
+    await blockViewTraffic(page);
+    await mockGuestAuth(page);
+
+    await page.goto('/auth/signup', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('auth-consent-email')).toContainText(
+      '가입하면 이용약관에 동의하고 개인정보처리방침을 확인한 것으로 봐요.',
+    );
+    await expect(page.getByTestId('auth-consent-age')).toHaveText('GATEO 회원 가입은 만 14세 이상만 할 수 있어요.');
+    await expect(page.getByTestId('auth-consent-social')).toContainText(
+      'Google 또는 Kakao로 계속하면 이용약관에 동의하고 개인정보처리방침을 확인한 것으로 봐요.',
+    );
+    await page.getByTestId('auth-consent-email').scrollIntoViewIfNeeded();
+    await shot(page, `signup-consent-${width}`);
+
+    await page.locator('#auth-signup-email').fill('keep@example.com');
+    await page.getByTestId('auth-consent-email').getByTestId('auth-consent-terms').click();
+    await expect(page.getByRole('heading', { name: 'Terms of Service (이용약관)' })).toBeVisible();
+    await shot(page, `signup-modal-terms-${width}`);
+    await page.locator('h2').locator('xpath=following-sibling::button').click();
+    await expect(page.getByRole('heading', { name: 'Terms of Service (이용약관)' })).toHaveCount(0);
+    await expect(page.locator('#auth-signup-email')).toHaveValue('keep@example.com');
+
+    await page.getByTestId('auth-consent-email').getByTestId('auth-consent-privacy').click();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy (개인정보처리방침)' })).toBeVisible();
+    await expect(page.getByText('최종 업데이트: 2026-12-30')).toBeVisible();
+    await shot(page, `signup-modal-privacy-${width}`);
+    await page.locator('h2').locator('xpath=following-sibling::button').click();
+
+    await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('auth-consent-email')).toHaveCount(0);
+    await expect(page.getByTestId('auth-consent-social')).toContainText(
+      'Google 또는 Kakao로 계속하면 이용약관에 동의하고 개인정보처리방침을 확인한 것으로 봐요.',
+    );
+    await expect(page.getByTestId('auth-consent-age')).toHaveText('GATEO 회원 가입은 만 14세 이상만 할 수 있어요.');
+    await page.getByTestId('auth-consent-social').scrollIntoViewIfNeeded();
+    await shot(page, `login-consent-${width}`);
+
+    await page.getByTestId('auth-consent-social').getByTestId('auth-consent-terms').click();
+    await expect(page.getByRole('heading', { name: 'Terms of Service (이용약관)' })).toBeVisible();
+    await shot(page, `login-modal-terms-${width}`);
+    await page.locator('h2').locator('xpath=following-sibling::button').click();
+
+    await page.getByTestId('auth-consent-social').getByTestId('auth-consent-privacy').click();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy (개인정보처리방침)' })).toBeVisible();
+    await shot(page, `login-modal-privacy-${width}`);
+  });
+});
+

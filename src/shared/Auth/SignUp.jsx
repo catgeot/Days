@@ -8,6 +8,8 @@ import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import AuthBenefits from './AuthBenefits';
 import AuthFieldHint from './AuthFieldHint';
+import AuthConsentNotice from './AuthConsentNotice';
+import FooterModal from '../../pages/Home/components/FooterModal';
 import { readAuthReturnPath } from './authReturnPath.js';
 import { closeAuthScreen } from './authCloseNavigation.js';
 import { mapAuthErrorMessage } from './authErrorMessage.js';
@@ -26,6 +28,13 @@ const Signup = () => {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
+  const [footerOpen, setFooterOpen] = useState(false);
+  const [footerTab, setFooterTab] = useState('terms');
+
+  const openLegal = (tab) => {
+    setFooterTab(tab);
+    setFooterOpen(true);
+  };
 
   const fieldMessage = (code, kind) => {
     if (!code) return '';
@@ -164,6 +173,13 @@ const Signup = () => {
 
         </form>
 
+        <AuthConsentNotice
+          variant="email"
+          showAgeNotice
+          onOpenTerms={() => openLegal('terms')}
+          onOpenPrivacy={() => openLegal('privacy')}
+        />
+
         <div className="flex items-center gap-3 my-4 opacity-60">
           <div className="flex-1 border-t border-gray-300"></div>
           <span className="text-[10px] text-gray-500 font-bold tracking-widest">{t('authPage.common.or')}</span>
@@ -199,6 +215,12 @@ const Signup = () => {
           </button>
         </div>
 
+        <AuthConsentNotice
+          variant="social"
+          onOpenTerms={() => openLegal('terms')}
+          onOpenPrivacy={() => openLegal('privacy')}
+        />
+
         <div className="mt-5 text-center text-xs text-gray-500">
           {t('authPage.signup.hasAccount')}{' '}
           <Link to="/auth/login" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
@@ -207,6 +229,11 @@ const Signup = () => {
         </div>
       </div>
       </div>
+      <FooterModal
+        isOpen={footerOpen}
+        onClose={() => setFooterOpen(false)}
+        initialTab={footerTab}
+      />
     </div>
   );
 };

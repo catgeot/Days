@@ -530,7 +530,7 @@ jobs:
         run: npm run test:e2e:password-toggle
 
   login-flow-e2e:
-    name: Login flow E2E (Chromium mock · 390)
+    name: Login flow E2E (Chromium mock · 390 · 1280)
     runs-on: ubuntu-24.04
     needs: lint-and-build
     timeout-minutes: 20

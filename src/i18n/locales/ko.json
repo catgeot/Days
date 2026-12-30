@@ -103,6 +103,13 @@
       "loginLink": "로그인 하러 가기",
       "confirmEmailAlert": "회원가입 확인 메일을 보냈습니다! 📧\n\n이메일 함을 확인하여 링크를 클릭하면 가입이 완료됩니다."
     },
+    "consent": {
+      "email": "가입하면 [[terms]]에 동의하고 [[privacy]]을 확인한 것으로 봐요.",
+      "social": "Google 또는 Kakao로 계속하면 [[terms]]에 동의하고 [[privacy]]을 확인한 것으로 봐요.",
+      "age": "GATEO 회원 가입은 만 14세 이상만 할 수 있어요.",
+      "terms": "이용약관",
+      "privacy": "개인정보처리방침"
+    },
     "benefits": {
       "title": "가입하면",
       "bucket": {

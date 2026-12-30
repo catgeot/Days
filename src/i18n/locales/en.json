@@ -103,6 +103,13 @@
       "loginLink": "Sign in",
       "confirmEmailAlert": "Confirmation email sent! 📧\n\nCheck your inbox and click the link to complete signup."
     },
+    "consent": {
+      "email": "By signing up, you agree to the [[terms]] and acknowledge the [[privacy]].",
+      "social": "By continuing with Google or Kakao, you agree to the [[terms]] and acknowledge the [[privacy]].",
+      "age": "GATEO membership is only for users aged 14 or older.",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
     "benefits": {
       "title": "With a GATEO account",
       "bucket": {

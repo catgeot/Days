@@ -7,6 +7,8 @@ import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
 import AuthBenefits from './AuthBenefits';
 import AuthFieldHint from './AuthFieldHint';
+import AuthConsentNotice from './AuthConsentNotice';
+import FooterModal from '../../pages/Home/components/FooterModal';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import { readAuthReturnPath } from './authReturnPath.js';
 import { closeAuthScreen } from './authCloseNavigation.js';
@@ -33,6 +35,13 @@ const Login = () => {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
+  const [footerOpen, setFooterOpen] = useState(false);
+  const [footerTab, setFooterTab] = useState('terms');
+
+  const openLegal = (tab) => {
+    setFooterTab(tab);
+    setFooterOpen(true);
+  };
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('savedEmail');
@@ -240,6 +249,13 @@ const Login = () => {
           </button>
         </div>
 
+        <AuthConsentNotice
+          variant="social"
+          showAgeNotice
+          onOpenTerms={() => openLegal('terms')}
+          onOpenPrivacy={() => openLegal('privacy')}
+        />
+
         <div className="mt-5 text-center text-xs text-gray-500">
           {t('authPage.login.noAccount')}{' '}
           <Link to="/auth/signup" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
@@ -248,6 +264,11 @@ const Login = () => {
         </div>
       </div>
       </div>
+      <FooterModal
+        isOpen={footerOpen}
+        onClose={() => setFooterOpen(false)}
+        initialTab={footerTab}
+      />
     </div>
   );
 };
