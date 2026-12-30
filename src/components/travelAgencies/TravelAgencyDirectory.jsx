@@ -39,6 +39,9 @@ function formatVisitedAt(visitedAt, lang) {
 const HOME_LINK_CLASS =
   'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] px-1.5 rounded-lg text-[11px] font-bold';
 
+const PANEL_SECTION_TITLE =
+  'text-sm font-semibold leading-snug text-amber-200 lg:text-base';
+
 const VARIANT = {
   panel: {
     wrap: 'space-y-4',
@@ -50,7 +53,7 @@ const VARIANT = {
     name: 'text-sm font-bold text-white truncate',
     meta: 'text-[10px] text-gray-400 truncate',
     kind: 'text-[9px] font-bold uppercase tracking-wider text-blue-300',
-    home: `${HOME_LINK_CLASS} text-blue-300 hover:bg-white/10`,
+    home: `${HOME_LINK_CLASS} border border-amber-400/50 bg-amber-500/10 text-amber-100 hover:bg-amber-500/20 active:bg-amber-500/25`,
     remove: 'p-1.5 text-gray-500 hover:text-red-300 rounded-full hover:bg-white/5',
     catalogGrid: 'grid grid-cols-1 lg:grid-cols-2 gap-2',
     sectionLabel: 'text-xs text-gray-500 font-bold uppercase tracking-widest px-1',
@@ -334,7 +337,7 @@ const TravelAgencyDirectory = ({
       data-testid="logo-panel-agencies-expand"
     >
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-base font-bold text-amber-300">{t('home.agencies.visitedTitle')}</h4>
+        <h4 className={PANEL_SECTION_TITLE}>{t('home.agencies.visitedTitle')}</h4>
         {clearButton}
       </div>
 
@@ -349,7 +352,7 @@ const TravelAgencyDirectory = ({
       <p className={styles.hint}>{t('home.agencies.hint')}</p>
 
       <h4
-        className="pt-1 text-base font-bold text-amber-300"
+        className={`pt-1 ${PANEL_SECTION_TITLE}`}
         data-testid="logo-panel-connected-agencies-heading"
       >
         {t('home.agencies.panelConnectedSectionTitle', { count: catalog.length })}
