@@ -66,7 +66,7 @@ test('synthetic manual row is dropped once a TourAPI row shares the edition', ()
 
 test('remaining manual festival rows do not share an edition', () => {
   const NOW = new Date('2026-06-01T03:00:00Z');
-  const ids = ['638576', '235076'];
+  const ids = ['638576', '235076', '1882134'];
   const items = ids.map((id) => manualFestivalListItem(getManualFestivalEntry(id), NOW));
   assert.equal(items.every(Boolean), true);
   for (let i = 0; i < items.length; i += 1) {
@@ -178,6 +178,50 @@ test('638576 stays active without expiresAfter after event end', () => {
   const afterFestival = new Date('2026-11-15T03:00:00Z');
   assert.equal(isManualFestivalActive(entry, afterFestival), true);
   assert.ok(manualFestivalListItem(entry, afterFestival));
+});
+
+test('1882134 official venue wins over TourAPI rows with matching 2027 dates', () => {
+  const NOW = new Date('2026-12-30T03:00:00Z');
+  const entry = getManualFestivalEntry('1882134');
+  assert.ok(entry);
+  assert.equal(entry.eventStartDate, '20270116');
+  assert.equal(entry.eventEndDate, '20270214');
+  assert.match(entry.eventplace, /고석정 꽃밭/);
+  assert.match(entry.addr1, /태봉로 1769/);
+
+  const tourRow = {
+    contentId: '1882134',
+    title: '철원 한탄강 얼음트레킹 축제',
+    eventStartDate: '20270116',
+    eventEndDate: '20270214',
+    eventplace: '철원 한탄강 물윗길트레킹 코스 일원',
+    addr1: '강원특별자치도 철원군 동송읍 장흥리 725',
+    mapx: '127.123',
+    mapy: '38.456',
+  };
+  assert.equal(shouldManualWinOverTourApiRow(tourRow, entry, NOW), true);
+  const merged = mergeManualFestivalsIntoFestivalItems([tourRow], NOW);
+  assert.match(merged[0].eventplace, /고석정 꽃밭/);
+  assert.match(merged[0].addr1, /태봉로 1769/);
+  assert.equal(merged[0].detailAsOf?.fromManualOfficial, true);
+
+  const detail = manualFestivalTourDetail(entry);
+  const summary = buildFestivalDetailSummary({
+    item: merged[0],
+    intro: detail.intro,
+    range: '2027.1.16–2.14',
+    locale: 'ko',
+  });
+  assert.match(summary.placeText, /고석정 꽃밭/);
+  assert.match(summary.placeText, /태봉로 1769/);
+  assert.doesNotMatch(summary.placeText, /장흥리 725/);
+  assert.match(summary.timeText, /10:00/);
+  assert.match(detail.intro.usetimefestival, /2027 요금은 미발표/);
+  assert.doesNotMatch(detail.intro.program, /알통구보|연날리기|눈썰매/);
+  assert.doesNotMatch(detail.intro.program, /참여자 모집|먹거리부스|프로그램 부스/);
+  assert.equal(detail.intro.program, '2027년 세부 프로그램은 아직 공개되지 않았어요');
+  assert.doesNotMatch(detail.common.overview, /물윗길/);
+  assert.equal(entry.images?.length ?? 0, 0);
 });
 
 test('638576 manual entry has official fields and as-of line', () => {
