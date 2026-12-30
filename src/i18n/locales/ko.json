@@ -2438,6 +2438,7 @@
       "readCount": "읽음 {{count}}",
       "placeGroup": "여행지",
       "placeAll": "전체",
+      "placeSelect": "지역 선택",
       "noPlaceResults": "\"{{place}}\" 기록은 없습니다."
     },
     "meta": {

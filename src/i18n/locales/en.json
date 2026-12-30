@@ -2682,6 +2682,7 @@
       "readCount": "{{count}} reads",
       "placeGroup": "Places",
       "placeAll": "All",
+      "placeSelect": "Select region",
       "noPlaceResults": "No entries for \"{{place}}\"."
     },
     "meta": {
