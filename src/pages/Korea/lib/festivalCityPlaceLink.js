@@ -4,7 +4,7 @@ import { extractTourAttractionSigungu } from '../../Home/lib/koreaTourAttraction
 import { stripKoAdminSuffix } from '../../../utils/mrtStayQuery.js';
 import { detectSidoCode } from '../festivalRegionTags.js';
 import { festivalLngLat } from '../koreaFestivalCorridors.js';
-import { areaCodeForHubId } from '../koreaHubSeeds.js';
+import { areaCodeForHubId, hubIdsForArea } from '../koreaHubSeeds.js';
 
 /** 축제 좌표와 허브 좌표. 이 안이고 행정구역이 같을 때만 링크. */
 export const FESTIVAL_CITY_PLACE_MAX_KM = 30;
@@ -14,6 +14,9 @@ export const FESTIVAL_CITY_PLACE_MAX_KM = 30;
  * 구·시는 30km를 유지한다.
  */
 export const FESTIVAL_CITY_PLACE_SAME_COUNTY_MAX_KM = 50;
+
+/** 서울·6대 광역시 areaCode — festivalRegionTags METRO_AREA_CODES와 동일 */
+const METRO_SIDO_CODES = new Set(['1', '2', '3', '4', '5', '6', '7']);
 
 const SIDO_QUALIFIERS = [
   '서울',
@@ -109,6 +112,14 @@ function hubMatchesSigungu(hub, sigungu) {
   return aliases.some((alias) => aliasHasSigungu(alias, token, core));
 }
 
+function isMetroSido(sido) {
+  return METRO_SIDO_CODES.has(String(sido || ''));
+}
+
+function isMetroDistrictGu(sigungu) {
+  return /구$/u.test(String(sigungu || '').trim());
+}
+
 function hubIsSidoCity(hub, sido) {
   const name = String(hub?.name || '').trim();
   if (!name || !sido) return false;
@@ -127,16 +138,27 @@ function hubIsSidoCity(hub, sido) {
 /**
  * @param {Record<string, unknown> | null | undefined} item
  * @param {Record<string, unknown> | null | undefined} hub
+ * @param {{ allowMetroCityHubForGu?: boolean }} [options]
  * @returns {{ ok: true, km: number } | { ok: false, reason: string }}
  */
-export function festivalCityPlaceHubGate(item, hub) {
+export function festivalCityPlaceHubGate(item, hub, options = {}) {
   const admin = festivalAdmin(item);
   if (!admin.sido) return { ok: false, reason: 'no-sido' };
   const hubSido = hubSidoCode(hub);
   if (!hubSido || hubSido !== String(admin.sido)) return { ok: false, reason: 'sido-mismatch' };
-  const sigunguOk = admin.sigungu
+  let sigunguOk = admin.sigungu
     ? hubMatchesSigungu(hub, admin.sigungu)
     : hubIsSidoCity(hub, admin.sido);
+  if (
+    !sigunguOk
+    && options.allowMetroCityHubForGu
+    && admin.sigungu
+    && isMetroDistrictGu(admin.sigungu)
+    && isMetroSido(admin.sido)
+    && hubIsSidoCity(hub, admin.sido)
+  ) {
+    sigunguOk = true;
+  }
   if (!sigunguOk) return { ok: false, reason: 'sigungu-mismatch' };
 
   const pt = festivalLngLat(item?.mapx, item?.mapy);
@@ -159,18 +181,50 @@ export function festivalCityPlaceHubGate(item, hub) {
  * @param {Record<string, unknown> | null | undefined} item
  * @returns {{ slug: string } | null}
  */
+function slugFromNearbyRow(row, item, gateOptions) {
+  const hubId = String(row?.hubId || '').trim().toLowerCase();
+  if (!hubId) return null;
+  const hub = resolveCityAttractionHub(hubId);
+  const slug = String(hub?.hubId || '').trim().toLowerCase();
+  if (!slug) return null;
+  const gate = festivalCityPlaceHubGate(item, hub, gateOptions);
+  if (!gate.ok) return null;
+  return { slug };
+}
+
 export function festivalCityPlaceFromCross(festivalCross, item) {
   const rows = Array.isArray(festivalCross?.nearbyHubs) ? festivalCross.nearbyHubs : [];
+  for (const row of rows) {
+    const hit = slugFromNearbyRow(row, item);
+    if (hit) return hit;
+  }
+
+  const admin = festivalAdmin(item);
+  const metroGuFallback =
+    isMetroSido(admin.sido)
+    && isMetroDistrictGu(admin.sigungu);
+
+  if (!metroGuFallback) return null;
+
   for (const row of rows) {
     const hubId = String(row?.hubId || '').trim().toLowerCase();
     if (!hubId) continue;
     const hub = resolveCityAttractionHub(hubId);
+    if (!hubIsSidoCity(hub, admin.sido)) continue;
+    const hit = slugFromNearbyRow(row, item, { allowMetroCityHubForGu: true });
+    if (hit) return hit;
+  }
+
+  for (const hubId of hubIdsForArea(admin.sido)) {
+    const hub = resolveCityAttractionHub(hubId);
+    if (!hubIsSidoCity(hub, admin.sido)) continue;
     const slug = String(hub?.hubId || '').trim().toLowerCase();
     if (!slug) continue;
-    const gate = festivalCityPlaceHubGate(item, hub);
+    const gate = festivalCityPlaceHubGate(item, hub, { allowMetroCityHubForGu: true });
     if (!gate.ok) continue;
     return { slug };
   }
+
   return null;
 }
 

@@ -143,7 +143,8 @@ test('current festival records resolve to one city place or none', () => {
     if (!place) continue;
     const hub = resolveCityAttractionHub(place.slug);
     const gate = festivalCityPlaceHubGate(row, hub);
-    if (!gate.ok) violations += 1;
+    const gateMetro = festivalCityPlaceHubGate(row, hub, { allowMetroCityHubForGu: true });
+    if (!gate.ok && !gateMetro.ok) violations += 1;
   }
   console.log(
     `festival-city-place local linked=${linked.length} hidden=${rows.length - linked.length} violations=${violations} uniquePlaces=${places.size} ${[...places.entries()].map(([slug, n]) => `${slug}:${n}`).join(' ')}`,
@@ -174,7 +175,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '129.3214690000',
       mapy: '35.5572230000',
       ungated: 'junggu',
-      expect: null,
+      expect: 'ulsan',
+      metroCityGate: true,
     },
     {
       contentId: '3522322',
@@ -183,7 +185,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.6144291728',
       mapy: '37.4765685240',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
+      metroCityGate: true,
     },
     {
       contentId: '2433596',
@@ -192,7 +195,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.427699293474',
       mapy: '37.458350712273',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
+      metroCityGate: true,
     },
     {
       contentId: '3492276',
@@ -201,7 +205,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '126.632619',
       mapy: '37.476334',
       ungated: 'seoul',
-      expect: null,
+      expect: 'incheon',
+      metroCityGate: true,
     },
     {
       contentId: '3578130',
@@ -210,7 +215,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '129.2935190325',
       mapy: '35.5316566254',
       ungated: 'gyeongju',
-      expect: null,
+      expect: 'ulsan',
+      metroCityGate: true,
     },
     {
       contentId: '4137577',
@@ -228,7 +234,8 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
       mapx: '127.3880172850',
       mapy: '36.3664690154',
       ungated: 'jeonju',
-      expect: null,
+      expect: 'daejeon',
+      metroCityGate: true,
     },
     {
       contentId: '386053',
@@ -247,9 +254,15 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
     const place = resolveFestivalCityPlaceLink(row);
     assert.equal(place?.slug ?? null, row.expect, row.contentId);
     if (row.expect) {
-      const gate = festivalCityPlaceHubGate(row, resolveCityAttractionHub(row.expect));
+      const hub = resolveCityAttractionHub(row.expect);
+      const gateOpts = row.metroCityGate ? { allowMetroCityHubForGu: true } : {};
+      const gate = festivalCityPlaceHubGate(row, hub, gateOpts);
       assert.equal(gate.ok, true, row.contentId);
-      assert.ok(gate.km > 30 && gate.km <= 50, `${row.contentId} ${gate.km}`);
+      if (!row.metroCityGate) {
+        assert.ok(gate.km > 30 && gate.km <= 50, `${row.contentId} ${gate.km}`);
+      } else {
+        assert.ok(gate.km <= 30, `${row.contentId} ${gate.km}`);
+      }
     }
   }
 
@@ -260,4 +273,81 @@ test('homonym and metro fallback hubs stay hidden unless sido, sigungu, and dist
     mapy: '37.390',
   });
   assert.equal(yeonsu?.slug, 'yeonsu');
+});
+
+test('metro gu without district hub links to sido city hub within 30km', () => {
+  const wolmiJemul = {
+    contentId: '127585',
+    title: '월미도',
+    addr1: '인천광역시 제물포구 월미문화로 36',
+    mapx: '126.599',
+    mapy: '37.466',
+  };
+  const wolmiJung = {
+    contentId: '127585-jung',
+    title: '월미도(중구)',
+    addr1: '인천광역시 중구 월미도길 1',
+    mapx: '126.599',
+    mapy: '37.466',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(wolmiJemul)?.slug, 'incheon');
+  assert.equal(resolveFestivalCityPlaceLink(wolmiJung)?.slug, 'incheon');
+
+  const hwacheon = {
+    contentId: '507599',
+    title: '화천 산천어축제',
+    addr1: '강원특별자치도 화천군 화천읍',
+    mapx: '127.708',
+    mapy: '38.106',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(hwacheon)?.slug, 'hwacheon');
+
+  const ganghwa = {
+    contentId: 'ganghwa-fixture',
+    addr1: '인천광역시 강화군 강화읍',
+    mapx: '126.485',
+    mapy: '37.746',
+  };
+  const ongjin = {
+    contentId: 'ongjin-fixture',
+    addr1: '인천광역시 옹진군 북도면',
+    mapx: '126.301',
+    mapy: '37.966',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(ganghwa)?.slug, 'ganghwa');
+  assert.notEqual(resolveFestivalCityPlaceLink(ganghwa)?.slug, 'incheon');
+  assert.equal(resolveFestivalCityPlaceLink(ongjin), null);
+
+  const incheonGu = resolveFestivalCityPlaceLink({
+    contentId: 'incheon-not-seoul',
+    addr1: '인천광역시 제물포구',
+    mapx: '126.614',
+    mapy: '37.476',
+  });
+  assert.equal(incheonGu?.slug, 'incheon');
+  assert.notEqual(incheonGu?.slug, 'seoul', 'wrong sido hub must not win');
+});
+
+test('live QA anchors: seoul gu and busan gu metro city place', () => {
+  const seoulGangdong = {
+    contentId: 'gangdong-anchor',
+    title: '강동선사문화축제',
+    addr1: '서울특별시 강동구 올림픽로 875 (암사동)',
+    mapx: '127.139',
+    mapy: '37.554',
+  };
+  assert.equal(resolveFestivalCityPlaceLink(seoulGangdong)?.slug, 'gangdong');
+
+  const busanSuyeong = {
+    contentId: 'suyeong-anchor',
+    title: '부산 구 주소 샘플',
+    addr1: '부산광역시 수영구 광안리해변로',
+    mapx: '129.118',
+    mapy: '35.153',
+  };
+  const suyeongLink = resolveFestivalCityPlaceLink(busanSuyeong);
+  assert.ok(
+    suyeongLink?.slug === 'suyeong' || suyeongLink?.slug === 'busan',
+    `expected suyeong or busan, got ${suyeongLink?.slug}`,
+  );
 });
