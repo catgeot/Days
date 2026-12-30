@@ -187,10 +187,15 @@ export function buildCrawlerEditorialBodyHtml(meta) {
   const placeName = String(meta?.placeName || '').trim();
   const placeSlug = String(meta?.placeSlug || '').trim();
   const placeHref = placeSlug ? (locale === 'en' ? `/place/${placeSlug}?lang=en` : `/place/${placeSlug}`) : '';
-  const placeLink = placeHref && placeName
+  const placeLinkLabel = placeName
     ? locale === 'en'
-      ? `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} travel guide</a></p>`
-      : `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeName)} 여행 가이드</a></p>`
+      ? `${placeName} travel guide`
+      : `${placeName} 여행 가이드`
+    : locale === 'en'
+      ? 'View this destination guide'
+      : '이 여행지 가이드 보기';
+  const placeLink = placeHref
+    ? `<p><a href="${escapeAttr(placeHref)}">${escapeHtml(placeLinkLabel)}</a></p>`
     : '';
   const summary = String(meta?.description || '').trim();
   const paragraphs = editorialBodyParagraphs(meta?.articleBody || '');

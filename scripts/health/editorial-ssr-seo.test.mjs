@@ -306,6 +306,8 @@ test('live ko editorial without crawlerPlaceMeta name omits slug from title', as
   assert.equal(html.includes('hwacheon 기행문'), false);
   assert.equal(html.includes('hwacheon 여행 가이드'), false);
   assert.equal(html.includes('> 여행 가이드<'), false);
+  assert.match(html, /href="\/place\/hwacheon"/);
+  assert.match(html, />이 여행지 가이드 보기</);
 
   const jsonLd = parseJsonLd(html, 'BlogPosting');
   assert.equal(jsonLd.headline, headline);
@@ -407,4 +409,35 @@ test('build-time ko editorial without travel-spot name omits slug from title', (
   assert.equal(String(meta.description).startsWith('hwacheon'), false);
   assert.equal(/^[,\s]/.test(meta.keywords), false);
   assert.equal(meta.keywords.includes(', ,'), false);
+});
+
+test('empty place name still keeps a non-empty /place link in crawler body', () => {
+  for (const locale of ['ko', 'en']) {
+    const html = injectCrawlerMetaIntoHtml(indexHtml, {
+      locale,
+      title: '화천 산천어축제, 얼음낚시 예매 준비 · 기행문',
+      articleTitle: '화천 산천어축제, 얼음낚시 예매 준비',
+      description: '얼어붙은 화천천에서 산천어를 낚기 전',
+      keywords: '기행문, GATEO',
+      canonicalUrl:
+        locale === 'en'
+          ? 'https://www.gateo.kr/blog/e/short-20261230-hwacheon-ticketing?lang=en'
+          : 'https://www.gateo.kr/blog/e/short-20261230-hwacheon-ticketing',
+      hreflangAlternates: [],
+      ogImage: 'https://www.gateo.kr/og-image.png',
+      editorialSlug: 'short-20261230-hwacheon-ticketing',
+      placeName: '',
+      placeSlug: 'hwacheon',
+      articleBody: '겨울의 화천천에는 얼음판이 넓게 깔려요.',
+      datePublished: '2026-12-30T01:58:11.806Z',
+      dateModified: '2026-12-30T01:58:11.806Z',
+      inLanguage: locale,
+    });
+    const href = locale === 'en' ? '/place/hwacheon?lang=en' : '/place/hwacheon';
+    const label = locale === 'en' ? 'View this destination guide' : '이 여행지 가이드 보기';
+    const link = html.match(new RegExp(`<a href="${href.replace('?', '\\?')}">([^<]*)</a>`));
+    assert.ok(link, `${locale} place link present`);
+    assert.equal(Boolean(String(link[1] || '').trim()), true, `${locale} place link text`);
+    assert.equal(link[1], label);
+  }
 });
