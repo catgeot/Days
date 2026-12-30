@@ -155,15 +155,20 @@ async function fetchVisitOverdue(supabase) {
   return (data || []).map((row) => row.place_id).filter(Boolean);
 }
 
-function countryEntryForPlace(placeId, catalog, entryByIso) {
+function countryIso2ForPlace(placeId, catalog) {
   const meta = catalog.get(placeId) || {};
   const resolution = resolveCountryEntryIso({
     slug: placeId,
     country: meta.country,
     countryEn: meta.country_en,
   });
-  if (!resolution?.iso2) return null;
-  return entryByIso.get(resolution.iso2) || null;
+  return resolution?.iso2 ?? null;
+}
+
+function countryEntryForPlace(placeId, catalog, entryByIso) {
+  const iso2 = countryIso2ForPlace(placeId, catalog);
+  if (!iso2) return null;
+  return entryByIso.get(iso2) || null;
 }
 
 function summarizeGuide(row) {
@@ -216,7 +221,9 @@ function renderMarkdownReport({ todayIso, mode, core, selection, samples, log, a
     } else {
       lines.push(`- 예상 변경: 기존 update-place-toolkit 프롬프트로 ${sample.locale} 본문 재생성. 검증 실패 시 기존 본문 유지.`);
     }
-    lines.push(`- 검증 항목: 필수 칸(${sample.validationPlan.requiredFields.join(', ')}) · 길이(${sample.validationPlan.lengthDrop}) · 지난 날짜 예정 문장(< ${sample.validationPlan.pastDeadlineBefore}) · 공식 입국 충돌(${sample.validationPlan.officialEntry ? JSON.stringify(sample.validationPlan.officialEntry) : '해당 없음'})`);
+    lines.push(
+      `- 검증 항목: 필수 칸(${sample.validationPlan.requiredFields.join(', ')}) · 길이(${sample.validationPlan.lengthDrop}) · 지난 날짜 예정 문장(< ${sample.validationPlan.pastDeadlineBefore}) · 지난 연도 제도 예정(< ${sample.validationPlan.stalePlannedYearBefore}년) · 태국 TDAC 면제 주장(${sample.validationPlan.thailandTdacExemption}) · 공식 입국 충돌(${sample.validationPlan.officialEntry ? JSON.stringify(sample.validationPlan.officialEntry) : '해당 없음'})`,
+    );
     lines.push(`- 보관: 갱신 전 place_toolkit_archive (archive_reason=periodic-refresh)`);
     lines.push('');
   });
@@ -291,12 +298,14 @@ async function main() {
   const samples = selection.selected.map((item) => {
     const entry = countryEntryForPlace(item.placeId, catalog, new Map(entryRows.map((row) => [row.country_iso2, row])));
     const previous = item.row?.essential_guide ?? item.row?.essential_guide_en ?? null;
+    const countryIso2 = countryIso2ForPlace(item.placeId, catalog);
     const currentValidation = previous
       ? validatePlannerRefreshGuide({
           nextGuide: previous,
           previousGuide: previous,
           todayIso,
           countryEntry: entry,
+          countryIso2,
         })
       : { ok: false, errors: ['no current body'] };
     return {
@@ -304,7 +313,7 @@ async function main() {
       locale: item.row?.essential_guide ? 'ko' : item.row?.essential_guide_en ? 'en' : 'ko',
       current: summarizeGuide(item.row),
       currentValidation,
-      validationPlan: listPlannerRefreshValidationPlan(previous, todayIso, entry),
+      validationPlan: listPlannerRefreshValidationPlan(previous, todayIso, entry, countryIso2),
     };
   });
 

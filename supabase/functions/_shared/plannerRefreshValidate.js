@@ -134,6 +134,138 @@ export function findPastDeadlineSentences(text, todayIso) {
   return hits;
 }
 
+const TRAVEL_PLANNED_EXEMPT =
+  /(출국|출발|도착|여행|방문|귀국)\s*예정|planned\s+trip|scheduled\s+flight/i;
+
+const KO_ROLLOUT_PLANNED =
+  /(도입|시행|적용|개시|운영|시작)\s*예정|예정\s*확인|(ETIAS|ETA|ESTA|K-ETA|TDAC)[^\n]{0,24}예정/i;
+
+const EN_ROLLOUT_YEAR_PATTERNS = [
+  /expected\s+in\s+(20\d{2})/i,
+  /planned\s+for\s+(20\d{2})/i,
+  /scheduled\s+for\s+(20\d{2})/i,
+  /due\s+in\s+(20\d{2})/i,
+  /to\s+be\s+introduced\s+in\s+(20\d{2})/i,
+  /to\s+be\s+implemented\s+in\s+(20\d{2})/i,
+  /launching\s+in\s+(20\d{2})/i,
+];
+
+const KO_YEAR_TOKEN = /(20\d{2})\s*년/g;
+const EN_YEAR_CONTEXT = /\b(?:in|for)\s+(20\d{2})\b/gi;
+
+export function findStalePlannedYearLines(text, todayIso) {
+  const today = String(todayIso || '').slice(0, 10);
+  if (!today) return [];
+  const currentYear = Number(today.slice(0, 4));
+  if (!Number.isFinite(currentYear)) return [];
+  const hits = [];
+  const source = String(text || '');
+
+  const inspectLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    if (/(부터\s*시행|시행됐|시행되었|has applied since|applied since)/i.test(trimmed) && !KO_ROLLOUT_PLANNED.test(trimmed)) {
+      return;
+    }
+    for (const enRe of EN_ROLLOUT_YEAR_PATTERNS) {
+      const enMatch = trimmed.match(enRe);
+      if (!enMatch) continue;
+      const yearFromEn = Number(enMatch[1]);
+      if (yearFromEn < currentYear) {
+        hits.push({ year: yearFromEn, snippet: trimmed });
+      }
+      return;
+    }
+    let hasPastYear = false;
+    let pastYear = null;
+    for (const match of trimmed.matchAll(KO_YEAR_TOKEN)) {
+      const y = Number(match[1]);
+      if (y < currentYear) {
+        hasPastYear = true;
+        pastYear = y;
+        break;
+      }
+    }
+    if (!hasPastYear) {
+      for (const match of trimmed.matchAll(EN_YEAR_CONTEXT)) {
+        const y = Number(match[1]);
+        if (y < currentYear) {
+          hasPastYear = true;
+          pastYear = y;
+          break;
+        }
+      }
+    }
+    if (!hasPastYear || pastYear == null) return;
+    if (TRAVEL_PLANNED_EXEMPT.test(trimmed)) return;
+    if (!KO_ROLLOUT_PLANNED.test(trimmed)) return;
+    hits.push({ year: pastYear, snippet: trimmed });
+  };
+
+  for (const line of source.split('\n')) inspectLine(line);
+  return hits;
+}
+
+const TH_ENTRY_TARGETS = [
+  /TDAC/gi,
+  /디지털\s*입국\s*카드/gi,
+  /디지털입국카드/gi,
+  /입국\s*신고서/gi,
+  /온라인\s*입국\s*신고/gi,
+  /digital\s+arrival\s+card/gi,
+  /arrival\s+(?:card|form)/gi,
+  /online\s+arrival\s+form/gi,
+  /Thailand\s+Digital\s+Arrival\s+Card/gi,
+];
+
+const TH_EXEMPT_NEGATIVE =
+  /면제가\s*아니|면제가\s*아님|면제되지\s*않|면제\s*대상이\s*아니|not\s+exempt|is\s+not\s+exempt|no\s+exemption|not\s+waived/i;
+
+const TH_EXEMPT_POSITIVE =
+  /면제됨|면제입니다|면제예요|면제(?!가)|필요\s*없|작성하지\s*않아도|제출하지\s*않아도|안\s*해도\s*됨|waived|waiver|not\s+required|not\s+needed|need\s+not\s+submit|exempt(?:ion)?/i;
+
+const TH_TARGET_WINDOW = 40;
+
+export function findThailandTdacExemptionClaims(text) {
+  const hits = [];
+  for (const line of String(text || '').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    let rejected = false;
+    for (const targetRe of TH_ENTRY_TARGETS) {
+      if (rejected) break;
+      const targetMatcher = new RegExp(targetRe.source, targetRe.flags);
+      for (const match of trimmed.matchAll(targetMatcher)) {
+        const start = Math.max(0, match.index - TH_TARGET_WINDOW);
+        const end = Math.min(trimmed.length, match.index + match[0].length + TH_TARGET_WINDOW);
+        const window = trimmed.slice(start, end);
+        if (TH_EXEMPT_NEGATIVE.test(window) || TH_EXEMPT_NEGATIVE.test(trimmed)) continue;
+        const positiveInWindow = TH_EXEMPT_POSITIVE.test(window);
+        const positiveLooksLikeNegation =
+          positiveInWindow &&
+          /\bnot\s+required\b/i.test(window) &&
+          /required|의무|필수|must|submit/i.test(window);
+        if (positiveInWindow && !positiveLooksLikeNegation) {
+          hits.push({ snippet: trimmed });
+          rejected = true;
+          break;
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+function resolvePlannerRefreshCountryIso2(countryEntry, countryIso2) {
+  const explicit = String(countryIso2 || '').trim();
+  if (explicit) return explicit.toUpperCase();
+  const row =
+    countryEntry?.row && typeof countryEntry.row === 'object' ? countryEntry.row : countryEntry;
+  const fromRow = row?.country_iso2;
+  if (fromRow) return String(fromRow).trim().toUpperCase();
+  return null;
+}
+
 function pickRollingWindowStayDay(firstDay, secondDay) {
   if (firstDay > secondDay) return secondDay;
   if (secondDay > firstDay) return firstDay;
@@ -311,6 +443,7 @@ export function findOfficialEntryConflicts(guide, countryEntry) {
 
 /**
  * @param {Record<string, unknown> | { row?: Record<string, unknown> } | null} [args.countryEntry]
+ * @param {string | null} [args.countryIso2]
  * @param {boolean} [args.countryEntryLookupFailed]
  */
 export function validatePlannerRefreshGuide({
@@ -318,6 +451,7 @@ export function validatePlannerRefreshGuide({
   previousGuide = null,
   todayIso,
   countryEntry = null,
+  countryIso2 = null,
   countryEntryLookupFailed = false,
 } = {}) {
   const errors = [];
@@ -351,9 +485,21 @@ export function validatePlannerRefreshGuide({
     errors.push(`body length dropped sharply: ${prevLen} -> ${nextLen}`);
   }
 
-  const past = findPastDeadlineSentences(collectPlannerGuideText(guide), todayIso);
+  const guideText = collectPlannerGuideText(guide);
+  const past = findPastDeadlineSentences(guideText, todayIso);
   if (past.length) {
     errors.push(`past deadline sentence: ${past[0].date}`);
+  }
+
+  const stalePlanned = findStalePlannedYearLines(guideText, todayIso);
+  if (stalePlanned.length) {
+    errors.push(`stale planned year: ${stalePlanned[0].year}`);
+  }
+
+  const iso2 = resolvePlannerRefreshCountryIso2(countryEntry, countryIso2);
+  if (iso2 === 'TH') {
+    const tdacClaims = findThailandTdacExemptionClaims(guideText);
+    if (tdacClaims.length) errors.push('thailand tdac exemption claim');
   }
 
   const conflicts = findOfficialEntryConflicts(guide, countryEntry);
@@ -367,12 +513,15 @@ export function validatePlannerRefreshGuide({
       previousLength: prevLen,
       nextLength: nextLen,
       pastDeadlines: past,
+      stalePlannedYears: stalePlanned,
+      thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
     },
   };
 }
 
-export function listPlannerRefreshValidationPlan(previousGuide, todayIso, countryEntry) {
+export function listPlannerRefreshValidationPlan(previousGuide, todayIso, countryEntry, countryIso2 = null) {
+  const iso2 = resolvePlannerRefreshCountryIso2(countryEntry, countryIso2);
   return {
     requiredFields: ['journey_timeline', 'categories', ...REQUIRED_CATEGORY_KEYS],
     lengthDrop:
@@ -380,6 +529,8 @@ export function listPlannerRefreshValidationPlan(previousGuide, todayIso, countr
         ? `fail if new length < ${Math.floor(plannerGuideTextLength(previousGuide) * LENGTH_DROP_RATIO)}`
         : 'skip length drop (previous body short or empty)',
     pastDeadlineBefore: todayIso,
+    stalePlannedYearBefore: todayIso ? String(todayIso).slice(0, 4) : null,
+    thailandTdacExemption: iso2 === 'TH' ? 'reject TDAC/arrival-card exemption claims' : 'skip (not Thailand)',
     officialEntry: countryEntry
       ? {
           visa_status: countryEntry.visa_status ?? countryEntry.row?.visa_status ?? null,

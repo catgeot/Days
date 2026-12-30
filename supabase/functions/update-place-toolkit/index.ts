@@ -12,7 +12,10 @@ import { resolveToolkitCreationGate } from "../_shared/toolkitCreationGate.js";
 import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
-import { fetchToolkitCountryEntryInfo } from "../_shared/toolkitCountryEntryInfo.js";
+import {
+  fetchToolkitCountryEntryInfo,
+  resolveToolkitCountryEntryLookup,
+} from "../_shared/toolkitCountryEntryInfo.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
 import { resolvePlannerRefreshHeaderGate } from "../_shared/plannerRefreshAuth.js";
 import {
@@ -710,11 +713,18 @@ serve(async (req) => {
         toolkitLocale === 'en'
           ? existingRow?.essential_guide_en ?? existingRow?.essential_guide
           : existingRow?.essential_guide ?? existingRow?.essential_guide_en;
+      const refreshCountryIso2 =
+        resolveToolkitCountryEntryLookup({
+          slug: slugNorm || slug || null,
+          country: generationCountry != null ? String(generationCountry) : null,
+          locationName: generationLocationName,
+        }).iso2 ?? countryEntry?.row?.country_iso2 ?? null;
       const refreshValidation = validatePlannerRefreshGuide({
         nextGuide: essentialGuideJson,
         previousGuide,
         todayIso: toolkitPromptToday(),
         countryEntry,
+        countryIso2: refreshCountryIso2,
       });
       if (!refreshValidation.ok) {
         console.log(JSON.stringify({
