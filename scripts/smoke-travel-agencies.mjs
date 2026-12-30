@@ -200,11 +200,16 @@ assert.match(qa, /branch:\s*'cursor\/agencies-85ab'/, 'qa share branch');
 
 const ko = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ko.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(root, 'src/i18n/locales/en.json'), 'utf8'));
+for (const key of ['agenciesButtonTitle', 'agenciesButtonConnectedCount', 'agenciesConnectedSectionTitle']) {
+  assert.equal(typeof ko.home.logoPanel[key], 'string', `ko home.logoPanel.${key}`);
+  assert.equal(typeof en.home.logoPanel[key], 'string', `en home.logoPanel.${key}`);
+  assert.ok(ko.home.logoPanel[key].length > 0);
+  assert.ok(en.home.logoPanel[key].length > 0);
+}
+assert.equal(ko.home.logoPanel.agenciesButtonTitle, '여행사');
+assert.equal(en.home.logoPanel.agenciesButtonTitle, 'Agencies');
 for (const key of [
   'title',
-  'panelToggle',
-  'panelConnectedCount',
-  'panelConnectedSectionTitle',
   'visitedEmptyPanel',
   'plannerToggle',
   'visitedTitle',

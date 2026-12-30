@@ -147,7 +147,7 @@ test('logo panel guest: visited empty copy; menu focus opens both lists', async 
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
   const empty = document.querySelector('[data-testid="logo-panel-visited-empty"]');
   assert.ok(empty);
-  assert.match(empty.textContent, /여행사 사이트에 다녀오면/);
+  assert.equal(empty.textContent.trim(), i18n.t('home.agencies.visitedEmptyPanel'));
   assertBothListsExpanded();
 
   await act(async () => {

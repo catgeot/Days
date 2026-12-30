@@ -904,13 +904,13 @@
       "signIn": "Sign in",
       "signOut": "Sign out",
       "changePassword": "Change password",
-      "backHome": "Home"
+      "backHome": "Home",
+      "agenciesButtonTitle": "Agencies",
+      "agenciesButtonConnectedCount": "Connected agencies · {{count}}",
+      "agenciesConnectedSectionTitle": "Connected agencies · {{count}}"
     },
     "agencies": {
       "title": "Visited agencies",
-      "panelToggle": "Agencies",
-      "panelConnectedCount": "Connected agencies · {{count}}",
-      "panelConnectedSectionTitle": "Connected agencies · {{count}}",
       "plannerToggle": "Visited agencies ({{count}})",
       "visitedTitle": "Agencies I opened",
       "visitedEmpty": "No agencies opened on this device yet. Stay and tour links you open will show up here.",
