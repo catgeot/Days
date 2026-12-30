@@ -254,8 +254,7 @@
         "reviews": { "label": "Reviews" },
         "travelogues": { "label": "Travelogues" },
         "howReviewsMade": { "label": "How we make reviews" },
-        "aiCuration": { "label": "AI curation" },
-        "curationStudio": { "label": "Curation studio" },
+        "curation": { "label": "Curation" },
         "calendar": { "label": "Calendar" },
         "writeEntry": { "label": "Write a log" },
         "socialPlaces": { "label": "Places from our reels" },
@@ -2660,7 +2659,7 @@
       "mineLoginTitle": "Sign in to see your records",
       "mineLoginBody": "After you sign in, you return to the list of records you wrote.",
       "write": "Write entry",
-      "curation": "Picks",
+      "curation": "Curation",
       "calendar": "Calendar"
     },
     "feedBranch": {
@@ -2743,6 +2742,10 @@
         "empty": "No reviews match these filters."
       }
     },
+    "curationPromo": {
+      "title": "Find destinations that match your taste",
+      "cta": "Curation"
+    },
     "curationCard": {
       "title": "Curation for you",
       "body": "Hidden gems, practical tips, and your pick list — all in one place.",
@@ -2757,7 +2760,7 @@
       "seoTitle": "AI travel curation · hidden gem picks",
       "seoDescription": "Get AI picks for hidden gems that match your taste. Read travel blog-style tips, seasons, and stories on one page, then jump to the map or place card.",
       "seoKeywords": "travel curation, hidden gems, AI travel picks, travel blog, GATEO, destination recommendations",
-      "subtitle": "Get hidden-gem picks and read tips, seasons, and stories here. Reopen past picks from the list.",
+      "subtitle": "Pick a taste to find hidden destinations, and revisit past picks anytime.",
       "scrollTop": "Back to top",
       "scrollUp": "Top"
     },
@@ -2803,6 +2806,14 @@
       "idleBody": "Discover hidden gems you haven't found yet — practical tips and secrets, right on this page.",
       "startExplore": "Start exploring",
       "hint": "Use the globe or place card for deeper dives. Read here by default. Open entries from the list; trash what doesn't fit.",
+      "tastePickTitle": "Pick your taste",
+      "tastePickBody": "Tap one mood to start finding destinations right away.",
+      "pickDetail": "Choose in detail",
+      "skipFind": "Skip and find",
+      "myRecommended": "My recommended destinations",
+      "myRecommendedBody": "Tap a destination to read its story again here.",
+      "myRecommendedEmpty": "Destinations you find will show up here.",
+      "showMoreHistory": "Show more",
       "myCuration": "My curation",
       "findNew": "Find new gem",
       "fail": "Curation failed. Please try again shortly.",

@@ -1,13 +1,12 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PenTool, BookOpen, Globe, Sailboat, Sparkles, Calendar } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { sanitizeAuthPostLoginPath } from '../../shared/Auth/authPostLoginPath.js';
 import { stashAuthOAuthPostLoginPath } from '../../shared/Auth/authOAuthPostLoginStorage.js';
 import { isGateoLogbookMyRecordsEnabled } from '../../shared/gateoFeatureFlags.js';
 
 import SEO from '../../components/SEO';
-import AICurationCard from './components/AICurationCard';
 import CalendarCard from './components/CalendarCard';
 import RecentList from './components/RecentList';
 import LogbookOfficialReviewHubCard from './components/LogbookOfficialReviewHubCard';
@@ -25,7 +24,6 @@ import {
 } from '../../logbookOfficialReviews/logbookFeedBranch.js';
 import { resolveLogbookPublicDashboardSubtitle } from './logbookPublicDashboardSubtitle.js';
 import { useLogbookSitemapMenuArrival } from './hooks/useLogbookSitemapMenuArrival.js';
-import { GATEO_SITEMAP_ANCHOR } from '../Home/lib/homeSitemapMenuArrivals.js';
 
 const MY_RECORDS_PATH = '/blog?tab=mine';
 
@@ -56,7 +54,6 @@ const Dashboard = () => {
   const blogPlaceFilterActive = Boolean(logbookPlaceKey(locationFilter));
   const feedType = parseLogbookFeedType(searchParams);
 
-  const [showCuration, setShowCuration] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const {
     loading, reports, viewYear, viewMonth,
@@ -71,25 +68,12 @@ const Dashboard = () => {
   useLogbookSitemapMenuArrival({
     isPublicMode,
     showMineCalendar,
-    setShowCuration,
     setShowCalendar,
     isMobileViewport,
   });
 
-  const handleCurationToggle = () => {
-    setShowCuration((prev) => {
-      const next = !prev;
-      if (next && isMobileViewport()) setShowCalendar(false);
-      return next;
-    });
-  };
-
   const handleCalendarToggle = () => {
-    setShowCalendar((prev) => {
-      const next = !prev;
-      if (next && isMobileViewport()) setShowCuration(false);
-      return next;
-    });
+    setShowCalendar((prev) => !prev);
   };
 
   const {
@@ -210,18 +194,14 @@ const Dashboard = () => {
         writeCta
       )}
 
-      <button
-        onClick={handleCurationToggle}
-        aria-pressed={showCuration}
-        className={`flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap ${
-          showCuration
-            ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300'
-            : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800'
-        }`}
+      <Link
+        to="/blog/curation"
+        data-testid="logbook-dashboard-curation-link"
+        className="flex shrink-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-2.5 sm:px-4 py-2 rounded-full font-semibold sm:font-medium transition-all whitespace-nowrap bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 hover:text-gray-800"
       >
-        <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+        <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden />
         <span className="text-xs sm:text-sm">{t('logbook.dashboard.curation')}</span>
-      </button>
+      </Link>
 
       {showMineCalendar ? (
       <button
@@ -367,35 +347,16 @@ const Dashboard = () => {
           ) : null}
         </div>
 
-        {(showCuration || (showCalendar && showMineCalendar)) && (
-          <div
-            className={`grid gap-4 sm:gap-6 mb-6 items-stretch animate-fade-in ${
-              showCuration && showCalendar && showMineCalendar ? 'grid-cols-1 lg:grid-cols-3' : 'grid-cols-1'
-            }`}
-          >
-            {showCuration && (
-              <div
-                id={GATEO_SITEMAP_ANCHOR.LOGBOOK_CURATION}
-                className={showCalendar && showMineCalendar ? 'col-span-1 lg:col-span-2 h-full' : 'h-full'}
-              >
-                <AICurationCard />
-              </div>
-            )}
-
-            {showCalendar && showMineCalendar && (
-              <div
-                id={GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}
-                data-testid="logbook-calendar-card"
-                className={`h-full ${showCuration ? 'col-span-1' : 'max-w-md'}`}
-              >
-                <CalendarCard
-                  viewYear={viewYear} viewMonth={viewMonth}
-                  calendarDays={calendarDays}
-                  onPrevMonth={handlePrevMonth} onNextMonth={handleNextMonth}
-                  isPublicMode={isPublicMode}
-                />
-              </div>
-            )}
+        {showCalendar && showMineCalendar && (
+          <div className="grid gap-4 sm:gap-6 mb-6 items-stretch animate-fade-in grid-cols-1 max-w-md">
+            <div data-testid="logbook-calendar-card" className="h-full">
+              <CalendarCard
+                viewYear={viewYear} viewMonth={viewMonth}
+                calendarDays={calendarDays}
+                onPrevMonth={handlePrevMonth} onNextMonth={handleNextMonth}
+                isPublicMode={isPublicMode}
+              />
+            </div>
           </div>
         )}
 

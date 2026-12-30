@@ -62,6 +62,7 @@ import {
 import LogbookOfficialReviewFilter from './LogbookOfficialReviewFilter.jsx';
 import LogbookReviewArchiveFilters from './LogbookReviewArchiveFilters.jsx';
 import LogbookOfficialReviewCardGrid from './LogbookOfficialReviewCardGrid.jsx';
+import LogbookCurationPromoCard from './LogbookCurationPromoCard.jsx';
 
 export const LOGBOOK_OFFICIAL_REVIEW_HUB_PAGE_SIZE = 10;
 export const LOGBOOK_OFFICIAL_REVIEW_HUB_CARD_PAGE_SIZE = 12;
@@ -890,6 +891,7 @@ const LogbookOfficialReviewHubCard = ({ blogLocationFilter = '' }) => {
               </button>
             </div>
           ) : null}
+          <LogbookCurationPromoCard />
       </div>
     </section>
   );
