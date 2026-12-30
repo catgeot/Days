@@ -855,31 +855,50 @@ html.mooni-fab-dragging * {
   --gateo-scroll-track: #111622;
 }
 
-html,
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gateo-scroll-thumb) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: var(--gateo-scroll-size);
+  height: var(--gateo-scroll-size);
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--gateo-scroll-thumb);
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--gateo-scroll-thumb-hover);
+}
+
 .gateo-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--gateo-scroll-thumb) var(--gateo-scroll-track);
 }
 
-html::-webkit-scrollbar,
 .gateo-scrollbar::-webkit-scrollbar {
   width: var(--gateo-scroll-size);
   height: var(--gateo-scroll-size);
 }
 
-html::-webkit-scrollbar-track,
 .gateo-scrollbar::-webkit-scrollbar-track {
   background: var(--gateo-scroll-track);
   border-radius: 9999px;
 }
 
-html::-webkit-scrollbar-thumb,
 .gateo-scrollbar::-webkit-scrollbar-thumb {
   background: var(--gateo-scroll-thumb);
   border-radius: 9999px;
 }
 
-html::-webkit-scrollbar-thumb:hover,
 .gateo-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--gateo-scroll-thumb-hover);
 }

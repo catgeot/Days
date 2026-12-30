@@ -12,7 +12,17 @@ test('IB-02 gateo-scrollbar CSS tokens and classes', () => {
   assert.match(css, /--gateo-scroll-thumb:\s*#b58b32/);
   assert.match(css, /--gateo-scroll-thumb-hover:\s*#fcd34d/);
   assert.match(css, /--gateo-scroll-track:\s*#111622/);
-  assert.match(css, /\.gateo-scrollbar\s*\{|[\s,]html,\n\.gateo-scrollbar/);
+  assert.match(css, /html\s*\{[^}]*scrollbar-color:\s*var\(--gateo-scroll-thumb\)\s*transparent/s);
+  assert.match(css, /html::-webkit-scrollbar-track\s*\{[^}]*background:\s*transparent/s);
+  assert.match(css, /\.gateo-scrollbar\s*\{/);
+  assert.match(
+    css,
+    /\.gateo-scrollbar\s*\{[^}]*scrollbar-color:\s*var\(--gateo-scroll-thumb\)\s*var\(--gateo-scroll-track\)/s,
+  );
+  assert.match(
+    css,
+    /\.gateo-scrollbar::-webkit-scrollbar-track\s*\{[^}]*background:\s*var\(--gateo-scroll-track\)/s,
+  );
   assert.match(css, /\.gateo-scrollbar--light,/);
   assert.match(css, /scrollbar-color:\s*var\(--gateo-scroll-thumb\)\s*transparent/);
   assert.doesNotMatch(
@@ -60,6 +70,12 @@ const IB09_FILES = [
 test('IB-09 custom-scrollbar and document scroll in index.css', () => {
   const css = readFileSync(join(root, 'src/index.css'), 'utf8');
   assert.match(css, /html::-webkit-scrollbar/);
+  assert.match(css, /html\s*\{[^}]*scrollbar-color:\s*var\(--gateo-scroll-thumb\)\s*transparent/s);
+  assert.match(css, /html::-webkit-scrollbar-track\s*\{[^}]*background:\s*transparent/s);
+  assert.doesNotMatch(
+    css,
+    /html\s*\{[^}]*scrollbar-color:[^}]*var\(--gateo-scroll-track\)/s,
+  );
   assert.match(css, /\.custom-scrollbar,/);
   assert.match(css, /\.custom-scrollbar--md-up-only/);
   assert.match(css, /\.globe-face-custom-scroll/);
