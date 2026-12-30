@@ -23,6 +23,7 @@ import {
   PLANNER_REFRESH_MODEL,
 } from "../_shared/plannerRefreshFlags.js";
 import { archivePlannerRowBeforeRefresh } from "../_shared/plannerRefreshArchive.js";
+import { mergePlannerPreTravelFromPrevious } from "../_shared/plannerRefreshPreTravelMerge.js";
 import { validatePlannerRefreshGuide } from "../_shared/plannerRefreshValidate.js";
 
 const corsHeaders = {
@@ -754,6 +755,20 @@ serve(async (req) => {
             keptExisting: true,
           }, 503);
         }
+      }
+    }
+
+    if (existingRow && rowHasContent) {
+      const previousGuideForLocale =
+        toolkitLocale === 'en'
+          ? existingRow.essential_guide_en
+          : existingRow.essential_guide;
+      if (previousGuideForLocale) {
+        const mergedPreTravel = mergePlannerPreTravelFromPrevious(
+          essentialGuideJson,
+          previousGuideForLocale,
+        );
+        essentialGuideJson = mergedPreTravel.guide as Record<string, unknown>;
       }
     }
 

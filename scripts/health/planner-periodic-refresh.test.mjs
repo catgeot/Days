@@ -30,6 +30,7 @@ import {
   buildRefreshFailureCooldownMap,
   isPlaceInRefreshFailureCooldown,
 } from '../../supabase/functions/_shared/plannerRefreshRunCooldown.js';
+import { mergePlannerPreTravelFromPrevious } from '../../supabase/functions/_shared/plannerRefreshPreTravelMerge.js';
 import {
   findOfficialEntryConflicts,
   findPastDeadlineSentences,
@@ -1062,6 +1063,66 @@ test('planner refresh rules A/B accept corrected copy and guard false positives'
       false,
     );
   }
+});
+
+test('rule C merges previous pre_travel when new generation returns an empty array', () => {
+  const previous = completeGuide('prev');
+  previous.categories.visa.advice = 'prev visa body';
+  previous.categories.pre_travel = [{ title: 'TDAC 작성', url: 'https://tdac.example', cost: '무료' }];
+
+  const nextEmpty = completeGuide('next');
+  nextEmpty.categories.visa.advice = 'next visa body';
+  nextEmpty.categories.pre_travel = [];
+
+  const merged = mergePlannerPreTravelFromPrevious(nextEmpty, previous);
+  assert.equal(merged.preTravelMerged, true);
+  assert.deepEqual(merged.guide.categories.pre_travel, previous.categories.pre_travel);
+  assert.equal(merged.guide.categories.visa.advice, 'next visa body');
+
+  const nextMissing = completeGuide('next-missing');
+  nextMissing.categories.visa.advice = 'next missing pre_travel';
+  delete nextMissing.categories.pre_travel;
+  const mergedMissing = mergePlannerPreTravelFromPrevious(nextMissing, previous);
+  assert.equal(mergedMissing.preTravelMerged, true);
+  assert.deepEqual(mergedMissing.guide.categories.pre_travel, previous.categories.pre_travel);
+
+  const nextHasItems = completeGuide('next-items');
+  nextHasItems.categories.pre_travel = [{ title: '새 항목', url: 'https://new.example', cost: '€7' }];
+  const keptNew = mergePlannerPreTravelFromPrevious(nextHasItems, previous);
+  assert.equal(keptNew.preTravelMerged, false);
+  assert.deepEqual(keptNew.guide.categories.pre_travel, nextHasItems.categories.pre_travel);
+
+  const bothEmpty = mergePlannerPreTravelFromPrevious(
+    { ...completeGuide('empty-next'), categories: { ...completeGuide('empty-next').categories, pre_travel: [] } },
+    { ...completeGuide('empty-prev'), categories: { ...completeGuide('empty-prev').categories, pre_travel: [] } },
+  );
+  assert.equal(bothEmpty.preTravelMerged, false);
+  assert.deepEqual(bothEmpty.guide.categories.pre_travel, []);
+});
+
+test('rule C does not apply when planner validation rules A or B reject the row', () => {
+  const prev = completeGuide('old');
+  const stale = plannerFixtureGuide({
+    visaAdvice: '사전 온라인 입국신고서나 관광세는 현재 한국인 대상으로는 면제됨',
+    preTravel: [{ title: 'keep-me', cost: '무료' }],
+  });
+  const validation = validatePlannerRefreshGuide({
+    nextGuide: stale,
+    previousGuide: prev,
+    todayIso: PLANNER_VALIDATE_TODAY,
+    countryIso2: 'TH',
+    countryEntry: TH_COUNTRY_ENTRY,
+  });
+  assert.equal(validation.ok, false);
+  const mergeIfWeIgnoredValidation = mergePlannerPreTravelFromPrevious(stale, prev);
+  assert.equal(mergeIfWeIgnoredValidation.preTravelMerged, false);
+
+  const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
+  const batchIdx = edge.indexOf('if (isBatchRefresh)');
+  const failIdx = edge.indexOf('if (!refreshValidation.ok)', batchIdx);
+  const mergeIdx = edge.indexOf('mergePlannerPreTravelFromPrevious', failIdx);
+  const upsertIdx = edge.indexOf('.upsert({', mergeIdx);
+  assert.ok(failIdx > 0 && mergeIdx > failIdx && upsertIdx > mergeIdx);
 });
 
 test('batch validation failure returns before archive or place_toolkit upsert', () => {
