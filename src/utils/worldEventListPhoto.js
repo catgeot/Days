@@ -85,25 +85,38 @@ export function isUnsplashListPhoto(image) {
 }
 
 /**
- * Hub list fallback when Unsplash cache/DB has no colorful thumb — SSOT heroImage / heroImages[0].
+ * SSOT heroImage/heroImages when URL is Unsplash only (Wikimedia seeds stay on detail).
  * @param {import('./worldEvents').WorldEvent | null | undefined} event
- * @returns {{ url: string, source: 'seed', captionKo?: string, captionEn?: string } | null}
+ * @returns {{ url: string, source: 'unsplash', captionKo?: string, captionEn?: string, color?: string } | null}
  */
 export function pickWorldEventStaticListPhoto(event) {
   if (!event) return null;
+  const candidates = [];
   const heroImage = String(event.heroImage || '').trim();
   if (heroImage.startsWith('http')) {
-    return { url: heroImage, source: 'seed' };
+    candidates.push({ url: heroImage });
   }
-  const heroImages = Array.isArray(event.heroImages) ? event.heroImages : [];
-  for (const image of heroImages) {
+  for (const image of Array.isArray(event.heroImages) ? event.heroImages : []) {
     const url = String(image?.url || '').trim();
     if (!url.startsWith('http')) continue;
-    return {
+    candidates.push({
       url,
-      source: 'seed',
+      source: image.source,
       captionKo: image.captionKo,
       captionEn: image.captionEn,
+      color: image.color,
+    });
+  }
+  for (const item of candidates) {
+    if (!isUnsplashListPhoto(item)) continue;
+    if (isCaptionBlackAndWhite(item)) continue;
+    if (item.color && isLikelyGrayscaleColor(item.color)) continue;
+    return {
+      url: item.url,
+      source: 'unsplash',
+      captionKo: item.captionKo,
+      captionEn: item.captionEn,
+      color: item.color,
     };
   }
   return null;
@@ -208,6 +221,7 @@ export function readWorldEventListPhotoCache() {
     const next = {};
     for (const [eventId, photo] of Object.entries(parsed)) {
       if (!photo?.url || !String(photo.url).startsWith('http')) continue;
+      if (!isUnsplashListPhoto(photo)) continue;
       if (isCaptionBlackAndWhite(photo)) continue;
       next[eventId] = photo;
     }
@@ -223,7 +237,13 @@ export function readWorldEventListPhotoCache() {
 export function writeWorldEventListPhotoCache(photosById) {
   if (typeof sessionStorage === 'undefined') return;
   try {
-    sessionStorage.setItem(LIST_PHOTO_CACHE_KEY, JSON.stringify(photosById || {}));
+    const unsplashOnly = {};
+    for (const [eventId, photo] of Object.entries(photosById || {})) {
+      if (!isUnsplashListPhoto(photo)) continue;
+      if (!photo?.url || !String(photo.url).startsWith('http')) continue;
+      unsplashOnly[eventId] = photo;
+    }
+    sessionStorage.setItem(LIST_PHOTO_CACHE_KEY, JSON.stringify(unsplashOnly));
   } catch {
     // quota / private mode
   }

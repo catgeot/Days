@@ -1,6 +1,5 @@
 import { supabase } from '../shared/api/supabase';
 import {
-  isUnsplashListPhoto,
   pickWorldEventListPhoto,
   pickWorldEventStaticListPhoto,
   readWorldEventListPhotoCache,
@@ -8,8 +7,8 @@ import {
 } from './worldEventListPhoto';
 
 /**
- * Hub list thumbs — session cache, then event_hero_gallery (Unsplash only), then SSOT heroImage.
- * Live Unsplash search is intentionally not called on hub load (rate limits / CORS noise).
+ * Hub list thumbs — session cache (Unsplash only), then event_hero_gallery, then SSOT Unsplash hero URLs.
+ * No live Unsplash API on hub load. Wikimedia seeds are not list card photos.
  * @param {import('./worldEvents').WorldEvent[]} events
  * @param {string} [locale]
  * @param {{ onPhotos?: (photos: Record<string, { url: string, source: string, photographer?: string }>) => void }} [options]
@@ -22,26 +21,16 @@ export async function fetchWorldEventListPhotos(events, _locale = 'ko', options 
     if (onPhotos) onPhotos({ ...photosById });
   };
   const list = Array.isArray(events) ? events.filter((event) => event?.id) : [];
-  const withoutUrl = list.filter((event) => !photosById[event.id]?.url);
-  if (withoutUrl.length) {
-    for (const event of withoutUrl) {
-      const staticPhoto = pickWorldEventStaticListPhoto(event);
-      if (staticPhoto) {
-        photosById[event.id] = staticPhoto;
-      }
-    }
-    emit();
-  }
+  const missing = list.filter((event) => !photosById[event.id]?.url);
 
-  const needsDbUnsplash = list.filter((event) => !isUnsplashListPhoto(photosById[event.id]));
-  if (needsDbUnsplash.length) {
+  if (missing.length) {
     try {
       const { data, error } = await supabase
         .from('event_hero_gallery')
         .select('event_id, images')
         .in(
           'event_id',
-          needsDbUnsplash.map((event) => event.id),
+          missing.map((event) => event.id),
         );
 
       if (!error && Array.isArray(data)) {
@@ -55,9 +44,20 @@ export async function fetchWorldEventListPhotos(events, _locale = 'ko', options 
         if (upgraded) emit();
       }
     } catch {
-      // offline / blocked supabase — SSOT hero thumbs already painted
+      // offline / blocked supabase — icon placeholders below
     }
   }
+
+  let ssotFilled = false;
+  const stillMissing = list.filter((event) => !photosById[event.id]?.url);
+  for (const event of stillMissing) {
+    const ssotUnsplash = pickWorldEventStaticListPhoto(event);
+    if (ssotUnsplash) {
+      photosById[event.id] = ssotUnsplash;
+      ssotFilled = true;
+    }
+  }
+  if (ssotFilled) emit();
 
   writeWorldEventListPhotoCache(photosById);
   return photosById;
