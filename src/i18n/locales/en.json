@@ -63,6 +63,24 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password"
     },
+    "errors": {
+      "invalidCredentials": "Email or password is incorrect.",
+      "emailRateLimit": "Email sending is temporarily limited. Please try again shortly.",
+      "rateLimit": "Too many requests. Please try again shortly.",
+      "emailNotConfirmed": "Please confirm your email first.",
+      "userExists": "This email is already registered. Please sign in.",
+      "weakPassword": "Password must be at least 8 characters.",
+      "invalidEmail": "Enter a valid email address.",
+      "expired": "This link expired or is invalid. Please try again.",
+      "network": "The connection is unstable. Please try again shortly.",
+      "generic": "Could not complete the request. Please try again shortly."
+    },
+    "validation": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordShort": "Password must be at least 8 characters."
+    },
     "login": {
       "backTitle": "Go back",
       "title": "Welcome Back",
@@ -74,7 +92,7 @@
       "signUpLink": "Sign up"
     },
     "signup": {
-      "backTitle": "Back to main",
+      "backTitle": "Go back",
       "title": "Sign up",
       "subtitle": "Start your travel sketch and logbook.",
       "email": "Email",
@@ -84,6 +102,13 @@
       "hasAccount": "Already have an account?",
       "loginLink": "Sign in",
       "confirmEmailAlert": "Confirmation email sent! 📧\n\nCheck your inbox and click the link to complete signup."
+    },
+    "consent": {
+      "email": "By signing up, you agree to the [[terms]] and acknowledge the [[privacy]].",
+      "social": "By continuing with Google or Kakao, you agree to the [[terms]] and acknowledge the [[privacy]].",
+      "age": "GATEO membership is only for users aged 14 or older.",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
     },
     "benefits": {
       "title": "With a GATEO account",
@@ -129,7 +154,9 @@
       "signedInSubtitle": "Enter a new password for your signed-in account.",
       "submit": "Update password",
       "successStay": "Password updated.",
-      "successAlert": "Password updated! Please sign in again."
+      "successAlert": "Password updated! Please sign in again.",
+      "expiredNotice": "This email link expired or was already used. Request a new email.",
+      "resendMail": "Resend email"
     },
     "account": {
       "open": "Profile",
@@ -223,7 +250,7 @@
         "worldEvents": { "label": "World events" },
         "koreaScenic": { "label": "Korea scenic spots" },
         "travelCourses": { "label": "Travel courses" },
-        "reviewHubLogbook": { "label": "Review hub · Logbook" },
+        "reviewHubLogbook": { "label": "Review hub" },
         "reviews": { "label": "Reviews" },
         "travelogues": { "label": "Travelogues" },
         "howReviewsMade": { "label": "How we make reviews" },
@@ -235,7 +262,7 @@
         "myBucketList": { "label": "My bucket list" },
         "connectedAgencies": { "label": "Connected agencies" },
         "editProfile": { "label": "Edit profile" },
-        "myTravelLog": { "label": "My travel log" },
+        "myTravelLog": { "label": "My records" },
         "signIn": { "label": "Sign in" },
         "signOut": { "label": "Sign out" }
       }
@@ -2629,8 +2656,9 @@
       "travelogue": "Travelogues"
     },
     "recentList": {
-      "title": "Recent entries",
-      "titleCompact": "Travel logs (summary)",
+      "title": "Travel stories",
+      "titleTravelogue": "Travelogues",
+      "titleMine": "My records",
       "searchPlaceholder": "Search memories...",
       "clearSearch": "Clear search",
       "viewGrid": "Grid",
@@ -2639,12 +2667,11 @@
       "viewGroup": "Entry layout",
       "emptyTitle": "No journeys logged yet.",
       "emptyTitleMyRecords": "You have not posted any records yet.",
-      "emptyBody": "Write your first story.",
+      "emptyBody": "Share your first travel story.",
       "emptyCta": "Create new entry",
       "noResults": "No memories found for \"{{term}}\".",
       "showAll": "Show all",
       "footer": "{{count}} entries total",
-      "footerCompact": "(summarized)",
       "readCount": "{{count}} reads",
       "placeGroup": "Places",
       "placeAll": "All",
@@ -2678,7 +2705,7 @@
       "month": "{{month}}/{{year}}"
     },
     "officialReviewHub": {
-      "title": "GATEO reviewer reviews",
+      "title": "Review hub",
       "howReviewsAreMadeLink": "See how reviews are made",
       "countSuffix": " reviews",
       "loadFailed": "We couldn't load reviews.",
@@ -2833,9 +2860,12 @@
       "changeProfile": "Change profile"
     },
     "write": {
-      "terminal": "Logbook Terminal",
       "editTitle": "Edit entry",
-      "newTitle": "New journey entry",
+      "newTitle": "Write entry",
+      "travelDateLabel": "Travel date",
+      "locationFieldLabel": "Trip location",
+      "addMomentLabel": "Add photo",
+      "photosMaxHint": "You can upload up to 10 photos.",
       "restore": "Restore original",
       "update": "Update entry",
       "saveToGateo": "Save to GATEO",
@@ -2851,7 +2881,7 @@
       "penNameHint": "Also used on place stories and public logbook cards. You can change it in the sidebar too.",
       "penNameSaved": "Pen name saved.",
       "compressing": "Optimizing file size...",
-      "progress": "Progress: {{current}} / {{total}}",
+      "progress": "Processing photos {{current}} / {{total}}",
       "titleFieldLabel": "Title",
       "titleHint": "Keep it short. Put longer lines in the body lead.",
       "dekLabel": "Subtitle · one-line summary",
@@ -2892,7 +2922,7 @@
         "momentSlot": "Moment {{n}}",
         "bodyImageAlt": "Travel photo",
         "bodyImageFail": "Could not upload body photo. Check login and network.",
-        "hint": "Use the toolbar for headings, bold, links, and inline photos. Gallery shots from “Captured moments” can be inserted via the gallery icon as [Photo N] placeholders. Body is stored as Markdown and rendered safely like Phase 1.",
+        "hint": "Use the toolbar for bold, headings, links, and inline photos. Photos from “Captured moments” can be inserted in the body with the gallery icon.",
         "previewEmpty": "Nothing to preview yet."
       }
     },

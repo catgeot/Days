@@ -163,13 +163,14 @@ const LogoPanel = ({
         {profileOpen && user ? (
           <AccountProfile embedded embeddedCloseInParent onBack={() => setProfileOpen(false)} />
         ) : (
-        <div className="h-full overflow-x-hidden overflow-y-auto overscroll-contain p-4 md:p-6 space-y-6 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-white/20">
+        <div className="gateo-scrollbar h-full overflow-x-hidden overflow-y-auto overscroll-contain p-4 md:p-6 space-y-6">
 
           {user ? (
             <div className="space-y-6 animate-fade-in">
               <TravelAgencyDirectory
                 variant="panel"
-                defaultBesideOpen={openFocus === 'connectedAgencies'}
+                panelOpen={isOpen}
+                expandAgenciesOnOpen={openFocus === 'connectedAgencies'}
               >
                 {({ summary, body, open }) => (
                   <div className="space-y-3">
@@ -251,7 +252,8 @@ const LogoPanel = ({
             <div className="space-y-8 animate-fade-in pb-10">
               <TravelAgencyDirectory
                 variant="panel"
-                defaultDetailsOpen={openFocus === 'connectedAgencies'}
+                panelOpen={isOpen}
+                expandAgenciesOnOpen={openFocus === 'connectedAgencies'}
               />
 
               <div className="flex flex-col items-center text-center space-y-8">

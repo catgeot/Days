@@ -254,6 +254,7 @@ const Dashboard = () => {
     <RecentList reports={reports || []}
       loading={loading}
       isPublicMode={isPublicMode}
+      feedType={feedType}
       writeInList={showMyRecords && Boolean(user)}
       onWrite={handleWriteClick}
     />

@@ -428,7 +428,7 @@ export default function HomeSitemapQuickLinks({
       </div>
       <div
         data-testid="home-sitemap-menu-scroll"
-        className="[-webkit-overflow-scrolling:touch]"
+        className="gateo-scrollbar [-webkit-overflow-scrolling:touch]"
       >
         {groups.map((group) => {
           const panelId = sitemapGroupPanelId(group.groupKey);

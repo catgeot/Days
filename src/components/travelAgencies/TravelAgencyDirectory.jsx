@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Building2, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TRAVEL_AGENCIES, getTravelAgencyById } from '../../data/travelAgencies.js';
@@ -162,8 +162,22 @@ function AgencyRow({
   );
 }
 
-function TravelAgencyBeside({ title, clearButton, body, children, defaultOpen = false }) {
-  const [open, setOpen] = useState(defaultOpen);
+function usePanelAgencyExpand(panelOpen, expandWhenOpen) {
+  const [expanded, setExpanded] = useState(false);
+  const wasPanelOpen = useRef(false);
+
+  useEffect(() => {
+    if (panelOpen && !wasPanelOpen.current) {
+      setExpanded(Boolean(expandWhenOpen));
+    }
+    wasPanelOpen.current = panelOpen;
+  }, [panelOpen, expandWhenOpen]);
+
+  return [expanded, setExpanded];
+}
+
+function TravelAgencyBeside({ title, clearButton, body, children, panelOpen = false, expandWhenOpen = false }) {
+  const [open, setOpen] = usePanelAgencyExpand(panelOpen, expandWhenOpen);
   const summary = (
     <button
       type="button"
@@ -194,8 +208,8 @@ const TravelAgencyDirectory = ({
   variant = 'panel',
   className = '',
   children = null,
-  defaultBesideOpen = false,
-  defaultDetailsOpen = false,
+  panelOpen = false,
+  expandAgenciesOnOpen = false,
 }) => {
   const { t, i18n } = useTranslation();
   const { visits, removeVisit, clearVisits } = useTravelAgencyVisits();
@@ -203,6 +217,7 @@ const TravelAgencyDirectory = ({
   const lang = i18n.language;
   const catalog = TRAVEL_AGENCIES;
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [guestDetailsOpen, setGuestDetailsOpen] = usePanelAgencyExpand(panelOpen, expandAgenciesOnOpen);
 
   const catalogRows = catalog.map((agency) => {
     const href = getTravelAgencyHomeUrl(agency.id);
@@ -287,7 +302,8 @@ const TravelAgencyDirectory = ({
         title={t('home.agencies.title')}
         clearButton={clearButton}
         body={body}
-        defaultOpen={defaultBesideOpen}
+        panelOpen={panelOpen}
+        expandWhenOpen={expandAgenciesOnOpen}
       >
         {children}
       </TravelAgencyBeside>
@@ -297,8 +313,15 @@ const TravelAgencyDirectory = ({
   if (variant === 'panel') {
     return (
       <section className={`${styles.wrap} ${className}`.trim()} aria-label={t('home.agencies.title')}>
-        <details className="rounded-xl border border-white/10 bg-white/5 px-3 py-2" open={defaultDetailsOpen || undefined}>
-          <summary className="cursor-pointer py-1 text-lg font-bold text-white">
+        <details
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
+          open={guestDetailsOpen}
+          onToggle={(event) => setGuestDetailsOpen(event.currentTarget.open)}
+        >
+          <summary
+            className="cursor-pointer py-1 text-lg font-bold text-white"
+            aria-expanded={guestDetailsOpen}
+          >
             <span className="inline-flex items-center gap-2">
               <Building2 size={16} className={styles.headingIcon} />
               {t('home.agencies.title')}

@@ -110,15 +110,20 @@ Contact: admin@gateo.kr`,
   privacy: {
     title: 'Privacy Policy (개인정보처리방침)',
     titleEn: 'Privacy Policy',
-    content: `최종 업데이트: 2026-10-19
+    content: `최종 업데이트: 2026-12-30
+시행일: 2026-12-30
+개정 이력: 2026-12-30 — 회원 가입·로그인 정보의 처리 근거 추가, 수집 항목과 Kakao 로그인 추가, 개인정보 판매 금지 범위 확대, 만 14세 미만 아동 안내 수정
 
 GATEO(gateo.kr)는 「개인정보 보호법」 등 관련 법령을 준수하며, 아래와 같이 개인정보를 처리합니다.
 
 1. 수집 항목·방법
-(1) 회원 가입·로그인(이메일 또는 Google 등 OAuth)
+(1) 회원 가입·로그인(이메일 또는 Google·Kakao 등 OAuth)
 - 이메일 주소, 인증·세션 토큰, 프로필에 제공되는 경우 이름·프로필 이미지(소셜 로그인 시 해당 제공 범위)
+- 동의 없이 처리하는 개인정보: 회원 가입·로그인에 필요한 이메일 주소, 인증·세션 토큰, 소셜 로그인 시 제공되는 프로필의 이름·프로필 이미지, 필명
+- 법적 근거: 「개인정보 보호법」 제15조제1항제4호(정보주체와 체결한 계약의 이행 또는 계약 체결 과정에서 정보주체의 요청에 따른 조치의 이행)
+- 위 항목과 별개로, 이용자가 별도의 동의를 통해 처리하도록 한 개인정보가 있는 경우에는 해당 동의에서 알린 목적과 범위에서만 처리합니다.
 (2) 서비스 이용 과정에서 생성·저장되는 정보
-- 버킷리스트·즐겨찾기, 여행 기록(해당 기능 이용 시), 서비스 이용·오류 로그에 필요한 최소 기술 정보
+- 버킷리스트·즐겨찾기, 여행 기록과 기록에 올린 사진, 빠른 메모, 장소 리뷰, 댓글, 좋아요, 필명, 프로필 사진, 프로필 공개 설정(해당 기능 이용 시), 서비스 이용·오류 로그에 필요한 최소 기술 정보
 (3) 자동 수집·쿠키류
 - IP 주소(서비스 이용 시 자동 수집, 호출 제한·어뷰징 방지 목적), 기기·브라우저 정보, 접속 일시, 대략적 이용 통계
 - 로컬 저장소(localStorage/sessionStorage): 로그인 이메일 기억, 공지 읽음 상태, UI 설정 등
@@ -129,7 +134,7 @@ GATEO(gateo.kr)는 「개인정보 보호법」 등 관련 법령을 준수하�
 - 서비스 제공·개선, 오류 진단, 보안
 - 이용 통계·트래픽 분석(서비스 품질 향상)
 - 문의 응대
-※ 수집한 이메일을 제3자에게 마케팅 목적으로 판매하지 않습니다.
+※ GATEO는 이용자의 개인정보를 판매하지 않습니다. 서비스 운영에 필요한 처리는 아래 3항의 업체를 통해 이루어집니다.
 
 3. 제3자 제공·처리 위탁(서비스 제공에 필요한 범위)
 서비스 운영을 위해 아래 사업자가 정보를 처리할 수 있습니다. 각사는 자체 정책에 따라 처리합니다.
@@ -156,7 +161,7 @@ GATEO(gateo.kr)는 「개인정보 보호법」 등 관련 법령을 준수하�
 
 8. 아동의 개인정보
 지구본·여행지·항공 경로·갤러리 등 공개 여행 정보는 연령으로 막는 유해 콘텐츠가 아니며, 열람 자체에 나이 제한을 두지 않습니다.
-다만 「개인정보 보호법」에 따라 만 14세 미만 아동의 개인정보(회원 가입·로그인 계정 등)를 수집·이용하려면 법정대리인(보호자)의 동의가 필요합니다. 현재 가입 화면에서 나이를 확인하거나 보호자 동의를 받는 절차는 두지 않습니다. 만 14세 미만 아동의 계정이 확인되거나 보호자께서 삭제를 요청하시면 admin@gateo.kr 로 연락해 주세요. 해당 개인정보는 지체 없이 삭제합니다.
+회원 가입은 만 14세 이상만 할 수 있습니다. 가입 화면의 이메일 가입 버튼 아래와 가입·로그인 화면의 Google·Kakao 버튼 근처에 만 14세 이상만 가입할 수 있다고 안내합니다. 가입할 때 생년월일을 받거나 나이를 확인하지 않으며, 보호자 동의를 받는 절차도 두지 않습니다. 만 14세 미만 아동의 계정을 발견하면 해당 계정과 개인정보를 지체 없이 삭제합니다. 아동 본인이나 보호자는 admin@gateo.kr 로 계정 삭제를 요청할 수 있으며, 만 14세 미만 아동의 계정으로 확인되면 지체 없이 삭제합니다.
 
 9. 정책 변경
 본 방침을 변경하는 경우 서비스 내(본 Privacy 탭·Updates 등)에 게시하며, 중요 변경은 시행 전에 고지하도록 노력합니다.
@@ -171,15 +176,20 @@ GATEO는 장소 카드·축제 등에서 관련 YouTube 동영상을 보여 주�
 
 11. 문의
 개인정보 관련 문의: admin@gateo.kr`,
-    contentEn: `Last updated: 2026-10-19
+    contentEn: `Last updated: 2026-12-30
+Effective date: 2026-12-30
+Revision history: 2026-12-30 — Added the legal basis for processing sign-up and login information, added collected items and Kakao login, expanded the statement on not selling personal information, and revised the notice on children under 14
 
 GATEO (gateo.kr) processes personal information as described below in compliance with the Personal Information Protection Act of Korea and related laws.
 
 1. Items collected & methods
-(1) Sign-up & login (email or OAuth such as Google)
+(1) Sign-up & login (email or OAuth such as Google or Kakao)
 - Email address, authentication and session tokens, and where provided on the profile, name and profile image (within the scope provided by social login)
+- Personal information processed without consent: email address, authentication and session tokens, name and profile image provided through social login, and pen name, as needed for sign-up and login
+- Legal basis: Article 15(1)4 of the Personal Information Protection Act (performance of a contract concluded with the data subject, or measures taken at the data subject's request in the course of concluding a contract)
+- Separately from the items above, if you give separate consent to the processing of any personal information, we process it only for the purposes and within the scope described when that consent was given.
 (2) Information created or stored while using the Service
-- Bucket list and favorites, travel logs (when those features are used), and minimal technical data needed for usage and error logs
+- Bucket list and favorites, travel logs and photos uploaded to those logs, quick memos, place reviews, comments, likes, pen names, profile photos, and profile visibility settings (when those features are used), and minimal technical data needed for usage and error logs
 (3) Automatic collection & cookies
 - IP address (collected automatically when you use the Service, for rate limiting and abuse prevention), device and browser information, access times, approximate usage statistics
 - Local storage (localStorage/sessionStorage): remembered login email, notice read state, UI settings, etc.
@@ -190,7 +200,7 @@ GATEO (gateo.kr) processes personal information as described below in compliance
 - Providing and improving the Service, error diagnosis, security
 - Usage statistics and traffic analysis (service quality)
 - Responding to inquiries
-※ We do not sell collected email addresses to third parties for marketing.
+※ GATEO does not sell users' personal information. Processing needed to operate the Service is carried out through the providers listed in section 3 below.
 
 3. Third-party provision & processors (as needed to operate the Service)
 The following providers may process information under their own policies:
@@ -217,7 +227,7 @@ We apply reasonable technical and administrative measures such as HTTPS, access 
 
 8. Children's privacy
 Public travel information on the globe, destinations, flight routes, and galleries is not harmful content restricted by age, and browsing itself is not age-gated.
-However, under Korean law, collecting or using personal information of children under 14 (such as sign-up or login accounts) requires consent from a legal guardian. We do not currently verify age or collect guardian consent on sign-up. If an account for a child under 14 is identified, or a guardian requests deletion, contact admin@gateo.kr and we will delete the data without delay.
+Only users aged 14 or older may register as members. Below the email sign-up button on the sign-up screen, and near the Google and Kakao buttons on the sign-up and sign-in screens, we state that membership is only for users aged 14 or older. We do not collect dates of birth or verify age when you sign up, and we do not have a process for collecting guardian consent. If we discover an account belonging to a child under 14, we will delete that account and its personal information without delay. The child or a guardian may request deletion by contacting admin@gateo.kr, and if the account is confirmed to belong to a child under 14, we will delete it without delay.
 
 9. Policy changes
 When this policy changes, we will post it in the Service (this Privacy tab, Updates, etc.) and aim to notify you before material changes take effect.

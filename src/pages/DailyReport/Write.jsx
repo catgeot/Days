@@ -5,6 +5,8 @@ import { Save, ArrowLeft, MapPin, Loader2, Image as ImageIcon, X, Sparkles, Undo
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { sanitizeAuthPostLoginPath } from '../../shared/Auth/authPostLoginPath.js';
 import { stashAuthOAuthPostLoginPath } from '../../shared/Auth/authOAuthPostLoginStorage.js';
+import { resolveGateCloseTo } from '../../shared/Auth/authCloseNavigation.js';
+import { buildAuthLoginPath } from '../../shared/Auth/authReturnPath.js';
 import { useTranslation } from 'react-i18next';
 
 import { useLogbookMedia } from './hooks/useLogbookMedia';
@@ -78,7 +80,10 @@ const Write = () => {
           '/blog/write',
         );
         stashAuthOAuthPostLoginPath(returnTo);
-        navigate('/auth/login', { replace: true, state: { from: returnTo } });
+        navigate(buildAuthLoginPath(returnTo), {
+          replace: true,
+          state: { from: returnTo, closeTo: resolveGateCloseTo('/blog') },
+        });
         return;
       }
 
@@ -227,7 +232,6 @@ const Write = () => {
             <h2 className="text-lg font-bold text-gray-900 tracking-tight">
               {isEditMode ? t('logbook.write.editTitle') : t('logbook.write.newTitle')}
             </h2>
-            <p className="text-[10px] text-blue-500 font-mono uppercase tracking-widest mt-0.5">{t('logbook.write.terminal')}</p>
           </div>
         </div>
 
@@ -255,7 +259,7 @@ const Write = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-gray-50/80 backdrop-blur-md border border-gray-200 rounded-2xl p-5 hover:border-gray-300 transition-all focus-within:border-blue-400 focus-within:bg-blue-50/50">
               <label className="flex items-center gap-2 text-[10px] font-bold text-gray-500 mb-3 uppercase tracking-widest">
-                <Calendar size={12} /> Travel Date
+                <Calendar size={12} /> {t('logbook.write.travelDateLabel')}
               </label>
               <input type="date" className="w-full bg-transparent outline-none text-xl font-bold text-gray-900 transition-colors" value={date} onChange={(e) => setDate(e.target.value)} disabled={isAILoading || isCompressing} />
             </div>
@@ -263,7 +267,7 @@ const Write = () => {
             <div className="bg-gray-50/80 backdrop-blur-md border border-gray-200 rounded-2xl p-5 hover:border-gray-300 transition-all focus-within:border-blue-400 focus-within:bg-blue-50/50 relative" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
                 <label className="flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-                  <MapPin size={12} /> Location
+                  <MapPin size={12} /> {t('logbook.write.locationFieldLabel')}
                 </label>
                 <button type="button" onClick={handleGetCurrentLocation} disabled={locationLoading} className="text-[10px] font-bold text-blue-500 hover:text-blue-600 transition-colors flex items-center gap-1">
                    {locationLoading ? <Loader2 size={10} className="animate-spin" /> : t('logbook.write.findLocation')}
@@ -347,12 +351,12 @@ const Write = () => {
               {(existingImages.length + previewUrls.length) < 10 && (
                 <label className="aspect-square border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 text-gray-400 hover:text-blue-500 transition-all group">
                   <ImageIcon size={28} className="mb-2 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-center">Add Moment</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-center">{t('logbook.write.addMomentLabel')}</span>
                   <input type="file" accept="image/*" multiple onChange={(e) => handleImageChange(e, isAILoading)} className="hidden" disabled={isAILoading || isCompressing} />
                 </label>
               )}
             </div>
-            <p className="text-[10px] text-gray-500 mt-6 text-center font-bold tracking-widest uppercase">Max 10 images / High-Quality Compression Applied</p>
+            <p className="text-[10px] text-gray-500 mt-6 text-center font-bold tracking-widest">{t('logbook.write.photosMaxHint')}</p>
           </div>
         </section>
 
