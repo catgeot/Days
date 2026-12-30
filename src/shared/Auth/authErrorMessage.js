@@ -1,5 +1,5 @@
 const INVALID_CREDENTIALS_RE = /invalid login credentials|invalid_credentials|invalid grant/i;
-const EMAIL_RATE_LIMIT_RE = /email rate limit exceeded|over_email_send_rate_limit|over_request_rate_limit/i;
+const EMAIL_RATE_LIMIT_RE = /email rate limit exceeded|over_email_send_rate_limit/i;
 const RATE_LIMIT_RE = /rate limit|too many requests|429/i;
 const EMAIL_NOT_CONFIRMED_RE = /email not confirmed|email_not_confirmed/i;
 const USER_EXISTS_RE = /already registered|user already|email_exists|user_already_exists/i;

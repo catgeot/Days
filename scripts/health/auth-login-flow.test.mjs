@@ -22,6 +22,7 @@ test('mapAuthErrorMessage always returns Korean copy for known English auth erro
   const ko = {
     'authPage.errors.invalidCredentials': '이메일 또는 비밀번호가 올바르지 않아요',
     'authPage.errors.emailRateLimit': '메일 발송이 잠시 제한되었어요. 잠시 뒤 다시 시도해 주세요.',
+    'authPage.errors.rateLimit': '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
     'authPage.errors.generic': '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
   };
   const translate = (key) => ko[key] || key;
@@ -41,6 +42,10 @@ test('mapAuthErrorMessage always returns Korean copy for known English auth erro
   assert.equal(
     mapAuthErrorMessage({ code: 'over_email_send_rate_limit' }, translate),
     '메일 발송이 잠시 제한되었어요. 잠시 뒤 다시 시도해 주세요.',
+  );
+  assert.equal(
+    mapAuthErrorMessage({ code: 'over_request_rate_limit', status: 429 }, translate),
+    '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
   );
   const unknown = mapAuthErrorMessage({ message: 'Unexpected upstream auth fault' }, translate);
   assert.equal(unknown, '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
