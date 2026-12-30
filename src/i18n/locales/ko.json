@@ -69,7 +69,7 @@
       "rateLimit": "요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.",
       "emailNotConfirmed": "이메일 인증을 먼저 완료해 주세요.",
       "userExists": "이미 가입된 이메일이에요. 로그인해 주세요.",
-      "weakPassword": "비밀번호는 8자 이상이어야 합니다.",
+      "weakPassword": "비밀번호는 8자 이상이어야 해요.",
       "invalidEmail": "이메일 형식이 올바르지 않아요.",
       "expired": "링크가 만료되었거나 유효하지 않아요. 다시 시도해 주세요.",
       "network": "연결이 불안정해요. 잠시 뒤 다시 시도해 주세요.",
@@ -79,7 +79,7 @@
       "emailRequired": "이메일을 입력해 주세요.",
       "emailInvalid": "이메일 형식이 올바르지 않아요.",
       "passwordRequired": "비밀번호를 입력해 주세요.",
-      "passwordShort": "비밀번호는 8자 이상이어야 합니다."
+      "passwordShort": "비밀번호는 8자 이상이어야 해요."
     },
     "login": {
       "backTitle": "이전으로 돌아가기",
@@ -135,7 +135,7 @@
       "submit": "링크 보내기",
       "backToLogin": "로그인으로 돌아가기",
       "success": "재설정 링크를 이메일로 보냈습니다! 메일함을 확인해주세요.",
-      "error": "재설정 메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요."
+      "error": "재설정 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요."
     },
     "updatePassword": {
       "title": "새 비밀번호",
@@ -155,7 +155,7 @@
       "submit": "변경 완료",
       "successStay": "비밀번호가 변경되었습니다.",
       "successAlert": "비밀번호가 성공적으로 변경되었습니다! 다시 로그인해주세요.",
-      "expiredNotice": "메일 링크가 만료되었거나 이미 사용되었습니다. 메일을 다시 받아 주세요.",
+      "expiredNotice": "메일 링크가 만료되었거나 이미 사용되었어요. 메일을 다시 받아 주세요.",
       "resendMail": "메일 다시 받기"
     },
     "account": {

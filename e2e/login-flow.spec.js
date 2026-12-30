@@ -145,7 +145,7 @@ test.describe('login flow 390', () => {
     await page.locator('#auth-signup-password').fill('short');
     await page.getByRole('button', { name: '회원가입 하기' }).click();
     await expect(page.locator('#auth-signup-email-error')).toHaveText('이메일 형식이 올바르지 않아요.');
-    await expect(page.locator('#auth-signup-password-error')).toHaveText('비밀번호는 8자 이상이어야 합니다.');
+    await expect(page.locator('#auth-signup-password-error')).toHaveText('비밀번호는 8자 이상이어야 해요.');
     await shot(page, 'signup-field-hints');
   });
 
@@ -176,7 +176,7 @@ test.describe('login flow 390', () => {
     await expect(page.getByText('비밀번호를 바꾸려면 메일 링크로 다시 확인해 주세요.')).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText('메일 링크가 만료되었거나 이미 사용되었습니다. 메일을 다시 받아 주세요.')).toBeVisible();
+    await expect(page.getByText('메일 링크가 만료되었거나 이미 사용되었어요. 메일을 다시 받아 주세요.')).toBeVisible();
     await expect(page.getByRole('link', { name: '메일 다시 받기' })).toBeVisible();
     await shot(page, 'password-expired');
     await page.getByRole('link', { name: '메일 다시 받기' }).click();

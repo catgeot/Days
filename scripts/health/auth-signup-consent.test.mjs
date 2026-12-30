@@ -11,6 +11,19 @@ function visibleConsent(template, terms, privacy) {
   return template.replaceAll('[[terms]]', terms).replaceAll('[[privacy]]', privacy);
 }
 
+test('login-flow Korean auth notices use 해요체 where this PR added them', () => {
+  assert.equal(ko.authPage.errors.weakPassword, '비밀번호는 8자 이상이어야 해요.');
+  assert.equal(ko.authPage.validation.passwordShort, '비밀번호는 8자 이상이어야 해요.');
+  assert.equal(
+    ko.authPage.forgot.error,
+    '재설정 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+  );
+  assert.equal(
+    ko.authPage.updatePassword.expiredNotice,
+    '메일 링크가 만료되었거나 이미 사용되었어요. 메일을 다시 받아 주세요.',
+  );
+});
+
 test('signup and login consent copy matches the confirmed ko and en lines', () => {
   assert.equal(
     visibleConsent(ko.authPage.consent.email, ko.authPage.consent.terms, ko.authPage.consent.privacy),
