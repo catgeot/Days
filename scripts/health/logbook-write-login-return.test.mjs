@@ -70,6 +70,8 @@ test('login OAuth uses /blog landing when OAuth post-login stash is pending', ()
   assert.match(loginSource, /clearAuthOAuthPostLoginPath/);
   assert.match(loginSource, /redirectTo:\s*window\.location\.origin \+ oauthLanding/);
   assert.match(loginSource, /navigate\(from\)/);
+  assert.match(writeSource, /replace:\s*true/);
+  assert.match(writeSource, /closeTo:\s*resolveGateCloseTo/);
 });
 
 test('mock OAuth: stash → redirectTo /blog → session consume → write URL', () => {

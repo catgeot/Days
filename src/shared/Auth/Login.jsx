@@ -6,8 +6,12 @@ import { Mail, Loader2, ArrowRight, Check, X } from 'lucide-react';
 import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
 import AuthBenefits from './AuthBenefits';
+import AuthFieldHint from './AuthFieldHint';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
-import { sanitizeAuthPostLoginPath } from './authPostLoginPath.js';
+import { readAuthReturnPath } from './authReturnPath.js';
+import { closeAuthScreen } from './authCloseNavigation.js';
+import { mapAuthErrorMessage } from './authErrorMessage.js';
+import { validateAuthCredentials } from './authFormValidation.js';
 import {
   clearAuthOAuthPostLoginPath,
   hasValidAuthOAuthPostLoginPending,
@@ -18,17 +22,17 @@ const Login = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const rawFrom = location.state?.from;
-  const from =
-    rawFrom && rawFrom !== '/auth/update-password'
-      ? sanitizeAuthPostLoginPath(rawFrom, '/')
-      : '/';
+  const from = readAuthReturnPath(location, '/');
+  const closeTo = location.state?.closeTo;
   const passwordUpdated = Boolean(location.state?.passwordUpdated);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('savedEmail');
@@ -38,8 +42,22 @@ const Login = () => {
     }
   }, []);
 
+  const fieldMessage = (code, kind) => {
+    if (!code) return '';
+    if (kind === 'email' && code === 'required') return t('authPage.validation.emailRequired');
+    if (kind === 'email' && code === 'invalid') return t('authPage.validation.emailInvalid');
+    if (kind === 'password' && code === 'required') return t('authPage.validation.passwordRequired');
+    return '';
+  };
+
+  const handleClose = () => {
+    resetIosZoomAfterInput();
+    closeAuthScreen(navigate, { closeTo });
+  };
+
   const handleSocialLogin = async (provider) => {
     setLoading(true);
+    setFormError('');
     try {
       const oauthLanding = hasValidAuthOAuthPostLoginPending() ? LOGBOOK_OAUTH_REDIRECT_PATH : from;
       const { error } = await supabase.auth.signInWithOAuth({
@@ -50,7 +68,7 @@ const Login = () => {
       });
       if (error) throw error;
     } catch (error) {
-      alert(error.message);
+      setFormError(mapAuthErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
@@ -58,6 +76,12 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    const checked = validateAuthCredentials({ email, password });
+    setEmailError(fieldMessage(checked.email, 'email'));
+    setPasswordError(fieldMessage(checked.password, 'password'));
+    setFormError('');
+    if (checked.email || checked.password) return;
+
     setLoading(true);
 
     try {
@@ -78,7 +102,7 @@ const Login = () => {
       resetIosZoomAfterInput();
       navigate(from);
     } catch (error) {
-      alert(error.message);
+      setFormError(mapAuthErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
@@ -95,7 +119,8 @@ const Login = () => {
       <div className="w-full max-w-sm bg-white/95 backdrop-blur-xl border border-gray-200 p-6 rounded-3xl shadow-2xl relative">
 
         <button
-          onClick={() => navigate(from)}
+          type="button"
+          onClick={handleClose}
           className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-800 hover:bg-gray-100/50 rounded-full transition-all z-50"
           title={t('authPage.login.backTitle')}
         >
@@ -115,41 +140,47 @@ const Login = () => {
           ) : null}
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-3">
+        <form onSubmit={handleLogin} className="space-y-3" noValidate>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.email')}</label>
+            <label htmlFor="auth-login-email" className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.email')}</label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Mail size={16} className="text-gray-400 group-focus-within:text-blue-500 transition-colors" />
               </div>
               <input
+                id="auth-login-email"
                 type="email"
-                required
                 className="w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-all"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
+                aria-invalid={emailError ? 'true' : 'false'}
+                aria-describedby={emailError ? 'auth-login-email-error' : undefined}
               />
             </div>
+            <AuthFieldHint id="auth-login-email-error">{emailError}</AuthFieldHint>
           </div>
 
           <div className="space-y-1">
             <div className="flex justify-between items-center">
-              <label className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.password')}</label>
+              <label htmlFor="auth-login-password" className="text-[10px] font-bold text-gray-500 ml-1">{t('authPage.common.password')}</label>
               <Link to="/auth/forgot-password" className="text-[10px] text-blue-500 hover:text-blue-600 transition-colors">
                 {t('authPage.login.forgotPassword')}
               </Link>
             </div>
             <PasswordInput
-              required
+              id="auth-login-password"
               className="w-full bg-white/80 border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
+              aria-invalid={passwordError ? 'true' : 'false'}
+              aria-describedby={passwordError ? 'auth-login-password-error' : undefined}
             />
+            <AuthFieldHint id="auth-login-password-error">{passwordError}</AuthFieldHint>
           </div>
 
           <div className="flex items-center gap-2 cursor-pointer group w-fit" onClick={() => setRememberEmail(!rememberEmail)}>
@@ -160,6 +191,10 @@ const Login = () => {
               {t('authPage.login.rememberEmail')}
             </span>
           </div>
+
+          {formError ? (
+            <p role="alert" className="text-xs text-red-600 font-medium break-keep px-0.5">{formError}</p>
+          ) : null}
 
           <button
             type="submit"
@@ -207,7 +242,7 @@ const Login = () => {
 
         <div className="mt-5 text-center text-xs text-gray-500">
           {t('authPage.login.noAccount')}{' '}
-          <Link to="/auth/signup" state={{ from }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
+          <Link to="/auth/signup" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
             {t('authPage.login.signUpLink')}
           </Link>
         </div>

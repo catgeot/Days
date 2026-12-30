@@ -5,6 +5,8 @@ import { Save, ArrowLeft, MapPin, Loader2, Image as ImageIcon, X, Sparkles, Undo
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { sanitizeAuthPostLoginPath } from '../../shared/Auth/authPostLoginPath.js';
 import { stashAuthOAuthPostLoginPath } from '../../shared/Auth/authOAuthPostLoginStorage.js';
+import { resolveGateCloseTo } from '../../shared/Auth/authCloseNavigation.js';
+import { buildAuthLoginPath } from '../../shared/Auth/authReturnPath.js';
 import { useTranslation } from 'react-i18next';
 
 import { useLogbookMedia } from './hooks/useLogbookMedia';
@@ -78,7 +80,10 @@ const Write = () => {
           '/blog/write',
         );
         stashAuthOAuthPostLoginPath(returnTo);
-        navigate('/auth/login', { replace: true, state: { from: returnTo } });
+        navigate(buildAuthLoginPath(returnTo), {
+          replace: true,
+          state: { from: returnTo, closeTo: resolveGateCloseTo('/blog') },
+        });
         return;
       }
 
