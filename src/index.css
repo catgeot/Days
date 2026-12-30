@@ -848,6 +848,61 @@ html.mooni-fab-dragging * {
   height: 17.5px;
 }
 
+:root {
+  --gateo-scroll-size: 6px;
+  --gateo-scroll-thumb: #b58b32;
+  --gateo-scroll-thumb-hover: #fcd34d;
+  --gateo-scroll-track: #111622;
+}
+
+.gateo-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gateo-scroll-thumb) var(--gateo-scroll-track);
+}
+
+.gateo-scrollbar::-webkit-scrollbar {
+  width: var(--gateo-scroll-size);
+  height: var(--gateo-scroll-size);
+}
+
+.gateo-scrollbar::-webkit-scrollbar-track {
+  background: var(--gateo-scroll-track);
+  border-radius: 9999px;
+}
+
+.gateo-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--gateo-scroll-thumb);
+  border-radius: 9999px;
+}
+
+.gateo-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--gateo-scroll-thumb-hover);
+}
+
+.gateo-scrollbar--light {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gateo-scroll-thumb) transparent;
+}
+
+.gateo-scrollbar--light::-webkit-scrollbar {
+  width: var(--gateo-scroll-size);
+  height: var(--gateo-scroll-size);
+}
+
+.gateo-scrollbar--light::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.gateo-scrollbar--light::-webkit-scrollbar-thumb {
+  background: var(--gateo-scroll-thumb);
+  border-radius: 9999px;
+}
+
+.gateo-scrollbar--light::-webkit-scrollbar-thumb:hover {
+  background: var(--gateo-scroll-thumb-hover);
+}
+
 [data-testid="home-sitemap-menu-scroll"] {
   display: flex;
   flex-direction: column;
@@ -859,32 +914,12 @@ html.mooni-fab-dragging * {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #b58b32 #111622;
 }
 
 @media (min-width: 768px) {
   [data-testid="home-sitemap-menu-scroll"] {
     max-height: min(680px, calc(100dvh - 200px));
   }
-}
-
-[data-testid="home-sitemap-menu-scroll"]::-webkit-scrollbar {
-  width: 6px;
-}
-
-[data-testid="home-sitemap-menu-scroll"]::-webkit-scrollbar-track {
-  background: #111622;
-  border-radius: 9999px;
-}
-
-[data-testid="home-sitemap-menu-scroll"]::-webkit-scrollbar-thumb {
-  background: #b58b32;
-  border-radius: 9999px;
-}
-
-[data-testid="home-sitemap-menu-scroll"]::-webkit-scrollbar-thumb:hover {
-  background: #fcd34d;
 }
 
 .home-sitemap-menu-section {

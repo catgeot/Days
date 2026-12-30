@@ -219,7 +219,7 @@ const DailyLayout = () => {
           <div
             ref={mainScrollRef}
             data-logbook-main-scroll
-            className="relative min-h-0 min-w-0 w-full flex-1 md:w-0 overflow-y-auto overflow-x-clip overscroll-y-contain [overflow-anchor:none] [&_*]:[overflow-anchor:none]"
+            className="gateo-scrollbar--light relative min-h-0 min-w-0 w-full flex-1 md:w-0 overflow-y-auto overflow-x-clip overscroll-y-contain [overflow-anchor:none] [&_*]:[overflow-anchor:none]"
           >
             <Outlet />
           </div>

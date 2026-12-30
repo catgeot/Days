@@ -80,5 +80,42 @@
         "note": "교통·장소 구역"
       }
     ]
+  },
+  "1882134": {
+    "contentId": "1882134",
+    "title": "철원 한탄강 얼음트레킹 축제",
+    "titleEn": "Cheorwon Hantan River Ice Trekking Festival",
+    "officialHomepage": "https://gcwcf.or.kr/",
+    "checkedOn": "2026-12-30",
+    "eventStartDate": "20270116",
+    "eventEndDate": "20270214",
+    "addr1": "강원특별자치도 철원군 동송읍 태봉로 1769",
+    "addr1En": "1769 Taebong-ro, Dongsong-eup, Cheorwon-gun, Gangwon-do",
+    "eventplace": "고석정 꽃밭 일원",
+    "eventplaceEn": "Goseokjeong Flower Field area",
+    "mapx": "127.2878604",
+    "mapy": "38.1848963",
+    "tel": "033-455-7072",
+    "playtime": "10:00 - 17:00",
+    "playtimeEn": "10:00 – 17:00",
+    "usetimefestival": "2026년 기준 10,000원(철원사랑상품권 5,000원 환급), 2027 요금은 미발표",
+    "usetimefestivalEn": "2026 rate: KRW 10,000 (KRW 5,000 Cheorwon gift certificate rebate). 2027 fees not announced.",
+    "overview": "제15회 철원 한탄강 얼음트레킹 축제는 2027년 1월 16일부터 2월 14일까지 고석정 꽃밭 일원에서 열리며, (재)철원문화재단이 주최·주관합니다.",
+    "program": "2027년 세부 프로그램은 아직 공개되지 않았어요",
+    "programEn": "Detailed 2027 program not yet announced.",
+    "sources": [
+      {
+        "url": "https://gcwcf.or.kr/w5_2/198",
+        "note": "제15회 프로그램 부스 모집공고(기간·장소)"
+      },
+      {
+        "url": "https://gcwcf.or.kr/w5_2/196",
+        "note": "제15회 먹거리부스 모집 — 고석정 꽃밭 일원"
+      },
+      {
+        "url": "https://www.gangwon.to/gwtour/only/attraction?articleSeq=60572",
+        "note": "고석정꽃밭 주소"
+      }
+    ]
   }
 }

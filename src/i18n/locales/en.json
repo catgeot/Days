@@ -223,7 +223,7 @@
         "worldEvents": { "label": "World events" },
         "koreaScenic": { "label": "Korea scenic spots" },
         "travelCourses": { "label": "Travel courses" },
-        "reviewHubLogbook": { "label": "Review hub · Logbook" },
+        "reviewHubLogbook": { "label": "Review hub" },
         "reviews": { "label": "Reviews" },
         "travelogues": { "label": "Travelogues" },
         "howReviewsMade": { "label": "How we make reviews" },
@@ -235,7 +235,7 @@
         "myBucketList": { "label": "My bucket list" },
         "connectedAgencies": { "label": "Connected agencies" },
         "editProfile": { "label": "Edit profile" },
-        "myTravelLog": { "label": "My travel log" },
+        "myTravelLog": { "label": "My records" },
         "signIn": { "label": "Sign in" },
         "signOut": { "label": "Sign out" }
       }
@@ -2678,7 +2678,7 @@
       "month": "{{month}}/{{year}}"
     },
     "officialReviewHub": {
-      "title": "GATEO reviewer reviews",
+      "title": "Review hub",
       "howReviewsAreMadeLink": "See how reviews are made",
       "countSuffix": " reviews",
       "loadFailed": "We couldn't load reviews.",
