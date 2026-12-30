@@ -855,6 +855,30 @@ html.mooni-fab-dragging * {
   --gateo-scroll-track: #111622;
 }
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gateo-scroll-thumb) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: var(--gateo-scroll-size);
+  height: var(--gateo-scroll-size);
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--gateo-scroll-thumb);
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--gateo-scroll-thumb-hover);
+}
+
 .gateo-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--gateo-scroll-thumb) var(--gateo-scroll-track);
@@ -879,28 +903,85 @@ html.mooni-fab-dragging * {
   background: var(--gateo-scroll-thumb-hover);
 }
 
-.gateo-scrollbar--light {
+.gateo-scrollbar--light,
+.custom-scrollbar,
+.custom-scrollbar-blue {
   scrollbar-width: thin;
   scrollbar-color: var(--gateo-scroll-thumb) transparent;
 }
 
-.gateo-scrollbar--light::-webkit-scrollbar {
+.gateo-scrollbar--light::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.custom-scrollbar-blue::-webkit-scrollbar {
   width: var(--gateo-scroll-size);
   height: var(--gateo-scroll-size);
 }
 
-.gateo-scrollbar--light::-webkit-scrollbar-track {
+.gateo-scrollbar--light::-webkit-scrollbar-track,
+.custom-scrollbar::-webkit-scrollbar-track,
+.custom-scrollbar-blue::-webkit-scrollbar-track {
   background: transparent;
   border-radius: 9999px;
 }
 
-.gateo-scrollbar--light::-webkit-scrollbar-thumb {
+.gateo-scrollbar--light::-webkit-scrollbar-thumb,
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.custom-scrollbar-blue::-webkit-scrollbar-thumb {
   background: var(--gateo-scroll-thumb);
   border-radius: 9999px;
 }
 
-.gateo-scrollbar--light::-webkit-scrollbar-thumb:hover {
+.gateo-scrollbar--light::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar-blue::-webkit-scrollbar-thumb:hover {
   background: var(--gateo-scroll-thumb-hover);
+}
+
+.custom-scrollbar--md-up-only {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.custom-scrollbar--md-up-only::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .custom-scrollbar--md-up-only {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gateo-scroll-thumb) transparent;
+  }
+
+  .custom-scrollbar--md-up-only::-webkit-scrollbar {
+    display: block;
+    width: var(--gateo-scroll-size);
+    height: var(--gateo-scroll-size);
+  }
+
+  .custom-scrollbar--md-up-only::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 9999px;
+  }
+
+  .custom-scrollbar--md-up-only::-webkit-scrollbar-thumb {
+    background: var(--gateo-scroll-thumb);
+    border-radius: 9999px;
+  }
+
+  .custom-scrollbar--md-up-only::-webkit-scrollbar-thumb:hover {
+    background: var(--gateo-scroll-thumb-hover);
+  }
+}
+
+.globe-face-custom-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.globe-face-custom-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 [data-testid="home-sitemap-menu-scroll"] {

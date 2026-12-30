@@ -159,15 +159,6 @@ const GalleryInfoView = React.memo(({
 
     return (
         <div className="animate-fade-in flex min-h-0 flex-1 flex-col gap-3">
-            <style>{`
-                .custom-scrollbar::-webkit-scrollbar { width: 2px; }
-                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-                .custom-scrollbar::-webkit-scrollbar-thumb { 
-                    background: rgba(255, 255, 255, 0.03); 
-                    border-radius: 10px; 
-                }
-            `}</style>
-
              <div className={`shrink-0 items-center justify-between gap-3 border-b border-white/10 py-3 ${!isPhotoMode ? 'hidden lg:flex' : 'flex'}`}>
                  <span className={`min-w-0 flex items-center gap-2 text-sm font-bold leading-snug break-keep ${
                      isPhotoMode ? 'text-blue-300' : 'text-white'

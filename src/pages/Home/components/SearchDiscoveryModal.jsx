@@ -1164,7 +1164,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           {t('home.sitemapMenu.items.themePicks.label')}
         </h2>
         <div
-          className="flex overflow-x-auto custom-scrollbar gap-2 w-full pb-2 md:pb-0"
+          className="custom-scrollbar custom-scrollbar--md-up-only flex overflow-x-auto gap-2 w-full pb-2 md:pb-0"
           data-explore-theme-chips=""
         >
           {THEMES.map((theme) => {
@@ -1194,7 +1194,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         </div>
 
         {filterGroups && (
-          <div className="flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto custom-scrollbar gap-3 w-full pb-2">
+          <div className="custom-scrollbar custom-scrollbar--md-up-only flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto gap-3 w-full pb-2">
             {filterGroups.map((g) => {
               const Icon = g.icon || Compass;
               return (
@@ -1682,21 +1682,6 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       inert={!exploreOpen ? true : undefined}
       className={`fixed inset-0 z-[200] flex max-w-[100vw] flex-col overflow-x-hidden bg-[#1b1410]/95 backdrop-blur-3xl md:bottom-[5.25rem] ${exploreOpen && !isFromPlaceCard ? 'animate-fade-in' : ''} ${exploreOpen ? '' : 'hidden'}`}
     >
-      {/* 글로벌 스크롤바 상시 노출을 위한 인라인 스타일 */}
-      <style dangerouslySetInnerHTML={{__html: `
-        .custom-scrollbar::-webkit-scrollbar { display: none; }
-        @media (min-width: 768px) {
-          .custom-scrollbar::-webkit-scrollbar { display: block; height: 16px; width: 6px; }
-          .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 12px; }
-          .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.6); border-radius: 12px; border: 4px solid transparent; background-clip: padding-box; }
-          .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,0.9); border: 3px solid transparent; background-clip: padding-box; }
-        }
-        .modal-scroll-area::-webkit-scrollbar { display: block; width: 12px; }
-        .modal-scroll-area::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-left: 1px solid rgba(255,255,255,0.08); }
-        .modal-scroll-area::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.4); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
-        .modal-scroll-area::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,0.7); }
-      `}} />
-
       {/* PC 전용 Header */}
       {headerContent(false)}
 
@@ -1746,7 +1731,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto modal-scroll-area h-full relative scroll-pb-[max(11rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] md:scroll-pb-[max(9rem,calc(4rem+env(safe-area-inset-bottom,0px)))]"
+          className="modal-scroll-area gateo-scrollbar flex-1 overflow-y-auto h-full relative scroll-pb-[max(11rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] md:scroll-pb-[max(9rem,calc(4rem+env(safe-area-inset-bottom,0px)))]"
         >
           {/* 모바일 전용 Header (스크롤 시 네이티브하게 자연스럽게 올라감) */}
           {headerContent(true)}

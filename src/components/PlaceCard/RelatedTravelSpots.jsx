@@ -117,7 +117,7 @@ export default function RelatedTravelSpots({ location, className = '' }) {
       ref={scrollRef}
       role="list"
       aria-label={t('place.common.relatedList')}
-      className="related-spots-scroll -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain pb-2 pt-0.5 px-1 cursor-grab active:cursor-grabbing"
+      className="related-spots-scroll custom-scrollbar -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain pb-2 pt-0.5 px-1 cursor-grab active:cursor-grabbing"
       onMouseDown={handleMouseDown}
       onMouseLeave={endDrag}
       onMouseUp={endDrag}
@@ -153,29 +153,6 @@ export default function RelatedTravelSpots({ location, className = '' }) {
       className={`rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm ring-1 ring-slate-900/[0.04] ${className}`}
       aria-label={t('place.common.relatedSpots')}
     >
-      <style>{`
-        .related-spots-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: rgb(148 163 184) rgb(226 232 240);
-        }
-        .related-spots-scroll::-webkit-scrollbar {
-          height: 8px;
-        }
-        .related-spots-scroll::-webkit-scrollbar-track {
-          margin: 0 4px;
-          background: rgb(226 232 240);
-          border-radius: 9999px;
-        }
-        .related-spots-scroll::-webkit-scrollbar-thumb {
-          background: rgb(100 116 139);
-          border-radius: 9999px;
-          border: 2px solid rgb(226 232 240);
-        }
-        .related-spots-scroll::-webkit-scrollbar-thumb:hover {
-          background: rgb(71 85 105);
-        }
-      `}</style>
-
       {showCollapsedMobile ? (
         <button
           type="button"

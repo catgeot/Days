@@ -689,6 +689,6 @@ test('explore scroll area reserves bottom space above trust bar and scroll-top b
     join(root, 'src/pages/Home/components/SearchDiscoveryModal.jsx'),
     'utf8',
   );
-  assert.match(modal, /modal-scroll-area[\s\S]*scroll-pb-\[max\(11rem/);
+  assert.match(modal, /gateo-scrollbar[\s\S]*scroll-pb-\[max\(11rem/);
   assert.match(modal, /pb-\[max\(11rem,calc\(5\.5rem\+env\(safe-area-inset-bottom/);
 });

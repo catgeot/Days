@@ -54,13 +54,6 @@ const PlaceChatView = ({
 
       {/* 1. Message List Area */}
       <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-4">
-        <style>{`
-            .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-            .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-            .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
-            .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
-        `}</style>
-
         {chatHistory.length === 0 && !isAiLoading ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-4 space-y-4 opacity-70">
             <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600/20 to-cyan-400/20 flex items-center justify-center mb-2">
