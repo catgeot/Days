@@ -14,17 +14,17 @@
 
 ## 활성 목록
 
-### 로그인 흐름 — 게이트 되돌이·한글화
+### 로그인 흐름 — 게이트 되돌이·한글화·가입 동의
 
 | | |
 |--|--|
-| **상태** | **#1 코드 PR** · `bf1976654` · PR [#1231](https://github.com/catgeot/Days/pull/1231) · 병합 전 |
+| **상태** | **#1 코드 PR** · `192c612ef` · PR [#1231](https://github.com/catgeot/Days/pull/1231) · 병합 전 |
 | **브랜치** | `cursor/login-flow-16e5` |
 | **일지** | [`2026-12-30-project-log.md`](./2026-12-30-project-log.md) |
-| **Preview** | git `https://days-git-cursor-login-flow-16e5-catgeots-projects.vercel.app/blog` |
-| **VERIFY** | `test:health` 2747 pass · lint · build PASS · `test:e2e:login-flow` 6 pass |
-| **금지** | PR 병합(사람 Preview 전) · 약관·메일 템플릿·비밀번호 보기 버튼 · feature에 `plans/**` 커밋 |
-| **남은 일** | 사람이 Preview에서 로그북 기록 남기기 → 로그인 X → 로그북 복귀를 본다 |
+| **Preview** | git `https://days-git-cursor-login-flow-16e5-catgeots-projects.vercel.app/auth/signup` · `/auth/login` · `/blog` |
+| **VERIFY** | lint · build PASS · `test:e2e:login-flow` 14 pass(390·1280) |
+| **금지** | PR 병합(사람 Preview 전) · 체크박스·생년월일·메일 템플릿·비밀번호 보기 버튼 · feature에 `plans/**` 커밋 |
+| **남은 일** | 사람이 Preview에서 로그북 게이트 X 복귀, 가입·로그인 동의 안내, 약관·처리방침 모달을 본다. 머지가 미뤄지면 처리방침 날짜를 고친다 |
 
 **다음 제시어**
 
@@ -33,9 +33,9 @@
 @plans/feature-handoff-index.md
 @plans/2026-12-30-project-log.md
 @plans/docs-on-main-workflow.md
-브랜치 cursor/login-flow-16e5 · PR #1231 · Preview git /blog
-금지: PR 병합(사람 Preview OK 전) · 약관·메일 템플릿 · feature에 plans 커밋
-작업: Preview 피드백만 같은 브랜치에서 조정
+브랜치 cursor/login-flow-16e5 · PR #1231 · Preview git /auth/signup · /auth/login · /blog
+금지: PR 병합(사람 Preview OK 전) · 체크박스·생년월일·메일 템플릿 · feature에 plans 커밋
+작업: Preview 피드백만 같은 브랜치에서 조정. 머지일이 바뀌면 처리방침 날짜만 고친다
 검증: npm run test:health · npm run lint · npm run build · npm run test:e2e:login-flow
 ```
 
