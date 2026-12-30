@@ -1965,17 +1965,18 @@ export default function ThemeSpotDetailModal({
     !videosExpanded &&
     videos.length > SCENIC_VIDEOS_PAGE;
 
-  const showViewportClose =
-    !lightboxOpen &&
-    !mooniOpen &&
-    !videosOpen &&
-    !selectedFood &&
-    !selectedLeports &&
-    !selectedCulture &&
-    !selectedAttraction &&
-    !selectedSameHub &&
-    !selectedCourse;
-  const showEdgeActions = showViewportClose;
+  const hideSpotChrome =
+    lightboxOpen ||
+    mooniOpen ||
+    videosOpen ||
+    selectedFood ||
+    selectedLeports ||
+    selectedCulture ||
+    selectedAttraction ||
+    selectedSameHub;
+  const showViewportClose = !hideSpotChrome && !selectedCourse;
+  const showEdgeActions = !hideSpotChrome;
+  const edgeActionsInert = Boolean(selectedCourse);
 
   return (
     <>
@@ -2677,7 +2678,11 @@ export default function ThemeSpotDetailModal({
       {showEdgeActions ? (
         <div
           data-theme-spot-edge-actions=""
-          className="pointer-events-auto hidden shrink-0 flex-col gap-2 self-center md:flex"
+          className={`hidden shrink-0 flex-col gap-2 self-center md:flex ${
+            edgeActionsInert
+              ? 'invisible pointer-events-none'
+              : 'pointer-events-auto'
+          }`}
         >
           <button
             type="button"
