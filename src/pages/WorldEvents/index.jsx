@@ -14,6 +14,8 @@ import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
 import { tripWindowPresetsFromEvent } from '../../utils/worldEventTripPresets';
 import { fetchWorldEventListPhotos } from '../../utils/fetchWorldEventListPhotos';
 import {
+  isUnsplashListPhoto,
+  pickWorldEventStaticListPhoto,
   readWorldEventListPhotoCache,
   removeWorldEventListPhotoCacheEntry,
 } from '../../utils/worldEventListPhoto';
@@ -82,6 +84,7 @@ function WorldEventHubCard({ event, locale, t, photo = null, onPhotoError }) {
         <div className="aspect-[16/10] overflow-hidden bg-amber-100 text-amber-800">
           {photoUrl ? (
             <img
+              data-world-event-list-thumb=""
               src={photoUrl}
               alt={t('worldEventDetail.heroGallery.imageAlt', { title, index: 1 })}
               title={photoTitle}
@@ -160,7 +163,15 @@ export default function WorldEventsHub() {
     [activeRegion],
   );
   const allEvents = useMemo(() => getWorldEventsForHubRegion('all'), []);
-  const [photoById, setPhotoById] = useState(readWorldEventListPhotoCache);
+  const [photoById, setPhotoById] = useState(() => {
+    const photosById = { ...readWorldEventListPhotoCache() };
+    for (const event of getWorldEventsForHubRegion('all')) {
+      if (isUnsplashListPhoto(photosById[event.id])) continue;
+      const ssot = pickWorldEventStaticListPhoto(event);
+      if (ssot) photosById[event.id] = ssot;
+    }
+    return photosById;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -324,7 +335,20 @@ export default function WorldEventsHub() {
                       onPhotoError={(eventId) => {
                         removeWorldEventListPhotoCacheEntry(eventId);
                         setPhotoById((current) => {
-                          if (!current[eventId]) return current;
+                          const failed = current[eventId];
+                          const failedEvent = allEvents.find((item) => item.id === eventId);
+                          if (!failed || !failedEvent) {
+                            if (!current[eventId]) return current;
+                            const next = { ...current };
+                            delete next[eventId];
+                            return next;
+                          }
+                          if (isUnsplashListPhoto(failed)) {
+                            const ssot = pickWorldEventStaticListPhoto(failedEvent);
+                            if (ssot?.url) {
+                              return { ...current, [eventId]: ssot };
+                            }
+                          }
                           const next = { ...current };
                           delete next[eventId];
                           return next;

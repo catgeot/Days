@@ -1,11 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixtures.js';
+import { getWorldEventsForHubRegion } from '../src/utils/worldEvents.js';
+import { pickWorldEventStaticListPhoto } from '../src/utils/worldEventListPhoto.js';
+
+const e2eDir = dirname(fileURLToPath(import.meta.url));
+const mockImageBody = readFileSync(join(e2eDir, '../public/favicon.png'));
 
 test.use({ ignoreHTTPSErrors: true });
 
 const UNSPLASH_ERROR_RE = /unsplash|api\.unsplash\.com/i;
-const E2E_UNSPLASH_THUMB =
-  'https://images.unsplash.com/photo-e2e-world-events-hub-list?w=800';
+const E2E_WIKI_THUMB =
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/e2e/world-events-hub-mock.jpg/1280px-world-events-hub-mock.jpg';
 const E2E_EVENT_ID = 'hong-kong-winterfest-2026';
+
+const hubEvents = getWorldEventsForHubRegion('all');
+const ssotHeroThumbCount = hubEvents.filter((event) => pickWorldEventStaticListPhoto(event)?.url).length;
 
 async function installWorldEventsHubMocks(page) {
   let unsplashApiRequests = 0;
@@ -15,13 +26,15 @@ async function installWorldEventsHubMocks(page) {
     return route.abort('failed');
   });
 
-  await page.route(/images\.unsplash\.com/i, (route) =>
+  const fulfillMockImage = (route) =>
     route.fulfill({
       status: 200,
-      contentType: 'image/jpeg',
-      body: Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAGmP//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAQUCf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQMBAT8Bf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQIBAT8Bf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEABj8Cf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAT8hf//aAAwDAQACAAMAAAAQn//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQMBAT8Qf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQIBAT8Qf//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAT8Qf//Z', 'base64'),
-    }),
-  );
+      contentType: 'image/png',
+      body: mockImageBody,
+    });
+
+  await page.route(/images\.unsplash\.com/i, fulfillMockImage);
+  await page.route(/upload\.wikimedia\.org/i, fulfillMockImage);
 
   await page.route(/\.supabase\.co\/rest\/v1\/event_hero_gallery/i, async (route) => {
     const method = route.request().method();
@@ -40,10 +53,9 @@ async function installWorldEventsHubMocks(page) {
         event_id: E2E_EVENT_ID,
         images: [
           {
-            url: E2E_UNSPLASH_THUMB,
-            source: 'unsplash',
-            color: '#8cc0d9',
-            captionEn: 'Hong Kong harbour lights',
+            url: E2E_WIKI_THUMB,
+            source: 'wikimedia',
+            captionEn: 'Hong Kong harbour (mock DB Wikimedia only)',
           },
         ],
       },
@@ -79,7 +91,7 @@ function attachConsoleCollectors(page) {
 }
 
 test.describe('World events hub — no Unsplash API on load', () => {
-  test('page load: zero api.unsplash.com requests and zero Unsplash console errors; list thumbs are Unsplash-only', async ({
+  test('page load: zero api.unsplash.com requests; Wikimedia-only DB falls back to SSOT thumbs', async ({
     page,
     baseURL,
   }) => {
@@ -88,7 +100,13 @@ test.describe('World events hub — no Unsplash API on load', () => {
     );
     await page.addInitScript(() => {
       try {
-        sessionStorage.removeItem('gateo-world-event-list-photo-v3-color');
+        sessionStorage.clear();
+        localStorage.clear();
+      } catch {
+        /* ignore */
+      }
+      try {
+        void caches?.keys?.().then((keys) => Promise.all(keys.map((key) => caches.delete(key))));
       } catch {
         /* ignore */
       }
@@ -102,13 +120,12 @@ test.describe('World events hub — no Unsplash API on load', () => {
       timeout: 60_000,
     });
 
-    const hongKongCard = page.getByRole('article').filter({ hasText: '홍콩 WinterFest' }).first();
-    await expect(hongKongCard).toBeVisible({ timeout: 30_000 });
-    await expect(hongKongCard.locator(`img[src="${E2E_UNSPLASH_THUMB}"]`)).toBeVisible({
-      timeout: 30_000,
-    });
-
-    await page.waitForTimeout(1500);
+    const listThumb = page.locator('img[data-world-event-list-thumb][src]');
+    await expect(listThumb.first()).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      const count = await listThumb.count();
+      expect(count).toBe(ssotHeroThumbCount);
+    }).toPass({ timeout: 30_000 });
 
     expect(mocks.getUnsplashApiCount(), 'hub load must not call api.unsplash.com').toBe(0);
     expect(consoleErrors, 'Unsplash-related console errors').toEqual([]);
@@ -116,15 +133,40 @@ test.describe('World events hub — no Unsplash API on load', () => {
 
     const cardCount = await page.getByRole('article').count();
     expect(cardCount).toBeGreaterThan(5);
+    expect(cardCount).toBe(hubEvents.length);
 
-    const wikimediaThumbs = await page.locator('article img[src*="upload.wikimedia.org"]').count();
-    expect(wikimediaThumbs, 'list card thumbs must not use Wikimedia seeds').toBe(0);
+    const photoCardCount = await listThumb.count();
+    const iconCardCount = cardCount - photoCardCount;
 
-    const thumbSrcs = await page.locator('article img[src]').evaluateAll((nodes) =>
+    // eslint-disable-next-line no-console
+    console.log(
+      `[world-events-hub e2e] photo cards=${photoCardCount} icon cards=${iconCardCount} ssotHero=${ssotHeroThumbCount}`,
+    );
+
+    expect(photoCardCount, 'photo cards should match SSOT heroImage fallbacks').toBe(
+      ssotHeroThumbCount,
+    );
+    expect(iconCardCount, 'icons only when SSOT has no hero URL').toBe(
+      hubEvents.length - ssotHeroThumbCount,
+    );
+
+    const thumbSrcs = await listThumb.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('src') || ''),
     );
+    expect(thumbSrcs.length).toBe(photoCardCount);
     for (const src of thumbSrcs) {
-      expect(src, 'every list thumb must be images.unsplash.com').toMatch(/images\.unsplash\.com/i);
+      expect(src, 'list thumbs are SSOT Wikimedia or cached Unsplash').toMatch(
+        /upload\.wikimedia\.org|images\.unsplash\.com/i,
+      );
     }
+    expect(
+      thumbSrcs.some((src) => /upload\.wikimedia\.org/i.test(src)),
+      'Wikimedia-only DB still paints SSOT thumbs',
+    ).toBe(true);
+
+    await page.screenshot({
+      path: '/opt/cursor/artifacts/world-events-hub-list-photos.png',
+      fullPage: true,
+    });
   });
 });
