@@ -30,6 +30,7 @@ import {
   buildRefreshFailureCooldownMap,
   isPlaceInRefreshFailureCooldown,
 } from '../../supabase/functions/_shared/plannerRefreshRunCooldown.js';
+import { mergePlannerPreTravelFromPrevious } from '../../supabase/functions/_shared/plannerRefreshPreTravelMerge.js';
 import {
   findOfficialEntryConflicts,
   findPastDeadlineSentences,
@@ -842,4 +843,299 @@ test('apply exit code is 1 only after failed refresh summary and script exits po
   await persistPlannerRefreshRun(supabase, failedLog);
   assert.equal(inserts.length, 1);
   assert.equal(resolvePlannerRefreshApplyExitCode({ mode: 'apply', log: failedLog }), 1);
+});
+
+const PLANNER_VALIDATE_TODAY = '2026-12-30';
+const TH_COUNTRY_ENTRY = {
+  country_iso2: 'TH',
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '90일',
+};
+const ES_COUNTRY_ENTRY = {
+  country_iso2: 'ES',
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '90일',
+};
+const BO_UYUNI_NOT_EXEMPT = {
+  visa_listed: true,
+  visa_status: 'not_exempt',
+  gnrl_pspt_visa_cn: 'X',
+};
+
+const CHIANG_MAI_FIXED_VISA_ADVICE = `**필수 준비물 및 비자 규정**
+- 무비자: 한국 여권 소지자는 관광 목적 입국 시 90일 무비자 체류 가능
+- 여권 잔여 유효기간 6개월 이상 필수
+- 태국 디지털 입국카드(TDAC)는 한국인을 포함한 모든 비태국 국적자가 입국 전 제출해야 해요. 도착일을 포함해 3일 이내에 https://tdac.immigration.go.th 에서 작성하고, 수수료는 없어요. 예전 종이 입국신고서를 대신하는 절차라서 면제가 아니에요.
+- 태국 관광세는 2026-12-15 태국 정부 의결 기준으로 아직 징수 전이에요.`;
+
+const UYUNI_FIXED_VISA_ADVICE = `**볼리비아 비자 및 입국 필수 준비물**
+- 한국 일반여권은 관광 목적이면 볼리비아 비자 없이 입국할 수 있어요. 2025-12-02부터 시행됐어요.
+- 체류 가능 일수는 외교부 0404가 관광 목적 90일, 주한 볼리비아 대사관 FAQ가 최초 최대 30일이라고 해서 서로 달라요.`;
+
+function plannerFixtureGuide(overrides = {}) {
+  const guide = completeGuide('fixture');
+  if (overrides.visaAdvice != null) guide.categories.visa.advice = overrides.visaAdvice;
+  if (overrides.preTravel != null) guide.categories.pre_travel = overrides.preTravel;
+  return guide;
+}
+
+test('planner refresh rules A/B reject stale TDAC exemption and past planned years', () => {
+  const prev = completeGuide('old');
+
+  const oldChiang = plannerFixtureGuide({
+    visaAdvice: '사전 온라인 입국신고서나 관광세는 현재 한국인 대상으로는 면제됨',
+  });
+  const oldChiangFail = validatePlannerRefreshGuide({
+    nextGuide: oldChiang,
+    previousGuide: prev,
+    todayIso: PLANNER_VALIDATE_TODAY,
+    countryEntry: TH_COUNTRY_ENTRY,
+    countryIso2: 'TH',
+  });
+  assert.equal(oldChiangFail.ok, false);
+  assert.match(oldChiangFail.errors.join(' '), /thailand tdac exemption claim/i);
+
+  const oldChiangEn = plannerFixtureGuide({
+    visaAdvice:
+      'The online arrival form and tourist fee are currently waived for Korean passport holders.',
+  });
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: oldChiangEn,
+      previousGuide: prev,
+      todayIso: PLANNER_VALIDATE_TODAY,
+      countryIso2: 'TH',
+      countryEntry: TH_COUNTRY_ENTRY,
+    }).ok,
+    false,
+  );
+
+  const oldSant = plannerFixtureGuide({
+    preTravel: [
+      { title: '스페인 입국 준비 (2025년 ETIAS 도입 예정 확인)', cost: '약 €7 (도입 시)' },
+    ],
+  });
+  const oldSantFail = validatePlannerRefreshGuide({
+    nextGuide: oldSant,
+    previousGuide: prev,
+    todayIso: PLANNER_VALIDATE_TODAY,
+    countryEntry: ES_COUNTRY_ENTRY,
+  });
+  assert.equal(oldSantFail.ok, false);
+  assert.match(oldSantFail.errors.join(' '), /stale planned year: 2025/i);
+
+  for (const title of [
+    'Spain entry prep (ETIAS expected in 2025)',
+    'Spain prep (ETIAS planned for 2025)',
+  ]) {
+    const enTitle = plannerFixtureGuide({ preTravel: [{ title, cost: 'TBD' }] });
+    assert.equal(
+      validatePlannerRefreshGuide({
+        nextGuide: enTitle,
+        previousGuide: prev,
+        todayIso: PLANNER_VALIDATE_TODAY,
+        countryEntry: ES_COUNTRY_ENTRY,
+      }).ok,
+      false,
+    );
+  }
+
+  const oldUyuni = plannerFixtureGuide({
+    visaAdvice: '도착 비자(VOA)는 현금(USD) 결제. 볼리비아 관광비자 온라인 신청 필요.',
+    preTravel: [{ title: '볼리비아 관광비자 온라인 신청 (Sworn Statement)', cost: '약 $100~130(도착비자)' }],
+  });
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: oldUyuni,
+      previousGuide: prev,
+      todayIso: PLANNER_VALIDATE_TODAY,
+      countryEntry: BO_UYUNI_NOT_EXEMPT,
+    }).ok,
+    true,
+  );
+});
+
+test('planner refresh rules A/B accept corrected copy and guard false positives', () => {
+  const prev = completeGuide('old');
+
+  const fixedChiang = plannerFixtureGuide({
+    visaAdvice: CHIANG_MAI_FIXED_VISA_ADVICE,
+    preTravel: [{ title: '태국 디지털 입국카드(TDAC) 작성', cost: '무료' }],
+  });
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: fixedChiang,
+      previousGuide: prev,
+      todayIso: PLANNER_VALIDATE_TODAY,
+      countryEntry: TH_COUNTRY_ENTRY,
+      countryIso2: 'TH',
+    }).ok,
+    true,
+  );
+
+  const fixedSant = plannerFixtureGuide({
+    preTravel: [{ title: '스페인 입국 준비 (ETIAS 시행 전)', cost: '현재 미시행' }],
+  });
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: fixedSant,
+      previousGuide: prev,
+      todayIso: PLANNER_VALIDATE_TODAY,
+      countryEntry: ES_COUNTRY_ENTRY,
+    }).ok,
+    true,
+  );
+
+  const fixedUyuni = plannerFixtureGuide({
+    visaAdvice: UYUNI_FIXED_VISA_ADVICE,
+    preTravel: [{ title: '볼리비아 관광 목적 무사증 입국 확인', cost: '관광 목적 비자 수수료 없음' }],
+  });
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: fixedUyuni,
+      previousGuide: prev,
+      todayIso: PLANNER_VALIDATE_TODAY,
+      countryEntry: null,
+    }).ok,
+    true,
+  );
+
+  const uyuniBoConflict = validatePlannerRefreshGuide({
+    nextGuide: fixedUyuni,
+    previousGuide: prev,
+    todayIso: PLANNER_VALIDATE_TODAY,
+    countryEntry: BO_UYUNI_NOT_EXEMPT,
+  });
+  assert.equal(uyuniBoConflict.ok, false);
+  assert.match(uyuniBoConflict.errors.join(' '), /not_exempt/i);
+
+  const fpCases = [
+    { guide: plannerFixtureGuide({ visaAdvice: 'TDAC는 모든 비태국 국적자에게 의무이며 면제가 아니에요.' }), iso2: 'TH' },
+    { guide: plannerFixtureGuide({ visaAdvice: 'TDAC submission is required; it is not waived.' }), iso2: 'TH' },
+    { guide: plannerFixtureGuide({ visaAdvice: '수수료는 없어요.' }), iso2: 'TH' },
+    {
+      guide: plannerFixtureGuide({ preTravel: [{ title: '2026년 ETIAS 도입 예정', cost: 'TBD' }] }),
+      entry: ES_COUNTRY_ENTRY,
+    },
+    {
+      guide: plannerFixtureGuide({ preTravel: [{ title: '2027년 ETIAS 시행 예정', cost: 'TBD' }] }),
+      entry: ES_COUNTRY_ENTRY,
+    },
+    { guide: plannerFixtureGuide({ visaAdvice: '2025-12-02부터 시행됐어요.' }) },
+    { guide: plannerFixtureGuide({ visaAdvice: '여권 유효기간은 스페인 출국 예정일 기준으로 최소 3개월' }) },
+    {
+      guide: plannerFixtureGuide({ visaAdvice: '입국신고서 면제 대상입니다.' }),
+      entry: ES_COUNTRY_ENTRY,
+      iso2: 'ES',
+    },
+  ];
+  for (const item of fpCases) {
+    assert.equal(
+      validatePlannerRefreshGuide({
+        nextGuide: item.guide,
+        previousGuide: prev,
+        todayIso: PLANNER_VALIDATE_TODAY,
+        countryEntry: item.entry ?? null,
+        countryIso2: item.iso2 ?? null,
+      }).ok,
+      true,
+    );
+  }
+
+  const rejectCases = [
+    { guide: plannerFixtureGuide({ visaAdvice: 'TDAC는 한국인에게 면제' }), iso2: 'TH' },
+    { guide: plannerFixtureGuide({ visaAdvice: '디지털 입국카드 작성 필요 없음' }), iso2: 'TH' },
+    { guide: plannerFixtureGuide({ preTravel: [{ title: '2025년 ETIAS 시행 예정', cost: 'TBD' }] }) },
+    { guide: plannerFixtureGuide({ visaAdvice: 'ETIAS expected in 2025 for Spain entry.' }) },
+    { guide: plannerFixtureGuide({ visaAdvice: 'ETIAS planned for 2025 — check before travel.' }) },
+  ];
+  for (const item of rejectCases) {
+    assert.equal(
+      validatePlannerRefreshGuide({
+        nextGuide: item.guide,
+        previousGuide: prev,
+        todayIso: PLANNER_VALIDATE_TODAY,
+        countryIso2: item.iso2 ?? null,
+        countryEntry: item.iso2 === 'TH' ? TH_COUNTRY_ENTRY : ES_COUNTRY_ENTRY,
+      }).ok,
+      false,
+    );
+  }
+});
+
+test('rule C merges previous pre_travel when new generation returns an empty array', () => {
+  const previous = completeGuide('prev');
+  previous.categories.visa.advice = 'prev visa body';
+  previous.categories.pre_travel = [{ title: 'TDAC 작성', url: 'https://tdac.example', cost: '무료' }];
+
+  const nextEmpty = completeGuide('next');
+  nextEmpty.categories.visa.advice = 'next visa body';
+  nextEmpty.categories.pre_travel = [];
+
+  const merged = mergePlannerPreTravelFromPrevious(nextEmpty, previous);
+  assert.equal(merged.preTravelMerged, true);
+  assert.deepEqual(merged.guide.categories.pre_travel, previous.categories.pre_travel);
+  assert.equal(merged.guide.categories.visa.advice, 'next visa body');
+
+  const nextMissing = completeGuide('next-missing');
+  nextMissing.categories.visa.advice = 'next missing pre_travel';
+  delete nextMissing.categories.pre_travel;
+  const mergedMissing = mergePlannerPreTravelFromPrevious(nextMissing, previous);
+  assert.equal(mergedMissing.preTravelMerged, true);
+  assert.deepEqual(mergedMissing.guide.categories.pre_travel, previous.categories.pre_travel);
+
+  const nextHasItems = completeGuide('next-items');
+  nextHasItems.categories.pre_travel = [{ title: '새 항목', url: 'https://new.example', cost: '€7' }];
+  const keptNew = mergePlannerPreTravelFromPrevious(nextHasItems, previous);
+  assert.equal(keptNew.preTravelMerged, false);
+  assert.deepEqual(keptNew.guide.categories.pre_travel, nextHasItems.categories.pre_travel);
+
+  const bothEmpty = mergePlannerPreTravelFromPrevious(
+    { ...completeGuide('empty-next'), categories: { ...completeGuide('empty-next').categories, pre_travel: [] } },
+    { ...completeGuide('empty-prev'), categories: { ...completeGuide('empty-prev').categories, pre_travel: [] } },
+  );
+  assert.equal(bothEmpty.preTravelMerged, false);
+  assert.deepEqual(bothEmpty.guide.categories.pre_travel, []);
+});
+
+test('rule C does not apply when planner validation rules A or B reject the row', () => {
+  const prev = completeGuide('old');
+  const stale = plannerFixtureGuide({
+    visaAdvice: '사전 온라인 입국신고서나 관광세는 현재 한국인 대상으로는 면제됨',
+    preTravel: [{ title: 'keep-me', cost: '무료' }],
+  });
+  const validation = validatePlannerRefreshGuide({
+    nextGuide: stale,
+    previousGuide: prev,
+    todayIso: PLANNER_VALIDATE_TODAY,
+    countryIso2: 'TH',
+    countryEntry: TH_COUNTRY_ENTRY,
+  });
+  assert.equal(validation.ok, false);
+  const mergeIfWeIgnoredValidation = mergePlannerPreTravelFromPrevious(stale, prev);
+  assert.equal(mergeIfWeIgnoredValidation.preTravelMerged, false);
+
+  const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
+  const batchIdx = edge.indexOf('if (isBatchRefresh)');
+  const failIdx = edge.indexOf('if (!refreshValidation.ok)', batchIdx);
+  const mergeIdx = edge.indexOf('mergePlannerPreTravelFromPrevious', failIdx);
+  const upsertIdx = edge.indexOf('.upsert({', mergeIdx);
+  assert.ok(failIdx > 0 && mergeIdx > failIdx && upsertIdx > mergeIdx);
+});
+
+test('batch validation failure returns before archive or place_toolkit upsert', () => {
+  const edge = readFileSync(new URL('../../supabase/functions/update-place-toolkit/index.ts', import.meta.url), 'utf8');
+  const batchIdx = edge.indexOf('if (isBatchRefresh)');
+  const failIdx = edge.indexOf('if (!refreshValidation.ok)', batchIdx);
+  const archiveIdx = edge.indexOf('await archivePlannerRowBeforeRefresh', failIdx);
+  const upsertIdx = edge.indexOf('.upsert({', archiveIdx);
+  assert.ok(failIdx > 0 && archiveIdx > failIdx, 'validation fail must precede archive');
+  assert.ok(upsertIdx > archiveIdx, 'upsert must follow archive on success path');
+  const failBlockEnd = edge.indexOf('if (existingRow)', failIdx);
+  const failBlock = edge.slice(failIdx, failBlockEnd > failIdx ? failBlockEnd : failIdx + 400);
+  assert.match(failBlock, /keptExisting:\s*true/);
+  assert.doesNotMatch(failBlock, /archivePlannerRowBeforeRefresh/);
+  assert.doesNotMatch(failBlock, /\.upsert\(/);
 });

@@ -12,7 +12,10 @@ import { resolveToolkitCreationGate } from "../_shared/toolkitCreationGate.js";
 import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
-import { fetchToolkitCountryEntryInfo } from "../_shared/toolkitCountryEntryInfo.js";
+import {
+  fetchToolkitCountryEntryInfo,
+  resolveToolkitCountryEntryLookup,
+} from "../_shared/toolkitCountryEntryInfo.js";
 import toolkitAirportCoords from "../_shared/toolkitAirportCoords.json" with { type: "json" };
 import { resolvePlannerRefreshHeaderGate } from "../_shared/plannerRefreshAuth.js";
 import {
@@ -20,6 +23,7 @@ import {
   PLANNER_REFRESH_MODEL,
 } from "../_shared/plannerRefreshFlags.js";
 import { archivePlannerRowBeforeRefresh } from "../_shared/plannerRefreshArchive.js";
+import { mergePlannerPreTravelFromPrevious } from "../_shared/plannerRefreshPreTravelMerge.js";
 import { validatePlannerRefreshGuide } from "../_shared/plannerRefreshValidate.js";
 
 const corsHeaders = {
@@ -710,11 +714,18 @@ serve(async (req) => {
         toolkitLocale === 'en'
           ? existingRow?.essential_guide_en ?? existingRow?.essential_guide
           : existingRow?.essential_guide ?? existingRow?.essential_guide_en;
+      const refreshCountryIso2 =
+        resolveToolkitCountryEntryLookup({
+          slug: slugNorm || slug || null,
+          country: generationCountry != null ? String(generationCountry) : null,
+          locationName: generationLocationName,
+        }).iso2 ?? countryEntry?.row?.country_iso2 ?? null;
       const refreshValidation = validatePlannerRefreshGuide({
         nextGuide: essentialGuideJson,
         previousGuide,
         todayIso: toolkitPromptToday(),
         countryEntry,
+        countryIso2: refreshCountryIso2,
       });
       if (!refreshValidation.ok) {
         console.log(JSON.stringify({
@@ -744,6 +755,20 @@ serve(async (req) => {
             keptExisting: true,
           }, 503);
         }
+      }
+    }
+
+    if (existingRow && rowHasContent) {
+      const previousGuideForLocale =
+        toolkitLocale === 'en'
+          ? existingRow.essential_guide_en
+          : existingRow.essential_guide;
+      if (previousGuideForLocale) {
+        const mergedPreTravel = mergePlannerPreTravelFromPrevious(
+          essentialGuideJson,
+          previousGuideForLocale,
+        );
+        essentialGuideJson = mergedPreTravel.guide as Record<string, unknown>;
       }
     }
 
