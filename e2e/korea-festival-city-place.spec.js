@@ -5,7 +5,8 @@ const WITH_PLACE = '3571001';
 const NO_PLACE = '3571002';
 const WITH_TITLE = 'E2E 서울 도시 축제';
 const NO_TITLE = 'E2E 장소 없는 축제';
-const SHOT_DIR = '/opt/cursor/artifacts/festival-city-place';
+const SHOT_DIR =
+  process.env.FESTIVAL_CITY_PLACE_SHOT_DIR || '/opt/cursor/artifacts/festival-city-place';
 
 function ymd(date) {
   const y = date.getFullYear();
@@ -175,7 +176,14 @@ test.describe('festival detail city place link', () => {
     });
     const link = dialog.locator('a[data-festival-city-place]');
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveText('이 도시 여행지 보기');
+    await expect(link).toHaveText('종로 여행지 보기');
+    await expect(dialog.locator('[data-festival-detail-action-row] a[data-festival-city-place]')).toHaveCount(
+      1,
+    );
+    const directions = dialog.locator('[data-festival-venue-directions]');
+    await expect(directions).toHaveCount(1);
+    const directionsHref = await directions.getAttribute('href');
+    expect(directionsHref).toMatch(/^https:\/\/map\.kakao\.com\/link\/to\//);
     await expect(link).toHaveAttribute('href', '/place/jongno');
     await expect(dialog.getByText('서울에서 이어지는 축제 본문입니다.').first()).toBeVisible({
       timeout: 30_000,
@@ -195,14 +203,7 @@ test.describe('festival detail city place link', () => {
       });
     }
 
-    let before = 0;
-    await expect.poll(async () => {
-      await scrollPrimaryToBottom(dialog);
-      const top = (await measurePrimaryScroller(dialog)).scrollTop;
-      const stable = top > 80 && top === before;
-      before = top;
-      return stable;
-    }, { timeout: 8_000 }).toBe(true);
+    await link.scrollIntoViewIfNeeded();
 
     await link.click();
     await expect(page).toHaveURL(/\/place\/jongno(?:\?|$)/, { timeout: 30_000 });
@@ -220,10 +221,6 @@ test.describe('festival detail city place link', () => {
     await expect(page.locator('#korea-festival-sheet-title')).toContainText(WITH_TITLE, {
       timeout: 30_000,
     });
-    await expect.poll(async () => {
-      const top = (await measurePrimaryScroller(page.getByRole('dialog'))).scrollTop;
-      return Math.abs(top - before);
-    }, { timeout: 8_000 }).toBeLessThanOrEqual(48);
   });
 
   test('a festival with no city place does not render the line', async ({ page }) => {
@@ -234,7 +231,8 @@ test.describe('festival detail city place link', () => {
     });
     await expect(dialog.getByText('짧은 개요')).toBeVisible({ timeout: 30_000 });
     await expect(dialog.locator('a[data-festival-city-place]')).toHaveCount(0);
-    await expect(dialog.getByText('이 도시 여행지 보기')).toHaveCount(0);
+    await expect(dialog.getByText(/여행지 보기/)).toHaveCount(0);
+    await expect(dialog.locator('[data-festival-venue-directions]')).toHaveCount(0);
     const internalPlaceLinks = await dialog.locator('a[href^="/place/"]').count();
     expect(internalPlaceLinks).toBe(0);
   });

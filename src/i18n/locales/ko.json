@@ -1758,6 +1758,7 @@
         "tabReading": "영상",
         "backToOverview": "안내로 돌아가기",
         "cityPlace": "이 도시 여행지 보기",
+        "cityPlaceNamed": "{{city}} 여행지 보기",
         "labelOverview": "개요",
         "labelDates": "기간",
         "feeFree": "무료",

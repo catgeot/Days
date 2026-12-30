@@ -80,6 +80,7 @@ import {
   festivalCityPlaceFromCross,
   festivalCityPlaceHref,
 } from './lib/festivalCityPlaceLink.js';
+import { normalizeDirectionsTarget } from '../../utils/placeDirectionsUrl.js';
 import {
   applyFestivalSheetPlaceScroll,
   clearFestivalSheetPlaceScroll,
@@ -991,6 +992,15 @@ export default function FestivalDetailSheet({
     },
     [cityPlace?.slug, item?.contentId, onOpenHub, routeLocation.pathname, routeLocation.search],
   );
+  const cityPlaceReturnTo =
+    `${routeLocation.pathname}${routeLocation.search}` || '/korea';
+  const cityPlaceButtonLabel = useMemo(() => {
+    if (!cityPlace?.slug) return '';
+    const hub = resolveCityAttractionHub(cityPlace.slug);
+    const cityName = localizedHubLabel(locale, hub);
+    if (!cityName) return t('korea.festival.detail.cityPlace');
+    return t('korea.festival.detail.cityPlaceNamed', { city: cityName });
+  }, [cityPlace?.slug, locale, t]);
   const nearbyGrouped = useMemo(() => {
     const pt = festivalLngLat(item?.mapx, item?.mapy);
     return groupNearbySpotsWithLocalScenic(nearbySpots, {
@@ -2230,6 +2240,33 @@ export default function FestivalDetailSheet({
     return omitEventHours ? { ...base, timeText: '' } : base;
   }, [item, intro, omitEventHours, locale, t]);
 
+  const festivalVenueDirectionsTarget = useMemo(() => {
+    const pt = festivalLngLat(item?.mapx, item?.mapy);
+    if (!pt) return null;
+    const venueName = String(
+      summaryFields.placeText?.split('\n')[0]?.trim()
+        || intro?.eventplace
+        || item?.eventplace
+        || item?.title
+        || '',
+    ).trim();
+    return normalizeDirectionsTarget({
+      lat: pt.lat,
+      lng: pt.lng,
+      mapx: item?.mapx,
+      mapy: item?.mapy,
+      name: venueName,
+      country: '대한민국',
+    });
+  }, [
+    intro?.eventplace,
+    item?.eventplace,
+    item?.mapx,
+    item?.mapy,
+    item?.title,
+    summaryFields.placeText,
+  ]);
+
   const mooniEntryLocation = festivalCross?.stay?.location;
   const mooniEntryEnabled = Boolean(
     String(item?.title || '').trim() || mooniEntryLocation?.name,
@@ -2971,6 +3008,11 @@ export default function FestivalDetailSheet({
                 ? scrollToFestivalLodgingSection
                 : undefined
             }
+            cityPlaceHref={cityPlaceHref || undefined}
+            cityPlaceLabel={cityPlaceButtonLabel || undefined}
+            cityPlaceReturnTo={cityPlaceReturnTo}
+            onCityPlaceClick={openCityPlace}
+            venueDirectionsTarget={festivalVenueDirectionsTarget}
               footnote={
               item.detailAsOf?.fromDetailDeepLink ? (
                 <FestivalDetailAsOfLine
@@ -3939,22 +3981,6 @@ export default function FestivalDetailSheet({
               </div>
             </div>
           )}
-
-          {cityPlaceHref ? (
-            <p className="pt-1 text-sm leading-snug">
-              <Link
-                to={cityPlaceHref}
-                state={{
-                  returnTo: `${routeLocation.pathname}${routeLocation.search}` || '/korea',
-                }}
-                data-festival-city-place=""
-                className="font-semibold text-amber-800 underline decoration-amber-800/40 underline-offset-4 hover:text-amber-950"
-                onClick={openCityPlace}
-              >
-                {t('korea.festival.detail.cityPlace')}
-              </Link>
-            </p>
-          ) : null}
 
           <button
             type="button"

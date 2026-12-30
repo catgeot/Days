@@ -2000,6 +2000,7 @@
         "tabReading": "Videos",
         "backToOverview": "Back to overview",
         "cityPlace": "See this city's destination",
+        "cityPlaceNamed": "See {{city}}",
         "labelOverview": "Overview",
         "labelDates": "Dates",
         "feeFree": "Free",
