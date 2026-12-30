@@ -793,13 +793,6 @@ const PlaceWikiDetailsView = ({
         data-place-wiki-scroll-root=""
         className={`flex-1 min-h-0 w-full flex flex-col overflow-y-auto overflow-x-hidden text-white custom-scrollbar relative ${placeScrollSurfaceClass}`}
     >
-        <style>{`
-            .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-            .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-            .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
-            .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
-        `}</style>
-
         {mobileSecondaryNav && (
             <div
               data-place-wiki-scroll-chrome=""

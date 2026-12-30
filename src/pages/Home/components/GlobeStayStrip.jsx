@@ -1948,25 +1948,8 @@ export default function GlobeStayStrip({
   const desktopPanelBody = (
     <div
       ref={desktopListScrollRef}
-      className="globe-stay-strip-scroll min-h-0 flex-1 overflow-y-auto p-3 pb-16"
+      className="gateo-scrollbar min-h-0 flex-1 overflow-y-auto p-3 pb-16"
     >
-      <style>{`
-        .globe-stay-strip-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: rgba(251, 191, 36, 0.45) rgba(255, 255, 255, 0.08);
-        }
-        .globe-stay-strip-scroll::-webkit-scrollbar {
-          width: 6px;
-        }
-        .globe-stay-strip-scroll::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.06);
-          border-radius: 9999px;
-        }
-        .globe-stay-strip-scroll::-webkit-scrollbar-thumb {
-          background: rgba(251, 191, 36, 0.45);
-          border-radius: 9999px;
-        }
-      `}</style>
       {guidanceOnly ? (
         lodgingGuidancePanel
       ) : (

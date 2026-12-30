@@ -538,24 +538,6 @@ export default function GlobeTourStrip({
       />
     );
 
-  const tourScrollCss = `
-      .globe-tour-strip-scroll {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(249, 115, 22, 0.45) rgba(255, 255, 255, 0.08);
-      }
-      .globe-tour-strip-scroll::-webkit-scrollbar {
-        width: 6px;
-      }
-      .globe-tour-strip-scroll::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.06);
-        border-radius: 9999px;
-      }
-      .globe-tour-strip-scroll::-webkit-scrollbar-thumb {
-        background: rgba(249, 115, 22, 0.45);
-        border-radius: 9999px;
-      }
-    `;
-
   const desktopPortal =
     desktopOpen && typeof document !== 'undefined'
       ? createPortal(
@@ -571,9 +553,8 @@ export default function GlobeTourStrip({
             {tourRegionSearchBar}
             <div
               ref={desktopListScrollRef}
-              className="globe-tour-strip-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-black px-3 py-3 pb-16"
+              className="gateo-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-black px-3 py-3 pb-16"
             >
-              <style>{tourScrollCss}</style>
               {useMrtTna ? null : <TourPanelIntro />}
               {widget}
               {showTourFooter ? (
@@ -627,9 +608,8 @@ export default function GlobeTourStrip({
             {tourRegionSearchBar}
             <div
               ref={mobileListScrollRef}
-              className="globe-tour-strip-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-black px-3 py-3 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+3.75rem))]"
+              className="gateo-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-black px-3 py-3 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+3.75rem))]"
             >
-              <style>{tourScrollCss}</style>
               {useMrtTna ? null : <TourPanelIntro />}
               {widget}
               {showTourFooter ? (

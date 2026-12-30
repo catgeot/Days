@@ -38,8 +38,7 @@ const CATEGORY_CHIP = {
   },
 };
 
-const GLASS_SCROLL_CLASS = 'globe-face-region-scroll';
-/** 나라·세부칩 — 네이티브 바 숨김 · 커스텀 스크롤바 항시 표시 */
+/** 나라·세부칩 — 네이티브 바 숨김 */
 const CUSTOM_SCROLL_CLASS = 'globe-face-custom-scroll';
 /** 모바일 나라 리스트 — 지도 pan·스크롤 체이닝 차단 */
 const MOBILE_LIST_SCROLL_CLASS = `${placeScrollPanYClass} ${CUSTOM_SCROLL_CLASS}`;
@@ -145,52 +144,6 @@ function useActiveSubregionId(category, showSubregionChips, selectedSubregionId,
   }, [showSubregionChips, selectedSubregionId, subregions, category]);
 }
 
-function GlassScrollStyles() {
-  return (
-    <style>{`
-      .${GLASS_SCROLL_CLASS} {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.38) rgba(255, 255, 255, 0.1);
-      }
-      .${GLASS_SCROLL_CLASS}::-webkit-scrollbar {
-        width: 7px;
-        height: 6px;
-      }
-      .${GLASS_SCROLL_CLASS}::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 999px;
-        backdrop-filter: blur(8px);
-      }
-      .${GLASS_SCROLL_CLASS}::-webkit-scrollbar-thumb {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.48) 0%,
-          rgba(255, 255, 255, 0.22) 100%
-        );
-        border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 0 6px rgba(255, 255, 255, 0.12);
-      }
-      .${GLASS_SCROLL_CLASS}::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.62) 0%,
-          rgba(255, 255, 255, 0.34) 100%
-        );
-      }
-      .${CUSTOM_SCROLL_CLASS} {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-      .${CUSTOM_SCROLL_CLASS}::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
-      }
-    `}</style>
-  );
-}
-
 /**
  * 모바일 하단 — 소권역 가로 선택바 (카테고리 바 바로 위).
  */
@@ -264,7 +217,6 @@ export function GlobeFaceSubregionBar({
 
   return (
     <div className={`pointer-events-auto flex min-w-0 flex-col ${className}`}>
-      <GlassScrollStyles />
       <div
         className={`flex w-full min-w-0 flex-col rounded-2xl border border-white/15 bg-black/55 px-2 pt-1.5 backdrop-blur-xl shadow-lg ${
           scrollUi.scrollable ? 'pb-2' : 'pb-1.5'
@@ -504,7 +456,7 @@ export default function GlobeFaceRegionRail({
         <div className="relative w-full">
           <div
             ref={listRef}
-            className={`overflow-y-auto ${anchorListToBottom ? MOBILE_LIST_SCROLL_CLASS : GLASS_SCROLL_CLASS} pl-2.5`}
+            className={`gateo-scrollbar overflow-y-auto ${anchorListToBottom ? MOBILE_LIST_SCROLL_CLASS : ''} pl-2.5`}
             style={listHeightStyle}
             role="listbox"
             aria-label={ariaLabel}
@@ -521,7 +473,7 @@ export default function GlobeFaceRegionRail({
         <div className={listShellClass} style={listShellStyle}>
           <div
             ref={listRef}
-            className={`h-full overflow-y-auto ${anchorListToBottom ? MOBILE_LIST_SCROLL_CLASS : GLASS_SCROLL_CLASS} pl-2.5`}
+            className={`gateo-scrollbar h-full overflow-y-auto ${anchorListToBottom ? MOBILE_LIST_SCROLL_CLASS : ''} pl-2.5`}
             role="listbox"
             aria-label={ariaLabel}
             onScroll={updateScrollHint}
@@ -658,7 +610,6 @@ export default function GlobeFaceRegionRail({
         className={`pointer-events-auto relative ${className}`}
         {...(anchorListToBottom ? isolateMapTouchProps : {})}
       >
-        <GlassScrollStyles />
         {isSeaRail ? seaList : countryList}
       </div>
     );
@@ -666,9 +617,8 @@ export default function GlobeFaceRegionRail({
 
   return (
     <div className={`pointer-events-auto relative flex flex-row items-start gap-2 ${className}`}>
-      <GlassScrollStyles />
       <div
-        className={`flex ${resolvedListHeight} flex-col gap-1 overflow-y-auto ${GLASS_SCROLL_CLASS} pr-1`}
+        className={`gateo-scrollbar flex ${resolvedListHeight} flex-col gap-1 overflow-y-auto pr-1`}
         role="listbox"
         aria-label={t('home.globe.subregionGroup')}
       >
