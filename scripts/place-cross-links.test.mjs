@@ -154,6 +154,24 @@ test('Japan coords inside coarse bbox are not domestic (Fukuoka, Tsushima)', () 
   );
 });
 
+test('jeju merged regional scenic gateway uses island label not 제주시 city name', () => {
+  const jeju = listRegionalScenicPlaceCardsForLocation({
+    slug: 'jeju',
+    name: '제주',
+    country: '대한민국',
+  });
+  assert.ok(jeju, 'jeju place should expose regional scenic cards');
+  assert.equal(jeju.hubId, 'jeju');
+  assert.equal(jeju.hubName, '제주');
+  assert.equal(jeju.hubNameEn, 'Jeju');
+  assert.ok(jeju.totalSpots >= 2, 'jeju+seogwipo spot count');
+  const ids = new Set(jeju.spots.map((row) => row.id));
+  assert.ok(
+    ids.has('cheonjiyeon') || jeju.spots.some((row) => /천지연/.test(row.name)),
+    'merged list includes seogwipo spot (천지연폭포)',
+  );
+});
+
 test('regional scenic place cards prefer photos and link to /place', () => {
   const pyeongchang = listRegionalScenicPlaceCardsForLocation({
     slug: 'pyeongchang',

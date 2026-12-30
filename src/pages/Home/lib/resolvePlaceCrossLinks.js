@@ -16,6 +16,7 @@ import {
   isCrosslinkFestivalActive,
   festivalPrimaryHubMatchesPlaceHub,
   crosslinkHubIdsForPlaceHub,
+  crosslinkMergedScenicHubLabel,
 } from './placeCrosslinkFestivals.js';
 
 const SCENIC_COLLECTION_SPOT_CAP = 6;
@@ -233,9 +234,13 @@ export function listRegionalScenicPlaceCardsForLocation(location, options = {}) 
   }
   if (!spots.length) return null;
 
+  const mergedLabel = crosslinkMergedScenicHubLabel(hubId, hubIds);
+  const hubName = mergedLabel?.name || hub?.name || hubId;
+
   return {
     hubId,
-    hubName: hub?.name || hubId,
+    hubName,
+    hubNameEn: mergedLabel?.name_en,
     viewAllHref: scenicHomePathForHubId(hubId),
     totalSpots,
     spots,
