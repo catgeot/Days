@@ -145,6 +145,76 @@ async function waitTwoAnimationFrames(page) {
   );
 }
 
+async function waitSheetSettled(page, spotDialog) {
+  await waitTwoAnimationFrames(page);
+  await page.waitForTimeout(300);
+  return readStableSheet(page, spotDialog);
+}
+
+async function wheelUntilCourseInSheet(page, spotDialog, courseBtn) {
+  const sheet = spotDialog.locator('[data-theme-spot-modal-scroll]').first();
+  const box = await sheet.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + Math.min(box.height * 0.45, 400));
+  }
+  await expect
+    .poll(
+      async () => {
+        const inSheet = await courseBtn.evaluate((btn) => {
+          const sheetEl = btn.closest('[data-theme-spot-modal-scroll]');
+          if (!(sheetEl instanceof HTMLElement)) return false;
+          const btnRect = btn.getBoundingClientRect();
+          const sheetRect = sheetEl.getBoundingClientRect();
+          return btnRect.top >= sheetRect.top + 8 && btnRect.bottom <= sheetRect.bottom - 8;
+        });
+        if (!inSheet) await page.mouse.wheel(0, 520);
+        await waitTwoAnimationFrames(page);
+        return inSheet;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+}
+
+async function navigateToScenicCourseSection(page) {
+  await page.goto(`/place/${PLACE_SLUG}?lang=ko`, {
+    waitUntil: 'domcontentloaded',
+    timeout: 120_000,
+  });
+  await dismissLocHint(page);
+  await expect(page.getByText(/경복궁|Gyeongbokgung/i).first()).toBeVisible({ timeout: 90_000 });
+
+  const scenicLink = page.getByRole('link', { name: /명소 본문|상세 해설/i }).first();
+  await expect(scenicLink).toBeVisible({ timeout: 60_000 });
+  await scenicLink.click();
+
+  await page.waitForURL(/\/korea\/theme\/scenic/, { timeout: 120_000 });
+  await dismissLocHint(page);
+
+  if (!(await page.locator('#korea-theme-spot-modal-title').isVisible().catch(() => false))) {
+    await page.goto(
+      `/korea/theme/scenic?spot=${SPOT_ID}&returnTo=${encodeURIComponent(`/place/${PLACE_SLUG}?lang=ko`)}&lang=ko`,
+      { waitUntil: 'domcontentloaded', timeout: 120_000 },
+    );
+    await dismissLocHint(page);
+  }
+  await expect(page.locator('#korea-theme-spot-modal-title')).toBeVisible({
+    timeout: 120_000,
+  });
+
+  const spotDialog = await scenicDialog(page);
+  await expect(page.getByText('인근 여행코스').first()).toBeVisible({
+    timeout: 120_000,
+  });
+  const coursesSection = spotDialog.locator('[data-theme-spot-section="nearCourses"]');
+  await expect(coursesSection).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(async () => coursesSection.getByRole('button').count(), { timeout: 60_000 })
+    .toBeGreaterThan(0);
+  const courseBtn = coursesSection.getByRole('button', { name: COURSE_TITLE });
+  return { spotDialog, coursesSection, courseBtn };
+}
+
 async function readStableSheet(page, spotDialog, consecutive = 3) {
   const readings = [];
   let stable = null;
@@ -167,11 +237,12 @@ async function readStableSheet(page, spotDialog, consecutive = 3) {
   return stable;
 }
 
-test.describe('Place scenic course detail modal @390 WebKit mock', () => {
+test.describe('Place scenic course detail modal — backdrop sheet scroll lock', () => {
   test.setTimeout(300_000);
 
   test.beforeAll(() => {
     mkdirSync('/opt/cursor/artifacts', { recursive: true });
+    mkdirSync('/opt/cursor/artifacts/course-modal-1280', { recursive: true });
   });
 
   test.beforeEach(async ({ context }) => {
@@ -208,49 +279,23 @@ test.describe('Place scenic course detail modal @390 WebKit mock', () => {
     await installTourapiMock(context);
   });
 
-  test('from /place: modal scroll, background winY, chrome under overlay', async ({ page }, testInfo) => {
-    await page.goto(`/place/${PLACE_SLUG}?lang=ko`, {
-      waitUntil: 'domcontentloaded',
-      timeout: 120_000,
-    });
-    await dismissLocHint(page);
-    await expect(page.getByText(/경복궁|Gyeongbokgung/i).first()).toBeVisible({ timeout: 90_000 });
+  test('from /place: modal scroll, background winY, chrome under overlay @390 WebKit', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit', '390 WebKit only');
 
-    const scenicLink = page.getByRole('link', { name: /명소 본문|상세 해설/i }).first();
-    await expect(scenicLink).toBeVisible({ timeout: 60_000 });
-    await scenicLink.click();
-
-    await page.waitForURL(/\/korea\/theme\/scenic/, { timeout: 120_000 });
-    await dismissLocHint(page);
-
-    if (!(await page.locator('#korea-theme-spot-modal-title').isVisible().catch(() => false))) {
-      await page.goto(
-        `/korea/theme/scenic?spot=${SPOT_ID}&returnTo=${encodeURIComponent(`/place/${PLACE_SLUG}?lang=ko`)}&lang=ko`,
-        { waitUntil: 'domcontentloaded', timeout: 120_000 },
-      );
-      await dismissLocHint(page);
-    }
-    await expect(page.locator('#korea-theme-spot-modal-title')).toBeVisible({
-      timeout: 120_000,
-    });
-
-    const spotDialog = await scenicDialog(page);
-    await expect(page.getByText('인근 여행코스').first()).toBeVisible({
-      timeout: 120_000,
-    });
-    const coursesSection = spotDialog.locator('[data-theme-spot-section="nearCourses"]');
-    await expect(coursesSection).toBeVisible({ timeout: 30_000 });
-    await expect
-      .poll(async () => coursesSection.getByRole('button').count(), { timeout: 60_000 })
-      .toBeGreaterThan(0);
+    const { spotDialog, coursesSection, courseBtn } = await navigateToScenicCourseSection(page);
     await coursesSection.scrollIntoViewIfNeeded();
+    const sheetBeforeOpen = await waitSheetSettled(page, spotDialog);
 
     const beforeOpenWinY = (await scrollMetrics(page, spotDialog)).winY;
-    await coursesSection.getByRole('button', { name: COURSE_TITLE }).click();
+    await courseBtn.click();
 
     const courseModal = page.locator('[data-korea-course-modal]');
     await expect(courseModal).toBeVisible({ timeout: 30_000 });
-    const beforeScrollSheet = await readStableSheet(page, spotDialog);
+    const sheetWhileOpen = await readStableSheet(page, spotDialog);
+    expect(Math.abs(sheetWhileOpen - sheetBeforeOpen)).toBeLessThanOrEqual(1);
+    const beforeScrollSheet = sheetWhileOpen;
 
     const scrollPane = courseModal.locator('[data-korea-course-modal-scroll]');
     const scrollBefore = await scrollPane.evaluate((el) => el.scrollTop);
@@ -300,5 +345,59 @@ test.describe('Place scenic course detail modal @390 WebKit mock', () => {
       .getByRole('button', { name: /^닫기$|^Close$/i })
       .click();
     await expect(courseModal).toBeHidden({ timeout: 15_000 });
+    const sheetAfterClose = await readStableSheet(page, spotDialog);
+    expect(Math.abs(sheetAfterClose - sheetBeforeOpen)).toBeLessThanOrEqual(1);
   });
+
+  for (const variant of ['scrollIntoView', 'manualWheel']) {
+    test(`1280 Chromium backdrop sheet Δ ≤ 1px on open (${variant})`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium-1280', '1280 Chromium only');
+
+      const { spotDialog, coursesSection, courseBtn } = await navigateToScenicCourseSection(page);
+
+      if (variant === 'scrollIntoView') {
+        await coursesSection.scrollIntoViewIfNeeded();
+      } else {
+        await wheelUntilCourseInSheet(page, spotDialog, courseBtn);
+      }
+
+      const sheetBeforeOpen = await waitSheetSettled(page, spotDialog);
+      await courseBtn.click();
+
+      const courseModal = page.locator('[data-korea-course-modal]');
+      await expect(courseModal).toBeVisible({ timeout: 30_000 });
+      const sheetWhileOpen = await readStableSheet(page, spotDialog);
+      const deltaOpen = sheetWhileOpen - sheetBeforeOpen;
+      expect(Math.abs(deltaOpen)).toBeLessThanOrEqual(1);
+
+      const scrollPane = courseModal.locator('[data-korea-course-modal-scroll]');
+      await scrollPane.evaluate((el) => {
+        el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + 360);
+      });
+      const sheetAfterModalScroll = await readStableSheet(page, spotDialog);
+      expect(Math.abs(sheetAfterModalScroll - sheetBeforeOpen)).toBeLessThanOrEqual(1);
+
+      if (testInfo.retry === 0 && variant === 'scrollIntoView') {
+        await page.screenshot({
+          path: '/opt/cursor/artifacts/course-modal-1280/open-scrollIntoView.png',
+          clip: { x: 0, y: 0, width: 1280, height: 900 },
+        });
+      }
+      if (testInfo.retry === 0 && variant === 'manualWheel') {
+        await page.screenshot({
+          path: '/opt/cursor/artifacts/course-modal-1280/open-manualWheel.png',
+          clip: { x: 0, y: 0, width: 1280, height: 900 },
+        });
+      }
+
+      await courseModal
+        .locator('.border-t')
+        .last()
+        .getByRole('button', { name: /^닫기$|^Close$/i })
+        .click();
+      await expect(courseModal).toBeHidden({ timeout: 15_000 });
+      const sheetAfterClose = await readStableSheet(page, spotDialog);
+      expect(Math.abs(sheetAfterClose - sheetBeforeOpen)).toBeLessThanOrEqual(1);
+    });
+  }
 });
