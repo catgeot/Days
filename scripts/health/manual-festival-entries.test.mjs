@@ -218,6 +218,8 @@ test('1882134 official venue wins over TourAPI rows with matching 2027 dates', (
   assert.match(summary.timeText, /10:00/);
   assert.match(detail.intro.usetimefestival, /2027 요금은 미발표/);
   assert.doesNotMatch(detail.intro.program, /알통구보|연날리기|눈썰매/);
+  assert.doesNotMatch(detail.intro.program, /참여자 모집|먹거리부스|프로그램 부스/);
+  assert.equal(detail.intro.program, '2027년 세부 프로그램은 아직 공개되지 않았어요');
   assert.doesNotMatch(detail.common.overview, /물윗길/);
   assert.equal(entry.images?.length ?? 0, 0);
 });
