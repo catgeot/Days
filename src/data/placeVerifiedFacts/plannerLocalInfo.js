@@ -3,6 +3,8 @@ import { verifiedFactSlots } from './localInfoLayout.js';
 import { essentialGuideHasContent } from '../../utils/toolkitPlaceIdResolve.js';
 import { classifyHref, stripSingleAsteriskEmphasis } from '../../utils/placeInfoMarkdown.js';
 import { applyCountryEntryFeesToPreTravelItems } from '../countryEntryExtra.js';
+import { isDomesticKoreaLocation } from '../../utils/tourApiMatch.js';
+import { KOREA_AIRPORT_IATAS } from '../../utils/koreaAirportIatas.js';
 
 const SLOT_LABELS = {
   entry: '입국',
@@ -95,6 +97,128 @@ function joinParts(parts) {
   return parts.map((part) => readable(part)).filter(Boolean).join('\n');
 }
 
+const FLIGHT_BOOKING_SECTION_TITLE =
+  /\*\*[^*]*(?:항공권|예약\s*팁|예약\s*시기|직항|추천\s*항공사|취항|비용\s*절감|교통편[^*]*예약|booking\s*tips|nonstop|airlines?)[^*]*\*\*/i;
+
+const FLIGHT_NON_ROUTE_LINE =
+  /예약\s*불필요|booking\s*not\s*required|항공권\s*예약이\s*불필요/i;
+
+const FLIGHT_AIRPORT_ROUTE_HINT =
+  /입국\s*후|도착\s*후|공항에서|공항\s*→|공항\s*-\s*>|arex|공항철도|공항버스|공항\s*리무진|서울역|용산역|ktx|srt|itx|국내선\s*터미널|렌터카\s*수령|픽업|시내까지|역까지/i;
+
+const KOREA_AIRPORT_TEXT_MARKERS = [
+  /인천\s*(?:국제)?\s*공항/i,
+  /김포\s*(?:국제)?\s*공항/i,
+  /김해\s*(?:국제)?\s*공항/i,
+  /제주\s*(?:국제)?\s*공항/i,
+  /청주\s*(?:국제)?\s*공항/i,
+  /대구\s*(?:국제)?\s*공항/i,
+  /무안\s*(?:국제)?\s*공항/i,
+  /양양\s*(?:국제)?\s*공항/i,
+  ...[...KOREA_AIRPORT_IATAS].map((code) => new RegExp(`\\b${code}\\b`, 'i')),
+];
+
+function normalizeAirportSlotDedupeKey(value) {
+  return readable(value).replace(/\s+/g, '').toLowerCase();
+}
+
+export function flightAirportSegmentAlreadyPresent(segment, airportTransfer) {
+  const a = normalizeAirportSlotDedupeKey(segment);
+  const b = normalizeAirportSlotDedupeKey(airportTransfer);
+  if (!a || !b) return false;
+  if (b.includes(a) || a.includes(b)) return true;
+  const probe = a.length >= 24 ? a.slice(0, 24) : a;
+  return probe.length >= 12 && b.includes(probe);
+}
+
+function markdownAdviceSections(advice) {
+  const lines = advice.split('\n');
+  const sections = [];
+  let buf = [];
+  let excluded = false;
+
+  const flush = () => {
+    if (!buf.length) return;
+    sections.push({ excluded, text: buf.join('\n').trim() });
+    buf = [];
+  };
+
+  for (const line of lines) {
+    if (/^\*\*[^*]+\*\*\s*$/.test(line.trim())) {
+      flush();
+      excluded = FLIGHT_BOOKING_SECTION_TITLE.test(line);
+      buf.push(line);
+      continue;
+    }
+    buf.push(line);
+  }
+  flush();
+
+  if (!sections.length && advice.trim()) {
+    sections.push({ excluded: false, text: advice.trim() });
+  }
+  return sections;
+}
+
+function hasKoreaAirportMarker(text) {
+  return KOREA_AIRPORT_TEXT_MARKERS.some((re) => re.test(text));
+}
+
+function lineIsFlightAirportRouteLine(line) {
+  const raw = String(line ?? '');
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (/^\*\*[^*]+\*\*\s*$/.test(trimmed)) return false;
+  if (FLIGHT_NON_ROUTE_LINE.test(trimmed)) return false;
+  if (!hasKoreaAirportMarker(trimmed)) return false;
+  return FLIGHT_AIRPORT_ROUTE_HINT.test(trimmed);
+}
+
+/**
+ * Domestic toolkit `categories.flight` — segment from a Korea gateway airport through the first ground hub.
+ * @param {string} flightAdvice
+ * @returns {string}
+ */
+export function extractDomesticKoreaFlightAirportSegment(flightAdvice) {
+  const advice = readable(flightAdvice);
+  if (!advice) return '';
+
+  const kept = [];
+  const seen = new Set();
+  const push = (line) => {
+    const chunk = String(line ?? '').trimEnd();
+    if (!chunk.trim()) return;
+    const key = normalizeAirportSlotDedupeKey(chunk);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    kept.push(chunk);
+  };
+
+  for (const { excluded, text } of markdownAdviceSections(advice)) {
+    if (excluded || !text) continue;
+    for (const line of text.split('\n')) {
+      if (lineIsFlightAirportRouteLine(line)) push(line);
+    }
+  }
+
+  return joinParts(kept);
+}
+
+function domesticAirportSlotParts(guide, location) {
+  const transfer = firstAdvice(guide, ['airport_transfer']);
+  const transport = firstAdvice(guide, ['transport']);
+  const parts = [];
+  if (isDomesticKoreaLocation(location)) {
+    const flightLead = extractDomesticKoreaFlightAirportSegment(firstAdvice(guide, ['flight']));
+    if (flightLead && !flightAirportSegmentAlreadyPresent(flightLead, transfer)) {
+      parts.push(flightLead);
+    }
+  }
+  if (transfer) parts.push(transfer);
+  if (transport) parts.push(transport);
+  return parts;
+}
+
 function dateOnly(value) {
   const match = /^(\d{4}-\d{2}-\d{2})/.exec(String(value || '').trim());
   return match ? match[1] : '';
@@ -125,10 +249,7 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
     firstAdvice(guide, ['visa']),
     preTravelText(guide, location, { locale: options.locale }),
   ]);
-  const airport = joinParts([
-    firstAdvice(guide, ['airport_transfer']),
-    firstAdvice(guide, ['transport']),
-  ]);
+  const airport = joinParts(domesticAirportSlotParts(guide, location));
   const stayArea = firstAdvice(guide, ['accommodation']);
   const itinerary = joinParts([
     firstAdvice(guide, ['itinerary', 'day_plan', 'days']),
