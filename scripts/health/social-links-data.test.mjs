@@ -263,11 +263,11 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    '0d94595fa1a20152828dbeab55ad3739828f6fd55bc2470b96269e61f6d6e149',
+    '26c796294b41197ef30c85c0a2939fe7c303bdf71bdb9b68a43329dc87084ba6',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.rows.length, 56);
+  assert.equal(parsed.rows.length, 57);
   const built = buildSocialLinkCards(parsed.rows);
   assert.equal(built.ok, true);
   const catalog = loadSocialPlaceCatalog(root);
