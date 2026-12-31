@@ -8,6 +8,7 @@ import {
   getPlaceTitleLinesForLocale,
 } from '../../../components/PlaceCard/common/locationDisplay';
 import WhiteLabelWidget from '../../../components/PlaceCard/common/WhiteLabelWidget.jsx';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import FlightOriginSelector from './FlightOriginSelector.jsx';
 import { getFlightOriginMetroHint } from '../lib/flightOriginMetroGateways.js';
 import { useCoarsePointer, useMobileOverlayViewport } from '../../../shared/hooks/useMobileInputViewport.js';
@@ -177,7 +178,8 @@ function FlightRouteSummary({
   ) : (
     <div className="min-w-0 max-w-full leading-tight">
       <div className="flex min-w-0 items-center gap-2.5">
-        <p
+        <HorizontalDragScrollRow
+          as="p"
           className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-sm leading-snug [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label={t('home.flightCinema.routeSummaryAria', {
             codes: codes.join(viaSep),
@@ -201,7 +203,7 @@ function FlightRouteSummary({
               ) : null}
             </React.Fragment>
           ))}
-        </p>
+        </HorizontalDragScrollRow>
         <span className="inline-flex shrink-0 items-center gap-1.5">
           <span
             className="whitespace-nowrap text-[11px] font-semibold tabular-nums text-sky-200/90"
@@ -271,7 +273,7 @@ function FlightRouteAlternatives({
         </span>
       </button>
       {expanded ? (
-        <div className="mt-1 mb-0.5 flex max-w-full gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <HorizontalDragScrollRow className="mt-1 mb-0.5 flex max-w-full gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {alternatives.map((row) => {
             const active = row.key === selectedKey;
             return (
@@ -293,7 +295,7 @@ function FlightRouteAlternatives({
               </button>
             );
           })}
-        </div>
+        </HorizontalDragScrollRow>
       ) : null}
     </div>
   );

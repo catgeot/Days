@@ -13,6 +13,7 @@ import {
   postYoutubePlayerCommand,
 } from '../../../utils/youtubePlayerMessaging';
 import { isYoutubeForceEmbedErrorEnabled } from '../../../utils/youtubeEmbedQaHook';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 
 const MAX_CONSECUTIVE_EMBED_FAILURES = 3;
 
@@ -539,7 +540,7 @@ const YouTubePlayerView = forwardRef(({
           className={`lg:hidden shrink-0 z-[215] relative border-b border-white/10 ${mobileLandscapeChromeHidden}`}
         >
           <div className="flex w-full min-w-0 items-stretch">
-            <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+            <HorizontalDragScrollRow className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</HorizontalDragScrollRow>
           </div>
         </div>
       )}
@@ -651,7 +652,7 @@ const YouTubePlayerView = forwardRef(({
               <ChevronLeft size={20} />
             </button>
 
-            <div
+            <HorizontalDragScrollRow
               ref={scrollContainerRef}
               className="flex gap-4 p-4 overflow-x-auto scrollbar-hide snap-x no-scrollbar"
               style={{ scrollBehavior: 'smooth' }}
@@ -680,7 +681,7 @@ const YouTubePlayerView = forwardRef(({
                       </div>
                   </button>
               ))}
-            </div>
+            </HorizontalDragScrollRow>
 
             <button
               onClick={(e) => { e.stopPropagation(); scroll('right'); }}

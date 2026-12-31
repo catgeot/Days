@@ -13,6 +13,7 @@ import {
   placeVisitStoriesShowViewAll,
 } from '../../../utils/placeReviewEditorial.js';
 import { buildPlacePath } from '../../../utils/placePlannerPath';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import { buildPlaceReviewsHref } from '../../../utils/placeReviewFocus.js';
 import { snapshotGalleryScrollForPlaceBack } from './placeScrollMemory.js';
 
@@ -90,9 +91,10 @@ export function PlaceVisitStoryCardScroller({
 
   return (
     <div className="relative">
-      <div
+      <HorizontalDragScrollRow
         data-visit-story-scroller=""
         data-visit-story-scroll={scrollable ? 'on' : 'off'}
+        dragDisabled={!scrollable}
         className={scrollable
           ? 'flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-0.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
           : 'flex px-0.5 pb-2'}
@@ -181,7 +183,7 @@ export function PlaceVisitStoryCardScroller({
             </span>
           </Link>
         ) : null}
-      </div>
+      </HorizontalDragScrollRow>
       {scrollable ? (
         <span
           aria-hidden

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import VideoInfoView from '../views/VideoInfoView';
 import GalleryInfoView from '../views/GalleryInfoView';
 import PlaceWikiNavView from '../views/PlaceWikiNavView';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import { PERSONA_TYPES } from '../../../pages/Home/lib/prompts';
 import BookmarkButton from '../common/BookmarkButton';
 import { getRelatedPlaces } from '../../../pages/Home/hooks/useSearchEngine';
@@ -596,7 +597,7 @@ const PlaceChatPanel = React.memo(({
                   .no-scrollbar::-webkit-scrollbar { display: none; }
                   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
               `}</style>
-              <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pl-3 pr-4">
+              <HorizontalDragScrollRow className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pl-3 pr-4">
                   {relatedPlaces.map((place, idx) => (
                       <button
                           key={`mob-rel-${idx}`}
@@ -610,7 +611,7 @@ const PlaceChatPanel = React.memo(({
                           {getLocalizedPlaceName(place.data, locale) || place.data.name}
                       </button>
                   ))}
-              </div>
+              </HorizontalDragScrollRow>
           </div>,
           document.body
       )}

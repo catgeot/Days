@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import SEO from '../../components/SEO';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { resolveListImageUrl } from '../../utils/listImageUrl';
 import { ThemeFestivalBackLink } from '../KoreaTheme/ThemeModuleBackButton';
 import { setPlaceReturnTo } from '../Home/lib/placeReturnTo';
@@ -644,14 +645,14 @@ function ChipScrollRow({
 
   return (
     <div className={`min-w-0 ${className}`}>
-      <div
+      <HorizontalDragScrollRow
         ref={scrollerRef}
         onScroll={updateScrollUi}
         aria-label={resolvedAriaLabel}
         className="flex min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
-      </div>
+      </HorizontalDragScrollRow>
       {scrollable ? (
         <div
           aria-hidden="true"
@@ -3673,7 +3674,7 @@ export default function KoreaFestivalHub() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar [scrollbar-gutter:stable]">
+                <HorizontalDragScrollRow className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar [scrollbar-gutter:stable]">
                   <button
                     type="button"
                     onClick={openTimeMajor}
@@ -3704,7 +3705,7 @@ export default function KoreaFestivalHub() {
                     <ChipPanelIcon panel="taste" size={13} />
                     {majorTasteDisplay}
                   </button>
-                </div>
+                </HorizontalDragScrollRow>
                 <div className="flex shrink-0 items-center border-l border-stone-200 pl-3">
                   <button
                     type="button"

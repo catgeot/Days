@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, Loader2, Lock, UserRoundPen, X } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import LogoHomeLink from '../layout/LogoHomeLink';
 import { supabase } from '../api/supabase';
 import { MOBILE_INPUT_TEXT_CLASS, useDeferredViewportSyncOnBlur } from '../hooks/useMobileInputViewport';
@@ -338,7 +339,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                       <p className="mt-1 break-keep text-[10px] leading-snug text-blue-800/80">
                         {t('authPage.account.pickCoverBody')}
                       </p>
-                      <ul className="mt-2 flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1">
+                      <HorizontalDragScrollRow as="ul" className="mt-2 flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1">
                         {coverPickUrls.map((url) => (
                           <li key={url} className="shrink-0">
                             <button
@@ -350,7 +351,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                             </button>
                           </li>
                         ))}
-                      </ul>
+                      </HorizontalDragScrollRow>
                       <button
                         type="button"
                         onClick={() => setCoverPickUrls(null)}
@@ -361,7 +362,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                     </div>
                   ) : null}
                   {photos.length > 1 ? (
-                    <ul className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-1">
+                    <HorizontalDragScrollRow as="ul" className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-1">
                       {photos.map((url) => (
                         <li key={url} className="relative shrink-0">
                           <button
@@ -384,7 +385,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                           </button>
                         </li>
                       ))}
-                    </ul>
+                    </HorizontalDragScrollRow>
                   ) : null}
                   <button
                     type="button"

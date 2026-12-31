@@ -16,6 +16,7 @@ import {
   youtubeWebSearchUrl,
 } from '../../utils/worldEventOutboundLinks';
 import { decodeHtmlEntities } from '../../utils/decodeHtmlEntities';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 
 /**
  * @param {{ event: import('../../utils/worldEvents').WorldEvent, locale?: string }} props
@@ -176,7 +177,7 @@ export default function EventDetailMediaSection({ event, locale = 'ko' }) {
             ) : null}
           </div>
           <p className="mt-1 text-xs text-stone-500">{t('worldEventDetail.media.attractionsHint')}</p>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <HorizontalDragScrollRow className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {attractions.map((attraction) => (
               <Link
                 key={attraction.id}
@@ -191,7 +192,7 @@ export default function EventDetailMediaSection({ event, locale = 'ko' }) {
                 </span>
               </Link>
             ))}
-          </div>
+          </HorizontalDragScrollRow>
         </section>
       ) : null}
     </div>

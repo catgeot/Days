@@ -5,6 +5,7 @@ import SpotThumbnailCard from './SpotThumbnailCard';
 import TripLinkSectionCard from './TripLinkSectionCard';
 import PackageThumbnailCard from './PackageThumbnailCard';
 import { openPartnerExternalUrl } from '../../../../components/PlaceCard/common/partnerNavigation';
+import HorizontalDragScrollRow from '../../../../components/common/HorizontalDragScrollRow.jsx';
 
 const CurationSection = ({
   title,
@@ -24,9 +25,6 @@ const CurationSection = ({
   const scrollRef = useRef(null);
   const [showLeftBtn, setShowLeftBtn] = useState(false);
   const [showRightBtn, setShowRightBtn] = useState(true);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
 
   const handleScroll = () => {
     if (!scrollRef.current) return;
@@ -45,37 +43,6 @@ const CurationSection = ({
   const openPackageLink = () => {
     if (!packageLinkUrl) return;
     openPartnerExternalUrl(packageLinkUrl);
-  };
-
-  // 마우스 드래그 스크롤 핸들러
-  const handleMouseDown = (e) => {
-    if (!scrollRef.current) return;
-    setIsDragging(true);
-    setStartX(e.pageX - scrollRef.current.offsetLeft);
-    setScrollLeft(scrollRef.current.scrollLeft);
-    scrollRef.current.style.cursor = 'grabbing';
-  };
-
-  const handleMouseLeave = () => {
-    if (isDragging && scrollRef.current) {
-      setIsDragging(false);
-      scrollRef.current.style.cursor = 'grab';
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (scrollRef.current) {
-      setIsDragging(false);
-      scrollRef.current.style.cursor = 'grab';
-    }
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDragging || !scrollRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - scrollRef.current.offsetLeft;
-    const walk = (x - startX) * 2; // 스크롤 속도 조절
-    scrollRef.current.scrollLeft = scrollLeft - walk;
   };
 
   useEffect(() => {
@@ -130,14 +97,11 @@ const CurationSection = ({
         </button>
 
         {/* 횡스크롤 컨테이너 */}
-        <div
+        <HorizontalDragScrollRow
           ref={scrollRef}
+          scrollSpeed={2}
           onScroll={handleScroll}
-          onMouseDown={handleMouseDown}
-          onMouseLeave={handleMouseLeave}
-          onMouseUp={handleMouseUp}
-          onMouseMove={handleMouseMove}
-          className="flex items-start overflow-x-auto gap-4 pb-6 pt-2 snap-x custom-scrollbar -mx-4 px-4 md:mx-0 md:px-0 cursor-grab active:cursor-grabbing select-none"
+          className="flex items-start overflow-x-auto gap-4 pb-6 pt-2 snap-x custom-scrollbar -mx-4 px-4 md:mx-0 md:px-0"
         >
           {leadingPackage?.url && (
             <PackageThumbnailCard key={leadingPackage.id} pkg={leadingPackage} />
@@ -189,7 +153,7 @@ const CurationSection = ({
               <span className="text-sm font-bold">{t('home.explore.more')}</span>
             </div>
           </div>
-        </div>
+        </HorizontalDragScrollRow>
 
         {/* 오른쪽 스크롤 버튼 */}
         <button

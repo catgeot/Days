@@ -23,6 +23,7 @@ import { shouldShowGlobeHomeControls } from '../lib/globeHomeControls.js';
 import TravelTicker from '../components/TravelTicker';
 import Logo from './Logo';
 import LocaleToggle from '../../../i18n/LocaleToggle';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import TourMobileBar from './TourMobileBar';
 import GlobeFaceRegionRail, {
   GlobeFaceSubregionBar,
@@ -709,7 +710,7 @@ const HomeUI = React.memo(({
 
         <div ref={mobileCategoryBarRef} data-testid="home-category-bar" className="pointer-events-auto relative max-md:home-category-bar-shell animate-fade-in-left">
           <div className="home-category-bar-halo md:hidden" aria-hidden="true" />
-          <div className="home-category-bar-card relative z-[1] flex items-end gap-0.5 sm:gap-1
+          <HorizontalDragScrollRow className="home-category-bar-card relative z-[1] flex items-end gap-0.5 sm:gap-1
              max-md:bg-black/80 max-md:border-white/20 max-md:backdrop-blur-xl max-md:p-2 max-md:rounded-2xl max-md:border
              md:items-center md:gap-4 md:bg-black/40 md:p-2.5 md:rounded-2xl md:border md:border-white/10 md:shadow-2xl
              flex-row flex-nowrap overflow-x-auto md:flex-col md:overflow-visible">
@@ -737,7 +738,7 @@ const HomeUI = React.memo(({
                  </button>
                )
             })}
-          </div>
+          </HorizontalDragScrollRow>
         </div>
       </div>
       )}

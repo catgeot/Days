@@ -4,6 +4,7 @@ import {
   mobilePlaceHeaderSpacerClass,
   mobileLandscapeChromeHidden,
 } from '../common/mobilePlaceHeaderInset';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 
 export default function PlaceWorldEventsTabView({ location, mobileSecondaryNav }) {
   return (
@@ -19,7 +20,7 @@ export default function PlaceWorldEventsTabView({ location, mobileSecondaryNav }
             className={`lg:hidden shrink-0 px-2 pb-2 ${mobileLandscapeChromeHidden}`}
           >
             <div className="flex w-full min-w-0 items-stretch">
-              <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+              <HorizontalDragScrollRow className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</HorizontalDragScrollRow>
             </div>
           </div>
         ) : null}

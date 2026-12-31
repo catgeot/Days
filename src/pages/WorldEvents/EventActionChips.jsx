@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink, MapPin, Search, ShoppingBag, Ticket, Car } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getWorldEventActionChips } from '../../utils/worldEventChips';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 
 const KIND_ICON = {
   official: Ticket,
@@ -25,7 +26,7 @@ export default function EventActionChips({ event, locale = 'ko' }) {
       <h2 className="text-xs font-extrabold uppercase tracking-wide text-stone-500">
         {t('worldEventDetail.actionChips.title')}
       </h2>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <HorizontalDragScrollRow className="mt-2 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((chip) => {
           const Icon = KIND_ICON[chip.kind] || ExternalLink;
           return (
@@ -42,7 +43,7 @@ export default function EventActionChips({ event, locale = 'ko' }) {
             </a>
           );
         })}
-      </div>
+      </HorizontalDragScrollRow>
     </section>
   );
 }

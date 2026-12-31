@@ -3,6 +3,7 @@ import { useGateoPhotoLightboxA11y } from '../../shared/useGateoPhotoLightboxA11
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 
 const PHOTO_SWIPE_THRESHOLD_PX = 40;
 const PHOTO_SWIPE_DIRECTION_RATIO = 1.2;
@@ -176,7 +177,7 @@ export default function EventHeroGalleryModal({
           <p className="mt-1 text-xs text-white/50">{t('worldEventDetail.heroGallery.swipeHint')}</p>
         ) : null}
         {images.length > 1 ? (
-          <div className="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
+          <HorizontalDragScrollRow className="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
             {images.map((image, index) => {
               const selected = index === activeIndex;
               const thumbCaption =
@@ -205,7 +206,7 @@ export default function EventHeroGalleryModal({
                 </button>
               );
             })}
-          </div>
+          </HorizontalDragScrollRow>
         ) : null}
       </div>
     </div>

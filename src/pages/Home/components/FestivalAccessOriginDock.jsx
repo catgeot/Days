@@ -6,6 +6,7 @@ import {
   festivalOriginLabel,
   visibleFestivalDomesticOrigins,
 } from '../lib/festivalDomesticOrigins.js';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import {
   findKoreaOriginCityById,
   koreaOriginAskLabel,
@@ -293,8 +294,9 @@ export default function FestivalAccessOriginDock({
           {title}
         </span>
       </div>
-      <div
+      <HorizontalDragScrollRow
         data-testid="mooni-origin-chips"
+        dragDisabled={expanded}
         className={expanded
           ? 'flex w-full max-w-full min-w-0 flex-wrap gap-1 max-h-[148px] overflow-y-auto overflow-x-hidden'
           : `flex w-full max-w-full min-w-0 flex-nowrap ${compactChips ? 'gap-0.5' : 'gap-1'} overflow-x-auto overflow-y-hidden`}
@@ -336,7 +338,7 @@ export default function FestivalAccessOriginDock({
         >
           {expanded ? t('mooni.chat.originCollapse') : t('mooni.chat.originMore')}
         </button>
-      </div>
+      </HorizontalDragScrollRow>
       <div className="relative">
         {showList || showGu || showMissing ? (
           <div

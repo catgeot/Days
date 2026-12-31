@@ -4,6 +4,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { Search, X, Compass, Globe2, Layers, ArrowUp, Users, Palmtree, Waves, Landmark } from 'lucide-react';
 import { TRAVEL_SPOTS } from '../data/travelSpots';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import { TRIPLINK_PACKAGES, TRIPLINK_PACKAGES_ENABLED } from '../data/tripLinkPackages';
 import { MRT_PACKAGE_THEME_TARGETS } from '../data/mrtPackageThemeLinks';
 import { isIslandExploreSpot } from '../lib/islandExploreSpots';
@@ -1163,7 +1164,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
         >
           {t('home.sitemapMenu.items.themePicks.label')}
         </h2>
-        <div
+        <HorizontalDragScrollRow
           className="custom-scrollbar custom-scrollbar--md-up-only flex overflow-x-auto gap-2 w-full pb-2 md:pb-0"
           data-explore-theme-chips=""
         >
@@ -1191,10 +1192,10 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               </button>
             );
           })}
-        </div>
+        </HorizontalDragScrollRow>
 
         {filterGroups && (
-          <div className="custom-scrollbar custom-scrollbar--md-up-only flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto gap-3 w-full pb-2">
+          <HorizontalDragScrollRow className="custom-scrollbar custom-scrollbar--md-up-only flex md:hidden mt-3 pt-3 border-t border-white/[0.05] overflow-x-auto gap-3 w-full pb-2">
             {filterGroups.map((g) => {
               const Icon = g.icon || Compass;
               return (
@@ -1212,7 +1213,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                 </button>
               );
             })}
-          </div>
+          </HorizontalDragScrollRow>
         )}
       </section>
     );
