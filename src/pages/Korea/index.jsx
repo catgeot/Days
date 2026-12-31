@@ -1489,6 +1489,10 @@ export default function KoreaFestivalHub() {
 
   useLayoutEffect(() => {
     const hash = normalizeGateoSitemapHash(location.hash);
+    if (hash === GATEO_SITEMAP_ANCHOR.KOREA_SCENIC) {
+      navigate('/korea/theme/scenic#korea-scenic-curated-heading', { replace: true });
+      return undefined;
+    }
     if (hash !== GATEO_SITEMAP_ANCHOR.KOREA_FESTIVALS) return undefined;
     return scheduleGateoSitemapArrival({
       resolveScrollRoot: () => mainScrollRef.current,
@@ -1497,7 +1501,7 @@ export default function KoreaFestivalHub() {
         return el instanceof HTMLElement ? el : null;
       },
     });
-  }, [location.hash]);
+  }, [location.hash, navigate]);
 
   const pendingHubListScrollRestoreRef = useRef(/** @type {number[] | null} */ (null));
   const hubListScrollRestoreCancelRef = useRef(/** @type {null | (() => void)} */ (null));

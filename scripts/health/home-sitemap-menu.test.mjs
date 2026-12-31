@@ -177,6 +177,20 @@ test('sitemap group toggles use lucide chevron pair', () => {
   assert.doesNotMatch(sitemap, /▾/);
 });
 
+test('home sitemap menu uses overlay history for back-to-close', () => {
+  const homeUi = read('src/pages/Home/components/HomeUI.jsx');
+  assert.match(homeUi, /useHomeSitemapMenuHistory/);
+  assert.match(read('src/pages/Home/hooks/useHomeSitemapMenuHistory.js'), /HOME_SITEMAP_MENU_HISTORY_KEY/);
+  assert.match(read('src/shared/overlayHistory.js'), /createOverlayHistorySession/);
+});
+
+test('korea scenic sitemap hash opens scenic hub', () => {
+  const arrivals = read('src/pages/Home/lib/homeSitemapMenuArrivals.js');
+  assert.match(arrivals, /KOREA_SCENIC:\s*'gateo-sitemap-korea-scenic'/);
+  const korea = read('src/pages/Korea/index.jsx');
+  assert.match(korea, /GATEO_SITEMAP_ANCHOR\.KOREA_SCENIC/);
+});
+
 test('Home wires logo panel focus and MOONi from sitemap menu', () => {
   const home = read('src/pages/Home/index.jsx');
   const homeUi = read('src/pages/Home/components/HomeUI.jsx');
@@ -185,6 +199,7 @@ test('Home wires logo panel focus and MOONi from sitemap menu', () => {
   assert.match(home, /openLogoPanelWithFocus/);
   assert.match(home, /openMooniFromSitemapMenu/);
   assert.match(homeUi, /isGateoSitemapMenuEnabled/);
+  assert.match(homeUi, /home-sitemap-collapsed-menu-icon/);
   assert.match(homeUi, /HomeSitemapQuickLinks/);
   assert.match(sitemap, /sitemap_menu_item_click/);
   assert.match(sitemap, /aria-expanded/);

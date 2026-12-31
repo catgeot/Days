@@ -36,7 +36,10 @@ function isKnownAppShellPath(pathname) {
 export function resolveLocaleBootPathname(pathname) {
   const path = String(pathname || '/').trim() || '/';
   if (path === '/reels' || path.startsWith('/reels/')) {
-    return '/';
+    return '/social';
+  }
+  if (path === '/login' || path.startsWith('/login/')) {
+    return '/auth/login';
   }
   return isKnownAppShellPath(path) ? path : '/';
 }

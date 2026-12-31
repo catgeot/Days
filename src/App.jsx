@@ -95,6 +95,16 @@ function PersistedBlankPageReload() {
   return null;
 }
 
+function LegacyAuthPathRedirect({ target }) {
+  const location = useLocation();
+  return (
+    <Navigate
+      to={{ pathname: target, search: location.search, hash: location.hash }}
+      replace
+    />
+  );
+}
+
 function RouteTracker() {
   const location = useLocation();
 
@@ -278,6 +288,12 @@ function App() {
             <Route path="/p/:id" element={<PublicViewer />} />
             <Route path="/blog/e/:editorialSlug" element={<PublicViewer />} />
 
+            <Route
+              path="/login"
+              element={
+                <LegacyAuthPathRedirect target="/auth/login" />
+              }
+            />
             <Route path="/auth/login" element={<Login />} />
             <Route path="/auth/signup" element={<Signup />} />
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />
@@ -292,6 +308,8 @@ function App() {
                 </LazyRoute>
               }
             />
+            <Route path="/reels" element={<Navigate to="/social" replace />} />
+            <Route path="/reels/*" element={<Navigate to="/social" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ReportProvider>

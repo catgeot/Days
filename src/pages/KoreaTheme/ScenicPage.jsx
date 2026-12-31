@@ -29,7 +29,10 @@ import {
 } from 'lucide-react';
 import SEO from '../../components/SEO';
 import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
-import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
+import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
 import {
   KOREA_NEAR_ME_FILLED_ACTIVE,
@@ -951,11 +954,14 @@ export default function KoreaThemeScenicPage() {
 
   useLayoutEffect(() => {
     const hash = normalizeGateoSitemapHash(location.hash);
-    if (hash !== 'korea-scenic-curated-heading') return undefined;
+    const scenicHeadingId = 'korea-scenic-curated-heading';
+    const targetsCurated =
+      hash === scenicHeadingId || hash === GATEO_SITEMAP_ANCHOR.KOREA_SCENIC;
+    if (!targetsCurated) return undefined;
     return scheduleGateoSitemapArrival({
       resolveScrollRoot: () => mainScrollRef.current,
       resolveElement: () => {
-        const el = document.getElementById('korea-scenic-curated-heading');
+        const el = document.getElementById(scenicHeadingId);
         return el instanceof HTMLElement ? el : null;
       },
     });
