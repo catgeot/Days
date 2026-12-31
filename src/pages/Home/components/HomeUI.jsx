@@ -13,6 +13,7 @@ import {
   Star,
   ChevronDown,
   ChevronUp,
+  Menu,
   User,
   LogOut,
   Clapperboard,
@@ -20,6 +21,7 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { shouldShowGlobeHomeControls } from '../lib/globeHomeControls.js';
+import { useHomeSitemapMenuHistory } from '../hooks/useHomeSitemapMenuHistory.js';
 import TravelTicker from '../components/TravelTicker';
 import Logo from './Logo';
 import LocaleToggle from '../../../i18n/LocaleToggle';
@@ -329,6 +331,8 @@ const HomeUI = React.memo(({
 
   const sitemapMenuOpen = sitemapMenuEnabled && mobileQuickLinksExpanded;
 
+  useHomeSitemapMenuHistory(sitemapMenuOpen, collapseQuickLinks);
+
   useEffect(() => {
     if (!sitemapMenuOpen) return undefined;
     const onDocPointerDown = (event) => {
@@ -406,6 +410,13 @@ const HomeUI = React.memo(({
         aria-label={`${t('home.quickLinks.expandMenu')} — ${mobileQuickLinks.map((item) => item.label).join(', ')}`}
         title={t('home.quickLinks.expandMenu')}
       >
+        {sitemapMenuEnabled ? (
+          <Menu
+            size={16}
+            className="home-sitemap-collapsed-menu-icon shrink-0"
+            aria-hidden="true"
+          />
+        ) : null}
         <QuickLinksCollapsedLabel items={mobileQuickLinks} />
         <ChevronDown
           size={sitemapMenuEnabled ? 16 : 13}

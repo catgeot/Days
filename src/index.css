@@ -806,6 +806,27 @@ html.mooni-fab-dragging * {
   color: #fcd34d;
 }
 
+.home-sitemap-collapsed-pill .home-sitemap-collapsed-menu-icon {
+  width: 16px;
+  height: 16px;
+  color: #fcd34d;
+}
+
+#gateo-sitemap-explore-monthly {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (min-width: 768px) {
+  .home-sitemap-collapsed-pill .home-sitemap-collapsed-menu-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  #gateo-sitemap-explore-monthly {
+    scroll-margin-top: 4.75rem;
+  }
+}
+
 [data-testid="home-sitemap-menu"] {
   display: flex;
   flex-direction: column;

@@ -334,7 +334,12 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
       resolveScrollRoot: () => scrollContainerRef.current,
       resolveElement: () => {
         const el = document.getElementById(hash);
-        return el instanceof HTMLElement ? el : null;
+        if (!(el instanceof HTMLElement)) return null;
+        if (hash === GATEO_SITEMAP_ANCHOR.EXPLORE_MONTHLY) {
+          const heading = el.querySelector('[data-testid="explore-v2-monthly-heading"]');
+          return heading instanceof HTMLElement ? heading : el;
+        }
+        return el;
       },
     });
   }, [exploreOpen, location.hash, location.pathname]);

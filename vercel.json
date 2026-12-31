@@ -16,6 +16,21 @@
   },
   "redirects": [
     {
+      "source": "/login",
+      "destination": "/auth/login",
+      "permanent": true
+    },
+    {
+      "source": "/reels",
+      "destination": "/social",
+      "permanent": true
+    },
+    {
+      "source": "/reels/:path*",
+      "destination": "/social",
+      "permanent": true
+    },
+    {
       "source": "/korea/theme/packages",
       "destination": "/korea/theme/scenic",
       "permanent": true

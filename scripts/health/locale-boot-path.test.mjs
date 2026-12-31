@@ -12,9 +12,13 @@ test('known shell paths keep pathname', () => {
   assert.equal(resolveLocaleBootPathname('/social'), '/social');
 });
 
-test('/reels without registered route normalizes to home', () => {
-  assert.equal(resolveLocaleBootPathname('/reels'), '/');
-  assert.equal(resolveLocaleBootPathname('/reels/foo'), '/');
+test('/reels legacy path normalizes to social', () => {
+  assert.equal(resolveLocaleBootPathname('/reels'), '/social');
+  assert.equal(resolveLocaleBootPathname('/reels/foo'), '/social');
+});
+
+test('/login legacy path normalizes to auth login', () => {
+  assert.equal(resolveLocaleBootPathname('/login'), '/auth/login');
 });
 
 test('unknown paths normalize to home', () => {
