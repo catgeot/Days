@@ -17,6 +17,7 @@ import { placeLinkLabelForLocale } from '../../../data/placeVerifiedFacts/factPl
 import {
   plannerSlotForToolkit,
   verifiedFactSlots,
+  visibleLocalInfoSlots,
 } from '../../../data/placeVerifiedFacts/localInfoLayout.js';
 import {
   CONSULAR_CALL_CENTER_DISPLAY,
@@ -673,7 +674,7 @@ export default function PlaceVerifiedFacts({ location, className = '', onOpenPla
     locale,
   });
   const card = view.card;
-  const filled = card ? verifiedFactSlots(card) : [];
+  const filled = card ? visibleLocalInfoSlots(card, location) : [];
   usePlaceGallerySectionOpen(
     PLACE_GALLERY_SECTION.FACTS,
     placeKey,

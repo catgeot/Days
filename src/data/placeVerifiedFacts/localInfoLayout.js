@@ -1,4 +1,7 @@
+import { isDomesticKoreaLocation } from '../../utils/tourApiMatch.js';
 import { slotLooksEmpty } from './schema.js';
+
+const OVERSEAS_ONLY_LOCAL_INFO_SLOT_IDS = new Set(['entry', 'airport']);
 
 /** 스케치 섹션 제목·본문에 있으면 그 섹션 끝. 명세의 주제 키워드. */
 export const SKETCH_SLOT_KEYWORDS = {
@@ -20,6 +23,13 @@ export const PLANNER_FACT_BY_TOOLKIT = {
 export function verifiedFactSlots(card) {
   if (!card) return [];
   return (card.slots || []).filter((slot) => !slotLooksEmpty(slot));
+}
+
+/** Gallery 현지 정보 — 국내(대한민국)에는 입국·공항→시내 주제를 숨긴다. */
+export function visibleLocalInfoSlots(card, location) {
+  const slots = verifiedFactSlots(card);
+  if (!location || !isDomesticKoreaLocation(location)) return slots;
+  return slots.filter((slot) => !OVERSEAS_ONLY_LOCAL_INFO_SLOT_IDS.has(slot.id));
 }
 
 function normTitle(value) {

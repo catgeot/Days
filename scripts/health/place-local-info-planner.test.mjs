@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { CITY_SLOT_IDS } from '../../src/data/placeVerifiedFacts/schema.js';
-import { verifiedFactSlots } from '../../src/data/placeVerifiedFacts/localInfoLayout.js';
+import {
+  verifiedFactSlots,
+  visibleLocalInfoSlots,
+} from '../../src/data/placeVerifiedFacts/localInfoLayout.js';
 import { resolveVerifiedFacts } from '../../src/data/placeVerifiedFacts/index.js';
 import {
   mapEssentialGuideToLocalInfoCard,
@@ -16,12 +19,20 @@ import {
 } from '../../src/components/PlaceCard/common/placePlannerLaunch.js';
 import { placeMoreFoldSections } from '../../src/components/PlaceCard/common/PlaceMoreFold.jsx';
 
-const CITIES = [
-  ['seoul', '서울'],
-  ['busan', '부산'],
-  ['prague', '프라하'],
-  ['khao-lak', '카오락'],
-  ['lofoten', '로포텐'],
+const DOMESTIC_CITIES = [
+  ['seoul', '서울', '대한민국'],
+  ['busan', '부산', '한국'],
+  ['hwacheon', '화천', '대한민국'],
+  ['jeonju', '전주', '대한민국'],
+  ['gangneung', '강릉', '대한민국'],
+];
+
+const OVERSEAS_CITIES = [
+  ['prague', '프라하', '체코'],
+  ['khao-lak', '카오락', '태국'],
+  ['lofoten', '로포텐', '노르웨이'],
+  ['kyoto', '교토', '일본'],
+  ['hanoi', '하노이', '베트남'],
 ];
 
 function guideFor(name) {
@@ -44,15 +55,16 @@ function slotValue(card, id) {
   return card.slots.find((slot) => slot.id === id)?.value || '';
 }
 
-test('planner guide fills all 7 local-info topics for the major cities', () => {
-  for (const [slug, name] of CITIES) {
-    const location = { slug, name };
+test('planner guide fills all 7 local-info slots; overseas galleries show entry and airport', () => {
+  for (const [slug, name, country] of OVERSEAS_CITIES) {
+    const location = { slug, name, country };
     const card = mapEssentialGuideToLocalInfoCard(location, guideFor(name), {
       checkedAt: '2026-12-01T03:00:00.000Z',
     });
     assert.ok(card, slug);
     assert.deepEqual(card.slots.map((slot) => slot.id), [...CITY_SLOT_IDS]);
     assert.equal(verifiedFactSlots(card).length, 7, slug);
+    assert.equal(visibleLocalInfoSlots(card, location).length, 7, slug);
     assert.match(slotValue(card, 'entry'), new RegExp(`${name} 입국 안내`));
     assert.match(slotValue(card, 'entry'), new RegExp(`${name} 전자입국`));
     assert.match(slotValue(card, 'airport'), new RegExp(`${name} 공항에서 시내`));
@@ -74,6 +86,26 @@ test('planner guide fills all 7 local-info topics for the major cities', () => {
     });
     assert.equal(view.mode, 'planner', slug);
     assert.match(slotValue(view.card, 'entry'), new RegExp(`${name} 입국 안내`));
+    const visible = visibleLocalInfoSlots(view.card, location);
+    assert.ok(visible.some((slot) => slot.id === 'entry'), slug);
+    assert.ok(visible.some((slot) => slot.id === 'airport'), slug);
+  }
+});
+
+test('domestic Korea galleries hide entry and airport topics but keep other slots', () => {
+  for (const [slug, name, country] of DOMESTIC_CITIES) {
+    const location = { slug, name, country };
+    const card = mapEssentialGuideToLocalInfoCard(location, guideFor(name), {
+      checkedAt: '2026-12-01T03:00:00.000Z',
+    });
+    assert.ok(card, slug);
+    const visible = visibleLocalInfoSlots(card, location);
+    assert.equal(visible.length, 5, slug);
+    assert.ok(!visible.some((slot) => slot.id === 'entry'), slug);
+    assert.ok(!visible.some((slot) => slot.id === 'airport'), slug);
+    assert.match(visible.find((slot) => slot.id === 'stay-area')?.value || '', new RegExp(`${name} 머물 지역`));
+    assert.match(visible.find((slot) => slot.id === 'itinerary')?.value || '', new RegExp(`${name} 첫째 날`));
+    assert.match(visible.find((slot) => slot.id === 'safety')?.value || '', new RegExp(`${name} 치안`));
   }
 });
 

@@ -502,8 +502,8 @@ test.describe('place onepage', () => {
     await expect(info).toBeVisible({ timeout: 60_000 });
     await expect(info).toHaveAttribute('data-local-info-source', 'planner');
     await expect(info.getByRole('heading', { name: /현지 정보/ })).toBeVisible();
-    await expect(info).toContainText('서울 입국은 무비자');
-    await expect(info).toContainText('서울 공항에서 시내는 공항철도');
+    await expect(page.locator('[data-local-info-row="entry"]:visible')).toHaveCount(0);
+    await expect(page.locator('[data-local-info-row="airport"]:visible')).toHaveCount(0);
     await expect(info).toContainText('서울 머물 지역은 종로');
     await expect(info).toContainText('서울 첫째 날 북촌');
     await expect(info).toContainText('서울 돈은 카드');
