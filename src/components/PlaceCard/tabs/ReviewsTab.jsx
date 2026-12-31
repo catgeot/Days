@@ -13,6 +13,7 @@ import { buildPlaceSlugReadKeys, canonicalPlaceWriteSlug } from '../../../pages/
 import { useRelatedBlogs } from '../hooks/useRelatedBlogs';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
 import ReviewEditorModal from '../modals/ReviewEditorModal';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import {
   mobilePlaceHeaderSpacerClass,
   mobilePlaceReviewsFooterScrollPadding,
@@ -550,7 +551,7 @@ export const ReviewItem = ({
 
       {showBottomGallery && (
         <div className={`mt-4 ${mobilePlaceReviewGalleryCreditTailInset}`}>
-          <div className="flex gap-2 overflow-x-auto pb-2 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <HorizontalDragScrollRow className="flex gap-2 overflow-x-auto pb-2 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {galleryEntries.map(({ img, index: idx }) => {
               const imgSrc = resolveReviewImageSrc(img);
               if (!imgSrc) return null;
@@ -577,7 +578,7 @@ export const ReviewItem = ({
                 </div>
               );
             })}
-          </div>
+          </HorizontalDragScrollRow>
         </div>
       )}
 
@@ -1003,7 +1004,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
             className={`lg:hidden px-2 pb-2 shrink-0 ${mobileLandscapeChromeHidden}`}
           >
             <div className="flex w-full min-w-0 items-stretch">
-              <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+              <HorizontalDragScrollRow className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</HorizontalDragScrollRow>
             </div>
           </div>
         )}
@@ -1097,7 +1098,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
                   {t('place.reviews.blogBadge')}
                 </span>
               </div>
-              <div className="flex gap-3 overflow-x-auto pb-2 snap-x custom-scrollbar">
+              <HorizontalDragScrollRow className="flex gap-3 overflow-x-auto pb-2 snap-x custom-scrollbar">
                 {blogs.map((blog) => {
                   const editorial = isEditorialLogbook(blog);
                   const thumb = logbookHeroImageUrl(blog.images);
@@ -1125,7 +1126,7 @@ const ReviewsTab = ({ location, setMediaMode, mobileSecondaryNav = null, isActiv
                   </a>
                 );
                 })}
-              </div>
+              </HorizontalDragScrollRow>
             </div>
           )}
 

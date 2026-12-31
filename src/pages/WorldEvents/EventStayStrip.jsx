@@ -33,6 +33,7 @@ import {
 } from '../../utils/fetchMrtStays';
 import StripListLargeToggle from './StripListLargeToggle';
 import { EVENT_STRIP_SCROLL_ROW_CLASS, eventStripCardShellClass } from './eventStripCardLayout';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { resolveListImageUrl } from '../../utils/listImageUrl';
 import { MRT_HOME_MYLINK_ID } from '../Home/data/mrtPackageThemeLinks';
 import { resolveFlightDepartureIataForTrip } from '../Home/lib/flightOriginPreference.js';
@@ -625,7 +626,7 @@ export default function EventStayStrip({
         {status === 'ready' && items?.length ? (
           <>
             <StayListPartnerNotice theme="light" className="mb-2.5" />
-            <div className={EVENT_STRIP_SCROLL_ROW_CLASS}>
+            <HorizontalDragScrollRow className={EVENT_STRIP_SCROLL_ROW_CLASS}>
               {items.map((item) => (
                 <StayCard
                   key={item.itemId || item.productUrl || item.itemName}
@@ -634,7 +635,7 @@ export default function EventStayStrip({
                   large={listLarge}
                 />
               ))}
-            </div>
+            </HorizontalDragScrollRow>
           </>
         ) : null}
       </div>

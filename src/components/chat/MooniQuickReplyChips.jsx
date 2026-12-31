@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft } from 'lucide-react';
 import { withGroupChipCaret } from '../../pages/Home/lib/mooniQuickReplies';
+import HorizontalDragScrollRow from '../common/HorizontalDragScrollRow.jsx';
 
 /**
  * MOONi bound slug — 1단·2단 주제 칩 (§2.11 S8-1)
@@ -67,7 +68,7 @@ export default function MooniQuickReplyChips({
         <p className={`text-xs px-0.5 ${fresh ? 'text-slate-500' : 'text-gray-400'}`}>{resolvedPrompt}</p>
       ) : null}
       <div className={dock ? 'relative min-w-0 w-full max-w-full overflow-hidden' : undefined}>
-        <div className={chipRowClass}>
+        <HorizontalDragScrollRow className={chipRowClass} dragDisabled={!dock}>
           {items.map((chip) => (
             <button
               key={chip.id}
@@ -100,7 +101,7 @@ export default function MooniQuickReplyChips({
               )}
             </button>
           ))}
-        </div>
+        </HorizontalDragScrollRow>
         {dock ? (
           <div
             className={`pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l ${fresh ? 'from-white' : 'from-gray-900'} to-transparent`}

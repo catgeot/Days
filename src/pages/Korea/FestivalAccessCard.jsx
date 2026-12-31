@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { splitCardAccessNumberTokens } from '../../components/chat/mooniAccessNumberToken.js';
 import AirportPickupLegRow from '../../shared/affiliate/AirportPickupLegRow.jsx';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { airportPickupRowForPlace } from '../../utils/airportPickupLinks.js';
 import {
   bookingLink,
@@ -387,7 +388,7 @@ export default function FestivalAccessCard({
         {phase === 'ready' && origin ? (
           <>
             {view.origins.length > 1 ? (
-              <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label={t('korea.festival.detail.accessOrigins')}>
+              <HorizontalDragScrollRow className="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label={t('korea.festival.detail.accessOrigins')}>
                 {view.origins.map((row) => {
                   const selected = row.originId === origin.originId;
                   return (
@@ -407,7 +408,7 @@ export default function FestivalAccessCard({
                     </button>
                   );
                 })}
-              </div>
+              </HorizontalDragScrollRow>
             ) : (
               <p className="text-xs font-bold text-stone-700">{origin.label}</p>
             )}

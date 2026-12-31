@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkCjkFriendly from 'remark-cjk-friendly/parseOnly';
 import rehypeSanitize from 'rehype-sanitize';
 import mooniRemarkGfm from './mooniRemarkGfm.js';
+import HorizontalDragScrollRow from '../common/HorizontalDragScrollRow.jsx';
 import { mooniChatMarkdownSanitizeSchema } from './mooniChatMarkdownSchema.js';
 import { rehypeMooniWrapAccessNumberTokens } from './mooniAccessNumberToken.js';
 import {
@@ -68,11 +69,11 @@ function createMooniMarkdownComponents(variant, onInAppDetailNavigate) {
     ),
     li: ({ children }) => <li className="leading-relaxed break-keep">{children}</li>,
     table: ({ children }) => (
-      <div className="my-2 max-w-full overflow-x-auto">
+      <HorizontalDragScrollRow className="my-2 max-w-full overflow-x-auto">
         <table className={`w-full text-sm border-collapse ${isDark ? 'text-gray-200' : 'text-slate-700'}`}>
           {children}
         </table>
-      </div>
+      </HorizontalDragScrollRow>
     ),
     thead: ({ children }) => (
       <thead className={isDark ? 'bg-gray-700/40' : 'bg-cyan-50/80'}>{children}</thead>

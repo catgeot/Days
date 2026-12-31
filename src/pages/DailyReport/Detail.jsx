@@ -11,6 +11,7 @@ import LogbookOwnerEditButton from './components/LogbookOwnerEditButton';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LogbookBody from './components/LogbookBody';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import LogbookArticleHead from './components/LogbookArticleHead';
 import { formatLogbookDisplayDate } from '../../utils/logbookDisplayDate';
 import { contentHasLogbookPhotoPlaceholders } from './utils/logbookMarkdownSnippet';
@@ -357,7 +358,7 @@ const Detail = () => {
 
       <div className="relative z-10 max-w-3xl mx-auto max-md:pt-[max(3rem,env(safe-area-inset-top,0px))] pt-8 sm:pt-12 px-4 sm:px-6">
 
-        <div
+        <HorizontalDragScrollRow
           data-logbook-detail-toolbar
           className="mb-8 flex max-[389px]:flex-wrap min-[390px]:flex-nowrap items-center justify-start gap-1.5 sm:gap-3 max-[389px]:overflow-x-visible min-[390px]:overflow-x-auto overflow-y-hidden max-w-full max-[389px]:pr-[3.75rem] min-[390px]:pr-[calc(2.75rem+max(1.25rem,env(safe-area-inset-right,0px))+0.5rem)] sm:pr-[calc(3rem+2rem+0.5rem)] sm:max-w-[calc(100%-3.5rem)]"
         >
@@ -411,7 +412,7 @@ const Detail = () => {
             >
               <Trash2 size={16} /> <span className="hidden sm:inline">{t('logbook.detail.delete')}</span>
             </button>
-        </div>
+        </HorizontalDragScrollRow>
 
         <div className="bg-white/60 backdrop-blur-xl border border-gray-200 p-6 sm:p-10 rounded-3xl shadow-sm">
           <div className="flex flex-wrap items-center gap-3 mb-6">

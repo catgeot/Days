@@ -11,6 +11,7 @@ import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookD
 import { isEditorialLogbook, publicLogbookDetailPath } from '../../../utils/logbookEditorial';
 import { logbookFeedThumbImageProps } from '../../../utils/logbookImageSrc';
 import LogbookResolvedImage from '../../../components/LogbookResolvedImage.jsx';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import { useLogbookFeedViewMode } from '../hooks/useLogbookFeedViewMode';
 import { profileAvatarUrl } from '../../../shared/Auth/profileAvatar';
 import { formatLogbookDisplayDate } from '../../../utils/logbookDisplayDate';
@@ -107,7 +108,7 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
   return (
     <div className="flex min-w-0 items-center gap-2 pl-5 pr-3 pb-4 sm:pl-6">
       <div className="relative min-w-0 flex-1">
-        <div
+        <HorizontalDragScrollRow
           ref={scrollerRef}
           className="flex gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-x-visible"
           role="group"
@@ -140,7 +141,7 @@ function PlaceChipScroller({ chips, activePlace, onSelect, allLabel, groupLabel 
               </button>
             );
           })}
-        </div>
+        </HorizontalDragScrollRow>
         {showFade ? (
           <div
             aria-hidden="true"

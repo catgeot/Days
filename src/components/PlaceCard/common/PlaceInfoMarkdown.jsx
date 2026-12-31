@@ -12,6 +12,7 @@ import {
   buildStayRegionSearchUrl,
   parsePlaceInfoDocument,
 } from '../../../utils/placeInfoMarkdown.js';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 
 function toneClasses(tone) {
   const light = tone === 'light';
@@ -279,7 +280,7 @@ export default function PlaceInfoMarkdown({
         }
         if (block.type === 'table') {
           return (
-            <div key={`table-${index}`} className={classes.tableWrap} data-place-info-table="">
+            <HorizontalDragScrollRow key={`table-${index}`} className={classes.tableWrap} data-place-info-table="">
               <table className={classes.table}>
                 <thead>
                   <tr>
@@ -302,7 +303,7 @@ export default function PlaceInfoMarkdown({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </HorizontalDragScrollRow>
           );
         }
         return (

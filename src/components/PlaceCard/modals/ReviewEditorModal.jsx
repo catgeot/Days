@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Star, Upload, Sparkles, Loader2, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
 import { supabase } from '../../../shared/api/supabase';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import { subscribeAuthUser } from '../../../shared/Auth/sessionUser.js';
 import { usePlaceReviews } from '../../../hooks/usePlaceReviews';
 import { apiClient } from '../../../pages/Home/lib/apiClient';
@@ -534,7 +535,7 @@ const ReviewEditorModal = ({ isOpen, onClose, location, existingReview, onSucces
               </>
             )}
 
-            <div
+            <HorizontalDragScrollRow
               ref={imageScrollRef}
               className="flex gap-2.5 overflow-x-auto pb-2 snap-x custom-scrollbar scroll-smooth"
             >
@@ -615,7 +616,7 @@ const ReviewEditorModal = ({ isOpen, onClose, location, existingReview, onSucces
                 </div>
               );
               })}
-            </div>
+            </HorizontalDragScrollRow>
           </div>
         </div>
 

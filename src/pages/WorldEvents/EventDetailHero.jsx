@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Images } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getWorldEventTitle } from '../../utils/worldEvents';
 import { getWorldEventHeroImages } from '../../utils/worldEventGlossary';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { fetchEventHeroGallery } from '../../utils/fetchEventHeroGallery';
 import EventHeroGalleryModal from './EventHeroGalleryModal';
 
@@ -191,7 +192,7 @@ export default function EventDetailHero({ event, locale = 'ko' }) {
                 {t('worldEventDetail.heroGallery.viewMore')}
               </button>
             </div>
-            <div
+            <HorizontalDragScrollRow
               className="flex gap-2 overflow-x-auto px-0.5 py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               role="listbox"
             >
@@ -226,7 +227,7 @@ export default function EventDetailHero({ event, locale = 'ko' }) {
                   </button>
                 );
               })}
-            </div>
+            </HorizontalDragScrollRow>
           </section>
         ) : null}
       </div>

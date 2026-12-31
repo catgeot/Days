@@ -1,6 +1,7 @@
 import { createElement, useCallback, useLayoutEffect, useState } from 'react';
 import { FestivalDetailPhotoFallback } from './festivalListThumbBox.jsx';
 import { FestivalPhotoFrame } from './festivalPhotoFrame';
+import FestivalHeroThumbsScroller from './FestivalHeroThumbsScroller.jsx';
 
 /** Strip opens only after two photos decode. URL count never opens it. */
 export function festivalHeroStripMode(loadedCount, detailLoading, urlCount) {
@@ -214,8 +215,9 @@ export function FestivalHeroThumbStrip({
       : null,
     mode === 'open'
       ? createElement(
-          'div',
+          FestivalHeroThumbsScroller,
           {
+            locked,
             className: [
               'flex gap-2 px-4 md:px-4 py-2.5 md:py-3 border-b border-stone-100 md:border-b-0 md:border-t md:border-stone-200/80 bg-white md:bg-stone-50 custom-scrollbar',
               locked ? 'overflow-x-hidden pointer-events-none' : 'overflow-x-auto',
@@ -225,6 +227,7 @@ export function FestivalHeroThumbStrip({
             'aria-label': photosAria,
             'data-festival-hero-thumbs-scroller': '',
             'data-festival-hero-thumbs-locked': locked ? 'true' : 'false',
+            dragDisabled: locked,
           },
           list.map((url) => {
             const index = list.indexOf(url);

@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import SEO from '../../components/SEO';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
 import {
@@ -445,7 +446,7 @@ function FilterChipRow({ 'aria-label': ariaLabel, className = '', children }) {
       }
     >
       <div className="relative min-w-0">
-        <div
+        <HorizontalDragScrollRow
           ref={scrollerRef}
           role="group"
           aria-label={ariaLabel}
@@ -457,7 +458,7 @@ function FilterChipRow({ 'aria-label': ariaLabel, className = '', children }) {
           >
             {children}
           </div>
-        </div>
+        </HorizontalDragScrollRow>
         {edge.left ? (
           <div
             aria-hidden="true"

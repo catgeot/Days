@@ -27,6 +27,7 @@ import {
   getWorldEventsForHubRegion,
 } from '../../utils/worldEvents';
 import { WORLD_EVENT_HUB_REGIONS } from './worldEventHubRegions';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import WorldEventScrollTopButton, {
   scrollWorldEventMainToTop,
   useWorldEventScrollTop,
@@ -262,7 +263,7 @@ export default function WorldEventsHub() {
           <p className="px-1 text-sm text-stone-600">{t('worldEventsHub.intro')}</p>
 
           <div className="mt-3 space-y-2">
-            <div
+            <HorizontalDragScrollRow
               className="custom-scrollbar flex gap-2 overflow-x-auto pb-1"
               role="tablist"
               aria-label={t('worldEventsHub.regionChipsAria')}
@@ -288,7 +289,7 @@ export default function WorldEventsHub() {
                   </button>
                 );
               })}
-            </div>
+            </HorizontalDragScrollRow>
 
             <p className="px-1 text-[11px] font-bold tracking-wide text-stone-500">
               {headline}

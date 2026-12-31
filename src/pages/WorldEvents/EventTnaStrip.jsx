@@ -15,6 +15,7 @@ import { resolveTourActivityListing } from '../../shared/serviceRegion/tourActiv
 import { getKlookSearchUrl, getMrtDomesticRentalUrl, getTripcomTrainUrl } from '../../utils/affiliate';
 import StripListLargeToggle from './StripListLargeToggle';
 import { EVENT_STRIP_SCROLL_ROW_CLASS, eventStripCardShellClass } from './eventStripCardLayout';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 import { resolveListImageUrl } from '../../utils/listImageUrl';
 import StayListPartnerNotice from '../../shared/affiliate/StayListPartnerNotice.jsx';
 import { buildTnaStripAffiliatePartnerLine } from '../../shared/affiliate/tnaStripAffiliateNotice.js';
@@ -344,7 +345,7 @@ export default function EventTnaStrip({
             className="mt-3 mb-2.5"
             affiliateLine={tnaAffiliateLine}
           />
-          <div className={EVENT_STRIP_SCROLL_ROW_CLASS}>
+          <HorizontalDragScrollRow className={EVENT_STRIP_SCROLL_ROW_CLASS}>
             {items.map((item) => (
               <TnaStripCard
                 key={item.gid || item.productUrl || item.itemName}
@@ -354,7 +355,7 @@ export default function EventTnaStrip({
                 large={listLarge}
               />
             ))}
-          </div>
+          </HorizontalDragScrollRow>
         </>
       ) : null}
 
