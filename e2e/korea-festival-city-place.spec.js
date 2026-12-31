@@ -180,7 +180,7 @@ test.describe('festival detail city place link', () => {
     });
     const link = dialog.locator('a[data-festival-city-place]');
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveText('종로 여행지 보기');
+    await expect(link).toHaveText('서울 여행지 보기');
     await expect(dialog.locator('[data-festival-detail-action-row] a[data-festival-city-place]')).toHaveCount(
       1,
     );
@@ -188,7 +188,7 @@ test.describe('festival detail city place link', () => {
     await expect(directions).toHaveCount(1);
     const directionsHref = await directions.getAttribute('href');
     expect(directionsHref).toMatch(/^https:\/\/map\.kakao\.com\/link\/to\//);
-    await expect(link).toHaveAttribute('href', '/place/jongno');
+    await expect(link).toHaveAttribute('href', '/place/seoul');
     await expect(dialog.getByText('서울에서 이어지는 축제 본문입니다.').first()).toBeVisible({
       timeout: 30_000,
     });
@@ -226,7 +226,7 @@ test.describe('festival detail city place link', () => {
     }, { timeout: 8_000 }).toBe(true);
 
     await link.click();
-    await expect(page).toHaveURL(/\/place\/jongno(?:\?|$)/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/place\/seoul(?:\?|$)/, { timeout: 30_000 });
     await expect(page.locator('[data-place-chrome-hit]')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /^(뒤로가기|Back)$/ })).toBeVisible();
     if (capture) {
