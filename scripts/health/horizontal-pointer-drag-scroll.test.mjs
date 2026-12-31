@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import {
   blockHorizontalDragFollowupClick,
   consumeHorizontalDragFollowupClick,
+  elementHasHorizontalOverflow,
   horizontalDragScrollLeft,
   resetHorizontalDragClickSuppression,
   shouldHandleHorizontalDragPointer,
   HORIZONTAL_DRAG_SCROLL_THRESHOLD_PX,
+  HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS,
+  HORIZONTAL_DRAG_SCROLL_CLASSNAMES,
 } from '../../src/hooks/useHorizontalPointerDragScroll.js';
 
 describe('useHorizontalPointerDragScroll helpers', () => {
@@ -34,5 +37,23 @@ describe('useHorizontalPointerDragScroll helpers', () => {
     blockHorizontalDragFollowupClick(50);
     assert.equal(consumeHorizontalDragFollowupClick(), true);
     assert.equal(HORIZONTAL_DRAG_SCROLL_THRESHOLD_PX, 5);
+  });
+
+  it('does not ship select-none on the overflow cursor class', () => {
+    assert.match(HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS, /cursor-grab/);
+    assert.doesNotMatch(HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS, /select-none/);
+    assert.equal(HORIZONTAL_DRAG_SCROLL_CLASSNAMES, HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS);
+  });
+
+  it('detects horizontal overflow from scroll vs client width', () => {
+    assert.equal(elementHasHorizontalOverflow(null), false);
+    assert.equal(
+      elementHasHorizontalOverflow({ scrollWidth: 100, clientWidth: 100 }),
+      false,
+    );
+    assert.equal(
+      elementHasHorizontalOverflow({ scrollWidth: 120, clientWidth: 100 }),
+      true,
+    );
   });
 });

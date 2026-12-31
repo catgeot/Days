@@ -1,9 +1,11 @@
-import { useRef, useCallback, useEffect } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
 
 export const HORIZONTAL_DRAG_SCROLL_THRESHOLD_PX = 5;
 
-export const HORIZONTAL_DRAG_SCROLL_CLASSNAMES =
-  'cursor-grab active:cursor-grabbing select-none';
+export const HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS = 'cursor-grab';
+
+/** @deprecated use HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS — no select-none */
+export const HORIZONTAL_DRAG_SCROLL_CLASSNAMES = HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS;
 
 let suppressClickUntil = 0;
 
@@ -36,6 +38,32 @@ export function shouldHandleHorizontalDragPointer(pointerType, button) {
   return true;
 }
 
+export function elementHasHorizontalOverflow(el) {
+  if (!el) return false;
+  return el.scrollWidth > el.clientWidth + 1;
+}
+
+function clearDragSelectAndCursor(el, session) {
+  if (!el || !session) return;
+  if (session.userSelectRestore !== undefined) {
+    if (session.userSelectRestore === '') el.style.removeProperty('user-select');
+    else el.style.userSelect = session.userSelectRestore;
+  }
+  if (session.cursorRestore !== undefined) {
+    if (session.cursorRestore === '') el.style.removeProperty('cursor');
+    else el.style.cursor = session.cursorRestore;
+  }
+  el.removeAttribute('data-horizontal-drag-scroll-dragging');
+}
+
+function applyDragSelectAndCursor(el, session) {
+  session.userSelectRestore = el.style.userSelect || '';
+  el.style.userSelect = 'none';
+  session.cursorRestore = el.style.cursor || '';
+  el.style.cursor = 'grabbing';
+  el.setAttribute('data-horizontal-drag-scroll-dragging', '');
+}
+
 /**
  * PC 마우스로 가로 스크롤 컨테이너를 끌어 스크롤. 터치·펜은 브라우저 기본 동작.
  */
@@ -48,12 +76,72 @@ export function useHorizontalPointerDragScroll(options = {}) {
 
   const elRef = useRef(null);
   const sessionRef = useRef(null);
+  const overflowWatchRef = useRef(null);
+  const [overflows, setOverflows] = useState(false);
+
+  const teardownOverflowWatch = useCallback(() => {
+    overflowWatchRef.current?.disconnect?.();
+    overflowWatchRef.current = null;
+  }, []);
+
+  const connectOverflowWatch = useCallback(
+    (el) => {
+      teardownOverflowWatch();
+      if (!el || disabled) {
+        setOverflows(false);
+        return;
+      }
+      const update = () => {
+        setOverflows(elementHasHorizontalOverflow(el));
+      };
+      update();
+      if (typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      const observeChildren = () => {
+        for (const child of el.children) {
+          ro.observe(child);
+        }
+      };
+      observeChildren();
+      const mo =
+        typeof MutationObserver !== 'undefined'
+          ? new MutationObserver(() => {
+              observeChildren();
+              update();
+            })
+          : null;
+      mo?.observe(el, { childList: true });
+      overflowWatchRef.current = {
+        disconnect: () => {
+          ro.disconnect();
+          mo?.disconnect();
+        },
+      };
+    },
+    [disabled, teardownOverflowWatch],
+  );
+
+  const setElRef = useCallback(
+    (node) => {
+      elRef.current = node;
+      connectOverflowWatch(node);
+    },
+    [connectOverflowWatch],
+  );
+
+  useEffect(() => () => teardownOverflowWatch(), [teardownOverflowWatch]);
+
+  useEffect(() => {
+    connectOverflowWatch(elRef.current);
+  }, [disabled, connectOverflowWatch]);
 
   const teardown = useCallback((session) => {
     if (!session) return;
     session.detach?.();
     const el = session.el;
     if (el) {
+      clearDragSelectAndCursor(el, session);
       if (session.snapRestore !== undefined) {
         if (session.snapRestore === '') el.style.removeProperty('scroll-snap-type');
         else el.style.scrollSnapType = session.snapRestore;
@@ -78,7 +166,7 @@ export function useHorizontalPointerDragScroll(options = {}) {
       if (!shouldHandleHorizontalDragPointer(e.pointerType, e.button)) return;
       const el = elRef.current;
       if (!el) return;
-      if (el.scrollWidth <= el.clientWidth + 1) return;
+      if (!elementHasHorizontalOverflow(el)) return;
 
       teardown(sessionRef.current);
 
@@ -91,6 +179,8 @@ export function useHorizontalPointerDragScroll(options = {}) {
         dragging: false,
         snapRestore: undefined,
         hadCapture: false,
+        userSelectRestore: undefined,
+        cursorRestore: undefined,
         threshold,
         scrollSpeed,
         detach: null,
@@ -104,6 +194,7 @@ export function useHorizontalPointerDragScroll(options = {}) {
           if (Math.abs(dx) <= session.threshold) return;
           session.dragging = true;
           session.moved = true;
+          applyDragSelectAndCursor(el, session);
           const snap = getComputedStyle(el).scrollSnapType;
           if (snap && snap !== 'none') {
             session.snapRestore = el.style.scrollSnapType || '';
@@ -156,15 +247,19 @@ export function useHorizontalPointerDragScroll(options = {}) {
     e.preventDefault();
   }, []);
 
+  const overflowClass =
+    disabled || !overflows ? '' : HORIZONTAL_DRAG_SCROLL_OVERFLOW_CURSOR_CLASS;
+
   return {
-    ref: elRef,
+    ref: setElRef,
     props: {
       onPointerDown,
       onClickCapture,
       onDragStart,
       'data-horizontal-drag-scroll': '',
+      ...(overflows ? { 'data-horizontal-drag-scroll-overflow': '' } : {}),
     },
-    classNames: disabled ? '' : HORIZONTAL_DRAG_SCROLL_CLASSNAMES,
+    classNames: overflowClass,
   };
 }
 

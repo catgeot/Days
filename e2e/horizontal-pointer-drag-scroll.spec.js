@@ -202,6 +202,102 @@ test.describe('PC horizontal pointer drag scroll @mocked', () => {
     await stubPartnerNoise(page);
   });
 
+  test('1280 — place info table allows text selection when not dragging', async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.includes('1280'), 'desktop only');
+    await page.route('https://example.supabase.co/**', async (route) => {
+      const rawUrl = decodeURIComponent(route.request().url());
+      if (rawUrl.includes('place_toolkit') && rawUrl.includes('fukuoka')) {
+        const base = TOOLKIT_ROWS.fukuoka;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              ...base,
+              essential_guide: {
+                ...base.essential_guide,
+                categories: {
+                  ...base.essential_guide.categories,
+                  visa: {
+                    advice: [
+                      '| 항목 | 내용 |',
+                      '| --- | --- |',
+                      '| 전화 | +81-92-411-1111 |',
+                      '| 주소 | 후쿠오카시 츄오구 텐진 |',
+                    ].join('\n'),
+                  },
+                },
+              },
+            },
+          ]),
+        });
+        return;
+      }
+      const method = route.request().method();
+      if (method === 'GET' || method === 'HEAD') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: '[]',
+        });
+        return;
+      }
+      await route.fulfill({ status: 204, body: '' });
+    });
+    await openPlanner(page, 'fukuoka');
+    await page.getByRole('heading', { name: /비자 및 서류/ }).first().scrollIntoViewIfNeeded();
+    const tableWrap = page.locator('[data-place-info-table][data-horizontal-drag-scroll]').first();
+    await expect(tableWrap).toBeVisible({ timeout: 60_000 });
+    const selectionAllowed = await tableWrap.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const userSelect = style.userSelect || style.webkitUserSelect || '';
+      const classHasSelectNone = el.className.includes('select-none');
+      return {
+        userSelect,
+        classHasSelectNone,
+        dragging: el.hasAttribute('data-horizontal-drag-scroll-dragging'),
+      };
+    });
+    expect(selectionAllowed.dragging).toBe(false);
+    expect(selectionAllowed.classHasSelectNone).toBe(false);
+    expect(selectionAllowed.userSelect).not.toBe('none');
+    const phoneCell = tableWrap.getByRole('cell', { name: /\+81-92-411-1111/ });
+    await phoneCell.click({ clickCount: 3 });
+    const selectedText = await page.evaluate(() => window.getSelection()?.toString().trim() || '');
+    expect(selectedText).toMatch(/\+81-92-411-1111/);
+  });
+
+  test('1280 — non-overflow row has no grab cursor', async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.includes('1280'), 'desktop only');
+    await openPlanner(page, 'fukuoka');
+    await expect(page.getByTestId('related-spots-region')).toBeVisible({ timeout: 90_000 });
+    const row = page.locator('.related-spots-scroll[data-horizontal-drag-scroll]').first();
+    await expect(row).toBeVisible();
+    await row.evaluate((el) => {
+      el.style.width = '1600px';
+      el.style.maxWidth = '1600px';
+    });
+    await page.waitForFunction(
+      (selector) => {
+        const el = document.querySelector(selector);
+        if (!el) return false;
+        return el.scrollWidth <= el.clientWidth + 1;
+      },
+      '.related-spots-scroll[data-horizontal-drag-scroll]',
+      { timeout: 10_000 },
+    );
+    const cursorState = await row.evaluate((el) => ({
+      overflows: el.scrollWidth > el.clientWidth + 1,
+      hasOverflowAttr: el.hasAttribute('data-horizontal-drag-scroll-overflow'),
+      className: el.className,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(cursorState.overflows).toBe(false);
+    expect(cursorState.hasOverflowAttr).toBe(false);
+    expect(cursorState.className).not.toMatch(/cursor-grab/);
+    expect(cursorState.cursor).not.toBe('grab');
+  });
+
   test('1280 — related spots row drags and blocks follow-up click', async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.includes('1280'), 'desktop only');
     await openPlanner(page, 'fukuoka');
