@@ -60,7 +60,7 @@ test('flag-on default range matches window30, not the 31-day device window', () 
 test('default meta shows the full window30 range; 한 달 이내 chip uses the until label', () => {
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'ko' }),
-    '10.17\u201311.15',
+    '2026.10.17\u201311.15',
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'window30', now: SEOUL_NOON, locale: 'ko' }),
@@ -68,7 +68,7 @@ test('default meta shows the full window30 range; 한 달 이내 chip uses the u
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'en' }),
-    '10.17\u201311.15',
+    '2026.10.17\u201311.15',
   );
   const base = buildFestivalPanelListMetaSegments({
     areaCode: 'all',
@@ -83,7 +83,7 @@ test('default meta shows the full window30 range; 한 달 이내 chip uses the u
       festivalHubPeriodMetaLabel({ timeTab: 'thisMonth', now: SEOUL_NOON, locale: 'ko' }),
     ),
   );
-  assert.equal(text, '전국 · 10.17\u201311.15 · 221건 · 시·도별');
+  assert.equal(text, '전국 · 2026.10.17\u201311.15 · 221건 · 시·도별');
   const dropped = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(
       insertWindow30MetaPeriodSegment(
@@ -93,7 +93,7 @@ test('default meta shows the full window30 range; 한 달 이내 chip uses the u
       '전국',
     ),
   );
-  assert.equal(dropped, '10.17\u201311.15 · 221건 · 시·도별');
+  assert.equal(dropped, '2026.10.17\u201311.15 · 221건 · 시·도별');
 });
 
 test('meta drops a region prefix only when it repeats the heading', () => {
@@ -121,11 +121,11 @@ test('meta drops a region prefix only when it repeats the heading', () => {
   });
   const gangneungMeta = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(
-      insertWindow30MetaPeriodSegment(gangneung, '10.17\u201311.15'),
+      insertWindow30MetaPeriodSegment(gangneung, '2026.10.17\u201311.15'),
       '강원도 강릉',
     ),
   );
-  assert.equal(gangneungMeta, '10.17\u201311.15 · 4건');
+  assert.equal(gangneungMeta, '2026.10.17\u201311.15 · 4건');
 
   const kept = formatFestivalPanelListMetaPlain(
     omitFestivalMetaRegionDuplicatingHeading(
@@ -144,15 +144,15 @@ test('picked chip meta follows that range', () => {
       locale: 'ko',
       customRange: { start: '20261024', end: '20261025' },
     }),
-    '10.24\u201310.25',
+    '2026.10.24\u201310.25',
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'weekend', now: SEOUL_NOON, locale: 'ko' }),
-    '10.17\u201310.18',
+    '2026.10.17\u201310.18',
   );
   assert.equal(
     festivalHubPeriodMetaLabel({ timeTab: 'now', now: SEOUL_NOON, seoulToday: '20261017', locale: 'ko' }),
-    '10.17',
+    '2026.10.17',
   );
 });
 

@@ -223,13 +223,7 @@ export function formatFestivalRangeLabel(startYmd, endYmd, todayYmd) {
   const start = String(startYmd || '').trim();
   if (!isYmd(start)) return '';
   const end = isYmd(String(endYmd || '')) ? String(endYmd) : start;
-  if (end < start) return formatFestivalMonthDay(start, todayYmd);
-
-  if (festivalRangeOmitsYearPrefix(start, end, todayYmd)) {
-    const startLabel = formatFestivalMonthDayPart(start, false);
-    if (end === start) return startLabel;
-    return `${startLabel}\u2013${formatFestivalMonthDayPart(end, false)}`;
-  }
+  if (end < start) return formatFestivalMonthDay(start, todayYmd, { showYear: true });
 
   const startLabel = formatFestivalMonthDayPart(start, true);
   if (end === start) return startLabel;

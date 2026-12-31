@@ -35,7 +35,7 @@ test('논산 수동 축제 — 투어 키워드는 논산·충남, 공주 인근
   );
 });
 
-test('공주시 축제 — 공주 인근 키워드 유지', () => {
+test('공주시 축제 — 투어 키워드는 공주·충남만, 인근 hub 확장 없음', () => {
   const gongjuFestival = {
     contentId: '9990001',
     title: '공주세계유산축제',
@@ -47,11 +47,9 @@ test('공주시 축제 — 공주 인근 키워드 유지', () => {
   };
   const cross = resolveFestivalThemeCrossLinks(gongjuFestival);
   assert.equal(cross.tna?.keyword, '공주');
-  assert.ok(
-    (cross.tna?.nearbyKeywords || []).includes('부여') ||
-      (cross.tna?.nearbyKeywords || []).includes('논산'),
-    '공주 hub 인근 시군 유지',
-  );
+  assert.ok((cross.tna?.altKeywords || []).includes('충남'));
+  assert.ok(!(cross.tna?.altKeywords || []).includes('부여'));
+  assert.deepEqual(cross.tna?.nearbyKeywords, []);
 });
 
 test('공주(公主) 동형어·해외 체험 상품 목 데이터 필터', () => {
@@ -80,5 +78,21 @@ test('applyFestivalDomesticTnaGuards — 주소 시군 parentCity 동기화', ()
     nonsanManualFestival,
   );
   assert.equal(guarded.tna?.location?.parentCity, '논산');
-  assert.deepEqual(guarded.tna?.nearbyKeywords, ['부여']);
+  assert.deepEqual(guarded.tna?.nearbyKeywords, []);
+});
+
+test('부산 해운대 축제 — 투어 키워드에 경주·인근 hub 제외', () => {
+  const cross = resolveFestivalThemeCrossLinks({
+    contentId: '9990002',
+    title: '해운대 빛축제',
+    addr1: '부산광역시 해운대구 구남로',
+    mapx: '129.158',
+    mapy: '35.158',
+    eventStartDate: '20261201',
+    eventEndDate: '20260105',
+  });
+  assert.equal(cross.tna?.keyword, '해운대');
+  assert.ok((cross.tna?.altKeywords || []).includes('부산'), cross.tna?.altKeywords?.join(','));
+  assert.ok(!(cross.tna?.altKeywords || []).includes('경주'));
+  assert.deepEqual(cross.tna?.nearbyKeywords, []);
 });

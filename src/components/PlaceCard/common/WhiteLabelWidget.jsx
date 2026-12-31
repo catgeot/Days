@@ -7,10 +7,7 @@ import {
     openTripcomExternalUrl,
 } from './partnerNavigation';
 import { useTryOpenTripcomFlightSearch } from '../tabs/planner/TripcomFlightSearchContext';
-import {
-    getPlannerFlightArrivalIata,
-    resolveTripcomDefaultDepartureIata,
-} from '../../../utils/affiliate';
+import { resolvePlannerTripcomFlightPrefill } from '../../../utils/affiliate';
 import { resolveFlightDepartureIataForTrip } from '../../../pages/Home/lib/flightOriginPreference.js';
 
 /**
@@ -41,7 +38,8 @@ const WhiteLabelWidget = ({
     const { t } = useTranslation();
     const departureIata = useMemo(() => {
         if (departureOverride) return resolveFlightDepartureIataForTrip(departureOverride);
-        return resolveTripcomDefaultDepartureIata(getPlannerFlightArrivalIata(location, { essentialGuide }));
+        const prefill = resolvePlannerTripcomFlightPrefill(location, { essentialGuide });
+        return prefill.departureIata || resolveFlightDepartureIataForTrip(null);
     }, [departureOverride, location, essentialGuide]);
     const flightSearchOpts = useMemo(
         () => ({
