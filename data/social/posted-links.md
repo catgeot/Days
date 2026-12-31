@@ -5,6 +5,7 @@
 | 게시일 | 채널 | 게시 URL | 홍보번호 | 대상 | 표시 이름 | 지역 | 상태 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-31 12:19 | IG | https://www.instagram.com/gateo_travel/p/DhmPw-jt7is/ | fest-1882134 | festival:1882134,place:cheorwon | 철원 한탄강 얼음트레킹 축제 | 강원 | live |
+| 2026-12-31 13:25 | FB | https://www.facebook.com/61594317396907/posts/122139991539477246/ | fest-1882134 | festival:1882134,place:cheorwon | 철원 한탄강 얼음트레킹 축제 | 강원 | live |
 | 2026-12-28 13:23 | FB | https://www.facebook.com/61594317396907/posts/122139247875477246/ | fest-507599 | festival:507599 | ❄️ 얼음나라화천 산천어축제 · 강원 | 강원 화천 | live |
 | 2026-10-29 | IG | https://www.instagram.com/reel/DfEAqMSiUzj/ | reel-01 | place:tour-127863 | 제주 추자도 |  | live |
 | 2026-10-30 | X | https://x.com/gateo_travel/status/2115995142603846063 | reel-01 | place:tour-127863 | 제주 추자도 |  | live |
