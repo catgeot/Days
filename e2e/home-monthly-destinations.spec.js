@@ -345,7 +345,7 @@ function shot390(page, name) {
 }
 
 test.describe('home monthly entry after explore (WebKit 390)', () => {
-  test('browser back from explore monthly place restores the top entry link', async ({ page }, testInfo) => {
+  test('browser back from explore monthly place lands on explore with no home top entry link', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-home-monthly-390');
     await openMonthlyHome(page);
     await homeMonthlyEntryLink(page).click();

@@ -27,11 +27,10 @@ async function waitGlobe(page) {
           const api = window.__gateoGlobeApi;
           if (!api) return 'pending';
           if (typeof api.whenGlobeFocusReady === 'function') {
-            const ok = await api.whenGlobeFocusReady({ timeoutMs: 4_000 });
+            const ok = await api.whenGlobeFocusReady({ timeoutMs: 8_000 });
             if (ok) return 'ready';
           }
           if (api.isGlobeFocusReady?.()) return 'ready';
-          if (typeof api.flyToAndPin === 'function') return 'ready';
           return 'pending';
         }),
       { timeout: 90_000, intervals: [500, 1000, 2000] },
