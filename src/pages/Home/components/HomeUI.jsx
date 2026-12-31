@@ -200,12 +200,20 @@ const HomeUI = React.memo(({
     pathname,
     isPlaceCardVisible,
   });
+  const isGlobeHomePath = pathname === '/';
+  const handleLogoClick = useCallback(() => {
+    if (isGlobeHomePath) {
+      onLogoClick?.();
+      return;
+    }
+    navigate('/');
+  }, [isGlobeHomePath, onLogoClick, navigate]);
   const handleLogoActivate = useCallback((e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      onLogoClick?.();
+      handleLogoClick();
     }
-  }, [onLogoClick]);
+  }, [handleLogoClick]);
   const hideExploreChrome =
     (isPlaceCardVisible && !isFlightCinema) || isFlightCinema;
   /** 모바일 나라 메뉴 — 펼침일 때만 목록 노출 · 숨김 시 지도 탐색 */
@@ -508,7 +516,7 @@ const HomeUI = React.memo(({
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={onLogoClick}
+                  onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
                   aria-label={t('layout.nav.logoOpen')}
                   className="cursor-pointer group touch-manipulation"
@@ -573,7 +581,7 @@ const HomeUI = React.memo(({
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={onLogoClick}
+                  onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
                   aria-label={t('layout.nav.logoOpen')}
                   className="cursor-pointer group touch-manipulation"

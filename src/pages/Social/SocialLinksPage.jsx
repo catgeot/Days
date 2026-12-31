@@ -4,6 +4,7 @@ import { useSocialCardPhotos } from './useSocialCardPhotos.js';
 import { Helmet } from 'react-helmet-async';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import Logo from '../Home/components/Logo';
+import LogoHomeLink from '../../shared/layout/LogoHomeLink';
 import { withGateoTrafficType } from '../../shared/analytics/gateoGaQa.js';
 import { trackEvent } from '../../shared/analytics/trackEvent.js';
 import {
@@ -597,9 +598,9 @@ export default function SocialLinksPage({ cards, now, reels }) {
       </Helmet>
       <div className="mx-auto w-full max-w-[980px] px-4 py-6 lg:px-6 lg:py-10">
         <header className="mb-6">
-          <Link to="/" aria-label="GATEO" className="inline-block">
+          <LogoHomeLink className="inline-block">
             <Logo size="header" />
-          </Link>
+          </LogoHomeLink>
           <h1 className="mt-4 break-keep text-[22px] font-bold tracking-tight lg:text-[28px]">
             릴스·게시물에 나온 곳
           </h1>

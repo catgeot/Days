@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Loader2, Check, X } from 'lucide-react';
 import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
+import LogoHomeLink from '../layout/LogoHomeLink';
 import AuthFieldHint from './AuthFieldHint';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
@@ -127,7 +128,11 @@ const UpdatePassword = () => {
             <X size={18} />
           </button>
           <div className="text-center mb-5">
-            <div className="flex justify-center mb-2 scale-110"><Logo /></div>
+            <div className="flex justify-center mb-2 scale-110">
+              <LogoHomeLink>
+                <Logo />
+              </LogoHomeLink>
+            </div>
             <h2 className="text-xl font-bold text-gray-900">{t('authPage.updatePassword.title')}</h2>
             <p className="text-xs text-gray-500 mt-1 break-keep">{t('authPage.updatePassword.needReauth')}</p>
           </div>
@@ -160,7 +165,11 @@ const UpdatePassword = () => {
         </button>
 
         <div className="text-center mb-5">
-          <div className="flex justify-center mb-2 scale-110"><Logo /></div>
+          <div className="flex justify-center mb-2 scale-110">
+            <LogoHomeLink>
+              <Logo />
+            </LogoHomeLink>
+          </div>
           <h2 className="text-xl font-bold text-gray-900">{t('authPage.updatePassword.title')}</h2>
           <p className="text-xs text-gray-500 mt-1">{t('authPage.updatePassword.signedInSubtitle')}</p>
         </div>

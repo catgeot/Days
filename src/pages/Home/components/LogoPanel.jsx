@@ -5,6 +5,7 @@ import { useAccountProfile } from '../../../shared/Auth/useAccountProfile';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
+import LogoHomeLink from '../../../shared/layout/LogoHomeLink';
 
 import { useReport } from '../../../context/ReportContext';
 import { usePlaceGallery } from '../../../components/PlaceCard/hooks/usePlaceGallery';
@@ -134,7 +135,9 @@ const LogoPanel = ({
             {profileOpen && user ? (
               <p className="truncate text-sm font-bold text-white">{t('authPage.account.title')}</p>
             ) : (
-              <Logo size="panel" />
+              <LogoHomeLink className="inline-block" onClick={onClose}>
+                <Logo size="panel" />
+              </LogoHomeLink>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">

@@ -4,6 +4,7 @@ import { supabase } from '../api/supabase';
 import { Link } from 'react-router-dom';
 import { Mail, Loader2, ArrowLeft, Send } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
+import LogoHomeLink from '../layout/LogoHomeLink';
 import { MOBILE_INPUT_TEXT_CLASS } from '../hooks/useMobileInputViewport';
 import AuthFieldHint from './AuthFieldHint';
 import { mapAuthErrorMessage } from './authErrorMessage.js';
@@ -54,7 +55,11 @@ const ForgotPassword = () => {
       <div className="w-full max-w-sm bg-white/95 backdrop-blur-xl border border-gray-200 p-6 rounded-3xl shadow-2xl relative z-10">
 
         <div className="text-center mb-5">
-          <div className="flex justify-center mb-2 scale-110"><Logo /></div>
+          <div className="flex justify-center mb-2 scale-110">
+            <LogoHomeLink>
+              <Logo />
+            </LogoHomeLink>
+          </div>
           <h2 className="text-xl font-bold text-gray-900">{t('authPage.forgot.title')}</h2>
           <p className="text-xs text-gray-500 mt-1">{t('authPage.forgot.subtitle')}</p>
         </div>

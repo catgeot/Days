@@ -142,6 +142,7 @@ const DailyLayout = () => {
         <button
           type="button"
           onClick={handleGoHome}
+          aria-label={t('layout.nav.logoHome')}
           className="text-gray-600 hover:text-gray-900 flex items-center gap-2 transition-colors"
         >
           <span

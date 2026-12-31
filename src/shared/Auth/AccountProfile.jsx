@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, Loader2, Lock, UserRoundPen, X } from 'lucide-react';
 import Logo from '../../pages/Home/components/Logo';
+import LogoHomeLink from '../layout/LogoHomeLink';
 import { supabase } from '../api/supabase';
 import { MOBILE_INPUT_TEXT_CLASS, useDeferredViewportSyncOnBlur } from '../hooks/useMobileInputViewport';
 import { maskEmailAddress, passwordResetWaitSeconds, PASSWORD_RESET_COOLDOWN_MS } from './passwordChange.js';
@@ -280,7 +281,11 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
 
             <div className="mb-5 text-center">
               {embedded ? null : (
-                <div className="mb-2 flex scale-110 justify-center"><Logo /></div>
+                <div className="mb-2 flex scale-110 justify-center">
+                  <LogoHomeLink>
+                    <Logo />
+                  </LogoHomeLink>
+                </div>
               )}
               {embedded && embeddedCloseInParent ? null : (
                 <h1 className="text-xl font-bold text-gray-900">{t('authPage.account.title')}</h1>

@@ -289,6 +289,7 @@
     "test:e2e:password-toggle": "DEV_SSL=0 playwright test --config=playwright.config.password-toggle.js",
     "test:e2e:login-flow": "DEV_SSL=0 playwright test --config=playwright.config.login-flow.js",
     "test:e2e:ib11-auth-entry": "DEV_SSL=0 playwright test --config=playwright.config.ib11-auth-entry.js",
+    "test:e2e:logo-home": "DEV_SSL=0 playwright test --config=playwright.config.logo-home-navigation.js",
     "test:e2e:trip-window-persist": "DEV_SSL=0 playwright test --config=playwright.config.trip-window-persist.js",
     "test:e2e:mofa-official-entry": "DEV_SSL=0 playwright test --config=playwright.config.mofa-official-entry.js",
     "test:e2e:place-onepage": "DEV_SSL=0 playwright test --config=playwright.config.place-onepage.js",

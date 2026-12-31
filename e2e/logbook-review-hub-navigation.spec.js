@@ -413,7 +413,10 @@ test.describe('LogBook review hub navigation @mocked', () => {
     await expect(page.locator('[data-place-chrome-hit]')).toHaveCount(0);
     expect((await page.title()).length).toBeGreaterThan(3);
 
-    await page.locator('[data-logbook-mobile-header]').getByRole('button', { name: 'GATEO' }).click();
+    await page
+      .locator('[data-logbook-mobile-header]')
+      .getByRole('button', { name: /GATEO 홈|GATEO home/i })
+      .click();
     await page.waitForURL((url) => new URL(url).pathname === '/', { timeout: 30_000 });
     expect(countRemoveChild()).toBe(0);
     await page.evaluate(() => {
