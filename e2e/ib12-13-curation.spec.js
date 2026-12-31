@@ -48,6 +48,30 @@ async function confirmCurationFromSurvey(page) {
   await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({ timeout: 60_000 });
 }
 
+async function assertResetSurveyFadeDoesNotCoverActionsOnOpen(page) {
+  const fade = page.getByTestId('curation-taste-survey-scroll-fade');
+  await expect(fade).toHaveAttribute('data-scroll-hint-visible', 'false');
+
+  const confirm = page.getByTestId('curation-taste-survey-confirm');
+  const dismiss = page.getByTestId('curation-taste-survey-dismiss');
+  await expect(confirm).toBeVisible();
+  await expect(dismiss).toBeVisible();
+
+  const overlap = await page.evaluate(() => {
+    const fadeEl = document.querySelector('[data-testid="curation-taste-survey-scroll-fade"]');
+    const confirmEl = document.querySelector('[data-testid="curation-taste-survey-confirm"]');
+    if (!(fadeEl instanceof HTMLElement) || !(confirmEl instanceof HTMLElement)) return true;
+    const fadeStyle = getComputedStyle(fadeEl);
+    if (fadeStyle.opacity === '0' || fadeStyle.visibility === 'hidden') return false;
+    const f = fadeEl.getBoundingClientRect();
+    const c = confirmEl.getBoundingClientRect();
+    const intersects =
+      f.left < c.right && f.right > c.left && f.top < c.bottom && f.bottom > c.top;
+    return intersects;
+  });
+  expect(overlap).toBe(false);
+}
+
 async function assertResetSurveyScrollHintAndActions(page) {
   const fade = page.getByTestId('curation-taste-survey-scroll-fade');
   const scroll = page.getByTestId('curation-taste-survey-scroll');
@@ -315,6 +339,24 @@ test.describe('IB-12/13 curation @mocked', () => {
     await openResetTasteSurvey(page);
     await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
     await assertResetSurveyScrollHintAndActions(page);
+  });
+
+  test('1280×800 reset survey — action buttons not covered by scroll fade on open', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-ib12-13-1280', '1280 desktop only');
+    const stats = await installNetworkMocks(page);
+    const seed = historySeedEntries(1);
+    await page.addInitScript((entries) => {
+      localStorage.setItem('gateo_curation_data', JSON.stringify(entries[0]));
+      localStorage.setItem('gateo_curation_history', JSON.stringify(entries));
+    }, seed);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-my-recommendations')).toBeVisible({ timeout: 60_000 });
+    expect(stats.curationCalls).toBe(0);
+    await openResetTasteSurvey(page);
+    await assertResetSurveyFadeDoesNotCoverActionsOnOpen(page);
   });
 
   test('menu, hash redirect, review promo card', async ({ page }) => {

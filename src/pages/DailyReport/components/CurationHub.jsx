@@ -70,6 +70,7 @@ const TASTE_CARD_ICON = {
 };
 
 const MY_RECOMMENDATIONS_PREVIEW_MAX = 3;
+const TASTE_SURVEY_SCROLL_FADE_MIN_REMAINING_PX = 48;
 
 function resetLogbookMainScrollTop() {
   const el = document.querySelector('[data-logbook-main-scroll]');
@@ -584,7 +585,10 @@ function TasteSurveyModal({ open, mode = 'first', selected, onToggleTag, onSkip,
     }
     const hasOverflow = el.scrollHeight > el.clientHeight + 1;
     const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-    setSurveyScrollHintVisible(hasOverflow && !atBottom);
+    const remainingBelow = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const meaningfulScrollBelow =
+      remainingBelow > TASTE_SURVEY_SCROLL_FADE_MIN_REMAINING_PX;
+    setSurveyScrollHintVisible(hasOverflow && !atBottom && meaningfulScrollBelow);
   }, []);
 
   useLayoutEffect(() => {
