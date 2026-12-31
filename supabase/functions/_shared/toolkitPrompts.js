@@ -13,19 +13,25 @@ function domesticArrivalPromptBits(locale, domesticArrival) {
   if (locale === 'en') {
     return {
       block: `**[Domestic place · first day of the detailed journey]**
-This request is a domestic Korea place. The first day of the detailed journey reads more clearly when it is split into two branches, rather than a single overseas-arrival path.
-- Domestic departure: first-day travel into this place from within Korea
-- Overseas arrival: first-day travel from the reference arrival airport ${airportLabel} into the city
-Keep the reference arrival airport the same as this input. Writing both branches on the first day of journey_timeline and categories.itinerary keeps the two arrival cases distinct.
+This request is a domestic Korea place. Domestic departure and overseas arrival are alternatives from different starting points, not consecutive steps of one trip.
+- Keep the journey_timeline body on one baseline: domestic departure into this place. Do not append overseas-arrival steps before or after that domestic path as if they were the next stage.
+- Write overseas arrival only on the first day, as one separate alternative block. The reference arrival airport is ${airportLabel}, then travel into the city.
+- If the reference airport has nonstop international flights, write direct arrival at that airport first. Treat Incheon (ICN) entry plus a domestic connection as a secondary fallback. Do not describe overseas arrival as transfer passengers only.
+- On the first day of categories.itinerary, put domestic departure and overseas arrival on separate lines or blocks. Do not mix both cases on one line with "or".
+- Use a specific train name, station, or terminal only when it is confirmed. If unsure, use a general phrase such as "train or bus to Chuncheon, then an intercity bus". Do not invent unverified proper names.
+Keep the reference arrival airport the same as this input.
 `,
     };
   }
   return {
     block: `**[국내 장소 · 상세 여정 첫날]**
-이 요청은 국내 장소입니다. 「상세 여정」 첫날은 아래 두 갈래로 나눠 적어 주시면 국내 출발과 해외 도착이 한 흐름에 섞이지 않습니다.
-- 국내 출발: 국내에서 이 장소로 들어오는 첫날 이동
-- 해외 도착: 기준 도착 공항 ${airportLabel}에서 시내까지의 첫날 이동
-기준 도착 공항은 위 입력값과 같게 맞춰 주세요. journey_timeline과 categories.itinerary 첫날에 두 갈래를 함께 적어 주시면 됩니다.
+이 요청은 국내 장소입니다. 「국내 출발」과 「해외 도착」은 서로 다른 출발점의 대안이며, 한 여행의 연속 단계가 아닙니다.
+- journey_timeline 본체는 하나의 기준(국내 출발)으로만 적어 주세요. 해외 도착 단계를 국내 출발 앞뒤에 이어 붙이지 마세요.
+- 해외 도착은 첫날에만, 본체와 분리된 대안 한 덩어리로 적어 주세요. 기준 도착 공항은 ${airportLabel}이며, 그 공항에서 시내까지의 이동을 적습니다.
+- 기준 공항에 국제선 직항이 있으면 그 공항으로의 직항 도착을 먼저 쓰고, 인천 입국 후 환승은 보조로만 적어 주세요. 해외 도착을 환승객 경우로만 설명하지 마세요.
+- categories.itinerary 첫날도 국내 출발과 해외 도착을 서로 다른 줄·덩어리로 나누고, 한 줄에 「또는」으로 섞지 마세요.
+- 특정 열차명·역 이름·터미널 고유명은 확인된 경우에만 쓰고, 확실하지 않으면 「춘천까지 열차·버스 후 시외버스」처럼 일반적인 교통 표현을 쓰세요. 근거 없는 고유명은 넣지 마세요.
+기준 도착 공항은 위 입력값과 같게 맞춰 주세요.
 `,
   };
 }

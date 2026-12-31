@@ -583,6 +583,8 @@ serve(async (req) => {
     }
     const domesticArrival = isToolkitDomesticKoreaPlace(
       generationCountry != null ? String(generationCountry) : null,
+      null,
+      slugNorm || slug || canonicalPlaceId || null,
     )
       ? resolveToolkitDomesticArrivalAirport({
           slug: slugNorm || slug || canonicalPlaceId || null,

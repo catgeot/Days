@@ -1,6 +1,20 @@
 import { isDomesticKoreaCountry } from '../../../src/data/countryEntryIso.js';
 import { DEFAULT_HUB_RADIUS_KM, RENTAL_AIRPORT_HUBS } from '../../../src/utils/rentalAirportHubs.js';
 import travelSpotAirportsData from '../../../src/pages/Home/data/travelSpotAirports.json' with { type: 'json' };
+import koreaOriginCities from '../../../src/pages/Home/data/koreaOriginCities.json' with { type: 'json' };
+
+const KOREA_ORIGIN_BY_ID = new Map(
+  (Array.isArray(koreaOriginCities) ? koreaOriginCities : [])
+    .map((row) => [String(row?.id || '').trim().toLowerCase(), row])
+    .filter(([id]) => id),
+);
+
+function koreaOriginCityBySlug(slug) {
+  const key = String(slug || '')
+    .trim()
+    .toLowerCase();
+  return key ? KOREA_ORIGIN_BY_ID.get(key) || null : null;
+}
 
 const STATIC_SPOT_AIRPORT_MAP = travelSpotAirportsData.spots ?? {};
 const STATIC_PLACE_ID_AIRPORT_MAP = travelSpotAirportsData.placeIds ?? {};
@@ -109,8 +123,15 @@ export function resolveToolkitDomesticArrivalAirport(location) {
     if (hub) return { officialKo: hub.officialKo, iata: hub.iata };
   }
 
-  const lat = typeof location.lat === 'number' ? location.lat : Number(location.lat);
-  const lng = typeof location.lng === 'number' ? location.lng : Number(location.lng);
+  let lat = typeof location.lat === 'number' ? location.lat : Number(location.lat);
+  let lng = typeof location.lng === 'number' ? location.lng : Number(location.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    const origin = koreaOriginCityBySlug(location.slug);
+    if (origin) {
+      lat = Number(origin.lat);
+      lng = Number(origin.lng);
+    }
+  }
   const geoHub = Number.isFinite(lat) && Number.isFinite(lng) ? nearestHubWithinRadius(lat, lng) : null;
   if (geoHub) return geoHub;
 
@@ -141,6 +162,9 @@ export function resolveToolkitDomesticArrivalAirport(location) {
   return bestAlias;
 }
 
-export function isToolkitDomesticKoreaPlace(country, countryEn) {
-  return isDomesticKoreaCountry(country, countryEn);
+export function isToolkitDomesticKoreaPlace(country, countryEn, slug) {
+  if (isDomesticKoreaCountry(country, countryEn)) return true;
+  const countryText = String(country || countryEn || '').trim();
+  if (countryText) return false;
+  return Boolean(koreaOriginCityBySlug(slug));
 }
