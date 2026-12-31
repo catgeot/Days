@@ -81,6 +81,9 @@
       "passwordRequired": "Enter your password.",
       "passwordShort": "Password must be at least 8 characters."
     },
+    "tabs": {
+      "label": "Sign in or sign up"
+    },
     "login": {
       "backTitle": "Go back",
       "title": "Welcome Back",
@@ -265,6 +268,7 @@
         "editProfile": { "label": "Edit profile" },
         "myTravelLog": { "label": "My records" },
         "signIn": { "label": "Sign in" },
+        "signUp": { "label": "Sign up" },
         "signOut": { "label": "Sign out" }
       }
     },
@@ -902,6 +906,8 @@
       "signInTitle": "Record your travels",
       "signInBody": "Sign in to build your bucket list and use the globe without limits.",
       "signIn": "Sign in",
+      "signUpPrompt": "New here?",
+      "signUp": "Sign up",
       "signOut": "Sign out",
       "changePassword": "Change password",
       "backHome": "Home"

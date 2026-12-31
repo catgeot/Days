@@ -81,6 +81,9 @@
       "passwordRequired": "비밀번호를 입력해 주세요.",
       "passwordShort": "비밀번호는 8자 이상이어야 해요."
     },
+    "tabs": {
+      "label": "로그인 또는 회원가입"
+    },
     "login": {
       "backTitle": "이전으로 돌아가기",
       "title": "다시 만나서 반가워요",
@@ -265,6 +268,7 @@
         "editProfile": { "label": "프로필 수정" },
         "myTravelLog": { "label": "내 기록" },
         "signIn": { "label": "로그인" },
+        "signUp": { "label": "회원가입" },
         "signOut": { "label": "로그아웃" }
       }
     },
@@ -667,6 +671,8 @@
       "signInTitle": "당신의 여행을 기록하세요",
       "signInBody": "로그인하고 나만의 버킷리스트를 만들고 지구본의 모든 기능을 제한 없이 이용할 수 있습니다.",
       "signIn": "로그인",
+      "signUpPrompt": "처음이신가요?",
+      "signUp": "회원가입",
       "signOut": "로그아웃",
       "changePassword": "비밀번호 변경",
       "backHome": "홈으로"

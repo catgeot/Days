@@ -837,18 +837,29 @@ const HomeUI = React.memo(({
                 <span className="text-[11px] text-gray-300 font-bold tracking-widest group-hover:text-white transition-colors">{t('layout.nav.logout')}</span>
             </button>
           ) : (
-            <Link
-              to="/auth/login"
-              state={{ from: window.location.pathname + window.location.search }}
+            <div
               data-testid="home-bottom-account"
-              className="group flex items-center gap-2 pb-2 cursor-pointer"
-              aria-label={t('layout.nav.login')}
+              className="flex flex-col items-center gap-1 pb-1"
             >
-                <div className="w-10 h-10 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center group-hover:bg-white/10 group-hover:border-purple-400/50 transition-all shadow-lg">
-                    <User size={18} className="text-gray-200 group-hover:text-purple-400 transition-colors" />
-                </div>
-                <span className="text-[11px] text-gray-300 font-bold tracking-widest group-hover:text-white transition-colors">{t('layout.nav.login')}</span>
-            </Link>
+              <Link
+                to="/auth/login"
+                state={{ from: window.location.pathname + window.location.search }}
+                data-testid="home-bottom-login"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-amber-500/60 bg-blue-600 px-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/40 transition-colors hover:bg-blue-500"
+                aria-label={t('layout.nav.login')}
+              >
+                <User size={16} className="shrink-0" />
+                <span>{t('layout.nav.login')}</span>
+              </Link>
+              <Link
+                to="/auth/signup"
+                state={{ from: window.location.pathname + window.location.search }}
+                data-testid="home-bottom-signup"
+                className="px-2 py-1 text-xs font-bold text-white underline underline-offset-2 hover:text-blue-100"
+              >
+                {t('layout.auth.signUp')}
+              </Link>
+            </div>
           )}
 
           <Link

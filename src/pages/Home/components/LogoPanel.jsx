@@ -80,8 +80,14 @@ const LogoPanel = ({
 
   const bucketListSectionRef = useRef(null);
 
+  const authFrom = () => window.location.pathname + window.location.search;
+
   const goSignIn = () => {
-    navigate('/auth/login', { state: { from: window.location.pathname + window.location.search } });
+    navigate('/auth/login', { state: { from: authFrom() } });
+  };
+
+  const goSignUp = () => {
+    navigate('/auth/signup', { state: { from: authFrom() } });
   };
 
   useEffect(() => {
@@ -269,7 +275,7 @@ const LogoPanel = ({
             </div>
           ) : (
             <div className="space-y-6 animate-fade-in pb-10">
-              <LogoPanelGuestSignInCard onSignIn={goSignIn} />
+              <LogoPanelGuestSignInCard onSignIn={goSignIn} onSignUp={goSignUp} />
 
               <TravelAgencyDirectory
                 variant="panel"

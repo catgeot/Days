@@ -588,6 +588,35 @@ jobs:
           DEV_SSL: '0'
         run: npm run test:e2e:password-toggle
 
+  ib-11-auth-entry-e2e:
+    name: IB-11 auth entry E2E (WebKit 390 · Chromium 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — ib-11 auth entry
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          CI: true
+          DEV_SSL: '0'
+        run: npm run test:e2e:ib11-auth-entry
+
   login-flow-e2e:
     name: Login flow E2E (Chromium mock · 390 · 1280)
     runs-on: ubuntu-24.04

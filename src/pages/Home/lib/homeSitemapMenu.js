@@ -101,10 +101,15 @@ export const HOME_SITEMAP_MENU_GROUPS = [
         labelKey: 'myTravelLog',
         loginOnly: true,
       },
-      { itemKey: 'sign_in', action: 'navigate', to: homeSitemapMenuHrefForItemKey('sign_in'), labelKey: 'signIn', guestOnly: true },
       { itemKey: 'sign_out', action: 'logout', labelKey: 'signOut', loginOnly: true },
     ],
   },
+];
+
+/** Guest-only pinned row under the accordion; not listed inside «내 정보». */
+export const HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS = [
+  { itemKey: 'sign_in', action: 'navigate', to: homeSitemapMenuHrefForItemKey('sign_in'), labelKey: 'signIn', guestOnly: true },
+  { itemKey: 'sign_up', action: 'navigate', to: homeSitemapMenuHrefForItemKey('sign_up'), labelKey: 'signUp', guestOnly: true },
 ];
 
 /** Accordion open on menu expand unless a caller sets another initial group. */

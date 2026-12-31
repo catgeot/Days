@@ -43,7 +43,7 @@ export const HOME_SITEMAP_FEATURE_INVENTORY = [
   { featureId: 'logo_my_travel_log', location: '로고 패널 내 여행 기록', menuItemKey: 'my_travel_log', omitReason: null },
   { featureId: 'logo_sign_in', location: '로고 패널 로그인 CTA', menuItemKey: 'sign_in', omitReason: null },
   { featureId: 'logo_sign_out', location: '로고 패널 로그아웃', menuItemKey: 'sign_out', omitReason: null },
-  { featureId: 'auth_sign_up', location: '`/auth/signup`', menuItemKey: null, omitReason: '로그인 화면에서 회원가입 링크로 연결' },
+  { featureId: 'auth_sign_up', location: '`/auth/signup`', menuItemKey: 'sign_up', omitReason: null },
   { featureId: 'place_card', location: '`/place/:slug` 장소 카드', menuItemKey: null, omitReason: '검색·지구본·명소 탐색 결과로 진입하는 상세 뷰' },
   { featureId: 'place_planner', location: '`/place/:slug/planner` 플래너 탭', menuItemKey: null, omitReason: '장소 카드·MOONi 맥락 전용·메뉴는 해당 장소 없이 진입 불가' },
   { featureId: 'about', location: '`/about`', menuItemKey: null, omitReason: '로고 패널 TrustLinkBar·푸터 링크' },

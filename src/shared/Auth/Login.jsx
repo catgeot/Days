@@ -8,6 +8,7 @@ import Logo from '../../pages/Home/components/Logo';
 import AuthBenefits from './AuthBenefits';
 import AuthFieldHint from './AuthFieldHint';
 import AuthConsentNotice from './AuthConsentNotice';
+import AuthModeTabs from './AuthModeTabs';
 import FooterModal from '../../pages/Home/components/FooterModal';
 import { resetIosZoomAfterInput } from '../lib/mobileViewport';
 import { readAuthReturnPath } from './authReturnPath.js';
@@ -140,6 +141,7 @@ const Login = () => {
           <div className="flex justify-center mb-2 scale-110">
             <Logo />
           </div>
+          <AuthModeTabs mode="login" from={from} closeTo={closeTo} />
           <h2 className="text-xl font-bold tracking-tight text-gray-900">{t('authPage.login.title')}</h2>
           <p className="text-xs text-gray-500 mt-1">{t('authPage.login.subtitle')}</p>
           {passwordUpdated ? (
@@ -256,12 +258,6 @@ const Login = () => {
           onOpenPrivacy={() => openLegal('privacy')}
         />
 
-        <div className="mt-5 text-center text-xs text-gray-500">
-          {t('authPage.login.noAccount')}{' '}
-          <Link to="/auth/signup" state={{ from, closeTo }} className="text-blue-500 hover:text-blue-600 font-bold hover:underline transition-colors">
-            {t('authPage.login.signUpLink')}
-          </Link>
-        </div>
       </div>
       </div>
       <FooterModal
