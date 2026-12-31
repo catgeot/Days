@@ -1,10 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Plane, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-    getPlannerFlightArrivalIata,
-    resolveTripcomDefaultDepartureIata,
-} from '../../../../../utils/affiliate';
+import { resolvePlannerTripcomFlightPrefill } from '../../../../../utils/affiliate';
 import { getFlightTripDisclaimer } from '../../../../../utils/flightBookingMatch';
 import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirportMatch.js';
 import {
@@ -25,11 +22,11 @@ const FlightSearchCta = ({
     ...buttonProps
 }) => {
     const { t, i18n } = useTranslation();
-    const arrivalIata = useMemo(
-        () => getPlannerFlightArrivalIata(location, { essentialGuide }),
+    const flightPrefill = useMemo(
+        () => resolvePlannerTripcomFlightPrefill(location, { essentialGuide }),
         [location, essentialGuide],
     );
-    const departure = resolveTripcomDefaultDepartureIata(arrivalIata);
+    const { arrivalIata, departureIata: departure, usable: flightRouteUsable } = flightPrefill;
 
     const subtitle = useMemo(() => {
         const tierDisclaimer = getFlightTripDisclaimer(location, { arrivalIata });
@@ -51,13 +48,13 @@ const FlightSearchCta = ({
             className={`group relative mt-3 w-full overflow-hidden rounded-2xl text-left transition-all duration-200 hover:scale-[1.01] hover:shadow-xl active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 ${className}`.trim()}
             aria-label={
                 scrollToSearchForm
-                    ? arrivalIata
+                    ? flightRouteUsable && arrivalIata && departure
                         ? t('place.planner.banners.flightSearchCta.ariaScrollWithRoute', {
                               depart: departure,
                               arrive: arrivalIata,
                           })
                         : t('place.planner.banners.flightSearchCta.ariaScrollGeneric')
-                    : arrivalIata
+                    : flightRouteUsable && arrivalIata && departure
                         ? t('place.planner.banners.flightSearchCta.ariaWithRoute', {
                               depart: departure,
                               arrive: arrivalIata,
@@ -101,7 +98,7 @@ const FlightSearchCta = ({
                         <span className="text-sm font-bold text-white sm:text-base">
                             {t('place.planner.banners.flightSearchCta.title')}
                         </span>
-                        {arrivalIata ? (
+                        {flightRouteUsable && arrivalIata && departure ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/25 sm:text-xs">
                                 <span className="font-mono tracking-wide">{departure}</span>
                                 <ArrowRight size={11} className="opacity-90" aria-hidden="true" />

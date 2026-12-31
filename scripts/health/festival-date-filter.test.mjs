@@ -37,14 +37,14 @@ test('labels drop leading zeros in the Seoul month: 10.3, 10.31', () => {
   assert.equal(formatFestivalMonthDay('20261031', SEOUL_TODAY), '10.31');
   assert.equal(
     formatFestivalRangeLabel('20261024', '20261025', SEOUL_TODAY),
-    '10.24\u201310.25',
+    '2026.10.24\u201310.25',
   );
 });
 
 test('range year policy — Oct→Nov span, future month, year-cross, past', () => {
   assert.equal(
     formatFestivalRangeLabel('20261023', '20261108', SEOUL_TODAY),
-    '10.23\u201311.8',
+    '2026.10.23\u201311.8',
   );
   assert.equal(
     formatFestivalRangeLabel('20260109', '20260131', SEOUL_TODAY),
@@ -76,15 +76,15 @@ test('detail and nearby rows keep the year and do not append 미발표', () => {
   );
   assert.equal(
     formatFestivalDetailDateRange('20261001', '20261010', SEOUL_TODAY),
-    '10.1\u201310.10 \u00b7 \uc885\ub8cc',
+    '2026.10.1\u201310.10 \u00b7 \uc885\ub8cc',
   );
   assert.equal(
     formatFestivalDetailDateRange('20261023', '20261108', SEOUL_TODAY),
-    '10.23\u201311.8',
+    '2026.10.23\u201311.8',
   );
   assert.equal(
     formatFestivalDetailDateRange('20261016', '20261020', SEOUL_TODAY),
-    '10.16\u201310.20',
+    '2026.10.16\u201310.20',
   );
   assert.equal(
     formatFestivalDetailDateRange('20260101', '20260101', SEOUL_TODAY, 'en'),
@@ -287,7 +287,7 @@ test('window30 subline range suffix and a picked range is the label itself', () 
   assert.equal(formatWindow30RangeSuffix('~11.14'), '~11.14');
   assert.equal(formatWindow30RangeSuffix('2027.11.14'), '~2027.11.14');
   const picked = formatFestivalRangeLabel('20261017', '20261018', SEOUL_TODAY);
-  assert.equal(picked, '10.17\u201310.18');
+  assert.equal(picked, '2026.10.17\u201310.18');
   assert.equal(formatWindow30RangeSuffix(end).includes('"'), false);
   assert.equal(picked.includes('"'), false);
   assert.equal(formatWindow30UntilMetaLabel(end, 'ko'), '11.14까지');

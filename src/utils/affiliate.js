@@ -7,11 +7,14 @@ import {
 } from '../pages/Home/data/mrtPackageThemeLinks.js';
 import { buildMrtStayListUrl } from './fetchMrtStays.js';
 import { isKoreaDomesticDestIata } from './koreaAirportIatas.js';
+import { areMetroCoterminalAirports } from '../pages/Home/lib/flightOriginMetroGateways.js';
+import { resolveDefaultFlightOriginIataForLocation } from '../pages/Home/lib/flightOriginPreference.js';
 import {
   resolveKlookRentalBannerSearchLabel,
   resolvePlannerFlightArrivalIata,
   resolveRentalPickupBannerInfo,
 } from './rentalAirportMatch.js';
+import { shouldShowTripcomPackageFlightHotelLink } from '../components/PlaceCard/common/partnerNavigation.js';
 import {
   KLOOK_AID,
   KLOOK_DEFAULT_AD_ID,
@@ -1339,6 +1342,29 @@ export function getPlannerFlightArrivalIata(location, options = {}) {
   return resolvePlannerFlightArrivalIata(location, options);
 }
 
+/**
+ * 플래너 Trip.com 항공 검색 기본 출·도착 — 국내 장소는 ICN→ICN·서울권 동일 대도시권이면 비움.
+ *
+ * @param {Record<string, unknown> | null | undefined} location
+ * @param {{ essentialGuide?: Record<string, unknown> | null, departureIata?: string, arrivalIata?: string }} [options]
+ * @returns {{ departureIata: string | null, arrivalIata: string | null, usable: boolean }}
+ */
+export function resolvePlannerTripcomFlightPrefill(location, options = {}) {
+  const arrivalIata = normalizeTripcomIata(
+    options.arrivalIata || getPlannerFlightArrivalIata(location, options),
+  );
+  const departureIata = normalizeTripcomIata(
+    options.departureIata || resolveDefaultFlightOriginIataForLocation(location, options),
+  );
+  const usable =
+    Boolean(arrivalIata && departureIata) &&
+    shouldShowTripcomPackageFlightHotelLink(departureIata, arrivalIata);
+  if (!usable) {
+    return { departureIata: null, arrivalIata: null, usable: false };
+  }
+  return { departureIata, arrivalIata, usable: true };
+}
+
 function resolveTripcomFlightTracking(options = {}) {
   const { tracking } = options;
 
@@ -1413,7 +1439,6 @@ function resolveTripcomFlightTracking(options = {}) {
 export function buildTripcomPlannerFlightUrl(location, options = {}) {
   const { mode = 'flights', adId = TRIPCOM_FLIGHT_AD.adId, departureIata } = options;
   const arrivalOverride = normalizeTripcomIata(options.arrivalIata);
-  const arrival = arrivalOverride || getPlannerFlightArrivalIata(location, options);
   const { sub1, sub3 } = resolveTripcomFlightTracking(options);
   const partnerLocale =
     options.partnerLocale ?? getTripcomPartnerLocale();
@@ -1428,10 +1453,21 @@ export function buildTripcomPlannerFlightUrl(location, options = {}) {
     trip_sub3: sub3,
   });
 
-  const arriveCode = arrival ? normalizeTripcomIata(arrival) : null;
-  let depart = normalizeTripcomIata(departureIata) || resolveTripcomDefaultDepartureIata(arriveCode);
-  if (arriveCode && depart === arriveCode) {
-    depart = TRIPCOM_DEFAULT_DEPARTURE_AIRPORT;
+  const prefill = resolvePlannerTripcomFlightPrefill(location, {
+    ...options,
+    arrivalIata: arrivalOverride || undefined,
+    departureIata,
+  });
+  const arriveCode = prefill.usable
+    ? prefill.arrivalIata
+    : arrivalOverride
+      ? normalizeTripcomIata(arrivalOverride)
+      : null;
+  let depart = prefill.usable
+    ? prefill.departureIata
+    : normalizeTripcomIata(departureIata) || null;
+  if (arriveCode && depart && areMetroCoterminalAirports(depart, arriveCode)) {
+    depart = null;
   }
   if (depart) {
     params.set('dAirportCode', depart);

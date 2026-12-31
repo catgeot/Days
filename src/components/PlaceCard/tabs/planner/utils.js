@@ -12,7 +12,11 @@ import {
     getTripcomHotelOverrideUrlForLocation,
 } from '../../../../utils/affiliate';
 import { shouldShowFerryCard } from '../../../../utils/ferryBookingMatch.js';
-import { getRentalCarHomeSearchSubtext } from '../../../../utils/rentalAirportMatch.js';
+import {
+    getRentalAirportDisplayName,
+    getRentalCarHomeSearchSubtext,
+    resolveRentalPickupBannerInfo,
+} from '../../../../utils/rentalAirportMatch.js';
 import { DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
 import { getOfficialVisaLinkItems, resolveSafeOfficialPreTravelHref } from './officialPreTravelUrl.js';
 import {
@@ -45,6 +49,16 @@ function toolkitCategoryStoredUrl(data) {
 
 function linkLabel(key, options) {
   return i18n.t(key, options);
+}
+
+export function plannerAirportTransferPickupSubtext(location, essentialGuide) {
+  const pickupBanner = resolveRentalPickupBannerInfo(location, { essentialGuide });
+  const pickupIata = pickupBanner?.iata || pickupBanner?.linkHub?.iata || '';
+  const pickupAirportLabel = pickupIata
+    ? `${getRentalAirportDisplayName(pickupIata) || pickupIata}(${pickupIata})`
+    : '';
+  if (!pickupAirportLabel) return linkLabel('place.planner.links.airportPickupSub');
+  return `${pickupAirportLabel} · ${linkLabel('place.planner.links.airportPickupSub')}`;
 }
 
 function visaLinkLabel(item) {
@@ -220,11 +234,12 @@ export const getMultiLinks = ({ type, data, location, essentialGuide }) => {
         case 'airport_transfer': {
             const klookPickupHomeLink = getKlookAirportTransferUrl();
             const klookCarRentalHomeLink = getKlookRentalHomeUrl();
+            const pickupSubtext = plannerAirportTransferPickupSubtext(location, essentialGuide);
 
             links.push({
                 url: klookPickupHomeLink,
                 text: linkLabel('place.planner.links.airportPickup'),
-                subtext: linkLabel('place.planner.links.airportPickupSub'),
+                subtext: pickupSubtext,
                 colorClass: 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
             });
 

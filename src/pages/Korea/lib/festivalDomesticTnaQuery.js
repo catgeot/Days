@@ -1,4 +1,5 @@
 import { extractTourAttractionSigungu } from '../../Home/lib/koreaTourAttractionLocality.js';
+import { resolveCityAttractionHub } from '../../Home/lib/cityAttractionHubs.js';
 import { resolveFestivalItemSidoCode, SIDO_ADDR_HINTS } from '../koreaAreaFilter.js';
 import { stripKoAdminSuffix } from '../../../utils/mrtStayQuery.js';
 
@@ -67,7 +68,16 @@ export function applyFestivalDomesticTnaGuards(cross, item) {
     if (localKeyword) {
       cross.tna.keyword = localKeyword;
     }
-    const altBase = (cross.tna.altKeywords || []).filter(allowNearby);
+    const hubName = hubId ? resolveCityAttractionHub(hubId)?.name : '';
+    const festivalCityTokens = new Set(
+      [localKeyword, sidoKeyword, cross.tna.keyword, hubName]
+        .map((k) => stripKoAdminSuffix(String(k || '').trim()))
+        .filter(Boolean),
+    );
+    const altBase = (cross.tna.altKeywords || []).filter((kw) => {
+      const k = stripKoAdminSuffix(String(kw || '').trim());
+      return k && festivalCityTokens.has(k) && allowNearby(kw);
+    });
     if (sidoKeyword && sidoKeyword !== cross.tna.keyword) {
       cross.tna.altKeywords = mergeUniqueKeywords(sidoKeyword, altBase).filter(
         (k) => k !== cross.tna.keyword,
@@ -75,7 +85,7 @@ export function applyFestivalDomesticTnaGuards(cross, item) {
     } else {
       cross.tna.altKeywords = altBase;
     }
-    cross.tna.nearbyKeywords = (cross.tna.nearbyKeywords || []).filter(allowNearby);
+    cross.tna.nearbyKeywords = [];
     if (cross.tna.location && localKeyword) {
       cross.tna.location = {
         ...cross.tna.location,

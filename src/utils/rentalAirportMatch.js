@@ -4,6 +4,7 @@ import { findNearestAirportInIndex, getAirportsIndexCoords } from './airportsInd
 import { lookupGraphRouteByDestIata } from './flightRouteGraphLookup.js';
 import { isKoreaDomesticFlightOd } from './koreaAirportIatas.js';
 import { resolveTravelSpotForUiPlaceRegion } from './travelSpotResolve.js';
+import { isDomesticKoreaLocationForTourApi } from './tourApiMatch.js';
 import { getLocalizedPlaceName } from '../components/PlaceCard/common/locationDisplay.js';
 import { i18n } from '../i18n/config.js';
 import travelSpotAirportsData from '../pages/Home/data/travelSpotAirports.json' with { type: 'json' };
@@ -982,6 +983,17 @@ export function resolveRentalPickupBannerInfo(location, options = {}) {
   if (options.ignoreStaticAirportMap !== true) {
     const fromCurated = resolveRentalPickupBannerFromStaticMap(location, { curatedOnly: true });
     if (fromCurated) return fromCurated;
+  }
+
+  if (isDomesticKoreaLocationForTourApi(location)) {
+    const geoSingle = resolveRentalAirport(location);
+    if (geoSingle?.iata) {
+      return {
+        kind: 'single',
+        officialKo: geoSingle.officialKo,
+        iata: geoSingle.iata,
+      };
+    }
   }
 
   if (eg && typeof eg === 'object') {

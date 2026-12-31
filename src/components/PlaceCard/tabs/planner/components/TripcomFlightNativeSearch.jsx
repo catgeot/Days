@@ -2,10 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, ArrowRight, Plane, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-    TRIPCOM_DEFAULT_DEPARTURE_AIRPORT,
     buildTripcomPlannerFlightUrl,
-    getPlannerFlightArrivalIata,
-    resolveTripcomDefaultDepartureIata,
+    resolvePlannerTripcomFlightPrefill,
 } from '../../../../../utils/affiliate';
 import { MOBILE_INPUT_TEXT_CLASS } from '../../../../../shared/hooks/useMobileInputViewport';
 import {
@@ -116,14 +114,15 @@ const TripcomFlightNativeSearch = ({
     onAfterSearch,
 }) => {
     const { t, i18n } = useTranslation();
-    const defaultArrival = useMemo(
-        () => getPlannerFlightArrivalIata(location, { essentialGuide }),
-        [location, essentialGuide],
+    const flightPrefill = useMemo(
+        () => resolvePlannerTripcomFlightPrefill(location, {
+            essentialGuide,
+            departureIata: departureIata ?? undefined,
+        }),
+        [location, essentialGuide, departureIata],
     );
-    const [depart, setDepart] = useState(
-        () => String(departureIata || resolveTripcomDefaultDepartureIata(defaultArrival)).trim().toUpperCase()
-            || TRIPCOM_DEFAULT_DEPARTURE_AIRPORT,
-    );
+    const defaultArrival = flightPrefill.usable ? flightPrefill.arrivalIata : '';
+    const [depart, setDepart] = useState(() => flightPrefill.departureIata || '');
     const [arrive, setArrive] = useState(() => defaultArrival || '');
     const [tripType, setTripType] = useState('RT');
     const [ddate, setDdate] = useState(() => {
@@ -146,10 +145,18 @@ const TripcomFlightNativeSearch = ({
     const datesReady = hasCompleteFlightDates({ tripType, ddate, rdate });
 
     useEffect(() => {
-        if (defaultArrival) {
-            setArrive((current) => current || defaultArrival);
+        if (!flightPrefill.usable) {
+            setDepart('');
+            setArrive('');
+            return;
         }
-    }, [defaultArrival]);
+        if (flightPrefill.departureIata) {
+            setDepart((current) => current || flightPrefill.departureIata);
+        }
+        if (flightPrefill.arrivalIata) {
+            setArrive((current) => current || flightPrefill.arrivalIata);
+        }
+    }, [flightPrefill]);
 
     useEffect(() => {
         if (bookingRestoreTrackedRef.current || !isGateoTripWindowPersistEnabled()) return;

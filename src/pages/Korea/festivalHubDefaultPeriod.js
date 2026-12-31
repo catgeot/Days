@@ -69,7 +69,7 @@ export function festivalHubPeriodMetaLabel({
   if (timeTab === 'date') {
     return formatFestivalRangeLabel(customRange?.start, customRange?.end, today);
   }
-  if (timeTab === 'now') return formatFestivalMonthDay(today, today);
+  if (timeTab === 'now') return formatFestivalMonthDay(today, today, { showYear: true });
   if (timeTab === 'weekend') {
     const { startYmd, endYmd } = upcomingWeekendRangeYmd(now);
     return formatFestivalRangeLabel(startYmd, endYmd, today);
