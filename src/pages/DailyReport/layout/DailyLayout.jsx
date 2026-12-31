@@ -19,6 +19,7 @@ import {
   describeHitElement,
   logLogbookHeaderDebug,
 } from '../../../shared/cloudPreview/logbookHeaderDebug';
+import GateoOffHomeSitemapMenu from '../../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 
 const MOBILE_HEADER_BAND_PX = 112;
 
@@ -139,30 +140,33 @@ const DailyLayout = () => {
           hideMobileBlogChrome ? 'hidden' : ''
         } ${profileOpen ? 'pointer-events-none' : ''}`}
       >
-        <button
-          type="button"
-          onClick={handleGoHome}
-          aria-label={t('layout.nav.logoHome')}
-          className="text-gray-600 hover:text-gray-900 flex items-center gap-2 transition-colors"
-        >
-          <span
-            className="relative inline-block h-6 overflow-hidden"
-            style={{ width: `${(640 / 181) * 24}px` }}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleGoHome}
+            aria-label={t('layout.nav.logoHome')}
+            className="text-gray-600 hover:text-gray-900 flex items-center gap-2 transition-colors"
           >
-            <img
-              src={gateoLogo}
-              alt="GATEO"
-              draggable={false}
-              className="absolute max-w-none"
-              style={{
-                width: `${(765 / 181) * 24}px`,
-                height: `${(326 / 181) * 24}px`,
-                left: `${(-66 / 181) * 24}px`,
-                top: `${(-80 / 181) * 24}px`,
-              }}
-            />
-          </span>
-        </button>
+            <span
+              className="relative inline-block h-6 overflow-hidden"
+              style={{ width: `${(640 / 181) * 24}px` }}
+            >
+              <img
+                src={gateoLogo}
+                alt="GATEO"
+                draggable={false}
+                className="absolute max-w-none"
+                style={{
+                  width: `${(765 / 181) * 24}px`,
+                  height: `${(326 / 181) * 24}px`,
+                  left: `${(-66 / 181) * 24}px`,
+                  top: `${(-80 / 181) * 24}px`,
+                }}
+              />
+            </span>
+          </button>
+          <GateoOffHomeSitemapMenu variant="light" />
+        </div>
 
         <div className="flex shrink-0 items-center gap-2">
           {user ? (

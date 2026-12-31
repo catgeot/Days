@@ -34,6 +34,7 @@ import {
   normalizeGateoSitemapHash,
 } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import GateoOffHomeSitemapMenu from '../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 import {
   KOREA_NEAR_ME_FILLED_ACTIVE,
   KOREA_NEAR_ME_FILLED_IDLE,
@@ -4287,9 +4288,12 @@ export default function KoreaThemeScenicPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">
                   Korea · Scenic
                 </p>
-                <h1 className="truncate text-base font-extrabold tracking-tight md:text-lg lg:text-xl">
-                  {listHeadline}
-                </h1>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className="min-w-0 truncate text-base font-extrabold tracking-tight md:text-lg lg:text-xl">
+                    {listHeadline}
+                  </h1>
+                  <GateoOffHomeSitemapMenu variant="light" />
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <form
