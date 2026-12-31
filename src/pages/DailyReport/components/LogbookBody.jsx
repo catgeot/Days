@@ -10,6 +10,7 @@ import {
 } from '../../../shared/navigation/logbookDetailBack.js';
 import { classifyLogbookMarkdownHref } from '../../../shared/navigation/logbookMarkdownHref.js';
 import ContentAffiliateMark from '../../../shared/affiliate/ContentAffiliateMark.jsx';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import {
   CONTENT_AFFILIATE_LINK_REL,
   resolveContentAffiliateLink,
@@ -180,9 +181,9 @@ function createMarkdownComponents(readerTypography, affiliateSubTag) {
         const isBlock = className?.includes('language-');
         if (isBlock) {
           return (
-            <pre className="my-6 p-4 rounded-xl bg-gray-50 border border-gray-100 overflow-x-auto text-sm">
+            <HorizontalDragScrollRow as="pre" className="my-6 p-4 rounded-xl bg-gray-50 border border-gray-100 overflow-x-auto text-sm">
               <code>{children}</code>
-            </pre>
+            </HorizontalDragScrollRow>
           );
         }
         return (
@@ -232,9 +233,9 @@ function createMarkdownComponents(readerTypography, affiliateSubTag) {
       const isBlock = className?.includes('language-');
       if (isBlock) {
         return (
-          <pre className="my-6 p-4 rounded-xl bg-gray-100 border border-gray-200 overflow-x-auto text-sm">
+          <HorizontalDragScrollRow as="pre" className="my-6 p-4 rounded-xl bg-gray-100 border border-gray-200 overflow-x-auto text-sm">
             <code>{children}</code>
-          </pre>
+          </HorizontalDragScrollRow>
         );
       }
       return (

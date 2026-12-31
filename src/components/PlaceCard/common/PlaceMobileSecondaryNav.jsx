@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Play, PenTool, BookOpen, Briefcase, CalendarDays } from 'lucide-react';
@@ -150,8 +151,9 @@ const PlaceMobileSecondaryNav = ({
       : '';
 
   return (
-    <div
+    <HorizontalDragScrollRow
       ref={worldEventsNavFlagOn ? scrollRowRef : undefined}
+      dragDisabled={compactPill}
       data-place-core-tabs-row=""
       className={`items-center ${rowJustifyClass} ${
         compactPill ? 'gap-1 max-lg:gap-0.5 flex-nowrap overflow-visible' : 'gap-2 overflow-x-auto no-scrollbar overscroll-contain touch-pan-x'
@@ -214,7 +216,7 @@ const PlaceMobileSecondaryNav = ({
         </button>
       ) : null}
       {reviewsNav}
-    </div>
+    </HorizontalDragScrollRow>
   );
 };
 

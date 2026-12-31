@@ -12,6 +12,7 @@ import {
   resolveTravelSpotFromLocation,
 } from '../../../utils/travelSpotResolve';
 import { normalizeAppLocale } from '../../../i18n/constants';
+import HorizontalDragScrollRow from '../../common/HorizontalDragScrollRow.jsx';
 import { koreanApiTextProps } from '../../../i18n/koreanApiText';
 import {
   getMagazineSectionTitle,
@@ -799,7 +800,7 @@ const PlaceWikiDetailsView = ({
               className={`lg:hidden shrink-0 border-b border-white/10 bg-[#05070a] ${mobileLandscapeChromeHidden}`}
             >
                 <div className="flex w-full min-w-0 items-stretch">
-                  <div className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</div>
+                  <HorizontalDragScrollRow className="flex-1 min-w-0 overflow-x-auto">{mobileSecondaryNav}</HorizontalDragScrollRow>
                 </div>
             </div>
         )}

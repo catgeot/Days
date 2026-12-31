@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAccountProfile } from '../../../shared/Auth/useAccountProfile';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import { X, Send, Loader2, MessageSquare, Trash2, Sparkles, ChevronLeft, Compass, Plus, ClipboardList } from 'lucide-react';
 import { PERSONA_TYPES } from '../lib/prompts';
 import { apiClient } from '../lib/apiClient';
@@ -2710,7 +2711,7 @@ const ChatModal = ({
                       )}
                       aria-hidden
                     />
-                    <div className="flex w-full max-w-full gap-2 flex-nowrap overflow-x-auto overscroll-x-contain pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <HorizontalDragScrollRow className="flex w-full max-w-full gap-2 flex-nowrap overflow-x-auto overscroll-x-contain pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {visibleFestivalDomesticOrigins(
                         festivalMooniContext?.hubLabel,
                         festivalMooniContext?.address,
@@ -2734,7 +2735,7 @@ const ChatModal = ({
                           </button>
                         );
                       })}
-                    </div>
+                    </HorizontalDragScrollRow>
                   </div>
                 </div>
               ) : showMooniChipDock ? (

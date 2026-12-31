@@ -81,6 +81,7 @@ test('rendered prose is a table with a scroll wrapper and only safe links', () =
   assert.match(html, /class="[^"]*mb-3/);
   assert.match(html, /data-place-info-table/);
   assert.match(html, /overflow-x-auto/);
+  assert.doesNotMatch(html, /select-none/);
   assert.match(html, /<table/);
   assert.match(html, /<th[^>]*>항목<\/th>/);
   assert.match(html, /<td[^>]*>비자<\/td>/);

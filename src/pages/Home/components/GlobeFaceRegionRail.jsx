@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeScrollPanYClass } from '../../../components/PlaceCard/common/placeScrollSurface.js';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import {
   getDefaultFaceSubregionId,
   getFaceRegionsForSubregion,
@@ -222,7 +223,7 @@ export function GlobeFaceSubregionBar({
           scrollUi.scrollable ? 'pb-2' : 'pb-1.5'
         }`}
       >
-        <div
+        <HorizontalDragScrollRow
           ref={barRef}
           className={`flex w-full min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain touch-pan-x ${CUSTOM_SCROLL_CLASS}`}
           role="listbox"
@@ -258,7 +259,7 @@ export function GlobeFaceSubregionBar({
               ariaLabel: t('home.globe.oceanChipAria', { name: oceanLabel }),
             });
           })}
-        </div>
+        </HorizontalDragScrollRow>
         {scrollUi.scrollable ? (
           <div
             aria-hidden="true"

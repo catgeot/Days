@@ -3,6 +3,7 @@ import { X, Copy, Check, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { resolveFooterBlock } from '../data/footerData';
 import ReleaseNotesList from '../../../shared/components/ReleaseNotesList';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import MapboxCreditsPanel from '../../../shared/components/MapboxCreditsPanel';
 import FooterLegalText from './FooterLegalText';
 
@@ -75,7 +76,7 @@ const FooterModal = ({ isOpen, onClose, initialTab = 'about' }) => {
           </button>
         </div>
 
-        <div className="flex border-b border-white/10 bg-black overflow-x-auto [&::-webkit-scrollbar]:hidden">
+        <HorizontalDragScrollRow className="flex border-b border-white/10 bg-black overflow-x-auto [&::-webkit-scrollbar]:hidden">
           {tabs.map(tab => (
             <button
               key={tab.id}
@@ -89,7 +90,7 @@ const FooterModal = ({ isOpen, onClose, initialTab = 'about' }) => {
               {tab.label}
             </button>
           ))}
-        </div>
+        </HorizontalDragScrollRow>
 
         <div className="p-6 md:p-8 max-h-[60vh] overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
           

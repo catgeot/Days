@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 import {
   LOGBOOK_REVIEW_FILTER_MAJOR,
 } from '../../../logbookOfficialReviews/groupLogbookOfficialReviews.js';
@@ -125,7 +126,7 @@ export default function LogbookOfficialReviewFilter({
       </div>
       {showCityRow && primary.length > 0 ? (
         <>
-          <div
+          <HorizontalDragScrollRow
             className="flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label={t('logbook.officialReviewHub.filter.cityAria')}
@@ -154,7 +155,7 @@ export default function LogbookOfficialReviewFilter({
                 <span className="truncate">{otherLabel}</span>
               </button>
             ) : null}
-          </div>
+          </HorizontalDragScrollRow>
           {otherExpanded && overflow.length > 0 ? (
             <div
               className="flex flex-wrap gap-2"

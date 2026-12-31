@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import { fetchTrendingRankingCached } from '../lib/fetchTrendingRanking';
+import HorizontalDragScrollRow from '../../../components/common/HorizontalDragScrollRow.jsx';
 
 export default function TrendingExploreChipsRow({ active, onSpotSelect }) {
   const { t, i18n } = useTranslation();
@@ -42,7 +43,7 @@ export default function TrendingExploreChipsRow({ active, onSpotSelect }) {
           {t('home.explore.trendingMetric')}
         </span>
       </div>
-      <div
+      <HorizontalDragScrollRow
         className="flex gap-2 overflow-x-auto custom-scrollbar pb-1 -mx-1 px-1"
         style={{ minHeight: 36 }}
       >
@@ -71,7 +72,7 @@ export default function TrendingExploreChipsRow({ active, onSpotSelect }) {
             </button>
           );
         })}
-      </div>
+      </HorizontalDragScrollRow>
     </div>
   );
 }

@@ -1,12 +1,12 @@
-import React, { useMemo, useRef, useCallback, useId, useState, useEffect } from 'react';
+import React, { useMemo, useCallback, useId, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, MapPin } from 'lucide-react';
 import { getClusterForSlug, getRelatedTravelSpots } from '../../utils/travelSpotClusters.js';
 import { getPlaceStableKey } from '../../utils/travelSpotResolve.js';
 import { plannerCaption, plannerMicroLabel } from './tabs/planner/readableText';
+import HorizontalDragScrollRow from '../common/HorizontalDragScrollRow.jsx';
 
-const DRAG_CLICK_THRESHOLD_PX = 5;
 const MOBILE_COLLAPSE_MQ = '(max-width: 767px)';
 
 function useMobileCollapseViewport() {
@@ -54,48 +54,9 @@ export default function RelatedTravelSpots({ location, className = '' }) {
   const isMobile = useMobileCollapseViewport();
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
-  const scrollRef = useRef(null);
-  const dragRef = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
-
   useEffect(() => {
     setMobileExpanded(false);
   }, [currentSlug]);
-
-  const handleMouseDown = useCallback((event) => {
-    if (event.button !== 0 || !scrollRef.current) return;
-    dragRef.current = {
-      active: true,
-      moved: false,
-      startX: event.pageX,
-      scrollLeft: scrollRef.current.scrollLeft,
-    };
-    scrollRef.current.style.cursor = 'grabbing';
-    scrollRef.current.style.userSelect = 'none';
-  }, []);
-
-  const handleMouseMove = useCallback((event) => {
-    if (!dragRef.current.active || !scrollRef.current) return;
-    event.preventDefault();
-    const delta = event.pageX - dragRef.current.startX;
-    if (Math.abs(delta) > DRAG_CLICK_THRESHOLD_PX) {
-      dragRef.current.moved = true;
-    }
-    scrollRef.current.scrollLeft = dragRef.current.scrollLeft - delta;
-  }, []);
-
-  const endDrag = useCallback(() => {
-    if (!scrollRef.current) return;
-    dragRef.current.active = false;
-    scrollRef.current.style.cursor = 'grab';
-    scrollRef.current.style.removeProperty('user-select');
-  }, []);
-
-  const handleLinkClick = useCallback((event) => {
-    if (dragRef.current.moved) {
-      event.preventDefault();
-      dragRef.current.moved = false;
-    }
-  }, []);
 
   const isEn = String(i18n.language || '').toLowerCase().startsWith('en');
   const clusterLabel =
@@ -113,15 +74,10 @@ export default function RelatedTravelSpots({ location, className = '' }) {
   const toggleExpanded = () => setMobileExpanded((value) => !value);
 
   const relatedSpotList = (
-    <div
-      ref={scrollRef}
+    <HorizontalDragScrollRow
       role="list"
       aria-label={t('place.common.relatedList')}
-      className="related-spots-scroll custom-scrollbar -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain pb-2 pt-0.5 px-1 cursor-grab active:cursor-grabbing"
-      onMouseDown={handleMouseDown}
-      onMouseLeave={endDrag}
-      onMouseUp={endDrag}
-      onMouseMove={handleMouseMove}
+      className="related-spots-scroll custom-scrollbar -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain pb-2 pt-0.5 px-1"
     >
       {related.map((spot) => (
         <Link
@@ -129,7 +85,6 @@ export default function RelatedTravelSpots({ location, className = '' }) {
           role="listitem"
           to={`/place/${spot.slug}/planner`}
           draggable={false}
-          onClick={handleLinkClick}
           className="flex min-w-[9.5rem] shrink-0 flex-col gap-1 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/60"
         >
           <span className="text-sm font-bold text-gray-900 break-keep">{spot.name}</span>
@@ -144,7 +99,7 @@ export default function RelatedTravelSpots({ location, className = '' }) {
           ) : null}
         </Link>
       ))}
-    </div>
+    </HorizontalDragScrollRow>
   );
 
   return (

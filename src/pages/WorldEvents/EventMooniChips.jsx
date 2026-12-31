@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { getWorldEventMooniChips } from '../../utils/worldEventChips';
+import HorizontalDragScrollRow from '../../components/common/HorizontalDragScrollRow.jsx';
 
 /**
  * @param {{
@@ -22,7 +23,7 @@ export default function EventMooniChips({ event, locale = 'ko', onSelect }) {
       <p className="mt-1 text-[11px] leading-relaxed text-cyan-900/80">
         {t('worldEventDetail.mooniChips.hint')}
       </p>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <HorizontalDragScrollRow className="mt-2 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((chip) => (
           <button
             key={chip.id}
@@ -33,7 +34,7 @@ export default function EventMooniChips({ event, locale = 'ko', onSelect }) {
             {chip.label}
           </button>
         ))}
-      </div>
+      </HorizontalDragScrollRow>
     </section>
   );
 }

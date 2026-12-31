@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown, Compass } from 'lucide-react';
 import SpotThumbnailCard from './SpotThumbnailCard';
+import HorizontalDragScrollRow from '../../../../components/common/HorizontalDragScrollRow.jsx';
 
 const AccordionGroup = ({ group, onSelectSpot, isExpanded, onToggle }) => {
   const Icon = group.icon || Compass;
@@ -25,11 +26,11 @@ const AccordionGroup = ({ group, onSelectSpot, isExpanded, onToggle }) => {
         className={`transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[5000px] opacity-100' : 'max-h-0 opacity-0'}`}
       >
         <div className="pt-3 pb-5 border-t border-white/5">
-          <div className="flex overflow-x-auto gap-3 snap-x custom-scrollbar px-3 pb-2">
+          <HorizontalDragScrollRow className="flex overflow-x-auto gap-3 snap-x custom-scrollbar px-3 pb-2">
             {group.spots.map(spot => (
               <SpotThumbnailCard key={spot.id} spot={spot} onClick={onSelectSpot} isGrid={false} />
             ))}
-          </div>
+          </HorizontalDragScrollRow>
         </div>
       </div>
     </div>
