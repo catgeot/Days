@@ -570,12 +570,33 @@ function TasteChip({ opt, on, onToggle }) {
 }
 
 function TasteSurveyModal({ open, mode = 'first', selected, onToggleTag, onSkip, onConfirm }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   if (!open) return null;
   const isReset = mode === 'reset';
+  const surveyActions = (
+    <div className="flex flex-col sm:flex-row gap-2">
+      <button
+        type="button"
+        data-testid="curation-taste-survey-confirm"
+        onClick={onConfirm}
+        disabled={!selected.length}
+        className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40"
+      >
+        {isReset ? t('logbook.curationHub.surveyConfirmReset') : t('logbook.curationHub.surveyConfirmFirst')}
+      </button>
+      <button
+        type="button"
+        data-testid="curation-taste-survey-dismiss"
+        onClick={onSkip}
+        className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
+      >
+        {isReset ? t('logbook.curationHub.surveySkipReset') : t('logbook.curationHub.surveySkipFirst')}
+      </button>
+    </div>
+  );
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
       role="presentation"
       onClick={onSkip}
     >
@@ -583,64 +604,73 @@ function TasteSurveyModal({ open, mode = 'first', selected, onToggleTag, onSkip,
         role="dialog"
         aria-modal="true"
         aria-labelledby="curation-taste-survey-title"
-        className={`w-full rounded-3xl border border-gray-200 bg-white p-6 shadow-xl ${
-          isReset ? 'max-w-lg max-h-[85vh] overflow-y-auto' : 'max-w-md'
+        data-testid="curation-taste-survey-modal"
+        className={`w-full rounded-3xl border border-gray-200 bg-white shadow-xl ${
+          isReset
+            ? 'max-w-lg flex max-h-[min(85vh,85dvh,calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem))] flex-col overflow-hidden'
+            : 'max-w-md p-6'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 id="curation-taste-survey-title" className="text-base font-bold text-gray-900 mb-1">
-          {isReset ? t('logbook.curationHub.surveyResetTitle') : t('logbook.curationHub.surveyFirstTitle')}
-        </h3>
-        <p className="text-sm text-gray-500 font-light break-keep mb-4">
-          {isReset ? t('logbook.curationHub.surveyResetBody') : t('logbook.curationHub.surveyFirstBody')}
-        </p>
         {isReset ? (
-          <div className="space-y-5 mb-6">
-            {CURATION_TASTE_DETAIL_GROUPS.map((group) => (
-              <div key={group.id}>
-                <p className="text-[11px] font-bold text-gray-700 mb-2">{formatCurationTasteGroupTitle(t, group)}</p>
-                <div className="flex flex-wrap gap-2">
-                  {group.options.map((opt) => (
-                    <TasteChip
-                      key={opt.id}
-                      opt={opt}
-                      on={selected.includes(opt.id)}
-                      onToggle={onToggleTag}
-                    />
-                  ))}
-                </div>
+          <>
+            <div className="shrink-0 px-6 pt-6 pb-2">
+              <h3 id="curation-taste-survey-title" className="text-base font-bold text-gray-900 mb-1">
+                {t('logbook.curationHub.surveyResetTitle')}
+              </h3>
+              <p className="text-sm text-gray-500 font-light break-keep mb-2">
+                {t('logbook.curationHub.surveyResetBody')}
+              </p>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2">
+              <div className="space-y-5 pb-2">
+                {CURATION_TASTE_DETAIL_GROUPS.map((group) => (
+                  <div key={group.id}>
+                    <p className="text-[11px] font-bold text-gray-700 mb-2">
+                      {formatCurationTasteGroupTitle(t, group)}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {group.options.map((opt) => (
+                        <TasteChip
+                          key={opt.id}
+                          opt={opt}
+                          on={selected.includes(opt.id)}
+                          onToggle={onToggleTag}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+            <div
+              className="shrink-0 px-6 pt-2 pb-6"
+              data-testid="curation-taste-survey-footer"
+            >
+              {surveyActions}
+            </div>
+          </>
         ) : (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {CURATION_TASTE_TAG_OPTIONS.map((opt) => (
-              <TasteChip
-                key={opt.id}
-                opt={opt}
-                on={selected.includes(opt.id)}
-                onToggle={onToggleTag}
-              />
-            ))}
-          </div>
+          <>
+            <h3 id="curation-taste-survey-title" className="text-base font-bold text-gray-900 mb-1">
+              {t('logbook.curationHub.surveyFirstTitle')}
+            </h3>
+            <p className="text-sm text-gray-500 font-light break-keep mb-4">
+              {t('logbook.curationHub.surveyFirstBody')}
+            </p>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {CURATION_TASTE_TAG_OPTIONS.map((opt) => (
+                <TasteChip
+                  key={opt.id}
+                  opt={opt}
+                  on={selected.includes(opt.id)}
+                  onToggle={onToggleTag}
+                />
+              ))}
+            </div>
+            {surveyActions}
+          </>
         )}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={!selected.length}
-            className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40"
-          >
-            {isReset ? t('logbook.curationHub.surveyConfirmReset') : t('logbook.curationHub.surveyConfirmFirst')}
-          </button>
-          <button
-            type="button"
-            onClick={onSkip}
-            className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
-          >
-            {isReset ? t('logbook.curationHub.surveySkipReset') : t('logbook.curationHub.surveySkipFirst')}
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -38,6 +38,16 @@ export default defineConfig({
       },
     },
     {
+      name: 'webkit-ib12-13-390-short',
+      use: {
+        ...devices['iPhone 13'],
+        viewport: { width: 390, height: 664 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+    {
       name: 'chromium-ib12-13-1280',
       use: {
         ...devices['Desktop Chrome'],

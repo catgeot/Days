@@ -34,6 +34,40 @@ async function screenshotState(page, name) {
   });
 }
 
+async function openResetTasteSurvey(page) {
+  await page.getByTestId('curation-taste-detail').click();
+  const modal = page.getByTestId('curation-taste-survey-modal');
+  await expect(modal).toBeVisible({ timeout: 15_000 });
+  await expect(modal.getByRole('heading', { name: /취향을 다시 맞춰 볼까요/ })).toBeVisible();
+  return modal;
+}
+
+async function assertSurveyFooterInViewport(page) {
+  const dismiss = page.getByTestId('curation-taste-survey-dismiss');
+  const confirm = page.getByTestId('curation-taste-survey-confirm');
+  await expect(dismiss).toBeVisible();
+  await expect(confirm).toBeVisible();
+  await expect(dismiss).toBeInViewport();
+  await expect(confirm).toBeInViewport();
+  const inView = await page.evaluate(() => {
+    const footer = document.querySelector('[data-testid="curation-taste-survey-footer"]');
+    if (!footer) return { ok: false, reason: 'no-footer' };
+    const rect = footer.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    return (
+      rect.top >= 0 &&
+      rect.left >= 0 &&
+      rect.bottom <= vh &&
+      rect.right <= vw &&
+      rect.height > 0
+    );
+  });
+  expect(inView).toBe(true);
+  await dismiss.click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 10_000 });
+}
+
 async function installNetworkMocks(page, stats = { curationCalls: 0 }) {
   await page.route(/\/functions\/v1\/gemini-proxy/i, async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -230,6 +264,37 @@ test.describe('IB-12/13 curation @mocked', () => {
     expect(stats.curationCalls).toBe(0);
     await expect(page.getByTestId('curation-history-more')).toBeVisible();
     await screenshotState(page, 'curation-with-history');
+  });
+
+  test('390×844 reset survey — footer actions stay in viewport', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-ib12-13-390', '390×844 mobile only');
+    await installNetworkMocks(page);
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await openResetTasteSurvey(page);
+    await assertSurveyFooterInViewport(page);
+  });
+
+  test('390×664 reset survey — footer actions stay in viewport', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-ib12-13-390-short', '390×664 mobile only');
+    await installNetworkMocks(page);
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await openResetTasteSurvey(page);
+    await assertSurveyFooterInViewport(page);
+  });
+
+  test('1280 reset survey — footer layout unchanged (inline, visible)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-ib12-13-1280', '1280 desktop only');
+    await installNetworkMocks(page);
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    const modal = await openResetTasteSurvey(page);
+    const footer = modal.getByTestId('curation-taste-survey-footer');
+    await expect(footer).toBeVisible();
+    const row = await footer.evaluate((el) => window.getComputedStyle(el.firstElementChild).flexDirection);
+    expect(row).toBe('row');
+    await assertSurveyFooterInViewport(page);
   });
 
   test('menu, hash redirect, review promo card', async ({ page }) => {
