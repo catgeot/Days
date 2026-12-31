@@ -19,7 +19,8 @@ test('parseExploreWhenMonthNumber accepts abbreviations and numbers', () => {
 
 test('resolveExploreWhenMonthPickKey maps when to MONTHLY_PICKS key', () => {
   const now = EXPLORE_MONTHLY_PICKER_FIXTURE_NOW;
-  assert.equal(resolveExploreWhenMonthPickKey('feb', now, MONTHLY_PICKS), '2027-02');
+  const fixturePicks = { ...MONTHLY_PICKS, '2027-02': MONTHLY_PICKS['2027-01'] };
+  assert.equal(resolveExploreWhenMonthPickKey('feb', now, fixturePicks), '2027-02');
   assert.equal(resolveExploreWhenMonthPickKey('dec', now, MONTHLY_PICKS), '2026-12');
   assert.equal(resolveExploreWhenMonthPickKey('jan', now, MONTHLY_PICKS), '2027-01');
 });

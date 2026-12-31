@@ -95,7 +95,7 @@ test.describe('GAT-370 legacy URL redirects', () => {
   });
 });
 
-test.describe('GAT-370 explore when=feb', () => {
+test.describe('GAT-370 explore when query', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
   });
@@ -104,14 +104,14 @@ test.describe('GAT-370 explore when=feb', () => {
     { width: 390, height: 844, needle: '390' },
     { width: 1280, height: 900, needle: '1280' },
   ]) {
-    test(`when=feb selects February in monthly picker (${viewport.needle})`, async ({ page }, testInfo) => {
+    test(`when=jan selects January in monthly picker (${viewport.needle})`, async ({ page }, testInfo) => {
       test.skip(!testInfo.project.name.includes(viewport.needle));
       await page.setViewportSize(viewport);
-      await page.goto('/explore?when=feb&lang=ko', { waitUntil: 'domcontentloaded' });
+      await page.goto('/explore?when=jan&lang=ko', { waitUntil: 'domcontentloaded' });
       const picker = page.getByTestId('explore-v2-monthly-picker');
       await expect(picker).toBeVisible({ timeout: 45_000 });
-      await expect(picker.getByTestId('explore-v2-monthly-picker-2027-02')).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('2월');
+      await expect(picker.getByTestId('explore-v2-monthly-picker-2027-01')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('1월');
     });
   }
 });

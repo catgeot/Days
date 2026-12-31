@@ -369,16 +369,4 @@ export const MONTHLY_PICKS = {
       estimate: false,
     },
   ],
-  '2027-02': [
-    {
-      slug: 'chiang-mai',
-      reason: '2월 서늘한 건기',
-      reason_en: 'Cool dry Feb',
-      best: '태국의 건기인 2월의 치앙마이는 북부를 걷기 좋은 서늘한 때예요.',
-      best_en: 'February is the cool dry season — a pleasant time to walk around Chiang Mai in the north.',
-      sources: [{ url: 'https://www.thailand.go.th/issue-focus-detail/009_142', label: '태국 정부 포털', label_en: 'Thailand.go.th' }],
-      checked: '2026-12-31',
-      estimate: false,
-    },
-  ],
 };
