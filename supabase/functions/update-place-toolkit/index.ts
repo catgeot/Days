@@ -13,6 +13,10 @@ import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.j
 import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
 import { buildToolkitPrompts } from "../_shared/toolkitPrompts.js";
 import {
+  isToolkitDomesticKoreaPlace,
+  resolveToolkitDomesticArrivalAirport,
+} from "../_shared/toolkitDomesticArrivalAirport.js";
+import {
   fetchToolkitCountryEntryInfo,
   resolveToolkitCountryEntryLookup,
 } from "../_shared/toolkitCountryEntryInfo.js";
@@ -577,6 +581,18 @@ serve(async (req) => {
       );
       countryEntry = null;
     }
+    const domesticArrival = isToolkitDomesticKoreaPlace(
+      generationCountry != null ? String(generationCountry) : null,
+    )
+      ? resolveToolkitDomesticArrivalAirport({
+          slug: slugNorm || slug || canonicalPlaceId || null,
+          name: generationLocationName,
+          country: generationCountry != null ? String(generationCountry) : null,
+          lat: generationLat,
+          lng: generationLng,
+          place_id: canonicalPlaceId,
+        })
+      : null;
     const { systemPrompt, userPrompt } = buildToolkitPrompts(
       toolkitLocale,
       generationLocationName,
@@ -584,6 +600,7 @@ serve(async (req) => {
       slugNorm || slug || null,
       asOf,
       countryEntry,
+      domesticArrival,
     );
 
     // Gemini 모델 폴백 (WRITE 3.8-flash → 3.7-flash)
