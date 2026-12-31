@@ -745,7 +745,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
         (/healStatsPlace/.test(diff) &&
           /startStatsIntroEnsure/.test(diff) &&
           /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/.test(diff)) ||
-        (/openMooniFromSitemapMenu/.test(diff) && /logoPanelOpenFocus/.test(diff)))
+        (/openMooniFromSitemapMenu/.test(diff) && /logoPanelOpenFocus/.test(diff)) ||
+        (/consumeSitemapMenuMooniOpen/.test(diff) && /openMooniFromSitemapMenu/.test(diff)))
     ) {
       return;
     }

@@ -6,7 +6,9 @@ function getMooniChatChromeOpen() {
 }
 
 function subscribeMooniChatChromeOpen(onStoreChange) {
-  if (typeof document === 'undefined') return () => {};
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+    return () => {};
+  }
   const observer = new MutationObserver(() => onStoreChange());
   observer.observe(document.body, { childList: true, subtree: true });
   return () => observer.disconnect();
