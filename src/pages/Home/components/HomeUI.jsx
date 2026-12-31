@@ -201,6 +201,9 @@ const HomeUI = React.memo(({
     isPlaceCardVisible,
   });
   const isGlobeHomePath = pathname === '/';
+  const homeLogoAriaLabel = isGlobeHomePath
+    ? t('layout.nav.logoOpen')
+    : t('layout.nav.logoHome');
   const handleLogoClick = useCallback(() => {
     if (isGlobeHomePath) {
       onLogoClick?.();
@@ -518,7 +521,7 @@ const HomeUI = React.memo(({
                   tabIndex={0}
                   onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
-                  aria-label={t('layout.nav.logoOpen')}
+                  aria-label={homeLogoAriaLabel}
                   className="cursor-pointer group touch-manipulation"
                 >
                   <h1 className="group-hover:opacity-90 transition-opacity origin-left">
@@ -583,7 +586,7 @@ const HomeUI = React.memo(({
                   tabIndex={0}
                   onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
-                  aria-label={t('layout.nav.logoOpen')}
+                  aria-label={homeLogoAriaLabel}
                   className="cursor-pointer group touch-manipulation"
                 >
                   <h1 className="group-hover:opacity-90 transition-opacity origin-left">

@@ -41,6 +41,15 @@ test.describe('GATEO logo navigates home', () => {
     await expectHomePath(page);
   });
 
+  test('explore — HomeUI chrome logo aria is GATEO home (not menu open)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/explore', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('button', { name: LOGO_HOME_RE }).first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByRole('button', { name: MENU_OPEN_RE })).toHaveCount(0);
+  });
+
   test('logbook mobile header — logo goes to /', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/blog', { waitUntil: 'domcontentloaded' });

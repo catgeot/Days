@@ -43,3 +43,14 @@ test('HomeUI keeps menu open only on globe home path', () => {
   assert.match(homeUi, /pathname === '\/'/);
   assert.match(homeUi, /handleLogoClick/);
 });
+
+test('HomeUI chrome logo aria switches logoOpen vs logoHome by path', () => {
+  const homeUi = read('src/pages/Home/components/HomeUI.jsx');
+  assert.match(
+    homeUi,
+    /isGlobeHomePath\s*\?\s*t\('layout\.nav\.logoOpen'\)\s*:\s*t\('layout\.nav\.logoHome'\)/,
+  );
+  assert.match(homeUi, /aria-label=\{homeLogoAriaLabel\}/);
+  const openOnly = (homeUi.match(/aria-label=\{t\('layout\.nav\.logoOpen'\)\}/g) || []).length;
+  assert.equal(openOnly, 0, 'chrome logo should not hard-code logoOpen aria-label');
+});
