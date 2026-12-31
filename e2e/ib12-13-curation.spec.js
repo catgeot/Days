@@ -42,30 +42,32 @@ async function openResetTasteSurvey(page) {
   return modal;
 }
 
-async function assertSurveyFooterInViewport(page) {
-  const dismiss = page.getByTestId('curation-taste-survey-dismiss');
-  const confirm = page.getByTestId('curation-taste-survey-confirm');
-  await expect(dismiss).toBeVisible();
-  await expect(confirm).toBeVisible();
-  await expect(dismiss).toBeInViewport();
-  await expect(confirm).toBeInViewport();
-  const inView = await page.evaluate(() => {
-    const footer = document.querySelector('[data-testid="curation-taste-survey-footer"]');
-    if (!footer) return { ok: false, reason: 'no-footer' };
-    const rect = footer.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    return (
-      rect.top >= 0 &&
-      rect.left >= 0 &&
-      rect.bottom <= vh &&
-      rect.right <= vw &&
-      rect.height > 0
-    );
+async function assertResetSurveyScrollHintAndActions(page) {
+  const fade = page.getByTestId('curation-taste-survey-scroll-fade');
+  const scroll = page.getByTestId('curation-taste-survey-scroll');
+  await expect(fade).toHaveAttribute('data-scroll-hint-visible', 'true');
+  await scroll.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
   });
-  expect(inView).toBe(true);
+  await expect
+    .poll(async () => fade.getAttribute('data-scroll-hint-visible'), { timeout: 10_000 })
+    .toBe('false');
+
+  const dismiss = page.getByTestId('curation-taste-survey-dismiss');
+  await dismiss.scrollIntoViewIfNeeded();
   await dismiss.click();
   await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 10_000 });
+
+  await openResetTasteSurvey(page);
+  await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+  await scroll.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  const confirm = page.getByTestId('curation-taste-survey-confirm');
+  await confirm.scrollIntoViewIfNeeded();
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 60_000 });
 }
 
 async function installNetworkMocks(page, stats = { curationCalls: 0 }) {
@@ -266,35 +268,24 @@ test.describe('IB-12/13 curation @mocked', () => {
     await screenshotState(page, 'curation-with-history');
   });
 
-  test('390×844 reset survey — footer actions stay in viewport', async ({ page }, testInfo) => {
+  test('390×844 reset survey — scroll hint fades then actions click', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-ib12-13-390', '390×844 mobile only');
     await installNetworkMocks(page);
     await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
     await openResetTasteSurvey(page);
-    await assertSurveyFooterInViewport(page);
+    await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+    await assertResetSurveyScrollHintAndActions(page);
   });
 
-  test('390×664 reset survey — footer actions stay in viewport', async ({ page }, testInfo) => {
+  test('390×664 reset survey — scroll hint fades then actions click', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'webkit-ib12-13-390-short', '390×664 mobile only');
     await installNetworkMocks(page);
     await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
     await openResetTasteSurvey(page);
-    await assertSurveyFooterInViewport(page);
-  });
-
-  test('1280 reset survey — footer layout unchanged (inline, visible)', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'chromium-ib12-13-1280', '1280 desktop only');
-    await installNetworkMocks(page);
-    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
-    const modal = await openResetTasteSurvey(page);
-    const footer = modal.getByTestId('curation-taste-survey-footer');
-    await expect(footer).toBeVisible();
-    const row = await footer.evaluate((el) => window.getComputedStyle(el.firstElementChild).flexDirection);
-    expect(row).toBe('row');
-    await assertSurveyFooterInViewport(page);
+    await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+    await assertResetSurveyScrollHintAndActions(page);
   });
 
   test('menu, hash redirect, review promo card', async ({ page }) => {

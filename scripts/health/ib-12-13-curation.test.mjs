@@ -33,10 +33,11 @@ test('IB-12/13 — curation hub exposes taste grid and redirects legacy hash', (
   assert.match(hub, /data-testid="curation-taste-grid"/);
   assert.match(hub, /data-testid="curation-my-recommendations"/);
   assert.match(hub, /data-testid="curation-history-more"/);
-  assert.match(hub, /data-testid="curation-taste-survey-footer"/);
   assert.match(hub, /data-testid="curation-taste-survey-dismiss"/);
-  assert.match(hub, /overflow-y-auto overscroll-contain/);
-  assert.match(hub, /100dvh-env\(safe-area-inset-top/);
+  assert.match(hub, /data-testid="curation-taste-survey-scroll-fade"/);
+  assert.match(hub, /data-scroll-hint-visible/);
+  assert.match(hub, /pointer-events-none/);
+  assert.match(hub, /max-h-\[85vh\] overflow-y-auto/);
   assert.doesNotMatch(hub, /startExplore/);
   assert.doesNotMatch(hub, /scrollIntoView/);
   const arrival = read('src/pages/DailyReport/hooks/useLogbookSitemapMenuArrival.js');
