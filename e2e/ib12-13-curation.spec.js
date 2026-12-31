@@ -34,6 +34,48 @@ async function screenshotState(page, name) {
   });
 }
 
+async function openResetTasteSurvey(page) {
+  await page.getByTestId('curation-taste-detail').click();
+  const modal = page.getByTestId('curation-taste-survey-modal');
+  await expect(modal).toBeVisible({ timeout: 15_000 });
+  await expect(modal.getByRole('heading', { name: /취향을 다시 맞춰 볼까요/ })).toBeVisible();
+  return modal;
+}
+
+async function confirmCurationFromSurvey(page) {
+  await page.getByTestId('curation-taste-survey-confirm').click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({ timeout: 60_000 });
+}
+
+async function assertResetSurveyScrollHintAndActions(page) {
+  const fade = page.getByTestId('curation-taste-survey-scroll-fade');
+  const scroll = page.getByTestId('curation-taste-survey-scroll');
+  await expect(fade).toHaveAttribute('data-scroll-hint-visible', 'true');
+  await scroll.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect
+    .poll(async () => fade.getAttribute('data-scroll-hint-visible'), { timeout: 10_000 })
+    .toBe('false');
+
+  const dismiss = page.getByTestId('curation-taste-survey-dismiss');
+  await dismiss.scrollIntoViewIfNeeded();
+  await dismiss.click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 10_000 });
+
+  await openResetTasteSurvey(page);
+  await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+  await scroll.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  const confirm = page.getByTestId('curation-taste-survey-confirm');
+  await confirm.scrollIntoViewIfNeeded();
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 60_000 });
+}
+
 async function installNetworkMocks(page, stats = { curationCalls: 0 }) {
   await page.route(/\/functions\/v1\/gemini-proxy/i, async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -114,9 +156,8 @@ test.describe('IB-12/13 curation @mocked', () => {
       el.scrollTop = 680;
     });
     await page.getByTestId('curation-taste-card-city').click();
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    await confirmCurationFromSurvey(page);
     await expect.poll(
       async () => mainScroll.evaluate((el) => el.scrollTop),
       { timeout: 10_000 },
@@ -142,9 +183,8 @@ test.describe('IB-12/13 curation @mocked', () => {
     await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
     await page.getByTestId('curation-taste-card-city').click();
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    await confirmCurationFromSurvey(page);
     await expect
       .poll(
         async () =>
@@ -192,7 +232,7 @@ test.describe('IB-12/13 curation @mocked', () => {
       .toBeLessThan(beforeFavorite + 20);
   });
 
-  test('first visit — taste cards run curation once (mock)', async ({ page }) => {
+  test('first visit — taste card opens survey; confirm runs curation once (mock)', async ({ page }) => {
     const stats = await installNetworkMocks(page);
     await page.addInitScript(() => {
       localStorage.removeItem('gateo_curation_data');
@@ -210,9 +250,34 @@ test.describe('IB-12/13 curation @mocked', () => {
       page.getByTestId('curation-taste-card-nature').click(),
       cityCard.click(),
     ]);
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    expect(stats.curationCalls).toBe(0);
+    await confirmCurationFromSurvey(page);
+    expect(stats.curationCalls).toBe(1);
+  });
+
+  test('taste card — preselects vibe chip; dismiss 0 runs, confirm 1 run', async ({ page }) => {
+    const stats = await installNetworkMocks(page);
+    await page.addInitScript(() => {
+      localStorage.removeItem('gateo_curation_data');
+      localStorage.removeItem('gateo_curation_history');
+      localStorage.removeItem('gateo_curation_rejected');
+      localStorage.removeItem('gateo_curation_taste_survey');
+      sessionStorage.removeItem('gateo_curation_data');
     });
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    const cityChip = page.getByTestId('curation-taste-survey-chip-city');
+    await expect(cityChip).toHaveClass(/bg-blue-600/);
+    expect(stats.curationCalls).toBe(0);
+    await page.getByTestId('curation-taste-survey-dismiss').click();
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 10_000 });
+    expect(stats.curationCalls).toBe(0);
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(cityChip).toHaveClass(/bg-blue-600/);
+    await confirmCurationFromSurvey(page);
     expect(stats.curationCalls).toBe(1);
   });
 
@@ -230,6 +295,26 @@ test.describe('IB-12/13 curation @mocked', () => {
     expect(stats.curationCalls).toBe(0);
     await expect(page.getByTestId('curation-history-more')).toBeVisible();
     await screenshotState(page, 'curation-with-history');
+  });
+
+  test('390×844 reset survey — scroll hint fades then actions click', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-ib12-13-390', '390×844 mobile only');
+    await installNetworkMocks(page);
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await openResetTasteSurvey(page);
+    await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+    await assertResetSurveyScrollHintAndActions(page);
+  });
+
+  test('390×664 reset survey — scroll hint fades then actions click', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-ib12-13-390-short', '390×664 mobile only');
+    await installNetworkMocks(page);
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await openResetTasteSurvey(page);
+    await page.getByTestId('curation-taste-survey-scroll').locator('button').first().click();
+    await assertResetSurveyScrollHintAndActions(page);
   });
 
   test('menu, hash redirect, review promo card', async ({ page }) => {

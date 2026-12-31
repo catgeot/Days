@@ -33,6 +33,14 @@ test('IB-12/13 — curation hub exposes taste grid and redirects legacy hash', (
   assert.match(hub, /data-testid="curation-taste-grid"/);
   assert.match(hub, /data-testid="curation-my-recommendations"/);
   assert.match(hub, /data-testid="curation-history-more"/);
+  assert.match(hub, /openTasteSurveyWithTags/);
+  assert.match(hub, /curation-taste-survey-chip-\$\{opt\.id\}/);
+  assert.match(hub, /data-testid="curation-taste-survey-dismiss"/);
+  assert.match(hub, /const handlePickTaste = \(tagId\) => \{\s*\n\s*openTasteSurveyWithTags\(\[tagId\]\)/);
+  assert.match(hub, /data-testid="curation-taste-survey-scroll-fade"/);
+  assert.match(hub, /data-scroll-hint-visible/);
+  assert.match(hub, /pointer-events-none/);
+  assert.match(hub, /max-h-\[85vh\] overflow-y-auto/);
   assert.doesNotMatch(hub, /startExplore/);
   assert.doesNotMatch(hub, /scrollIntoView/);
   const arrival = read('src/pages/DailyReport/hooks/useLogbookSitemapMenuArrival.js');
@@ -45,4 +53,5 @@ test('IB-12/13 — curation hub exposes taste grid and redirects legacy hash', (
   assert.equal(ko.logbook.dashboard.curation, '큐레이션');
   assert.equal(ko.logbook.curationPage.title, '큐레이션');
   assert.equal(ko.logbook.curationPage.seoTitle, 'AI 여행 큐레이션 · 숨은 낙원 추천');
+  assert.equal(ko.logbook.curationHub.tastePickBody, '취향을 누르면 더 자세히 고를 수 있어요.');
 });
