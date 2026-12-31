@@ -187,8 +187,10 @@ test('home sitemap menu uses overlay history for back-to-close', () => {
 test('korea scenic sitemap hash opens scenic hub', () => {
   const arrivals = read('src/pages/Home/lib/homeSitemapMenuArrivals.js');
   assert.match(arrivals, /KOREA_SCENIC:\s*'gateo-sitemap-korea-scenic'/);
-  const korea = read('src/pages/Korea/index.jsx');
-  assert.match(korea, /GATEO_SITEMAP_ANCHOR\.KOREA_SCENIC/);
+  assert.match(arrivals, /korea_scenic:.*\/korea\/theme\/scenic#korea-scenic-curated-heading/);
+  const app = read('src/App.jsx');
+  assert.match(app, /GATEO_SITEMAP_ANCHOR\.KOREA_SCENIC/);
+  assert.match(app, /KoreaFestivalHubRoute/);
 });
 
 test('Home wires logo panel focus and MOONi from sitemap menu', () => {

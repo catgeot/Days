@@ -142,6 +142,55 @@ test.describe('GAT-39 sitemap menu — Esc 포커스 복원', () => {
   });
 });
 
+const SCENIC_HUB_HEADING = /^(한국의 명승|Korea scenic sites)$/i;
+const SCENIC_CURATED_HEADING = /^(GATEO 선정 명소|GATEO curated spots)$/i;
+
+async function expectScenicHubVisible(page) {
+  await expect(page).toHaveURL(/\/korea\/theme\/scenic#korea-scenic-curated-heading/, {
+    timeout: 60_000,
+  });
+  await expect(page.getByTestId('festival-hub-switch')).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole('heading', { level: 1, name: SCENIC_HUB_HEADING })).toBeVisible({
+    timeout: 60_000,
+  });
+  const scenicTab = page.locator('[data-festival-hub-tab="scenic"]');
+  await expect(scenicTab).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: SCENIC_CURATED_HEADING })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: /^(한국의 축제|Korea festivals)$/i })).toHaveCount(
+    0,
+  );
+}
+
+async function openKoreaScenicFromSitemapMenu(page) {
+  const column = await expandSitemapMenu(page);
+  const link = column
+    .getByTestId('home-sitemap-group-panel-festival')
+    .getByRole('link', { name: /^한국의 명승$/ });
+  await expect(link).toBeVisible({ timeout: 15_000 });
+  await expect(link).toHaveAttribute('href', /\/korea\/theme\/scenic#korea-scenic-curated-heading/);
+  await Promise.all([
+    page.waitForURL(/\/korea\/theme\/scenic#korea-scenic-curated-heading/, { timeout: 60_000 }),
+    link.click(),
+  ]);
+}
+
+test.describe('GAT-368 — 명승 딥링크', () => {
+  test('직접 열기 /korea#gateo-sitemap-korea-scenic → 명승 탭', async ({ page }) => {
+    await page.goto('/korea#gateo-sitemap-korea-scenic', { waitUntil: 'domcontentloaded' });
+    await expectScenicHubVisible(page);
+  });
+
+  test('통합 메뉴 한국의 명승 → 명승 탭', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitGlobe(page);
+    await openKoreaScenicFromSitemapMenu(page);
+    await expectScenicHubVisible(page);
+    await expect(page.locator('.mapboxgl-canvas, canvas').first()).toHaveCount(0);
+  });
+});
+
 test.describe('GAT-39 sitemap menu — 묶음 Chevron', () => {
   test('collapsed vs expanded group icons', async ({ page }, testInfo) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });

@@ -19,7 +19,7 @@ const ITEM_HREF = Object.freeze({
   theme_picks: `/explore#${GATEO_SITEMAP_ANCHOR.EXPLORE_THEMES}`,
   korea_festivals: `/korea#${GATEO_SITEMAP_ANCHOR.KOREA_FESTIVALS}`,
   world_events: `/world-events#${GATEO_SITEMAP_ANCHOR.WORLD_EVENTS}`,
-  korea_scenic: `/korea#${GATEO_SITEMAP_ANCHOR.KOREA_SCENIC}`,
+  korea_scenic: '/korea/theme/scenic#korea-scenic-curated-heading',
   travel_courses: '/korea/theme/courses#korea-courses-heading',
   review_hub: REVIEW_HUB_HREF,
   travelogues: `/blog?type=travelogue#${GATEO_SITEMAP_ANCHOR.LOGBOOK_TRAVELOGUES}`,

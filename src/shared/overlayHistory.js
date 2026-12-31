@@ -63,6 +63,7 @@ export function createOverlayHistorySession(win, {
   historyKey,
   enabled,
   onCloseFromPop,
+  shouldSkipHistoryBack,
   swallowTimeoutMs = 500,
 } = {}) {
   if (!historyKey) throw new Error('createOverlayHistorySession: historyKey required');
@@ -133,6 +134,12 @@ export function createOverlayHistorySession(win, {
     dispose() {
       win.removeEventListener('popstate', onPop, true);
       if (!pushed) return;
+      if (typeof shouldSkipHistoryBack === 'function' && shouldSkipHistoryBack()) {
+        pushed = false;
+        releaseScroll();
+        releaseScroll = () => {};
+        return;
+      }
       const stillOnEntry = isOurState(win.history.state);
       pushed = false;
       if (stillOnEntry) {

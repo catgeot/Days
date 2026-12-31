@@ -12,6 +12,10 @@ const Home = lazy(() => import('./pages/Home'));
 const SocialLinksPage = lazy(() => import('./pages/Social/SocialLinksPage.jsx'));
 const PlaceCard = lazy(() => import('./components/PlaceCard/index'));
 import KoreaFestivalHub from './pages/Korea';
+import {
+  GATEO_SITEMAP_ANCHOR,
+  normalizeGateoSitemapHash,
+} from './pages/Home/lib/homeSitemapMenuArrivals.js';
 import WorldEventsHub from './pages/WorldEvents';
 import EventDetailPage from './pages/WorldEvents/EventDetailPage';
 import KoreaThemeModulePage from './pages/KoreaTheme/ModulePage';
@@ -103,6 +107,26 @@ function LegacyAuthPathRedirect({ target }) {
       replace
     />
   );
+}
+
+const KOREA_SCENIC_CURATED_HASH = '#korea-scenic-curated-heading';
+
+function KoreaFestivalHubRoute() {
+  const location = useLocation();
+  const hash = normalizeGateoSitemapHash(location.hash);
+  if (hash === GATEO_SITEMAP_ANCHOR.KOREA_SCENIC) {
+    return (
+      <Navigate
+        to={{
+          pathname: '/korea/theme/scenic',
+          search: location.search,
+          hash: KOREA_SCENIC_CURATED_HASH,
+        }}
+        replace
+      />
+    );
+  }
+  return <KoreaFestivalHub />;
 }
 
 function RouteTracker() {
@@ -225,7 +249,7 @@ function App() {
                 path="/korea/theme"
                 element={<Navigate to="/korea/theme/scenic" replace />}
               />
-              <Route path="/korea" element={<KoreaFestivalHub />} />
+              <Route path="/korea" element={<KoreaFestivalHubRoute />} />
               <Route path="/world-events" element={<WorldEventsHub />} />
               <Route path="/world-events/:eventId" element={<EventDetailPage />} />
               <Route path="/en/world-events" element={<Navigate to="/world-events?lang=en" replace />} />
