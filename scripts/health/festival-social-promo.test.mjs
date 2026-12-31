@@ -416,9 +416,11 @@ test('instagram utm and referrer detection (case-insensitive)', () => {
 
 test('posted-links sync keeps /korea 소셜 대표 축제 바 aligned with latest fest card', () => {
   assert.equal(socialPromoFestivalsPublished.length >= 1, true);
-  assert.equal(socialPromoFestivalsPublished[0].contentId, '507599');
-  assert.equal(socialPromoFestivalsPublished[0].showFrom, '2026-12-28');
-  assert.match(socialPromoFestivalsPublished[0].note, /fest-507599/);
+  assert.equal(socialPromoFestivalsPublished[0].contentId, '1882134');
+  assert.equal(socialPromoFestivalsPublished[0].showFrom, '2026-12-31');
+  assert.match(socialPromoFestivalsPublished[0].note, /fest-1882134/);
+  assert.equal(socialPromoFestivalsPublished[1].contentId, '507599');
+  assert.equal(socialPromoFestivalsPublished[1].showFrom, '2026-12-28');
 });
 
 test('instagram session: record, dismiss, persistence', () => {

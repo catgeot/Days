@@ -3,6 +3,24 @@
   "missingSource": false,
   "cards": [
     {
+      "campaignId": "fest-1882134",
+      "status": "live",
+      "firstPostedAt": "2026-12-31",
+      "latestPostedAt": "2026-12-31",
+      "title": "철원 한탄강 얼음트레킹 축제",
+      "region": "강원",
+      "photoUrl": null,
+      "photoCredit": null,
+      "targets": [
+        {
+          "type": "festival",
+          "id": "1882134",
+          "eventStartDate": "20270116",
+          "eventEndDate": "20270214"
+        }
+      ]
+    },
+    {
       "campaignId": "fest-507599",
       "status": "live",
       "firstPostedAt": "2026-12-13",
