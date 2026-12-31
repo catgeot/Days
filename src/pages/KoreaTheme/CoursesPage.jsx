@@ -21,6 +21,7 @@ import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 import CourseDetailModal from './CourseDetailModal';
 import { normalizeGateoSitemapHash } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import GateoOffHomeSitemapMenu from '../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 
 const RETURN_TO = '/korea/theme/courses';
 const AREAS = listKoreaThemeAreas();
@@ -251,9 +252,12 @@ export default function KoreaThemeCoursesPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">
                   Korea · Theme · TourAPI
                 </p>
-                <h1 className="truncate text-base font-extrabold tracking-tight md:text-lg lg:text-xl">
-                  {t('korea.theme.courses.title')}
-                </h1>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className="min-w-0 truncate text-base font-extrabold tracking-tight md:text-lg lg:text-xl">
+                    {t('korea.theme.courses.title')}
+                  </h1>
+                  <GateoOffHomeSitemapMenu variant="light" />
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <ThemeModuleBackButton />
