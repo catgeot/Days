@@ -8,6 +8,7 @@ import {
     getTripcomLinkRel,
 } from '../../../common/partnerNavigation';
 import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirportMatch.js';
+import { plannerAirportTransferPickupSubtext } from '../../../../../utils/rentalAirportMatch.js';
 import { plannerCaption, plannerMicroLabel } from '../readableText';
 import { scrollPlannerFlightSearchForm } from '../../../../../utils/placePlannerFocus.js';
 import { resolveSafeOfficialPreTravelHref } from '../officialPreTravelUrl.js';
@@ -168,7 +169,7 @@ const PreTravelChecklist = ({
                             </span>
                         </div>
                         <div className="text-xs text-gray-600 leading-snug">
-                            {t('place.planner.preTravel.pickupNote')}
+                            {plannerAirportTransferPickupSubtext(location, essentialGuide)}
                         </div>
                     </div>
                 </a>

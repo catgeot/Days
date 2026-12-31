@@ -15,8 +15,11 @@ import { shouldShowFerryCard } from '../../../../utils/ferryBookingMatch.js';
 import {
     getRentalAirportDisplayName,
     getRentalCarHomeSearchSubtext,
+    plannerAirportTransferPickupSubtext,
     resolveRentalPickupBannerInfo,
 } from '../../../../utils/rentalAirportMatch.js';
+
+export { plannerAirportTransferPickupSubtext };
 import { DINING_RESERVATION_LINKS, DIRECT_FERRIES_HOME_URL } from './constants';
 import { getOfficialVisaLinkItems, resolveSafeOfficialPreTravelHref } from './officialPreTravelUrl.js';
 import {
@@ -49,16 +52,6 @@ function toolkitCategoryStoredUrl(data) {
 
 function linkLabel(key, options) {
   return i18n.t(key, options);
-}
-
-export function plannerAirportTransferPickupSubtext(location, essentialGuide) {
-  const pickupBanner = resolveRentalPickupBannerInfo(location, { essentialGuide });
-  const pickupIata = pickupBanner?.iata || pickupBanner?.linkHub?.iata || '';
-  const pickupAirportLabel = pickupIata
-    ? `${getRentalAirportDisplayName(pickupIata) || pickupIata}(${pickupIata})`
-    : '';
-  if (!pickupAirportLabel) return linkLabel('place.planner.links.airportPickupSub');
-  return `${pickupAirportLabel} · ${linkLabel('place.planner.links.airportPickupSub')}`;
 }
 
 function visaLinkLabel(item) {

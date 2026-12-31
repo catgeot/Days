@@ -2,7 +2,9 @@ import { RENTAL_AIRPORT_HUBS, DEFAULT_HUB_RADIUS_KM } from './rentalAirportHubs.
 import { isCebuGenericDetailUsage } from './cebuKoreanPlaceGuard.js';
 import { findNearestAirportInIndex, getAirportsIndexCoords } from './airportsIndexLookup.js';
 import { lookupGraphRouteByDestIata } from './flightRouteGraphLookup.js';
-import { isKoreaDomesticFlightOd } from './koreaAirportIatas.js';
+import { isKoreaDomesticDestIata, isKoreaDomesticFlightOd } from './koreaAirportIatas.js';
+import { resolveDefaultFlightOriginIataForLocation } from '../pages/Home/lib/flightOriginPreference.js';
+import { areMetroCoterminalAirports } from '../pages/Home/lib/flightOriginMetroGateways.js';
 import { resolveTravelSpotForUiPlaceRegion } from './travelSpotResolve.js';
 import { isDomesticKoreaLocationForTourApi } from './tourApiMatch.js';
 import { getLocalizedPlaceName } from '../components/PlaceCard/common/locationDisplay.js';
@@ -494,6 +496,17 @@ export function formatSearchHintIataLabel(location, options = {}) {
   return codes.join('·');
 }
 
+/** 이동·통신 탭·출발 전 체크리스트 공항 픽업 버튼 부제 (동일 SSOT) */
+export function plannerAirportTransferPickupSubtext(location, essentialGuide) {
+  const pickupBanner = resolveRentalPickupBannerInfo(location, { essentialGuide });
+  const pickupIata = pickupBanner?.iata || pickupBanner?.linkHub?.iata || '';
+  const pickupAirportLabel = pickupIata
+    ? `${getRentalAirportDisplayName(pickupIata) || pickupIata}(${pickupIata})`
+    : '';
+  if (!pickupAirportLabel) return i18n.t('place.planner.links.airportPickupSub');
+  return `${pickupAirportLabel} · ${i18n.t('place.planner.links.airportPickupSub')}`;
+}
+
 function hubByIata(iata) {
   return RENTAL_AIRPORT_HUBS.find((h) => h.iata === iata) || null;
 }
@@ -971,15 +984,6 @@ export function resolveRentalPickupBannerInfo(location, options = {}) {
   const staticRow =
     options.ignoreStaticAirportMap !== true ? getTravelSpotAirportRow(location) : null;
 
-  // medium 검수 오버라이드보다 실시간 툴킷(TIM 등) 우선 — 카르스텐츠·DJJ 오탐 보정
-  if (eg && typeof eg === 'object' && staticRow?.confidence === 'medium') {
-    const plannerCodes = extractArrivalIataCodesFromEssentialGuide(eg);
-    if (plannerCodes?.length) {
-      const fromPlanner = resolveRentalPickupBannerFromPlannerIatas(location, plannerCodes);
-      if (fromPlanner) return fromPlanner;
-    }
-  }
-
   if (options.ignoreStaticAirportMap !== true) {
     const fromCurated = resolveRentalPickupBannerFromStaticMap(location, { curatedOnly: true });
     if (fromCurated) return fromCurated;
@@ -993,6 +997,15 @@ export function resolveRentalPickupBannerInfo(location, options = {}) {
         officialKo: geoSingle.officialKo,
         iata: geoSingle.iata,
       };
+    }
+  }
+
+  // medium 검수 오버라이드보다 실시간 툴킷(TIM 등) 우선 — 카르스텐츠·DJJ 오탐 보정 (국내 지오 SSOT 뒤)
+  if (eg && typeof eg === 'object' && staticRow?.confidence === 'medium') {
+    const plannerCodes = extractArrivalIataCodesFromEssentialGuide(eg);
+    if (plannerCodes?.length) {
+      const fromPlanner = resolveRentalPickupBannerFromPlannerIatas(location, plannerCodes);
+      if (fromPlanner) return fromPlanner;
     }
   }
 
@@ -1278,6 +1291,23 @@ export function getFlightRouteWaypoints(location, options = {}) {
  * @param {{ essentialGuide?: Record<string, unknown> | null }} [options]
  * @returns {string}
  */
+function plannerTripcomFlightPrefillUsable(location, options = {}) {
+  const arrivalIata = String(
+    resolvePlannerFlightArrivalIata(location, options) || '',
+  )
+    .trim()
+    .toUpperCase();
+  const departureIata = String(
+    resolveDefaultFlightOriginIataForLocation(location, options) || '',
+  )
+    .trim()
+    .toUpperCase();
+  if (!arrivalIata || !departureIata) return false;
+  if (arrivalIata === departureIata) return false;
+  if (areMetroCoterminalAirports(departureIata, arrivalIata)) return false;
+  return true;
+}
+
 export function getFlightDestinationSearchHint(location, options = {}) {
   const place =
     getLocalizedPlaceName(location, i18n.language) ||
@@ -1291,6 +1321,24 @@ export function getFlightDestinationSearchHint(location, options = {}) {
   }
 
   const formatted = formatFlightHintIataCodes(codes);
+  const primaryIata = String(codes[0] || '').trim().toUpperCase();
+
+  if (isDomesticKoreaLocationForTourApi(location)) {
+    const tripUsable = plannerTripcomFlightPrefillUsable(location, options);
+    const directKoreaDest = isKoreaDomesticDestIata(primaryIata);
+    if (tripUsable && directKoreaDest && formatted) {
+      return i18n.t('place.planner.flightHint.withCodes', { place: label, codes: formatted });
+    }
+    const gatewayName =
+      getRentalAirportDisplayName(primaryIata) || primaryIata;
+    if (formatted) {
+      return i18n.t('place.planner.flightHint.domesticInboundGateway', {
+        airportName: gatewayName,
+        codes: formatted,
+      });
+    }
+  }
+
   if (formatted) {
     return i18n.t('place.planner.flightHint.withCodes', { place: label, codes: formatted });
   }

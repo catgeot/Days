@@ -1544,6 +1544,7 @@
         "noCodes": "For accurate flight search, enter the 3-letter arrival airport code (IATA).",
         "withCodes": "For accurate flight search, enter arrival code(s) for {{place}}: {{codes}}.",
         "withCodesGeneric": "For accurate flight search, enter the 3-letter IATA arrival code for {{place}}.",
+        "domesticInboundGateway": "Flying from abroad, land at {{airportName}} ({{codes}}), then continue by road or domestic transport. Use this code in flight search.",
         "codesOr": "{{first}} or {{second}}",
         "codesList": "{{list}}, or {{last}}"
       },
