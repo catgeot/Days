@@ -94,6 +94,82 @@ test('smart-link markers stay in the slot so the planner renderer can link them'
   assert.match(slotValue(card, 'stay-area'), /\[@명동·종로@\]/);
 });
 
+test('domestic Korea — flight airport segment is prepended to 공항→시내', () => {
+  const flightLead =
+    '인천국제공항(ICN) 입국 후 서울역·용산역을 거쳐 ITX로 강원 내륙 방향으로 이동합니다.';
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'hwacheon', name: '화천', country: '대한민국' },
+    {
+      categories: {
+        flight: { advice: `**항공권 예약 팁**\n- 직항 없음\n\n${flightLead}` },
+        airport_transfer: { advice: '서울(용산)에서 ITX·시외버스로 화천까지 이동하세요.' },
+        transport: { advice: '터미널 시간표는 사전 확인' },
+      },
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  const airport = slotValue(card, 'airport');
+  assert.match(airport, /인천국제공항\(ICN\)/);
+  assert.match(airport, /서울\(용산\)에서/);
+  assert.ok(airport.indexOf(flightLead) < airport.indexOf('서울(용산)에서'));
+});
+
+test('domestic Korea — no flight category leaves 공항→시내 unchanged', () => {
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'hwacheon', name: '화천', country: '한국' },
+    {
+      categories: {
+        airport_transfer: { advice: '서울에서 ITX' },
+        transport: { advice: '시외버스 보조' },
+      },
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  assert.equal(slotValue(card, 'airport'), '서울에서 ITX\n시외버스 보조');
+});
+
+test('domestic Korea — duplicate flight airport segment is not repeated', () => {
+  const shared = '인천국제공항(ICN) 입국 후 서울역까지 AREX로 이동합니다.';
+  const card = mapEssentialGuideToLocalInfoCard(
+    { slug: 'chuncheon', name: '춘천', country: '대한민국' },
+    {
+      categories: {
+        flight: { advice: shared },
+        airport_transfer: { advice: shared },
+      },
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  assert.equal(slotValue(card, 'airport'), shared);
+});
+
+test('overseas — flight advice does not alter 공항→시내', () => {
+  const baseGuide = {
+    categories: {
+      airport_transfer: { advice: '프라하 공항에서 시내' },
+      transport: { advice: '프라하 119번 버스' },
+    },
+  };
+  const location = { slug: 'prague', name: '프라하', country: '체코' };
+  const withoutFlight = mapEssentialGuideToLocalInfoCard(location, baseGuide, {
+    checkedAt: '2026-12-02',
+  });
+  const withFlight = mapEssentialGuideToLocalInfoCard(
+    location,
+    {
+      categories: {
+        ...baseGuide.categories,
+        flight: {
+          advice:
+            '**Booking tips**\n- Nonstop: none\n\nIncheon (ICN) to Prague (PRG) usually connects in Europe.',
+        },
+      },
+    },
+    { checkedAt: '2026-12-02' },
+  );
+  assert.equal(slotValue(withFlight, 'airport'), slotValue(withoutFlight, 'airport'));
+});
+
 test('parenthetical airport codes are not rewritten into another city', () => {
   const card = mapEssentialGuideToLocalInfoCard(
     { slug: 'cape-verde', name: '카보베르데' },
