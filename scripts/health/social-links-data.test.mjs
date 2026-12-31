@@ -263,7 +263,7 @@ test('posted-links.md matches the published file and builds the live cards', () 
   const bytes = readFileSync(postedPath);
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    '8e0c276a29ccbda41461d05f4dc56e34499981e50fa68c65563d8f2535d87788',
+    '0d94595fa1a20152828dbeab55ad3739828f6fd55bc2470b96269e61f6d6e149',
   );
   const parsed = parsePostedLinksMarkdown(bytes.toString('utf8'));
   assert.equal(parsed.ok, true);
@@ -317,7 +317,7 @@ test('posted-links.md matches the published file and builds the live cards', () 
   assert.equal(reel20.region, '충남');
   assert.match(reel20.photoUrl, /visitkorea\.or\.kr/);
   const fest1882134 = cards.find((card) => card.campaignId === 'fest-1882134');
-  assert.equal(fest1882134.title, '🧊 철원 한탄강 얼음트레킹 축제');
+  assert.equal(fest1882134.title, '철원 한탄강 얼음트레킹 축제');
   assert.equal(fest1882134.latestPostedAt, '2026-12-31');
   assert.equal(fest1882134.targets[0].type, 'festival');
   assert.equal(fest1882134.targets[0].id, '1882134');

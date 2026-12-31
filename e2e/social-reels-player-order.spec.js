@@ -59,7 +59,7 @@ test.describe('Social reels player order (mock / preview)', () => {
     await expect(page.locator('[data-testid="social-hero"]')).toHaveAttribute('data-campaign', 'fest-1882134', {
       timeout: 60_000,
     });
-    await expect(page.locator('[data-testid="social-hero"] h2')).toHaveText('🧊 철원 한탄강 얼음트레킹 축제');
+    await expect(page.locator('[data-testid="social-hero"] h2')).toHaveText('철원 한탄강 얼음트레킹 축제');
     await waitForCardThumbnails(page, ['fest-1882134', 'fest-507599', 'reel-20', 'reel-19', 'reel-18', 'reel-17']);
     await clip(page, screenshotPath(slug, 'cards-after'), width);
 
