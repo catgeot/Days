@@ -35,14 +35,16 @@ async function collectChromeBoxes(page, locale, { includeHome = true } = {}) {
       ? page.getByTestId('place-header-bookmark').locator('button').first()
       : page.getByTestId('place-header-bookmark-desktop').locator('button').first();
 
+  const placeChromeRow = page.locator('[data-place-chrome-hit]');
+
   const targets = {
-    back: page.getByRole('button', { name: /뒤로|Back/i }).first(),
+    back: placeChromeRow.getByRole('button', { name: /뒤로가기|^Back$/i }),
     bookmark,
     mooni: page.locator('.place-header-mooni-btn').first(),
     planner: page.getByRole('button', { name: /플래너|Planner|갤러리|Gallery/i }).first(),
   };
   if (includeHome) {
-    targets.home = page.getByRole('button', { name: /홈|Home/i }).first();
+    targets.home = placeChromeRow.getByTestId('place-header-home');
   }
 
   const boxes = {};

@@ -318,6 +318,7 @@ const PlaceChatPanel = React.memo(({
              {!floatingToolbarOn ? (
              <button
                 type="button"
+                data-testid="place-header-home"
                 onClick={(event) => {
                     event.stopPropagation();
                     handleGoHomeClick();
