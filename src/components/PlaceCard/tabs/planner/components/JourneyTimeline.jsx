@@ -5,6 +5,9 @@ import { getKlookRentalHomeUrl, getTripcomCruiseUrl } from '../../../../../utils
 import { resolveFerryBookings, shouldShowFerryCard } from '../../../../../utils/ferryBookingMatch.js';
 import { getRentalCarTimelineActionDescription } from '../../../../../utils/rentalAirportMatch.js';
 import { plannerCaption, plannerCaptionStrong, plannerMicroLabel } from '../readableText';
+import PlaceInfoMarkdown from '../../../common/PlaceInfoMarkdown.jsx';
+import { parseSmartLinks } from '../../../common/CopyableText';
+import { resolveDomesticKoreaOverseasArrivalPlannerLine } from '../../../../../data/placeVerifiedFacts/plannerLocalInfo.js';
 
 const timelineCopyHitClass =
     'cursor-pointer rounded border-0 bg-transparent px-0.5 py-0.5 text-left font-inherit transition-colors hover:bg-blue-100/90 focus-visible:outline focus-visible:ring-2 focus-visible:ring-blue-400/45';
@@ -243,6 +246,11 @@ const JourneyTimeline = ({ timeline, location, essentialGuide }) => {
 
     if (!timeline || timeline.length === 0) return null;
 
+    const overseasArrivalLine = useMemo(
+        () => resolveDomesticKoreaOverseasArrivalPlannerLine(location, essentialGuide),
+        [location, essentialGuide],
+    );
+
     // 각 액션 타입별로 첫 번째만 표시하기 위한 중복 제거
     const shownActionTypes = new Set();
 
@@ -252,6 +260,26 @@ const JourneyTimeline = ({ timeline, location, essentialGuide }) => {
                 <MapIcon className="text-blue-600 shrink-0" size={18} />
                 {t('place.planner.timeline.heading')}
             </h3>
+            {overseasArrivalLine ? (
+                <div
+                    className="mb-4 rounded-xl border border-blue-200/80 bg-white/90 px-3.5 py-2.5 text-sm leading-[1.65] text-blue-950 shadow-sm"
+                    data-testid="planner-overseas-arrival-line"
+                >
+                    <PlaceInfoMarkdown
+                        text={overseasArrivalLine}
+                        tone="light"
+                        stayMode="smart"
+                        location={location}
+                        renderSmartText={(value) =>
+                            parseSmartLinks(
+                                value,
+                                location?.name || location?.name_en || location?.slug,
+                                'airport_transfer',
+                            )
+                        }
+                    />
+                </div>
+            ) : null}
             <div className="relative pl-6 space-y-6 before:absolute before:inset-y-2 before:left-[11px] before:w-[2px] before:bg-blue-200">
                 {timeline.map((step, idx) => {
                     const action = getActionForStep(step.title, location, essentialGuide, t);

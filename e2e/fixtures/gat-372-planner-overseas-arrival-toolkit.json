@@ -1,0 +1,34 @@
+{
+  "hwacheon": {
+    "place_id": "hwacheon",
+    "toolkit_updated_at": "2026-12-31T00:00:00.000Z",
+    "essential_guide": {
+      "journey_timeline": [
+        { "step": 1, "title": "화천 도착·체크인", "duration": "1일" }
+      ],
+      "categories": {
+        "flight": {
+          "advice": "**항공편 안내**\n- 국내 육로 이동 지역으로 항공권 예약이 불필요합니다.\n- 해외에서 입국하는 경우 [@인천국제공항(ICN)@] 입국 후 서울역/용산역을 거쳐 경춘선 열차나 시외버스로 연결됩니다."
+        },
+        "airport_transfer": {
+          "advice": "서울(용산)에서 ITX·시외버스로 화천까지 이동하세요."
+        },
+        "visa": { "advice": "국내 여행입니다." },
+        "pre_travel": [{ "label": "신분증", "done": false }]
+      }
+    }
+  },
+  "fukuoka": {
+    "place_id": "fukuoka",
+    "toolkit_updated_at": "2026-12-31T00:00:00.000Z",
+    "essential_guide": {
+      "journey_timeline": [{ "step": 1, "title": "FUK 공항 도착", "duration": "1시간" }],
+      "categories": {
+        "airport_transfer": { "advice": "후쿠오카 공항에서 지하철로 시내로 이동하세요." },
+        "visa": { "advice": "무비자 입국이 일반적입니다." },
+        "pre_travel": [{ "label": "여권", "done": false }]
+      },
+      "primary_arrival_airports_iata": ["FUK"]
+    }
+  }
+}
