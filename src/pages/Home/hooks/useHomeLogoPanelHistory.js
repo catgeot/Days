@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { createOverlayHistorySession } from '../../../shared/overlayHistory.js';
+import { consumeLogoPanelRouteNavigationSkip } from './logoPanelRouteNavigation.js';
 
 export const HOME_LOGO_PANEL_HISTORY_KEY = 'gateoHomeLogoPanel';
 
@@ -17,6 +18,7 @@ export function useHomeLogoPanelHistory(open, onCloseFromPop) {
       historyKey: HOME_LOGO_PANEL_HISTORY_KEY,
       enabled: true,
       onCloseFromPop: () => onCloseRef.current?.(),
+      shouldSkipHistoryBack: () => consumeLogoPanelRouteNavigationSkip(),
     });
     session.open();
     return () => session.dispose();

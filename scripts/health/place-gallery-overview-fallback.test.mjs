@@ -344,6 +344,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
     /^[+-].*openLogoPanelWithFocus/,
     /^[+-].*closeLogoPanel/,
     /^[+-].*useHomeLogoPanelHistory/,
+    /^[+-].*markLogoPanelRouteNavigation/,
+    /^[+-].*logoPanelRouteNavigation/,
     /^[+-]\s*useHomeLogoPanelHistory\(isLogoPanelOpen, closeLogoPanel\);/,
     /^[+-]\s*useEffect\(\(\) => \{$/,
     /^[+-]\s*if \(!isLogoPanelOpen\) return undefined;$/,
