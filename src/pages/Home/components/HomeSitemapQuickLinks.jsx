@@ -36,6 +36,7 @@ import {
   resolveSitemapMenuReturnPath,
   stashSitemapMenuLogoFocus,
 } from '../lib/homeSitemapMenuAuthHandoff.js';
+import { markHomeSitemapMenuRouteNavigation } from '../hooks/homeSitemapMenuRouteNavigation.js';
 
 const ITEM_ICONS = {
   explore_search: Search,
@@ -428,6 +429,7 @@ export default function HomeSitemapQuickLinks({
           state={loginState}
           className={rowClass}
           onClick={() => {
+            markHomeSitemapMenuRouteNavigation();
             trackSitemapItemClick({
               groupKey,
               itemKey: item.itemKey,
