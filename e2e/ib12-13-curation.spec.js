@@ -42,6 +42,12 @@ async function openResetTasteSurvey(page) {
   return modal;
 }
 
+async function confirmCurationFromSurvey(page) {
+  await page.getByTestId('curation-taste-survey-confirm').click();
+  await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({ timeout: 60_000 });
+}
+
 async function assertResetSurveyScrollHintAndActions(page) {
   const fade = page.getByTestId('curation-taste-survey-scroll-fade');
   const scroll = page.getByTestId('curation-taste-survey-scroll');
@@ -150,9 +156,8 @@ test.describe('IB-12/13 curation @mocked', () => {
       el.scrollTop = 680;
     });
     await page.getByTestId('curation-taste-card-city').click();
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    await confirmCurationFromSurvey(page);
     await expect.poll(
       async () => mainScroll.evaluate((el) => el.scrollTop),
       { timeout: 10_000 },
@@ -178,9 +183,8 @@ test.describe('IB-12/13 curation @mocked', () => {
     await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
     await page.getByTestId('curation-taste-card-city').click();
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    await confirmCurationFromSurvey(page);
     await expect
       .poll(
         async () =>
@@ -228,7 +232,7 @@ test.describe('IB-12/13 curation @mocked', () => {
       .toBeLessThan(beforeFavorite + 20);
   });
 
-  test('first visit — taste cards run curation once (mock)', async ({ page }) => {
+  test('first visit — taste card opens survey; confirm runs curation once (mock)', async ({ page }) => {
     const stats = await installNetworkMocks(page);
     await page.addInitScript(() => {
       localStorage.removeItem('gateo_curation_data');
@@ -246,9 +250,34 @@ test.describe('IB-12/13 curation @mocked', () => {
       page.getByTestId('curation-taste-card-nature').click(),
       cityCard.click(),
     ]);
-    await expect(page.getByRole('heading', { name: /E2E 큐레이션 목/ })).toBeVisible({
-      timeout: 60_000,
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    expect(stats.curationCalls).toBe(0);
+    await confirmCurationFromSurvey(page);
+    expect(stats.curationCalls).toBe(1);
+  });
+
+  test('taste card — preselects vibe chip; dismiss 0 runs, confirm 1 run', async ({ page }) => {
+    const stats = await installNetworkMocks(page);
+    await page.addInitScript(() => {
+      localStorage.removeItem('gateo_curation_data');
+      localStorage.removeItem('gateo_curation_history');
+      localStorage.removeItem('gateo_curation_rejected');
+      localStorage.removeItem('gateo_curation_taste_survey');
+      sessionStorage.removeItem('gateo_curation_data');
     });
+    await page.goto('/blog/curation?lang=ko', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('curation-taste-grid')).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeVisible({ timeout: 15_000 });
+    const cityChip = page.getByTestId('curation-taste-survey-chip-city');
+    await expect(cityChip).toHaveClass(/bg-blue-600/);
+    expect(stats.curationCalls).toBe(0);
+    await page.getByTestId('curation-taste-survey-dismiss').click();
+    await expect(page.getByTestId('curation-taste-survey-modal')).toBeHidden({ timeout: 10_000 });
+    expect(stats.curationCalls).toBe(0);
+    await page.getByTestId('curation-taste-card-city').click();
+    await expect(cityChip).toHaveClass(/bg-blue-600/);
+    await confirmCurationFromSurvey(page);
     expect(stats.curationCalls).toBe(1);
   });
 

@@ -557,6 +557,7 @@ function TasteChip({ opt, on, onToggle }) {
   return (
     <button
       type="button"
+      data-testid={`curation-taste-survey-chip-${opt.id}`}
       onClick={() => onToggle(opt.id)}
       className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
         on
@@ -880,15 +881,18 @@ const CurationHub = ({ compact = false } = {}) => {
     void retryCuration();
   };
 
+  const openTasteSurveyWithTags = (tags) => {
+    setSurveyTags(Array.isArray(tags) ? tags : []);
+    setShowTasteSurvey(true);
+  };
+
   const handlePickTaste = (tagId) => {
-    writeCurationTasteSurvey({ tags: [tagId], updatedAt: Date.now() });
-    void runCuration([tagId]);
+    openTasteSurveyWithTags([tagId]);
   };
 
   const openResetTasteSurvey = () => {
     const stored = readCurationTasteSurvey();
-    setSurveyTags(stored?.tags || []);
-    setShowTasteSurvey(true);
+    openTasteSurveyWithTags(stored?.tags || []);
   };
 
   const closeTasteSurvey = () => {
