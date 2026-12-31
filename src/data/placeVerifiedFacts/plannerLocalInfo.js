@@ -98,7 +98,10 @@ function joinParts(parts) {
 }
 
 const FLIGHT_BOOKING_SECTION_TITLE =
-  /\*\*[^*]*(?:항공권|예약\s*팁|예약\s*시기|직항|추천\s*항공사|취항|비용\s*절감|booking\s*tips|nonstop|airlines?)[^*]*\*\*/i;
+  /\*\*[^*]*(?:항공권|예약\s*팁|예약\s*시기|직항|추천\s*항공사|취항|비용\s*절감|교통편[^*]*예약|booking\s*tips|nonstop|airlines?)[^*]*\*\*/i;
+
+const FLIGHT_NON_ROUTE_LINE =
+  /예약\s*불필요|booking\s*not\s*required|항공권\s*예약이\s*불필요/i;
 
 const FLIGHT_AIRPORT_ROUTE_HINT =
   /입국\s*후|도착\s*후|공항에서|공항\s*→|공항\s*-\s*>|arex|공항철도|공항버스|공항\s*리무진|서울역|용산역|ktx|srt|itx|국내선\s*터미널|렌터카\s*수령|픽업|시내까지|역까지/i;
@@ -161,13 +164,14 @@ function hasKoreaAirportMarker(text) {
   return KOREA_AIRPORT_TEXT_MARKERS.some((re) => re.test(text));
 }
 
-function paragraphIsFlightAirportRoute(text) {
-  const flat = readable(text);
-  if (!flat || !hasKoreaAirportMarker(flat)) return false;
-  if (!FLIGHT_AIRPORT_ROUTE_HINT.test(flat)) {
-    return /입국\s*후|도착\s*후|공항에서/i.test(flat);
-  }
-  return true;
+function lineIsFlightAirportRouteLine(line) {
+  const raw = String(line ?? '');
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (/^\*\*[^*]+\*\*\s*$/.test(trimmed)) return false;
+  if (FLIGHT_NON_ROUTE_LINE.test(trimmed)) return false;
+  if (!hasKoreaAirportMarker(trimmed)) return false;
+  return FLIGHT_AIRPORT_ROUTE_HINT.test(trimmed);
 }
 
 /**
@@ -181,7 +185,9 @@ export function extractDomesticKoreaFlightAirportSegment(flightAdvice) {
 
   const kept = [];
   const seen = new Set();
-  const push = (chunk) => {
+  const push = (line) => {
+    const chunk = String(line ?? '').trimEnd();
+    if (!chunk.trim()) return;
     const key = normalizeAirportSlotDedupeKey(chunk);
     if (!key || seen.has(key)) return;
     seen.add(key);
@@ -190,16 +196,8 @@ export function extractDomesticKoreaFlightAirportSegment(flightAdvice) {
 
   for (const { excluded, text } of markdownAdviceSections(advice)) {
     if (excluded || !text) continue;
-    for (const para of text.split(/\n\n+/)) {
-      const chunk = para.trim();
-      if (chunk && paragraphIsFlightAirportRoute(chunk)) push(chunk);
-    }
-  }
-
-  if (!kept.length) {
-    for (const para of advice.split(/\n\n+/)) {
-      const chunk = para.trim();
-      if (chunk && paragraphIsFlightAirportRoute(chunk)) push(chunk);
+    for (const line of text.split('\n')) {
+      if (lineIsFlightAirportRouteLine(line)) push(line);
     }
   }
 

@@ -7,6 +7,7 @@ import { CITY_SLOT_IDS } from '../../src/data/placeVerifiedFacts/schema.js';
 import { verifiedFactSlots } from '../../src/data/placeVerifiedFacts/localInfoLayout.js';
 import { resolveVerifiedFacts } from '../../src/data/placeVerifiedFacts/index.js';
 import {
+  extractDomesticKoreaFlightAirportSegment,
   mapEssentialGuideToLocalInfoCard,
   resolvePlaceLocalInfoView,
 } from '../../src/data/placeVerifiedFacts/plannerLocalInfo.js';
@@ -96,12 +97,12 @@ test('smart-link markers stay in the slot so the planner renderer can link them'
 
 test('domestic Korea — flight airport segment is prepended to 공항→시내', () => {
   const flightLead =
-    '인천국제공항(ICN) 입국 후 서울역·용산역을 거쳐 ITX로 강원 내륙 방향으로 이동합니다.';
+    '- 인천국제공항(ICN) 입국 후 서울역·용산역을 거쳐 ITX로 강원 내륙 방향으로 이동합니다.';
   const card = mapEssentialGuideToLocalInfoCard(
     { slug: 'hwacheon', name: '화천', country: '대한민국' },
     {
       categories: {
-        flight: { advice: `**항공권 예약 팁**\n- 직항 없음\n\n${flightLead}` },
+        flight: { advice: `**항공권 예약 팁**\n- 직항 없음\n\n**항공편 안내**\n${flightLead}` },
         airport_transfer: { advice: '서울(용산)에서 ITX·시외버스로 화천까지 이동하세요.' },
         transport: { advice: '터미널 시간표는 사전 확인' },
       },
@@ -111,7 +112,26 @@ test('domestic Korea — flight airport segment is prepended to 공항→시내'
   const airport = slotValue(card, 'airport');
   assert.match(airport, /인천국제공항\(ICN\)/);
   assert.match(airport, /서울\(용산\)에서/);
-  assert.ok(airport.indexOf(flightLead) < airport.indexOf('서울(용산)에서'));
+  assert.ok(airport.indexOf(flightLead.trim()) < airport.indexOf('서울(용산)에서'));
+});
+
+test('extractDomesticKoreaFlightAirportSegment — toolkit lines (화천·경주·부산)', () => {
+  const hwacheonFlight = `**항공편 안내**
+- 국내 육로 이동 지역으로 항공권 예약이 불필요합니다.
+- 해외에서 입국하는 경우 [@인천국제공항(ICN)@] 입국 후 서울역/용산역을 거쳐 경춘선 열차나 시외버스로 연결됩니다.`;
+  const gyeongjuFlight = `**교통편 선택 및 예약 팁**
+- 국내 여행자는 항공편보다 고속철도(KTX/SRT)를 이용하는 것이 압도적으로 빠르고 경제적입니다.
+- 해외/제주발 항공 이동 시 최적 도착 공항은 [@김해국제공항(PUS)@] 또는 [@대구국제공항(TAE)@]입니다.
+- 주말 및 벚꽃 시즌에는 KTX 좌석 선점이 어려우므로 사전 예약이 필수입니다.`;
+  const busanFlight = `**교통편 예약 팁**
+- 항공편: 김포(GMP)-김해(PUS) 직항 노선이 많아 1시간 내 이동이 가능합니다. 주말에는 특가 항공권을 미리 확보하세요.
+- KTX/SRT (대안): 부산역·동대구역까지 열차 이용 후 시내 이동이 일반적입니다.`;
+
+  const hwacheonLine =
+    '- 해외에서 입국하는 경우 [@인천국제공항(ICN)@] 입국 후 서울역/용산역을 거쳐 경춘선 열차나 시외버스로 연결됩니다.';
+  assert.equal(extractDomesticKoreaFlightAirportSegment(hwacheonFlight), hwacheonLine);
+  assert.equal(extractDomesticKoreaFlightAirportSegment(gyeongjuFlight), '');
+  assert.equal(extractDomesticKoreaFlightAirportSegment(busanFlight), '');
 });
 
 test('domestic Korea — no flight category leaves 공항→시내 unchanged', () => {
@@ -129,7 +149,7 @@ test('domestic Korea — no flight category leaves 공항→시내 unchanged', (
 });
 
 test('domestic Korea — duplicate flight airport segment is not repeated', () => {
-  const shared = '인천국제공항(ICN) 입국 후 서울역까지 AREX로 이동합니다.';
+  const shared = '- 인천국제공항(ICN) 입국 후 서울역까지 AREX로 이동합니다.';
   const card = mapEssentialGuideToLocalInfoCard(
     { slug: 'chuncheon', name: '춘천', country: '대한민국' },
     {
@@ -140,7 +160,7 @@ test('domestic Korea — duplicate flight airport segment is not repeated', () =
     },
     { checkedAt: '2026-12-02' },
   );
-  assert.equal(slotValue(card, 'airport'), shared);
+  assert.equal(slotValue(card, 'airport'), shared.trim());
 });
 
 test('overseas — flight advice does not alter 공항→시내', () => {
