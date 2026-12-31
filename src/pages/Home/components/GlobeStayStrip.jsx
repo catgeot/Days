@@ -102,6 +102,7 @@ import {
   DESKTOP_MONTHS,
 } from './stayDateControls';
 import Logo from './Logo';
+import LogoHomeLink from '../../../shared/layout/LogoHomeLink';
 
 const LG_MQ = '(min-width: 1024px)';
 /** 목록 URL을 못 만들 때만 — 마이리얼트립 제휴 홈 */
@@ -204,7 +205,9 @@ function StayPanelHeader({
       }`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <Logo size="stay" className="shrink-0" />
+        <LogoHomeLink className="shrink-0" onClick={() => onClose?.()}>
+          <Logo size="stay" />
+        </LogoHomeLink>
         <span
           className="hidden h-5 w-px shrink-0 bg-white/20 sm:block"
           aria-hidden="true"

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Mail, Loader2, ArrowRight, Check, X } from 'lucide-react';
 import PasswordInput from './PasswordInput';
 import Logo from '../../pages/Home/components/Logo';
+import LogoHomeLink from '../layout/LogoHomeLink';
 import AuthBenefits from './AuthBenefits';
 import AuthFieldHint from './AuthFieldHint';
 import AuthConsentNotice from './AuthConsentNotice';
@@ -139,7 +140,9 @@ const Login = () => {
 
         <div className="text-center mb-5">
           <div className="flex justify-center mb-2 scale-110">
-            <Logo />
+            <LogoHomeLink>
+              <Logo />
+            </LogoHomeLink>
           </div>
           <AuthModeTabs mode="login" from={from} closeTo={closeTo} />
           <h2 className="text-xl font-bold tracking-tight text-gray-900">{t('authPage.login.title')}</h2>

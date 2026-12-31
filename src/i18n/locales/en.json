@@ -51,7 +51,8 @@
       "login": "LOGIN",
       "logout": "LOGOUT",
       "logbook": "LOGBOOK",
-      "logoOpen": "Open menu"
+      "logoOpen": "Open menu",
+      "logoHome": "GATEO home"
     },
     "routeLoading": "Loading page…"
   },

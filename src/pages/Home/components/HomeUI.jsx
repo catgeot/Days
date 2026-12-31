@@ -200,12 +200,23 @@ const HomeUI = React.memo(({
     pathname,
     isPlaceCardVisible,
   });
+  const isGlobeHomePath = pathname === '/';
+  const homeLogoAriaLabel = isGlobeHomePath
+    ? t('layout.nav.logoOpen')
+    : t('layout.nav.logoHome');
+  const handleLogoClick = useCallback(() => {
+    if (isGlobeHomePath) {
+      onLogoClick?.();
+      return;
+    }
+    navigate('/');
+  }, [isGlobeHomePath, onLogoClick, navigate]);
   const handleLogoActivate = useCallback((e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      onLogoClick?.();
+      handleLogoClick();
     }
-  }, [onLogoClick]);
+  }, [handleLogoClick]);
   const hideExploreChrome =
     (isPlaceCardVisible && !isFlightCinema) || isFlightCinema;
   /** 모바일 나라 메뉴 — 펼침일 때만 목록 노출 · 숨김 시 지도 탐색 */
@@ -508,9 +519,9 @@ const HomeUI = React.memo(({
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={onLogoClick}
+                  onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
-                  aria-label={t('layout.nav.logoOpen')}
+                  aria-label={homeLogoAriaLabel}
                   className="cursor-pointer group touch-manipulation"
                 >
                   <h1 className="group-hover:opacity-90 transition-opacity origin-left">
@@ -573,9 +584,9 @@ const HomeUI = React.memo(({
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={onLogoClick}
+                  onClick={handleLogoClick}
                   onKeyDown={handleLogoActivate}
-                  aria-label={t('layout.nav.logoOpen')}
+                  aria-label={homeLogoAriaLabel}
                   className="cursor-pointer group touch-manipulation"
                 >
                   <h1 className="group-hover:opacity-90 transition-opacity origin-left">

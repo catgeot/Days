@@ -51,7 +51,8 @@
       "login": "로그인",
       "logout": "로그아웃",
       "logbook": "로그북",
-      "logoOpen": "메뉴 열기"
+      "logoOpen": "메뉴 열기",
+      "logoHome": "GATEO 홈"
     },
     "routeLoading": "페이지를 불러오는 중…"
   },

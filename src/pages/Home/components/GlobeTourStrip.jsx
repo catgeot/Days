@@ -20,6 +20,7 @@ import { canShowMrtStayStrip } from '../../../utils/mrtStayQuery';
 import { canShowMrtTnaStrip } from '../../../utils/mrtTnaQuery';
 import { getLocalizedPlaceName } from '../../../components/PlaceCard/common/locationDisplay';
 import Logo from './Logo';
+import LogoHomeLink from '../../../shared/layout/LogoHomeLink';
 import { trackEvent } from '../../../shared/analytics/trackEvent.js';
 import {
   PLACE_BOOKING_PLACEMENTS,
@@ -57,7 +58,9 @@ function TourPanelHeader({ placeName = '', onClose, density = 'desktop' }) {
       }`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <Logo size="stay" className="shrink-0" />
+        <LogoHomeLink className="shrink-0" onClick={() => onClose?.()}>
+          <Logo size="stay" />
+        </LogoHomeLink>
         <span
           className="hidden h-5 w-px shrink-0 bg-white/20 sm:block"
           aria-hidden="true"
