@@ -269,7 +269,7 @@ test('isEditorialBlogSeoPath only matches /blog/e/<slug>', () => {
   assert.equal(isEditorialBlogSeoPath('/'), false);
   assert.equal(isEditorialBlogSeoPath('/reels'), false);
   assert.equal(isEditorialBlogSeoPath('/blog'), false);
-  assert.equal(resolveLocaleBootPathname('/reels'), '/');
+  assert.equal(resolveLocaleBootPathname('/reels'), '/social');
 });
 
 test('home and /reels boot path keep GATEO document title after SEO render', async () => {
