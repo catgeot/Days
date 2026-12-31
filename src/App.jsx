@@ -109,10 +109,63 @@ function LegacyAuthPathRedirect({ target }) {
   );
 }
 
+function stripSearchParam(search, key) {
+  const params = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  if (!params.has(key)) return String(search || '');
+  params.delete(key);
+  const next = params.toString();
+  return next ? `?${next}` : '';
+}
+
+function LegacyLoginPathRedirect() {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'signup') {
+    params.delete('mode');
+    const search = params.toString();
+    return (
+      <Navigate
+        to={{
+          pathname: '/auth/signup',
+          search: search ? `?${search}` : '',
+          hash: location.hash,
+        }}
+        replace
+      />
+    );
+  }
+  return <LegacyAuthPathRedirect target="/auth/login" />;
+}
+
 const KOREA_SCENIC_CURATED_HASH = '#korea-scenic-curated-heading';
 
 function KoreaFestivalHubRoute() {
   const location = useLocation();
+  const tab = new URLSearchParams(location.search).get('tab');
+  if (tab === 'scenic') {
+    return (
+      <Navigate
+        to={{
+          pathname: '/korea/theme/scenic',
+          search: stripSearchParam(location.search, 'tab'),
+          hash: location.hash,
+        }}
+        replace
+      />
+    );
+  }
+  if (tab === 'courses') {
+    return (
+      <Navigate
+        to={{
+          pathname: '/korea/theme/courses',
+          search: stripSearchParam(location.search, 'tab'),
+          hash: location.hash,
+        }}
+        replace
+      />
+    );
+  }
   const hash = normalizeGateoSitemapHash(location.hash);
   if (hash === GATEO_SITEMAP_ANCHOR.KOREA_SCENIC) {
     return (
@@ -312,12 +365,8 @@ function App() {
             <Route path="/p/:id" element={<PublicViewer />} />
             <Route path="/blog/e/:editorialSlug" element={<PublicViewer />} />
 
-            <Route
-              path="/login"
-              element={
-                <LegacyAuthPathRedirect target="/auth/login" />
-              }
-            />
+            <Route path="/login" element={<LegacyLoginPathRedirect />} />
+            <Route path="/reviews" element={<Navigate to="/blog?type=travelogue" replace />} />
             <Route path="/auth/login" element={<Login />} />
             <Route path="/auth/signup" element={<Signup />} />
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />

@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   buildVisibleMonthlyPickCards,
@@ -15,23 +16,42 @@ import ExploreMonthlyFloatingMonthPill from './ExploreMonthlyFloatingMonthPill';
 import ExploreMonthlyPicker from './ExploreMonthlyPicker';
 import ExploreMonthlyPicksLayoutB from './ExploreMonthlyPicksLayoutB';
 import { GATEO_SITEMAP_ANCHOR } from '../../lib/homeSitemapMenuArrivals.js';
+import { resolveExploreWhenMonthPickKey } from '../../lib/exploreWhenQuery.js';
 
 const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
   const { t, i18n } = useTranslation();
+  const { search } = useLocation();
   const lang = String(i18n.language || 'ko');
   const schedule = useMemo(() => getExploreMonthlyPickerSchedule(), []);
+  const whenMonthKey = useMemo(() => {
+    const when = new URLSearchParams(search).get('when');
+    return resolveExploreWhenMonthPickKey(when);
+  }, [search]);
 
-  const pickerOptions = useMemo(
-    () =>
-      schedule.options.map((opt) => ({
-        ...opt,
-        label: exploreMonthlyPickerOptionLabel(opt, lang),
-      })),
-    [schedule.options, lang],
-  );
+  const pickerOptions = useMemo(() => {
+    const base = schedule.options.map((opt) => ({
+      ...opt,
+      label: exploreMonthlyPickerOptionLabel(opt, lang),
+    }));
+    if (!whenMonthKey) return base;
+    if (base.some((opt) => opt.monthKey === whenMonthKey)) return base;
+    const month = Number(String(whenMonthKey).split('-')[1]);
+    if (!Number.isFinite(month)) return base;
+    return [
+      ...base,
+      {
+        monthKey: whenMonthKey,
+        month,
+        isPreview: false,
+        label: exploreMonthlyPickerOptionLabel({ month, isPreview: false }, lang),
+      },
+    ].sort((a, b) => String(a.monthKey).localeCompare(String(b.monthKey)));
+  }, [schedule.options, lang, whenMonthKey]);
 
   const sectionRef = useRef(null);
-  const [selectedMonthKey, setSelectedMonthKey] = useState(() => schedule.defaultMonthKey);
+  const [selectedMonthKey, setSelectedMonthKey] = useState(
+    () => whenMonthKey || schedule.defaultMonthKey,
+  );
 
   const selectedOption = useMemo(
     () => pickerOptions.find((o) => o.monthKey === selectedMonthKey) || pickerOptions[0],
@@ -41,6 +61,10 @@ const ExploreMonthlyPicksWithPicker = ({ onSelectSpot }) => {
   const onSelectMonth = useCallback((monthKey) => {
     setSelectedMonthKey(monthKey);
   }, []);
+
+  React.useEffect(() => {
+    if (whenMonthKey) setSelectedMonthKey(whenMonthKey);
+  }, [whenMonthKey]);
 
   const monthKey = selectedOption?.monthKey || schedule.defaultMonthKey;
 

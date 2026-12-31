@@ -184,6 +184,12 @@ test('home sitemap menu uses overlay history for back-to-close', () => {
   assert.match(read('src/shared/overlayHistory.js'), /createOverlayHistorySession/);
 });
 
+test('home logo panel uses overlay history for back-to-close', () => {
+  const home = read('src/pages/Home/index.jsx');
+  assert.match(home, /useHomeLogoPanelHistory/);
+  assert.match(read('src/pages/Home/hooks/useHomeLogoPanelHistory.js'), /HOME_LOGO_PANEL_HISTORY_KEY/);
+});
+
 test('korea scenic sitemap hash opens scenic hub', () => {
   const arrivals = read('src/pages/Home/lib/homeSitemapMenuArrivals.js');
   assert.match(arrivals, /KOREA_SCENIC:\s*'gateo-sitemap-korea-scenic'/);

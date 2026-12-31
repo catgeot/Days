@@ -38,6 +38,9 @@ export function resolveLocaleBootPathname(pathname) {
   if (path === '/reels' || path.startsWith('/reels/')) {
     return '/social';
   }
+  if (path === '/reviews') {
+    return '/blog';
+  }
   if (path === '/login' || path.startsWith('/login/')) {
     return '/auth/login';
   }

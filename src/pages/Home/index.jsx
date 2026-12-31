@@ -8,6 +8,7 @@ import MooniAgentFab from './components/MooniAgentFab';
 import SearchDiscoveryModal from './components/SearchDiscoveryModal';
 import LogoPanel from './components/LogoPanel';
 import { consumeSitemapMenuLogoFocus } from './lib/homeSitemapMenuAuthHandoff.js';
+import { useHomeLogoPanelHistory } from './hooks/useHomeLogoPanelHistory.js';
 import HomePlaceCardSummary from './components/HomePlaceCardSummary';
 import HomeDocumentHead from './HomeDocumentHead';
 import HomePlaceSummaryDocumentHead from './HomePlaceSummaryDocumentHead.jsx';
@@ -638,6 +639,20 @@ function Home() {
     setIsLogoPanelOpen(false);
     setLogoPanelOpenFocus(null);
   }, []);
+
+  useHomeLogoPanelHistory(isLogoPanelOpen, closeLogoPanel);
+
+  useEffect(() => {
+    if (!isLogoPanelOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeLogoPanel();
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [isLogoPanelOpen, closeLogoPanel]);
 
   const restoreMooniChatFromPlanner = useCallback(() => {
     const bundle = consumeMooniChatPlannerReturn();
