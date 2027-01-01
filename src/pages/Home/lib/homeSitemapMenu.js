@@ -31,6 +31,7 @@ export const HOME_SITEMAP_MENU_GROUPS = [
     items: [
       { itemKey: 'korea_festivals', action: 'navigate', to: homeSitemapMenuHrefForItemKey('korea_festivals'), labelKey: 'koreaFestivals' },
       { itemKey: 'world_events', action: 'navigate', to: homeSitemapMenuHrefForItemKey('world_events'), labelKey: 'worldEvents' },
+      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar' },
       { itemKey: 'korea_scenic', action: 'navigate', to: homeSitemapMenuHrefForItemKey('korea_scenic'), labelKey: 'koreaScenic' },
       { itemKey: 'travel_courses', action: 'navigate', to: homeSitemapMenuHrefForItemKey('travel_courses'), labelKey: 'travelCourses' },
     ],
@@ -54,7 +55,6 @@ export const HOME_SITEMAP_MENU_GROUPS = [
       { itemKey: 'how_reviews_made', action: 'navigate', to: homeSitemapMenuHrefForItemKey('how_reviews_made'), labelKey: 'howReviewsMade' },
       { itemKey: 'write_entry', action: 'navigate', to: homeSitemapMenuHrefForItemKey('write_entry'), labelKey: 'writeEntry', loginOnly: true },
       { itemKey: 'curation', action: 'navigate', to: homeSitemapMenuHrefForItemKey('curation'), labelKey: 'curation' },
-      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar' },
     ],
   },
   {
