@@ -3432,7 +3432,7 @@ export default function KoreaFestivalHub() {
                   >
                     {t('korea.festival.title')}
                   </h1>
-                  <GateoOffHomeSitemapMenu variant="light" />
+                  <GateoOffHomeSitemapMenu variant="light" compactInline />
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">

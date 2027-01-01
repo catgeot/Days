@@ -23,14 +23,40 @@ async function measureVisibleMenuTrigger(page) {
     const rect = btn.getBoundingClientRect();
     const svg = btn.querySelector('svg');
     const svgRect = svg?.getBoundingClientRect();
-    const chrome = btn.parentElement instanceof HTMLElement ? btn.parentElement : null;
-    const headerRect = chrome?.getBoundingClientRect();
+    const titleRow = (() => {
+      const parent = btn.parentElement;
+      if (
+        parent instanceof HTMLElement
+        && parent.classList.contains('inline-flex')
+        && parent.classList.contains('h-9')
+      ) {
+        return parent.parentElement;
+      }
+      return parent;
+    })();
+    const titleRowRect = titleRow?.getBoundingClientRect();
+    const pageHeader =
+      document.querySelector('[data-place-sticky-header]')
+      ?? document.querySelector('header');
+    const pageHeaderRect = pageHeader?.getBoundingClientRect();
     return {
       button: { width: rect.width, height: rect.height },
       icon: svgRect ? { width: svgRect.width, height: svgRect.height } : null,
-      headerHeight: headerRect?.height ?? null,
+      headerHeight: titleRowRect?.height ?? null,
+      pageHeaderHeight: pageHeaderRect?.height ?? null,
     };
   });
+}
+
+/** main e50310e9 (#1272 직전) — page header `[data-place-sticky-header]` / `header` outer height */
+const PRE_1272_PAGE_HEADER_HEIGHT_PX = {
+  '/place/hwacheon?lang=ko': { 390: 88.5, 1280: 188.5 },
+  '/korea?lang=ko': { 390: 193, 1280: 187.75 },
+};
+
+function expectNear(actual, expected, tolerance = 1) {
+  expect(actual).toBeGreaterThanOrEqual(expected - tolerance);
+  expect(actual).toBeLessThanOrEqual(expected + tolerance);
 }
 
 const OFF_HOME_PAGES = [
@@ -107,13 +133,20 @@ for (const viewport of [
         expect(metrics.icon?.width).toBeLessThanOrEqual(17);
         expect(metrics.icon?.height).toBeGreaterThanOrEqual(15);
         expect(metrics.icon?.height).toBeLessThanOrEqual(17);
+        const pre1272 = PRE_1272_PAGE_HEADER_HEIGHT_PX[row.path];
         if (metrics.headerHeight != null) {
           const maxHeader =
             viewport.width <= 600
               ? row.maxHeaderHeight
               : row.maxHeaderHeightDesktop ?? row.maxHeaderHeight;
           expect(metrics.headerHeight).toBeLessThanOrEqual(maxHeader);
-          expect(metrics.headerHeight).toBeGreaterThanOrEqual(40);
+          const minTitleRow = pre1272 ? 34 : 40;
+          expect(metrics.headerHeight).toBeGreaterThanOrEqual(minTitleRow);
+        }
+        if (pre1272 && metrics.pageHeaderHeight != null) {
+          const expected = pre1272[viewport.needle];
+          expect(typeof expected).toBe('number');
+          expectNear(metrics.pageHeaderHeight, expected);
         }
       });
     });
