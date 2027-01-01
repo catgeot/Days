@@ -15,11 +15,15 @@ import {
   buildPlannerRefreshCorePlaceSet,
   listMonthlyPickSlugs,
 } from '../../supabase/functions/_shared/plannerRefreshCorePlaces.js';
+import { augmentPlannerRefreshCatalogForExplicitSlugs } from '../../supabase/functions/_shared/plannerRefreshCatalog.js';
 import {
   classifyPlannerRowShape,
   isPlannerRefreshDue,
   MAX_DAILY_LIMIT,
+  MAX_EXPLICIT_SLUGS,
+  parsePlannerRefreshSlugList,
   selectPlannerRefreshTargets,
+  selectPlannerRefreshTargetsBySlugs,
 } from '../../supabase/functions/_shared/plannerRefreshSelect.js';
 import {
   archivePlannerRowBeforeRefresh,
@@ -624,9 +628,99 @@ test('recent validation failures stay out of the daily selection cap', () => {
   assert.ok(selected.includes('ok-longtail'));
 });
 
+test('empty slugs keep default target selection; explicit slugs override due rules', () => {
+  const rows = [
+    row('paris', '2026-04-10T00:00:00Z'),
+    row('jeju', '2026-12-01T00:00:00Z'),
+    row('fukuoka', '2026-12-01T00:00:00Z'),
+    row('hwacheon', '2026-12-01T00:00:00Z'),
+  ];
+  const corePlaceIds = ['paris', 'hwacheon'];
+  const visitOverduePlaceIds = ['osaka'];
+  const baseArgs = { rows, corePlaceIds, visitOverduePlaceIds, now: NOW, limit: 10 };
+
+  const emptyParsed = parsePlannerRefreshSlugList('');
+  assert.equal(emptyParsed.explicit, false);
+  assert.deepEqual(emptyParsed.slugs, []);
+
+  const defaultSel = selectPlannerRefreshTargets(baseArgs);
+  const defaultAgain = selectPlannerRefreshTargets(baseArgs);
+  assert.deepEqual(
+    defaultSel.selected.map((item) => item.placeId),
+    defaultAgain.selected.map((item) => item.placeId),
+  );
+  assert.ok(defaultSel.selected.some((item) => item.placeId === 'paris'));
+
+  const { slugs, explicit } = parsePlannerRefreshSlugList('hwacheon,jeju,fukuoka');
+  assert.equal(explicit, true);
+  const catalog = new Set(['hwacheon', 'jeju', 'fukuoka', 'paris']);
+  const explicitSel = selectPlannerRefreshTargetsBySlugs({
+    slugs,
+    rows,
+    corePlaceIds,
+    catalogHasSlug: (id) => catalog.has(id),
+  });
+  assert.deepEqual(explicitSel.selected.map((item) => item.placeId), ['hwacheon', 'jeju', 'fukuoka']);
+  assert.equal(explicitSel.selected.every((item) => item.reason === 'explicit_slug'), true);
+  assert.equal(explicitSel.selected.some((item) => item.placeId === 'paris'), false);
+
+  const withUnknown = selectPlannerRefreshTargetsBySlugs({
+    slugs: ['jeju', 'totally-unknown-slug'],
+    rows,
+    catalogHasSlug: (id) => catalog.has(id),
+  });
+  assert.deepEqual(withUnknown.selected.map((item) => item.placeId), ['jeju']);
+  assert.equal(withUnknown.skipped.length, 1);
+  assert.equal(withUnknown.skipped[0].slug, 'totally-unknown-slug');
+
+  const tooMany = Array.from({ length: MAX_EXPLICIT_SLUGS + 1 }, (_, i) => `slug-${i}`).join(',');
+  assert.throws(() => parsePlannerRefreshSlugList(tooMany), /exceeds max 10/);
+});
+
+function plannerRefreshBaseCatalogFromTravelSpots() {
+  const travelSpotsList = JSON.parse(
+    readFileSync(new URL('../../src/pages/Home/data/travelSpots-list.json', import.meta.url), 'utf8'),
+  );
+  const map = new Map();
+  for (const spot of travelSpotsList || []) {
+    const slug = String(spot?.slug || '').toLowerCase();
+    if (slug) map.set(slug, spot);
+  }
+  return map;
+}
+
+test('explicit slugs hwacheon,jeju,fukuoka resolve hub promo catalog like /place/hwacheon/planner', () => {
+  const rows = [
+    row('hwacheon', '2026-12-01T00:00:00Z'),
+    row('jeju', '2026-12-01T00:00:00Z'),
+    row('fukuoka', '2026-12-01T00:00:00Z'),
+  ];
+  const { slugs } = parsePlannerRefreshSlugList('hwacheon,jeju,fukuoka');
+  const baseCatalog = plannerRefreshBaseCatalogFromTravelSpots();
+  assert.equal(baseCatalog.has('hwacheon'), false);
+  assert.equal(baseCatalog.has('jeju'), true);
+  assert.equal(baseCatalog.has('fukuoka'), true);
+  const catalog = augmentPlannerRefreshCatalogForExplicitSlugs(baseCatalog, slugs);
+  assert.ok(catalog.has('hwacheon'));
+  const sel = selectPlannerRefreshTargetsBySlugs({
+    slugs,
+    rows,
+    corePlaceIds: ['hwacheon'],
+    catalogHasSlug: (id) => catalog.has(id),
+  });
+  assert.deepEqual(sel.selected.map((item) => item.placeId), ['hwacheon', 'jeju', 'fukuoka']);
+  const body = buildCatalogToolkitInvokeBody('hwacheon', catalog.get('hwacheon'), 'ko');
+  assert.equal(body.locationName, '화천');
+  assert.equal(body.country, '대한민국');
+  assert.equal(body.lat, 38.1063);
+  assert.equal(body.lng, 127.7082);
+});
+
 test('workflow has daily schedule apply and dispatch dry-run defaults', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/planner-periodic-refresh.yml', import.meta.url), 'utf8');
   assert.match(workflow, /workflow_dispatch/);
+  assert.match(workflow, /^\s+slugs:/m);
+  assert.match(workflow, /--slugs "\$SLUGS_RAW"/);
   assert.match(workflow, /cron: '40 18 \* \* \*'/);
   assert.match(workflow, /^\s+schedule:/m);
   assert.doesNotMatch(workflow, /PLANNER_REFRESH_CRON_ENABLED/);
@@ -827,6 +921,8 @@ test('apply exit code is 1 only after failed refresh summary and script exits po
   const exitIdx = script.indexOf('process.exit(exitCode)');
   assert.ok(reportIdx > 0 && exitIdx > reportIdx, 'apply should exit only after report is written');
   assert.match(script, /resolvePlannerRefreshApplyExitCode/);
+  assert.match(script, /--slugs/);
+  assert.match(script, /selectPlannerRefreshTargetsBySlugs/);
 
   const inserts = [];
   const supabase = {

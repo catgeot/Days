@@ -16,8 +16,13 @@ import {
   resolvePlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../supabase/functions/_shared/plannerRefreshFlags.js';
+import { augmentPlannerRefreshCatalogForExplicitSlugs } from '../supabase/functions/_shared/plannerRefreshCatalog.js';
 import { buildPlannerRefreshCorePlaceSet } from '../supabase/functions/_shared/plannerRefreshCorePlaces.js';
-import { selectPlannerRefreshTargets } from '../supabase/functions/_shared/plannerRefreshSelect.js';
+import {
+  parsePlannerRefreshSlugList,
+  selectPlannerRefreshTargets,
+  selectPlannerRefreshTargetsBySlugs,
+} from '../supabase/functions/_shared/plannerRefreshSelect.js';
 import { buildRefreshFailureCooldownMap } from '../supabase/functions/_shared/plannerRefreshRunCooldown.js';
 import {
   listPlannerRefreshValidationPlan,
@@ -56,6 +61,7 @@ function parseArgs(argv) {
     limit: null,
     report: '',
     trigger: 'cli',
+    slugs: '',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -64,6 +70,7 @@ function parseArgs(argv) {
     else if (arg === '--limit') out.limit = Number(argv[++i]);
     else if (arg === '--report') out.report = String(argv[++i] || '');
     else if (arg === '--trigger') out.trigger = String(argv[++i] || 'cli');
+    else if (arg === '--slugs') out.slugs = String(argv[++i] ?? '');
   }
   return out;
 }
@@ -253,7 +260,7 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const catalog = catalogBySlug();
+  let catalog = catalogBySlug();
   const toolkitRows = await fetchAll(
     supabase,
     'place_toolkit',
@@ -287,14 +294,40 @@ async function main() {
   const topViewed = resolveTopViewedSlugs(statsRows, catalog);
   const core = buildPlannerRefreshCorePlaceSet({ topViewedPlaceIds: topViewed });
   const executionLimit = resolvePlannerRefreshExecutionLimit(args.limit);
-  const selection = selectPlannerRefreshTargets({
-    rows: toolkitRows,
-    corePlaceIds: core.slugs,
-    visitOverduePlaceIds,
-    refreshFailureCooldown,
-    now: new Date(),
-    limit: executionLimit,
-  });
+  let explicitSlugList;
+  try {
+    explicitSlugList = parsePlannerRefreshSlugList(args.slugs);
+  } catch (slugError) {
+    fail(slugError?.message || String(slugError));
+  }
+  let selection;
+  if (explicitSlugList.explicit) {
+    catalog = augmentPlannerRefreshCatalogForExplicitSlugs(catalog, explicitSlugList.slugs);
+    selection = selectPlannerRefreshTargetsBySlugs({
+      slugs: explicitSlugList.slugs,
+      rows: toolkitRows,
+      corePlaceIds: core.slugs,
+      catalogHasSlug: (id) => catalog.has(id),
+    });
+    for (const skip of selection.skipped || []) {
+      console.error(
+        JSON.stringify({
+          event: 'planner_refresh_slug_skipped',
+          slug: skip.slug,
+          reason: skip.reason,
+        }),
+      );
+    }
+  } else {
+    selection = selectPlannerRefreshTargets({
+      rows: toolkitRows,
+      corePlaceIds: core.slugs,
+      visitOverduePlaceIds,
+      refreshFailureCooldown,
+      now: new Date(),
+      limit: executionLimit,
+    });
+  }
   const samples = selection.selected.map((item) => {
     const entry = countryEntryForPlace(item.placeId, catalog, new Map(entryRows.map((row) => [row.country_iso2, row])));
     const previous = item.row?.essential_guide ?? item.row?.essential_guide_en ?? null;
