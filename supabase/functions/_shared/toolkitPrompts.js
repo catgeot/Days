@@ -1,6 +1,11 @@
 import { toolkitPromptToday } from './toolkitPromptDate.js';
 import { formatToolkitOfficialEntryFacts } from './toolkitCountryEntryInfo.js';
 
+// Jeju K-ETA, confirmed 2027-01-01:
+// https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=53251
+// https://www.immigration.go.kr/bbs/immigration/47/562412/artclView.do
+// Temporary exemption through 2027-12-31:
+// https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332883&locale=KO
 function domesticArrivalPromptBits(locale, domesticArrival) {
   const iata = String(domesticArrival?.iata || '')
     .trim()
@@ -21,6 +26,7 @@ This request is a domestic Korea place. Domestic departure and overseas arrival 
 - Use a specific train name, station, or terminal only when it is confirmed. If unsure, use a general phrase such as "train or bus to Chuncheon, then an intercity bus". Do not invent unverified proper names.
 Keep the reference arrival airport the same as this input.
 - Places with a separate visa-waiver scheme (for example Jeju) read more clearly when visa advice includes excluded nationalities, whether K-ETA is needed, and the official source. List every excluded country by name, state that the waiver applies only on nonstop arrival (not via other domestic airports), and spell out how K-ETA rules differ by nationality.
+- Even on nonstop Jeju arrival, K-ETA-eligible nationalities still need K-ETA unless they are temporarily exempt through 2027-12-31; nationalities that only use the Jeju visa waiver generally do not need K-ETA.
 `,
     };
   }
@@ -34,6 +40,7 @@ Keep the reference arrival airport the same as this input.
 - 특정 열차명·역 이름·터미널 고유명은 확인된 경우에만 쓰고, 확실하지 않으면 「춘천까지 열차·버스 후 시외버스」처럼 일반적인 교통 표현을 쓰세요. 근거 없는 고유명은 넣지 마세요.
 기준 도착 공항은 위 입력값과 같게 맞춰 주세요.
 - 별도 무사증 제도가 있는 곳(예: 제주)은 무사증 제외국, K-ETA 필요 여부, 공식 출처를 visa 안내에 적어 주시면 읽기 좋습니다. 제외국은 국가 이름을 모두 적고, 제주 직항 조건과 다른 공항 경유 시 적용되지 않음, K-ETA는 대상 국적에 따라 필요 여부가 다르다는 점을 구분해 적어 주세요.
+- 제주 직항 무사증 입국이라도 K-ETA 대상국은 한시 면제(2027-12-31까지)가 아니면 K-ETA가 필요하고, 제주 무사증만 해당하는 국가는 원칙적으로 K-ETA가 필요 없습니다.
 `,
   };
 }

@@ -113,7 +113,7 @@ test('domestic prompts add only the first-day two-branch block', () => {
     assert.match(domestic.systemPrompt, /제외국은 국가 이름을 모두 적고/);
     assert.doesNotMatch(overseas.systemPrompt, /별도 무사증 제도가 있는 곳/);
     const stripped = domestic.systemPrompt.replace(
-      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?구분해 적어 주세요\.\n/,
+      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?원칙적으로 K-ETA가 필요 없습니다\.\n/,
       '',
     );
     assert.equal(stripped, overseas.systemPrompt);

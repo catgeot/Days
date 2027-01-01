@@ -588,6 +588,9 @@ export function validatePlannerRefreshGuide({
   const etiasProblems = findEtiasRefreshProblems(guide);
   if (etiasProblems.length) errors.push(etiasProblems[0]);
 
+  const jejuProblems = findJejuRefreshProblems(guide, placeSlug);
+  if (jejuProblems.length) errors.push(jejuProblems[0]);
+
   const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
   if (lostDetails.length) errors.push(lostDetails[0]);
 
@@ -603,6 +606,7 @@ export function validatePlannerRefreshGuide({
       thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
       etiasProblems,
+      jejuProblems,
       lostDetails,
     },
   };
@@ -615,6 +619,24 @@ function ferryBookingHasUsableContent(guide) {
     return true;
   }
   return false;
+}
+
+function ferryBookingUrl(guide) {
+  const ferry = asObject(guide)?.categories?.ferry_booking;
+  if (ferry && typeof ferry === 'object' && typeof ferry.url === 'string') {
+    return ferry.url.trim();
+  }
+  return '';
+}
+
+function urlHost(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    return new URL(raw).host.toLowerCase();
+  } catch {
+    return '';
+  }
 }
 
 const JEJU_VISA_WAIVER_EXCLUSION =
@@ -687,15 +709,26 @@ function lineClaimsEtiasAlreadyRequired(line) {
   return false;
 }
 
+function splitPlannerSentences(text) {
+  return String(text || '')
+    .split(/(?<=[\n.!?。])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 function findEtiasRefreshProblems(guide) {
   const problems = [];
-  const scanFeeChunk = (chunk) => {
+  const scanFeeChunk = (chunk, wholeItem = false) => {
     if (!chunk || !/ETIAS/i.test(chunk)) return;
-    for (const match of String(chunk).matchAll(/(?:€|EUR\s*)(\d+)/gi)) {
-      const amount = Number(match[1]);
-      if (Number.isFinite(amount) && amount !== 20) {
-        problems.push(`ETIAS fee €${amount} != official €20`);
-        return;
+    const pieces = wholeItem ? [String(chunk)] : splitPlannerSentences(chunk);
+    for (const piece of pieces) {
+      if (!/ETIAS/i.test(piece)) continue;
+      for (const match of String(piece).matchAll(/(?:€|EUR\s*)(\d+)/gi)) {
+        const amount = Number(match[1]);
+        if (Number.isFinite(amount) && amount !== 20) {
+          problems.push(`ETIAS fee €${amount} != official €20`);
+          return;
+        }
       }
     }
   };
@@ -716,9 +749,131 @@ function findEtiasRefreshProblems(guide) {
   if (Array.isArray(preTravel)) {
     for (const item of preTravel) {
       if (!item || typeof item !== 'object') continue;
-      const blob = `${item.title || ''}\n${item.cost || ''}`;
-      if (!problems.length) scanFeeChunk(blob);
+      const blob = `${item.title || ''}\n${item.cost || ''}\n${item.body || ''}`;
+      if (!problems.length) scanFeeChunk(blob, true);
       if (!problems.length) scanOperationChunk(blob);
+    }
+  }
+  return problems;
+}
+
+// Official Jeju visa-waiver exclusion list (23). Confirmed 2027-01-01.
+// 법무부고시 제2022-189호: https://www.moj.go.kr/bbs/moj/184/559746/artclView.do
+// 출입국 보도자료 붙임2: https://www.immigration.go.kr/bbs/immigration/214/444519/download.do
+const JEJU_OFFICIAL_EXCLUSION_COUNTRIES = [
+  { id: 'iran', aliases: ['이란', 'Iran'] },
+  { id: 'sudan', aliases: ['수단', 'Sudan'] },
+  { id: 'syria', aliases: ['시리아', 'Syria'] },
+  { id: 'cuba', aliases: ['쿠바', 'Cuba'] },
+  { id: 'kosovo', aliases: ['코소보', '코소모', 'Kosovo'] },
+  { id: 'palestine', aliases: ['팔레스타인', 'Palestine'] },
+  { id: 'afghanistan', aliases: ['아프가니스탄', 'Afghanistan'] },
+  { id: 'iraq', aliases: ['이라크', 'Iraq'] },
+  { id: 'ghana', aliases: ['가나', 'Ghana'] },
+  { id: 'nigeria', aliases: ['나이지리아', 'Nigeria'] },
+  { id: 'yemen', aliases: ['예멘', '예맨', 'Yemen'] },
+  { id: 'egypt', aliases: ['이집트', 'Egypt'] },
+  { id: 'gambia', aliases: ['감비아', 'Gambia'] },
+  { id: 'senegal', aliases: ['세네갈', 'Senegal'] },
+  { id: 'bangladesh', aliases: ['방글라데시', 'Bangladesh'] },
+  { id: 'kyrgyz', aliases: ['키르키즈', '키르기즈', '키르기스스탄', 'Kyrgyzstan', 'Kyrgyz'] },
+  { id: 'pakistan', aliases: ['파키스탄', 'Pakistan'] },
+  { id: 'somalia', aliases: ['소말리아', 'Somalia'] },
+  { id: 'uzbekistan', aliases: ['우즈베키스탄', 'Uzbekistan'] },
+  { id: 'nepal', aliases: ['네팔', 'Nepal'] },
+  { id: 'cameroon', aliases: ['카메룬', 'Cameroon'] },
+  { id: 'sri-lanka', aliases: ['스리랑카', 'Sri Lanka'] },
+  { id: 'myanmar', aliases: ['미얀마', 'Myanmar'] },
+];
+
+const JEJU_EXCLUSION_IMPOSTORS = [
+  '북마케도니아',
+  '마케도니아',
+  '중앙아프리카공화국',
+  'North Macedonia',
+  'Macedonia',
+  'Central African Republic',
+];
+
+function aliasPattern(alias) {
+  const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (/^[A-Za-z]/.test(alias)) return new RegExp(`\\b${escaped}\\b`, 'i');
+  return new RegExp(escaped);
+}
+
+function collectOfficialJejuExclusionIds(text) {
+  const source = String(text || '');
+  const found = new Set();
+  for (const country of JEJU_OFFICIAL_EXCLUSION_COUNTRIES) {
+    const aliases = [...country.aliases].sort((a, b) => b.length - a.length);
+    if (aliases.some((alias) => aliasPattern(alias).test(source))) found.add(country.id);
+  }
+  return found;
+}
+
+function collectJejuExclusionImpostors(text) {
+  const source = String(text || '');
+  return JEJU_EXCLUSION_IMPOSTORS.filter((name) => aliasPattern(name).test(source));
+}
+
+function officialIdForJejuExclusionToken(token) {
+  const raw = String(token || '').trim();
+  if (!raw) return null;
+  for (const country of JEJU_OFFICIAL_EXCLUSION_COUNTRIES) {
+    if (country.aliases.some((alias) => alias.toLowerCase() === raw.toLowerCase())) return country.id;
+  }
+  return null;
+}
+
+function jejuResultListsExclusionCountries(text) {
+  const source = String(text || '');
+  if (extractJejuExclusionCountryNames(source).length >= JEJU_EXCLUSION_NAME_MIN) return true;
+  if (collectOfficialJejuExclusionIds(source).size >= JEJU_EXCLUSION_NAME_MIN) return true;
+  if (JEJU_VISA_WAIVER_EXCLUSION.test(source) && collectJejuExclusionImpostors(source).length) return true;
+  return false;
+}
+
+// K-ETA Jeju rule, confirmed 2027-01-01.
+// https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=53251
+// https://www.immigration.go.kr/bbs/immigration/47/562412/artclView.do
+// Temporary exemption through 2027-12-31: https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332883&locale=KO
+const JEJU_KETA_BLANKET_EXEMPT =
+  /(?:제주\s*)?직항[^\n]{0,48}K-ETA[^\n]{0,24}(?:면제|필요\s*없)|일반\s*무사증[^\n]{0,40}K-ETA[^\n]{0,20}면제|K-ETA[^\n]{0,24}직항[^\n]{0,20}면제|direct(?:\s+flight)?[^\n]{0,48}K-ETA[^\n]{0,24}(?:exempt|waived|not\s+required)|K-ETA[^\n]{0,24}(?:exempt|waived|not\s+required)[^\n]{0,40}(?:direct|Jeju)/i;
+
+const JEJU_KETA_ONLY_ON_TRANSIT =
+  /(?:인천|김포|부산|타\s*공항|경유|transit|Incheon|Gimpo|Busan)[^\n]{0,48}K-ETA[^\n]{0,24}(?:필요|필수|required)|K-ETA[^\n]{0,40}(?:인천|김포|경유|transit)[^\n]{0,24}(?:필요|필수|required)/i;
+
+const JEJU_KETA_TARGET_STILL_NEEDED =
+  /K-ETA\s*대상|대상국[^\n]{0,40}K-ETA|K-ETA[^\n]{0,40}(?:대상국|eligible)|직항[^\n]{0,40}K-ETA[^\n]{0,24}(?:필요|신청)|K-ETA[^\n]{0,40}직항[^\n]{0,24}(?:필요|신청)/i;
+
+function findJejuRefreshProblems(guide, placeSlug) {
+  const problems = [];
+  const text = collectPlannerGuideText(guide);
+  if (!isJejuPlannerPlace(placeSlug, text)) return problems;
+
+  if (jejuResultListsExclusionCountries(text)) {
+    const found = collectOfficialJejuExclusionIds(text);
+    const missing = JEJU_OFFICIAL_EXCLUSION_COUNTRIES.filter((country) => !found.has(country.id));
+    const impostors = collectJejuExclusionImpostors(text);
+    const listed = extractJejuExclusionCountryNames(text);
+    const unknown = listed.filter((token) => !officialIdForJejuExclusionToken(token));
+    if (missing.length || impostors.length || unknown.length) {
+      problems.push('jeju visa-waiver excluded-country list != official 23-country set');
+    }
+  }
+
+  if (KETA_MENTION.test(text)) {
+    for (const sentence of splitPlannerSentences(text)) {
+      if (!KETA_MENTION.test(sentence)) continue;
+      const distinguishesTargets =
+        JEJU_KETA_TARGET_STILL_NEEDED.test(sentence) ||
+        /한시\s*면제|면제\s*대상|temporarily exempt|exemption/i.test(sentence);
+      const blanketExempt = JEJU_KETA_BLANKET_EXEMPT.test(sentence) && !distinguishesTargets;
+      const transitOnly = JEJU_KETA_ONLY_ON_TRANSIT.test(sentence) && !JEJU_KETA_TARGET_STILL_NEEDED.test(sentence);
+      if (blanketExempt || transitOnly) {
+        problems.push('jeju K-ETA wording contradicts official Jeju direct-arrival rule');
+        break;
+      }
     }
   }
   return problems;
@@ -736,6 +891,14 @@ export function findLostPlannerRefreshDetails(previousGuide, nextGuide, placeSlu
 
   if (ferryBookingHasUsableContent(previousGuide) && !ferryBookingHasUsableContent(nextGuide)) {
     lost.push('previous ferry_booking missing from refreshed body');
+  }
+
+  const prevFerryHost = urlHost(ferryBookingUrl(previousGuide));
+  if (prevFerryHost) {
+    const nextFerryHost = urlHost(ferryBookingUrl(nextGuide));
+    if (nextFerryHost !== prevFerryHost) {
+      lost.push('previous ferry_booking url host changed in refreshed body');
+    }
   }
 
   const prevIata = primaryArrivalIataCodes(previousGuide);

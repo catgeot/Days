@@ -242,6 +242,146 @@ test('santorini refresh rejects ETIAS apply-now wording and accepts official-sta
   );
 });
 
+const JEJU_OFFICIAL_EXCLUSION_LIST =
+  '이란, 수단, 시리아, 쿠바, 코소보, 팔레스타인, 아프가니스탄, 이라크, 가나, 나이지리아, 예멘, 이집트, 감비아, 세네갈, 방글라데시, 키르키즈, 파키스탄, 소말리아, 우즈베키스탄, 네팔, 카메룬, 스리랑카, 미얀마';
+
+const JEJU_ROUND2_WRONG_EXCLUSION_LIST =
+  '이란, 수단, 시리아, 쿠바, 코소보, 팔레스타인, 아프가니스탄, 이라크, 가나, 나이지리아, 예멘, 이집트, 감비아, 세네갈, 방글라데시, 키르기스스탄, 파키스탄, 소말리아, 우즈베키스탄, 카메룬, 미얀마, 마케도니아, 중앙아프리카공화국';
+
+test('santorini refresh accepts official ETIAS fee beside unrelated euro bus fares', () => {
+  const guide = completeGuide('santorini-round2');
+  guide.categories.transport.advice = '로컬 버스 요금 약 €2.00~€2.50.';
+  guide.categories.visa.advice =
+    '[@ETIAS@]는 도입 예정이며 현재(2027년 1월 기준)는 사전 신청을 받지 않습니다. 시행 후 공식 수수료는 EUR 20입니다.';
+  guide.categories.pre_travel = [
+    {
+      title: '유럽 ETIAS (도입 시 필수 확인)',
+      url: 'https://travel-europe.europa.eu/etias_en',
+      cost: 'EUR 20 (시행 전 현재는 신청 불가/비용 없음)',
+    },
+  ];
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: guide,
+      previousGuide: completeGuide(),
+      todayIso: '2027-01-01',
+      placeSlug: 'santorini',
+    }).ok,
+    true,
+  );
+});
+
+test('jeju refresh rejects excluded-country set that drops or adds official names', () => {
+  const previous = completeGuide('jeju-official-old');
+  previous.categories.ferry_booking = { advice: '페리 유지', url: 'https://www.seaferry.co.kr/' };
+  previous.categories.visa.advice = `제주 무사증. 무사증 제외 국가: 법무부장관이 지정한 23개국(${JEJU_OFFICIAL_EXCLUSION_LIST}) 국민은 비자가 필요해요. K-ETA 대상국은 제주 직항에도 K-ETA가 필요해요.`;
+
+  const swapped = completeGuide('jeju-official-new');
+  swapped.categories.ferry_booking = previous.categories.ferry_booking;
+  swapped.categories.visa.advice = `제주 무사증. 무사증 제외 대상 국가(23개국): ${JEJU_ROUND2_WRONG_EXCLUSION_LIST}. K-ETA 대상국은 제주 직항에도 K-ETA가 필요해요.`;
+  const swappedFail = validatePlannerRefreshGuide({
+    nextGuide: swapped,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(swappedFail.ok, false);
+  assert.match(swappedFail.errors.join(' '), /excluded-country list != official 23-country set/);
+
+  const official = completeGuide('jeju-official-kept');
+  official.categories.ferry_booking = previous.categories.ferry_booking;
+  official.categories.visa.advice = previous.categories.visa.advice;
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: official,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'jeju',
+    }).ok,
+    true,
+  );
+});
+
+test('jeju refresh rejects blanket K-ETA exemption and transit-only K-ETA claims', () => {
+  const previous = completeGuide('jeju-keta-old');
+  previous.categories.ferry_booking = { advice: '페리 유지', url: 'https://www.seaferry.co.kr/' };
+  previous.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. K-ETA 대상국은 제주 직항에도 K-ETA가 필요해요.';
+
+  const blanket = completeGuide('jeju-keta-blanket');
+  blanket.categories.ferry_booking = previous.categories.ferry_booking;
+  blanket.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. 제주 직항 입국 시 일반 무사증 외국인은 K-ETA가 면제.';
+  const blanketFail = validatePlannerRefreshGuide({
+    nextGuide: blanket,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(blanketFail.ok, false);
+  assert.match(blanketFail.errors.join(' '), /K-ETA wording contradicts official Jeju direct-arrival rule/);
+
+  const transitOnly = completeGuide('jeju-keta-transit');
+  transitOnly.categories.ferry_booking = previous.categories.ferry_booking;
+  transitOnly.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. 인천/김포 등 타 공항을 경유해 입국하는 경우 일반 사증 또는 K-ETA 사전 허가가 필요.';
+  const transitFail = validatePlannerRefreshGuide({
+    nextGuide: transitOnly,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(transitFail.ok, false);
+  assert.match(transitFail.errors.join(' '), /K-ETA wording contradicts official Jeju direct-arrival rule/);
+
+  const accurate = completeGuide('jeju-keta-ok');
+  accurate.categories.ferry_booking = previous.categories.ferry_booking;
+  accurate.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. K-ETA 대상국은 제주 직항에도 K-ETA가 필요하고, 한시 면제 대상이면 비자·K-ETA 없이 들어올 수 있어요.';
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: accurate,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'jeju',
+    }).ok,
+    true,
+  );
+});
+
+test('ferry_booking refresh rejects host changes such as haewoon to haewon typo', () => {
+  const previous = completeGuide('ulleung-old');
+  previous.categories.ferry_booking = {
+    advice: '공식 통합 예매 사이트 가보고싶은섬',
+    url: 'https://island.haewoon.co.kr/',
+  };
+  const next = completeGuide('ulleung-new');
+  next.categories.ferry_booking = {
+    advice: '공식 통합 예매 사이트 가보고싶은섬',
+    url: 'https://island.haewon.co.kr/',
+  };
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: next,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'ulleung',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /ferry_booking url host changed/);
+
+  const kept = completeGuide('ulleung-kept');
+  kept.categories.ferry_booking = previous.categories.ferry_booking;
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: kept,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'ulleung',
+    }).ok,
+    true,
+  );
+});
+
 test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation fees', () => {
   const domesticKo = buildToolkitPrompts('ko', '제주', '', 'jeju', '2027-01-01', null, {
     officialKo: '제주국제공항',
@@ -256,8 +396,13 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
 
   assert.match(domesticKo.systemPrompt, /제외국은 국가 이름을 모두 적고/);
   assert.match(domesticKo.systemPrompt, /다른 공항 경유 시 적용되지 않음/);
+  assert.match(domesticKo.systemPrompt, /제주 직항 무사증 입국이라도 K-ETA 대상국은 한시 면제\(2027-12-31까지\)가 아니면 K-ETA가 필요/);
   assert.match(domesticEn.systemPrompt, /List every excluded country by name/);
   assert.match(domesticEn.systemPrompt, /not via other domestic airports/);
+  assert.match(
+    domesticEn.systemPrompt,
+    /Even on nonstop Jeju arrival, K-ETA-eligible nationalities still need K-ETA unless they are temporarily exempt through 2027-12-31/,
+  );
 
   assert.match(overseasKo.systemPrompt, /시내 수상버스·유람선은 넣지 않고/);
   assert.match(overseasEn.systemPrompt, /not in-city water buses or sightseeing boats/);
