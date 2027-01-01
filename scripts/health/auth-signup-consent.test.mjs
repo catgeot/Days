@@ -66,12 +66,32 @@ test('login and signup mount consent links and FooterModal', () => {
   assert.match(noticeSource, /type="button"/);
 });
 
-test('privacy policy contains the confirmed revised sentences and 2026-12-30 dates', () => {
+test('Korean footer modal privacy tab and title use 개인정보처리방침', () => {
+  assert.equal(ko.home.footerModal.tab.privacy, '개인정보처리방침');
+  assert.equal(FOOTER_CONTENT.privacy.title, '개인정보처리방침');
+  assert.equal(FOOTER_CONTENT.privacy.titleEn, 'Privacy Policy');
+});
+
+test('privacy policy contains the confirmed revised sentences and 2027-01-01 dates', () => {
   const koPrivacy = FOOTER_CONTENT.privacy.content;
   const enPrivacy = FOOTER_CONTENT.privacy.contentEn;
 
-  assert.match(koPrivacy, /^최종 업데이트: 2026-12-30\n시행일: 2026-12-30\n개정 이력: 2026-12-30 — 회원 가입·로그인 정보의 처리 근거 추가, 수집 항목과 Kakao 로그인 추가, 개인정보 판매 금지 범위 확대, 만 14세 미만 아동 안내 수정/m);
-  assert.match(enPrivacy, /^Last updated: 2026-12-30\nEffective date: 2026-12-30\nRevision history: 2026-12-30 — Added the legal basis for processing sign-up and login information, added collected items and Kakao login, expanded the statement on not selling personal information, and revised the notice on children under 14/m);
+  assert.match(
+    koPrivacy,
+    /^최종 업데이트: 2027-01-01\n시행일: 2027-01-01\n개정 이력: 2027-01-01 — GA4·Vercel Analytics 사용 목적·거부 방법 추가, 한국어 모달 명칭 정비\n2026-12-30 — 회원 가입·로그인 정보의 처리 근거 추가, 수집 항목과 Kakao 로그인 추가, 개인정보 판매 금지 범위 확대, 만 14세 미만 아동 안내 수정/m,
+  );
+  assert.match(
+    enPrivacy,
+    /^Last updated: 2027-01-01\nEffective date: 2027-01-01\nRevision history: 2027-01-01 — Added GA4 and Vercel Analytics purposes and opt-out instructions; aligned Korean modal naming\n2026-12-30 — Added the legal basis for processing sign-up and login information, added collected items and Kakao login, expanded the statement on not selling personal information, and revised the notice on children under 14/m,
+  );
+  assert.match(
+    koPrivacy,
+    /GATEO는 방문 통계를 확인하고 서비스를 개선하기 위해 Google Analytics\(GA4\)와 Vercel Analytics를 사용합니다\. 쿠키 저장을 원치 않으시면 브라우저 설정에서 gateo\.kr의 쿠키를 차단하거나 삭제할 수 있습니다\. 쿠키를 차단하면 로그인 유지 등 일부 기능이 제한될 수 있습니다\. 분석 정보의 처리 정지나 삭제는 admin@gateo\.kr로 요청해 주세요\./,
+  );
+  assert.match(
+    enPrivacy,
+    /GATEO uses Google Analytics \(GA4\) and Vercel Analytics to review visit statistics and improve the Service\. If you do not want cookies stored, you can block or delete cookies for gateo\.kr in your browser settings\. Blocking cookies may limit some features, such as staying signed in\. To request that we stop processing or delete your analytics data, contact admin@gateo\.kr\./,
+  );
   assert.doesNotMatch(koPrivacy, /\[배포일\]/);
   assert.doesNotMatch(enPrivacy, /\[배포일\]/);
 

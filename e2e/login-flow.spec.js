@@ -214,8 +214,13 @@ test.describe('signup consent notices', () => {
     await expect(page.locator('#auth-signup-email')).toHaveValue('keep@example.com');
 
     await page.getByTestId('auth-consent-email').getByTestId('auth-consent-privacy').click();
-    await expect(page.getByRole('heading', { name: 'Privacy Policy (개인정보처리방침)' })).toBeVisible();
-    await expect(page.getByText('최종 업데이트: 2026-12-30')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '개인정보처리방침' })).toBeVisible();
+    await expect(page.getByText('최종 업데이트: 2027-01-01')).toBeVisible();
+    await expect(
+      page.getByText(
+        'GATEO는 방문 통계를 확인하고 서비스를 개선하기 위해 Google Analytics(GA4)와 Vercel Analytics를 사용합니다.',
+      ),
+    ).toBeVisible();
     await shot(page, `signup-modal-privacy-${width}`);
     await page.locator('h2').locator('xpath=following-sibling::button').click();
 
@@ -234,7 +239,7 @@ test.describe('signup consent notices', () => {
     await page.locator('h2').locator('xpath=following-sibling::button').click();
 
     await page.getByTestId('auth-consent-social').getByTestId('auth-consent-privacy').click();
-    await expect(page.getByRole('heading', { name: 'Privacy Policy (개인정보처리방침)' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '개인정보처리방침' })).toBeVisible();
     await shot(page, `login-modal-privacy-${width}`);
   });
 });
