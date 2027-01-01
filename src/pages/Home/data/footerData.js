@@ -197,7 +197,7 @@ GATEO (gateo.kr) processes personal information as described below in compliance
 - IP address (collected automatically when you use the Service, for rate limiting and abuse prevention), device and browser information, access times, approximate usage statistics
 - Local storage (localStorage/sessionStorage): remembered login email, notice read state, UI settings, etc.
 - Cookies and similar technologies: authentication sessions, analytics, and performance measurement
-GATEO uses Google Analytics (GA4) and Vercel Analytics to review visit statistics and improve the Service. If you do not want cookies stored, you can block or delete cookies for gateo.kr in your browser settings. Blocking cookies may limit some features, such as staying signed in. To request suspension or deletion of analytics processing, contact admin@gateo.kr.
+GATEO uses Google Analytics (GA4) and Vercel Analytics to review visit statistics and improve the Service. If you do not want cookies stored, you can block or delete cookies for gateo.kr in your browser settings. Blocking cookies may limit some features, such as staying signed in. To request that we stop processing or delete your analytics data, contact admin@gateo.kr.
 
 2. Purposes of use
 - Member identification and authentication, bucket list and log sync

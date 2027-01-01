@@ -90,7 +90,7 @@ test('privacy policy contains the confirmed revised sentences and 2027-01-01 dat
   );
   assert.match(
     enPrivacy,
-    /GATEO uses Google Analytics \(GA4\) and Vercel Analytics to review visit statistics and improve the Service\. If you do not want cookies stored, you can block or delete cookies for gateo\.kr in your browser settings\. Blocking cookies may limit some features, such as staying signed in\. To request suspension or deletion of analytics processing, contact admin@gateo\.kr\./,
+    /GATEO uses Google Analytics \(GA4\) and Vercel Analytics to review visit statistics and improve the Service\. If you do not want cookies stored, you can block or delete cookies for gateo\.kr in your browser settings\. Blocking cookies may limit some features, such as staying signed in\. To request that we stop processing or delete your analytics data, contact admin@gateo\.kr\./,
   );
   assert.doesNotMatch(koPrivacy, /\[배포일\]/);
   assert.doesNotMatch(enPrivacy, /\[배포일\]/);
