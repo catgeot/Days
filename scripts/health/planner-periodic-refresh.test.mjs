@@ -1278,6 +1278,13 @@ test('guam and phu-quoc allow conditional second visa-free days; sapa blocks wro
     '괌-북마리아나 무비자 45일. [@ESTA@] 발급 시 최대 90일 체류 가능';
   assert.equal(findOfficialEntryConflicts(visaAdviceGuide(guamEstaOk), GU_ENTRY_45, 'guam').length, 0);
 
+  const guamEstaPreApproval =
+    '괌-CNMI 무비자 45일. [@ESTA@]: 필수는 아니지만 사전 승인($21)을 받아두면 최대 90일까지 체류 가능.';
+  assert.equal(
+    findOfficialEntryConflicts(visaAdviceGuide(guamEstaPreApproval), GU_ENTRY_45, 'guam').length,
+    0,
+  );
+
   const guam90Bare = '대한민국 여권 소지자는 무비자 90일 체류 가능';
   assert.ok(findOfficialEntryConflicts(visaAdviceGuide(guam90Bare), GU_ENTRY_45, 'guam').length > 0);
 
