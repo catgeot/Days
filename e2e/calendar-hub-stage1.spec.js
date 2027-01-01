@@ -63,9 +63,9 @@ test.describe('calendar hub stage 1', () => {
   });
 
   test('375 ko — tabs one row, ongoing band, list summary', async ({ page }) => {
-    await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
+    await page.clock.install({ time: new Date('2027-02-05T03:00:00.000Z') });
     await page.setViewportSize({ width: 375, height: 844 });
-    await page.goto('/calendar?tab=world-events&month=2027-01');
+    await page.goto('/calendar?tab=world-events&month=2027-02');
     const tabs = page.getByTestId('calendar-hub-tabs');
     await expect(tabs).toBeVisible();
     const tabBox = await tabs.boundingBox();
@@ -73,10 +73,23 @@ test.describe('calendar hub stage 1', () => {
     await expect(links).toHaveCount(3);
     const third = await links.nth(2).boundingBox();
     expect(third.y).toBeLessThan(tabBox.y + tabBox.height * 0.6);
-    const day2 = page.getByTestId('calendar-day-2027-01-02');
-    await expect(day2.locator('[data-calendar-ongoing="1"]')).toBeVisible();
-    await expect(page.getByTestId('calendar-item-list')).toContainText('1월');
-    await clipScreenshot(page, 'calendar-hub-375-ko.png', 375);
+    const day6 = page.getByTestId('calendar-day-2027-02-06');
+    await expect(day6.locator('[data-calendar-ongoing="1"]')).toBeVisible();
+    await expect(page.getByTestId('calendar-item-list')).toContainText('2월');
+    await clipScreenshot(page, 'calendar-hub-375-ko-world-events.png', 375);
+  });
+
+  test('390 ko — long world events in month have no bands but list shows ongoing', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date('2027-01-15T03:00:00.000Z') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/calendar?tab=world-events&month=2027-01');
+    await expect(page.getByTestId('calendar-month-grid')).toBeVisible();
+    await expect(page.locator('[data-calendar-ongoing="1"]')).toHaveCount(0);
+    await page.getByTestId('calendar-day-2027-01-15').click();
+    await expect(page.getByTestId('calendar-item-list')).toContainText('진행 중');
+    await clipScreenshot(page, 'calendar-hub-390-ko-world-events.png', 390);
   });
 
   test('390 — tabs, month navigation, anniversary detail', async ({ page }) => {
@@ -93,7 +106,7 @@ test.describe('calendar hub stage 1', () => {
     }).click();
     await expect(page.getByTestId('calendar-month-label')).toContainText('1');
 
-    await clipScreenshot(page, 'calendar-hub-390-ko.png', 390);
+    await clipScreenshot(page, 'calendar-hub-390-ko-anniversary.png', 390);
   });
 
   test('month change selects first day with items', async ({ page }) => {
@@ -132,6 +145,9 @@ test.describe('calendar hub stage 1', () => {
       'Historical background',
     );
     await expect(page.getByTestId('anniversary-place-link')).toContainText('travel spot');
+
+    await page.getByTestId('calendar-hub-tabs').getByRole('link', { name: 'World events' }).click();
+    await expect(page.getByTestId('calendar-month-label')).toBeVisible();
     await clipScreenshot(page, 'calendar-hub-390-en.png', 390);
   });
 });

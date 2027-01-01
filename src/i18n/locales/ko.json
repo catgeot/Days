@@ -2234,7 +2234,7 @@
       "worldEvents": "세계의 행사"
     },
     "legendStart": "시작일(점)",
-    "legendOngoing": "진행 중(띠)",
+    "legendOngoing": "진행 중(띠, 한 달 이내 행사)",
     "listSummary": "{{month}}월 {{monthCount}}건 중 {{dayLabel}} {{dayCount}}건",
     "listMonthAnniversaries": "{{month}}월의 기념일 · {{count}}건",
     "listMonthFestivals": "{{month}}월의 축제 · {{count}}건",

@@ -15,6 +15,7 @@ import {
 import {
   defaultViewMonth,
   firstMonthDayIso,
+  formatCalendarHubItemSub,
   monthRangeDayMarkers,
   nextMonthDayIsoAfter,
   parseIsoDate,
@@ -258,7 +259,13 @@ export default function CalendarHubPage() {
           kind: 'world-event',
           id: event.id,
           title: getWorldEventTitle(event, locale),
-          sub: formatWorldEventDateRange(event, locale),
+          sub: formatCalendarHubItemSub(
+            formatWorldEventDateRange(event, locale),
+            selectedIso,
+            event.startDate,
+            event.endDate || event.startDate,
+            t('worldEventsHub.badge.ongoing'),
+          ),
           event,
         }));
     }
@@ -269,18 +276,28 @@ export default function CalendarHubPage() {
         const end = ymdToIso(item.eventEndDate || item.eventStartDate);
         return start && selectedIso >= start && selectedIso <= end;
       })
-      .map((item) => ({
-        kind: 'festival',
-        id: String(item.contentId || item.contentid),
-        title: locale === 'en' && item.titleEn ? item.titleEn : item.title,
-        sub: formatFestivalDetailDateRange(
-          item.eventStartDate,
-          item.eventEndDate,
-          todayYmd,
-          locale,
-        ),
-        contentId: String(item.contentId || item.contentid),
-      }));
+      .map((item) => {
+        const start = ymdToIso(item.eventStartDate);
+        const end = ymdToIso(item.eventEndDate || item.eventStartDate);
+        return {
+          kind: 'festival',
+          id: String(item.contentId || item.contentid),
+          title: locale === 'en' && item.titleEn ? item.titleEn : item.title,
+          sub: formatCalendarHubItemSub(
+            formatFestivalDetailDateRange(
+              item.eventStartDate,
+              item.eventEndDate,
+              todayYmd,
+              locale,
+            ),
+            selectedIso,
+            start,
+            end,
+            t('worldEventsHub.badge.ongoing'),
+          ),
+          contentId: String(item.contentId || item.contentid),
+        };
+      });
   }, [
     activeTab,
     locale,
@@ -288,6 +305,7 @@ export default function CalendarHubPage() {
     monthFestivals,
     monthWorldEvents,
     selectedIso,
+    t,
     viewMonth,
     viewYear,
   ]);

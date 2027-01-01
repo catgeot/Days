@@ -1,5 +1,8 @@
 import { seoulTodayYmd } from '../../Korea/festivalDateFilter.js';
 
+/** Inclusive span; grid «진행 중» bands only when span ≤ this (all tabs). */
+export const CALENDAR_BAND_MAX_DAYS = 31;
+
 /** @param {number} year @param {number} month 1-12 */
 export function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
@@ -70,6 +73,38 @@ export function isoInInclusiveRange(iso, startIso, endIso) {
   return iso >= start && iso <= end;
 }
 
+/** @param {string} startIso @param {string} [endIso] */
+export function inclusiveRangeDayCount(startIso, endIso) {
+  const start = startIso || endIso || '';
+  const end = endIso || startIso || '';
+  if (!start) return 0;
+  if (!end || end < start) return 1;
+  const s = new Date(`${start}T12:00:00Z`);
+  const e = new Date(`${end}T12:00:00Z`);
+  return Math.round((e.getTime() - s.getTime()) / 86_400_000) + 1;
+}
+
+/** @param {string} startIso @param {string} [endIso] */
+export function eventRangeEligibleForOngoingBand(startIso, endIso) {
+  return inclusiveRangeDayCount(startIso, endIso) <= CALENDAR_BAND_MAX_DAYS;
+}
+
+/** Multi-day item on `selectedIso` (list card «진행 중», not the grid band). */
+export function calendarHubCardShowsOngoing(selectedIso, startIso, endIso) {
+  const start = startIso || endIso || '';
+  const end = endIso || startIso || '';
+  if (start === end) return false;
+  return isoInInclusiveRange(selectedIso, start, end);
+}
+
+/** @param {string} baseSub @param {string} ongoingLabel */
+export function formatCalendarHubItemSub(baseSub, selectedIso, startIso, endIso, ongoingLabel) {
+  if (!calendarHubCardShowsOngoing(selectedIso, startIso, endIso) || !ongoingLabel) {
+    return baseSub;
+  }
+  return baseSub ? `${baseSub} · ${ongoingLabel}` : ongoingLabel;
+}
+
 /**
  * @param {{ startIso: string, endIso?: string }[]} ranges
  * @param {number} year
@@ -89,7 +124,7 @@ export function monthRangeDayMarkers(ranges, year, month) {
       const end = range.endIso || range.startIso || '';
       if (!isoInInclusiveRange(iso, start, end)) continue;
       if (iso === start) isStart = true;
-      else isOngoing = true;
+      else if (eventRangeEligibleForOngoingBand(start, end)) isOngoing = true;
     }
     if (isStart) startDays.add(day);
     else if (isOngoing) ongoingDays.add(day);
