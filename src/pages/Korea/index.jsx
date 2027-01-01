@@ -259,6 +259,7 @@ import {
   normalizeGateoSitemapHash,
 } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import GateoOffHomeSitemapMenu from '../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 import {
   buildFestivalIndexHeadlineContent,
@@ -3421,15 +3422,18 @@ export default function KoreaFestivalHub() {
                 <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-amber-700">
                   Korea
                 </p>
-                <h1
-                  className={`truncate font-extrabold tracking-tight ${
-                    festivalGridCompactChrome
-                      ? 'text-[15px]'
-                      : 'text-base md:text-lg lg:text-xl'
-                  }`}
-                >
-                  {t('korea.festival.title')}
-                </h1>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1
+                    className={`min-w-0 truncate font-extrabold tracking-tight ${
+                      festivalGridCompactChrome
+                        ? 'text-[15px]'
+                        : 'text-base md:text-lg lg:text-xl'
+                    }`}
+                  >
+                    {t('korea.festival.title')}
+                  </h1>
+                  <GateoOffHomeSitemapMenu variant="light" />
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <form

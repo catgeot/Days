@@ -6,6 +6,9 @@ import { stashAuthOAuthPostLoginPath } from '../../../shared/Auth/authOAuthPostL
 import { isGateoLogbookMyRecordsEnabled } from '../../../shared/gateoFeatureFlags.js';
 
 import HomeButton from './HomeButton';
+import Logo from '../../Home/components/Logo';
+import LogoHomeLink from '../../../shared/layout/LogoHomeLink';
+import GateoOffHomeSitemapMenu from '../../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 import UserProfile from './UserProfile';
 import SlideViewer from './SlideViewer';
 import PublicNav from './PublicNav';
@@ -78,6 +81,12 @@ const Sidebar = ({ user }) => {
         data-testid="logbook-desktop-sidebar"
         className="hidden md:flex h-full min-h-0 w-64 min-w-[16rem] max-w-[16rem] shrink-0 grow-0 bg-white text-gray-700 flex-col border-r border-gray-200"
       >
+        <div className="flex items-center gap-2 px-6 pt-5 pb-1">
+          <LogoHomeLink className="inline-flex min-w-0 flex-1 items-center">
+            <Logo size="header" />
+          </LogoHomeLink>
+          <GateoOffHomeSitemapMenu variant="light" />
+        </div>
         <HomeButton />
         <PublicNav />
         <div className="mt-auto">

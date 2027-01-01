@@ -37,6 +37,7 @@ import {
   normalizeGateoSitemapHash,
 } from '../Home/lib/homeSitemapMenuArrivals.js';
 import { scheduleGateoSitemapArrival } from '../../shared/navigation/gateoSitemapMenuScroll.js';
+import GateoOffHomeSitemapMenu from '../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 import FestivalHubSwitch from '../../shared/navigation/FestivalHubSwitch.jsx';
 
 function chipClass(active) {
@@ -238,9 +239,12 @@ export default function WorldEventsHub() {
                 <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-amber-700">
                   World
                 </p>
-                <h1 className="truncate text-base font-extrabold tracking-tight md:text-lg">
-                  {t('worldEventsHub.title')}
-                </h1>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className="min-w-0 truncate text-base font-extrabold tracking-tight md:text-lg">
+                    {t('worldEventsHub.title')}
+                  </h1>
+                  <GateoOffHomeSitemapMenu variant="light" />
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <button

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
 const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
-const FLAG_OFF_HTML_SHA256 = 'f3b2a0b096e220974916f5f8e57253b976a88f526025896d8908633d4d9aa111';
+const FLAG_OFF_HTML_SHA256 = 'fcfa0cbb9ce1aff12ca20039927f262030b85e7c41d8afdf500f8dc2e90285de';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -19,6 +19,7 @@ globalThis.__VITE_ENV__ = {
   VITE_GATEO_SOCIAL_LINKS: '',
   VITE_GATEO_SOCIAL_REELS: '',
   VITE_GATEO_SOCIAL_LIKES: '',
+  VITE_GATEO_SITEMAP_MENU: '',
 };
 
 const { default: SocialLinksPage } = await import('../../src/pages/Social/SocialLinksPage.jsx');

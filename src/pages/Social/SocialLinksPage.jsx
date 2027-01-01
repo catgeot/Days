@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import Logo from '../Home/components/Logo';
 import LogoHomeLink from '../../shared/layout/LogoHomeLink';
+import GateoOffHomeSitemapMenu from '../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 import { withGateoTrafficType } from '../../shared/analytics/gateoGaQa.js';
 import { trackEvent } from '../../shared/analytics/trackEvent.js';
 import {
@@ -598,9 +599,12 @@ export default function SocialLinksPage({ cards, now, reels }) {
       </Helmet>
       <div className="mx-auto w-full max-w-[980px] px-4 py-6 lg:px-6 lg:py-10">
         <header className="mb-6">
-          <LogoHomeLink className="inline-block">
-            <Logo size="header" />
-          </LogoHomeLink>
+          <div className="flex items-center gap-2">
+            <LogoHomeLink className="inline-block">
+              <Logo size="header" />
+            </LogoHomeLink>
+            <GateoOffHomeSitemapMenu variant="dark" />
+          </div>
           <h1 className="mt-4 break-keep text-[22px] font-bold tracking-tight lg:text-[28px]">
             릴스·게시물에 나온 곳
           </h1>
