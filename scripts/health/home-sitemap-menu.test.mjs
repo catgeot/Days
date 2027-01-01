@@ -15,7 +15,10 @@ import {
   HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS,
   filterHomeSitemapMenuGroups,
 } from '../../src/pages/Home/lib/homeSitemapMenu.js';
-import { homeSitemapMenuDestinationKey } from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
+import {
+  homeSitemapMenuDestinationKey,
+  homeSitemapMenuHrefForItemKey,
+} from '../../src/pages/Home/lib/homeSitemapMenuArrivals.js';
 import {
   HOME_SITEMAP_FEATURE_INVENTORY,
   collectMenuItemKeysFromGroups,
@@ -69,6 +72,16 @@ test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {
   assert.equal(how.to, '/blog/how-reviews-are-made');
 });
 
+test('calendar menu row is public and points at /calendar', () => {
+  const record = HOME_SITEMAP_MENU_GROUPS.find((g) => g.groupKey === 'record');
+  assert.ok(record);
+  const calendar = record.items.find((i) => i.itemKey === 'calendar');
+  assert.ok(calendar);
+  assert.equal(calendar.loginOnly, undefined);
+  assert.equal(homeSitemapMenuHrefForItemKey('calendar'), '/calendar');
+  assert.equal(calendar.to, '/calendar');
+});
+
 test('guest menu hides login-only rows and moves sign-in out of my group', () => {
   const groups = filterHomeSitemapMenuGroups({ loggedIn: false, socialLinksEnabled: true });
   const keys = collectMenuItemKeysFromGroups(groups);
@@ -80,7 +93,7 @@ test('guest menu hides login-only rows and moves sign-in out of my group', () =>
   assert.equal(keys.has('my_bucket_list'), false);
   assert.equal(keys.has('my_travel_log'), false);
   assert.equal(keys.has('write_entry'), false);
-  assert.equal(keys.has('calendar'), false);
+  assert.ok(keys.has('calendar'), 'guest menu includes public calendar link');
   assert.deepEqual(
     HOME_SITEMAP_MENU_GUEST_AUTH_ITEMS.map((item) => item.itemKey),
     ['sign_in', 'sign_up'],

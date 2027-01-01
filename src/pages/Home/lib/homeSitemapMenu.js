@@ -54,7 +54,7 @@ export const HOME_SITEMAP_MENU_GROUPS = [
       { itemKey: 'how_reviews_made', action: 'navigate', to: homeSitemapMenuHrefForItemKey('how_reviews_made'), labelKey: 'howReviewsMade' },
       { itemKey: 'write_entry', action: 'navigate', to: homeSitemapMenuHrefForItemKey('write_entry'), labelKey: 'writeEntry', loginOnly: true },
       { itemKey: 'curation', action: 'navigate', to: homeSitemapMenuHrefForItemKey('curation'), labelKey: 'curation' },
-      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar', loginOnly: true },
+      { itemKey: 'calendar', action: 'navigate', to: homeSitemapMenuHrefForItemKey('calendar'), labelKey: 'calendar' },
     ],
   },
   {

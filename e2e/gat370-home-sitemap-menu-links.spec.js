@@ -76,6 +76,28 @@ for (const viewport of [
   });
 }
 
+test.describe('GAT-370 guest sitemap calendar', () => {
+  for (const viewport of [
+    { width: 390, height: 844, tag: '390', needle: '390' },
+    { width: 1280, height: 900, tag: '1280', needle: '1280' },
+  ]) {
+    test(`guest menu shows 달력 → /calendar (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const column = await expandSitemapMenu(page);
+      await column.getByTestId('home-sitemap-group-toggle-record').click();
+      const calendar = column.getByRole('link', { name: /^달력$/ });
+      await expect(calendar).toBeVisible();
+      await expect(calendar).toHaveAttribute('href', '/calendar');
+      await calendar.click();
+      await expect(page).toHaveURL(/\/calendar(?:\?|$)/, { timeout: 30_000 });
+      await expect(page.getByTestId('calendar-hub-tabs')).toBeVisible({ timeout: 30_000 });
+    });
+  }
+});
+
 test.describe('GAT-370 legacy URL redirects', () => {
   for (const viewport of [
     { width: 390, height: 844, needle: '390' },

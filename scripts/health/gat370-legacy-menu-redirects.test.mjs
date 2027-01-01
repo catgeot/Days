@@ -13,6 +13,7 @@ test('sitemap menu href SSOT uses canonical destinations', () => {
   assert.equal(homeSitemapMenuHrefForItemKey('travel_courses'), '/korea/theme/courses#korea-courses-heading');
   assert.match(homeSitemapMenuHrefForItemKey('travelogues'), /^\/blog\?type=travelogue/);
   assert.equal(homeSitemapMenuHrefForItemKey('sign_up'), '/auth/signup');
+  assert.equal(homeSitemapMenuHrefForItemKey('calendar'), '/calendar');
 });
 
 test('App and vercel wire legacy menu URLs to canonical paths', () => {
