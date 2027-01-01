@@ -1199,6 +1199,7 @@
           "nativeOneWay": "편도",
           "nativeSwap": "출발·도착 바꾸기",
           "nativeAirportSearch": "공항 이름 또는 코드",
+          "nativeAirportSearchDepartShort": "출발 공항",
           "nativeDateRange": "일정",
           "nativeDateRangeOpen": "달력에서 가는 날과 오는 날 선택",
           "nativePickDepart": "가는 날을 고르세요",
