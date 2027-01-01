@@ -4,7 +4,9 @@ import {
   daysInMonth,
   toIsoDate,
   weekdaySun0,
+  ymdToIso,
 } from '../lib/calendarMonthModel.js';
+import { seoulTodayYmd } from '../../Korea/festivalDateFilter.js';
 
 const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -36,6 +38,7 @@ export default function CalendarMonthGrid({
   legendClassName,
 }) {
   const weekdays = locale === 'en' ? WEEKDAYS_EN : WEEKDAYS_KO;
+  const todayIso = ymdToIso(seoulTodayYmd());
   const cells = useMemo(() => {
     const total = daysInMonth(year, month);
     const firstDow = weekdaySun0(year, month, 1);
@@ -72,7 +75,7 @@ export default function CalendarMonthGrid({
       <div className="mb-2 flex items-center justify-between gap-2">
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 hover:bg-stone-50"
+          className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-stone-200 text-stone-700 [@media(hover:hover)]:hover:bg-stone-50"
           onClick={onPrevMonth}
           aria-label={locale === 'en' ? 'Previous month' : '이전 달'}
         >
@@ -83,7 +86,7 @@ export default function CalendarMonthGrid({
         </p>
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 hover:bg-stone-50"
+          className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-stone-200 text-stone-700 [@media(hover:hover)]:hover:bg-stone-50"
           onClick={onNextMonth}
           aria-label={locale === 'en' ? 'Next month' : '다음 달'}
         >
@@ -103,15 +106,18 @@ export default function CalendarMonthGrid({
             return <div key={cell.key} className="h-11" aria-hidden />;
           }
           const selected = cell.iso === selectedIso;
+          const isToday = Boolean(todayIso) && cell.iso === todayIso;
           return (
             <button
               key={cell.key}
               type="button"
               data-testid={`calendar-day-${cell.iso}`}
-              className={`relative flex h-11 flex-col items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+              className={`relative flex h-11 touch-manipulation flex-col items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
                 selected
                   ? 'border-2 border-amber-700 bg-amber-50 text-stone-900'
-                  : 'border border-transparent text-stone-800 hover:bg-stone-50'
+                  : `border border-transparent text-stone-800 ${
+                      isToday ? 'ring-1 ring-amber-400/40' : ''
+                    } [@media(hover:hover)]:hover:bg-stone-50`
               } ${weekdaySun0(year, month, cell.day) === 0 ? 'text-red-600' : ''}`}
               onClick={() => onSelectDay(cell.iso)}
             >

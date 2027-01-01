@@ -102,7 +102,7 @@ export default function AnniversaryDetailCard({ item, locale, labels, blogSlug, 
             <div key={section.id} className="border-t border-stone-100 pt-2">
               <button
                 type="button"
-                className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-sm font-bold text-stone-800"
+                className="flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 text-left text-sm font-bold text-stone-800"
                 aria-expanded={expanded}
                 data-testid={section.testId}
                 onClick={() =>

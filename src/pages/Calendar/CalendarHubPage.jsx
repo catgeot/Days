@@ -460,7 +460,7 @@ export default function CalendarHubPage() {
                       {row.kind === 'anniversary' ? (
                         <button
                           type="button"
-                          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-800"
+                          className="mt-2 inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800"
                           data-testid={`anniversary-detail-open-${row.id}`}
                           onClick={() => setSelectedAnniversaryId(row.id)}
                         >
@@ -473,7 +473,7 @@ export default function CalendarHubPage() {
                             tripWindowPresetsFromEvent(row.event).eventDetailHref,
                             locale,
                           )}
-                          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-800"
+                          className="mt-2 inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800"
                           data-testid={`world-event-link-${row.id}`}
                         >
                           {t('calendarHub.worldEventDetailCta')}
