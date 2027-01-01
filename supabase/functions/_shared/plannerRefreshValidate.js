@@ -585,6 +585,9 @@ export function validatePlannerRefreshGuide({
   const conflicts = findOfficialEntryConflicts(guide, countryEntry, placeSlug);
   if (conflicts.length) errors.push(`official entry conflict: ${conflicts[0]}`);
 
+  const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
+  if (lostDetails.length) errors.push(lostDetails[0]);
+
   return {
     ok: errors.length === 0,
     errors,
@@ -596,8 +599,50 @@ export function validatePlannerRefreshGuide({
       stalePlannedYears: stalePlanned,
       thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
+      lostDetails,
     },
   };
+}
+
+function ferryBookingHasUsableContent(guide) {
+  const ferry = asObject(guide)?.categories?.ferry_booking;
+  if (categoryHasAdvice(ferry)) return true;
+  if (ferry && typeof ferry === 'object' && typeof ferry.url === 'string' && ferry.url.trim()) {
+    return true;
+  }
+  return false;
+}
+
+const JEJU_VISA_WAIVER_EXCLUSION =
+  /무사증.{0,48}제외|제외.{0,24}(국가|국적)|visa[-\s]?waiver.{0,48}exclu|exclu(?:ded|sion).{0,40}(?:countr|national)/i;
+
+const KETA_MENTION = /K-ETA|KETA/i;
+
+function isJejuPlannerPlace(placeSlug, text) {
+  const slug = normalizePlaceSlug(placeSlug);
+  if (slug) return slug === 'jeju';
+  return /제주|\bjeju\b/i.test(String(text || ''));
+}
+
+export function findLostPlannerRefreshDetails(previousGuide, nextGuide, placeSlug = null) {
+  const lost = [];
+  if (!previousGuide) return lost;
+
+  if (ferryBookingHasUsableContent(previousGuide) && !ferryBookingHasUsableContent(nextGuide)) {
+    lost.push('previous ferry_booking missing from refreshed body');
+  }
+
+  const prevText = collectPlannerGuideText(previousGuide);
+  const nextText = collectPlannerGuideText(nextGuide);
+  if (isJejuPlannerPlace(placeSlug, prevText)) {
+    if (JEJU_VISA_WAIVER_EXCLUSION.test(prevText) && !JEJU_VISA_WAIVER_EXCLUSION.test(nextText)) {
+      lost.push('previous jeju visa-waiver exclusion details missing from refreshed body');
+    }
+    if (KETA_MENTION.test(prevText) && !KETA_MENTION.test(nextText)) {
+      lost.push('previous jeju K-ETA details missing from refreshed body');
+    }
+  }
+  return lost;
 }
 
 export function listPlannerRefreshValidationPlan(previousGuide, todayIso, countryEntry, countryIso2 = null) {

@@ -33,6 +33,7 @@
     "sync:mofa-entry-info": "node scripts/sync-mofa-entry-info.mjs",
     "audit:t90-entry-mismatch": "node --import ./scripts/register-src-esm.mjs scripts/audit-t90-entry-mismatch.mjs",
     "planner:refresh": "node --import ./scripts/register-src-esm.mjs scripts/planner-periodic-refresh.mjs",
+    "planner:prompt-dry-run": "node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs",
     "test:planner-refresh": "node --import ./scripts/register-src-esm.mjs --test scripts/health/planner-periodic-refresh.test.mjs",
     "smoke:tourapi-attractions": "node scripts/smoke-tourapi-attractions.mjs",
     "sync:cha-scenic": "node scripts/sync-cha-scenic.mjs",

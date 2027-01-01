@@ -108,8 +108,11 @@ test('domestic prompts add only the first-day two-branch block', () => {
     assert.match(domestic.systemPrompt, /근거 없는 고유명은 넣지 마세요/);
     assert.match(domestic.systemPrompt, /춘천까지 열차·버스 후 시외버스/);
     assert.match(domestic.systemPrompt, new RegExp(`${place.officialKo} \\(${place.iata}\\)`));
+    assert.match(domestic.systemPrompt, /별도 무사증 제도가 있는 곳\(예: 제주\)/);
+    assert.match(domestic.systemPrompt, /무사증 제외국, K-ETA 필요 여부, 공식 출처/);
+    assert.doesNotMatch(overseas.systemPrompt, /별도 무사증 제도가 있는 곳/);
     const stripped = domestic.systemPrompt.replace(
-      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?맞춰 주세요\.\n/,
+      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?공식 출처를 visa 안내에 적어 주시면 읽기 좋습니다\.\n/,
       '',
     );
     assert.equal(stripped, overseas.systemPrompt);
@@ -128,7 +131,10 @@ test('english domestic prompt keeps alternatives, direct arrival, and unverified
   assert.match(domestic.systemPrompt, /direct arrival at that airport first/);
   assert.match(domestic.systemPrompt, /Do not mix both cases on one line with "or"/);
   assert.match(domestic.systemPrompt, /Do not invent unverified proper names/);
+  assert.match(domestic.systemPrompt, /separate visa-waiver scheme \(for example Jeju\)/);
+  assert.match(domestic.systemPrompt, /excluded nationalities, whether K-ETA is needed, and the official source/);
   assert.doesNotMatch(overseas.systemPrompt, /Domestic place · first day of the detailed journey/);
+  assert.doesNotMatch(overseas.systemPrompt, /separate visa-waiver scheme/);
 });
 
 test('edge wires domestic arrival airport into buildToolkitPrompts', () => {
