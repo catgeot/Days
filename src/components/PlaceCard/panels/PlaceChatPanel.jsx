@@ -359,7 +359,7 @@ const PlaceChatPanel = React.memo(({
                      >
                         {primaryName || location.name}
                      </button>
-                     <GateoOffHomeSitemapMenu variant="dark" className="relative z-[1] h-8 w-8" />
+                     <GateoOffHomeSitemapMenu variant="dark" className="relative z-[1]" />
                      <div className="hidden lg:block shrink-0 -mt-0.5 min-[1400px]:mr-0.5" data-testid="place-header-bookmark-desktop">
                          <BookmarkButton location={location} isBookmarked={isBookmarked} onToggle={onToggleBookmark} />
                      </div>

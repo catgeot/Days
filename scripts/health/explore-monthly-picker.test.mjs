@@ -52,13 +52,16 @@ test('picker schedule uses homeMonthlySwitchState (fixture 2026-12-02 22:00 KST)
   assert.equal(options[1].isPreview, true);
 });
 
-test('picker single-month when home preview closed (Jan 2027 — Feb unconfirmed)', () => {
+test('picker Jan 2027 offers February preview when 2027-02 picks exist', () => {
   const jan = instantAtKst(2027, 1, 15, 12);
   const home = homeMonthlySwitchState(jan, 1, MONTHLY_PICKS);
-  assert.equal(home.previewOpen, false);
-  const { options } = getExploreMonthlyPickerSchedule(jan, MONTHLY_PICKS, 1);
-  assert.equal(options.length, 1);
+  assert.equal(home.previewOpen, true);
+  const { options, defaultMonthKey } = getExploreMonthlyPickerSchedule(jan, MONTHLY_PICKS, 1);
+  assert.equal(defaultMonthKey, '2027-01');
+  assert.equal(options.length, 2);
   assert.equal(options[0].monthKey, '2027-01');
+  assert.equal(options[1].monthKey, '2027-02');
+  assert.equal(options[1].isPreview, true);
 });
 
 test('picker labels: current month and preview suffix', () => {

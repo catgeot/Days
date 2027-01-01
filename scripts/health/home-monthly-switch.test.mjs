@@ -106,7 +106,7 @@ test('home monthly preview window follows KST month boundaries', () => {
   assert.equal(janStart.currentMonthKey, '2027-01');
   assert.equal(janStart.day, 1);
   assert.equal(janStart.nextMonthKey, '2027-02');
-  assert.equal(janStart.previewOpen, false);
+  assert.equal(janStart.previewOpen, true);
 
   const missingNext = homeMonthlySwitchState(new Date('2026-11-25T03:00:00.000Z'), 1, {
     '2026-11': [{ slug: 'kyoto' }],

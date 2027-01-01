@@ -90,6 +90,7 @@ import {
   scheduleGateoSitemapArrival,
   scheduleGateoSitemapExploreSearchArrival,
 } from '../../../shared/navigation/gateoSitemapMenuScroll.js';
+import GateoOffHomeSitemapMenu from '../../../shared/navigation/GateoOffHomeSitemapMenu.jsx';
 
 const pickVisibleElementRect = (...refs) => {
   for (const ref of refs) {
@@ -1664,13 +1665,17 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           <>
             <div className="flex w-full min-w-0 flex-row items-center gap-2">
               {exploreHeaderClose}
+              <GateoOffHomeSitemapMenu variant="dark" />
               <div className="min-w-0 flex-1">{exploreSearchAnchor}</div>
             </div>
             <div className="flex min-w-0 w-full flex-col">{exploreBelowSearch}</div>
           </>
         ) : (
           <>
-            {exploreHeaderClose}
+            <div className="flex shrink-0 items-center gap-2">
+              {exploreHeaderClose}
+              <GateoOffHomeSitemapMenu variant="dark" />
+            </div>
             <div className="ml-auto flex min-w-0 max-w-3xl flex-1 flex-col">
               {exploreSearchAnchor}
               {exploreBelowSearch}
