@@ -40,7 +40,7 @@ This request is a domestic Korea place. Domestic departure and overseas arrival 
 Keep the reference arrival airport the same as this input.
 - Keep existing arrival airports (for example ICN) in primary_arrival_airports_iata; do not leave that array empty.
 - Places with a separate visa-waiver scheme (for example Jeju) read more clearly when visa advice includes excluded nationalities, whether K-ETA is needed, and the official source. List every excluded country by name, state that the waiver applies only on nonstop arrival (not via other domestic airports), and spell out how K-ETA rules differ by nationality.
-- Even on nonstop Jeju arrival, K-ETA-eligible nationalities still need K-ETA unless they are temporarily exempt through 2027-12-31; nationalities that only use the Jeju visa waiver generally do not need K-ETA.
+- Write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival (except nationalities temporarily exempt through 2027-12-31). Nationals who only use the Jeju visa waiver do not need K-ETA."
 ${jejuListLine}`,
     };
   }
@@ -55,8 +55,29 @@ ${jejuListLine}`,
 기준 도착 공항은 위 입력값과 같게 맞춰 주세요.
 - 기존 도착 공항(예: ICN)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지해 주세요.
 - 별도 무사증 제도가 있는 곳(예: 제주)은 무사증 제외국, K-ETA 필요 여부, 공식 출처를 visa 안내에 적어 주시면 읽기 좋습니다. 제외국은 국가 이름을 모두 적고, 제주 직항 조건과 다른 공항 경유 시 적용되지 않음, K-ETA는 대상 국적에 따라 필요 여부가 다르다는 점을 구분해 적어 주세요.
-- 제주 직항 무사증 입국이라도 K-ETA 대상국은 한시 면제(2027-12-31까지)가 아니면 K-ETA가 필요하고, 제주 무사증만 해당하는 국가는 원칙적으로 K-ETA가 필요 없습니다.
+- K-ETA 설명 첫 문장은 이 순서로 쓰세요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요(2027-12-31까지 한시 면제 국가 제외). 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요.」
 ${jejuListLine}`,
+  };
+}
+
+function ulleungIslandPromptBits(locale, slug) {
+  const key = String(slug || '')
+    .trim()
+    .toLowerCase();
+  if (key !== 'ulleung' && key !== 'ulleungdo') return { block: '' };
+  if (locale === 'en') {
+    return {
+      block: `**[Ulleung island · ferry]**
+List ferry routes by operating departure port (Pohang, Gangneung, Mukho, Hupo, and other ports still running) and do not leave out guidance for foreign visitors.
+Dokdo landing reports apply only when docking or landing on Dokdo.
+`,
+    };
+  }
+  return {
+    block: `**[울릉 섬·배편]**
+출발 항구별 배편(포항·강릉·묵호·후포 등 운항 중인 항구)과 외국인 방문객 안내를 빠뜨리지 마세요.
+독도 입도 신고는 독도 접안·상륙 때만 해당합니다.
+`,
   };
 }
 
@@ -117,6 +138,7 @@ export function buildToolkitPrompts(
   const official = officialEntryPromptBits(locale, countryEntry);
   const domestic = domesticArrivalPromptBits(locale, domesticArrival, slug);
   const phuQuoc = phuQuocVisaPromptBits(locale, slug);
+  const ulleung = ulleungIslandPromptBits(locale, slug);
 
   if (locale === 'en') {
     const systemPrompt = `You are a veteran travel planner and local booking agent using strong web search. Provide structured JSON with every practical booking detail, transport option, visa requirement, and a step-by-step arrival timeline for travelers going **only to "${locationName}"${coordHint}**.
@@ -125,7 +147,7 @@ export function buildToolkitPrompts(
 
 **[As-of date]**
 Today is ${asOfDate} (Asia/Seoul). Leaving out only deadlines that have already passed keeps the note current. Still-valid windows as of today (for example visa-free stay through 2028-12-31), entry convenience, visa guidance, and official application routes (URLs) read more clearly when they stay in, rather than being replaced by a vague "rules change often" line. When the timing is unclear, a short suggestion to confirm with the embassy or foreign ministry before departure is welcome.
-${official.block}${domestic.block}${phuQuoc.block}
+${official.block}${domestic.block}${phuQuoc.block}${ulleung.block}
 **[Complexity]**
 1. Set "is_complex": true when there is no nonstop flight from Korea (ICN) and travelers need ferries or multi-leg transport (e.g. Gili Meno, Boracay).
 2. Raise complexity when e-visas, tourist taxes, or permits must be paid online before departure.
@@ -181,7 +203,7 @@ Example shape:
 
 **[기준 날짜]**
 오늘은 ${asOfDate} (Asia/Seoul)입니다. 이미 지난 기한만 「~까지」처럼 남기지 않으면 좋겠어요. 오늘 기준으로 아직 유효한 기한(예: 2028-12-31 무비자)과 입국 편의·비자 안내·공식 신청 루트(URL)는 이 날짜를 바탕으로 그대로 적어 주시면, 「수시로 변동」 같은 표현에 밀려 빠지지 않아 읽기 좋습니다. 불확실하면 출발 전 대사관·외교부 등 공식 출처 확인을 권하는 한 줄을 곁들여 주세요.
-${official.block}${domestic.block}${phuQuoc.block}
+${official.block}${domestic.block}${phuQuoc.block}${ulleung.block}
 **[핵심 분석: 복잡도 평가]**
 1. 이 장소가 인천(한국)에서 출발했을 때, 직항이 없고 배를 타야 하거나, 다단계 교통수단(비행기->버스->페리 등)을 거쳐야 한다면 "is_complex": true로 설정하세요. (예: 길리 메노, 보라카이 등)
 2. 사전에 E-비자를 발급받아야 하거나, 관광세 등을 미리 온라인으로 납부해야 한다면 복잡도가 올라갑니다.

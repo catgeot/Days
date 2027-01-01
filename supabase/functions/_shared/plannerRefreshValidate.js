@@ -594,6 +594,9 @@ export function validatePlannerRefreshGuide({
   const jejuProblems = findJejuRefreshProblems(guide, placeSlug);
   if (jejuProblems.length) errors.push(jejuProblems[0]);
 
+  const dokdoProblems = findUlleungDokdoRefreshProblems(guide, placeSlug);
+  if (dokdoProblems.length) errors.push(dokdoProblems[0]);
+
   const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
   if (lostDetails.length) errors.push(lostDetails[0]);
 
@@ -611,6 +614,7 @@ export function validatePlannerRefreshGuide({
       etiasProblems,
       estaVisaProblems,
       jejuProblems,
+      dokdoProblems,
       lostDetails,
     },
   };
@@ -913,15 +917,65 @@ const JEJU_KETA_TARGET_NATIONALS = /대상국|대상\s*국가(?:\s*국민)?|K-ET
 const JEJU_KETA_DIRECT_ARRIVAL = /직항|nonstop|direct(?:\s+flight)?/i;
 const JEJU_KETA_WAIVER_CLAIM = /면제|필요\s*없|exempt|waived|not\s+required|not\s+needed/i;
 const JEJU_KETA_TEMPORARY_EXEMPTION = /한시\s*면제|2027-12-31|temporarily exempt/i;
+const JEJU_KETA_DIRECT_NOT_TARGET =
+  /(?:제주\s*)?직항[^\n]{0,60}K-ETA[^\n]{0,24}대상이\s*아(?:님|니)|원칙적으로\s*K-ETA\s*대상이\s*아(?:님|니)|(?:nonstop|direct(?:\s+flight)?)[^\n]{0,60}K-ETA[^\n]{0,40}not\s+(?:a\s+)?(?:K-ETA\s+)?target/i;
 
-function jejuKetaTargetDirectWaiverWithoutTemporary(sentence) {
-  const text = String(sentence || '');
+function collectPlannerGuideLeafTexts(guide) {
+  const chunks = [];
+  const walk = (node) => {
+    if (node == null) return;
+    if (typeof node === 'string') {
+      chunks.push(node);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    if (typeof node === 'object') {
+      for (const value of Object.values(node)) walk(value);
+    }
+  };
+  walk(asObject(guide));
+  return chunks;
+}
+
+function splitPlannerKetaParagraphs(text) {
+  const items = [];
+  let buf = [];
+  const flush = () => {
+    const joined = buf.join(' ').replace(/\s+/g, ' ').trim();
+    if (joined) items.push(joined);
+    buf = [];
+  };
+  for (const line of String(text || '').split('\n')) {
+    if (/^\s*[-*•]\s+/.test(line) && buf.length) flush();
+    buf.push(line);
+  }
+  flush();
+  return items;
+}
+
+function listJejuKetaParagraphs(guide) {
+  const paragraphs = [];
+  for (const chunk of collectPlannerGuideLeafTexts(guide)) {
+    paragraphs.push(...splitPlannerKetaParagraphs(chunk));
+  }
+  return paragraphs;
+}
+
+function jejuKetaTargetDirectWaiverWithoutTemporary(text) {
+  const source = String(text || '');
   return (
-    JEJU_KETA_TARGET_NATIONALS.test(text) &&
-    JEJU_KETA_DIRECT_ARRIVAL.test(text) &&
-    JEJU_KETA_WAIVER_CLAIM.test(text) &&
-    !JEJU_KETA_TEMPORARY_EXEMPTION.test(text)
+    JEJU_KETA_TARGET_NATIONALS.test(source) &&
+    JEJU_KETA_DIRECT_ARRIVAL.test(source) &&
+    JEJU_KETA_WAIVER_CLAIM.test(source) &&
+    !JEJU_KETA_TEMPORARY_EXEMPTION.test(source)
   );
+}
+
+function jejuKetaParagraphHasDirectTargetNeed(paragraph) {
+  return JEJU_KETA_TARGET_STILL_NEEDED.test(paragraph) && JEJU_KETA_TEMPORARY_EXEMPTION.test(paragraph);
 }
 
 function findJejuRefreshProblems(guide, placeSlug) {
@@ -941,19 +995,44 @@ function findJejuRefreshProblems(guide, placeSlug) {
   }
 
   if (KETA_MENTION.test(text)) {
-    for (const sentence of splitPlannerSentences(text)) {
-      if (!KETA_MENTION.test(sentence) && !jejuKetaTargetDirectWaiverWithoutTemporary(sentence)) continue;
+    for (const paragraph of listJejuKetaParagraphs(guide)) {
+      if (!KETA_MENTION.test(paragraph) && !jejuKetaTargetDirectWaiverWithoutTemporary(paragraph)) continue;
       const distinguishesTargets =
-        JEJU_KETA_TARGET_STILL_NEEDED.test(sentence) || JEJU_KETA_TEMPORARY_EXEMPTION.test(sentence);
-      const blanketExempt = JEJU_KETA_BLANKET_EXEMPT.test(sentence) && !distinguishesTargets;
-      const transitOnly = JEJU_KETA_ONLY_ON_TRANSIT.test(sentence) && !JEJU_KETA_TARGET_STILL_NEEDED.test(sentence);
-      if (blanketExempt || transitOnly || jejuKetaTargetDirectWaiverWithoutTemporary(sentence)) {
+        JEJU_KETA_TARGET_STILL_NEEDED.test(paragraph) || JEJU_KETA_TEMPORARY_EXEMPTION.test(paragraph);
+      const blanketExempt = JEJU_KETA_BLANKET_EXEMPT.test(paragraph) && !distinguishesTargets;
+      const transitOnly = JEJU_KETA_ONLY_ON_TRANSIT.test(paragraph) && !JEJU_KETA_TARGET_STILL_NEEDED.test(paragraph);
+      const vagueDirectNotTarget =
+        JEJU_KETA_DIRECT_NOT_TARGET.test(paragraph) && !jejuKetaParagraphHasDirectTargetNeed(paragraph);
+      if (
+        blanketExempt ||
+        transitOnly ||
+        jejuKetaTargetDirectWaiverWithoutTemporary(paragraph) ||
+        vagueDirectNotTarget
+      ) {
         problems.push('jeju K-ETA wording contradicts official Jeju direct-arrival rule');
         break;
       }
     }
   }
   return problems;
+}
+
+const DOKDO_LANDING_VIA_ULLEUNG_REQUIRED =
+  /독도[\s\S]{0,80}경유\s*시\s*필수|경유\s*시\s*필수[\s\S]{0,80}독도|Dokdo[\s\S]{0,80}(?:required|must)[\s\S]{0,40}(?:via|through|transiting)\s+Ulleung|(?:via|through|transiting)\s+Ulleung[\s\S]{0,80}Dokdo[\s\S]{0,40}(?:required|must)/i;
+
+function isUlleungPlannerPlace(placeSlug, text) {
+  const slug = normalizePlaceSlug(placeSlug);
+  if (slug) return slug === 'ulleung' || slug === 'ulleungdo' || slug === 'dokdo';
+  return /울릉|독도|\bulleung|\bdokdo\b/i.test(String(text || ''));
+}
+
+function findUlleungDokdoRefreshProblems(guide, placeSlug) {
+  const text = collectPlannerGuideText(guide);
+  if (!isUlleungPlannerPlace(placeSlug, text)) return [];
+  if (DOKDO_LANDING_VIA_ULLEUNG_REQUIRED.test(text)) {
+    return ['dokdo landing report described as required when transiting Ulleung'];
+  }
+  return [];
 }
 
 function isJejuPlannerPlace(placeSlug, text) {

@@ -431,7 +431,10 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
 
   assert.match(domesticKo.systemPrompt, /제외국은 국가 이름을 모두 적고/);
   assert.match(domesticKo.systemPrompt, /다른 공항 경유 시 적용되지 않음/);
-  assert.match(domesticKo.systemPrompt, /제주 직항 무사증 입국이라도 K-ETA 대상국은 한시 면제\(2027-12-31까지\)가 아니면 K-ETA가 필요/);
+  assert.match(
+    domesticKo.systemPrompt,
+    /K-ETA 설명 첫 문장은 이 순서로 쓰세요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
+  );
   assert.match(domesticKo.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
   const jejuKoNames = listJejuOfficialExclusionCountryNames('ko');
   const jejuEnNames = listJejuOfficialExclusionCountryNames('en');
@@ -449,7 +452,7 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
   assert.match(domesticEn.systemPrompt, /not via other domestic airports/);
   assert.match(
     domesticEn.systemPrompt,
-    /Even on nonstop Jeju arrival, K-ETA-eligible nationalities still need K-ETA unless they are temporarily exempt through 2027-12-31/,
+    /Write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
   );
   assert.match(
     domesticEn.systemPrompt,
@@ -527,6 +530,108 @@ test('phu quoc prompts keep Korean 45-day and island 30-day visa-free guidance',
     /Write both the Korean 45-day visa-free stay and the Phu Quoc island 30-day visa-free entry on nonstop arrival \(all nationalities\)/,
   );
   assert.doesNotMatch(bangkok.systemPrompt, /푸꾸옥 섬 직항 입국 30일 무비자/);
+});
+
+const JEJU_PROD_KETA_FIXTURE = JSON.parse(
+  readFileSync(new URL('./fixtures/jeju-prod-keta-paragraph.json', import.meta.url), 'utf8'),
+);
+
+test('jeju refresh accepts current production K-ETA paragraph with next-sentence temporary exemption', () => {
+  const previous = completeGuide('jeju-prod-old');
+  previous.categories.ferry_booking = JEJU_PROD_KETA_FIXTURE.ferry_booking;
+  previous.categories.visa.advice = JEJU_PROD_KETA_FIXTURE.visa_advice;
+  const next = completeGuide('jeju-prod-new');
+  next.categories.ferry_booking = JEJU_PROD_KETA_FIXTURE.ferry_booking;
+  next.categories.visa.advice = JEJU_PROD_KETA_FIXTURE.visa_advice;
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: next,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'jeju',
+    }).ok,
+    true,
+  );
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: JEJU_PROD_KETA_FIXTURE.essential_guide,
+      previousGuide: JEJU_PROD_KETA_FIXTURE.essential_guide,
+      todayIso: '2027-01-01',
+      placeSlug: 'jeju',
+    }).ok,
+    true,
+  );
+});
+
+test('jeju refresh rejects vague direct visa-waiver K-ETA not-a-target wording', () => {
+  const previous = completeGuide('jeju-keta-vague-old');
+  previous.categories.ferry_booking = { advice: '페리 유지', url: 'https://www.seaferry.co.kr/' };
+  previous.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. K-ETA 대상국은 제주 직항에도 K-ETA가 필요해요.';
+
+  const vague = completeGuide('jeju-keta-vague');
+  vague.categories.ferry_booking = previous.categories.ferry_booking;
+  vague.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. 제주 직항 무사증 입국자는 원칙적으로 K-ETA 대상이 아님. 다만 기존 무비자 협정국 대상 K-ETA 적용 대상국 국민은 정책에 따르며 공식 안내를 확인하세요.';
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: vague,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /K-ETA wording contradicts official Jeju direct-arrival rule/);
+});
+
+test('ulleung refresh rejects dokdo landing report described as required via Ulleung transit', () => {
+  const previous = completeGuide('ulleung-dokdo-old');
+  previous.categories.ferry_booking = {
+    advice: '포항·강릉·묵호·후포 배편',
+    url: 'https://island.haewoon.co.kr/',
+  };
+  const bad = completeGuide('ulleung-dokdo-bad');
+  bad.categories.ferry_booking = previous.categories.ferry_booking;
+  bad.categories.pre_travel = [
+    { title: '독도 방문 입도신고 (울릉도 경유 시 필수)', url: null, cost: '무료' },
+  ];
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: bad,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'ulleung',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /dokdo landing report described as required when transiting Ulleung/);
+
+  const okGuide = completeGuide('ulleung-dokdo-ok');
+  okGuide.categories.ferry_booking = previous.categories.ferry_booking;
+  okGuide.categories.pre_travel = [
+    { title: '독도 입도 신고 (독도 접안·상륙 때만 해당)', url: null, cost: '무료' },
+  ];
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: okGuide,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'ulleung',
+    }).ok,
+    true,
+  );
+});
+
+test('ulleung prompts keep departure-port ferries, foreign visitors, and Dokdo landing scope', () => {
+  const ko = buildToolkitPrompts('ko', '울릉', '', 'ulleung', '2027-01-01');
+  const en = buildToolkitPrompts('en', 'Ulleung', '', 'ulleung', '2027-01-01');
+  const bangkok = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
+  assert.match(ko.systemPrompt, /출발 항구별 배편\(포항·강릉·묵호·후포 등 운항 중인 항구\)과 외국인 방문객 안내를 빠뜨리지 마세요/);
+  assert.match(ko.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당/);
+  assert.match(
+    en.systemPrompt,
+    /List ferry routes by operating departure port \(Pohang, Gangneung, Mukho, Hupo, and other ports still running\) and do not leave out guidance for foreign visitors/,
+  );
+  assert.match(en.systemPrompt, /Dokdo landing reports apply only when docking or landing on Dokdo/);
+  assert.doesNotMatch(bangkok.systemPrompt, /출발 항구별 배편/);
+  assert.doesNotMatch(bangkok.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당/);
 });
 
 test('overseas prompts keep domestic jeju visa sentence out', () => {

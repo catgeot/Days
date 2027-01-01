@@ -114,7 +114,7 @@ test('domestic prompts add only the first-day two-branch block', () => {
     assert.match(domestic.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
     assert.doesNotMatch(overseas.systemPrompt, /별도 무사증 제도가 있는 곳/);
     const stripped = domestic.systemPrompt.replace(
-      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?원칙적으로 K-ETA가 필요 없습니다\.\n(?:- 제주 무사증 제외국은 이 23개국을 빠짐없이 그대로 적으세요:[^\n]+\n)?/,
+      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」\n(?:- 제주 무사증 제외국은 이 23개국을 빠짐없이 그대로 적으세요:[^\n]+\n)?/,
       '',
     );
     assert.equal(stripped, overseas.systemPrompt);
