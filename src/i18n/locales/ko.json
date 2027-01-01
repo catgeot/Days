@@ -1309,6 +1309,7 @@
         "noCodes": "정확한 항공권 검색을 위해 도착 공항 3자리 코드(IATA)를 입력해 주세요.",
         "withCodes": "정확한 항공권 검색을 위해 {{place}} 도착 공항 코드({{codes}})를 입력해 주세요.",
         "withCodesGeneric": "정확한 항공권 검색을 위해 {{place}} 도착 공항 3자리 코드(IATA)를 입력해 주세요.",
+        "domesticInboundGateway": "해외 입국 시 {{airportName}}({{codes}}) 관문 공항에 도착한 뒤 육상·국내 교통으로 이동합니다. 항공권 검색에도 이 코드를 사용해 주세요.",
         "codesOr": "{{first}} 또는 {{second}}",
         "codesList": "{{list}} 또는 {{last}}"
       },

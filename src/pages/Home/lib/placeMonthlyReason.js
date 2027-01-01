@@ -1,4 +1,5 @@
 import { MONTHLY_PICKS } from '../data/spotTraits.js';
+import { formatFestivalRangeLabel, seoulTodayYmd } from '../../Korea/festivalDateFilter.js';
 
 export const PLACE_MONTHLY_REASON_QUERY = 'monthly';
 
@@ -75,7 +76,16 @@ export function placeMonthlyReasonCopy(pick, language = 'ko') {
   if (!pick?.entry) return null;
   const isEn = String(language || '').trim().toLowerCase().startsWith('en');
   const entry = pick.entry;
-  const reason = String((isEn ? entry.reason_en : entry.reason) || entry.reason || entry.reason_en || '').trim();
+  let reason = String((isEn ? entry.reason_en : entry.reason) || entry.reason || entry.reason_en || '').trim();
+  const festStart = String(entry.festivalStartYmd || '').trim();
+  const festEnd = String(entry.festivalEndYmd || festStart || '').trim();
+  if (festStart && /^\d{8}$/.test(festStart) && !/\d{4}\.\d{1,2}\.\d{1,2}/.test(reason)) {
+    const range = formatFestivalRangeLabel(festStart, festEnd, seoulTodayYmd());
+    if (range) {
+      reason = reason.replace(/\s*\d{1,2}\/\d{1,2}(?:~\d{1,2}(?:\/\d{1,2})?)?\s*$/u, '').trim();
+      reason = reason ? `${reason} ${range}` : range;
+    }
+  }
   const best = String((isEn ? entry.best_en : entry.best) || '').trim();
   const sources = (pick.sources || []).slice(0, 4).map((source) => ({
     url: source.url,
