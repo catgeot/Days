@@ -7,6 +7,7 @@
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --assemble-only
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --slugs jeju,hwacheon --out scripts/outputs/planner-prompt-dry-run
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --search on
+ *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --slugs jeju --search on --repeat 3
  */
 import { createClient } from '@supabase/supabase-js';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,6 +25,7 @@ import {
   generatePlannerToolkitGemini,
   resolvePlannerGoogleSearchEnabled,
 } from '../supabase/functions/_shared/plannerToolkitGemini.js';
+import { applyPlannerGroundingCheck } from '../supabase/functions/_shared/plannerGroundingCheck.js';
 import { buildCatalogToolkitInvokeBody } from '../supabase/functions/_shared/plannerRefreshApply.js';
 import { resolvePlannerRefreshHubCatalogMeta } from '../supabase/functions/_shared/plannerRefreshCatalog.js';
 import travelSpotsList from '../src/pages/Home/data/travelSpots-list.json' with { type: 'json' };
@@ -55,6 +57,7 @@ function parseArgs(argv) {
     locale: 'ko',
     assembleOnly: false,
     search: '',
+    repeat: 1,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -63,6 +66,7 @@ function parseArgs(argv) {
     else if (arg === '--out') out.outDir = String(argv[++i] || DEFAULT_OUT);
     else if (arg === '--locale') out.locale = String(argv[++i] || 'ko');
     else if (arg === '--search') out.search = String(argv[++i] ?? '');
+    else if (arg === '--repeat') out.repeat = Math.max(1, Number(argv[++i]) || 1);
     else if (arg === '--apply' || arg === '--write-db') {
       throw new Error('planner prompt dry-run refuses DB writes');
     }
@@ -240,87 +244,108 @@ async function main() {
       summary.push({ slug: assembled.slug, ok: true, assembleOnly: true });
       continue;
     }
-    const startedMs = Date.now();
-    const generated = await generatePlannerToolkitGemini(fetch, {
-      apiKey,
-      models: GEMINI_WRITE_TRY_ORDER,
-      systemPrompt: assembled.systemPrompt,
-      userPrompt: assembled.userPrompt,
-      googleSearch,
-    });
-    const durationMs = Date.now() - startedMs;
-    const guide = parseGeminiJsonText(generated.generatedText);
-    writeFileSync(
-      join(args.outDir, `${stem}.guide.json`),
-      JSON.stringify(
-        {
-          slug: assembled.slug,
-          locale,
-          model: generated.usedModel,
-          durationMs,
-          googleSearch,
-          jsonViaPrompt: generated.jsonViaPrompt,
-          searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
-          plannerSearchMeta: generated.plannerSearchMeta ?? null,
-          dbWrite: false,
-          guide,
-        },
-        null,
-        2,
-      ),
-    );
-    if (generated.plannerSearchMeta) {
-      const meta = generated.plannerSearchMeta;
+    for (let run = 1; run <= args.repeat; run += 1) {
+      const runStem = args.repeat > 1 ? `${stem}.run${run}` : stem;
+      const startedMs = Date.now();
+      const generated = await generatePlannerToolkitGemini(fetch, {
+        apiKey,
+        models: GEMINI_WRITE_TRY_ORDER,
+        systemPrompt: assembled.systemPrompt,
+        userPrompt: assembled.userPrompt,
+        googleSearch,
+      });
+      const durationMs = Date.now() - startedMs;
+      let guide = parseGeminiJsonText(generated.generatedText);
+      let groundingCheckMeta = null;
+      if (googleSearch) {
+        const meta = generated.plannerSearchMeta;
+        const checked = await applyPlannerGroundingCheck(guide, {
+          researchText: meta?.researchText,
+          sourceUrls: meta?.sourceUrls,
+          systemPrompt: assembled.systemPrompt,
+          userPrompt: assembled.userPrompt,
+          fetchImpl: fetch,
+        });
+        guide = checked.guide;
+        groundingCheckMeta = checked.meta;
+      }
       writeFileSync(
-        join(args.outDir, `${stem}.research.json`),
+        join(args.outDir, `${runStem}.guide.json`),
         JSON.stringify(
           {
             slug: assembled.slug,
             locale,
-            googleSearch,
-            researchText: meta.researchText,
-            sourceUrls: meta.sourceUrls ?? [],
-            researchGrounding: meta.researchGrounding ?? null,
-            webSearchQueryCount: meta.webSearchQueryCount ?? 0,
-            groundingChunkCount: meta.groundingChunkCount ?? 0,
-            researchDurationMs: meta.researchDurationMs,
-            writeDurationMs: meta.writeDurationMs,
-            researchFailed: meta.researchFailed,
-            researchTokenUsage: meta.researchTokenUsage,
-            writeTokenUsage: meta.writeTokenUsage,
-            dbWrite: false,
-          },
-          null,
-          2,
-        ),
-      );
-    }
-    if (generated.grounding) {
-      writeFileSync(
-        join(args.outDir, `${stem}.grounding.json`),
-        JSON.stringify(
-          {
-            slug: assembled.slug,
             model: generated.usedModel,
             durationMs,
             googleSearch,
-            grounding: generated.grounding,
+            jsonViaPrompt: generated.jsonViaPrompt,
+            searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
+            plannerSearchMeta: generated.plannerSearchMeta ?? null,
+            groundingCheck: groundingCheckMeta,
+            dbWrite: false,
+            guide,
           },
           null,
           2,
         ),
       );
+      if (generated.plannerSearchMeta) {
+        const meta = generated.plannerSearchMeta;
+        writeFileSync(
+          join(args.outDir, `${runStem}.research.json`),
+          JSON.stringify(
+            {
+              slug: assembled.slug,
+              locale,
+              googleSearch,
+              researchText: meta.researchText,
+              sourceUrls: meta.sourceUrls ?? [],
+              researchGrounding: meta.researchGrounding ?? null,
+              webSearchQueryCount: meta.webSearchQueryCount ?? 0,
+              groundingChunkCount: meta.groundingChunkCount ?? 0,
+              researchDurationMs: meta.researchDurationMs,
+              writeDurationMs: meta.writeDurationMs,
+              researchFailed: meta.researchFailed,
+              researchTokenUsage: meta.researchTokenUsage,
+              writeTokenUsage: meta.writeTokenUsage,
+              groundingCheck: groundingCheckMeta,
+              dbWrite: false,
+            },
+            null,
+            2,
+          ),
+        );
+      }
+      if (generated.grounding) {
+        writeFileSync(
+          join(args.outDir, `${runStem}.grounding.json`),
+          JSON.stringify(
+            {
+              slug: assembled.slug,
+              model: generated.usedModel,
+              durationMs,
+              googleSearch,
+              grounding: generated.grounding,
+              groundingCheck: groundingCheckMeta,
+            },
+            null,
+            2,
+          ),
+        );
+      }
+      summary.push({
+        slug: assembled.slug,
+        run: args.repeat > 1 ? run : undefined,
+        ok: true,
+        model: generated.usedModel,
+        durationMs,
+        searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
+        googleSearch,
+        twoStep: Boolean(generated.plannerSearchMeta?.twoStep),
+        researchFailed: generated.plannerSearchMeta?.researchFailed ?? null,
+        groundingCheck: groundingCheckMeta,
+      });
     }
-    summary.push({
-      slug: assembled.slug,
-      ok: true,
-      model: generated.usedModel,
-      durationMs,
-      searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
-      googleSearch,
-      twoStep: Boolean(generated.plannerSearchMeta?.twoStep),
-      researchFailed: generated.plannerSearchMeta?.researchFailed ?? null,
-    });
   }
 
   writeFileSync(
@@ -330,6 +355,7 @@ async function main() {
         locale,
         assembleOnly: args.assembleOnly,
         googleSearch,
+        repeat: args.repeat,
         models: GEMINI_WRITE_TRY_ORDER,
         dbWrite: false,
         results: summary,

@@ -115,7 +115,14 @@ test('buildPlannerWritePromptWithResearch appends research text and source urls'
   assert.match(userPrompt, /참고 자료 — 1단계 웹 조사/);
   assert.match(userPrompt, /ESTA fee is \$40\.62/);
   assert.match(userPrompt, /https:\/\/esta\.cbp\.dhs\.gov\//);
-  assert.match(userPrompt, /지어내지 말고/);
+  assert.match(userPrompt, /비워 두는 편이 좋아요/);
+  assert.match(userPrompt, /공식 주소를 쓰는 편이 좋아요/);
+});
+
+test('buildPlannerResearchUserPrompt includes national entry and official sources', () => {
+  assert.match(buildPlannerResearchUserPrompt('울릉', 'ko'), /국가 단위 입국 요건/);
+  assert.match(buildPlannerResearchUserPrompt('울릉', 'ko'), /k-eta\.go\.kr/);
+  assert.match(buildPlannerResearchUserPrompt('Guam', 'en'), /national-level entry rules/i);
 });
 
 test('extractPlannerLocationName reads place from Korean prompts', () => {

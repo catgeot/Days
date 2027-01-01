@@ -32,6 +32,7 @@ import {
 import { archivePlannerRowBeforeRefresh } from "../_shared/plannerRefreshArchive.js";
 import { mergePlannerPreTravelFromPrevious } from "../_shared/plannerRefreshPreTravelMerge.js";
 import { validatePlannerRefreshGuide } from "../_shared/plannerRefreshValidate.js";
+import { applyPlannerGroundingCheck } from "../_shared/plannerGroundingCheck.js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -654,6 +655,19 @@ serve(async (req) => {
 
     essentialGuideJson = clampRegionalGatewayIatas(essentialGuideJson, slugNorm || null);
 
+    let plannerGroundingCheckMeta: Record<string, unknown> | null = null;
+    if (googleSearchEnabled) {
+      const checked = await applyPlannerGroundingCheck(essentialGuideJson, {
+        researchText: geminiResult.plannerSearchMeta?.researchText ?? null,
+        sourceUrls: geminiResult.plannerSearchMeta?.sourceUrls ?? [],
+        systemPrompt,
+        userPrompt,
+        fetchImpl: fetch,
+      });
+      essentialGuideJson = checked.guide as Record<string, unknown>;
+      plannerGroundingCheckMeta = checked.meta as Record<string, unknown>;
+    }
+
     const validationError = validateEssentialGuideForLocation(
       essentialGuideJson,
       generationLocationName,
@@ -789,6 +803,12 @@ serve(async (req) => {
     };
     if (plannerGrounding) {
       successPayload.grounding = plannerGrounding;
+    }
+    if (plannerGroundingCheckMeta) {
+      successPayload.groundingCheck = plannerGroundingCheckMeta;
+    }
+    if (geminiResult.plannerSearchMeta) {
+      successPayload.plannerSearchMeta = geminiResult.plannerSearchMeta;
     }
 
     return new Response(JSON.stringify(successPayload), {

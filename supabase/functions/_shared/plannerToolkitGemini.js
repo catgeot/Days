@@ -120,9 +120,9 @@ export function buildPlannerResearchSystemPrompt(locale) {
 
 export function buildPlannerResearchUserPrompt(locationName, locale) {
   if (locale === 'en') {
-    return `For travel guidance about "${locationName}" only, it would help if you could verify with official sources: entry requirements (visa, eTA or electronic travel authorization fees and effective dates), arrival airports or ferry ports, official ferry or transport booking links, and on-the-ground costs where you can confirm them. Please include official source URLs with each point. If a number, date, or link cannot be verified, please say so briefly rather than guessing.`;
+    return `For travel guidance about "${locationName}" only, it would help if you could verify with official sources: entry requirements (visa, eTA or electronic travel authorization fees and effective dates), arrival airports or ferry ports, official ferry or transport booking links, and on-the-ground costs where you can confirm them. Alongside local tips, please also check that country's national-level entry rules (visa or e-visa programs, fees, and any temporary exemptions with effective dates) using official sources such as the Republic of Korea Ministry of Foreign Affairs Overseas Safety Travel site (0404.go.kr) when advising outbound travelers, or for destinations in Korea the Ministry of Justice and official K-ETA (k-eta.go.kr). Please include official source URLs with each point. If a number, date, or link cannot be verified, please say so briefly rather than guessing.`;
   }
-  return `"${locationName}" 여행 안내에 쓰는 사실만 공식 출처로 확인해 주시면 좋아요: 입국 요건(비자·전자여행허가 비용·적용일), 도착 공항·항구, 배편·교통 예약 공식 링크, 확인 가능한 현지 비용 등. 각 항목마다 공식 출처 URL도 함께 알려 주시면 읽기 좋습니다. 확인되지 않은 수치·날짜·링크는 추측하지 말고 확인 불가라고 짧게 적어 주세요.`;
+  return `"${locationName}" 여행 안내에 쓰는 사실만 공식 출처로 확인해 주시면 좋아요: 입국 요건(비자·전자여행허가 비용·적용일), 도착 공항·항구, 배편·교통 예약 공식 링크, 확인 가능한 현지 비용 등. 장소 안내와 함께 그 나라의 국가 단위 입국 요건(비자·전자여행허가 제도와 비용, 한시 면제·적용 기간)도 대한민국 외교부 해외안전여행(0404.go.kr), 국내 장소면 법무부·K-ETA 공식(k-eta.go.kr) 등 공식 출처로 꼭 확인해 주시면 좋겠어요. 각 항목마다 공식 출처 URL도 함께 알려 주시면 읽기 좋습니다. 확인되지 않은 수치·날짜·링크는 추측하지 말고 확인 불가라고 짧게 적어 주세요.`;
 }
 
 export function buildPlannerWritePromptWithResearch(
@@ -143,13 +143,13 @@ export function buildPlannerWritePromptWithResearch(
   let refBlock;
   if (locale === 'en') {
     refBlock = `**[Reference materials — phase-1 web research]**
-Use the facts below when writing the JSON. Please do not invent numbers, dates, or links that are not supported here; leave them blank or use only general guidance when unverified.
+Use the facts below when writing the JSON. It may help to leave costs and dates blank when they are not confirmed in the research materials, and to use official URLs from the research for links rather than guessing.
 
 ${trimmedResearch || '(Research step returned no text.)'}
 ${urls.length ? `\nSource URLs:\n${urls.map((uri) => `- ${uri}`).join('\n')}` : ''}`;
   } else {
     refBlock = `**[참고 자료 — 1단계 웹 조사]**
-아래는 조사 단계에서 확인한 내용입니다. 조사 자료에 없는 수치·날짜·링크는 새로 지어내지 말고, 확인되지 않으면 비워 두거나 일반 안내로만 적어 주세요.
+아래는 조사 단계에서 확인한 내용입니다. 조사 자료에서 확인되지 않은 비용·날짜는 비워 두는 편이 좋아요. 링크는 조사 자료의 공식 주소를 쓰는 편이 좋아요.
 
 ${trimmedResearch || '(조사 단계에서 본문이 없었습니다.)'}
 ${urls.length ? `\n출처 URL:\n${urls.map((uri) => `- ${uri}`).join('\n')}` : ''}`;
