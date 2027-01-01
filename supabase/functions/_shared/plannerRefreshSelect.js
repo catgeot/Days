@@ -6,6 +6,7 @@ import {
 import { isPlaceInRefreshFailureCooldown } from './plannerRefreshRunCooldown.js';
 
 export const MAX_DAILY_LIMIT = 10;
+export const MAX_EXPLICIT_SLUGS = 10;
 import {
   PLANNER_REFRESH_EMPTY_PLACE_IDS,
   PLANNER_REFRESH_INCOMPLETE_PLACE_IDS,
@@ -192,6 +193,65 @@ export function selectPlannerRefreshTargets({
       empty: [...empty].length,
       visitOverdue: visitRows.length,
       longtail: longtail.length,
+      queued: picked.length,
+    },
+  };
+}
+
+export function parsePlannerRefreshSlugList(raw) {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return { slugs: [], explicit: false };
+  const slugs = trimmed
+    .split(',')
+    .map((part) => normId(part))
+    .filter(Boolean);
+  if (slugs.length > MAX_EXPLICIT_SLUGS) {
+    throw new Error(`explicit slug list exceeds max ${MAX_EXPLICIT_SLUGS}`);
+  }
+  return { slugs, explicit: true };
+}
+
+/**
+ * workflow_dispatch slugs 입력 — 주기·만료·cooldown 무시, 카탈로그에 없는 slug는 건너뜀.
+ */
+export function selectPlannerRefreshTargetsBySlugs({
+  slugs = [],
+  rows = [],
+  corePlaceIds = [],
+  catalogHasSlug = () => true,
+} = {}) {
+  const core = new Set((corePlaceIds || []).map(normId).filter(Boolean));
+  const byId = new Map();
+  for (const row of rows || []) {
+    const id = normId(row?.place_id);
+    if (id) byId.set(id, row);
+  }
+  const picked = [];
+  const skipped = [];
+  for (const slug of slugs || []) {
+    const id = normId(slug);
+    if (!id) continue;
+    if (!catalogHasSlug(id)) {
+      skipped.push({ slug: id, reason: 'unknown_slug' });
+      continue;
+    }
+    const row = byId.get(id) ?? null;
+    picked.push({
+      placeId: id,
+      reason: 'explicit_slug',
+      isCore: core.has(id),
+      updatedAt: rowUpdatedAt(row),
+      shape: classifyPlannerRowShape(row),
+      row,
+    });
+  }
+  return {
+    selected: picked,
+    queued: picked,
+    skipped,
+    counts: {
+      explicit: picked.length,
+      skipped: skipped.length,
       queued: picked.length,
     },
   };

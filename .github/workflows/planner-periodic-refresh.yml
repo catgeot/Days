@@ -18,6 +18,10 @@ on:
         description: '이번 실행 대상 수 (기본 5, 최대 10)'
         type: string
         default: '5'
+      slugs:
+        description: '쉼표 구분 장소 slug (비우면 기존 자동 선정, 최대 10개)'
+        type: string
+        default: ''
   schedule:
     - cron: '40 18 * * *' # 03:40 KST
 
@@ -71,6 +75,12 @@ jobs:
             ARGS=(--apply "${ARGS[@]}")
           else
             ARGS=(--dry-run "${ARGS[@]}")
+          fi
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            SLUGS_RAW="${{ github.event.inputs.slugs || '' }}"
+            if [ -n "$SLUGS_RAW" ]; then
+              ARGS+=(--slugs "$SLUGS_RAW")
+            fi
           fi
           npm run planner:refresh -- "${ARGS[@]}"
 
