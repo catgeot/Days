@@ -264,42 +264,6 @@ export function pickLatestFestivalInterval(intervals) {
 }
 
 /**
- * List + detail pairs for one contentId edition. Prefer the newest start (rolled edition),
- * then the shortest end among rows sharing that start — TourAPI list/detail can disagree
- * on end while the list row matches the announced window (e.g. 해운대 빛축제 2027-01-10).
- * @param {Parameters<typeof pickLatestFestivalInterval>[0]} intervals
- * @returns {{ start: string, end: string } | null}
- */
-export function pickFestivalEditionDisplayInterval(intervals) {
-  /** @type {{ start: string, end: string }[]} */
-  const valid = [];
-  for (const raw of intervals || []) {
-    const start = Array.isArray(raw)
-      ? raw[0]
-      : raw?.eventStartDate || raw?.start || raw?.eventstartdate;
-    const end = Array.isArray(raw)
-      ? raw[1]
-      : raw?.eventEndDate || raw?.end || raw?.eventenddate;
-    const interval = festivalIntervalYmd({
-      eventStartDate: start,
-      eventEndDate: end,
-    });
-    if (interval) valid.push(interval);
-  }
-  if (!valid.length) return null;
-  let editionStart = valid[0].start;
-  for (const row of valid) {
-    if (row.start > editionStart) editionStart = row.start;
-  }
-  let best = null;
-  for (const row of valid) {
-    if (row.start !== editionStart) continue;
-    if (!best || row.end < best.end) best = row;
-  }
-  return best;
-}
-
-/**
  * Detail sheet · list cards · 인근 축제 rows.
  * Off-month ranges keep a year (`2026.1.9–1.31`). No 「다음 일정 미발표」:
  * the place + date line on 인근 축제 wraps at 390 when that phrase is added,
@@ -342,9 +306,9 @@ export function formatFestivalEditionDateRange(
   todayYmd = seoulTodayYmd(),
   locale = 'ko',
 ) {
-  const edition = pickFestivalEditionDisplayInterval(intervals);
-  if (!edition) return '';
-  return formatFestivalDetailDateRange(edition.start, edition.end, todayYmd, locale);
+  const latest = pickLatestFestivalInterval(intervals);
+  if (!latest) return '';
+  return formatFestivalDetailDateRange(latest.start, latest.end, todayYmd, locale);
 }
 
 /**

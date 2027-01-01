@@ -14,7 +14,6 @@ import {
   formatFestivalMonthDay,
   formatFestivalRangeLabel,
   pickLatestFestivalInterval,
-  pickFestivalEditionDisplayInterval,
   formatWindow30RangeSuffix,
   formatWindow30UntilMetaLabel,
   replaceMonthTabWithDateChips,
@@ -110,26 +109,6 @@ test('detail and nearby rows keep the year and do not append 미발표', () => {
   assert.match(summary, /dataKey="date" singleLine/);
   assert.equal(formatFestivalDetailDateRange('20260109', '20260131', SEOUL_TODAY).includes('미발표'), false);
   assert.equal(formatFestivalRangeLabel('20260109', '20260131', SEOUL_TODAY).includes('미발표'), false);
-});
-
-test('display interval uses shortest end when list and detail share a start', () => {
-  assert.deepEqual(
-    pickFestivalEditionDisplayInterval([
-      { eventStartDate: '20261128', eventEndDate: '20270110' },
-      { eventstartdate: '20261128', eventenddate: '20270124' },
-    ]),
-    { start: '20261128', end: '20270110' },
-  );
-  assert.equal(
-    formatFestivalEditionDateRange(
-      [
-        { eventStartDate: '20261128', eventEndDate: '20270110' },
-        { eventStartDate: '20261128', eventEndDate: '20270124' },
-      ],
-      '20270102',
-    ),
-    '2026.11.28\u20132027.1.10',
-  );
 });
 
 test('newest known edition wins when list and detail disagree', () => {
