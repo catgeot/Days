@@ -261,6 +261,7 @@ async function main() {
           googleSearch,
           jsonViaPrompt: generated.jsonViaPrompt,
           searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
+          plannerSearchMeta: generated.plannerSearchMeta ?? null,
           dbWrite: false,
           guide,
         },
@@ -268,6 +269,32 @@ async function main() {
         2,
       ),
     );
+    if (generated.plannerSearchMeta) {
+      const meta = generated.plannerSearchMeta;
+      writeFileSync(
+        join(args.outDir, `${stem}.research.json`),
+        JSON.stringify(
+          {
+            slug: assembled.slug,
+            locale,
+            googleSearch,
+            researchText: meta.researchText,
+            sourceUrls: meta.sourceUrls ?? [],
+            researchGrounding: meta.researchGrounding ?? null,
+            webSearchQueryCount: meta.webSearchQueryCount ?? 0,
+            groundingChunkCount: meta.groundingChunkCount ?? 0,
+            researchDurationMs: meta.researchDurationMs,
+            writeDurationMs: meta.writeDurationMs,
+            researchFailed: meta.researchFailed,
+            researchTokenUsage: meta.researchTokenUsage,
+            writeTokenUsage: meta.writeTokenUsage,
+            dbWrite: false,
+          },
+          null,
+          2,
+        ),
+      );
+    }
     if (generated.grounding) {
       writeFileSync(
         join(args.outDir, `${stem}.grounding.json`),
@@ -291,6 +318,8 @@ async function main() {
       durationMs,
       searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
       googleSearch,
+      twoStep: Boolean(generated.plannerSearchMeta?.twoStep),
+      researchFailed: generated.plannerSearchMeta?.researchFailed ?? null,
     });
   }
 
