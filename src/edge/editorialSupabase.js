@@ -1,10 +1,30 @@
 import { isEditorialSlugSafe } from './editorialSlug.js';
+import { readStaticViteEnv } from '../shared/readStaticViteEnv.js';
 
 const DEFAULT_TIMEOUT_MS = 1500;
 
+const EDITORIAL_VITE_ENV_READERS = {
+  VITE_SUPABASE_URL: () => import.meta.env.VITE_SUPABASE_URL,
+  VITE_SUPABASE_ANON_KEY: () => import.meta.env.VITE_SUPABASE_ANON_KEY,
+};
+
+/** @param {'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'} name */
+function readEditorialViteEnv(name) {
+  const read = EDITORIAL_VITE_ENV_READERS[name];
+  const fromMeta = read ? readStaticViteEnv(read) : undefined;
+  if (fromMeta != null && String(fromMeta).trim()) return String(fromMeta).trim();
+  if (typeof process !== 'undefined' && process.env?.[name]) {
+    const fromProcess = String(process.env[name]).trim();
+    if (fromProcess) return fromProcess;
+  }
+  const fromHarness = globalThis.__VITE_ENV__?.[name];
+  if (fromHarness != null && String(fromHarness).trim()) return String(fromHarness).trim();
+  return '';
+}
+
 export function getEditorialSupabaseConfig() {
-  const url = String(process.env.VITE_SUPABASE_URL || '').trim();
-  const key = String(process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const url = readEditorialViteEnv('VITE_SUPABASE_URL');
+  const key = readEditorialViteEnv('VITE_SUPABASE_ANON_KEY');
   if (!url || !key) return null;
   return { url, key };
 }
