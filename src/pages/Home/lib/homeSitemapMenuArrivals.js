@@ -25,7 +25,7 @@ const ITEM_HREF = Object.freeze({
   travelogues: `/blog?type=travelogue#${GATEO_SITEMAP_ANCHOR.LOGBOOK_TRAVELOGUES}`,
   how_reviews_made: '/blog/how-reviews-are-made',
   write_entry: '/blog/write',
-  calendar: `/blog#${GATEO_SITEMAP_ANCHOR.LOGBOOK_CALENDAR}`,
+  calendar: '/calendar',
   social_places: '/social',
   sign_in: '/auth/login',
   sign_up: '/auth/signup',
