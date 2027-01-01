@@ -208,6 +208,40 @@ test('santorini refresh rejects wrong ETIAS fee amount', () => {
   assert.match(fail.errors.join(' '), /ETIAS fee €7 != official €20/);
 });
 
+test('santorini refresh rejects ETIAS apply-now wording and accepts official-status copy', () => {
+  const requiredNow = completeGuide('santorini-bad');
+  requiredNow.categories.visa.advice =
+    '솅겐 입국 전 [@ETIAS@] 신청이 필수이며 출발 전 온라인 승인을 받아야 합니다.';
+  const requiredFail = validatePlannerRefreshGuide({
+    nextGuide: requiredNow,
+    previousGuide: completeGuide(),
+    todayIso: '2027-01-01',
+    placeSlug: 'santorini',
+  });
+  assert.equal(requiredFail.ok, false);
+  assert.match(requiredFail.errors.join(' '), /ETIAS described as required or apply-now/);
+
+  const okGuide = completeGuide('santorini-ok');
+  okGuide.categories.visa.advice =
+    '[@ETIAS@]는 시행 예정(시작일 미정)이며 지금은 신청할 수 없습니다. 시행 후 비용은 EUR 20이며 EU 공식 안내(https://travel-europe.europa.eu/etias_en)를 확인하세요.';
+  okGuide.categories.pre_travel = [
+    {
+      title: '유럽 ETIAS (도입 시 필수 확인)',
+      url: 'https://travel-europe.europa.eu/etias_en',
+      cost: '현재 미시행 · 시행 후 EUR 20',
+    },
+  ];
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: okGuide,
+      previousGuide: completeGuide(),
+      todayIso: '2027-01-01',
+      placeSlug: 'santorini',
+    }).ok,
+    true,
+  );
+});
+
 test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation fees', () => {
   const domesticKo = buildToolkitPrompts('ko', '제주', '', 'jeju', '2027-01-01', null, {
     officialKo: '제주국제공항',
@@ -230,6 +264,12 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
 
   assert.match(overseasKo.systemPrompt, /ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만/);
   assert.match(overseasEn.systemPrompt, /put only fee amounts verified from official sources/);
+  assert.match(overseasKo.systemPrompt, /시행 예정\(시작일 미정\), 지금은 신청할 수 없음, 시행 뒤 비용 EUR 20/);
+  assert.match(overseasKo.systemPrompt, /travel-europe\.europa\.eu\/etias_en/);
+  assert.match(
+    overseasEn.systemPrompt,
+    /applications are not open now, the fee after launch is EUR 20 per EU official guidance/,
+  );
 });
 
 test('overseas prompts keep domestic jeju visa sentence out', () => {

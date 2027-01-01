@@ -585,8 +585,8 @@ export function validatePlannerRefreshGuide({
   const conflicts = findOfficialEntryConflicts(guide, countryEntry, placeSlug);
   if (conflicts.length) errors.push(`official entry conflict: ${conflicts[0]}`);
 
-  const etiasFeeProblems = findWrongEtiasFeeClaims(guide);
-  if (etiasFeeProblems.length) errors.push(etiasFeeProblems[0]);
+  const etiasProblems = findEtiasRefreshProblems(guide);
+  if (etiasProblems.length) errors.push(etiasProblems[0]);
 
   const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
   if (lostDetails.length) errors.push(lostDetails[0]);
@@ -602,7 +602,7 @@ export function validatePlannerRefreshGuide({
       stalePlannedYears: stalePlanned,
       thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
-      etiasFeeProblems,
+      etiasProblems,
       lostDetails,
     },
   };
@@ -664,7 +664,30 @@ function countRetainedListedNames(names, text) {
   return kept;
 }
 
-function findWrongEtiasFeeClaims(guide) {
+const ETIAS_NOT_YET_OPERATIONAL =
+  /시행\s*전|미시행|아직\s*시행|신청(?:을)?\s*받지|신청할\s*수\s*없|not\s+yet\s+in\s+operation|not\s+being\s+collected|no\s+applications/i;
+
+const ETIAS_FUTURE_OR_CHECK_ONLY =
+  /시행\s*예정|도입\s*예정|시행\s*여부|도입\s*시\s*필수\s*확인|공식\s*(?:확인|안내|사이트)|check\s+(?:whether|before|official)|when\s+it\s+(?:is\s+)?(?:introduced|launched|operational)|several\s+months\s+prior|expected\s+(?:to|in)|planned\s+for/i;
+
+function lineClaimsEtiasAlreadyRequired(line) {
+  const text = String(line || '');
+  if (!/ETIAS/i.test(text)) return false;
+  if (ETIAS_NOT_YET_OPERATIONAL.test(text)) return false;
+  if (/필수\s*확인|신청\s*여부|check\s+before|verify\s+before|whether\s+.+\s+required/i.test(text)) return false;
+  if (ETIAS_FUTURE_OR_CHECK_ONLY.test(text) && !/(?:필수|필요|의무|mandatory|required\s+for|must\s+apply)/i.test(text)) {
+    return false;
+  }
+  if (/ETIAS[^\n]{0,120}(?:필수|필요|의무|mandatory|required)/i.test(text)) return true;
+  if (/(?:지금|현재|right\s+now)\s+[^\n]{0,40}ETIAS|ETIAS[^\n]{0,60}(?:지금|now)\s+(?:apply|신청)/i.test(text)) {
+    return true;
+  }
+  if (/ETIAS[^\n]{0,100}(?:신청|apply).{0,40}(?:필수|필요|required|must)/i.test(text)) return true;
+  if (/(?:신청|apply)\s+(?:필수|필요|required|now)[^\n]{0,50}ETIAS/i.test(text)) return true;
+  return false;
+}
+
+function findEtiasRefreshProblems(guide) {
   const problems = [];
   const scanFeeChunk = (chunk) => {
     if (!chunk || !/ETIAS/i.test(chunk)) return;
@@ -676,13 +699,26 @@ function findWrongEtiasFeeClaims(guide) {
       }
     }
   };
+  const scanOperationChunk = (chunk) => {
+    if (!chunk || !/ETIAS/i.test(chunk)) return;
+    for (const line of String(chunk).split('\n')) {
+      if (lineClaimsEtiasAlreadyRequired(line)) {
+        problems.push('ETIAS described as required or apply-now while not in operation');
+        return;
+      }
+    }
+  };
   const guideObject = asObject(guide);
-  scanFeeChunk(collectPlannerGuideText(guideObject));
+  const guideText = collectPlannerGuideText(guideObject);
+  scanFeeChunk(guideText);
+  if (!problems.length) scanOperationChunk(guideText);
   const preTravel = guideObject?.categories?.pre_travel;
   if (Array.isArray(preTravel)) {
     for (const item of preTravel) {
       if (!item || typeof item !== 'object') continue;
-      scanFeeChunk(`${item.title || ''}\n${item.cost || ''}`);
+      const blob = `${item.title || ''}\n${item.cost || ''}`;
+      if (!problems.length) scanFeeChunk(blob);
+      if (!problems.length) scanOperationChunk(blob);
     }
   }
   return problems;

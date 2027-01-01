@@ -97,7 +97,7 @@ ${official.block}${domestic.block}
 3. "primary_arrival_airports_iata" (string[]): IATA codes where flights actually land in the destination region — not ICN/GMP. Match the timeline. Example: Swiss Alps → ["ZRH","GVA"], Bali → ["DPS"].
 4. "journey_timeline" (array): step, title, duration — show the big picture from Korea to the destination. Put airport codes in titles as (IATA), e.g. "Arrive Zurich (ZRH) or Geneva (GVA)". A 1·2·3 day stay plan for time in the destination fits the local-info itinerary slot well when it lives in categories.itinerary below.
 5. "categories" (object):
-   - "pre_travel" (array): online visas, taxes, permits — each needs title, url, cost. Official government URLs only; otherwise url null and explain in advice. For travel authorisations (ESTA, ETIAS, NZeTA, etc.), put only fee amounts verified from official sources; if unsure, omit the amount and link to the official site.
+   - "pre_travel" (array): online visas, taxes, permits — each needs title, url, cost. Official government URLs only; otherwise url null and explain in advice. For travel authorisations (ESTA, ETIAS, NZeTA, etc.), put only fee amounts verified from official sources; if unsure, omit the amount and link to the official site. When you mention [@ETIAS@], say it is planned (start date not fixed yet), applications are not open now, the fee after launch is EUR 20 per EU official guidance, and link https://travel-europe.europa.eu/etias_en .
    - "airport_transfer" (object or null)
    - "ferry_booking" (object or null): only ferries used to reach this place or to cross open sea or to islands — not in-city water buses or sightseeing boats. Include operators and booking links when that crossing is a real alternative; otherwise null.
    - Other category "advice" fields: practical markdown checklists, not vague prose.
@@ -157,6 +157,7 @@ ${official.block}${domestic.block}
    - "pre_travel" (array): 출발 전 챙겨야 할 온라인 비자, 관광세 납부, 허가증 등. (각 객체에 title, url, cost 필수). 해당 없으면 빈 배열 [].
      ⚠️ **중요: URL 생성 규칙** - "url" 필드는 반드시 해당 국가의 공식 정부/이민국 웹사이트만 사용해야 합니다. 입산 허가, 투어 패키지, 가이드 고용 등 현지 에이전시 대행이 필요한 항목은 "url"을 null로 설정하고, "advice"에 "현지 에이전시 대행 필수" 등의 설명만 작성하세요. 절대로 임의의 관광 웹사이트나 여행사 URL을 생성하지 마세요.
      ⚠️ **입국 허가 비용** - ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만 적고, 확실하지 않으면 금액 없이 공식 링크만 적어 주세요.
+     ⚠️ **ETIAS** - [@ETIAS@]를 적을 때는 시행 예정(시작일 미정), 지금은 신청할 수 없음, 시행 뒤 비용 EUR 20임을 EU 공식 안내(https://travel-europe.europa.eu/etias_en)에 맞춰 적고 공식 링크를 넣어 주세요.
    - "airport_transfer" (object): 생판 모르는 곳에 도착해 현지인과 대면하는 것은 낯설고 두려운 경험일 수 있습니다. 여행자를 목적지나 숙소까지 안전하게 인도해 줄 수 있도록, 어느 나라든 상관없이 공항 픽업 및 이동수단 예약 정보를 포함해 주세요.
    - "ferry_booking" (object): 그 장소에 가거나 섬·바다를 건너는 배편만 적습니다. 시내 수상버스·유람선은 넣지 않고, 실제로 쓸 수 있는 대안이면 추천 업체와 예약 링크를 적습니다. 필요 없는 곳에는 억지로 넣지 않고, 해당 없으면 null.
    - 기타 아래 항목들의 "advice"는 짧은 서술형을 피하고 **실용적이고 구체적인 마크다운 체크리스트 및 꿀팁 형태**로 작성하세요. 사용자가 읽고 즉시 예약/행동할 수 있어야 합니다.
