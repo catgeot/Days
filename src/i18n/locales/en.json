@@ -2474,9 +2474,13 @@
       "koreaFestivals": "Korea festivals",
       "worldEvents": "World events"
     },
+    "legendStart": "Starts (dot)",
+    "legendOngoing": "Ongoing (band)",
+    "listSummary": "{{dayCount}} of {{monthCount}} in {{monthName}} · {{dayLabel}}",
     "listMonthAnniversaries": "Anniversaries in {{month}} · {{count}}",
     "listMonthFestivals": "Festivals in {{month}} · {{count}}",
     "listMonthWorldEvents": "Events in {{month}} · {{count}}",
+    "nextItemHint": "Next: {{dayLabel}} ›",
     "selectedDay": "Selected: {{date}}",
     "emptyMonth": "No entries this month.",
     "emptyDay": "Nothing on this date.",

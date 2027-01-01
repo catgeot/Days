@@ -16,12 +16,14 @@ const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
  *   year: number,
  *   month: number,
  *   locale: string,
- *   markedDays: Set<number>,
+ *   startDays: Set<number>,
+ *   ongoingDays: Set<number>,
  *   selectedIso: string,
  *   onSelectDay: (iso: string) => void,
  *   onPrevMonth: () => void,
  *   onNextMonth: () => void,
- *   legendLabel: string,
+ *   legendStartLabel: string,
+ *   legendOngoingLabel: string,
  *   legendClassName: string,
  * }} props
  */
@@ -29,12 +31,14 @@ export default function CalendarMonthGrid({
   year,
   month,
   locale,
-  markedDays,
+  startDays,
+  ongoingDays,
   selectedIso,
   onSelectDay,
   onPrevMonth,
   onNextMonth,
-  legendLabel,
+  legendStartLabel,
+  legendOngoingLabel,
   legendClassName,
 }) {
   const weekdays = locale === 'en' ? WEEKDAYS_EN : WEEKDAYS_KO;
@@ -53,11 +57,12 @@ export default function CalendarMonthGrid({
         day: d,
         iso: toIsoDate(year, month, d),
         key: `d-${d}`,
-        marked: markedDays.has(d),
+        isStart: startDays.has(d),
+        isOngoing: ongoingDays.has(d),
       });
     }
     return rows;
-  }, [year, month, markedDays]);
+  }, [year, month, startDays, ongoingDays]);
 
   const monthLabel =
     locale === 'en'
@@ -122,19 +127,39 @@ export default function CalendarMonthGrid({
               onClick={() => onSelectDay(cell.iso)}
             >
               {cell.day}
-              {cell.marked ? (
+              {cell.isOngoing ? (
+                <span
+                  className={`pointer-events-none absolute inset-x-0.5 bottom-0.5 h-1 rounded-full ${legendClassName} opacity-35`}
+                  aria-hidden
+                  data-calendar-ongoing="1"
+                />
+              ) : null}
+              {cell.isStart ? (
                 <span
                   className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${legendClassName}`}
                   aria-hidden
+                  data-calendar-start="1"
                 />
               ) : null}
             </button>
           );
         })}
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-stone-500">
-        <span className={`inline-block h-2 w-2 rounded-full ${legendClassName}`} aria-hidden />
-        {legendLabel}
+      <p
+        className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-stone-500"
+        data-testid="calendar-legend"
+      >
+        <span className="inline-flex items-center gap-1">
+          <span className={`inline-block h-2 w-2 rounded-full ${legendClassName}`} aria-hidden />
+          {legendStartLabel}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span
+            className={`inline-block h-1.5 w-4 rounded-full ${legendClassName} opacity-35`}
+            aria-hidden
+          />
+          {legendOngoingLabel}
+        </span>
       </p>
     </section>
   );

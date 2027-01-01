@@ -61,3 +61,82 @@ export function calendarMarkDay(startIso, year, month, endIso) {
   if (!p || p.year !== year || p.month !== month) return 1;
   return p.day;
 }
+
+/** @param {string} iso @param {string} startIso @param {string} endIso */
+export function isoInInclusiveRange(iso, startIso, endIso) {
+  const start = startIso || endIso;
+  const end = endIso || startIso;
+  if (!start || !iso) return false;
+  return iso >= start && iso <= end;
+}
+
+/**
+ * @param {{ startIso: string, endIso?: string }[]} ranges
+ * @param {number} year
+ * @param {number} month
+ * @returns {{ startDays: Set<number>, ongoingDays: Set<number> }}
+ */
+export function monthRangeDayMarkers(ranges, year, month) {
+  const startDays = new Set();
+  const ongoingDays = new Set();
+  const total = daysInMonth(year, month);
+  for (let day = 1; day <= total; day += 1) {
+    const iso = toIsoDate(year, month, day);
+    let isStart = false;
+    let isOngoing = false;
+    for (const range of ranges) {
+      const start = range.startIso || range.endIso || '';
+      const end = range.endIso || range.startIso || '';
+      if (!isoInInclusiveRange(iso, start, end)) continue;
+      if (iso === start) isStart = true;
+      else isOngoing = true;
+    }
+    if (isStart) startDays.add(day);
+    else if (isOngoing) ongoingDays.add(day);
+  }
+  return { startDays, ongoingDays };
+}
+
+/**
+ * @param {{ startIso: string, endIso?: string }[]} ranges
+ * @param {number} year
+ * @param {number} month
+ * @returns {number[]} sorted unique day numbers with at least one item
+ */
+export function sortedMonthDaysWithItems(ranges, year, month) {
+  const days = new Set();
+  const total = daysInMonth(year, month);
+  for (let day = 1; day <= total; day += 1) {
+    const iso = toIsoDate(year, month, day);
+    for (const range of ranges) {
+      const start = range.startIso || range.endIso || '';
+      const end = range.endIso || range.startIso || '';
+      if (isoInInclusiveRange(iso, start, end)) {
+        days.add(day);
+        break;
+      }
+    }
+  }
+  return [...days].sort((a, b) => a - b);
+}
+
+/**
+ * @param {string} selectedIso
+ * @param {number[]} sortedDays day numbers in month
+ * @param {number} year
+ * @param {number} month
+ * @returns {string} ISO or ''
+ */
+export function nextMonthDayIsoAfter(selectedIso, sortedDays, year, month) {
+  const p = parseIsoDate(selectedIso);
+  if (!p || p.year !== year || p.month !== month) return '';
+  const after = sortedDays.find((d) => d > p.day);
+  if (!after) return '';
+  return toIsoDate(year, month, after);
+}
+
+/** @param {number} year @param {number} month @param {number[]} sortedDays */
+export function firstMonthDayIso(year, month, sortedDays) {
+  if (!sortedDays.length) return toIsoDate(year, month, 1);
+  return toIsoDate(year, month, sortedDays[0]);
+}

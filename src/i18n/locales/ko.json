@@ -2233,9 +2233,13 @@
       "koreaFestivals": "한국의 축제",
       "worldEvents": "세계의 행사"
     },
+    "legendStart": "시작일(점)",
+    "legendOngoing": "진행 중(띠)",
+    "listSummary": "{{month}}월 {{monthCount}}건 중 {{dayLabel}} {{dayCount}}건",
     "listMonthAnniversaries": "{{month}}월의 기념일 · {{count}}건",
     "listMonthFestivals": "{{month}}월의 축제 · {{count}}건",
     "listMonthWorldEvents": "{{month}}월의 행사 · {{count}}건",
+    "nextItemHint": "다음 항목: {{dayLabel}} ›",
     "selectedDay": "선택한 날짜: {{date}}",
     "emptyMonth": "이달에는 등록된 항목이 없어요.",
     "emptyDay": "이 날짜에 표시할 항목이 없어요.",
