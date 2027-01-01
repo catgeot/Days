@@ -985,6 +985,20 @@ export const citiesData = [
     ]
   },
   {
+    "name": "와이탕이",
+    "name_en": "Waitangi",
+    "slug": "waitangi",
+    "country": "뉴질랜드",
+    "country_en": "New Zealand",
+    "lat": -35.266,
+    "lng": 174.083,
+    "priority": 2,
+    "desc": "뉴질랜드 베이오브아일랜즈의 와이탕이 조약 터(Waitangi Treaty Grounds)예요. 1840년 와이탕이 조약(Te Tiriti o Waitangi) 서명지이며 조약관(Treaty House)이 있는 역사 유적지이고, 파이히아에서 약 2km 거리예요.",
+    "tags": [
+      "역사/문화"
+    ]
+  },
+  {
     "name": "다낭",
     "name_en": "Da Nang",
     "slug": "da-nang",

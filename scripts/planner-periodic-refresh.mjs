@@ -55,6 +55,19 @@ const SUPABASE_KEY = String(
 ).trim();
 const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
+const LIMIT_ARG_MESSAGE = 'limit은 숫자여야 해요. 장소는 --slugs에 넣어 주세요.';
+
+function parseLimitCliValue(raw) {
+  const value = raw === undefined || raw === null ? '' : String(raw).trim();
+  if (!value) {
+    fail(`--limit requires a value. ${LIMIT_ARG_MESSAGE}`);
+  }
+  if (!/^\d+$/.test(value)) {
+    fail(LIMIT_ARG_MESSAGE);
+  }
+  return Number(value);
+}
+
 function parseArgs(argv) {
   const out = {
     apply: false,
@@ -67,8 +80,9 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--apply') out.apply = true;
     else if (arg === '--dry-run') out.apply = false;
-    else if (arg === '--limit') out.limit = Number(argv[++i]);
-    else if (arg === '--report') out.report = String(argv[++i] || '');
+    else if (arg === '--limit') {
+      out.limit = parseLimitCliValue(argv[++i]);
+    } else if (arg === '--report') out.report = String(argv[++i] || '');
     else if (arg === '--trigger') out.trigger = String(argv[++i] || 'cli');
     else if (arg === '--slugs') out.slugs = String(argv[++i] ?? '');
   }
@@ -339,6 +353,7 @@ async function main() {
           todayIso,
           countryEntry: entry,
           countryIso2,
+          placeSlug: item.placeId,
         })
       : { ok: false, errors: ['no current body'] };
     return {

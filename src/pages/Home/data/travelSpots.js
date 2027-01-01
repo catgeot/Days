@@ -7500,5 +7500,34 @@ export const TRAVEL_SPOTS = [
       "클락프리포트",
       "클락국제공항"
     ]
+  },
+  {
+    "id": 398,
+    "slug": "waitangi",
+    "name": "와이탕이",
+    "name_en": "Waitangi",
+    "country": "뉴질랜드",
+    "country_en": "New Zealand",
+    "lat": -35.266,
+    "lng": 174.083,
+    "tier": 2,
+    "popularity": 75,
+    "continent": "oceania",
+    "categories": [
+      "culture"
+    ],
+    "primaryCategory": "culture",
+    "category": "culture",
+    "showOnGlobe": true,
+    "denseRegion": null,
+    "desc": "뉴질랜드 베이오브아일랜즈의 와이탕이 조약 터(Waitangi Treaty Grounds)예요. 1840년 와이탕이 조약(Te Tiriti o Waitangi) 서명지이며 조약관(Treaty House)이 있는 역사 유적지이고, 파이히아에서 약 2km 거리예요.",
+    "keywords": [
+      "와이탕이",
+      "와이탕이 조약 터",
+      "Waitangi",
+      "Waitangi Treaty Grounds",
+      "KKE",
+      "AKL"
+    ]
   }
 ];

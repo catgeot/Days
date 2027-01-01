@@ -1,11 +1,11 @@
 {
   "_meta": {
     "version": 1,
-    "generatedAt": "2026-12-11T03:05:58.346Z",
-    "spotCount": 276,
-    "placeIdCount": 647,
+    "generatedAt": "2027-01-01T03:52:52.730Z",
+    "spotCount": 277,
+    "placeIdCount": 649,
     "stats": {
-      "override": 175,
+      "override": 176,
       "curatedPreserved": 0,
       "toolkitSync": 101,
       "runtime": 0,
@@ -4294,6 +4294,21 @@
       "source": "curated-override",
       "confidence": "high",
       "rationale": "클락국제공항(CRK) — 팜팡가 클락 프리포트"
+    },
+    "waitangi": {
+      "primaryIatas": [
+        "KKE",
+        "AKL"
+      ],
+      "preferredLinkIata": "KKE",
+      "kind": "multi",
+      "source": "curated-override",
+      "confidence": "high",
+      "bannerNote": "와이탕이 조약 터는 보통 인천→오클랜드(AKL) 경유 후 베이오브아일랜즈 케리케리(KKE) 국내선·렌터카로 파이히아·와이탕이로 이동하는 일정이 일반적입니다. 티켓의 최종 도착 코드를 확인해 주세요.",
+      "rationale": "베이오브아일랜즈 케리케리(KKE) 국내선 · 국제선 오클랜드(AKL) 경유",
+      "flightRouteHubIatas": [
+        "AKL"
+      ]
     }
   },
   "placeIds": {

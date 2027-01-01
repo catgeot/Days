@@ -1173,6 +1173,7 @@ export const CANONICAL_PLACE_HANGUL_REDIRECTS = {
   "올랜도시": "orlando",
   "옹진": "ongjin",
   "옹진군": "ongjin",
+  "와이탕이": "waitangi",
   "완도": "wando",
   "완도 팔경": "wando",
   "완도8경": "wando",

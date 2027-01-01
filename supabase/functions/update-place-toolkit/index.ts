@@ -745,6 +745,7 @@ serve(async (req) => {
         todayIso: toolkitPromptToday(),
         countryEntry,
         countryIso2: refreshCountryIso2,
+        placeSlug: slugNorm || slug || null,
       });
       if (!refreshValidation.ok) {
         console.log(JSON.stringify({

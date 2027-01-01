@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
@@ -748,6 +749,24 @@ test('execution limit clamps to daily cap of 10', () => {
   assert.equal(resolvePlannerRefreshExecutionLimit(25), 10);
 });
 
+test('CLI rejects non-numeric --limit before Supabase reads', () => {
+  const scriptPath = new URL('../../scripts/planner-periodic-refresh.mjs', import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [scriptPath, '--dry-run', '--limit', 'hwacheon,jeju,fukuoka'], {
+  cwd: new URL('../..', import.meta.url).pathname,
+    encoding: 'utf8',
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /limit은 숫자여야 해요/);
+  assert.match(run.stderr, /--slugs/);
+});
+
+test('workflow rejects non-numeric dispatch limit before planner refresh script', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/planner-periodic-refresh.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /limit은 숫자여야 해요\. 장소는 slugs 칸에 넣어 주세요/);
+  assert.match(workflow, /숫자만\(1~10, 비우면 5\)\. 장소 slug는 slugs 칸/);
+  assert.doesNotMatch(workflow, /LIMIT=10\s*\n\s*fi[\s\S]*-gt 10.*LIMIT=10/m);
+});
+
 test('edge headers include refresh token and supabase apikey without logging token value', () => {
   const headers = buildPlannerRefreshEdgeHeaders({ token: 'batch-secret', supabaseKey: 'anon-key' });
   assert.equal(headers['x-planner-refresh-token'], 'batch-secret');
@@ -1234,4 +1253,56 @@ test('batch validation failure returns before archive or place_toolkit upsert', 
   assert.match(failBlock, /keptExisting:\s*true/);
   assert.doesNotMatch(failBlock, /archivePlannerRowBeforeRefresh/);
   assert.doesNotMatch(failBlock, /\.upsert\(/);
+});
+
+const GU_ENTRY_45 = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '45일',
+};
+
+const VN_ENTRY_45 = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '45일',
+};
+
+function visaAdviceGuide(advice) {
+  const guide = completeGuide('visa-case');
+  guide.categories.visa.advice = advice;
+  return guide;
+}
+
+test('guam and phu-quoc allow conditional second visa-free days; sapa blocks wrong 90', () => {
+  const guamEstaOk =
+    '괌-북마리아나 무비자 45일. [@ESTA@] 발급 시 최대 90일 체류 가능';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(guamEstaOk), GU_ENTRY_45, 'guam').length, 0);
+
+  const guam90Bare = '대한민국 여권 소지자는 무비자 90일 체류 가능';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(guam90Bare), GU_ENTRY_45, 'guam').length > 0);
+
+  const phuQuocBoth =
+    '베트남 전 지역 45일 무비자 체류 가능. 푸꾸옥 직항편 이용 후 섬 내에만 체류할 경우 30일 무비자 특례 적용';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(phuQuocBoth), VN_ENTRY_45, 'phu-quoc').length, 0);
+
+  const phuQuoc30Bare = '무비자 30일 체류 가능합니다';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(phuQuoc30Bare), VN_ENTRY_45, 'phu-quoc').length > 0);
+
+  const sapaWrong90 = '관광 목적 시 최대 90일간 무비자 입국 가능';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(sapaWrong90), VN_ENTRY_45, 'sapa').length > 0);
+
+  const sapaEvOk =
+    '무비자 45일. 더 오래 머물려면 최대 90일 전자비자(e-Visa) 신청이 필요합니다';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(sapaEvOk), VN_ENTRY_45, 'sapa').length, 0);
+
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: visaAdviceGuide(guamEstaOk),
+      previousGuide: completeGuide(),
+      todayIso: '2026-12-28',
+      countryEntry: GU_ENTRY_45,
+      placeSlug: 'guam',
+    }).ok,
+    true,
+  );
 });
