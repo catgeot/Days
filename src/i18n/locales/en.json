@@ -2458,6 +2458,42 @@
       }
     }
   },
+  "calendarHub": {
+    "title": "Calendar",
+    "seoTitle": "Calendar — GATEO",
+    "seoDescription": "Browse world anniversaries, Korea festivals, and global events on a monthly calendar and day-by-day list.",
+    "intro": "World anniversaries, festivals, and events by date.",
+    "tabsAria": "Calendar type",
+    "tabs": {
+      "anniversaries": "World anniversaries",
+      "korea-festivals": "Korea festivals",
+      "world-events": "World events"
+    },
+    "legend": {
+      "anniversaries": "World anniversaries",
+      "koreaFestivals": "Korea festivals",
+      "worldEvents": "World events"
+    },
+    "listMonthAnniversaries": "Anniversaries in {{month}} · {{count}}",
+    "listMonthFestivals": "Festivals in {{month}} · {{count}}",
+    "listMonthWorldEvents": "Events in {{month}} · {{count}}",
+    "selectedDay": "Selected: {{date}}",
+    "emptyMonth": "No entries this month.",
+    "emptyDay": "Nothing on this date.",
+    "festivalLoading": "Loading festivals…",
+    "festivalLoadError": "Could not load festivals.",
+    "retry": "Retry",
+    "anniversaryDetailCta": "Details ›",
+    "worldEventDetailCta": "Event page ›",
+    "festivalDetailCta": "Festival page ›",
+    "closeDetail": "Close details",
+    "sections": {
+      "historical": "Historical background",
+      "meaning": "Meaning today",
+      "korea": "A Korean lens",
+      "blog": "Read blog post"
+    }
+  },
   "worldEventsHub": {
     "title": "World events",
     "seoTitle": "World events — GATEO",

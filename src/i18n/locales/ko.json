@@ -2217,6 +2217,42 @@
       }
     }
   },
+  "calendarHub": {
+    "title": "달력",
+    "seoTitle": "달력 — GATEO",
+    "seoDescription": "세계의 기념일, 한국의 축제, 세계의 행사를 월간 달력과 날짜별 목록으로 만나 보세요.",
+    "intro": "세계의 기념일과 축제, 행사를 날짜별로 만나 보세요.",
+    "tabsAria": "달력 종류",
+    "tabs": {
+      "anniversaries": "세계의 기념일",
+      "korea-festivals": "한국의 축제",
+      "world-events": "세계의 행사"
+    },
+    "legend": {
+      "anniversaries": "세계의 기념일",
+      "koreaFestivals": "한국의 축제",
+      "worldEvents": "세계의 행사"
+    },
+    "listMonthAnniversaries": "{{month}}월의 기념일 · {{count}}건",
+    "listMonthFestivals": "{{month}}월의 축제 · {{count}}건",
+    "listMonthWorldEvents": "{{month}}월의 행사 · {{count}}건",
+    "selectedDay": "선택한 날짜: {{date}}",
+    "emptyMonth": "이달에는 등록된 항목이 없어요.",
+    "emptyDay": "이 날짜에 표시할 항목이 없어요.",
+    "festivalLoading": "축제 목록을 불러오는 중이에요…",
+    "festivalLoadError": "축제 목록을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "anniversaryDetailCta": "자세히 보기 ›",
+    "worldEventDetailCta": "행사 상세 보기 ›",
+    "festivalDetailCta": "축제 상세 보기 ›",
+    "closeDetail": "상세 닫기",
+    "sections": {
+      "historical": "역사적 배경",
+      "meaning": "오늘날의 의미",
+      "korea": "한국에서 떠올려 보면",
+      "blog": "블로그 글 보기"
+    }
+  },
   "worldEventsHub": {
     "title": "세계 행사 일정",
     "seoTitle": "세계 행사 일정 — GATEO",
