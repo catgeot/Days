@@ -15,7 +15,7 @@ on:
           - apply
         default: dry-run
       limit:
-        description: '이번 실행 대상 수 (기본 5, 최대 10)'
+        description: '이번 실행 대상 수 — 숫자만(1~10, 비우면 5). 장소 slug는 slugs 칸'
         type: string
         default: '5'
       slugs:
@@ -61,13 +61,15 @@ jobs:
             LIMIT=10
           else
             MODE="${{ github.event.inputs.mode || 'dry-run' }}"
-            LIMIT_RAW="${{ github.event.inputs.limit || '5' }}"
-            LIMIT="$LIMIT_RAW"
-            if [ "$LIMIT" -gt 10 ] 2>/dev/null; then
-              LIMIT=10
-            fi
-            if [ "$LIMIT" -lt 1 ] 2>/dev/null; then
-              LIMIT=1
+            LIMIT_RAW="${{ github.event.inputs.limit || '' }}"
+            LIMIT_RAW="$(printf '%s' "$LIMIT_RAW" | tr -d '[:space:]')"
+            if [ -z "$LIMIT_RAW" ]; then
+              LIMIT=5
+            elif ! [[ "$LIMIT_RAW" =~ ^[0-9]+$ ]] || [ "$LIMIT_RAW" -lt 1 ] || [ "$LIMIT_RAW" -gt 10 ]; then
+              echo "limit은 숫자여야 해요. 장소는 slugs 칸에 넣어 주세요"
+              exit 1
+            else
+              LIMIT="$LIMIT_RAW"
             fi
           fi
           ARGS=(--limit "$LIMIT" --trigger "${{ github.event_name }}" --report planner-refresh-report.md)
