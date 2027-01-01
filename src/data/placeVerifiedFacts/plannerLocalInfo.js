@@ -3,8 +3,12 @@ import { verifiedFactSlots } from './localInfoLayout.js';
 import { essentialGuideHasContent } from '../../utils/toolkitPlaceIdResolve.js';
 import { classifyHref, stripSingleAsteriskEmphasis } from '../../utils/placeInfoMarkdown.js';
 import { applyCountryEntryFeesToPreTravelItems } from '../countryEntryExtra.js';
-import { isDomesticKoreaLocation } from '../../utils/tourApiMatch.js';
+import { isDomesticKoreaLocation, isDomesticKoreaLocationForTourApi } from '../../utils/tourApiMatch.js';
 import { KOREA_AIRPORT_IATAS } from '../../utils/koreaAirportIatas.js';
+import {
+  getRentalAirportDisplayName,
+  resolveRentalPickupBannerInfo,
+} from '../../utils/rentalAirportMatch.js';
 
 const SLOT_LABELS = {
   entry: '입국',
@@ -286,6 +290,92 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
  * Saved planner copy wins. A hand-checked card remains when the planner has no row.
  * Neither → empty state (do not hide the section).
  */
+const OVERSEAS_ENTRY_LINE_RE = /해외에서\s*입국하는\s*경우/i;
+const OVERSEAS_ARRIVAL_PREFIX = '해외에서 도착하는 경우: ';
+
+function extractOverseasEntryLineFromFlightAdvice(flightAdvice) {
+  const advice = readable(flightAdvice);
+  if (!advice) return '';
+
+  for (const { excluded, text } of markdownAdviceSections(advice)) {
+    if (excluded || !text) continue;
+    for (const line of text.split('\n')) {
+      const trimmed = String(line ?? '').trim();
+      if (!trimmed || /^\*\*[^*]+\*\*\s*$/.test(trimmed)) continue;
+      if (OVERSEAS_ENTRY_LINE_RE.test(trimmed)) return trimmed.replace(/^[-•*]\s*/, '');
+    }
+  }
+  return '';
+}
+
+function stripOverseasEntryLead(text) {
+  return readable(text)
+    .replace(/^[-•*]\s*/, '')
+    .replace(OVERSEAS_ENTRY_LINE_RE, '')
+    .trim();
+}
+
+function plannerArrivalAirportLabel(location, essentialGuide) {
+  const info = resolveRentalPickupBannerInfo(location, { essentialGuide });
+  let iata = null;
+  let officialKo = '';
+  if (info?.kind === 'single') {
+    iata = info.iata;
+    officialKo = info.officialKo || '';
+  } else if (info?.kind === 'multi') {
+    iata = info.linkHub?.iata || info.airports?.[0]?.iata;
+    officialKo = info.linkHub?.officialKo || info.airports?.[0]?.officialKo || '';
+  }
+  if (!iata || String(iata).length !== 3) return null;
+  const code = String(iata).toUpperCase();
+  const display = officialKo || getRentalAirportDisplayName(code) || code;
+  return { iata: code, label: `${display}(${code})` };
+}
+
+function domesticGroundTransferText(guide) {
+  return joinParts([firstAdvice(guide, ['airport_transfer']), firstAdvice(guide, ['transport'])]);
+}
+
+function bodyMentionsPlannerArrivalAirport(body, airport) {
+  if (!body || !airport?.iata) return false;
+  if (new RegExp(`\\b${airport.iata}\\b`, 'i').test(body)) return true;
+  const koName = String(airport.label.split('(')[0] || '').trim();
+  return Boolean(koName && body.includes(koName));
+}
+
+/**
+ * Domestic place-card planner — one-line «해외에서 도착하는 경우» above 상세 여정 (tour-api domestic gate).
+ * @param {Record<string, unknown> | null | undefined} location
+ * @param {Record<string, unknown> | null | undefined} essentialGuide
+ * @returns {string | null}
+ */
+export function resolveDomesticKoreaOverseasArrivalPlannerLine(location, essentialGuide) {
+  if (!isDomesticKoreaLocationForTourApi(location)) return null;
+  if (!essentialGuide || typeof essentialGuide !== 'object') return null;
+
+  const flightAdvice = firstAdvice(essentialGuide, ['flight']);
+  let body = extractOverseasEntryLineFromFlightAdvice(flightAdvice);
+
+  if (!body) {
+    const segment = extractDomesticKoreaFlightAirportSegment(flightAdvice);
+    if (segment) body = segment;
+  }
+
+  if (body) {
+    body = stripOverseasEntryLead(body);
+  } else {
+    const airport = plannerArrivalAirportLabel(location, essentialGuide);
+    const transfer = domesticGroundTransferText(essentialGuide);
+    if (!airport || !transfer) return null;
+    body = bodyMentionsPlannerArrivalAirport(transfer, airport)
+      ? transfer
+      : `${airport.label} 입국 후 ${transfer}`;
+  }
+
+  if (!body) return null;
+  return `${OVERSEAS_ARRIVAL_PREFIX}${body}`;
+}
+
 export function resolvePlaceLocalInfoView({
   curated = null,
   guide = null,
