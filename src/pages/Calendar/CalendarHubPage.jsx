@@ -25,6 +25,10 @@ import {
   getHistoryAnniversaries,
   getHistoryAnniversaryById,
 } from './lib/historyAnniversaries.js';
+import {
+  fetchPublishedEditorialSlugSet,
+  resolveAnniversaryBlogSlug,
+} from './lib/anniversaryEditorialBlog.js';
 import worldEventsData from '../Home/data/worldEvents.json' with { type: 'json' };
 import {
   formatWorldEventDateRange,
@@ -76,6 +80,9 @@ export default function CalendarHubPage() {
     return toIsoDate(viewYear, viewMonth, 1);
   });
   const [selectedAnniversaryId, setSelectedAnniversaryId] = useState(null);
+  const [publishedEditorialSlugs, setPublishedEditorialSlugs] = useState(
+    () => new Set(),
+  );
 
   const [festivalState, setFestivalState] = useState({
     loading: false,
@@ -110,6 +117,20 @@ export default function CalendarHubPage() {
       cancelled = true;
     };
   }, [activeTab, t]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublishedEditorialSlugSet()
+      .then((slugSet) => {
+        if (!cancelled) setPublishedEditorialSlugs(slugSet);
+      })
+      .catch(() => {
+        if (!cancelled) setPublishedEditorialSlugs(new Set());
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const anniversaries = useMemo(() => getHistoryAnniversaries(), []);
 
@@ -278,6 +299,10 @@ export default function CalendarHubPage() {
   ]);
 
   const selectedAnniversary = getHistoryAnniversaryById(selectedAnniversaryId);
+  const selectedAnniversaryBlogSlug = useMemo(() => {
+    if (!selectedAnniversary) return null;
+    return resolveAnniversaryBlogSlug(selectedAnniversary, publishedEditorialSlugs);
+  }, [publishedEditorialSlugs, selectedAnniversary]);
 
   const legend =
     activeTab === 'anniversaries'
@@ -482,6 +507,7 @@ export default function CalendarHubPage() {
             {activeTab === 'anniversaries' && selectedAnniversary ? (
               <AnniversaryDetailCard
                 item={selectedAnniversary}
+                blogSlug={selectedAnniversaryBlogSlug}
                 locale={locale}
                 labels={{
                   historical: t('calendarHub.sections.historical'),

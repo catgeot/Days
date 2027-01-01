@@ -3,13 +3,16 @@ import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { isPublishedPlaceSlug } from '../src/edge/publishedPlaceSlugs.js';
+import {
+  fetchPublishedEditorialSlugSet,
+  mappedEditorialBlogSlug,
+} from '../src/pages/Calendar/lib/anniversaryEditorialBlog.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const JSON_PATH = join(
   __dirname,
   '../src/pages/Calendar/data/historyAnniversaries2027.json',
 );
-const EDITORIAL_PATH = join(__dirname, '../src/data/logbookEditorialPublished.json');
 
 let failed = 0;
 
@@ -23,11 +26,12 @@ function assert(cond, msg) {
   return true;
 }
 
-function main() {
+async function main() {
   const data = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
-  const editorialSlugs = new Set(
-    JSON.parse(readFileSync(EDITORIAL_PATH, 'utf8')).map((e) => e.slug),
-  );
+  const publishedSlugs = await fetchPublishedEditorialSlugSet();
+  const livePublishCheck =
+    publishedSlugs.size > 0 &&
+    !String(process.env.VITE_SUPABASE_URL || '').includes('example.supabase.co');
 
   assert(data.meta?.count === 52, 'meta.count === 52');
   assert(data.items?.length === 52, 'items.length === 52');
@@ -40,8 +44,16 @@ function main() {
     );
     assert(item.historicalBackground, `${item.id}: historicalBackground`);
     assert(item.todaysMeaning, `${item.id}: todaysMeaning`);
-    if (item.blogSlug) {
-      assert(editorialSlugs.has(item.blogSlug), `${item.id}: blog slug ${item.blogSlug}`);
+    const mapped = mappedEditorialBlogSlug(item);
+    assert(
+      item.blogSlug === mapped,
+      `${item.id}: blogSlug matches explicit map (${item.blogSlug} vs ${mapped})`,
+    );
+    if (livePublishCheck && item.blogSlug) {
+      assert(
+        publishedSlugs.has(item.blogSlug),
+        `${item.id}: published editorial ${item.blogSlug}`,
+      );
     }
   }
 
@@ -49,4 +61,7 @@ function main() {
   console.log(`PASS  history anniversaries (${data.items.length})`);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

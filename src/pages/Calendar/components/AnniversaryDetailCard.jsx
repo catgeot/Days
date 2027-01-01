@@ -18,10 +18,11 @@ import {
  *     blog: string,
  *     close: string,
  *   },
+ *   blogSlug?: string | null,
  *   onClose: () => void,
  * }} props
  */
-export default function AnniversaryDetailCard({ item, locale, labels, onClose }) {
+export default function AnniversaryDetailCard({ item, locale, labels, blogSlug, onClose }) {
   const [open, setOpen] = useState({ historical: false, meaning: false, korea: false });
 
   if (!item) return null;
@@ -121,9 +122,9 @@ export default function AnniversaryDetailCard({ item, locale, labels, onClose })
         })}
       </div>
 
-      {item.blogSlug ? (
+      {blogSlug ? (
         <Link
-          to={`/blog/e/${encodeURIComponent(item.blogSlug)}`}
+          to={`/blog/e/${encodeURIComponent(blogSlug)}`}
           className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900 hover:bg-amber-100"
           data-testid="anniversary-blog-link"
         >

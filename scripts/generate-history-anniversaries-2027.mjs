@@ -10,11 +10,10 @@ import {
   parseStudyBodies,
   parseStudyOverviewRows,
 } from './lib/parse-history-anniversary-study.mjs';
-import { PUBLISHED_BLOG_SLUG_BY_DATE_TITLE } from './data/history-anniversary-2027-published-blogs.mjs';
+import { mappedEditorialBlogSlug } from '../src/pages/Calendar/lib/anniversaryEditorialBlog.js';
 import { titleEnForAnniversary } from './data/history-anniversary-2027-title-en.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const EDITORIAL_PATH = join(__dirname, '../src/data/logbookEditorialPublished.json');
 const STUDY_PATH = join(__dirname, 'data/2027-history-anniversary-study.txt');
 const OUT_PATH = join(__dirname, '../src/pages/Calendar/data/historyAnniversaries2027.json');
 
@@ -29,15 +28,8 @@ function main() {
     throw new Error(`expected 52 overview rows, got ${overview.length}`);
   }
 
-  const editorialSlugs = new Set(
-    JSON.parse(readFileSync(EDITORIAL_PATH, 'utf8')).map((row) => row.slug),
-  );
-
   const items = parseStudyBodies(STUDY_PATH, overview).map((row) => {
-    const key = `${row.date}|${row.title}`;
-    const candidateBlog = PUBLISHED_BLOG_SLUG_BY_DATE_TITLE.get(key) || null;
-    const blogSlug =
-      candidateBlog && editorialSlugs.has(candidateBlog) ? candidateBlog : null;
+    const blogSlug = mappedEditorialBlogSlug(row);
     const id = `ann-${String(row.num).padStart(2, '0')}`;
     return {
       id,
