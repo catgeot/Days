@@ -18,6 +18,7 @@ import {
 } from './pages/Home/lib/homeSitemapMenuArrivals.js';
 import WorldEventsHub from './pages/WorldEvents';
 import EventDetailPage from './pages/WorldEvents/EventDetailPage';
+import CalendarHubPage from './pages/Calendar/CalendarHubPage.jsx';
 import KoreaThemeModulePage from './pages/KoreaTheme/ModulePage';
 import KoreaThemeScenicPage from './pages/KoreaTheme/ScenicPage';
 import KoreaThemeCoursesPage from './pages/KoreaTheme/CoursesPage';
@@ -303,6 +304,7 @@ function App() {
                 element={<Navigate to="/korea/theme/scenic" replace />}
               />
               <Route path="/korea" element={<KoreaFestivalHubRoute />} />
+              <Route path="/calendar" element={<CalendarHubPage />} />
               <Route path="/world-events" element={<WorldEventsHub />} />
               <Route path="/world-events/:eventId" element={<EventDetailPage />} />
               <Route path="/en/world-events" element={<Navigate to="/world-events?lang=en" replace />} />
