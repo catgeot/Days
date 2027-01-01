@@ -7,7 +7,10 @@ import {
 import { isRegionalGatewayIata, REGIONAL_GATEWAY_IATAS_BY_SLUG } from "../_shared/regionalGatewayIatas.ts";
 import { parseGeminiJsonText } from "../_shared/parseGeminiJson.ts";
 import { GEMINI_WRITE_TRY_ORDER } from "../_shared/geminiModels.ts";
-import { thinkingConfigForBodyText } from "../_shared/gemini/thinkingConfig.js";
+import {
+  generatePlannerToolkitGemini,
+  resolvePlannerGoogleSearchEnabled,
+} from "../_shared/plannerToolkitGemini.js";
 import { resolveToolkitCreationGate } from "../_shared/toolkitCreationGate.js";
 import { gateCanonicalPlaceWriteKeyWithAlias } from "../_shared/placeWriteGate.js";
 import { toolkitPromptToday } from "../_shared/toolkitPromptDate.js";
@@ -605,89 +608,27 @@ serve(async (req) => {
       domesticArrival,
     );
 
-    // Gemini 모델 폴백 (WRITE 3.8-flash → 3.7-flash)
-    const modelsToTry = GEMINI_WRITE_TRY_ORDER;
-
-    let response: Response | null = null;
-    let lastError: string = '';
-    let usedModel: string = '';
-
-    for (const model of modelsToTry) {
-      try {
-        console.log(`[update-place-toolkit] Trying model: ${model}`);
-
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`;
-        response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            generationConfig: {
-              responseMimeType: "application/json",
-              maxOutputTokens: 16384,
-              thinkingConfig: thinkingConfigForBodyText(model),
-            },
-            contents: [
-              { role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }
-            ]
-          })
-        });
-
-        if (response.ok) {
-          usedModel = model;
-          console.log(`[update-place-toolkit] Success with model: ${model}`);
-          break; // 성공하면 루프 종료
-        }
-
-        const errText = await response.text();
-        lastError = `${response.status}: ${errText}`;
-
-        // 429 (Too Many Requests) 또는 RESOURCE_EXHAUSTED 에러면 다음 모델 시도
-        if (response.status === 429 || errText.includes('RESOURCE_EXHAUSTED') || errText.includes('quota')) {
-          console.log(`[update-place-toolkit] Model ${model} quota exceeded, trying fallback...`);
-          continue; // 다음 모델로
-        }
-
-        // 다른 에러는 즉시 중단
-        console.error(`[update-place-toolkit] Fatal error with ${model}:`, errText);
-        throw new Error(`Gemini API 호출 실패 (${model}): ${lastError}`);
-
-      } catch (fetchError) {
-        const err = fetchError as Error;
-        lastError = err.message;
-        console.error(`[update-place-toolkit] Error with ${model}:`, err);
-
-        // 마지막 모델이었으면 에러 throw
-        if (model === modelsToTry[modelsToTry.length - 1]) {
-          throw new Error(`모든 Gemini 모델 시도 실패: ${lastError}`);
-        }
-        // 아니면 다음 모델 시도
-        continue;
-      }
+    const googleSearchEnabled = resolvePlannerGoogleSearchEnabled({
+      envValue: Deno.env.get('PLANNER_GOOGLE_SEARCH') ?? '',
+      requestFlag: reqBody?.googleSearch,
+    });
+    if (googleSearchEnabled) {
+      console.log('[update-place-toolkit] Google Search grounding enabled for this request');
     }
 
-    // 모든 모델이 실패했으면
-    if (!response || !response.ok) {
-      throw new Error(`Gemini API 호출 실패 - 모든 모델 시도 완료: ${lastError}`);
-    }
+    const geminiResult = await generatePlannerToolkitGemini(fetch, {
+      apiKey: geminiApiKey,
+      models: [...GEMINI_WRITE_TRY_ORDER],
+      systemPrompt,
+      userPrompt,
+      googleSearch: googleSearchEnabled,
+    });
+    const usedModel = geminiResult.usedModel;
+    const generatedText = geminiResult.generatedText;
+    const plannerGrounding = geminiResult.grounding;
+    const finishReason = geminiResult.finishReason;
 
-    const data = await response.json();
-    const candidate = data.candidates?.[0];
-    const finishReason = candidate?.finishReason ?? data.promptFeedback?.blockReason ?? null;
-    const parts = candidate?.content?.parts;
-    const generatedText = Array.isArray(parts)
-      ? parts.map((p: { text?: string }) => p?.text ?? '').join('')
-      : candidate?.content?.parts?.[0]?.text;
-
-    if (!generatedText) {
-      console.error('[update-place-toolkit] Empty Gemini content', {
-        usedModel,
-        finishReason,
-        promptFeedback: data.promptFeedback ?? null,
-      });
-      throw new Error('No content generated from Gemini');
-    }
+    console.log(`[update-place-toolkit] Success with model: ${usedModel}`);
 
     if (finishReason && String(finishReason).toUpperCase().includes('MAX_TOKEN')) {
       console.warn('[update-place-toolkit] Response may be truncated:', { usedModel, finishReason });
@@ -841,11 +782,16 @@ serve(async (req) => {
       }));
     }
 
-    return new Response(JSON.stringify({
+    const successPayload: Record<string, unknown> = {
       success: true,
       locale: toolkitLocale,
       essentialGuide: essentialGuideJson,
-    }), {
+    };
+    if (plannerGrounding) {
+      successPayload.grounding = plannerGrounding;
+    }
+
+    return new Response(JSON.stringify(successPayload), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });

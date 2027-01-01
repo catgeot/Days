@@ -6,6 +6,7 @@
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --assemble-only
  *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --slugs jeju,hwacheon --out scripts/outputs/planner-prompt-dry-run
+ *   node --import ./scripts/register-src-esm.mjs scripts/planner-prompt-dry-run.mjs --search on
  */
 import { createClient } from '@supabase/supabase-js';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -18,7 +19,11 @@ import {
 } from '../supabase/functions/_shared/toolkitDomesticArrivalAirport.js';
 import { fetchToolkitCountryEntryInfo } from '../supabase/functions/_shared/toolkitCountryEntryInfo.js';
 import { GEMINI_WRITE_TRY_ORDER } from '../supabase/functions/_shared/geminiModelPolicy.js';
-import { thinkingConfigForBodyText } from '../supabase/functions/_shared/gemini/thinkingConfig.js';
+import { parseGeminiJsonText } from '../supabase/functions/_shared/parseGeminiJson.ts';
+import {
+  generatePlannerToolkitGemini,
+  resolvePlannerGoogleSearchEnabled,
+} from '../supabase/functions/_shared/plannerToolkitGemini.js';
 import { buildCatalogToolkitInvokeBody } from '../supabase/functions/_shared/plannerRefreshApply.js';
 import { resolvePlannerRefreshHubCatalogMeta } from '../supabase/functions/_shared/plannerRefreshCatalog.js';
 import travelSpotsList from '../src/pages/Home/data/travelSpots-list.json' with { type: 'json' };
@@ -49,6 +54,7 @@ function parseArgs(argv) {
     outDir: DEFAULT_OUT,
     locale: 'ko',
     assembleOnly: false,
+    search: '',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -56,6 +62,7 @@ function parseArgs(argv) {
     else if (arg === '--slugs') out.slugs = String(argv[++i] ?? '');
     else if (arg === '--out') out.outDir = String(argv[++i] || DEFAULT_OUT);
     else if (arg === '--locale') out.locale = String(argv[++i] || 'ko');
+    else if (arg === '--search') out.search = String(argv[++i] ?? '');
     else if (arg === '--apply' || arg === '--write-db') {
       throw new Error('planner prompt dry-run refuses DB writes');
     }
@@ -111,22 +118,6 @@ function buildCoordHint(destLat, destLng, country, locale) {
       : ` (위도 ${destLat}, 경도 ${destLng}${country ? `, ${country}` : ''})`;
   }
   return country ? (locale === 'en' ? ` (${country})` : ` (${country})`) : '';
-}
-
-function parseGeminiJsonText(raw) {
-  let text = String(raw || '')
-    .trim()
-    .replace(/^\uFEFF/, '');
-  const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  if (fenced) text = fenced[1].trim();
-  try {
-    return JSON.parse(text);
-  } catch {
-    const start = text.indexOf('{');
-    const end = text.lastIndexOf('}');
-    if (start >= 0 && end > start) return JSON.parse(text.slice(start, end + 1));
-    throw new Error('Gemini did not return valid JSON');
-  }
 }
 
 function readOnlySupabase() {
@@ -197,40 +188,6 @@ async function assemblePlace(slug, catalog, locale, supabase) {
   };
 }
 
-async function generateWithProductionModels(systemPrompt, userPrompt, apiKey) {
-  let lastError = '';
-  for (const model of GEMINI_WRITE_TRY_ORDER) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        generationConfig: {
-          responseMimeType: 'application/json',
-          maxOutputTokens: 16384,
-          thinkingConfig: thinkingConfigForBodyText(model),
-        },
-        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-      }),
-    });
-    if (response.ok) {
-      const data = await response.json();
-      const candidate = data.candidates?.[0];
-      const parts = candidate?.content?.parts;
-      const generatedText = Array.isArray(parts)
-        ? parts.map((part) => part?.text ?? '').join('')
-        : candidate?.content?.parts?.[0]?.text;
-      if (!generatedText) throw new Error(`empty Gemini content (${model})`);
-      return { model, guide: parseGeminiJsonText(generatedText), raw: generatedText };
-    }
-    const errText = await response.text();
-    lastError = `${response.status}: ${errText}`;
-    if (response.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(errText)) continue;
-    throw new Error(`Gemini API 호출 실패 (${model}): ${lastError}`);
-  }
-  throw new Error(`모든 Gemini 모델 시도 실패: ${lastError}`);
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const locale = String(args.locale).toLowerCase().startsWith('en') ? 'en' : 'ko';
@@ -245,6 +202,11 @@ async function main() {
   if (!args.assembleOnly && !apiKey) {
     throw new Error('GEMINI_API_KEY or VITE_GEMINI_API_KEY is required unless --assemble-only');
   }
+
+  const googleSearch = resolvePlannerGoogleSearchEnabled({
+    envValue: process.env.PLANNER_GOOGLE_SEARCH,
+    requestFlag: args.search || undefined,
+  });
 
   const summary = [];
   for (const slug of requested) {
@@ -278,26 +240,58 @@ async function main() {
       summary.push({ slug: assembled.slug, ok: true, assembleOnly: true });
       continue;
     }
-    const generated = await generateWithProductionModels(
-      assembled.systemPrompt,
-      assembled.userPrompt,
+    const startedMs = Date.now();
+    const generated = await generatePlannerToolkitGemini(fetch, {
       apiKey,
-    );
+      models: GEMINI_WRITE_TRY_ORDER,
+      systemPrompt: assembled.systemPrompt,
+      userPrompt: assembled.userPrompt,
+      googleSearch,
+    });
+    const durationMs = Date.now() - startedMs;
+    const guide = parseGeminiJsonText(generated.generatedText);
     writeFileSync(
       join(args.outDir, `${stem}.guide.json`),
       JSON.stringify(
         {
           slug: assembled.slug,
           locale,
-          model: generated.model,
+          model: generated.usedModel,
+          durationMs,
+          googleSearch,
+          jsonViaPrompt: generated.jsonViaPrompt,
+          searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
           dbWrite: false,
-          guide: generated.guide,
+          guide,
         },
         null,
         2,
       ),
     );
-    summary.push({ slug: assembled.slug, ok: true, model: generated.model });
+    if (generated.grounding) {
+      writeFileSync(
+        join(args.outDir, `${stem}.grounding.json`),
+        JSON.stringify(
+          {
+            slug: assembled.slug,
+            model: generated.usedModel,
+            durationMs,
+            googleSearch,
+            grounding: generated.grounding,
+          },
+          null,
+          2,
+        ),
+      );
+    }
+    summary.push({
+      slug: assembled.slug,
+      ok: true,
+      model: generated.usedModel,
+      durationMs,
+      searchQueryCount: generated.grounding?.webSearchQueries?.length ?? 0,
+      googleSearch,
+    });
   }
 
   writeFileSync(
@@ -306,6 +300,7 @@ async function main() {
       {
         locale,
         assembleOnly: args.assembleOnly,
+        googleSearch,
         models: GEMINI_WRITE_TRY_ORDER,
         dbWrite: false,
         results: summary,
