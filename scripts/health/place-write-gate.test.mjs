@@ -194,7 +194,7 @@ test('published city- attraction slugs and compact aliases stay writable', () =>
 });
 
 test('all published place slugs pass the write gate', () => {
-  assert.equal(PUBLISHED_PLACE_SLUG_LIST.length, 12774);
+  assert.equal(PUBLISHED_PLACE_SLUG_LIST.length, 12777);
   const rejected = [];
   for (const slug of PUBLISHED_PLACE_SLUG_LIST) {
     const gated = gateCanonicalPlaceWriteKey(slug);
