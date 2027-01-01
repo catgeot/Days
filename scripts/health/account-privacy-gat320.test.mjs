@@ -82,6 +82,15 @@ test('profile_author_cards write privileges stay revoked for anon and authentica
   assert.equal(/security_invoker\s*=\s*true/.test(revokeMigration), false);
 });
 
+test('public.users view privileges stay revoked for anon and authenticated', () => {
+  const revokeMigration = readFileSync(
+    fileURLToPath(new URL('../../supabase/migrations/20270102082300_revoke_public_users_view.sql', import.meta.url)),
+    'utf8',
+  );
+  assert.match(revokeMigration, /to_regclass\('public\.users'\)/);
+  assert.match(revokeMigration, /REVOKE ALL ON public\.users FROM anon, authenticated/);
+});
+
 test('reportAuthorLabel never shows a user id fragment', () => {
   const userId = '79b2c0d8-1111-4222-8333-abcdef012345';
   assert.equal(reportAuthorLabel(userId, ''), '여행자');
