@@ -5,13 +5,6 @@
 import { test, expect } from './fixtures.js';
 import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 
-async function openOffHomeSitemapMenu(page) {
-  const trigger = page.locator('[data-testid="gateo-sitemap-menu-trigger"]:visible').first();
-  await expect(trigger).toBeVisible({ timeout: 60_000 });
-  await trigger.click();
-  await expect(page.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
-}
-
 async function measureVisibleMenuTrigger(page) {
   return page.evaluate(() => {
     const buttons = [...document.querySelectorAll('[data-testid="gateo-sitemap-menu-trigger"]')];
