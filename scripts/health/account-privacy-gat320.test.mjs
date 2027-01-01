@@ -64,6 +64,24 @@ test('privacy migration and auth config stay in the repo', () => {
   assert.match(config, /\[auth\.email\.notification\.password_changed\]/);
 });
 
+test('profile_author_cards write privileges stay revoked for anon and authenticated', () => {
+  const revokeMigration = readFileSync(
+    fileURLToPath(new URL('../../supabase/migrations/20270102071000_revoke_profile_author_cards_writes.sql', import.meta.url)),
+    'utf8',
+  );
+  const viewMigration = readFileSync(
+    fileURLToPath(new URL('../../supabase/migrations/20261229120000_account_privacy_gat320.sql', import.meta.url)),
+    'utf8',
+  );
+  assert.match(
+    revokeMigration,
+    /REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON public\.profile_author_cards FROM anon, authenticated;/,
+  );
+  assert.match(viewMigration, /security_invoker = false/);
+  assert.match(viewMigration, /GRANT SELECT ON public\.profile_author_cards TO anon, authenticated, service_role;/);
+  assert.equal(/security_invoker\s*=\s*true/.test(revokeMigration), false);
+});
+
 test('reportAuthorLabel never shows a user id fragment', () => {
   const userId = '79b2c0d8-1111-4222-8333-abcdef012345';
   assert.equal(reportAuthorLabel(userId, ''), '여행자');
