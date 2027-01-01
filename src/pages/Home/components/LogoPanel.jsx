@@ -14,6 +14,7 @@ import TravelAgencyDirectory from '../../../components/travelAgencies/TravelAgen
 import AccountProfile from '../../../shared/Auth/AccountProfile';
 import ProfilePhotoCount from '../../../shared/Auth/ProfilePhotoCount';
 import LogoPanelGuestSignInCard from './LogoPanelGuestSignInCard';
+import { markLogoPanelRouteNavigation } from '../hooks/logoPanelRouteNavigation.js';
 
 const DEFAULT_THUMB =
   'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=400&q=80';
@@ -84,10 +85,12 @@ const LogoPanel = ({
   const authFrom = () => window.location.pathname + window.location.search;
 
   const goSignIn = () => {
+    markLogoPanelRouteNavigation();
     navigate('/auth/login', { state: { from: authFrom() } });
   };
 
   const goSignUp = () => {
+    markLogoPanelRouteNavigation();
     navigate('/auth/signup', { state: { from: authFrom() } });
   };
 

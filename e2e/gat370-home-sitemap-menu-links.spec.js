@@ -1,0 +1,150 @@
+import { test, expect } from './fixtures.js';
+import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
+import { GATEO_SITEMAP_ANCHOR } from '../src/pages/Home/lib/homeSitemapMenuArrivals.js';
+
+async function waitGlobe(page) {
+  await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
+}
+
+function shortcutColumn(page) {
+  const width = page.viewportSize()?.width ?? 390;
+  const testId = width <= 600 ? 'home-mobile-shortcut-column' : 'home-desktop-shortcut-column';
+  return page.locator(`[data-testid="${testId}"]:visible`);
+}
+
+async function expandSitemapMenu(page) {
+  const column = shortcutColumn(page);
+  const expand = column.getByRole('button', {
+    name: /바로가기 메뉴 펼치기|Expand quick links/i,
+  });
+  await expect(expand).toBeVisible({ timeout: 60_000 });
+  await expand.click();
+  await expect(column.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
+  return column;
+}
+
+const MENU_HREFS = [
+  { name: /^한국의 명승$/, href: /\/korea\/theme\/scenic/ },
+  { name: /^여행 코스$/, href: /\/korea\/theme\/courses/ },
+  { name: /^기행문$/, href: /\/blog\?type=travelogue/ },
+];
+
+for (const viewport of [
+  { width: 390, height: 844, tag: '390', needle: '390' },
+  { width: 1280, height: 900, tag: '1280', needle: '1280' },
+]) {
+  test.describe(`GAT-370 sitemap menu canonical hrefs (${viewport.tag})`, () => {
+    test(`menu links expose canonical paths (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const column = await expandSitemapMenu(page);
+      await expect(column.getByTestId('home-sitemap-group-panel-festival')).toBeVisible();
+      for (const row of MENU_HREFS.slice(0, 2)) {
+        const link = column.getByTestId('home-sitemap-group-panel-festival').getByRole('link', { name: row.name });
+        await expect(link).toHaveAttribute('href', row.href);
+      }
+      await column.getByTestId('home-sitemap-group-toggle-record').click();
+      const travelogue = column.getByRole('link', { name: MENU_HREFS[2].name });
+      await expect(travelogue).toHaveAttribute('href', MENU_HREFS[2].href);
+      const signUp = column.getByTestId('home-sitemap-menu-sign-up');
+      await expect(signUp).toHaveAttribute('href', '/auth/signup');
+    });
+  });
+}
+
+test.describe('GAT-370 legacy URL redirects', () => {
+  for (const viewport of [
+    { width: 390, height: 844, needle: '390' },
+    { width: 1280, height: 900, needle: '1280' },
+  ]) {
+    test(`korea?tab=scenic → scenic theme (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/korea?tab=scenic&lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveURL(/\/korea\/theme\/scenic/, { timeout: 30_000 });
+    });
+
+    test(`korea?tab=courses → courses theme (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/korea?tab=courses&lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveURL(/\/korea\/theme\/courses/, { timeout: 30_000 });
+    });
+
+    test(`/reviews → travelogue blog (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveURL(/\/blog\?type=travelogue/, { timeout: 30_000 });
+    });
+
+    test(`/login?mode=signup → auth signup (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/login?mode=signup&lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveURL(/\/auth\/signup/, { timeout: 30_000 });
+    });
+  }
+
+  test('korea scenic sitemap hash still resolves (not regressed)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/korea#${GATEO_SITEMAP_ANCHOR.KOREA_SCENIC}`, { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/korea\/theme\/scenic/, { timeout: 30_000 });
+  });
+});
+
+test.describe('GAT-370 explore when query', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install({ time: EXPLORE_MONTHLY_PICKER_FIXTURE_NOW });
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844, needle: '390' },
+    { width: 1280, height: 900, needle: '1280' },
+  ]) {
+    test(`when=jan selects January in monthly picker (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/explore?when=jan&lang=ko', { waitUntil: 'domcontentloaded' });
+      const picker = page.getByTestId('explore-v2-monthly-picker');
+      await expect(picker).toBeVisible({ timeout: 45_000 });
+      await expect(picker.getByTestId('explore-v2-monthly-picker-2027-01')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('1월');
+    });
+  }
+});
+
+test.describe('GAT-370 logo panel history', () => {
+  for (const viewport of [
+    { width: 390, height: 844, needle: '390' },
+    { width: 1280, height: 900, needle: '1280' },
+  ]) {
+    test(`browser back closes logo panel without leaving home (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      await page.getByRole('button', { name: /메뉴 열기|Open menu/i }).first().click();
+      const shell = page.getByTestId('logo-panel-shell');
+      await expect(shell).toBeVisible({ timeout: 15_000 });
+      await page.goBack();
+      await expect(shell).not.toBeVisible({ timeout: 15_000 });
+      expect(new URL(page.url()).pathname).toBe('/');
+    });
+
+    test(`Escape closes logo panel without leaving home (${viewport.needle})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      await page.getByRole('button', { name: /메뉴 열기|Open menu/i }).first().click();
+      const shell = page.getByTestId('logo-panel-shell');
+      await expect(shell).toBeVisible({ timeout: 15_000 });
+      await page.keyboard.press('Escape');
+      await expect(shell).not.toBeVisible({ timeout: 15_000 });
+      expect(new URL(page.url()).pathname).toBe('/');
+    });
+  }
+});

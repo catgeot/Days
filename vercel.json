@@ -17,7 +17,48 @@
   "redirects": [
     {
       "source": "/login",
+      "has": [
+        {
+          "type": "query",
+          "key": "mode",
+          "value": "signup"
+        }
+      ],
+      "destination": "/auth/signup",
+      "permanent": true
+    },
+    {
+      "source": "/login",
       "destination": "/auth/login",
+      "permanent": true
+    },
+    {
+      "source": "/korea",
+      "has": [
+        {
+          "type": "query",
+          "key": "tab",
+          "value": "scenic"
+        }
+      ],
+      "destination": "/korea/theme/scenic",
+      "permanent": true
+    },
+    {
+      "source": "/korea",
+      "has": [
+        {
+          "type": "query",
+          "key": "tab",
+          "value": "courses"
+        }
+      ],
+      "destination": "/korea/theme/courses",
+      "permanent": true
+    },
+    {
+      "source": "/reviews",
+      "destination": "/blog?type=travelogue",
       "permanent": true
     },
     {
