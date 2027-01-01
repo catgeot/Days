@@ -108,7 +108,7 @@ test('domestic prompts add only the first-day two-branch block', () => {
     assert.match(domestic.systemPrompt, /근거 없는 고유명은 넣지 마세요/);
     assert.match(domestic.systemPrompt, /춘천까지 열차·버스 후 시외버스/);
     assert.match(domestic.systemPrompt, new RegExp(`${place.officialKo} \\(${place.iata}\\)`));
-    assert.match(domestic.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
+    assert.match(domestic.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 않고 그대로 두시면 정확해요/);
     if (place.slug === 'jeju') {
       assert.match(domestic.systemPrompt, /별도 무사증 제도가 있는 곳\(예: 제주\)/);
       assert.match(domestic.systemPrompt, /무사증 제외국, K-ETA 필요 여부, 공식 출처/);
@@ -123,7 +123,7 @@ test('domestic prompts add only the first-day two-branch block', () => {
       assert.doesNotMatch(overseas.systemPrompt, /별도 무사증 제도가 있는 곳/);
     }
     const stripped = domestic.systemPrompt.replace(
-      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지해 주세요\.\n/,
+      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 않고 그대로 두시면 정확해요\.\n/,
       '',
     );
     assert.equal(stripped, overseas.systemPrompt);
@@ -147,7 +147,7 @@ test('english domestic prompt keeps alternatives, direct arrival, and unverified
   assert.match(domestic.systemPrompt, /List every excluded country by name/);
   assert.match(
     domestic.systemPrompt,
-    /Keep existing arrival airports \(for example ICN\) in primary_arrival_airports_iata; do not leave that array empty/,
+    /Keeping existing arrival airports \(for example ICN\) in primary_arrival_airports_iata without emptying that array reads more accurately/,
   );
   assert.doesNotMatch(overseas.systemPrompt, /Domestic place · first day of the detailed journey/);
   assert.doesNotMatch(overseas.systemPrompt, /separate visa-waiver scheme/);

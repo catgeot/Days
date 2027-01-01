@@ -433,15 +433,18 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
   assert.match(domesticKo.systemPrompt, /다른 공항 경유 시 적용되지 않음/);
   assert.match(
     domesticKo.systemPrompt,
-    /K-ETA 설명 첫 문장은 이 순서로 쓰세요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
+    /K-ETA 설명 첫 문장은 아래 순서로 적어 주시면 좋아요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
   );
-  assert.match(domesticKo.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
+  assert.match(domesticKo.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 않고 그대로 두시면 정확해요/);
   const jejuKoNames = listJejuOfficialExclusionCountryNames('ko');
   const jejuEnNames = listJejuOfficialExclusionCountryNames('en');
   assert.equal(jejuKoNames.length, 23);
   assert.equal(jejuEnNames.length, 23);
-  assert.match(domesticKo.systemPrompt, /이 23개국을 빠짐없이 그대로 적으세요/);
-  assert.match(domesticEn.systemPrompt, /List these 23 Jeju visa-waiver excluded countries in full, using these names exactly/);
+  assert.match(domesticKo.systemPrompt, /이 23개국 이름을 그대로 모두 적으시면 정확해요/);
+  assert.match(
+    domesticEn.systemPrompt,
+    /Using these names for all 23 Jeju visa-waiver excluded countries keeps the list accurate/,
+  );
   for (const name of jejuKoNames) {
     assert.equal(domesticKo.systemPrompt.includes(name), true, name);
   }
@@ -452,19 +455,19 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
   assert.match(domesticEn.systemPrompt, /not via other domestic airports/);
   assert.match(
     domesticEn.systemPrompt,
-    /Write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
+    /It helps to write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
   );
   assert.match(
     domesticEn.systemPrompt,
-    /Keep existing arrival airports \(for example ICN\) in primary_arrival_airports_iata; do not leave that array empty/,
+    /Keeping existing arrival airports \(for example ICN\) in primary_arrival_airports_iata without emptying that array reads more accurately/,
   );
 
-  assert.match(overseasKo.systemPrompt, /시내 수상버스·유람선은 넣지 않고/);
+  assert.match(overseasKo.systemPrompt, /시내 수상버스·유람선은 빼 두시고/);
   assert.match(overseasEn.systemPrompt, /not in-city water buses or sightseeing boats/);
 
   assert.match(overseasKo.systemPrompt, /ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만/);
   assert.match(overseasKo.systemPrompt, /ESTA는 비자가 아니라 전자여행허가/);
-  assert.match(overseasEn.systemPrompt, /put only fee amounts verified from official sources/);
+  assert.match(overseasEn.systemPrompt, /verified official fee amounts read best/);
   assert.match(overseasEn.systemPrompt, /ESTA is an electronic travel authorization, not a visa/);
   assert.match(overseasKo.systemPrompt, /시행 예정\(시작일 미정\), 지금은 신청할 수 없음, 시행 뒤 비용 EUR 20/);
   assert.match(overseasKo.systemPrompt, /travel-europe\.europa\.eu\/etias_en/);
@@ -524,10 +527,10 @@ test('phu quoc prompts keep Korean 45-day and island 30-day visa-free guidance',
   const ko = buildToolkitPrompts('ko', '푸꾸옥', '', 'phu-quoc', '2027-01-01');
   const en = buildToolkitPrompts('en', 'Phu Quoc', '', 'phu-quoc', '2027-01-01');
   const bangkok = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
-  assert.match(ko.systemPrompt, /한국인 45일 무비자와 함께 푸꾸옥 섬 직항 입국 30일 무비자\(전 국적\)도 적어/);
+  assert.match(ko.systemPrompt, /한국인 45일 무비자와 함께 푸꾸옥 섬 직항 입국 30일 무비자\(전 국적\)도 적어 주시면 읽기 좋습니다/);
   assert.match(
     en.systemPrompt,
-    /Write both the Korean 45-day visa-free stay and the Phu Quoc island 30-day visa-free entry on nonstop arrival \(all nationalities\)/,
+    /It helps to include both the Korean 45-day visa-free stay and the Phu Quoc island 30-day visa-free entry on nonstop arrival \(all nationalities\)/,
   );
   assert.doesNotMatch(bangkok.systemPrompt, /푸꾸옥 섬 직항 입국 30일 무비자/);
 });
@@ -623,13 +626,13 @@ test('ulleung prompts keep departure-port ferries, foreign visitors, and Dokdo l
   const ko = buildToolkitPrompts('ko', '울릉', '', 'ulleung', '2027-01-01');
   const en = buildToolkitPrompts('en', 'Ulleung', '', 'ulleung', '2027-01-01');
   const bangkok = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
-  assert.match(ko.systemPrompt, /출발 항구별 배편\(포항·강릉·묵호·후포 등 운항 중인 항구\)과 외국인 방문객 안내를 빠뜨리지 마세요/);
-  assert.match(ko.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당/);
+  assert.match(ko.systemPrompt, /출발 항구별 배편\(포항·강릉·묵호·후포 등 운항 중인 항구\)과 외국인 방문객 안내를 적어 주시면 읽기 좋습니다/);
+  assert.match(ko.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당한다고 구분해 적어 주시면 좋아요/);
   assert.match(
     en.systemPrompt,
-    /List ferry routes by operating departure port \(Pohang, Gangneung, Mukho, Hupo, and other ports still running\) and do not leave out guidance for foreign visitors/,
+    /It reads well when ferry routes are listed by operating departure port \(Pohang, Gangneung, Mukho, Hupo, and other ports still running\) and guidance for foreign visitors is included/,
   );
-  assert.match(en.systemPrompt, /Dokdo landing reports apply only when docking or landing on Dokdo/);
+  assert.match(en.systemPrompt, /Dokdo landing reports read more clearly when scoped to docking or landing on Dokdo only/);
   assert.doesNotMatch(bangkok.systemPrompt, /출발 항구별 배편/);
   assert.doesNotMatch(bangkok.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당/);
 });
@@ -641,8 +644,8 @@ test('ulleung prompts require the official island.haewoon.co.kr booking link', (
     officialKo: '김해국제공항',
     iata: 'PUS',
   });
-  assert.match(ko.systemPrompt, /예매 링크는 https:\/\/island\.haewoon\.co\.kr\/ 로 적어 주세요/);
-  assert.match(en.systemPrompt, /Write the ferry booking link as https:\/\/island\.haewoon\.co\.kr\//);
+  assert.match(ko.systemPrompt, /예매 링크는 https:\/\/island\.haewoon\.co\.kr\/ 주소를 그대로 쓰시면 정확해요/);
+  assert.match(en.systemPrompt, /Using https:\/\/island\.haewoon\.co\.kr\/ as the ferry booking link keeps the URL accurate/);
   assert.doesNotMatch(busan.systemPrompt, /island\.haewoon\.co\.kr/);
 });
 
@@ -698,11 +701,11 @@ test('jeju prompts keep K-ETA order sentences and busan prompts leave them out',
   });
   assert.match(
     jejuKo.systemPrompt,
-    /K-ETA 설명 첫 문장은 이 순서로 쓰세요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
+    /K-ETA 설명 첫 문장은 아래 순서로 적어 주시면 좋아요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
   );
   assert.match(
     jejuEn.systemPrompt,
-    /Write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
+    /It helps to write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
   );
   assert.doesNotMatch(busanKo.systemPrompt, /제주 직항/);
   assert.doesNotMatch(busanKo.systemPrompt, /제주 무사증/);
@@ -749,10 +752,10 @@ test('ferry_booking prompts keep scheduled reservation ferries and exclude gaetb
     officialKo: '양양국제공항',
     iata: 'YNY',
   });
-  assert.match(ko.systemPrompt, /예약이 필요한 정기 여객선·카페리에만 씁니다/);
-  assert.match(ko.systemPrompt, /예약 없이 타는 도선·갯배·유람선은 넣지 않습니다/);
-  assert.match(en.systemPrompt, /only scheduled passenger ferries and car ferries that require a reservation/);
-  assert.match(en.systemPrompt, /Leave out cable ferries, 갯배, and other boats boarded without a reservation/);
+  assert.match(ko.systemPrompt, /예약이 필요한 정기 여객선·카페리만 담으시면 읽기 좋습니다/);
+  assert.match(ko.systemPrompt, /예약 없이 타는 도선·갯배·유람선은 넣지 않으셔도 됩니다/);
+  assert.match(en.systemPrompt, /scheduled passenger ferries and car ferries that require a reservation fit this slot well/);
+  assert.match(en.systemPrompt, /Leaving out cable ferries, 갯배, and other boats boarded without a reservation helps/);
 });
 
 test('sokcho gaetbae ferry_booking is rejected', () => {
