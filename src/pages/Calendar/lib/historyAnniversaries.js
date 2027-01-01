@@ -25,6 +25,21 @@ export function getHistoryAnniversaryById(id) {
   return byId.get(id) ?? null;
 }
 
+const byBlogSlug = new Map(
+  data.items
+    .filter((item) => item.blogSlug)
+    .map((item) => [String(item.blogSlug).toLowerCase(), item]),
+);
+
+/** @param {string | null | undefined} key id or blogSlug */
+export function getHistoryAnniversaryByItemKey(key) {
+  const raw = String(key || '').trim();
+  if (!raw) return null;
+  const byIdHit = byId.get(raw);
+  if (byIdHit) return byIdHit;
+  return byBlogSlug.get(raw.toLowerCase()) ?? null;
+}
+
 /** @param {string} isoDate */
 export function getHistoryAnniversariesOnDate(isoDate) {
   return byDate.get(isoDate) ?? [];

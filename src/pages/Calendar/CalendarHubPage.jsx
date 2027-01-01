@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Home } from 'lucide-react';
@@ -14,7 +14,6 @@ import {
 } from './lib/calendarHubTabs.js';
 import {
   defaultViewMonth,
-  firstMonthDayIso,
   formatCalendarHubItemSub,
   monthRangeDayMarkers,
   nextMonthDayIsoAfter,
@@ -29,7 +28,13 @@ import {
   anniversaryLocationLine,
   getHistoryAnniversaries,
   getHistoryAnniversaryById,
+  getHistoryAnniversaryByItemKey,
 } from './lib/historyAnniversaries.js';
+import {
+  buildCalendarHubSearchParams,
+  defaultSelectedIsoForMonth,
+  parseCalendarDateParam,
+} from './lib/calendarHubSearchParams.js';
 import {
   fetchPublishedEditorialSlugSet,
   resolveAnniversaryBlogSlug,
@@ -148,6 +153,9 @@ export default function CalendarHubPage() {
     error: '',
     items: [],
   });
+
+  const urlPushFromStateRef = useRef(false);
+  const appliedParamsKeyRef = useRef('');
 
   useEffect(() => {
     if (activeTab !== 'korea-festivals') return undefined;
@@ -310,21 +318,129 @@ export default function CalendarHubPage() {
     viewYear,
   ]);
 
-  const syncMonthQuery = useCallback(
-    (year, month) => {
-      const next = new URLSearchParams(searchParams);
-      next.set('month', `${year}-${String(month).padStart(2, '0')}`);
-      const tabDef = CALENDAR_HUB_TABS.find((tab) => tab.id === activeTab);
-      if (tabDef && activeTab !== 'anniversaries') next.set('tab', tabDef.query);
-      else if (activeTab === 'anniversaries') next.delete('tab');
-      setSearchParams(next, { replace: true });
+  const sortedDaysFor = useCallback(
+    (tab, year, month) => {
+      const ranges = buildMonthItemRanges(tab, year, month, {
+        anniversaries,
+        festivalItems: festivalState.items,
+        worldEvents: worldEventsData.events ?? [],
+      });
+      return sortedMonthDaysWithItems(ranges, year, month);
     },
-    [activeTab, searchParams, setSearchParams],
+    [anniversaries, festivalState.items],
   );
 
-  const firstDayIsoForView = useCallback(
-    () => firstMonthDayIso(viewYear, viewMonth, sortedDaysWithItems),
-    [sortedDaysWithItems, viewMonth, viewYear],
+  const pushCalendarStateToUrl = useCallback(
+    (patch, { replace = false } = {}) => {
+      const nextState = {
+        activeTab: patch.activeTab ?? activeTab,
+        viewYear: patch.viewYear ?? viewYear,
+        viewMonth: patch.viewMonth ?? viewMonth,
+        selectedIso: patch.selectedIso ?? selectedIso,
+        itemId:
+          patch.itemId !== undefined
+            ? patch.itemId
+            : activeTab === 'anniversaries'
+              ? selectedAnniversaryId
+              : null,
+      };
+      const next = buildCalendarHubSearchParams(searchParams, nextState);
+      const key = next.toString();
+      if (key === new URLSearchParams(searchParams).toString()) return;
+      urlPushFromStateRef.current = true;
+      appliedParamsKeyRef.current = key;
+      setSearchParams(next, { replace });
+    },
+    [
+      activeTab,
+      searchParams,
+      selectedAnniversaryId,
+      selectedIso,
+      setSearchParams,
+      viewMonth,
+      viewYear,
+    ],
+  );
+
+  useEffect(() => {
+    const key = searchParams.toString();
+    if (urlPushFromStateRef.current) {
+      urlPushFromStateRef.current = false;
+      appliedParamsKeyRef.current = key;
+      return;
+    }
+    if (appliedParamsKeyRef.current === key) return;
+    appliedParamsKeyRef.current = key;
+
+    const tab = normalizeCalendarHubTab(searchParams.get('tab'));
+    const monthParam = searchParams.get('month');
+    const m = String(monthParam || '').match(/^(\d{4})-(\d{2})$/);
+    let year = m ? Number(m[1]) : defaultViewMonth().year;
+    let month = m ? Number(m[2]) : defaultViewMonth().month;
+    if (month < 1 || month > 12) {
+      const def = defaultViewMonth();
+      year = def.year;
+      month = def.month;
+    }
+
+    const annFromItem = getHistoryAnniversaryByItemKey(searchParams.get('item'));
+    let dateIso = parseCalendarDateParam(searchParams.get('date'));
+    if (dateIso) {
+      const p = parseIsoDate(dateIso);
+      if (p) {
+        year = p.year;
+        month = p.month;
+      } else {
+        dateIso = null;
+      }
+    }
+    if (annFromItem) {
+      dateIso = annFromItem.date;
+      const p = parseIsoDate(annFromItem.date);
+      if (p) {
+        year = p.year;
+        month = p.month;
+      }
+    }
+
+    const days = sortedDaysFor(tab, year, month);
+    if (!dateIso) {
+      dateIso = defaultSelectedIsoForMonth(year, month, days);
+    } else {
+      const p = parseIsoDate(dateIso);
+      if (!p || p.year !== year || p.month !== month) {
+        dateIso = defaultSelectedIsoForMonth(year, month, days);
+      }
+    }
+
+    setViewYear(year);
+    setViewMonth(month);
+    setSelectedIso(dateIso);
+    if (annFromItem && tab === 'anniversaries') {
+      setSelectedAnniversaryId(annFromItem.id);
+      setAnniversaryDetailDismissed(false);
+    } else if (!searchParams.get('item')) {
+      setSelectedAnniversaryId(null);
+    }
+  }, [searchParams, sortedDaysFor]);
+
+  const applyViewMonth = useCallback(
+    (y, m, { push = true, replace = false } = {}) => {
+      const days = sortedDaysFor(activeTab, y, m);
+      const nextIso = defaultSelectedIsoForMonth(y, m, days);
+      setViewYear(y);
+      setViewMonth(m);
+      setSelectedIso(nextIso);
+      setSelectedAnniversaryId(null);
+      setAnniversaryDetailDismissed(false);
+      if (push) {
+        pushCalendarStateToUrl(
+          { viewYear: y, viewMonth: m, selectedIso: nextIso, itemId: null },
+          { replace },
+        );
+      }
+    },
+    [activeTab, pushCalendarStateToUrl, sortedDaysFor],
   );
 
   const changeMonth = (delta) => {
@@ -337,28 +453,39 @@ export default function CalendarHubPage() {
       m = 1;
       y += 1;
     }
-    const days = sortedMonthDaysWithItems(
-      buildMonthItemRanges(activeTab, y, m, {
-        anniversaries,
-        festivalItems: festivalState.items,
-        worldEvents: worldEventsData.events ?? [],
-      }),
-      y,
-      m,
-    );
-    const nextIso = firstMonthDayIso(y, m, days);
-    setViewYear(y);
-    setViewMonth(m);
-    setSelectedIso(nextIso);
-    setSelectedAnniversaryId(null);
-    syncMonthQuery(y, m);
+    applyViewMonth(y, m, { push: true, replace: false });
   };
+
+  const goToday = useCallback(() => {
+    const today = ymdToIso(seoulTodayYmd());
+    const p = parseIsoDate(today);
+    if (!p) return;
+    setViewYear(p.year);
+    setViewMonth(p.month);
+    setSelectedIso(today);
+    setSelectedAnniversaryId(null);
+    setAnniversaryDetailDismissed(false);
+    pushCalendarStateToUrl(
+      { viewYear: p.year, viewMonth: p.month, selectedIso: today, itemId: null },
+      { replace: false },
+    );
+  }, [pushCalendarStateToUrl]);
 
   useEffect(() => {
     const p = parseIsoDate(selectedIso);
     if (p && p.year === viewYear && p.month === viewMonth) return;
-    setSelectedIso(firstDayIsoForView());
-  }, [firstDayIsoForView, selectedIso, viewMonth, viewYear]);
+    const days = sortedDaysFor(activeTab, viewYear, viewMonth);
+    const nextIso = defaultSelectedIsoForMonth(viewYear, viewMonth, days);
+    setSelectedIso(nextIso);
+    pushCalendarStateToUrl({ selectedIso: nextIso, itemId: null }, { replace: true });
+  }, [
+    activeTab,
+    pushCalendarStateToUrl,
+    selectedIso,
+    sortedDaysFor,
+    viewMonth,
+    viewYear,
+  ]);
 
   useEffect(() => {
     setAnniversaryDetailDismissed(false);
@@ -366,9 +493,10 @@ export default function CalendarHubPage() {
 
   useEffect(() => {
     if (anniversaryDetailDismissed || activeTab !== 'anniversaries') return;
+    if (searchParams.get('item')) return;
     const first = dayListItems[0];
     if (first?.kind === 'anniversary') setSelectedAnniversaryId(first.id);
-  }, [activeTab, anniversaryDetailDismissed, dayListItems, selectedIso]);
+  }, [activeTab, anniversaryDetailDismissed, dayListItems, searchParams, selectedIso]);
 
   const monthCount = useMemo(() => {
     if (activeTab === 'anniversaries') return monthAnniversaryItems.length;
@@ -410,6 +538,27 @@ export default function CalendarHubPage() {
         : { dot: 'bg-amber-500' };
 
   const firstListItemId = dayListItems[0]?.kind === 'anniversary' ? dayListItems[0].id : null;
+
+  useEffect(() => {
+    if (!searchParams.get('item') || !selectedAnniversary) return;
+    const el = document.querySelector('[data-testid="anniversary-detail-card"]');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [searchParams, selectedAnniversary]);
+
+  const calendarTabHref = useCallback(
+    (tabId) => {
+      const qs = buildCalendarHubSearchParams(new URLSearchParams(), {
+        activeTab: tabId,
+        viewYear,
+        viewMonth,
+        selectedIso,
+        itemId:
+          tabId === 'anniversaries' && selectedAnniversaryId ? selectedAnniversaryId : null,
+      });
+      return hrefWithLocale(`/calendar?${qs}`, locale);
+    },
+    [locale, selectedAnniversaryId, selectedIso, viewMonth, viewYear],
+  );
 
   const emptyMonth =
     (activeTab === 'anniversaries' && monthAnniversaryItems.length === 0) ||
@@ -456,14 +605,11 @@ export default function CalendarHubPage() {
             >
               {CALENDAR_HUB_TABS.map((tab) => {
                 const active = tab.id === activeTab;
-                const qs = new URLSearchParams();
-                if (tab.id !== 'anniversaries') qs.set('tab', tab.query);
-                qs.set('month', `${viewYear}-${String(viewMonth).padStart(2, '0')}`);
-                const href = `/calendar${qs.toString() ? `?${qs}` : ''}`;
+                const href = calendarTabHref(tab.id);
                 return (
                   <Link
                     key={tab.id}
-                    to={hrefWithLocale(href, locale)}
+                    to={href}
                     className={tabButtonClass(active)}
                     aria-current={active ? 'page' : undefined}
                     data-calendar-tab={tab.id}
@@ -491,9 +637,12 @@ export default function CalendarHubPage() {
               setSelectedIso(iso);
               setSelectedAnniversaryId(null);
               setAnniversaryDetailDismissed(false);
+              pushCalendarStateToUrl({ selectedIso: iso, itemId: null }, { replace: false });
             }}
             onPrevMonth={() => changeMonth(-1)}
             onNextMonth={() => changeMonth(1)}
+            onGoToday={goToday}
+            onJumpToMonth={(y, m) => applyViewMonth(y, m, { push: true, replace: false })}
             legendStartLabel={t('calendarHub.legendStart')}
             legendOngoingLabel={t('calendarHub.legendOngoing')}
             legendClassName={legend.dot}
@@ -567,6 +716,7 @@ export default function CalendarHubPage() {
                       onAnniversaryOpen={(id) => {
                         setAnniversaryDetailDismissed(false);
                         setSelectedAnniversaryId(id);
+                        pushCalendarStateToUrl({ itemId: id }, { replace: false });
                       }}
                     />
                   </li>
@@ -584,6 +734,10 @@ export default function CalendarHubPage() {
                         onClick={() => {
                           setSelectedIso(nextItemIso);
                           setAnniversaryDetailDismissed(false);
+                          pushCalendarStateToUrl(
+                            { selectedIso: nextItemIso, itemId: null },
+                            { replace: false },
+                          );
                         }}
                       >
                         {t('calendarHub.nextItemHint', { dayLabel: nextItemLabel })}
@@ -610,6 +764,7 @@ export default function CalendarHubPage() {
                 onClose={() => {
                   setSelectedAnniversaryId(null);
                   setAnniversaryDetailDismissed(true);
+                  pushCalendarStateToUrl({ itemId: null }, { replace: false });
                 }}
               />
             ) : null}
