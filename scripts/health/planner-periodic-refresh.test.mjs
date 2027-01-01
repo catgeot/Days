@@ -15,6 +15,7 @@ import {
   buildPlannerRefreshCorePlaceSet,
   listMonthlyPickSlugs,
 } from '../../supabase/functions/_shared/plannerRefreshCorePlaces.js';
+import { augmentPlannerRefreshCatalogForExplicitSlugs } from '../../supabase/functions/_shared/plannerRefreshCatalog.js';
 import {
   classifyPlannerRowShape,
   isPlannerRefreshDue,
@@ -674,6 +675,45 @@ test('empty slugs keep default target selection; explicit slugs override due rul
 
   const tooMany = Array.from({ length: MAX_EXPLICIT_SLUGS + 1 }, (_, i) => `slug-${i}`).join(',');
   assert.throws(() => parsePlannerRefreshSlugList(tooMany), /exceeds max 10/);
+});
+
+function plannerRefreshBaseCatalogFromTravelSpots() {
+  const travelSpotsList = JSON.parse(
+    readFileSync(new URL('../../src/pages/Home/data/travelSpots-list.json', import.meta.url), 'utf8'),
+  );
+  const map = new Map();
+  for (const spot of travelSpotsList || []) {
+    const slug = String(spot?.slug || '').toLowerCase();
+    if (slug) map.set(slug, spot);
+  }
+  return map;
+}
+
+test('explicit slugs hwacheon,jeju,fukuoka resolve hub promo catalog like /place/hwacheon/planner', () => {
+  const rows = [
+    row('hwacheon', '2026-12-01T00:00:00Z'),
+    row('jeju', '2026-12-01T00:00:00Z'),
+    row('fukuoka', '2026-12-01T00:00:00Z'),
+  ];
+  const { slugs } = parsePlannerRefreshSlugList('hwacheon,jeju,fukuoka');
+  const baseCatalog = plannerRefreshBaseCatalogFromTravelSpots();
+  assert.equal(baseCatalog.has('hwacheon'), false);
+  assert.equal(baseCatalog.has('jeju'), true);
+  assert.equal(baseCatalog.has('fukuoka'), true);
+  const catalog = augmentPlannerRefreshCatalogForExplicitSlugs(baseCatalog, slugs);
+  assert.ok(catalog.has('hwacheon'));
+  const sel = selectPlannerRefreshTargetsBySlugs({
+    slugs,
+    rows,
+    corePlaceIds: ['hwacheon'],
+    catalogHasSlug: (id) => catalog.has(id),
+  });
+  assert.deepEqual(sel.selected.map((item) => item.placeId), ['hwacheon', 'jeju', 'fukuoka']);
+  const body = buildCatalogToolkitInvokeBody('hwacheon', catalog.get('hwacheon'), 'ko');
+  assert.equal(body.locationName, '화천');
+  assert.equal(body.country, '대한민국');
+  assert.equal(body.lat, 38.1063);
+  assert.equal(body.lng, 127.7082);
 });
 
 test('workflow has daily schedule apply and dispatch dry-run defaults', () => {

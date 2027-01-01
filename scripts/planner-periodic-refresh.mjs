@@ -16,6 +16,7 @@ import {
   resolvePlannerRefreshCronEnabled,
   resolvePlannerRefreshMode,
 } from '../supabase/functions/_shared/plannerRefreshFlags.js';
+import { augmentPlannerRefreshCatalogForExplicitSlugs } from '../supabase/functions/_shared/plannerRefreshCatalog.js';
 import { buildPlannerRefreshCorePlaceSet } from '../supabase/functions/_shared/plannerRefreshCorePlaces.js';
 import {
   parsePlannerRefreshSlugList,
@@ -259,7 +260,7 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const catalog = catalogBySlug();
+  let catalog = catalogBySlug();
   const toolkitRows = await fetchAll(
     supabase,
     'place_toolkit',
@@ -301,6 +302,7 @@ async function main() {
   }
   let selection;
   if (explicitSlugList.explicit) {
+    catalog = augmentPlannerRefreshCatalogForExplicitSlugs(catalog, explicitSlugList.slugs);
     selection = selectPlannerRefreshTargetsBySlugs({
       slugs: explicitSlugList.slugs,
       rows: toolkitRows,
