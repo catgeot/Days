@@ -785,6 +785,36 @@ jobs:
           DEV_SSL: '0'
         run: npx playwright test -c playwright.config.horizontal-pointer-drag-scroll.js --reporter=line
 
+  place-header-hamburger-hit-area-e2e:
+    name: Place header hamburger hit area E2E (390 · 1280)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — place header hamburger hit area
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          VITE_GATEO_SITEMAP_MENU: '1'
+          CI: true
+          DEV_SSL: '0'
+        run: npx playwright test -c playwright.config.place-header-hamburger-hit-area.js --reporter=line
+
   search-direct-open-e2e:
     name: Search direct open E2E (Chromium · typo card)
     runs-on: ubuntu-24.04

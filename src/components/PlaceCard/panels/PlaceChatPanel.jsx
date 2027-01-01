@@ -332,7 +332,7 @@ const PlaceChatPanel = React.memo(({
              </button>
              ) : null}
              <div
-                className={`flex flex-col flex-1 min-w-0 max-w-full justify-center overflow-hidden max-lg:basis-0 lg:min-w-[8rem] lg:basis-[45%] ${supportsHeaderScrollTop ? 'max-lg:cursor-pointer' : ''}`}
+                className={`flex flex-col flex-1 min-w-0 max-w-full justify-center max-lg:basis-0 lg:min-w-[8rem] lg:basis-[45%] ${supportsHeaderScrollTop ? 'max-lg:cursor-pointer' : ''}`}
                 onClick={handleHeaderScrollTap}
                 onKeyDown={(event) => {
                     if (supportsHeaderScrollTop && (event.key === 'Enter' || event.key === ' ')) {
@@ -351,15 +351,17 @@ const PlaceChatPanel = React.memo(({
                  >{headerEyebrow}</span>
                  ) : null}
                  <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
+                     <div className="min-w-0 flex-1 overflow-hidden">
                      <button
                         type="button"
                         onClick={(event) => handleCopyName(event, primaryName || location.name, 'primary')}
-                        className="relative z-0 text-left text-[clamp(0.8125rem,3.8vw,1rem)] font-black tracking-tighter text-white leading-tight line-clamp-2 whitespace-normal [word-break:keep-all] [overflow-wrap:break-word] drop-shadow-md hover:text-blue-200 active:scale-[0.99] min-w-0 max-w-full flex-1"
+                        className="relative z-0 block w-full max-w-full text-left text-[clamp(0.8125rem,3.8vw,1rem)] font-black tracking-tighter text-white leading-tight line-clamp-2 whitespace-normal [word-break:keep-all] [overflow-wrap:break-word] drop-shadow-md hover:text-blue-200 active:scale-[0.99]"
                         title={t('place.nav.copyPrimary')}
                      >
                         {primaryName || location.name}
                      </button>
-                     <GateoOffHomeSitemapMenu variant="dark" className="relative z-[1]" compactInline />
+                     </div>
+                     <GateoOffHomeSitemapMenu variant="dark" className="relative z-[1] shrink-0" compactInline />
                      <div className="hidden lg:block shrink-0 -mt-0.5 min-[1400px]:mr-0.5" data-testid="place-header-bookmark-desktop">
                          <BookmarkButton location={location} isBookmarked={isBookmarked} onToggle={onToggleBookmark} />
                      </div>
