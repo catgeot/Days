@@ -4419,5 +4419,21 @@
       "clark"
     ],
     "country_en": "Philippines"
+  },
+  {
+    "id": 398,
+    "slug": "waitangi",
+    "name": "와이탕이",
+    "name_en": "Waitangi",
+    "country": "뉴질랜드",
+    "searchKeys": [
+      "waitangi",
+      "와이탕이",
+      "와이탕이 조약 터",
+      "Waitangi",
+      "Waitangi Treaty Grounds",
+      "waitangi treaty grounds"
+    ],
+    "country_en": "New Zealand"
   }
 ]

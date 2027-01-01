@@ -603,6 +603,16 @@ export const TRAVEL_SPOT_AIRPORT_OVERRIDES = {
     confidence: 'high',
     rationale: '블라디보스토크 국제공항(VVO) — citiesData 승격'
   },
+  waitangi: {
+    primaryIatas: ['KKE', 'AKL'],
+    preferredLinkIata: 'KKE',
+    flightRouteHubIatas: ['AKL'],
+    kind: 'multi',
+    confidence: 'high',
+    rationale: '베이오브아일랜즈 케리케리(KKE) 국내선 · 국제선 오클랜드(AKL) 경유',
+    bannerNote:
+      '와이탕이 조약 터는 보통 인천→오클랜드(AKL) 경유 후 베이오브아일랜즈 케리케리(KKE) 국내선·렌터카로 파이히아·와이탕이로 이동하는 일정이 일반적입니다. 티켓의 최종 도착 코드를 확인해 주세요.',
+  },
   irkutsk: {
     primaryIatas: ['IKT'],
     preferredLinkIata: 'IKT',

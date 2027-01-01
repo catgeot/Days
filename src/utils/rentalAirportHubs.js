@@ -202,6 +202,14 @@ export const RENTAL_AIRPORT_HUBS = [
   },
   { iata: 'AKL', officialKo: '오클랜드공항', lat: -37.0082, lng: 174.7850, radiusKm: 200, aliases: ['auckland', '오클랜드', 'akl'] },
   {
+    iata: 'KKE',
+    officialKo: '베이오브아일랜즈공항',
+    lat: -35.259148,
+    lng: 173.913317,
+    radiusKm: 80,
+    aliases: ['kerikeri', '케리케리', 'bay of islands', '베이오브아일랜즈', 'kke', 'paihia', '파이히아', 'waitangi', '와이탕이']
+  },
+  {
     iata: 'RAR',
     officialKo: '라로통가 국제공항',
     lat: -21.2027,
