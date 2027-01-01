@@ -5,6 +5,25 @@ import {
 } from '../../../shared/Auth/authOAuthPostLoginStorage.js';
 
 export const SITEMAP_MENU_LOGO_FOCUS_KEY = 'gateo:sitemap-menu-logo-focus';
+export const SITEMAP_MENU_MOONI_OPEN_KEY = 'gateo:sitemap-menu-mooni-open';
+
+export function stashSitemapMenuMooniOpen() {
+  try {
+    sessionStorage.setItem(SITEMAP_MENU_MOONI_OPEN_KEY, '1');
+  } catch {
+    /* quota */
+  }
+}
+
+export function consumeSitemapMenuMooniOpen() {
+  try {
+    const raw = sessionStorage.getItem(SITEMAP_MENU_MOONI_OPEN_KEY);
+    sessionStorage.removeItem(SITEMAP_MENU_MOONI_OPEN_KEY);
+    return raw === '1';
+  } catch {
+    return false;
+  }
+}
 
 /** @param {'bucketList' | 'connectedAgencies' | 'profile'} focus */
 export function stashSitemapMenuLogoFocus(focus) {
