@@ -1,6 +1,11 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect } from './fixtures.js';
 import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 import { GATEO_SITEMAP_ANCHOR } from '../src/pages/Home/lib/homeSitemapMenuArrivals.js';
+import { OWNER_ID, seedAuthSession, installLogbookReportRoutes } from './fixtures/logbook-owner-edit-mocks.js';
+
+const MENU_ARTIFACT_DIR = '/opt/cursor/artifacts';
 
 const VIEW_BLOCK =
   /increment_place_stats|record_place_visit|persist_place_gallery|increment_report_view|page_view|\/views(?:\?|$)|rpc\/increment/i;
@@ -76,24 +81,72 @@ for (const viewport of [
   });
 }
 
-test.describe('GAT-370 guest sitemap calendar', () => {
+async function festivalCalendarLink(column, label) {
+  const panel = column.getByTestId('home-sitemap-group-panel-festival');
+  await expect(panel).toBeVisible();
+  return panel.getByRole('link', { name: label });
+}
+
+async function captureGuestMenu(page, tag) {
+  mkdirSync(MENU_ARTIFACT_DIR, { recursive: true });
+  const viewport = page.viewportSize() || { width: 390, height: 844 };
+  await page.screenshot({
+    path: join(MENU_ARTIFACT_DIR, `calendar-menu-guest-${tag}.png`),
+    clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
+  });
+}
+
+test.describe('GAT-370 sitemap calendar in festival group', () => {
   for (const viewport of [
     { width: 390, height: 844, tag: '390', needle: '390' },
     { width: 1280, height: 900, tag: '1280', needle: '1280' },
   ]) {
-    test(`guest menu shows 달력 → /calendar (${viewport.tag})`, async ({ page }, testInfo) => {
+    test(`guest ko — 달력 in festival group, not logbook (${viewport.tag})`, async ({ page }, testInfo) => {
       test.skip(!testInfo.project.name.includes(viewport.needle));
       await page.setViewportSize(viewport);
       await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
       await waitGlobe(page);
       const column = await expandSitemapMenu(page);
-      await column.getByTestId('home-sitemap-group-toggle-record').click();
-      const calendar = column.getByRole('link', { name: /^달력$/ });
+      const calendar = await festivalCalendarLink(column, /^달력$/);
       await expect(calendar).toBeVisible();
       await expect(calendar).toHaveAttribute('href', '/calendar');
+      await captureGuestMenu(page, viewport.tag);
       await calendar.click();
       await expect(page).toHaveURL(/\/calendar(?:\?|$)/, { timeout: 30_000 });
       await expect(page.getByTestId('calendar-hub-tabs')).toBeVisible({ timeout: 30_000 });
+
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const columnAgain = await expandSitemapMenu(page);
+      await columnAgain.getByTestId('home-sitemap-group-toggle-record').click();
+      await expect(columnAgain.getByTestId('home-sitemap-group-panel-record')).toBeVisible();
+      await expect(columnAgain.getByTestId('home-sitemap-group-panel-record').getByRole('link', { name: /^달력$/ })).toHaveCount(0);
+    });
+
+    test(`guest en — Calendar in festival group (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=en', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const column = await expandSitemapMenu(page);
+      const calendar = await festivalCalendarLink(column, /^Calendar$/);
+      await expect(calendar).toBeVisible();
+      await expect(calendar).toHaveAttribute('href', '/calendar');
+      await column.getByTestId('home-sitemap-group-toggle-record').click();
+      await expect(column.getByTestId('home-sitemap-group-panel-record').getByRole('link', { name: /^Calendar$/ })).toHaveCount(0);
+    });
+
+    test(`logged-in — calendar stays in festival group (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await seedAuthSession(page, OWNER_ID);
+      await installLogbookReportRoutes(page, OWNER_ID);
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const column = await expandSitemapMenu(page);
+      await expect(await festivalCalendarLink(column, /^달력$/)).toBeVisible();
+      await column.getByTestId('home-sitemap-group-toggle-record').click();
+      await expect(column.getByTestId('home-sitemap-group-panel-record').getByRole('link', { name: /^달력$/ })).toHaveCount(0);
     });
   }
 });

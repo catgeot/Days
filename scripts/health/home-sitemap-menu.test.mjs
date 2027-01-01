@@ -72,14 +72,34 @@ test('sitemap menu SSOT includes how-reviews-made and review hub href', () => {
   assert.equal(how.to, '/blog/how-reviews-are-made');
 });
 
-test('calendar menu row is public and points at /calendar', () => {
-  const record = HOME_SITEMAP_MENU_GROUPS.find((g) => g.groupKey === 'record');
-  assert.ok(record);
-  const calendar = record.items.find((i) => i.itemKey === 'calendar');
+test('calendar menu row is public in festival group and points at /calendar', () => {
+  const festival = HOME_SITEMAP_MENU_GROUPS.find((g) => g.groupKey === 'festival');
+  assert.ok(festival);
+  const calendar = festival.items.find((i) => i.itemKey === 'calendar');
   assert.ok(calendar);
   assert.equal(calendar.loginOnly, undefined);
   assert.equal(homeSitemapMenuHrefForItemKey('calendar'), '/calendar');
   assert.equal(calendar.to, '/calendar');
+  const record = HOME_SITEMAP_MENU_GROUPS.find((g) => g.groupKey === 'record');
+  assert.ok(record);
+  assert.equal(
+    record.items.some((i) => i.itemKey === 'calendar'),
+    false,
+    'logbook record group must not list public calendar menu row',
+  );
+  const worldIdx = festival.items.findIndex((i) => i.itemKey === 'world_events');
+  const calIdx = festival.items.findIndex((i) => i.itemKey === 'calendar');
+  assert.ok(worldIdx >= 0 && calIdx > worldIdx, 'calendar sits after world events in festival group');
+});
+
+test('logged-in menu keeps calendar in festival group', () => {
+  const groups = filterHomeSitemapMenuGroups({ loggedIn: true, socialLinksEnabled: true });
+  const festival = groups.find((g) => g.groupKey === 'festival');
+  assert.ok(festival);
+  assert.ok(festival.items.some((i) => i.itemKey === 'calendar'));
+  const record = groups.find((g) => g.groupKey === 'record');
+  assert.ok(record);
+  assert.equal(record.items.some((i) => i.itemKey === 'calendar'), false);
 });
 
 test('guest menu hides login-only rows and moves sign-in out of my group', () => {
