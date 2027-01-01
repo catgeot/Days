@@ -39,7 +39,8 @@ const WhiteLabelWidget = ({
     const departureIata = useMemo(() => {
         if (departureOverride) return resolveFlightDepartureIataForTrip(departureOverride);
         const prefill = resolvePlannerTripcomFlightPrefill(location, { essentialGuide });
-        return prefill.departureIata || resolveFlightDepartureIataForTrip(null);
+        if (prefill.usable) return prefill.departureIata;
+        return resolveFlightDepartureIataForTrip(null);
     }, [departureOverride, location, essentialGuide]);
     const flightSearchOpts = useMemo(
         () => ({

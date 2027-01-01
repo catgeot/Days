@@ -93,7 +93,7 @@ test('Trip.com 항공 링크 — 출발 미지정이면 국내선 도착은 GMP,
   assert.equal(resolveTripcomDefaultDepartureIata('NRT'), 'ICN');
   assert.equal(resolveTripcomDefaultDepartureIata(null), 'ICN');
   const depart = (loc, opts) => new URL(buildTripcomPlannerFlightUrl(loc, opts)).searchParams.get('dAirportCode');
-  assert.equal(depart(JEJU), 'GMP');
+  assert.equal(depart(JEJU), null, '국내 플래너 Trip 링크는 출발 비움');
   assert.equal(depart(TOKYO), 'ICN');
   assert.equal(depart(JEJU, { departureIata: 'PUS' }), 'PUS');
 });

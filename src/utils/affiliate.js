@@ -15,6 +15,7 @@ import {
   resolveRentalPickupBannerInfo,
 } from './rentalAirportMatch.js';
 import { shouldShowTripcomPackageFlightHotelLink } from '../components/PlaceCard/common/partnerNavigation.js';
+import { isDomesticKoreaLocationForTourApi } from './tourApiMatch.js';
 import {
   KLOOK_AID,
   KLOOK_DEFAULT_AD_ID,
@@ -1353,12 +1354,38 @@ export function resolvePlannerTripcomFlightPrefill(location, options = {}) {
   const arrivalIata = normalizeTripcomIata(
     options.arrivalIata || getPlannerFlightArrivalIata(location, options),
   );
-  const departureIata = normalizeTripcomIata(
-    options.departureIata || resolveDefaultFlightOriginIataForLocation(location, options),
+  const domesticKoreaPlace = isDomesticKoreaLocationForTourApi(location);
+  const explicitDepart = normalizeTripcomIata(options.departureIata);
+  let departureIata = explicitDepart;
+  if (!departureIata && !domesticKoreaPlace) {
+    departureIata = normalizeTripcomIata(
+      resolveDefaultFlightOriginIataForLocation(location, options),
+    );
+  }
+
+  if (!arrivalIata) {
+    return { departureIata: null, arrivalIata: null, usable: false };
+  }
+
+  if (departureIata) {
+    const sameAirport =
+      departureIata === arrivalIata || areMetroCoterminalAirports(departureIata, arrivalIata);
+    if (sameAirport) {
+      if (domesticKoreaPlace) {
+        departureIata = null;
+      } else {
+        return { departureIata: null, arrivalIata: null, usable: false };
+      }
+    }
+  }
+
+  if (domesticKoreaPlace) {
+    return { departureIata: departureIata || null, arrivalIata, usable: true };
+  }
+
+  const usable = Boolean(
+    departureIata && shouldShowTripcomPackageFlightHotelLink(departureIata, arrivalIata),
   );
-  const usable =
-    Boolean(arrivalIata && departureIata) &&
-    shouldShowTripcomPackageFlightHotelLink(departureIata, arrivalIata);
   if (!usable) {
     return { departureIata: null, arrivalIata: null, usable: false };
   }

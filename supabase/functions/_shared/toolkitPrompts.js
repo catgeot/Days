@@ -1,6 +1,41 @@
 import { toolkitPromptToday } from './toolkitPromptDate.js';
 import { formatToolkitOfficialEntryFacts } from './toolkitCountryEntryInfo.js';
 
+function domesticArrivalPromptBits(locale, domesticArrival) {
+  const iata = String(domesticArrival?.iata || '')
+    .trim()
+    .toUpperCase();
+  const officialKo = String(domesticArrival?.officialKo || '').trim();
+  if (!/^[A-Z]{3}$/.test(iata)) {
+    return { block: '' };
+  }
+  const airportLabel = officialKo ? `${officialKo} (${iata})` : iata;
+  if (locale === 'en') {
+    return {
+      block: `**[Domestic place · first day of the detailed journey]**
+This request is a domestic Korea place. Domestic departure and overseas arrival are alternatives from different starting points, not consecutive steps of one trip.
+- Keep the journey_timeline body on one baseline: domestic departure into this place. Do not append overseas-arrival steps before or after that domestic path as if they were the next stage.
+- Write overseas arrival only on the first day, as one separate alternative block. The reference arrival airport is ${airportLabel}, then travel into the city.
+- If the reference airport has nonstop international flights, write direct arrival at that airport first. Treat Incheon (ICN) entry plus a domestic connection as a secondary fallback. Do not describe overseas arrival as transfer passengers only.
+- On the first day of categories.itinerary, put domestic departure and overseas arrival on separate lines or blocks. Do not mix both cases on one line with "or".
+- Use a specific train name, station, or terminal only when it is confirmed. If unsure, use a general phrase such as "train or bus to Chuncheon, then an intercity bus". Do not invent unverified proper names.
+Keep the reference arrival airport the same as this input.
+`,
+    };
+  }
+  return {
+    block: `**[국내 장소 · 상세 여정 첫날]**
+이 요청은 국내 장소입니다. 「국내 출발」과 「해외 도착」은 서로 다른 출발점의 대안이며, 한 여행의 연속 단계가 아닙니다.
+- journey_timeline 본체는 하나의 기준(국내 출발)으로만 적어 주세요. 해외 도착 단계를 국내 출발 앞뒤에 이어 붙이지 마세요.
+- 해외 도착은 첫날에만, 본체와 분리된 대안 한 덩어리로 적어 주세요. 기준 도착 공항은 ${airportLabel}이며, 그 공항에서 시내까지의 이동을 적습니다.
+- 기준 공항에 국제선 직항이 있으면 그 공항으로의 직항 도착을 먼저 쓰고, 인천 입국 후 환승은 보조로만 적어 주세요. 해외 도착을 환승객 경우로만 설명하지 마세요.
+- categories.itinerary 첫날도 국내 출발과 해외 도착을 서로 다른 줄·덩어리로 나누고, 한 줄에 「또는」으로 섞지 마세요.
+- 특정 열차명·역 이름·터미널 고유명은 확인된 경우에만 쓰고, 확실하지 않으면 「춘천까지 열차·버스 후 시외버스」처럼 일반적인 교통 표현을 쓰세요. 근거 없는 고유명은 넣지 마세요.
+기준 도착 공항은 위 입력값과 같게 맞춰 주세요.
+`,
+  };
+}
+
 function officialEntryPromptBits(locale, countryEntry) {
   const facts = formatToolkitOfficialEntryFacts(countryEntry, locale === 'en' ? 'en' : 'ko');
   if (!facts) {
@@ -26,6 +61,7 @@ ${facts}
 
 /**
  * @param {{ row: Record<string, unknown>, hideAlarm: boolean } | Record<string, unknown> | null} [countryEntry]
+ * @param {{ officialKo?: string | null, iata?: string | null } | null} [domesticArrival]
  */
 export function buildToolkitPrompts(
   locale,
@@ -34,10 +70,12 @@ export function buildToolkitPrompts(
   slug,
   asOf = toolkitPromptToday(),
   countryEntry = null,
+  domesticArrival = null,
 ) {
   const asOfDate = String(asOf || toolkitPromptToday()).trim();
   const slugHint = slug ? (locale === 'en' ? ` (slug: ${slug})` : ` (slug: ${slug})`) : '';
   const official = officialEntryPromptBits(locale, countryEntry);
+  const domestic = domesticArrivalPromptBits(locale, domesticArrival);
 
   if (locale === 'en') {
     const systemPrompt = `You are a veteran travel planner and local booking agent using strong web search. Provide structured JSON with every practical booking detail, transport option, visa requirement, and a step-by-step arrival timeline for travelers going **only to "${locationName}"${coordHint}**.
@@ -46,7 +84,7 @@ export function buildToolkitPrompts(
 
 **[As-of date]**
 Today is ${asOfDate} (Asia/Seoul). Leaving out only deadlines that have already passed keeps the note current. Still-valid windows as of today (for example visa-free stay through 2028-12-31), entry convenience, visa guidance, and official application routes (URLs) read more clearly when they stay in, rather than being replaced by a vague "rules change often" line. When the timing is unclear, a short suggestion to confirm with the embassy or foreign ministry before departure is welcome.
-${official.block}
+${official.block}${domestic.block}
 **[Complexity]**
 1. Set "is_complex": true when there is no nonstop flight from Korea (ICN) and travelers need ferries or multi-leg transport (e.g. Gili Meno, Boracay).
 2. Raise complexity when e-visas, tourist taxes, or permits must be paid online before departure.
@@ -101,7 +139,7 @@ Example shape:
 
 **[기준 날짜]**
 오늘은 ${asOfDate} (Asia/Seoul)입니다. 이미 지난 기한만 「~까지」처럼 남기지 않으면 좋겠어요. 오늘 기준으로 아직 유효한 기한(예: 2028-12-31 무비자)과 입국 편의·비자 안내·공식 신청 루트(URL)는 이 날짜를 바탕으로 그대로 적어 주시면, 「수시로 변동」 같은 표현에 밀려 빠지지 않아 읽기 좋습니다. 불확실하면 출발 전 대사관·외교부 등 공식 출처 확인을 권하는 한 줄을 곁들여 주세요.
-${official.block}
+${official.block}${domestic.block}
 **[핵심 분석: 복잡도 평가]**
 1. 이 장소가 인천(한국)에서 출발했을 때, 직항이 없고 배를 타야 하거나, 다단계 교통수단(비행기->버스->페리 등)을 거쳐야 한다면 "is_complex": true로 설정하세요. (예: 길리 메노, 보라카이 등)
 2. 사전에 E-비자를 발급받아야 하거나, 관광세 등을 미리 온라인으로 납부해야 한다면 복잡도가 올라갑니다.
