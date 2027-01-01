@@ -1,3 +1,5 @@
+import { isToolkitDomesticKoreaPlace } from './toolkitDomesticArrivalAirport.js';
+
 const REQUIRED_CATEGORY_KEYS = [
   'visa',
   'flight',
@@ -597,6 +599,20 @@ export function validatePlannerRefreshGuide({
   const dokdoProblems = findUlleungDokdoRefreshProblems(guide, placeSlug);
   if (dokdoProblems.length) errors.push(dokdoProblems[0]);
 
+  const ferryHostProblems = findDomesticNewRowFerryHostProblems(
+    previousGuide,
+    guide,
+    placeSlug,
+    iso2,
+  );
+  if (ferryHostProblems.length) errors.push(ferryHostProblems[0]);
+
+  const nonJejuJejuCopyProblems = findNonJejuDomesticJejuCopyProblems(guide, placeSlug, iso2);
+  if (nonJejuJejuCopyProblems.length) errors.push(nonJejuJejuCopyProblems[0]);
+
+  const ferryScopeProblems = findFerryBookingScopeProblems(guide);
+  if (ferryScopeProblems.length) errors.push(ferryScopeProblems[0]);
+
   const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
   if (lostDetails.length) errors.push(lostDetails[0]);
 
@@ -615,6 +631,9 @@ export function validatePlannerRefreshGuide({
       estaVisaProblems,
       jejuProblems,
       dokdoProblems,
+      ferryHostProblems,
+      nonJejuJejuCopyProblems,
+      ferryScopeProblems,
       lostDetails,
     },
   };
@@ -645,6 +664,55 @@ function urlHost(url) {
   } catch {
     return '';
   }
+}
+
+// Official domestic island ferry booking hosts. Jeju prod row uses www.seaferry.co.kr.
+export const DOMESTIC_ISLAND_FERRY_BOOKING_HOSTS = Object.freeze([
+  'island.haewoon.co.kr',
+  'www.seaferry.co.kr',
+]);
+
+function isDomesticPlannerRefreshPlace(placeSlug, countryIso2) {
+  const iso2 = String(countryIso2 || '')
+    .trim()
+    .toUpperCase();
+  if (iso2 && iso2 !== 'KR') return false;
+  if (iso2 === 'KR') return true;
+  return isToolkitDomesticKoreaPlace('', null, placeSlug);
+}
+
+function findDomesticNewRowFerryHostProblems(previousGuide, nextGuide, placeSlug, countryIso2) {
+  if (previousGuide) return [];
+  if (!isDomesticPlannerRefreshPlace(placeSlug, countryIso2)) return [];
+  const nextUrl = ferryBookingUrl(nextGuide);
+  if (!nextUrl) return [];
+  const host = urlHost(nextUrl);
+  if (host && DOMESTIC_ISLAND_FERRY_BOOKING_HOSTS.includes(host)) return [];
+  return ['domestic ferry_booking url host not in official booking allowlist'];
+}
+
+const NON_JEJU_JEJU_COPY =
+  /제주\s*직항|제주\s*무사증|nonstop\s+Jeju|Jeju\s+visa[-\s]?waiver|Jeju\s+direct(?:\s+arrival|\s+flight)?/i;
+
+function findNonJejuDomesticJejuCopyProblems(guide, placeSlug, countryIso2) {
+  const text = collectPlannerGuideText(guide);
+  if (isJejuPlannerPlace(placeSlug, text)) return [];
+  if (!isDomesticPlannerRefreshPlace(placeSlug, countryIso2)) return [];
+  if (NON_JEJU_JEJU_COPY.test(text)) {
+    return ['non-jeju domestic body contains Jeju direct-arrival or visa-waiver wording'];
+  }
+  return [];
+}
+
+const FERRY_BOOKING_OUT_OF_SCOPE = /갯배|예약\s*없이/;
+
+function findFerryBookingScopeProblems(guide) {
+  const ferry = asObject(guide)?.categories?.ferry_booking;
+  const blob = `${categoryAdviceText(ferry)}\n${ferryBookingUrl(guide)}`;
+  if (FERRY_BOOKING_OUT_OF_SCOPE.test(blob)) {
+    return ['ferry_booking describes 갯배 or boarding without reservation'];
+  }
+  return [];
 }
 
 const JEJU_VISA_WAIVER_EXCLUSION =

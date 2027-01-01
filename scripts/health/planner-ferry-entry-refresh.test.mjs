@@ -634,6 +634,145 @@ test('ulleung prompts keep departure-port ferries, foreign visitors, and Dokdo l
   assert.doesNotMatch(bangkok.systemPrompt, /독도 입도 신고는 독도 접안·상륙 때만 해당/);
 });
 
+test('ulleung prompts require the official island.haewoon.co.kr booking link', () => {
+  const ko = buildToolkitPrompts('ko', '울릉', '', 'ulleung', '2027-01-01');
+  const en = buildToolkitPrompts('en', 'Ulleung', '', 'ulleung', '2027-01-01');
+  const busan = buildToolkitPrompts('ko', '부산', '', 'busan', '2027-01-01', null, {
+    officialKo: '김해국제공항',
+    iata: 'PUS',
+  });
+  assert.match(ko.systemPrompt, /예매 링크는 https:\/\/island\.haewoon\.co\.kr\/ 로 적어 주세요/);
+  assert.match(en.systemPrompt, /Write the ferry booking link as https:\/\/island\.haewoon\.co\.kr\//);
+  assert.doesNotMatch(busan.systemPrompt, /island\.haewoon\.co\.kr/);
+});
+
+test('domestic new-row ferry_booking rejects haewon typo and accepts haewoon host', () => {
+  const typo = completeGuide('ulleung-new-typo');
+  typo.categories.ferry_booking = {
+    advice: '공식 통합 예매 사이트 가보고싶은섬',
+    url: 'https://island.haewon.co.kr/',
+  };
+  const typoFail = validatePlannerRefreshGuide({
+    nextGuide: typo,
+    previousGuide: null,
+    todayIso: '2027-01-01',
+    placeSlug: 'ulleung',
+    countryIso2: 'KR',
+  });
+  assert.equal(typoFail.ok, false);
+  assert.match(typoFail.errors.join(' '), /ferry_booking url host not in official booking allowlist/);
+
+  const official = completeGuide('ulleung-new-official');
+  official.categories.ferry_booking = {
+    advice: '공식 통합 예매 사이트 가보고싶은섬',
+    url: 'https://island.haewoon.co.kr/',
+  };
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: official,
+      previousGuide: null,
+      todayIso: '2027-01-01',
+      placeSlug: 'ulleung',
+      countryIso2: 'KR',
+    }).ok,
+    true,
+  );
+});
+
+test('jeju prompts keep K-ETA order sentences and busan prompts leave them out', () => {
+  const jejuKo = buildToolkitPrompts('ko', '제주', '', 'jeju', '2027-01-01', null, {
+    officialKo: '제주국제공항',
+    iata: 'CJU',
+  });
+  const jejuEn = buildToolkitPrompts('en', 'Jeju', '', 'jeju', '2027-01-01', null, {
+    officialKo: '제주국제공항',
+    iata: 'CJU',
+  });
+  const busanKo = buildToolkitPrompts('ko', '부산', '', 'busan', '2027-01-01', null, {
+    officialKo: '김해국제공항',
+    iata: 'PUS',
+  });
+  const busanEn = buildToolkitPrompts('en', 'Busan', '', 'busan', '2027-01-01', null, {
+    officialKo: '김해국제공항',
+    iata: 'PUS',
+  });
+  assert.match(
+    jejuKo.systemPrompt,
+    /K-ETA 설명 첫 문장은 이 순서로 쓰세요: 「K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요\(2027-12-31까지 한시 면제 국가 제외\)\. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요\.」/,
+  );
+  assert.match(
+    jejuEn.systemPrompt,
+    /Write the first K-ETA sentences in this order: "K-ETA-eligible nationals still need K-ETA even on nonstop Jeju arrival \(except nationalities temporarily exempt through 2027-12-31\)\. Nationals who only use the Jeju visa waiver do not need K-ETA\."/,
+  );
+  assert.doesNotMatch(busanKo.systemPrompt, /제주 직항/);
+  assert.doesNotMatch(busanKo.systemPrompt, /제주 무사증/);
+  assert.doesNotMatch(busanEn.systemPrompt, /nonstop Jeju arrival/);
+  assert.doesNotMatch(busanEn.systemPrompt, /Jeju visa waiver/);
+});
+
+test('non-jeju domestic refresh rejects Jeju direct-arrival or visa-waiver wording', () => {
+  const leaked = completeGuide('busan-jeju-leak');
+  leaked.primary_arrival_airports_iata = ['PUS'];
+  leaked.categories.visa.advice =
+    '부산 입국 안내. K-ETA 대상국 국민은 제주 직항이어도 K-ETA가 필요해요. 제주 무사증만 해당하는 국가 국민은 K-ETA가 필요 없어요.';
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: leaked,
+    previousGuide: completeGuide('busan-old'),
+    todayIso: '2027-01-01',
+    placeSlug: 'busan',
+    countryIso2: 'KR',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /Jeju direct-arrival or visa-waiver wording/);
+
+  const okGuide = completeGuide('busan-ok');
+  okGuide.primary_arrival_airports_iata = ['PUS'];
+  okGuide.categories.visa.advice = '부산은 국내 이동이 중심입니다. 외국인 방문 시 일반 입국 절차.';
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: okGuide,
+      previousGuide: completeGuide('busan-old'),
+      todayIso: '2027-01-01',
+      placeSlug: 'busan',
+      countryIso2: 'KR',
+    }).ok,
+    true,
+  );
+});
+
+test('ferry_booking prompts keep scheduled reservation ferries and exclude gaetbae', () => {
+  const ko = buildToolkitPrompts('ko', '속초', '', 'sokcho', '2027-01-01', null, {
+    officialKo: '양양국제공항',
+    iata: 'YNY',
+  });
+  const en = buildToolkitPrompts('en', 'Sokcho', '', 'sokcho', '2027-01-01', null, {
+    officialKo: '양양국제공항',
+    iata: 'YNY',
+  });
+  assert.match(ko.systemPrompt, /예약이 필요한 정기 여객선·카페리에만 씁니다/);
+  assert.match(ko.systemPrompt, /예약 없이 타는 도선·갯배·유람선은 넣지 않습니다/);
+  assert.match(en.systemPrompt, /only scheduled passenger ferries and car ferries that require a reservation/);
+  assert.match(en.systemPrompt, /Leave out cable ferries, 갯배, and other boats boarded without a reservation/);
+});
+
+test('sokcho gaetbae ferry_booking is rejected', () => {
+  const gaetbae = completeGuide('sokcho-gaetbae');
+  gaetbae.primary_arrival_airports_iata = ['YNY'];
+  gaetbae.categories.ferry_booking = {
+    advice: '속초 아바이마을 갯배는 예약 없이 탈 수 있습니다.',
+    url: null,
+  };
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: gaetbae,
+    previousGuide: completeGuide('sokcho-old'),
+    todayIso: '2027-01-01',
+    placeSlug: 'sokcho',
+    countryIso2: 'KR',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /ferry_booking describes 갯배 or boarding without reservation/);
+});
+
 test('overseas prompts keep domestic jeju visa sentence out', () => {
   const overseasKo = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
   const overseasEn = buildToolkitPrompts('en', 'Bangkok', '', 'bangkok', '2027-01-01');
