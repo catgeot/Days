@@ -355,18 +355,32 @@ function pickVisaFreeDayAfterKeywordMatch(trimmed, match) {
   return firstDay;
 }
 
+function isElectronicVisaStayDay(line, match) {
+  const idx = match.index ?? 0;
+  const slice = line.slice(idx, Math.min(line.length, idx + 80));
+  const evIdx = slice.search(/(?:전자비자|e-?\s*visa)/i);
+  if (evIdx < 0) return false;
+  const beforeEv = slice.slice(0, evIdx);
+  return !/(?:무비자|무사증|visa[-\s]?free|사증면제)/i.test(beforeEv);
+}
+
+function addVisaFreeDay(line, days, match, dayNum) {
+  if (isElectronicVisaStayDay(line, match)) return;
+  days.add(dayNum);
+}
+
 function addVisaFreeDaysFromLine(line, days) {
   const trimmed = String(line || '').trim();
   if (!trimmed) return;
 
   for (const match of trimmed.matchAll(/(\d+)\s*days?\s+within\s+(\d+)\s*-?\s*days?/gi)) {
-    days.add(Number(match[1]));
+    addVisaFreeDay(trimmed, days, match, Number(match[1]));
   }
   for (const match of trimmed.matchAll(/(\d+)\s*days?\s+in\s+any\s+(\d+)\s*-?\s*day/gi)) {
-    days.add(Number(match[1]));
+    addVisaFreeDay(trimmed, days, match, Number(match[1]));
   }
   for (const match of trimmed.matchAll(/(\d+)\s*-?\s*days?\s+visa[-\s]?free/gi)) {
-    days.add(Number(match[1]));
+    addVisaFreeDay(trimmed, days, match, Number(match[1]));
   }
 
   const afterKeyword = [
@@ -377,7 +391,7 @@ function addVisaFreeDaysFromLine(line, days) {
   ];
   for (const re of afterKeyword) {
     for (const match of trimmed.matchAll(re)) {
-      days.add(pickVisaFreeDayAfterKeywordMatch(trimmed, match));
+      addVisaFreeDay(trimmed, days, match, pickVisaFreeDayAfterKeywordMatch(trimmed, match));
     }
   }
 
@@ -389,15 +403,19 @@ function addVisaFreeDaysFromLine(line, days) {
     const dayHits = [...before.matchAll(/(\d+)\s*일(?:간)?/g)];
     if (!dayHits.length) continue;
     const span = before.slice(dayHits[0].index);
+    const lastHit = dayHits[dayHits.length - 1];
+    const synthetic = { index: lastHit.index };
     if (dayHits.length >= 2 && isRollingWindowSpan(span)) {
-      days.add(Number(dayHits[dayHits.length - 1][1]));
+      addVisaFreeDay(trimmed, days, synthetic, Number(lastHit[1]));
     } else {
-      days.add(Number(dayHits[dayHits.length - 1][1]));
+      addVisaFreeDay(trimmed, days, synthetic, Number(lastHit[1]));
     }
   }
 
   if (VISA_STAY_CONTEXT.test(trimmed)) {
-    for (const match of trimmed.matchAll(/최대\s*(\d+)\s*일/g)) days.add(Number(match[1]));
+    for (const match of trimmed.matchAll(/최대\s*(\d+)\s*일/g)) {
+      addVisaFreeDay(trimmed, days, match, Number(match[1]));
+    }
   }
 }
 
@@ -409,7 +427,65 @@ function collectVisaFreeDays(guide) {
   return [...days].filter((n) => Number.isFinite(n) && n > 0);
 }
 
-export function findOfficialEntryConflicts(guide, countryEntry) {
+function collectVisaFreeDaysByLine(guide) {
+  const source = buildVisaStayScanText(guide);
+  if (!source) return [];
+  const entries = [];
+  for (const line of source.split('\n')) {
+    const days = new Set();
+    addVisaFreeDaysFromLine(line, days);
+    const list = [...days].filter((n) => Number.isFinite(n) && n > 0);
+    if (list.length) entries.push({ line, days: list });
+  }
+  return entries;
+}
+
+function normalizePlaceSlug(slug) {
+  return String(slug || '')
+    .trim()
+    .toLowerCase();
+}
+
+function isGuamCnmiPlaceSlug(slug) {
+  const s = normalizePlaceSlug(slug);
+  if (!s) return false;
+  if (s === 'guam' || s.startsWith('guam-') || /^guam[a-z0-9]/.test(s)) return true;
+  if (s === 'saipan' || s.startsWith('saipan-') || /^saipan[a-z0-9]/.test(s)) return true;
+  return false;
+}
+
+function isPhuQuocPlaceSlug(slug) {
+  return normalizePlaceSlug(slug) === 'phu-quoc';
+}
+
+function lineHasEstaConditionalVisaFree90(line) {
+  const text = String(line || '');
+  if (!/(?:ESTA|@ESTA@|전자여행허가)/i.test(text)) return false;
+  if (!/(?:90\s*일|90\s*days?|최대\s*90)/i.test(text)) return false;
+  return /(?:발급|소지|신청|권장|with|if|시:|경우|through|G-CNMI|VWP|무비자|visa[-\s]?free|사증면제)/i.test(
+    text,
+  );
+}
+
+function lineHasPhuQuocIslandVisaFree30(line) {
+  const text = String(line || '');
+  if (!/(?:30\s*일|30\s*days?|최대\s*30)/i.test(text)) return false;
+  if (!/(?:푸꾸옥|phu\s*quoc)/i.test(text)) return false;
+  return /(?:직항|섬\s*내|섬내|섬\s*안|섬에만|within\s+the\s+island|on\s+the\s+island)/i.test(text);
+}
+
+function isAllowedVisaFreeDay(day, line, officialDays, placeSlug) {
+  if (officialDays != null && day === officialDays) return true;
+  if (isGuamCnmiPlaceSlug(placeSlug) && day === 90 && lineHasEstaConditionalVisaFree90(line)) {
+    return true;
+  }
+  if (isPhuQuocPlaceSlug(placeSlug) && day === 30 && lineHasPhuQuocIslandVisaFree30(line)) {
+    return true;
+  }
+  return false;
+}
+
+export function findOfficialEntryConflicts(guide, countryEntry, placeSlug = null) {
   const row = countryEntry?.row && typeof countryEntry.row === 'object' ? countryEntry.row : countryEntry;
   if (!row || typeof row !== 'object') return [];
   if (row.visa_listed !== true || !row.visa_status || row.visa_status === 'unknown') return [];
@@ -417,16 +493,19 @@ export function findOfficialEntryConflicts(guide, countryEntry) {
   const text = collectPlannerGuideText(guide);
   const conflicts = [];
   const officialDays = parseOfficialStayDays(row.gnrl_pspt_visa_cn);
-  const bodyDays = collectVisaFreeDays(guide);
+  const byLine = collectVisaFreeDaysByLine(guide);
 
-  if (row.visa_status === 'exempt' && officialDays && bodyDays.length) {
-    for (const days of bodyDays) {
-      if (days !== officialDays) {
-        conflicts.push(`visa-free days ${days} != official ${officialDays}`);
+  if (row.visa_status === 'exempt' && officialDays && byLine.length) {
+    for (const { line, days: lineDays } of byLine) {
+      for (const days of lineDays) {
+        if (!isAllowedVisaFreeDay(days, line, officialDays, placeSlug)) {
+          conflicts.push(`visa-free days ${days} != official ${officialDays}`);
+        }
       }
     }
   }
 
+  const bodyDays = collectVisaFreeDays(guide);
   if (row.visa_status === 'not_exempt' && bodyDays.length) {
     conflicts.push('body claims visa-free stay but official status is not_exempt');
   }
@@ -453,6 +532,7 @@ export function validatePlannerRefreshGuide({
   countryEntry = null,
   countryIso2 = null,
   countryEntryLookupFailed = false,
+  placeSlug = null,
 } = {}) {
   const errors = [];
   if (countryEntryLookupFailed) {
@@ -502,7 +582,7 @@ export function validatePlannerRefreshGuide({
     if (tdacClaims.length) errors.push('thailand tdac exemption claim');
   }
 
-  const conflicts = findOfficialEntryConflicts(guide, countryEntry);
+  const conflicts = findOfficialEntryConflicts(guide, countryEntry, placeSlug);
   if (conflicts.length) errors.push(`official entry conflict: ${conflicts[0]}`);
 
   return {
