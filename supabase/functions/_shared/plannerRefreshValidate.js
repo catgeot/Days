@@ -462,7 +462,7 @@ function lineHasEstaConditionalVisaFree90(line) {
   const text = String(line || '');
   if (!/(?:ESTA|@ESTA@|전자여행허가)/i.test(text)) return false;
   if (!/(?:90\s*일|90\s*days?|최대\s*90)/i.test(text)) return false;
-  return /(?:발급|소지|신청|권장|with|if|시:|경우|through|G-CNMI|VWP|무비자|visa[-\s]?free|사증면제)/i.test(
+  return /(?:발급|소지|신청|권장|with|if|시:|경우|through|G-CNMI|VWP|승인|받아|허가|사전|approval|approved|authorization)/i.test(
     text,
   );
 }
@@ -585,6 +585,9 @@ export function validatePlannerRefreshGuide({
   const conflicts = findOfficialEntryConflicts(guide, countryEntry, placeSlug);
   if (conflicts.length) errors.push(`official entry conflict: ${conflicts[0]}`);
 
+  const etiasFeeProblems = findWrongEtiasFeeClaims(guide);
+  if (etiasFeeProblems.length) errors.push(etiasFeeProblems[0]);
+
   const lostDetails = findLostPlannerRefreshDetails(previousGuide, guide, placeSlug);
   if (lostDetails.length) errors.push(lostDetails[0]);
 
@@ -599,6 +602,7 @@ export function validatePlannerRefreshGuide({
       stalePlannedYears: stalePlanned,
       thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
+      etiasFeeProblems,
       lostDetails,
     },
   };
@@ -618,6 +622,72 @@ const JEJU_VISA_WAIVER_EXCLUSION =
 
 const KETA_MENTION = /K-ETA|KETA/i;
 
+const JEJU_EXCLUSION_LIST_NOISE =
+  /^(?:\d+\s*개국|법무부|장관|지정|국민|등|및|the|and|or|for|example|countries?)$/i;
+
+const JEJU_EXCLUSION_NAME_MIN = 5;
+const JEJU_EXCLUSION_RETAIN_RATIO = 0.6;
+
+function primaryArrivalIataCodes(guide) {
+  const raw = asObject(guide)?.primary_arrival_airports_iata;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((code) => String(code || '').trim().toUpperCase())
+    .filter((code) => /^[A-Z]{3}$/.test(code));
+}
+
+function extractJejuExclusionCountryNames(text) {
+  const source = String(text || '');
+  if (!JEJU_VISA_WAIVER_EXCLUSION.test(source)) return [];
+  const names = new Set();
+  for (const match of source.matchAll(/\(([^)]{30,})\)/g)) {
+    const inner = match[1];
+    if (!/[,，、]/.test(inner)) continue;
+    const parts = inner.split(/[,，、]/);
+    if (parts.length < JEJU_EXCLUSION_NAME_MIN) continue;
+    for (const part of parts) {
+      const token = part.trim().replace(/^[\d.]+\s*/, '');
+      if (token.length < 2 || JEJU_EXCLUSION_LIST_NOISE.test(token)) continue;
+      if (/^\d+$/.test(token)) continue;
+      names.add(token);
+    }
+  }
+  return [...names];
+}
+
+function countRetainedListedNames(names, text) {
+  const hay = String(text || '');
+  let kept = 0;
+  for (const name of names) {
+    if (hay.includes(name)) kept += 1;
+  }
+  return kept;
+}
+
+function findWrongEtiasFeeClaims(guide) {
+  const problems = [];
+  const scanFeeChunk = (chunk) => {
+    if (!chunk || !/ETIAS/i.test(chunk)) return;
+    for (const match of String(chunk).matchAll(/(?:€|EUR\s*)(\d+)/gi)) {
+      const amount = Number(match[1]);
+      if (Number.isFinite(amount) && amount !== 20) {
+        problems.push(`ETIAS fee €${amount} != official €20`);
+        return;
+      }
+    }
+  };
+  const guideObject = asObject(guide);
+  scanFeeChunk(collectPlannerGuideText(guideObject));
+  const preTravel = guideObject?.categories?.pre_travel;
+  if (Array.isArray(preTravel)) {
+    for (const item of preTravel) {
+      if (!item || typeof item !== 'object') continue;
+      scanFeeChunk(`${item.title || ''}\n${item.cost || ''}`);
+    }
+  }
+  return problems;
+}
+
 function isJejuPlannerPlace(placeSlug, text) {
   const slug = normalizePlaceSlug(placeSlug);
   if (slug) return slug === 'jeju';
@@ -632,11 +702,25 @@ export function findLostPlannerRefreshDetails(previousGuide, nextGuide, placeSlu
     lost.push('previous ferry_booking missing from refreshed body');
   }
 
+  const prevIata = primaryArrivalIataCodes(previousGuide);
+  const nextIata = primaryArrivalIataCodes(nextGuide);
+  if (prevIata.length && !nextIata.length) {
+    lost.push('previous primary_arrival_airports_iata missing from refreshed body');
+  }
+
   const prevText = collectPlannerGuideText(previousGuide);
   const nextText = collectPlannerGuideText(nextGuide);
   if (isJejuPlannerPlace(placeSlug, prevText)) {
     if (JEJU_VISA_WAIVER_EXCLUSION.test(prevText) && !JEJU_VISA_WAIVER_EXCLUSION.test(nextText)) {
       lost.push('previous jeju visa-waiver exclusion details missing from refreshed body');
+    }
+    const prevExcludedNames = extractJejuExclusionCountryNames(prevText);
+    if (prevExcludedNames.length >= JEJU_EXCLUSION_NAME_MIN) {
+      const need = Math.ceil(prevExcludedNames.length * JEJU_EXCLUSION_RETAIN_RATIO);
+      const kept = countRetainedListedNames(prevExcludedNames, nextText);
+      if (kept < need) {
+        lost.push('previous jeju visa-waiver excluded-country list thinned in refreshed body');
+      }
     }
     if (KETA_MENTION.test(prevText) && !KETA_MENTION.test(nextText)) {
       lost.push('previous jeju K-ETA details missing from refreshed body');

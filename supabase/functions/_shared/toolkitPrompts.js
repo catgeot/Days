@@ -20,7 +20,7 @@ This request is a domestic Korea place. Domestic departure and overseas arrival 
 - On the first day of categories.itinerary, put domestic departure and overseas arrival on separate lines or blocks. Do not mix both cases on one line with "or".
 - Use a specific train name, station, or terminal only when it is confirmed. If unsure, use a general phrase such as "train or bus to Chuncheon, then an intercity bus". Do not invent unverified proper names.
 Keep the reference arrival airport the same as this input.
-- Places with a separate visa-waiver scheme (for example Jeju) read more clearly when visa advice includes excluded nationalities, whether K-ETA is needed, and the official source.
+- Places with a separate visa-waiver scheme (for example Jeju) read more clearly when visa advice includes excluded nationalities, whether K-ETA is needed, and the official source. List every excluded country by name, state that the waiver applies only on nonstop arrival (not via other domestic airports), and spell out how K-ETA rules differ by nationality.
 `,
     };
   }
@@ -33,7 +33,7 @@ Keep the reference arrival airport the same as this input.
 - categories.itinerary 첫날도 국내 출발과 해외 도착을 서로 다른 줄·덩어리로 나누고, 한 줄에 「또는」으로 섞지 마세요.
 - 특정 열차명·역 이름·터미널 고유명은 확인된 경우에만 쓰고, 확실하지 않으면 「춘천까지 열차·버스 후 시외버스」처럼 일반적인 교통 표현을 쓰세요. 근거 없는 고유명은 넣지 마세요.
 기준 도착 공항은 위 입력값과 같게 맞춰 주세요.
-- 별도 무사증 제도가 있는 곳(예: 제주)은 무사증 제외국, K-ETA 필요 여부, 공식 출처를 visa 안내에 적어 주시면 읽기 좋습니다.
+- 별도 무사증 제도가 있는 곳(예: 제주)은 무사증 제외국, K-ETA 필요 여부, 공식 출처를 visa 안내에 적어 주시면 읽기 좋습니다. 제외국은 국가 이름을 모두 적고, 제주 직항 조건과 다른 공항 경유 시 적용되지 않음, K-ETA는 대상 국적에 따라 필요 여부가 다르다는 점을 구분해 적어 주세요.
 `,
   };
 }
@@ -97,9 +97,9 @@ ${official.block}${domestic.block}
 3. "primary_arrival_airports_iata" (string[]): IATA codes where flights actually land in the destination region — not ICN/GMP. Match the timeline. Example: Swiss Alps → ["ZRH","GVA"], Bali → ["DPS"].
 4. "journey_timeline" (array): step, title, duration — show the big picture from Korea to the destination. Put airport codes in titles as (IATA), e.g. "Arrive Zurich (ZRH) or Geneva (GVA)". A 1·2·3 day stay plan for time in the destination fits the local-info itinerary slot well when it lives in categories.itinerary below.
 5. "categories" (object):
-   - "pre_travel" (array): online visas, taxes, permits — each needs title, url, cost. Official government URLs only; otherwise url null and explain in advice.
+   - "pre_travel" (array): online visas, taxes, permits — each needs title, url, cost. Official government URLs only; otherwise url null and explain in advice. For travel authorisations (ESTA, ETIAS, NZeTA, etc.), put only fee amounts verified from official sources; if unsure, omit the amount and link to the official site.
    - "airport_transfer" (object or null)
-   - "ferry_booking" (object or null): when a ferry or other sea crossing is a usable alternative for this place, include recommended operators and booking links. Leave it null when that alternative is not needed, rather than adding a ferry note where it does not apply.
+   - "ferry_booking" (object or null): only ferries used to reach this place or to cross open sea or to islands — not in-city water buses or sightseeing boats. Include operators and booking links when that crossing is a real alternative; otherwise null.
    - Other category "advice" fields: practical markdown checklists, not vague prose.
    - Subheads inside category advice stay cleaner on screen when they keep the example \`**Heading**\` style, rather than markdown or emoji headings such as \`### 🗺️\`.
    - Advice markdown stays steadier on screen with bold \`**text**\` and bullets \`- \`, rather than single-asterisk italics (\`*text*\`).
@@ -156,8 +156,9 @@ ${official.block}${domestic.block}
 5. "categories" (object):
    - "pre_travel" (array): 출발 전 챙겨야 할 온라인 비자, 관광세 납부, 허가증 등. (각 객체에 title, url, cost 필수). 해당 없으면 빈 배열 [].
      ⚠️ **중요: URL 생성 규칙** - "url" 필드는 반드시 해당 국가의 공식 정부/이민국 웹사이트만 사용해야 합니다. 입산 허가, 투어 패키지, 가이드 고용 등 현지 에이전시 대행이 필요한 항목은 "url"을 null로 설정하고, "advice"에 "현지 에이전시 대행 필수" 등의 설명만 작성하세요. 절대로 임의의 관광 웹사이트나 여행사 URL을 생성하지 마세요.
+     ⚠️ **입국 허가 비용** - ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만 적고, 확실하지 않으면 금액 없이 공식 링크만 적어 주세요.
    - "airport_transfer" (object): 생판 모르는 곳에 도착해 현지인과 대면하는 것은 낯설고 두려운 경험일 수 있습니다. 여행자를 목적지나 숙소까지 안전하게 인도해 줄 수 있도록, 어느 나라든 상관없이 공항 픽업 및 이동수단 예약 정보를 포함해 주세요.
-   - "ferry_booking" (object): 페리 등 해상 교통이 실제로 쓸 수 있는 대안이면 추천 업체와 예약 링크를 적습니다. 필요 없는 곳에는 억지로 넣지 않고, 해당 없으면 null.
+   - "ferry_booking" (object): 그 장소에 가거나 섬·바다를 건너는 배편만 적습니다. 시내 수상버스·유람선은 넣지 않고, 실제로 쓸 수 있는 대안이면 추천 업체와 예약 링크를 적습니다. 필요 없는 곳에는 억지로 넣지 않고, 해당 없으면 null.
    - 기타 아래 항목들의 "advice"는 짧은 서술형을 피하고 **실용적이고 구체적인 마크다운 체크리스트 및 꿀팁 형태**로 작성하세요. 사용자가 읽고 즉시 예약/행동할 수 있어야 합니다.
      - categories 항목 advice의 소제목은 \`### 🗺️\` 같은 마크다운·이모지 헤딩보다, 아래 예시처럼 \`**소제목**\` 스타일을 유지하면 화면이 깔끔하게 정리됩니다.
      - advice 마크다운은 단일 별표 기울임(\`*텍스트*\`)보다 굵은 강조(\`**텍스트**\`)와 글머리(\`- \`)만 쓰면 화면이 안정적으로 보입니다.

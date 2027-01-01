@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { validatePlannerRefreshGuide } from '../../supabase/functions/_shared/plannerRefreshValidate.js';
+import {
+  findOfficialEntryConflicts,
+  validatePlannerRefreshGuide,
+} from '../../supabase/functions/_shared/plannerRefreshValidate.js';
 import { buildToolkitPrompts } from '../../supabase/functions/_shared/toolkitPrompts.js';
 import { PLANNER_PROMPT_DRY_RUN_DEFAULT_SLUGS } from '../planner-prompt-dry-run.mjs';
 
@@ -106,6 +109,127 @@ test('inland domestic place without ferry still passes', () => {
     }).ok,
     true,
   );
+});
+
+const GU_ENTRY_45 = { visa_listed: true, visa_status: 'exempt', gnrl_pspt_visa_cn: '45일' };
+
+test('guam allows ESTA 90-day line with 사전 승인 conditional wording', () => {
+  const guamNewStyle =
+    '괌-CNMI 무비자 45일. [@ESTA@]: 필수는 아니지만 사전 승인($21)을 받아두면 전용 입국 심사 라인을 통해 최대 90일까지 체류 가능하며 수속 시간을 크게 단축할 수 있음.';
+  const guide = completeGuide('guam');
+  guide.categories.visa.advice = guamNewStyle;
+  assert.equal(findOfficialEntryConflicts(guide, GU_ENTRY_45, 'guam').length, 0);
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: guide,
+      previousGuide: completeGuide(),
+      todayIso: '2027-01-01',
+      countryEntry: GU_ENTRY_45,
+      placeSlug: 'guam',
+    }).ok,
+    true,
+  );
+});
+
+const JEJU_EXCLUDED_COUNTRIES =
+  '(아프가니스탄, 방글라데시, 카메룬, 쿠바, 이집트, 감비아, 가나, 이란, 이라크, 코소보, 키르기즈, 미얀마, 나이지리아, 네팔, 파키스탄, 팔레스타인, 세네갈, 소말리아, 스리랑카, 수단, 시리아, 우즈베키스탄, 예멘)';
+
+test('jeju refresh rejects thinned excluded-country list', () => {
+  const previous = completeGuide('jeju-list-old');
+  previous.categories.visa.advice = `제주 무사증. 무사증 제외 국가: 법무부장관이 지정한 23개국${JEJU_EXCLUDED_COUNTRIES} 국민은 비자가 필요해요. K-ETA 대상국은 직항에도 신청.`;
+  previous.categories.ferry_booking = { advice: '페리 유지', url: 'https://www.seaferry.co.kr/' };
+
+  const thinned = completeGuide('jeju-list-new');
+  thinned.categories.ferry_booking = previous.categories.ferry_booking;
+  thinned.categories.visa.advice =
+    '제주 무사증. 무사증 제외국(법무부 고시 특정 국가 출신)은 입국 전 사증 필요. K-ETA는 직항 면제.';
+
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: thinned,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /excluded-country list thinned/);
+});
+
+test('hwacheon refresh rejects cleared primary_arrival_airports_iata', () => {
+  const previous = completeGuide('hwacheon-iata-old');
+  previous.primary_arrival_airports_iata = ['ICN'];
+  previous.categories.ferry_booking = null;
+  const next = completeGuide('hwacheon-iata-new');
+  next.primary_arrival_airports_iata = [];
+  next.categories.ferry_booking = null;
+
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: next,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'hwacheon',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /primary_arrival_airports_iata missing/);
+});
+
+test('ferry_booking preservation runs only when previous had ferry content', () => {
+  const previous = completeGuide('bangkok-no-ferry');
+  previous.categories.ferry_booking = null;
+  previous.categories.visa.advice = '태국 무비자 90일.';
+  const next = completeGuide('bangkok-water-bus');
+  next.categories.ferry_booking = { advice: '짜오프라야 수상버스', url: 'https://example.com/' };
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: next,
+      previousGuide: previous,
+      todayIso: '2027-01-01',
+      placeSlug: 'bangkok',
+    }).ok,
+    true,
+  );
+});
+
+test('santorini refresh rejects wrong ETIAS fee amount', () => {
+  const guide = completeGuide('santorini');
+  guide.categories.pre_travel = [
+    {
+      title: '유럽 ETIAS 사전 여행 허가 (도입 시 필수 확인)',
+      url: 'https://travel-europe.europa.eu/etias_en',
+      cost: '€7 (18세 미만 및 70세 이상 무료)',
+    },
+  ];
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: guide,
+    previousGuide: completeGuide(),
+    todayIso: '2027-01-01',
+    placeSlug: 'santorini',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /ETIAS fee €7 != official €20/);
+});
+
+test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation fees', () => {
+  const domesticKo = buildToolkitPrompts('ko', '제주', '', 'jeju', '2027-01-01', null, {
+    officialKo: '제주국제공항',
+    iata: 'CJU',
+  });
+  const domesticEn = buildToolkitPrompts('en', 'Jeju', '', 'jeju', '2027-01-01', null, {
+    officialKo: '제주국제공항',
+    iata: 'CJU',
+  });
+  const overseasKo = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
+  const overseasEn = buildToolkitPrompts('en', 'Bangkok', '', 'bangkok', '2027-01-01');
+
+  assert.match(domesticKo.systemPrompt, /제외국은 국가 이름을 모두 적고/);
+  assert.match(domesticKo.systemPrompt, /다른 공항 경유 시 적용되지 않음/);
+  assert.match(domesticEn.systemPrompt, /List every excluded country by name/);
+  assert.match(domesticEn.systemPrompt, /not via other domestic airports/);
+
+  assert.match(overseasKo.systemPrompt, /시내 수상버스·유람선은 넣지 않고/);
+  assert.match(overseasEn.systemPrompt, /not in-city water buses or sightseeing boats/);
+
+  assert.match(overseasKo.systemPrompt, /ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만/);
+  assert.match(overseasEn.systemPrompt, /put only fee amounts verified from official sources/);
 });
 
 test('overseas prompts keep domestic jeju visa sentence out', () => {
