@@ -1208,13 +1208,10 @@
     "searchKeys": [
       "patagonia",
       "파타고니아",
-      "Patagonia",
       "northern patagonia",
-      "Northern Patagonia",
-      "patagonia (northern)",
       "patagonia",
       "patagonia",
-      "patagonia(northern)"
+      "northernpatagonia"
     ],
     "country_en": "Argentina"
   },
@@ -3739,13 +3736,10 @@
     "searchKeys": [
       "tsushima",
       "대마도",
-      "쓰시마",
-      "daemado",
-      "Daemado",
-      "tsushima (daemado)",
       "tsushima",
       "tsushima",
-      "tsushima(daemado)"
+      "tsushima",
+      "tsushima"
     ],
     "country_en": "Japan"
   },
@@ -4398,8 +4392,9 @@
     "searchKeys": [
       "khao-lak",
       "카오락",
-      "카오 락",
       "khao lak",
+      "khao lak",
+      "khaolak",
       "khaolak"
     ],
     "country_en": "Thailand"
@@ -4419,5 +4414,21 @@
       "clark"
     ],
     "country_en": "Philippines"
+  },
+  {
+    "id": 398,
+    "slug": "waitangi",
+    "name": "와이탕이",
+    "name_en": "Waitangi",
+    "country": "뉴질랜드",
+    "searchKeys": [
+      "waitangi",
+      "와이탕이",
+      "waitangi",
+      "waitangi",
+      "waitangi",
+      "waitangi"
+    ],
+    "country_en": "New Zealand"
   }
 ]

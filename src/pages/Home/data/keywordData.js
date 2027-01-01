@@ -43,7 +43,7 @@ export const KEYWORD_DB = {
 
   // --- [휴양/대양주] ---
   "호주": ["시드니", "멜버른", "브리즈번", "골드코스트", "퍼스", "앨리스스프링스", "다윈"],
-  "뉴질랜드": ["오클랜드", "크라이스트처치"],
+  "뉴질랜드": ["오클랜드", "와이탕이", "크라이스트처치"],
   "남태평양": ["라로통가", "아이투타키", "보라보라", "모오레아", "피지", "사모아", "통가", "뉴칼레도니아", "바누아투"],
   "인도양": ["몰디브", "세이셸", "모리셔스", "레위니옹", "잔지바르"],
 
@@ -94,7 +94,7 @@ export const KEYWORD_SYNONYMS = {
 
   // --- 주요 도시/스팟 (travelSpots & citiesData 동기화) ---
   "rarotonga": "라로통가", "aitutaki": "아이투타키", "santorini": "산토리니", "gili meno": "길리 메노", 
-  "boracay": "보라카이", "clark": "클락", "guam": "괌", "cancun": "칸쿤", "iceland": "아이슬란드", 
+  "boracay": "보라카이", "clark": "클락", "waitangi": "와이탕이", "guam": "괌", "cancun": "칸쿤", "iceland": "아이슬란드", 
   "yellowknife": "옐로나이프", "paris": "파리", "tokyo": "도쿄", "new york": "뉴욕", "nyc": "뉴욕",
   "london": "런던", "bangkok": "방콕", "rome": "로마", "danang": "다낭", "osaka": "오사카", 
   "fukuoka": "후쿠오카", "taipei": "타이베이", "serengeti": "세렝게티", "cairo": "카이로",
