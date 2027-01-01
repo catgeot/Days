@@ -47,7 +47,7 @@ export default function GateoOffHomeSitemapMenu({ variant = 'light', className =
         ref={triggerRef}
         type="button"
         data-testid="gateo-sitemap-menu-trigger"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${className}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${className}`}
         aria-label={ariaLabel}
         title={t('home.quickLinks.expandMenu')}
         onClick={() => void openMenu()}
