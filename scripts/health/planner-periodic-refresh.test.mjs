@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
@@ -746,6 +747,24 @@ test('execution limit clamps to daily cap of 10', () => {
   assert.equal(resolvePlannerRefreshExecutionLimit(undefined), 5);
   assert.equal(resolvePlannerRefreshExecutionLimit(5), 5);
   assert.equal(resolvePlannerRefreshExecutionLimit(25), 10);
+});
+
+test('CLI rejects non-numeric --limit before Supabase reads', () => {
+  const scriptPath = new URL('../../scripts/planner-periodic-refresh.mjs', import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [scriptPath, '--dry-run', '--limit', 'hwacheon,jeju,fukuoka'], {
+  cwd: new URL('../..', import.meta.url).pathname,
+    encoding: 'utf8',
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /limit은 숫자여야 해요/);
+  assert.match(run.stderr, /--slugs/);
+});
+
+test('workflow rejects non-numeric dispatch limit before planner refresh script', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/planner-periodic-refresh.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /limit은 숫자여야 해요\. 장소는 slugs 칸에 넣어 주세요/);
+  assert.match(workflow, /숫자만\(1~10, 비우면 5\)\. 장소 slug는 slugs 칸/);
+  assert.doesNotMatch(workflow, /LIMIT=10\s*\n\s*fi[\s\S]*-gt 10.*LIMIT=10/m);
 });
 
 test('edge headers include refresh token and supabase apikey without logging token value', () => {
