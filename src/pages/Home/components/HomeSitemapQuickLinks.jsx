@@ -539,6 +539,7 @@ export default function HomeSitemapQuickLinks({
                   data-testid={`home-sitemap-menu-${item.itemKey.replace('_', '-')}`}
                   className="home-sitemap-menu-auth-link"
                   onClick={() => {
+                    markHomeSitemapMenuRouteNavigation();
                     trackSitemapItemClick({
                       groupKey: 'guest_auth',
                       itemKey: item.itemKey,

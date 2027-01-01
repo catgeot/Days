@@ -2,6 +2,28 @@ import { test, expect } from './fixtures.js';
 import { EXPLORE_MONTHLY_PICKER_FIXTURE_NOW } from '../src/pages/Home/lib/exploreMonthlyPickerFixture.js';
 import { GATEO_SITEMAP_ANCHOR } from '../src/pages/Home/lib/homeSitemapMenuArrivals.js';
 
+const VIEW_BLOCK =
+  /increment_place_stats|record_place_visit|persist_place_gallery|increment_report_view|page_view|\/views(?:\?|$)|rpc\/increment/i;
+
+async function blockAuthMailAndWrites(page) {
+  await page.route(VIEW_BLOCK, async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '0' });
+  });
+  await page.route('**/auth/v1/signup**', async (route) => {
+    await route.fulfill({
+      status: 429,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'blocked-e2e-signup' }),
+    });
+  });
+}
+
+async function expectSignupForm(page) {
+  await expect(page).toHaveURL(/\/auth\/signup(?:\?|$)/, { timeout: 15_000 });
+  await expect(page.locator('#auth-signup-email')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('auth-mode-tabs')).toBeVisible();
+}
+
 async function waitGlobe(page) {
   await expect(page.locator('.mapboxgl-canvas, canvas').first()).toBeVisible({ timeout: 120_000 });
 }
@@ -112,6 +134,45 @@ test.describe('GAT-370 explore when query', () => {
       await expect(picker).toBeVisible({ timeout: 45_000 });
       await expect(picker.getByTestId('explore-v2-monthly-picker-2027-01')).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByTestId('explore-v2-monthly-heading')).toContainText('1월');
+    });
+  }
+});
+
+test.describe('GAT-370 sitemap menu signup navigation', () => {
+  for (const viewport of [
+    { width: 390, height: 844, tag: '390', needle: '390' },
+    { width: 1280, height: 900, tag: '1280', needle: '1280' },
+  ]) {
+    test(`home menu signup — direct /auth/signup and form (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await blockAuthMailAndWrites(page);
+      await page.setViewportSize(viewport);
+      await page.goto('/?lang=ko', { waitUntil: 'domcontentloaded' });
+      await waitGlobe(page);
+      const column = await expandSitemapMenu(page);
+      await column.getByTestId('home-sitemap-menu-sign-up').click();
+      await expectSignupForm(page);
+    });
+
+    test(`off-home place menu signup — no home detour, form visible (${viewport.tag})`, async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.includes(viewport.needle));
+      await blockAuthMailAndWrites(page);
+      await page.setViewportSize(viewport);
+      await page.goto('/place/hwacheon?lang=ko', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('button', { name: /화천/ }).first()).toBeVisible({
+        timeout: 90_000,
+      });
+      const trigger = page.locator('[data-testid="gateo-sitemap-menu-trigger"]:visible').first();
+      await expect(trigger).toBeVisible({ timeout: 60_000 });
+      await trigger.click();
+      await expect(page.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
+      const paths = [];
+      page.on('framenavigated', () => {
+        paths.push(new URL(page.url()).pathname);
+      });
+      await page.getByTestId('home-sitemap-menu-sign-up').click();
+      await expectSignupForm(page);
+      expect(paths).not.toContain('/');
     });
   }
 });
