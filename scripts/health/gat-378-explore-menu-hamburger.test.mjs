@@ -17,8 +17,12 @@ test('explore sheet header mounts off-home sitemap menu trigger', () => {
 
 test('off-home menu trigger uses 44px touch target', () => {
   const menu = read('src/shared/navigation/GateoOffHomeSitemapMenu.jsx');
-  assert.match(menu, /h-11 w-11/);
-  assert.doesNotMatch(menu, /h-9 w-9/);
+  assert.match(menu, /flex h-11 w-11/);
+  assert.match(menu, /compactInline/);
+  assert.match(menu, /inline-flex h-9 w-9/);
   const place = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');
-  assert.match(place, /<GateoOffHomeSitemapMenu variant="dark" className="relative z-\[1\]" \/>/);
+  assert.match(place, /<GateoOffHomeSitemapMenu variant="dark" className="relative z-\[1\]" compactInline \/>/);
+  assert.match(menu, /compactInline/);
+  const korea = read('src/pages/Korea/index.jsx');
+  assert.match(korea, /<GateoOffHomeSitemapMenu variant="light" compactInline \/>/);
 });
