@@ -1235,3 +1235,55 @@ test('batch validation failure returns before archive or place_toolkit upsert', 
   assert.doesNotMatch(failBlock, /archivePlannerRowBeforeRefresh/);
   assert.doesNotMatch(failBlock, /\.upsert\(/);
 });
+
+const GU_ENTRY_45 = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '45일',
+};
+
+const VN_ENTRY_45 = {
+  visa_listed: true,
+  visa_status: 'exempt',
+  gnrl_pspt_visa_cn: '45일',
+};
+
+function visaAdviceGuide(advice) {
+  const guide = completeGuide('visa-case');
+  guide.categories.visa.advice = advice;
+  return guide;
+}
+
+test('guam and phu-quoc allow conditional second visa-free days; sapa blocks wrong 90', () => {
+  const guamEstaOk =
+    '괌-북마리아나 무비자 45일. [@ESTA@] 발급 시 최대 90일 체류 가능';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(guamEstaOk), GU_ENTRY_45, 'guam').length, 0);
+
+  const guam90Bare = '대한민국 여권 소지자는 무비자 90일 체류 가능';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(guam90Bare), GU_ENTRY_45, 'guam').length > 0);
+
+  const phuQuocBoth =
+    '베트남 전 지역 45일 무비자 체류 가능. 푸꾸옥 직항편 이용 후 섬 내에만 체류할 경우 30일 무비자 특례 적용';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(phuQuocBoth), VN_ENTRY_45, 'phu-quoc').length, 0);
+
+  const phuQuoc30Bare = '무비자 30일 체류 가능합니다';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(phuQuoc30Bare), VN_ENTRY_45, 'phu-quoc').length > 0);
+
+  const sapaWrong90 = '관광 목적 시 최대 90일간 무비자 입국 가능';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(sapaWrong90), VN_ENTRY_45, 'sapa').length > 0);
+
+  const sapaEvOk =
+    '무비자 45일. 더 오래 머물려면 최대 90일 전자비자(e-Visa) 신청이 필요합니다';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(sapaEvOk), VN_ENTRY_45, 'sapa').length, 0);
+
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: visaAdviceGuide(guamEstaOk),
+      previousGuide: completeGuide(),
+      todayIso: '2026-12-28',
+      countryEntry: GU_ENTRY_45,
+      placeSlug: 'guam',
+    }).ok,
+    true,
+  );
+});

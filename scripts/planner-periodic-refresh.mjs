@@ -339,6 +339,7 @@ async function main() {
           todayIso,
           countryEntry: entry,
           countryIso2,
+          placeSlug: item.placeId,
         })
       : { ok: false, errors: ['no current body'] };
     return {
