@@ -286,8 +286,8 @@ export const MONTHLY_PICKS = {
       slug: 'hwacheon',
       festivalStartYmd: '20270109',
       festivalEndYmd: '20270131',
-      reason: '1월 산천어축제',
-      reason_en: 'Jan ice fest',
+      reason: '산천어축제 2027.1.9–1.31',
+      reason_en: 'Sancheoneo 2027.1.9–1.31',
       best: '화천 산천어축제가 2027년 1월 9일부터 31일까지 열려 얼음 위에서 산천어 낚시를 즐겨요.',
       best_en: 'The Hwacheon Sancheoneo Ice Festival runs from 9 to 31 January 2027, with trout fishing on the ice.',
       sources: [

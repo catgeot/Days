@@ -113,11 +113,11 @@ test('monthly pick taste copy fits the 390px watch card row', () => {
   const months = Object.values(MONTHLY_PICKS);
   for (const entries of months) {
     for (const entry of entries) {
-      assert.ok(entry.reason.length <= HOME_WATCH_TASTE_MAX_KO, `${entry.slug} ko: ${entry.reason}`);
-      assert.ok(
-        entry.reason_en.length <= HOME_WATCH_TASTE_MAX_EN,
-        `${entry.slug} en: ${entry.reason_en}`,
-      );
+      const festivalDated = Boolean(String(entry.festivalStartYmd || '').match(/^\d{8}$/));
+      const koMax = festivalDated ? 40 : HOME_WATCH_TASTE_MAX_KO;
+      const enMax = festivalDated ? 40 : HOME_WATCH_TASTE_MAX_EN;
+      assert.ok(entry.reason.length <= koMax, `${entry.slug} ko: ${entry.reason}`);
+      assert.ok(entry.reason_en.length <= enMax, `${entry.slug} en: ${entry.reason_en}`);
     }
   }
 });

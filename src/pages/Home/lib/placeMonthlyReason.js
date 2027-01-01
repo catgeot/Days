@@ -79,7 +79,7 @@ export function placeMonthlyReasonCopy(pick, language = 'ko') {
   let reason = String((isEn ? entry.reason_en : entry.reason) || entry.reason || entry.reason_en || '').trim();
   const festStart = String(entry.festivalStartYmd || '').trim();
   const festEnd = String(entry.festivalEndYmd || festStart || '').trim();
-  if (festStart && /^\d{8}$/.test(festStart)) {
+  if (festStart && /^\d{8}$/.test(festStart) && !/\d{4}\.\d{1,2}\.\d{1,2}/.test(reason)) {
     const range = formatFestivalRangeLabel(festStart, festEnd, seoulTodayYmd());
     if (range) {
       reason = reason.replace(/\s*\d{1,2}\/\d{1,2}(?:~\d{1,2}(?:\/\d{1,2})?)?\s*$/u, '').trim();

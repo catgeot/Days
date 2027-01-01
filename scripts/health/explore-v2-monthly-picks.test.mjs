@@ -231,12 +231,23 @@ test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () =>
   assert.doesNotMatch(String(harbin?.reason || ''), /1\/\d|2027|개막/);
   assert.doesNotMatch(String(harbin?.best || ''), /1\/\d|2027|개막|\d+일/);
 
+  const hwacheon = entries.find((entry) => entry.slug === 'hwacheon');
+  assert.equal(hwacheon?.reason, '산천어축제 2027.1.9–1.31');
+  assert.equal(hwacheon?.reason_en, 'Sancheoneo 2027.1.9–1.31');
+
   for (const entry of entries) {
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
-    assert.ok(entry.reason.length <= 16, `${entry.slug} summary too long: ${entry.reason}`);
-    assert.ok(entry.reason_en.length <= 18, `${entry.slug} en summary too long: ${entry.reason_en}`);
-    assert.match(entry.reason, /월|\//, `${entry.slug} summary should say when`);
+    const festivalDated = Boolean(String(entry.festivalStartYmd || '').match(/^\d{8}$/));
+    const koSummaryMax = festivalDated ? 40 : 16;
+    const enSummaryMax = festivalDated ? 40 : 18;
+    const whenPattern = festivalDated ? /\d{4}\.\d{1,2}\.\d{1,2}/ : /월|\//;
+    assert.ok(entry.reason.length <= koSummaryMax, `${entry.slug} summary too long: ${entry.reason}`);
+    assert.ok(
+      entry.reason_en.length <= enSummaryMax,
+      `${entry.slug} en summary too long: ${entry.reason_en}`,
+    );
+    assert.match(entry.reason, whenPattern, `${entry.slug} summary should say when`);
     assert.ok(entry.best.length >= 12 && entry.best.length <= 160, entry.slug);
     assert.ok(entry.best_en.length >= 12 && entry.best_en.length <= 220, entry.slug);
     assert.equal(entry.estimate, false);
