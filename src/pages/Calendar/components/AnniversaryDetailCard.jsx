@@ -20,10 +20,22 @@ import {
  *   },
  *   blogSlug?: string | null,
  *   onClose: () => void,
+ *   defaultExpandHistorical?: boolean,
  * }} props
  */
-export default function AnniversaryDetailCard({ item, locale, labels, blogSlug, onClose }) {
-  const [open, setOpen] = useState({ historical: false, meaning: false, korea: false });
+export default function AnniversaryDetailCard({
+  item,
+  locale,
+  labels,
+  blogSlug,
+  onClose,
+  defaultExpandHistorical = false,
+}) {
+  const [open, setOpen] = useState({
+    historical: defaultExpandHistorical,
+    meaning: false,
+    korea: false,
+  });
 
   if (!item) return null;
 
