@@ -1434,6 +1434,7 @@
           "nativeOneWay": "One way",
           "nativeSwap": "Swap airports",
           "nativeAirportSearch": "Airport name or code",
+          "nativeAirportSearchDepartShort": "Departure airport",
           "nativeDateRange": "Dates",
           "nativeDateRangeOpen": "Pick departure and return on one calendar",
           "nativePickDepart": "Select departure date",

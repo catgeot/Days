@@ -24,6 +24,28 @@ import {
     PLACE_BOOKING_PLACEMENTS,
     trackPlaceBookingClick,
 } from '../../../../../shared/analytics/placeBookingClick.js';
+import { KLOOK_PLANNER_MOBILE_MAX_BREAKPOINT } from './klookBannerLayout.js';
+import { resolveTripcomFlightAirportPlaceholderKey } from './tripcomFlightAirportPlaceholder.js';
+
+function usePlannerNarrowViewport() {
+    const [narrow, setNarrow] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia(
+            `(max-width: ${KLOOK_PLANNER_MOBILE_MAX_BREAKPOINT}px)`,
+        ).matches;
+    });
+
+    useEffect(() => {
+        const query = `(max-width: ${KLOOK_PLANNER_MOBILE_MAX_BREAKPOINT}px)`;
+        const mq = window.matchMedia(query);
+        const sync = () => setNarrow(mq.matches);
+        sync();
+        mq.addEventListener('change', sync);
+        return () => mq.removeEventListener('change', sync);
+    }, []);
+
+    return narrow;
+}
 
 function AirportSlot({
     label,
@@ -32,6 +54,7 @@ function AirportSlot({
     onSelect,
     excludeIata,
     placeholder,
+    inputTestId,
 }) {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
@@ -53,6 +76,7 @@ function AirportSlot({
                 autoComplete="off"
                 value={open ? query : iata ? `${iata} ${displayLabel}`.trim() : ''}
                 placeholder={placeholder}
+                data-testid={inputTestId || undefined}
                 aria-label={label}
                 onFocus={() => {
                     setQuery('');
@@ -114,6 +138,15 @@ const TripcomFlightNativeSearch = ({
     onAfterSearch,
 }) => {
     const { t, i18n } = useTranslation();
+    const narrowViewport = usePlannerNarrowViewport();
+    const departPlaceholderKey = resolveTripcomFlightAirportPlaceholderKey({
+        narrowViewport,
+        slot: 'depart',
+    });
+    const arrivePlaceholderKey = resolveTripcomFlightAirportPlaceholderKey({
+        narrowViewport,
+        slot: 'arrive',
+    });
     const flightPrefill = useMemo(
         () => resolvePlannerTripcomFlightPrefill(location, {
             essentialGuide,
@@ -278,7 +311,8 @@ const TripcomFlightNativeSearch = ({
                         iata={depart}
                         locale={i18n.language}
                         excludeIata={arrive}
-                        placeholder={t('place.planner.banners.tripcomFlight.nativeAirportSearch')}
+                        placeholder={t(departPlaceholderKey)}
+                        inputTestId="tripcom-flight-depart-input"
                         onSelect={setDepart}
                     />
                     <button
@@ -294,7 +328,7 @@ const TripcomFlightNativeSearch = ({
                         iata={arrive}
                         locale={i18n.language}
                         excludeIata={depart}
-                        placeholder={t('place.planner.banners.tripcomFlight.nativeAirportSearch')}
+                        placeholder={t(arrivePlaceholderKey)}
                         onSelect={setArrive}
                     />
                 </div>
