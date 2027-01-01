@@ -108,11 +108,12 @@ Article 7 (YouTube)
 Contact: admin@gateo.kr`,
   },
   privacy: {
-    title: 'Privacy Policy (개인정보처리방침)',
+    title: '개인정보처리방침',
     titleEn: 'Privacy Policy',
-    content: `최종 업데이트: 2026-12-30
-시행일: 2026-12-30
-개정 이력: 2026-12-30 — 회원 가입·로그인 정보의 처리 근거 추가, 수집 항목과 Kakao 로그인 추가, 개인정보 판매 금지 범위 확대, 만 14세 미만 아동 안내 수정
+    content: `최종 업데이트: 2027-01-01
+시행일: 2027-01-01
+개정 이력: 2027-01-01 — GA4·Vercel Analytics 사용 목적·거부 방법 추가, 한국어 모달 명칭 정비
+2026-12-30 — 회원 가입·로그인 정보의 처리 근거 추가, 수집 항목과 Kakao 로그인 추가, 개인정보 판매 금지 범위 확대, 만 14세 미만 아동 안내 수정
 
 GATEO(gateo.kr)는 「개인정보 보호법」 등 관련 법령을 준수하며, 아래와 같이 개인정보를 처리합니다.
 
@@ -128,6 +129,7 @@ GATEO(gateo.kr)는 「개인정보 보호법」 등 관련 법령을 준수하�
 - IP 주소(서비스 이용 시 자동 수집, 호출 제한·어뷰징 방지 목적), 기기·브라우저 정보, 접속 일시, 대략적 이용 통계
 - 로컬 저장소(localStorage/sessionStorage): 로그인 이메일 기억, 공지 읽음 상태, UI 설정 등
 - 쿠키·유사 기술: 인증 세션, 분석·성능 측정
+GATEO는 방문 통계를 확인하고 서비스를 개선하기 위해 Google Analytics(GA4)와 Vercel Analytics를 사용합니다. 쿠키 저장을 원치 않으시면 브라우저 설정에서 gateo.kr의 쿠키를 차단하거나 삭제할 수 있습니다. 쿠키를 차단하면 로그인 유지 등 일부 기능이 제한될 수 있습니다. 분석 정보의 처리 정지나 삭제는 admin@gateo.kr로 요청해 주세요.
 
 2. 이용 목적
 - 회원 식별·인증, 버킷리스트·기록 동기화
@@ -176,9 +178,10 @@ GATEO는 장소 카드·축제 등에서 관련 YouTube 동영상을 보여 주�
 
 11. 문의
 개인정보 관련 문의: admin@gateo.kr`,
-    contentEn: `Last updated: 2026-12-30
-Effective date: 2026-12-30
-Revision history: 2026-12-30 — Added the legal basis for processing sign-up and login information, added collected items and Kakao login, expanded the statement on not selling personal information, and revised the notice on children under 14
+    contentEn: `Last updated: 2027-01-01
+Effective date: 2027-01-01
+Revision history: 2027-01-01 — Added GA4 and Vercel Analytics purposes and opt-out instructions; aligned Korean modal naming
+2026-12-30 — Added the legal basis for processing sign-up and login information, added collected items and Kakao login, expanded the statement on not selling personal information, and revised the notice on children under 14
 
 GATEO (gateo.kr) processes personal information as described below in compliance with the Personal Information Protection Act of Korea and related laws.
 
@@ -194,6 +197,7 @@ GATEO (gateo.kr) processes personal information as described below in compliance
 - IP address (collected automatically when you use the Service, for rate limiting and abuse prevention), device and browser information, access times, approximate usage statistics
 - Local storage (localStorage/sessionStorage): remembered login email, notice read state, UI settings, etc.
 - Cookies and similar technologies: authentication sessions, analytics, and performance measurement
+GATEO uses Google Analytics (GA4) and Vercel Analytics to review visit statistics and improve the Service. If you do not want cookies stored, you can block or delete cookies for gateo.kr in your browser settings. Blocking cookies may limit some features, such as staying signed in. To request suspension or deletion of analytics processing, contact admin@gateo.kr.
 
 2. Purposes of use
 - Member identification and authentication, bucket list and log sync
