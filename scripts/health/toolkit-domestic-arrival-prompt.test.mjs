@@ -111,9 +111,10 @@ test('domestic prompts add only the first-day two-branch block', () => {
     assert.match(domestic.systemPrompt, /별도 무사증 제도가 있는 곳\(예: 제주\)/);
     assert.match(domestic.systemPrompt, /무사증 제외국, K-ETA 필요 여부, 공식 출처/);
     assert.match(domestic.systemPrompt, /제외국은 국가 이름을 모두 적고/);
+    assert.match(domestic.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
     assert.doesNotMatch(overseas.systemPrompt, /별도 무사증 제도가 있는 곳/);
     const stripped = domestic.systemPrompt.replace(
-      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?원칙적으로 K-ETA가 필요 없습니다\.\n/,
+      /\*\*\[국내 장소 · 상세 여정 첫날\]\*\*[\s\S]*?원칙적으로 K-ETA가 필요 없습니다\.\n(?:- 제주 무사증 제외국은 이 23개국을 빠짐없이 그대로 적으세요:[^\n]+\n)?/,
       '',
     );
     assert.equal(stripped, overseas.systemPrompt);
@@ -135,6 +136,10 @@ test('english domestic prompt keeps alternatives, direct arrival, and unverified
   assert.match(domestic.systemPrompt, /separate visa-waiver scheme \(for example Jeju\)/);
   assert.match(domestic.systemPrompt, /excluded nationalities, whether K-ETA is needed, and the official source/);
   assert.match(domestic.systemPrompt, /List every excluded country by name/);
+  assert.match(
+    domestic.systemPrompt,
+    /Keep existing arrival airports \(for example ICN\) in primary_arrival_airports_iata; do not leave that array empty/,
+  );
   assert.doesNotMatch(overseas.systemPrompt, /Domestic place · first day of the detailed journey/);
   assert.doesNotMatch(overseas.systemPrompt, /separate visa-waiver scheme/);
 });

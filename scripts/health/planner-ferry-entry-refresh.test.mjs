@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   findOfficialEntryConflicts,
+  listJejuOfficialExclusionCountryNames,
   validatePlannerRefreshGuide,
 } from '../../supabase/functions/_shared/plannerRefreshValidate.js';
 import { buildToolkitPrompts } from '../../supabase/functions/_shared/toolkitPrompts.js';
@@ -248,6 +249,20 @@ const JEJU_OFFICIAL_EXCLUSION_LIST =
 const JEJU_ROUND2_WRONG_EXCLUSION_LIST =
   '이란, 수단, 시리아, 쿠바, 코소보, 팔레스타인, 아프가니스탄, 이라크, 가나, 나이지리아, 예멘, 이집트, 감비아, 세네갈, 방글라데시, 키르기스스탄, 파키스탄, 소말리아, 우즈베키스탄, 카메룬, 미얀마, 마케도니아, 중앙아프리카공화국';
 
+test('santorini refresh rejects wrong ETIAS fee in the sentence after ETIAS', () => {
+  const guide = completeGuide('santorini-next-sentence');
+  guide.categories.visa.advice =
+    '[@ETIAS@]는 시행 예정이며 지금은 신청할 수 없습니다. 향후 제도 도입 시 수수료는 €7입니다.';
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: guide,
+    previousGuide: completeGuide(),
+    todayIso: '2027-01-01',
+    placeSlug: 'santorini',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /ETIAS fee €7 != official €20/);
+});
+
 test('santorini refresh accepts official ETIAS fee beside unrelated euro bus fares', () => {
   const guide = completeGuide('santorini-round2');
   guide.categories.transport.advice = '로컬 버스 요금 약 €2.00~€2.50.';
@@ -349,6 +364,26 @@ test('jeju refresh rejects blanket K-ETA exemption and transit-only K-ETA claims
   );
 });
 
+test('jeju refresh rejects K-ETA target nationals claimed exempt on Jeju direct arrival', () => {
+  const previous = completeGuide('jeju-keta-target-old');
+  previous.categories.ferry_booking = { advice: '페리 유지', url: 'https://www.seaferry.co.kr/' };
+  previous.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. K-ETA 대상국은 제주 직항에도 K-ETA가 필요해요.';
+
+  const missed = completeGuide('jeju-keta-target-miss');
+  missed.categories.ferry_booking = previous.categories.ferry_booking;
+  missed.categories.visa.advice =
+    '제주 무사증. 무사증 제외국은 별도 확인. K-ETA 대상 국가 국민이 제주 직항으로 입국하는 경우 K-ETA 적용이 면제되나, 인천/김포 경유 환승 입국 시에는 K-ETA 사전 승인 필수.';
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: missed,
+    previousGuide: previous,
+    todayIso: '2027-01-01',
+    placeSlug: 'jeju',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /K-ETA wording contradicts official Jeju direct-arrival rule/);
+});
+
 test('ferry_booking refresh rejects host changes such as haewoon to haewon typo', () => {
   const previous = completeGuide('ulleung-old');
   previous.categories.ferry_booking = {
@@ -397,24 +432,101 @@ test('toolkit prompts clarify jeju visa, ferry scope, and travel-authorisation f
   assert.match(domesticKo.systemPrompt, /제외국은 국가 이름을 모두 적고/);
   assert.match(domesticKo.systemPrompt, /다른 공항 경유 시 적용되지 않음/);
   assert.match(domesticKo.systemPrompt, /제주 직항 무사증 입국이라도 K-ETA 대상국은 한시 면제\(2027-12-31까지\)가 아니면 K-ETA가 필요/);
+  assert.match(domesticKo.systemPrompt, /기존 도착 공항\(예: ICN\)은 primary_arrival_airports_iata에서 비우지 말고 그대로 유지/);
+  const jejuKoNames = listJejuOfficialExclusionCountryNames('ko');
+  const jejuEnNames = listJejuOfficialExclusionCountryNames('en');
+  assert.equal(jejuKoNames.length, 23);
+  assert.equal(jejuEnNames.length, 23);
+  assert.match(domesticKo.systemPrompt, /이 23개국을 빠짐없이 그대로 적으세요/);
+  assert.match(domesticEn.systemPrompt, /List these 23 Jeju visa-waiver excluded countries in full, using these names exactly/);
+  for (const name of jejuKoNames) {
+    assert.equal(domesticKo.systemPrompt.includes(name), true, name);
+  }
+  for (const name of jejuEnNames) {
+    assert.equal(domesticEn.systemPrompt.includes(name), true, name);
+  }
   assert.match(domesticEn.systemPrompt, /List every excluded country by name/);
   assert.match(domesticEn.systemPrompt, /not via other domestic airports/);
   assert.match(
     domesticEn.systemPrompt,
     /Even on nonstop Jeju arrival, K-ETA-eligible nationalities still need K-ETA unless they are temporarily exempt through 2027-12-31/,
   );
+  assert.match(
+    domesticEn.systemPrompt,
+    /Keep existing arrival airports \(for example ICN\) in primary_arrival_airports_iata; do not leave that array empty/,
+  );
 
   assert.match(overseasKo.systemPrompt, /시내 수상버스·유람선은 넣지 않고/);
   assert.match(overseasEn.systemPrompt, /not in-city water buses or sightseeing boats/);
 
   assert.match(overseasKo.systemPrompt, /ESTA·ETIAS·NZeTA 등 입국 허가 비용은 공식 출처로 확인된 금액만/);
+  assert.match(overseasKo.systemPrompt, /ESTA는 비자가 아니라 전자여행허가/);
   assert.match(overseasEn.systemPrompt, /put only fee amounts verified from official sources/);
+  assert.match(overseasEn.systemPrompt, /ESTA is an electronic travel authorization, not a visa/);
   assert.match(overseasKo.systemPrompt, /시행 예정\(시작일 미정\), 지금은 신청할 수 없음, 시행 뒤 비용 EUR 20/);
   assert.match(overseasKo.systemPrompt, /travel-europe\.europa\.eu\/etias_en/);
   assert.match(
     overseasEn.systemPrompt,
     /applications are not open now, the fee after launch is EUR 20 per EU official guidance/,
   );
+});
+
+test('guam refresh rejects ESTA called a visa and accepts electronic-authorisation wording', () => {
+  const calledVisa = completeGuide('guam-esta-visa');
+  calledVisa.categories.visa.advice = '괌-CNMI 무비자 45일. 미국 ESTA 전자여행허가.';
+  calledVisa.categories.pre_travel = [
+    { title: '미국 ESTA 비자 신청', url: 'https://esta.cbp.dhs.gov/', cost: '$21' },
+  ];
+  const fail = validatePlannerRefreshGuide({
+    nextGuide: calledVisa,
+    previousGuide: completeGuide(),
+    todayIso: '2027-01-01',
+    countryEntry: GU_ENTRY_45,
+    placeSlug: 'guam',
+  });
+  assert.equal(fail.ok, false);
+  assert.match(fail.errors.join(' '), /ESTA described as a visa/);
+
+  const englishVisa = completeGuide('guam-esta-visa-en');
+  englishVisa.categories.visa.advice = 'Guam-CNMI visa-free 45 days. Apply for an ESTA visa before travel.';
+  const englishFail = validatePlannerRefreshGuide({
+    nextGuide: englishVisa,
+    previousGuide: completeGuide(),
+    todayIso: '2027-01-01',
+    countryEntry: GU_ENTRY_45,
+    placeSlug: 'guam',
+  });
+  assert.equal(englishFail.ok, false);
+  assert.match(englishFail.errors.join(' '), /ESTA described as a visa/);
+
+  const okGuide = completeGuide('guam-esta-ok');
+  okGuide.categories.visa.advice =
+    '괌-CNMI 무비자 45일. [@ESTA@]: 필수는 아니지만 사전 승인($21)을 받아두면 전용 입국 심사 라인을 통해 최대 90일까지 체류 가능.';
+  okGuide.categories.pre_travel = [
+    { title: '미국 전자여행허가제(ESTA) 신청 (선택 권장)', url: 'https://esta.cbp.dhs.gov/', cost: '$21' },
+  ];
+  assert.equal(
+    validatePlannerRefreshGuide({
+      nextGuide: okGuide,
+      previousGuide: completeGuide(),
+      todayIso: '2027-01-01',
+      countryEntry: GU_ENTRY_45,
+      placeSlug: 'guam',
+    }).ok,
+    true,
+  );
+});
+
+test('phu quoc prompts keep Korean 45-day and island 30-day visa-free guidance', () => {
+  const ko = buildToolkitPrompts('ko', '푸꾸옥', '', 'phu-quoc', '2027-01-01');
+  const en = buildToolkitPrompts('en', 'Phu Quoc', '', 'phu-quoc', '2027-01-01');
+  const bangkok = buildToolkitPrompts('ko', '방콕', '', 'bangkok', '2027-01-01');
+  assert.match(ko.systemPrompt, /한국인 45일 무비자와 함께 푸꾸옥 섬 직항 입국 30일 무비자\(전 국적\)도 적어/);
+  assert.match(
+    en.systemPrompt,
+    /Write both the Korean 45-day visa-free stay and the Phu Quoc island 30-day visa-free entry on nonstop arrival \(all nationalities\)/,
+  );
+  assert.doesNotMatch(bangkok.systemPrompt, /푸꾸옥 섬 직항 입국 30일 무비자/);
 });
 
 test('overseas prompts keep domestic jeju visa sentence out', () => {

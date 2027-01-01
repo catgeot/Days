@@ -588,6 +588,9 @@ export function validatePlannerRefreshGuide({
   const etiasProblems = findEtiasRefreshProblems(guide);
   if (etiasProblems.length) errors.push(etiasProblems[0]);
 
+  const estaVisaProblems = findEstaCalledVisaProblems(guide);
+  if (estaVisaProblems.length) errors.push(estaVisaProblems[0]);
+
   const jejuProblems = findJejuRefreshProblems(guide, placeSlug);
   if (jejuProblems.length) errors.push(jejuProblems[0]);
 
@@ -606,6 +609,7 @@ export function validatePlannerRefreshGuide({
       thailandTdacClaims: iso2 === 'TH' ? findThailandTdacExemptionClaims(guideText) : [],
       entryConflicts: conflicts,
       etiasProblems,
+      estaVisaProblems,
       jejuProblems,
       lostDetails,
     },
@@ -716,19 +720,46 @@ function splitPlannerSentences(text) {
     .filter(Boolean);
 }
 
+function firstWrongEtiasEuroAmount(text) {
+  for (const match of String(text || '').matchAll(/(?:€|EUR\s*)(\d+)/gi)) {
+    const amount = Number(match[1]);
+    if (Number.isFinite(amount) && amount !== 20) return amount;
+  }
+  return null;
+}
+
+function scanEtiasFeesAfterMentionInParagraphs(text, problems) {
+  for (const paragraph of String(text || '').split(/\n\s*\n/)) {
+    const sentences = splitPlannerSentences(paragraph);
+    let seenEtias = false;
+    for (const sentence of sentences) {
+      if (/ETIAS/i.test(sentence)) seenEtias = true;
+      if (!seenEtias) continue;
+      const amount = firstWrongEtiasEuroAmount(sentence);
+      if (amount != null) {
+        problems.push(`ETIAS fee €${amount} != official €20`);
+        return;
+      }
+    }
+  }
+}
+
+function categoryAdviceText(value) {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && typeof value.advice === 'string') return value.advice;
+  return '';
+}
+
 function findEtiasRefreshProblems(guide) {
   const problems = [];
-  const scanFeeChunk = (chunk, wholeItem = false) => {
+  const scanSameSentenceFees = (chunk) => {
     if (!chunk || !/ETIAS/i.test(chunk)) return;
-    const pieces = wholeItem ? [String(chunk)] : splitPlannerSentences(chunk);
-    for (const piece of pieces) {
+    for (const piece of splitPlannerSentences(chunk)) {
       if (!/ETIAS/i.test(piece)) continue;
-      for (const match of String(piece).matchAll(/(?:€|EUR\s*)(\d+)/gi)) {
-        const amount = Number(match[1]);
-        if (Number.isFinite(amount) && amount !== 20) {
-          problems.push(`ETIAS fee €${amount} != official €20`);
-          return;
-        }
+      const amount = firstWrongEtiasEuroAmount(piece);
+      if (amount != null) {
+        problems.push(`ETIAS fee €${amount} != official €20`);
+        return;
       }
     }
   };
@@ -743,24 +774,46 @@ function findEtiasRefreshProblems(guide) {
   };
   const guideObject = asObject(guide);
   const guideText = collectPlannerGuideText(guideObject);
-  scanFeeChunk(guideText);
+  scanSameSentenceFees(guideText);
   if (!problems.length) scanOperationChunk(guideText);
-  const preTravel = guideObject?.categories?.pre_travel;
-  if (Array.isArray(preTravel)) {
-    for (const item of preTravel) {
-      if (!item || typeof item !== 'object') continue;
-      const blob = `${item.title || ''}\n${item.cost || ''}\n${item.body || ''}`;
-      if (!problems.length) scanFeeChunk(blob, true);
-      if (!problems.length) scanOperationChunk(blob);
+  const cats = guideObject?.categories;
+  if (cats && typeof cats === 'object' && !Array.isArray(cats)) {
+    const preTravel = cats.pre_travel;
+    if (Array.isArray(preTravel)) {
+      for (const item of preTravel) {
+        if (!item || typeof item !== 'object') continue;
+        const blob = `${item.title || ''}\n${item.cost || ''}\n${item.body || ''}`;
+        if (!/ETIAS/i.test(blob)) continue;
+        if (!problems.length) {
+          const amount = firstWrongEtiasEuroAmount(blob);
+          if (amount != null) problems.push(`ETIAS fee €${amount} != official €20`);
+        }
+        if (!problems.length) scanOperationChunk(blob);
+      }
+    }
+    if (!problems.length) {
+      for (const [key, value] of Object.entries(cats)) {
+        if (key === 'transport' || key === 'pre_travel') continue;
+        scanEtiasFeesAfterMentionInParagraphs(categoryAdviceText(value), problems);
+        if (problems.length) break;
+      }
     }
   }
   return problems;
 }
 
+const ESTA_CALLED_VISA = /ESTA\s*비자|ESTA\s+visa/i;
+
+function findEstaCalledVisaProblems(guide) {
+  const text = collectPlannerGuideText(guide);
+  if (ESTA_CALLED_VISA.test(text)) return ['ESTA described as a visa'];
+  return [];
+}
+
 // Official Jeju visa-waiver exclusion list (23). Confirmed 2027-01-01.
 // 법무부고시 제2022-189호: https://www.moj.go.kr/bbs/moj/184/559746/artclView.do
 // 출입국 보도자료 붙임2: https://www.immigration.go.kr/bbs/immigration/214/444519/download.do
-const JEJU_OFFICIAL_EXCLUSION_COUNTRIES = [
+export const JEJU_OFFICIAL_EXCLUSION_COUNTRIES = [
   { id: 'iran', aliases: ['이란', 'Iran'] },
   { id: 'sudan', aliases: ['수단', 'Sudan'] },
   { id: 'syria', aliases: ['시리아', 'Syria'] },
@@ -785,6 +838,16 @@ const JEJU_OFFICIAL_EXCLUSION_COUNTRIES = [
   { id: 'sri-lanka', aliases: ['스리랑카', 'Sri Lanka'] },
   { id: 'myanmar', aliases: ['미얀마', 'Myanmar'] },
 ];
+
+export function listJejuOfficialExclusionCountryNames(locale = 'ko') {
+  const english = locale === 'en';
+  return JEJU_OFFICIAL_EXCLUSION_COUNTRIES.map((country) => {
+    const picked = country.aliases.find((alias) =>
+      english ? /^[A-Za-z]/.test(alias) : !/^[A-Za-z]/.test(alias),
+    );
+    return picked || country.aliases[0];
+  });
+}
 
 const JEJU_EXCLUSION_IMPOSTORS = [
   '북마케도니아',
@@ -844,7 +907,22 @@ const JEJU_KETA_ONLY_ON_TRANSIT =
   /(?:인천|김포|부산|타\s*공항|경유|transit|Incheon|Gimpo|Busan)[^\n]{0,48}K-ETA[^\n]{0,24}(?:필요|필수|required)|K-ETA[^\n]{0,40}(?:인천|김포|경유|transit)[^\n]{0,24}(?:필요|필수|required)/i;
 
 const JEJU_KETA_TARGET_STILL_NEEDED =
-  /K-ETA\s*대상|대상국[^\n]{0,40}K-ETA|K-ETA[^\n]{0,40}(?:대상국|eligible)|직항[^\n]{0,40}K-ETA[^\n]{0,24}(?:필요|신청)|K-ETA[^\n]{0,40}직항[^\n]{0,24}(?:필요|신청)/i;
+  /대상국[^\n]{0,40}K-ETA[^\n]{0,24}(?:필요|신청)|K-ETA\s*대상(?:국|국가)?[^\n]{0,40}(?:필요|신청)|K-ETA[^\n]{0,40}(?:대상국|eligible)[^\n]{0,24}(?:need|required|apply)|직항[^\n]{0,40}K-ETA[^\n]{0,24}(?:필요|신청)|K-ETA[^\n]{0,40}직항[^\n]{0,24}(?:필요|신청)/i;
+
+const JEJU_KETA_TARGET_NATIONALS = /대상국|대상\s*국가(?:\s*국민)?|K-ETA[-\s]?eligible(?:\s+nationalit(?:y|ies))?/i;
+const JEJU_KETA_DIRECT_ARRIVAL = /직항|nonstop|direct(?:\s+flight)?/i;
+const JEJU_KETA_WAIVER_CLAIM = /면제|필요\s*없|exempt|waived|not\s+required|not\s+needed/i;
+const JEJU_KETA_TEMPORARY_EXEMPTION = /한시\s*면제|2027-12-31|temporarily exempt/i;
+
+function jejuKetaTargetDirectWaiverWithoutTemporary(sentence) {
+  const text = String(sentence || '');
+  return (
+    JEJU_KETA_TARGET_NATIONALS.test(text) &&
+    JEJU_KETA_DIRECT_ARRIVAL.test(text) &&
+    JEJU_KETA_WAIVER_CLAIM.test(text) &&
+    !JEJU_KETA_TEMPORARY_EXEMPTION.test(text)
+  );
+}
 
 function findJejuRefreshProblems(guide, placeSlug) {
   const problems = [];
@@ -864,13 +942,12 @@ function findJejuRefreshProblems(guide, placeSlug) {
 
   if (KETA_MENTION.test(text)) {
     for (const sentence of splitPlannerSentences(text)) {
-      if (!KETA_MENTION.test(sentence)) continue;
+      if (!KETA_MENTION.test(sentence) && !jejuKetaTargetDirectWaiverWithoutTemporary(sentence)) continue;
       const distinguishesTargets =
-        JEJU_KETA_TARGET_STILL_NEEDED.test(sentence) ||
-        /한시\s*면제|면제\s*대상|temporarily exempt|exemption/i.test(sentence);
+        JEJU_KETA_TARGET_STILL_NEEDED.test(sentence) || JEJU_KETA_TEMPORARY_EXEMPTION.test(sentence);
       const blanketExempt = JEJU_KETA_BLANKET_EXEMPT.test(sentence) && !distinguishesTargets;
       const transitOnly = JEJU_KETA_ONLY_ON_TRANSIT.test(sentence) && !JEJU_KETA_TARGET_STILL_NEEDED.test(sentence);
-      if (blanketExempt || transitOnly) {
+      if (blanketExempt || transitOnly || jejuKetaTargetDirectWaiverWithoutTemporary(sentence)) {
         problems.push('jeju K-ETA wording contradicts official Jeju direct-arrival rule');
         break;
       }
