@@ -292,6 +292,8 @@ export function mapEssentialGuideToLocalInfoCard(location, guide, options = {}) 
  */
 const OVERSEAS_ENTRY_LINE_RE = /해외에서\s*입국하는\s*경우/i;
 const OVERSEAS_ARRIVAL_PREFIX = '해외에서 도착하는 경우: ';
+/** @see ko.json `place.planner.stages.transfer` */
+const PLANNER_TRANSFER_STAGE_TAB_KO = '이동·통신';
 
 function extractOverseasEntryLineFromFlightAdvice(flightAdvice) {
   const advice = readable(flightAdvice);
@@ -332,15 +334,17 @@ function plannerArrivalAirportLabel(location, essentialGuide) {
   return { iata: code, label: `${display}(${code})` };
 }
 
-function domesticGroundTransferText(guide) {
-  return joinParts([firstAdvice(guide, ['airport_transfer']), firstAdvice(guide, ['transport'])]);
+function overseasArrivalFallbackBody(airport) {
+  if (!airport?.label) return '';
+  return `${airport.label} 입국 후 공항에서 바로 여행을 시작할 수 있어요. 공항→시내 이동은 '${PLANNER_TRANSFER_STAGE_TAB_KO}' 탭을 참고하세요.`;
 }
 
-function bodyMentionsPlannerArrivalAirport(body, airport) {
-  if (!body || !airport?.iata) return false;
-  if (new RegExp(`\\b${airport.iata}\\b`, 'i').test(body)) return true;
-  const koName = String(airport.label.split('(')[0] || '').trim();
-  return Boolean(koName && body.includes(koName));
+function singlePlannerSentence(text) {
+  const line = readable(text)
+    .split('\n')
+    .map((row) => String(row ?? '').trim())
+    .find((row) => row && !/^\*\*[^*]+\*\*\s*$/.test(row));
+  return line ? line.replace(/^[-•*]\s*/, '') : '';
 }
 
 /**
@@ -354,23 +358,10 @@ export function resolveDomesticKoreaOverseasArrivalPlannerLine(location, essenti
   if (!essentialGuide || typeof essentialGuide !== 'object') return null;
 
   const flightAdvice = firstAdvice(essentialGuide, ['flight']);
-  let body = extractOverseasEntryLineFromFlightAdvice(flightAdvice);
-
-  if (!body) {
-    const segment = extractDomesticKoreaFlightAirportSegment(flightAdvice);
-    if (segment) body = segment;
-  }
-
-  if (body) {
-    body = stripOverseasEntryLead(body);
-  } else {
-    const airport = plannerArrivalAirportLabel(location, essentialGuide);
-    const transfer = domesticGroundTransferText(essentialGuide);
-    if (!airport || !transfer) return null;
-    body = bodyMentionsPlannerArrivalAirport(transfer, airport)
-      ? transfer
-      : `${airport.label} 입국 후 ${transfer}`;
-  }
+  const entryLine = extractOverseasEntryLineFromFlightAdvice(flightAdvice);
+  let body = entryLine
+    ? singlePlannerSentence(stripOverseasEntryLead(entryLine))
+    : overseasArrivalFallbackBody(plannerArrivalAirportLabel(location, essentialGuide));
 
   if (!body) return null;
   return `${OVERSEAS_ARRIVAL_PREFIX}${body}`;
