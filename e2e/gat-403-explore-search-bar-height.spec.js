@@ -20,11 +20,25 @@ async function assertSearchBarHeightAndSingleLine(page, headerTestId) {
   const input = header.getByTestId('explore-search-input');
   const hint = header.getByTestId('explore-search-hint');
 
+  const closeIcon = header.getByTestId('explore-header-close-icon');
+  const menu = header.getByTestId('gateo-sitemap-menu-trigger');
+  await expect(closeIcon).toBeVisible();
+  await expect(menu).toBeVisible();
   await expect(searchForm).toBeVisible();
   const searchBox = await searchForm.boundingBox();
+  const closeIconBox = await closeIcon.boundingBox();
+  const menuBox = await menu.boundingBox();
   expect(searchBox).toBeTruthy();
-  expect(searchBox.height).toBeGreaterThanOrEqual(39);
-  expect(searchBox.height).toBeLessThanOrEqual(41);
+  for (const box of [searchBox, closeIconBox, menuBox]) {
+    expect(box.height).toBeGreaterThanOrEqual(39);
+    expect(box.height).toBeLessThanOrEqual(41);
+  }
+  for (const box of [closeIconBox, menuBox]) {
+    expect(box.width).toBeGreaterThanOrEqual(39);
+    expect(box.width).toBeLessThanOrEqual(41);
+  }
+  expect(Math.abs(closeIconBox.height - searchBox.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(menuBox.height - searchBox.height)).toBeLessThanOrEqual(2);
 
   await expect(input).toBeVisible();
   expect(await input.getAttribute('type')).toBe('text');

@@ -12,12 +12,13 @@ function read(rel) {
 test('explore sheet header mounts off-home sitemap menu trigger', () => {
   const modal = read('src/pages/Home/components/SearchDiscoveryModal.jsx');
   assert.match(modal, /GateoOffHomeSitemapMenu/);
-  assert.match(modal, /explore-header-mobile[\s\S]*GateoOffHomeSitemapMenu variant="dark"/);
+  assert.match(modal, /exploreSearchRow/);
+  assert.match(modal, /explore-header-mobile[\s\S]*GateoOffHomeSitemapMenu variant="dark" exploreSearchRow/);
 });
 
 test('off-home menu trigger uses 44px touch target', () => {
   const menu = read('src/shared/navigation/GateoOffHomeSitemapMenu.jsx');
-  assert.match(menu, /flex h-11 w-11/);
+  assert.match(menu, /exploreSearchRow \? 'h-10 w-10' : 'h-11 w-11'/);
   assert.match(menu, /compactInline/);
   assert.match(menu, /inline-flex h-9 w-9/);
   const place = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');

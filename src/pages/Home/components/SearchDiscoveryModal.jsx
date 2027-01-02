@@ -1439,18 +1439,21 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
 
   const headerContent = (isMobileView) => {
     const exploreHeaderClose = (
-      <div className="flex shrink-0 items-center md:h-10 md:justify-start">
+      <div className="flex h-10 shrink-0 items-center justify-start">
         <button
           type="button"
           data-testid="explore-header-close"
           onClick={onClose}
-          className="flex min-h-11 min-w-11 items-center gap-2.5 text-gray-400 transition-colors hover:text-white group md:min-h-0 md:min-w-0"
+          className="group flex h-10 max-h-10 min-h-10 items-center gap-2.5 text-gray-400 transition-colors hover:text-white"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1] md:h-9 md:w-9">
-            <X size={24} className="md:hidden" />
+          <div
+            data-testid="explore-header-close-icon"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1]"
+          >
+            <X size={20} className="md:hidden" />
             <X size={18} className="hidden md:block" />
           </div>
-          <span className="font-bold hidden md:block text-base">{t('home.explore.backHome')}</span>
+          <span className="hidden text-base font-bold leading-none md:block">{t('home.explore.backHome')}</span>
         </button>
       </div>
     );
@@ -1665,7 +1668,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           <>
             <div className="flex w-full min-w-0 flex-row items-center gap-2">
               {exploreHeaderClose}
-              <GateoOffHomeSitemapMenu variant="dark" />
+              <GateoOffHomeSitemapMenu variant="dark" exploreSearchRow />
               <div className="min-w-0 flex-1">{exploreSearchAnchor}</div>
             </div>
             <div className="flex min-w-0 w-full flex-col">{exploreBelowSearch}</div>
@@ -1674,7 +1677,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           <>
             <div className="flex shrink-0 items-center gap-2">
               {exploreHeaderClose}
-              <GateoOffHomeSitemapMenu variant="dark" />
+              <GateoOffHomeSitemapMenu variant="dark" exploreSearchRow />
             </div>
             <div className="ml-auto flex min-w-0 max-w-3xl flex-1 flex-col">
               {exploreSearchAnchor}

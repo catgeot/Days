@@ -14,6 +14,25 @@ async function openExplore(page, width, height, lang = 'ko') {
   await expect(exploreScrollArea(page)).toBeVisible({ timeout: 45_000 });
 }
 
+function expectHeightNear40(box, label) {
+  expect(box, label).toBeTruthy();
+  expect(box.height, `${label} height`).toBeGreaterThanOrEqual(39);
+  expect(box.height, `${label} height`).toBeLessThanOrEqual(41);
+}
+
+function expectControl40Px(box, label) {
+  expectHeightNear40(box, label);
+  expect(box.width, `${label} width`).toBeGreaterThanOrEqual(39);
+  expect(box.width, `${label} width`).toBeLessThanOrEqual(41);
+}
+
+function expectHeightsAligned(heights, maxDelta = 2) {
+  const base = heights[0];
+  for (let i = 1; i < heights.length; i += 1) {
+    expect(Math.abs(base - heights[i]), `height delta index ${i}`).toBeLessThanOrEqual(maxDelta);
+  }
+}
+
 async function scrollExploreShowScrollTop(page) {
   await exploreScrollArea(page).evaluate((el) => {
     el.scrollTop = el.scrollHeight;
@@ -26,28 +45,28 @@ async function scrollExploreShowScrollTop(page) {
 }
 
 test.describe('explore topbar — close + search one row', () => {
-  test('390 — X and search share top row; close touch target ≥44px', async ({ page }) => {
+  test('390 — X, ☰ and search share top row; controls 40px aligned', async ({ page }) => {
     await openExplore(page, 390, 844);
 
     await expect(page.getByRole('button', { name: /대륙별|테마별/ })).toHaveCount(0);
 
     const header = page.getByTestId('explore-header-mobile');
-    const close = header.getByTestId('explore-header-close');
+    const closeIcon = header.getByTestId('explore-header-close-icon');
+    const menu = header.getByTestId('gateo-sitemap-menu-trigger');
     const searchForm = header.locator('[data-search-bar-anchor] form');
-    await expect(close).toBeVisible();
+    await expect(closeIcon).toBeVisible();
+    await expect(menu).toBeVisible();
     await expect(searchForm).toBeVisible();
 
-    const closeBox = await close.boundingBox();
+    const closeBox = await closeIcon.boundingBox();
+    const menuBox = await menu.boundingBox();
     const searchBox = await searchForm.boundingBox();
-    expect(closeBox).toBeTruthy();
-    expect(searchBox).toBeTruthy();
+    expectControl40Px(closeBox, 'close');
+    expectControl40Px(menuBox, 'menu');
+    expectHeightNear40(searchBox, 'search');
+    expectHeightsAligned([closeBox.height, menuBox.height, searchBox.height]);
     expect(Math.abs(closeBox.y - searchBox.y)).toBeLessThanOrEqual(4);
-    expect(closeBox.width).toBeGreaterThanOrEqual(44);
-    expect(closeBox.height).toBeGreaterThanOrEqual(44);
-    expect(closeBox.height).toBeLessThanOrEqual(46);
-    expect(searchBox.height).toBeGreaterThanOrEqual(39);
-    expect(searchBox.height).toBeLessThanOrEqual(41);
-    expect(searchBox.x).toBeGreaterThan(closeBox.x + closeBox.width - 4);
+    expect(searchBox.x).toBeGreaterThan(menuBox.x + menuBox.width - 4);
     expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(374);
   });
 
@@ -72,15 +91,26 @@ test.describe('explore topbar — close + search one row', () => {
   test('1280 — desktop header keeps horizontal close + search (main layout unchanged)', async ({ page }) => {
     await openExplore(page, 1280, 800);
     const header = page.getByTestId('explore-header-desktop');
+    const closeIcon = header.getByTestId('explore-header-close-icon');
+    const menu = header.getByTestId('gateo-sitemap-menu-trigger');
     const close = header.getByTestId('explore-header-close');
     const searchForm = header.locator('[data-search-bar-anchor] form');
     await expect(close).toBeVisible();
+    await expect(closeIcon).toBeVisible();
+    await expect(menu).toBeVisible();
     await expect(searchForm).toBeVisible();
 
+    const closeIconBox = await closeIcon.boundingBox();
+    const menuBox = await menu.boundingBox();
     const closeBox = await close.boundingBox();
     const searchBox = await searchForm.boundingBox();
-    expect(closeBox).toBeTruthy();
-    expect(searchBox).toBeTruthy();
+    expectControl40Px(closeIconBox, 'close icon');
+    expectControl40Px(menuBox, 'menu');
+    expectHeightNear40(searchBox, 'search');
+    expectHeightsAligned([closeIconBox.height, menuBox.height, searchBox.height]);
+    expect(closeBox.height).toBeGreaterThanOrEqual(39);
+    expect(closeBox.height).toBeLessThanOrEqual(41);
+    expect(Math.abs(closeBox.height - searchBox.height)).toBeLessThanOrEqual(2);
     expect(searchBox.x).toBeGreaterThan(closeBox.x + closeBox.width - 4);
     const rowOverlap =
       searchBox.y < closeBox.y + closeBox.height
