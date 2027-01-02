@@ -32,6 +32,18 @@ export function defaultViewMonth() {
   return { year: 2027, month: 1 };
 }
 
+/** @param {Date} [now] @returns {string} YYYY-MM-DD (Asia/Seoul calendar) */
+export function seoulTodayIso(now = new Date()) {
+  return ymdToIso(seoulTodayYmd(now));
+}
+
+/** @param {string} fromIso @param {string} toIso */
+export function isoCalendarDayDiff(fromIso, toIso) {
+  const s = new Date(`${fromIso}T12:00:00Z`);
+  const e = new Date(`${toIso}T12:00:00Z`);
+  return Math.round((e.getTime() - s.getTime()) / 86_400_000);
+}
+
 /** @param {string} startIso @param {string} endIso @param {number} year @param {number} month */
 export function rangeOverlapsMonth(startIso, endIso, year, month) {
   const start = startIso || endIso;
@@ -89,7 +101,7 @@ export function eventRangeEligibleForOngoingBand(startIso, endIso) {
   return inclusiveRangeDayCount(startIso, endIso) <= CALENDAR_BAND_MAX_DAYS;
 }
 
-/** Multi-day item on `selectedIso` (list card «진행 중», not the grid band). */
+/** Multi-day item on `selectedIso` (list card status badge, not the grid band). */
 export function calendarHubCardShowsOngoing(selectedIso, startIso, endIso) {
   const start = startIso || endIso || '';
   const end = endIso || startIso || '';
@@ -97,12 +109,52 @@ export function calendarHubCardShowsOngoing(selectedIso, startIso, endIso) {
   return isoInInclusiveRange(selectedIso, start, end);
 }
 
-/** @param {string} baseSub @param {string} ongoingLabel */
-export function formatCalendarHubItemSub(baseSub, selectedIso, startIso, endIso, ongoingLabel) {
-  if (!calendarHubCardShowsOngoing(selectedIso, startIso, endIso) || !ongoingLabel) {
+/**
+ * Today-based range status for calendar hub list cards (KST `todayIso` passed in for tests).
+ * @param {string} todayIso YYYY-MM-DD
+ * @param {string} startIso
+ * @param {string} [endIso]
+ * @param {'ko' | 'en' | string} [locale]
+ * @returns {string}
+ */
+export function calendarHubCardRangeStatusLabel(todayIso, startIso, endIso, locale = 'ko') {
+  const start = startIso || endIso || '';
+  const end = endIso || startIso || '';
+  if (!todayIso || !start || start === end) return '';
+
+  const en = locale === 'en';
+
+  if (todayIso > end) return en ? 'Ended' : '종료';
+
+  if (todayIso < start) {
+    const n = isoCalendarDayDiff(todayIso, start);
+    if (en) return n === 1 ? 'Opens in 1 day' : `Opens in ${n} days`;
+    return `${n}일 후 개막`;
+  }
+
+  if (todayIso === start) return en ? 'Opens today' : '오늘 개막';
+  if (todayIso === end) return en ? 'Ends today' : '오늘 폐막';
+
+  const n = isoCalendarDayDiff(todayIso, end);
+  if (en) return n === 1 ? '1 day left' : `${n} days left`;
+  return `${n}일 남음`;
+}
+
+/** @param {string} baseSub @param {string} todayIso @param {'ko' | 'en' | string} locale */
+export function formatCalendarHubItemSub(
+  baseSub,
+  selectedIso,
+  startIso,
+  endIso,
+  todayIso,
+  locale,
+) {
+  if (!calendarHubCardShowsOngoing(selectedIso, startIso, endIso)) {
     return baseSub;
   }
-  return baseSub ? `${baseSub} · ${ongoingLabel}` : ongoingLabel;
+  const statusLabel = calendarHubCardRangeStatusLabel(todayIso, startIso, endIso, locale);
+  if (!statusLabel) return baseSub;
+  return baseSub ? `${baseSub} · ${statusLabel}` : statusLabel;
 }
 
 /**
