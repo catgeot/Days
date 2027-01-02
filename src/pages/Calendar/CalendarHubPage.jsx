@@ -13,6 +13,10 @@ import {
   normalizeCalendarHubTab,
 } from './lib/calendarHubTabs.js';
 import {
+  calendarTrustBarClearanceCssVars,
+  calendarTrustBarClearancePaddingClass,
+} from './lib/calendarTrustBarClearance.js';
+import {
   defaultViewMonth,
   formatCalendarHubItemSub,
   monthRangeDayMarkers,
@@ -611,7 +615,11 @@ export default function CalendarHubPage() {
     (activeTab === 'korea-festivals' && !festivalState.loading && monthFestivals.length === 0);
 
   return (
-    <div className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-[#f7f3ee] text-stone-900">
+    <div
+      className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-[#f7f3ee] text-stone-900"
+      data-testid="calendar-hub-page"
+      style={calendarTrustBarClearanceCssVars}
+    >
       <SEO
         title={t('calendarHub.seoTitle')}
         description={t('calendarHub.seoDescription')}
@@ -674,7 +682,10 @@ export default function CalendarHubPage() {
         data-calendar-hub-scroll=""
         className="min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="mx-auto w-full max-w-3xl px-3 py-3 md:px-5 lg:max-w-6xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:px-8 lg:py-4">
+        <div
+          className={`mx-auto w-full max-w-3xl px-3 py-3 md:px-5 lg:max-w-6xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:px-8 lg:py-4 ${calendarTrustBarClearancePaddingClass}`}
+          data-testid="calendar-hub-content"
+        >
           <CalendarMonthGrid
             year={viewYear}
             month={viewMonth}

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { clearFestivalListSessionCache } from './mooni-festival-chip-helpers.js';
+import { overlaps, readBox } from './home-mapbox-footer-geometry.js';
 
 const artifactDir =
   process.env.GATEO_E2E_SCREENSHOT_DIR || '/opt/cursor/artifacts';
@@ -466,6 +467,43 @@ test.describe('calendar hub stage 1', () => {
           const color = await dayBtn.locator('span').first().evaluate((el) => getComputedStyle(el).color);
           expect(color).toBe(holidayNumberRed);
         }
+      });
+    }
+
+    async function expectNoTrustBarOverlap(page, locator) {
+      const trustBar = page.locator('[data-testid="home-about-row"]:visible').first();
+      await expect(trustBar).toBeVisible();
+      const contentBox = await readBox(locator);
+      const trustBox = await readBox(trustBar);
+      expect(
+        overlaps(contentBox, trustBox),
+        'scroll content overlaps fixed trust link bar',
+      ).toBe(false);
+      expect(contentBox.bottom).toBeLessThanOrEqual(trustBox.top + 1);
+    }
+
+    for (const width of [390, 1280]) {
+      test(`B5 — detail end and list last card clear trust bar (${width}px)`, async ({
+        page,
+      }) => {
+        const height = width === 1280 ? 800 : 844;
+        await page.setViewportSize({ width, height });
+        await page.goto(
+          '/calendar?tab=anniversaries&month=2027-02&date=2027-02-25&item=ann-07',
+        );
+        await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+        const scrollMain = page.locator('[data-calendar-hub-scroll]');
+        await scrollMain.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+        await expectNoTrustBarOverlap(
+          page,
+          page.getByTestId('anniversary-section-korea-body'),
+        );
+        await expectNoTrustBarOverlap(
+          page,
+          page.getByTestId('calendar-item-list').locator('li').last(),
+        );
       });
     }
 
