@@ -410,7 +410,7 @@ test('validation catches month-only past deadlines, visa-day conflicts, and look
     }).length > 0,
   );
   const maxDays = completeGuide();
-  maxDays.categories.visa.advice = '최대 15일까지 체류';
+  maxDays.categories.visa.advice = '무비자 체류는 최대 15일까지 가능';
   assert.equal(
     validatePlannerRefreshGuide({
       nextGuide: maxDays,
@@ -577,7 +577,7 @@ test('visa stay scan ignores itinerary and accommodation max-day phrases', () =>
     true,
   );
   const visaConflict = completeGuide('bad-visa');
-  visaConflict.categories.visa.advice = '최대 15일까지 체류 가능';
+  visaConflict.categories.visa.advice = '무비자 체류는 최대 15일까지 가능';
   assert.equal(
     validatePlannerRefreshGuide({
       nextGuide: visaConflict,
@@ -800,6 +800,27 @@ test('mapPlannerRefreshEdgeResult covers success, keptExisting validation fail, 
   assert.equal(kept.keptExisting, true);
   assert.equal(kept.updated, false);
   assert.equal(kept.error, 'length dropped');
+
+  const rejectedBody = completeGuide('reject-body');
+  rejectedBody.categories.visa.advice = '무비자 90일 체류';
+  const rejected = mapPlannerRefreshEdgeResult({
+    placeId: 'da-nang',
+    reason: 'core_overdue',
+    previousLength: 3442,
+    hadExisting: true,
+    response: { ok: true, status: 200 },
+    data: {
+      success: false,
+      keptExisting: true,
+      error: 'official entry conflict: visa-free days 90 != official 45',
+      essentialGuide: rejectedBody,
+      nextLength: 4100,
+      validationExcerpt: '무비자 90일 체류',
+    },
+  });
+  assert.equal(rejected.nextLength, 4100);
+  assert.equal(rejected.validationExcerpt, '무비자 90일 체류');
+  assert.notEqual(rejected.nextLength, rejected.previousLength);
 
   const net = mapPlannerRefreshEdgeResult({
     placeId: 'osaka',
@@ -1251,6 +1272,8 @@ test('batch validation failure returns before archive or place_toolkit upsert', 
   const failBlockEnd = edge.indexOf('if (existingRow)', failIdx);
   const failBlock = edge.slice(failIdx, failBlockEnd > failIdx ? failBlockEnd : failIdx + 400);
   assert.match(failBlock, /keptExisting:\s*true/);
+  assert.match(failBlock, /validationExcerpt/);
+  assert.match(failBlock, /nextLength:\s*failedNextLength/);
   assert.doesNotMatch(failBlock, /archivePlannerRowBeforeRefresh/);
   assert.doesNotMatch(failBlock, /\.upsert\(/);
 });
@@ -1305,4 +1328,41 @@ test('guam and phu-quoc allow conditional second visa-free days; sapa blocks wro
     }).ok,
     true,
   );
+});
+
+test('vietnam and myanmar visa phrases: e-visa max days are not visa-free; real wrong days still fail', () => {
+  const daNang =
+    '사증면제: 45일. 최대 45일까지 무비자 체류 가능. 45일을 초과하면 사전 E-비자(최대 90일) 신청이 필요해요.';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(daNang), VN_ENTRY_45, 'da-nang').length, 0);
+
+  const hanoi =
+    '한국인은 사증면제로 최대 45일간 체류할 수 있어요. 더 오래 머무르려면 E-visa로 최대 90 days 연장이 가능합니다.';
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(hanoi), VN_ENTRY_45, 'hanoi').length, 0);
+
+  const bagan =
+    '미얀마 입국은 사전 E-비자(e-Visa) 온라인 신청이 필요해요. 체류 가능 기간: 최대 28일.';
+  const MM_ENTRY_28 = {
+    visa_listed: true,
+    visa_status: 'exempt',
+    gnrl_pspt_visa_cn: '28일',
+  };
+  assert.equal(findOfficialEntryConflicts(visaAdviceGuide(bagan), MM_ENTRY_28, 'bagan').length, 0);
+
+  const wrongKr90 = '대한민국 여권 소지자는 관광 목적으로 무비자 90일 체류 가능';
+  assert.ok(findOfficialEntryConflicts(visaAdviceGuide(wrongKr90), VN_ENTRY_45, 'da-nang').length > 0);
+
+  const wrongMixed =
+    '무비자 45일까지 가능. 단, 사증면제 없이 visa-free 90 days 체류 시 입국 거절될 수 있음';
+  const conflictsMixed = findOfficialEntryConflicts(visaAdviceGuide(wrongMixed), VN_ENTRY_45, 'hanoi');
+  assert.ok(conflictsMixed.some((c) => /visa-free days 90 != official 45/.test(c)));
+
+  const valWrong = validatePlannerRefreshGuide({
+    nextGuide: visaAdviceGuide('무비자 90일 체류 가능'),
+    previousGuide: completeGuide(),
+    todayIso: '2026-12-28',
+    countryEntry: VN_ENTRY_45,
+    placeSlug: 'da-nang',
+  });
+  assert.equal(valWrong.ok, false);
+  assert.match(valWrong.errors.join(' '), /visa-free days 90 != official 45/);
 });

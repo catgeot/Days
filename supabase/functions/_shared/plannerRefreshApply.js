@@ -74,6 +74,7 @@ export function mapPlannerRefreshEdgeResult({
     keptExisting: true,
     validation: 'fail',
     error: null,
+    validationExcerpt: null,
   };
   if (fetchError) {
     return { ...base, error: String(fetchError) };
@@ -101,15 +102,24 @@ export function mapPlannerRefreshEdgeResult({
       error: null,
     };
   }
-  const nextLength = data?.essentialGuide
+  const computedLength = data?.essentialGuide
     ? plannerGuideTextLength(data.essentialGuide)
     : previousLength;
+  const nextLength =
+    Number.isFinite(Number(data?.nextLength)) && Number(data.nextLength) > 0
+      ? Number(data.nextLength)
+      : computedLength;
   const keptExisting = data?.keptExisting !== false;
+  const validationExcerpt =
+    typeof data?.validationExcerpt === 'string' && data.validationExcerpt.trim()
+      ? data.validationExcerpt.trim()
+      : null;
   return {
     ...base,
     validation: 'fail',
     keptExisting,
     nextLength,
+    validationExcerpt,
     error: data?.error || (response && !response.ok ? `http_${response.status}` : 'refresh_failed'),
   };
 }

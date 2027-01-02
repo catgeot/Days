@@ -313,6 +313,21 @@ function collectVisaCategoryAdvice(guide) {
   return '';
 }
 
+export function buildPlannerRefreshValidationFailureExcerpt(guide) {
+  const visaAdvice = collectVisaCategoryAdvice(guide);
+  if (visaAdvice) return visaAdvice.slice(0, 2400);
+  const full = collectPlannerGuideText(guide);
+  if (!full) return '없음';
+  const visaLines = full
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && VISA_STAY_CONTEXT.test(line))
+    .join('\n');
+  if (visaLines) return visaLines.slice(0, 2400);
+  const trimmed = full.trim();
+  return trimmed ? trimmed.slice(0, 1200) : '없음';
+}
+
 export function buildVisaStayScanText(guide) {
   const parts = [];
   const seen = new Set();
@@ -355,17 +370,49 @@ function pickVisaFreeDayAfterKeywordMatch(trimmed, match) {
   return firstDay;
 }
 
-function isElectronicVisaStayDay(line, match) {
-  const idx = match.index ?? 0;
-  const slice = line.slice(idx, Math.min(line.length, idx + 80));
-  const evIdx = slice.search(/(?:전자비자|e-?\s*visa)/i);
-  if (evIdx < 0) return false;
-  const beforeEv = slice.slice(0, evIdx);
-  return !/(?:무비자|무사증|visa[-\s]?free|사증면제)/i.test(beforeEv);
+const VISA_FREE_CONTEXT =
+  /(?:무비자|무사증|비자\s*없이|visa[-\s]?free|visa\s+exemption|사증면제)/i;
+
+const ALT_VISA_STAY_CONTEXT =
+  /(?:E-?\s*비자|e-?\s*visa|eVisa|전자\s*비자|전자비자|electronic\s+visa|visa\s+on\s+arrival|도착\s*비자|도착비자|\bETA\b)/i;
+
+function sentenceOrParenContext(line, index) {
+  const text = String(line || '');
+  const idx = Number.isFinite(index) ? index : 0;
+  if (!text) return '';
+
+  for (const match of text.matchAll(/[(\（]([^)\）]*)[)\）]/g)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (idx >= start && idx < end) return match[0];
+  }
+
+  const segments = [];
+  let segStart = 0;
+  const boundaryRe = /[.!?。]\s+/g;
+  for (const match of text.matchAll(boundaryRe)) {
+    const splitAt = match.index + match[0].length;
+    segments.push({ start: segStart, end: splitAt });
+    segStart = splitAt;
+  }
+  segments.push({ start: segStart, end: text.length });
+  for (const seg of segments) {
+    if (idx >= seg.start && idx < seg.end) {
+      return text.slice(seg.start, seg.end).trim();
+    }
+  }
+  return text.trim();
+}
+
+function isExcludedVisaFreeStayDay(line, match) {
+  const context = sentenceOrParenContext(line, match.index ?? 0);
+  if (ALT_VISA_STAY_CONTEXT.test(context)) return true;
+  if (!VISA_FREE_CONTEXT.test(context)) return true;
+  return false;
 }
 
 function addVisaFreeDay(line, days, match, dayNum) {
-  if (isElectronicVisaStayDay(line, match)) return;
+  if (isExcludedVisaFreeStayDay(line, match)) return;
   days.add(dayNum);
 }
 
@@ -386,6 +433,7 @@ function addVisaFreeDaysFromLine(line, days) {
   const afterKeyword = [
     /무비자[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
     /무사증[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
+    /비자\s*없이[^\d\n]{0,24}(\d+)\s*일(?:간)?/g,
     /visa[-\s]?free[^\d\n]{0,16}(\d+)\s*days?/gi,
     /사증면제[^\d\n]{0,12}(\d+)\s*일(?:간)?/g,
   ];
@@ -395,7 +443,7 @@ function addVisaFreeDaysFromLine(line, days) {
     }
   }
 
-  const beforeKeywords = [/무비자/i, /무사증/i, /visa[-\s]?free/i];
+  const beforeKeywords = [/무비자/i, /무사증/i, /비자\s*없이/i, /visa[-\s]?free/i, /사증면제/i];
   for (const kw of beforeKeywords) {
     const hit = kw.exec(trimmed);
     if (!hit) continue;
@@ -491,6 +539,7 @@ export function findOfficialEntryConflicts(guide, countryEntry, placeSlug = null
   if (row.visa_listed !== true || !row.visa_status || row.visa_status === 'unknown') return [];
 
   const text = collectPlannerGuideText(guide);
+  const visaScanText = buildVisaStayScanText(guide);
   const conflicts = [];
   const officialDays = parseOfficialStayDays(row.gnrl_pspt_visa_cn);
   const byLine = collectVisaFreeDaysByLine(guide);
@@ -506,7 +555,8 @@ export function findOfficialEntryConflicts(guide, countryEntry, placeSlug = null
   }
 
   const bodyDays = collectVisaFreeDays(guide);
-  if (row.visa_status === 'not_exempt' && bodyDays.length) {
+  const claimsVisaFreeLanguage = Boolean(visaScanText && VISA_FREE_CONTEXT.test(visaScanText));
+  if (row.visa_status === 'not_exempt' && (bodyDays.length || claimsVisaFreeLanguage)) {
     conflicts.push('body claims visa-free stay but official status is not_exempt');
   }
 

@@ -28,7 +28,11 @@ import {
 } from "../_shared/plannerRefreshFlags.js";
 import { archivePlannerRowBeforeRefresh } from "../_shared/plannerRefreshArchive.js";
 import { mergePlannerPreTravelFromPrevious } from "../_shared/plannerRefreshPreTravelMerge.js";
-import { validatePlannerRefreshGuide } from "../_shared/plannerRefreshValidate.js";
+import {
+  buildPlannerRefreshValidationFailureExcerpt,
+  plannerGuideTextLength,
+  validatePlannerRefreshGuide,
+} from "../_shared/plannerRefreshValidate.js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -748,6 +752,8 @@ serve(async (req) => {
         placeSlug: slugNorm || slug || null,
       });
       if (!refreshValidation.ok) {
+        const failedNextLength = plannerGuideTextLength(essentialGuideJson);
+        const validationExcerpt = buildPlannerRefreshValidationFailureExcerpt(essentialGuideJson);
         console.log(JSON.stringify({
           type: 'planner-periodic-refresh',
           placeId: canonicalPlaceId,
@@ -755,11 +761,16 @@ serve(async (req) => {
           errors: refreshValidation.errors,
           keptExisting: true,
           model: usedModel || PLANNER_REFRESH_MODEL,
+          nextLength: failedNextLength,
+          validationExcerpt,
         }));
         return jsonResponse({
           success: false,
           error: refreshValidation.errors[0] || 'planner refresh validation failed',
           keptExisting: true,
+          essentialGuide: essentialGuideJson,
+          nextLength: failedNextLength,
+          validationExcerpt,
         }, 200);
       }
       if (existingRow) {
