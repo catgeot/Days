@@ -36,13 +36,41 @@ function formatVisitedAt(visitedAt, lang) {
   }
 }
 
-const HOME_LINK_CLASS =
-  'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] px-1.5 rounded-lg text-[11px] font-bold';
+export const VISITED_ROW_ACTIONS_GAP = 'gap-3';
 
-const PANEL_SECTION_TITLE =
-  'text-base font-bold leading-snug text-amber-200';
+const HOME_LINK_BASE =
+  'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] px-2 rounded-lg text-[11px] font-bold border transition-colors';
 
-const VARIANT = {
+const REMOVE_BTN_BASE =
+  'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] rounded-full transition-colors';
+
+const SECTION_SUBTITLE_BASE = 'text-base font-bold leading-snug';
+
+const AGENCY_SURFACE_THEME = {
+  dark: {
+    sectionSubtitle: `${SECTION_SUBTITLE_BASE} text-amber-200`,
+    home: `${HOME_LINK_BASE} border-amber-400/50 bg-amber-500/10 text-amber-100 hover:bg-amber-500/20 active:bg-amber-500/25`,
+    remove: `${REMOVE_BTN_BASE} text-gray-500 hover:text-red-300 hover:bg-white/5`,
+  },
+  light: {
+    sectionSubtitle: `${SECTION_SUBTITLE_BASE} text-gray-900`,
+    home: `${HOME_LINK_BASE} border-amber-500/55 bg-amber-50 text-amber-900 hover:bg-amber-100 active:bg-amber-200/80`,
+    remove: `${REMOVE_BTN_BASE} text-gray-500 hover:text-red-600 hover:bg-gray-100`,
+  },
+};
+
+const VARIANT_SURFACE = {
+  panel: 'dark',
+  explore: 'dark',
+  planner: 'light',
+};
+
+function variantStyles(variantKey) {
+  const surface = VARIANT_SURFACE[variantKey] || 'dark';
+  return { ...VARIANT_LAYOUT[variantKey], ...AGENCY_SURFACE_THEME[surface] };
+}
+
+const VARIANT_LAYOUT = {
   panel: {
     wrap: 'space-y-4',
     heading: 'text-lg font-bold text-white flex items-center gap-2',
@@ -53,8 +81,6 @@ const VARIANT = {
     name: 'text-sm font-bold text-white truncate',
     meta: 'text-[10px] text-gray-400 truncate',
     kind: 'text-[9px] font-bold uppercase tracking-wider text-blue-300',
-    home: `${HOME_LINK_CLASS} border border-amber-400/50 bg-amber-500/10 text-amber-100 hover:bg-amber-500/20 active:bg-amber-500/25`,
-    remove: 'p-1.5 text-gray-500 hover:text-red-300 rounded-full hover:bg-white/5',
     catalogGrid: 'grid grid-cols-1 lg:grid-cols-2 gap-2',
     sectionLabel: 'text-xs text-gray-500 font-bold uppercase tracking-widest px-1',
     clear: 'text-[10px] text-gray-500 hover:text-red-300',
@@ -69,8 +95,6 @@ const VARIANT = {
     name: 'text-xs font-bold text-white truncate',
     meta: 'text-[10px] text-gray-400 truncate',
     kind: 'text-[9px] font-bold text-blue-300',
-    home: `${HOME_LINK_CLASS} text-blue-300 hover:bg-white/10`,
-    remove: 'p-1 text-gray-500 hover:text-red-300 rounded-full',
     catalogGrid: 'grid grid-cols-1 sm:grid-cols-2 gap-1.5',
     sectionLabel: 'text-[11px] text-gray-400',
     clear: 'text-[11px] text-gray-400 hover:text-red-300',
@@ -85,8 +109,6 @@ const VARIANT = {
     name: 'text-sm font-bold text-gray-900 truncate',
     meta: 'text-[11px] text-gray-500 truncate',
     kind: 'text-[10px] font-bold text-blue-600',
-    home: `${HOME_LINK_CLASS} text-blue-600 hover:bg-gray-100`,
-    remove: 'p-1.5 text-gray-400 hover:text-red-500 rounded-full hover:bg-gray-100',
     catalogGrid: 'grid grid-cols-1 sm:grid-cols-2 gap-2',
     sectionLabel: 'text-xs font-bold text-gray-500',
     clear: 'text-xs text-gray-500 hover:text-red-500',
@@ -120,7 +142,7 @@ function AgencyRow({
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className={`flex items-center ${VISITED_ROW_ACTIONS_GAP}`}>
       <a
         href={href}
         target={target}
@@ -246,7 +268,7 @@ const TravelAgencyDirectory = ({
 }) => {
   const { t, i18n } = useTranslation();
   const { visits, removeVisit, clearVisits } = useTravelAgencyVisits();
-  const styles = VARIANT[variant] || VARIANT.panel;
+  const styles = variantStyles(variant) || variantStyles('panel');
   const lang = i18n.language;
   const catalog = TRAVEL_AGENCIES;
   const [plannerOpen, setPlannerOpen] = useState(false);
@@ -302,7 +324,7 @@ const TravelAgencyDirectory = ({
 
       {visits.length > 0 ? (
         <div>
-          <p className={`${styles.sectionLabel} mb-2`}>{t('home.agencies.visitedTitle')}</p>
+          <p className={`${styles.sectionSubtitle} mb-2`}>{t('home.agencies.visitedTitle')}</p>
           <div className={styles.list}>
             {visitRows}
           </div>
@@ -337,7 +359,7 @@ const TravelAgencyDirectory = ({
       data-testid="logo-panel-agencies-expand"
     >
       <div className="flex items-center justify-between gap-2">
-        <h4 className={PANEL_SECTION_TITLE}>{t('home.agencies.visitedTitle')}</h4>
+        <h4 className={styles.sectionSubtitle}>{t('home.agencies.visitedTitle')}</h4>
         {clearButton}
       </div>
 
@@ -352,7 +374,7 @@ const TravelAgencyDirectory = ({
       <p className={styles.hint}>{t('home.agencies.hint')}</p>
 
       <h4
-        className={`pt-1 ${PANEL_SECTION_TITLE}`}
+        className={`pt-1 ${styles.sectionSubtitle}`}
         data-testid="logo-panel-connected-agencies-heading"
       >
         {t('home.agencies.panelConnectedSectionTitle', { count: catalog.length })}
