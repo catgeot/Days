@@ -43,7 +43,11 @@ test('calendarHubCardRangeStatusLabel — five states (ko)', () => {
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-01-12', '2027-01-10', '2027-01-20', 'ko'),
-    '9일 남음',
+    '8일 남음',
+  );
+  assert.equal(
+    calendarHubCardRangeStatusLabel('2027-01-19', '2027-01-10', '2027-01-20', 'ko'),
+    '1일 남음',
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-01-20', '2027-01-10', '2027-01-20', 'ko'),
@@ -70,11 +74,15 @@ test('calendarHubCardRangeStatusLabel — English singular/plural', () => {
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-01-19', '2027-01-10', '2027-01-20', 'en'),
-    '2 days left',
+    '1 day left',
+  );
+  assert.equal(
+    calendarHubCardRangeStatusLabel('2027-01-12', '2027-01-10', '2027-01-20', 'en'),
+    '8 days left',
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-01-20', '2027-01-10', '2027-01-21', 'en'),
-    '2 days left',
+    '1 day left',
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-01-21', '2027-01-10', '2027-01-21', 'en'),
@@ -93,7 +101,7 @@ test('calendarHubCardRangeStatusLabel — month boundaries', () => {
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-02-01', '2027-01-28', '2027-03-01', 'ko'),
-    '29일 남음',
+    '28일 남음',
   );
   assert.equal(
     calendarHubCardRangeStatusLabel('2027-02-28', '2027-03-01', '2027-03-10', 'ko'),
@@ -116,7 +124,7 @@ test('formatCalendarHubItemSub — today-based status on multi-day card', () => 
     '2027-06-22',
     'ko',
   );
-  assert.match(sub, /9일 남음/);
+  assert.match(sub, /8일 남음/);
   assert.equal(
     formatCalendarHubItemSub('2027.1.1', '2027-01-01', '2027-01-01', '2027-01-01', '2027-01-01', 'ko'),
     '2027.1.1',

@@ -135,7 +135,7 @@ export function calendarHubCardRangeStatusLabel(todayIso, startIso, endIso, loca
   if (todayIso === start) return en ? 'Opens today' : '오늘 개막';
   if (todayIso === end) return en ? 'Ends today' : '오늘 폐막';
 
-  const n = inclusiveRangeDayCount(todayIso, end);
+  const n = isoCalendarDayDiff(todayIso, end);
   if (en) return n === 1 ? '1 day left' : `${n} days left`;
   return `${n}일 남음`;
 }
