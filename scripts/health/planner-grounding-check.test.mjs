@@ -3,10 +3,12 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   applyPlannerGroundingCheck,
+  applyPlannerEntryFeeReference,
   clearUngroundedCostsAndDates,
   checkPlannerGuideLinks,
   normalizeComparableToken,
 } from '../../supabase/functions/_shared/plannerGroundingCheck.js';
+import { PLANNER_ENTRY_FEE_REFERENCE } from '../../supabase/functions/_shared/plannerEntryFeeReference.js';
 import { buildPlannerResearchUserPrompt } from '../../supabase/functions/_shared/plannerToolkitGemini.js';
 
 test('research prompts mention national entry rules and official sources (ko/en)', () => {
@@ -115,6 +117,93 @@ test('planner prompt dry-run runs grounding check only when search is on', () =>
   assert.match(src, /applyPlannerGroundingCheck/);
   assert.match(src, /if \(googleSearch\)/);
   assert.match(src, /--repeat/);
+});
+
+test('clearUngroundedCostsAndDates preserves phone, route numbers, and durations', () => {
+  const guide = {
+    categories: {
+      transport: {
+        advice: '문의 02-3210-0404, 7번 버스 약 30분 소요, 112 신고',
+        url: null,
+      },
+    },
+  };
+  const corpus = {
+    researchText: '공항 리무진 안내.',
+    sourceUrls: [],
+    systemPrompt: '',
+    userPrompt: '',
+  };
+  const { guide: next, ungroundedCleared } = clearUngroundedCostsAndDates(guide, corpus);
+  assert.match(next.categories.transport.advice, /02-3210-0404/);
+  assert.match(next.categories.transport.advice, /7번 버스/);
+  assert.match(next.categories.transport.advice, /30분/);
+  assert.equal(ungroundedCleared.length, 0);
+});
+
+test('clearUngroundedCostsAndDates removes full ungrounded ISO dates without orphan suffixes', () => {
+  const guide = {
+    categories: {
+      season: { advice: '한시 면제 2099-12-31까지', url: null },
+    },
+  };
+  const corpus = {
+    researchText: '면제 안내 없음',
+    sourceUrls: [],
+    systemPrompt: '',
+    userPrompt: '',
+  };
+  const { guide: next } = clearUngroundedCostsAndDates(guide, corpus);
+  assert.doesNotMatch(next.categories.season.advice, /2099-12-31/);
+  assert.doesNotMatch(next.categories.season.advice, /-31까지/);
+});
+
+test('applyPlannerEntryFeeReference replaces stale Guam ESTA $21 with official fee', () => {
+  const guide = {
+    pre_travel: [
+      {
+        title: '미국 ESTA 신청 (선택)',
+        url: 'https://esta.cbp.dhs.gov/',
+        cost: '$21',
+      },
+    ],
+    categories: {
+      visa: { advice: '사전 승인($21) 권장', url: 'https://esta.cbp.dhs.gov/' },
+    },
+  };
+  const { guide: next, corrections } = applyPlannerEntryFeeReference(guide);
+  assert.equal(next.pre_travel[0].cost, '$40.62');
+  assert.match(next.categories.visa.advice, /\$40\.62/);
+  assert.doesNotMatch(next.categories.visa.advice, /\$21/);
+  assert.ok(corrections.some((c) => c.key === 'US_ESTA'));
+});
+
+test('reference-backed ESTA fee survives grounding clear without research corpus', () => {
+  const guide = {
+    pre_travel: [
+      {
+        title: 'ESTA',
+        url: 'https://esta.cbp.dhs.gov/',
+        cost: '$40.62',
+      },
+    ],
+  };
+  const { guide: next, ungroundedCleared } = clearUngroundedCostsAndDates(guide, {
+    researchText: 'no fee text',
+    sourceUrls: [],
+    systemPrompt: '',
+    userPrompt: '',
+    referenceCorpusLines: ['$40.62', '40.62 USD'],
+  });
+  assert.equal(next.pre_travel[0].cost, '$40.62');
+  assert.equal(ungroundedCleared.length, 0);
+});
+
+test('PLANNER_ENTRY_FEE_REFERENCE rows include official sourceUrl and checkedOn', () => {
+  for (const row of PLANNER_ENTRY_FEE_REFERENCE) {
+    assert.match(row.sourceUrl, /^https:\/\//);
+    assert.match(row.checkedOn, /^\d{4}-\d{2}-\d{2}$/);
+  }
 });
 
 test('applyPlannerGroundingCheck combines ungrounded and link passes', async () => {

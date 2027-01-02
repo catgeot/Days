@@ -1,15 +1,34 @@
+import {
+  applyPlannerEntryFeeReference,
+  buildPlannerEntryFeeReferenceCorpusLines,
+} from './plannerEntryFeeReference.js';
+
 const URL_IN_TEXT_RE = /https?:\/\/[^\s)\]"'<>]+/gi;
 
-const COST_TOKEN_RE =
-  /(?:US\$|USD|EUR|THB|VND|JPY|KRW)\s*[\d,]+(?:\.\d+)?|[$₩€£¥฿]\s*[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:만|천)?\s*(?:원|엔|달러|유로|바트|동|usd|eur|thb|vnd|jpy|krw|yen|won)|[\d,]+(?:\.\d+)?\s*(?:~|–|-)\s*[\d,]+(?:\.\d+)?\s*(?:엔|원|달러|유로|바트|동)?|[$₩€£¥฿][\d,]+(?:\.\d+)?/gi;
+const COST_CURRENCY_PREFIX_RE =
+  /(?:US\$|USD|EUR|THB|VND|JPY|KRW|GBP|AUD|CAD|NZD|CAN\$|CAD\$|C\$|NZ\$)\s*[\d,]+(?:\.\d+)?/gi;
+const COST_CURRENCY_SUFFIX_RE =
+  /[\d,]+(?:\.\d+)?\s*(?:만|천)?\s*(?:원|엔|달러|유로|바트|동|파운드|usd|eur|thb|vnd|jpy|krw|yen|won|gbp|aud|cad|nzd)/gi;
+const COST_SYMBOL_PREFIX_RE = /[$₩€£¥฿]\s*[\d,]+(?:\.\d+)?/gi;
+const COST_SYMBOL_SUFFIX_RE = /[$₩€£¥฿][\d,]+(?:\.\d+)?/gi;
+const COST_CURRENCY_RANGE_RE =
+  /[\d,]+(?:\.\d+)?\s*(?:~|–|-|〜)\s*[\d,]+(?:\.\d+)?\s*(?:원|엔|달러|유로|바트|동|파운드|usd|eur|jpy|krw)/gi;
 
-const DATE_TOKEN_RE =
-  /\d{4}-\d{2}-\d{2}|\d{4}년\s*\d{1,2}월\s*\d{1,2}일?|\d{4}년\s*\d{1,2}월|\d{1,2}\.\d{1,2}(?:\.\d{4})?|\d{1,2}~\d{1,2}월|\d{1,2}월(?:\s*~\s*\d{1,2}월)?|\d{4}년/gi;
+const DATE_ISO_RE = /\d{4}-\d{2}-\d{2}/g;
+const DATE_YMD_KR_RE = /\d{4}년\s*\d{1,2}월\s*\d{1,2}일?/g;
+const DATE_YM_KR_RE = /\d{4}년\s*\d{1,2}월/g;
+const DATE_MD_DOT_RE = /\d{1,2}\.\d{1,2}\.\d{4}/g;
+const DATE_MONTH_RANGE_RE = /\d{1,2}~\d{1,2}월|\d{1,2}월\s*~\s*\d{1,2}월/g;
 
 const SKIP_PATH_RE = /complexity_score|is_complex|primary_arrival_airports_iata|\.step$/;
 
 const SKIP_NUMBER_RE =
   /^(112|119|110|911|100|166|113|115|1330|0404|064|054|\+82-2-3210-0404)$/;
+
+const PHONE_OR_HYPHEN_ID_RE =
+  /^\d{2,4}-\d{2,4}-\d{2,4}$/;
+const DURATION_RE = /^\d+\s*(?:분|시간|시|hrs?|hours?|mins?|minutes?)$/i;
+const ROUTE_OR_GATE_RE = /^\d+\s*(?:번|호|편|층|번지|게이트)$/i;
 
 const COST_FIELD_EMPTY_FALLBACK_KO = '비용은 공식 사이트에서 확인하세요.';
 const COST_FIELD_EMPTY_FALLBACK_EN = 'Check the official site for current fees.';
@@ -119,8 +138,12 @@ export function normalizeComparableToken(token) {
   const dateSig = normalizeDateToken(raw);
   if (dateSig) signatures.push(`date:${dateSig}`);
 
-  const digitsOnly = raw.replace(/[^\d]/g, '');
-  if (digitsOnly.length >= 4) signatures.push(`digits:${digitsOnly}`);
+  const looksLikeMoney = /[$₩€£¥฿]|원|달러|usd|eur|jpy|krw|gbp|aud|cad|nzd/i.test(raw);
+  const looksLikeDate = !!normalizeDateToken(raw);
+  if (looksLikeMoney || looksLikeDate) {
+    const digitsOnly = raw.replace(/[^\d]/g, '');
+    if (digitsOnly.length >= 4) signatures.push(`digits:${digitsOnly}`);
+  }
 
   return [...new Set(signatures)];
 }
@@ -163,6 +186,7 @@ function buildNormalizedCorpusIndex(corpusOptions) {
     ...(corpusOptions.sourceUrls || []),
     corpusOptions.systemPrompt,
     corpusOptions.userPrompt,
+    ...(corpusOptions.referenceCorpusLines || []),
   ].filter(Boolean);
   const rawCorpus = parts.join('\n');
   const corpusNorm = normalizeCorpusPart(rawCorpus);
@@ -186,18 +210,63 @@ function buildNormalizedCorpusIndex(corpusOptions) {
   return { corpusNorm, index };
 }
 
+function runGlobalMatches(hay, re) {
+  const flags = re.flags.includes('g') ? re.flags : `${re.flags}g`;
+  const matcher = new RegExp(re.source, flags);
+  const found = [];
+  let m;
+  while ((m = matcher.exec(hay)) !== null) {
+    found.push(m[0]);
+  }
+  return found;
+}
+
+function isRemovableCostToken(token) {
+  const t = String(token).trim();
+  if (!t) return false;
+  if (PHONE_OR_HYPHEN_ID_RE.test(t)) return false;
+  if (DURATION_RE.test(t)) return false;
+  if (ROUTE_OR_GATE_RE.test(t)) return false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return false;
+  if (/^\d{4}$/.test(t)) return false;
+  return true;
+}
+
 function extractCostTokens(text) {
   const hay = String(text || '');
-  COST_TOKEN_RE.lastIndex = 0;
-  const matches = hay.match(COST_TOKEN_RE) || [];
-  return [...new Set(matches.map((m) => m.trim()).filter(Boolean))];
+  const patterns = [
+    COST_CURRENCY_PREFIX_RE,
+    COST_SYMBOL_PREFIX_RE,
+    COST_SYMBOL_SUFFIX_RE,
+    COST_CURRENCY_SUFFIX_RE,
+    COST_CURRENCY_RANGE_RE,
+  ];
+  const matches = [];
+  for (const re of patterns) {
+    matches.push(...runGlobalMatches(hay, re));
+  }
+  return [...new Set(matches.map((m) => m.trim()).filter(isRemovableCostToken))];
 }
 
 function extractDateTokens(text) {
   const hay = String(text || '');
-  DATE_TOKEN_RE.lastIndex = 0;
-  const matches = hay.match(DATE_TOKEN_RE) || [];
-  return [...new Set(matches.map((m) => m.trim()).filter(Boolean))];
+  const patterns = [
+    DATE_ISO_RE,
+    DATE_YMD_KR_RE,
+    DATE_YM_KR_RE,
+    DATE_MD_DOT_RE,
+    DATE_MONTH_RANGE_RE,
+  ];
+  const raw = [];
+  for (const re of patterns) {
+    raw.push(...runGlobalMatches(hay, re));
+  }
+  const trimmed = [...new Set(raw.map((m) => m.trim()).filter(Boolean))];
+  return trimmed.filter((token) => {
+    if (/^\d{4}년$/.test(token)) return false;
+    if (/^\d{4}$/.test(token)) return false;
+    return true;
+  });
 }
 
 function numericCore(token) {
@@ -290,12 +359,26 @@ function escapeRegExp(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function cleanupOrphanParticles(text) {
+  let out = String(text).trim();
+  out = out
+    .replace(/(?:^|[\s,(])-?\d{1,2}(?=까지)/g, (m) => m.replace(/-?\d{1,2}$/, ''))
+    .replace(/(?:^|\s)-{1,2}\d{1,2}일까지/g, ' ')
+    .replace(/(?:^|\s)-{1,2}\d{1,2}-\d{1,2}까지/g, ' ')
+    .replace(/(?:^|\s)까지(?=$|[\s,.;:!?)])/g, ' ')
+    .replace(/(?:^|\s)부터(?=$|[\s,.;:!?)])/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return out;
+}
+
 function stripTokensFromText(text, tokens) {
   let out = String(text);
   const sorted = [...tokens].sort((a, b) => b.length - a.length);
   for (const token of sorted) {
     out = out.replace(new RegExp(escapeRegExp(token), 'gi'), ' ');
   }
+  out = cleanupOrphanParticles(out);
   out = out
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([,.;:!?])/g, '$1')
@@ -470,11 +553,16 @@ export async function applyPlannerGroundingCheck(guide, opts = {}) {
     fetchImpl = fetch,
   } = opts;
 
-  const { guide: afterUngrounded, ungroundedCleared } = clearUngroundedCostsAndDates(guide, {
+  const { guide: afterReference, corrections: entryFeeCorrections } = applyPlannerEntryFeeReference(guide);
+
+  const referenceCorpusLines = buildPlannerEntryFeeReferenceCorpusLines();
+
+  const { guide: afterUngrounded, ungroundedCleared } = clearUngroundedCostsAndDates(afterReference, {
     researchText,
     sourceUrls,
     systemPrompt,
     userPrompt,
+    referenceCorpusLines,
   });
 
   const { guide: afterLinks, linkCheck } = await checkPlannerGuideLinks(afterUngrounded, fetchImpl);
@@ -482,8 +570,11 @@ export async function applyPlannerGroundingCheck(guide, opts = {}) {
   return {
     guide: afterLinks,
     meta: {
+      entryFeeCorrections,
       ungroundedCleared,
       linkCheck,
     },
   };
 }
+
+export { applyPlannerEntryFeeReference };
