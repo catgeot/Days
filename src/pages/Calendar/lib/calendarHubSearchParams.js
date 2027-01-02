@@ -71,4 +71,9 @@ export function defaultSelectedIsoForMonth(year, month, sortedDaysWithItems) {
   return firstMonthDayIso(year, month, sortedDaysWithItems);
 }
 
+/** B1 ⑥ — month picker / prev·next: always first day with items, never implicit today. */
+export function selectedIsoForMonthNavigation(year, month, sortedDaysWithItems) {
+  return firstMonthDayIso(year, month, sortedDaysWithItems);
+}
+
 export { sortedMonthDaysWithItems };

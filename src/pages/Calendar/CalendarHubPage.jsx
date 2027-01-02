@@ -34,6 +34,7 @@ import {
   buildCalendarHubSearchParams,
   defaultSelectedIsoForMonth,
   parseCalendarDateParam,
+  selectedIsoForMonthNavigation,
 } from './lib/calendarHubSearchParams.js';
 import {
   fetchPublishedEditorialSlugSet,
@@ -416,10 +417,10 @@ export default function CalendarHubPage() {
     setViewYear(year);
     setViewMonth(month);
     setSelectedIso(dateIso);
+    setAnniversaryDetailDismissed(false);
     if (annFromItem && tab === 'anniversaries') {
       setSelectedAnniversaryId(annFromItem.id);
-      setAnniversaryDetailDismissed(false);
-    } else if (!searchParams.get('item')) {
+    } else {
       setSelectedAnniversaryId(null);
     }
   }, [searchParams, sortedDaysFor]);
@@ -427,7 +428,7 @@ export default function CalendarHubPage() {
   const applyViewMonth = useCallback(
     (y, m, { push = true, replace = false } = {}) => {
       const days = sortedDaysFor(activeTab, y, m);
-      const nextIso = defaultSelectedIsoForMonth(y, m, days);
+      const nextIso = selectedIsoForMonthNavigation(y, m, days);
       setViewYear(y);
       setViewMonth(m);
       setSelectedIso(nextIso);
@@ -475,8 +476,10 @@ export default function CalendarHubPage() {
     const p = parseIsoDate(selectedIso);
     if (p && p.year === viewYear && p.month === viewMonth) return;
     const days = sortedDaysFor(activeTab, viewYear, viewMonth);
-    const nextIso = defaultSelectedIsoForMonth(viewYear, viewMonth, days);
+    const nextIso = selectedIsoForMonthNavigation(viewYear, viewMonth, days);
     setSelectedIso(nextIso);
+    setSelectedAnniversaryId(null);
+    setAnniversaryDetailDismissed(false);
     pushCalendarStateToUrl({ selectedIso: nextIso, itemId: null }, { replace: true });
   }, [
     activeTab,
@@ -492,11 +495,24 @@ export default function CalendarHubPage() {
   }, [selectedIso, activeTab]);
 
   useEffect(() => {
-    if (anniversaryDetailDismissed || activeTab !== 'anniversaries') return;
-    if (searchParams.get('item')) return;
+    if (activeTab !== 'anniversaries') return;
+    if (selectedAnniversaryId) {
+      const current = getHistoryAnniversaryById(selectedAnniversaryId);
+      if (!current || current.date !== selectedIso) {
+        setSelectedAnniversaryId(null);
+      }
+    }
+    if (anniversaryDetailDismissed || searchParams.get('item')) return;
     const first = dayListItems[0];
     if (first?.kind === 'anniversary') setSelectedAnniversaryId(first.id);
-  }, [activeTab, anniversaryDetailDismissed, dayListItems, searchParams, selectedIso]);
+  }, [
+    activeTab,
+    anniversaryDetailDismissed,
+    dayListItems,
+    searchParams,
+    selectedAnniversaryId,
+    selectedIso,
+  ]);
 
   const monthCount = useMemo(() => {
     if (activeTab === 'anniversaries') return monthAnniversaryItems.length;
@@ -524,7 +540,9 @@ export default function CalendarHubPage() {
 
   const nextItemLabel = nextItemIso ? formatDayLabel(nextItemIso, locale) : '';
 
-  const selectedAnniversary = getHistoryAnniversaryById(selectedAnniversaryId);
+  const selectedAnniversaryRaw = getHistoryAnniversaryById(selectedAnniversaryId);
+  const selectedAnniversary =
+    selectedAnniversaryRaw?.date === selectedIso ? selectedAnniversaryRaw : null;
   const selectedAnniversaryBlogSlug = useMemo(() => {
     if (!selectedAnniversary) return null;
     return resolveAnniversaryBlogSlug(selectedAnniversary, publishedEditorialSlugs);
