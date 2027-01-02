@@ -2236,6 +2236,14 @@
     "legendStart": "시작일(점)",
     "legendOngoing": "진행 중(띠, 한 달 이내 행사)",
     "listSummary": "{{month}}월 {{monthCount}}건 중 {{dayLabel}} {{dayCount}}건",
+    "listSelectedDayHeadline": "{{headline}}",
+    "listGroups": {
+      "startsToday": "이날 시작",
+      "endingSoon": "종료 직전",
+      "justStarted": "시작 직후",
+      "ongoing": "진행 중"
+    },
+    "listGroupHeading": "{{label}} {{count}}",
     "listMonthAnniversaries": "{{month}}월의 기념일 · {{count}}건",
     "listMonthFestivals": "{{month}}월의 축제 · {{count}}건",
     "listMonthWorldEvents": "{{month}}월의 행사 · {{count}}건",

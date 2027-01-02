@@ -142,8 +142,7 @@ test.describe('calendar hub stage 1', () => {
     await page.goto('/calendar?lang=en&month=2027-01');
     await expect(page.getByRole('heading', { name: 'Calendar' })).toBeVisible();
     await page.getByTestId('calendar-day-2027-01-16').click();
-    await expect(page.getByTestId('calendar-item-list')).toContainText('of');
-    await expect(page.getByTestId('calendar-item-list')).toContainText('January');
+    await expect(page.getByTestId('calendar-item-list-headline')).toHaveText(/Jan 16/);
     await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
     await expect(page.getByTestId('anniversary-section-historical')).toContainText(
       'Historical background',
@@ -507,6 +506,67 @@ test.describe('calendar hub stage 1', () => {
       });
     }
 
+    for (const { width, height, langPath, groupLabel, headlineRe, roseRe, shot } of [
+      {
+        width: 390,
+        height: 844,
+        langPath: '',
+        groupLabel: '이날 시작',
+        headlineRe: /1월 1일 \(금\)/,
+        roseRe: /로즈 퍼레이드/,
+        shot: 'calendar-world-events-2027-01-01-390-ko-after.png',
+      },
+      {
+        width: 1280,
+        height: 800,
+        langPath: '',
+        groupLabel: '이날 시작',
+        headlineRe: /1월 1일 \(금\)/,
+        roseRe: /로즈 퍼레이드/,
+        shot: 'calendar-world-events-2027-01-01-1280-ko-after.png',
+      },
+      {
+        width: 390,
+        height: 844,
+        langPath: '&lang=en',
+        groupLabel: 'This day',
+        headlineRe: /Fri, Jan 1/,
+        roseRe: /Rose Parade/,
+        shot: 'calendar-world-events-2027-01-01-390-en-after.png',
+      },
+      {
+        width: 1280,
+        height: 800,
+        langPath: '&lang=en',
+        groupLabel: 'This day',
+        headlineRe: /Fri, Jan 1/,
+        roseRe: /Rose Parade/,
+        shot: 'calendar-world-events-2027-01-01-1280-en-after.png',
+      },
+    ]) {
+      test(`C1 — world events 2027-01-01 list groups (${width}px${langPath ? ', en' : ', ko'})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(
+          `/calendar?tab=world-events&month=2027-01&date=2027-01-01${langPath}`,
+        );
+        await expect(page.getByTestId('calendar-item-list-headline')).toHaveText(headlineRe);
+        const startsGroup = page.getByTestId('calendar-list-group-starts-today');
+        await expect(startsGroup).toBeVisible();
+        await expect(startsGroup).toContainText(groupLabel);
+        const firstEventLink = page
+          .getByTestId('calendar-item-list')
+          .getByTestId(/^world-event-link-/)
+          .first();
+        await expect(firstEventLink).toContainText(roseRe);
+        await expect(
+          page.getByTestId('world-event-link-los-angeles-rose-parade-2027'),
+        ).toBeVisible();
+        await clipScreenshot(page, shot, width, height);
+      });
+    }
+
     for (const width of [390, 1280]) {
       test(`B4a — English Edsa hides empty meaning/korea sections (${width}px)`, async ({
         page,
@@ -556,12 +616,12 @@ test.describe('calendar hub stage 1', () => {
       });
     }
 
-    test('B3 — 2027-02 Korean public holidays, list counts unchanged, 375 grid overflow', async ({
+    test('B3 — 2027-02 Korean public holidays, day headline updates, 375 grid overflow', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 375, height: 844 });
       await page.goto('/calendar?month=2027-02');
-      const listHeadline = page.getByTestId('calendar-item-list').locator('h2');
+      const listHeadline = page.getByTestId('calendar-item-list-headline');
 
       const tabs = ['세계의 기념일', '세계의 행사', '한국의 축제'];
       const holidayDays = ['2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09'];
@@ -577,10 +637,7 @@ test.describe('calendar hub stage 1', () => {
         }
         await expect
           .poll(async () => listHeadline.textContent(), { timeout: 15_000 })
-          .toMatch(/2월 \d+건 중/);
-        const monthSummary = await listHeadline.textContent();
-        expect(monthSummary).toMatch(/2월 \d+건/);
-        const assertStableMonthCount = tabName !== '한국의 축제';
+          .toMatch(/2월 \d+일 \(.+\)/);
 
         const holidayOnlyDays = ['2027-02-07', '2027-02-08', '2027-02-09'];
 
@@ -594,15 +651,13 @@ test.describe('calendar hub stage 1', () => {
           const gridBox = await grid.boundingBox();
           expect(box.x + box.width).toBeLessThanOrEqual((gridBox?.x ?? 0) + (gridBox?.width ?? 0) + 1);
 
-          const beforeClick = await listHeadline.textContent();
-          const monthCountBefore = beforeClick?.match(/2월 (\d+)건/)?.[1];
+          const dayNum = iso.slice(-2).replace(/^0/, '');
           await dayBtn.click();
-          if (assertStableMonthCount && monthCountBefore) {
-            const afterText = await listHeadline.textContent();
-            expect(afterText?.match(/2월 (\d+)건/)?.[1]).toBe(monthCountBefore);
-          }
+          await expect(listHeadline).toHaveText(new RegExp(`2월 ${dayNum}일 \\(.+\\)`));
           if (holidayOnlyDays.includes(iso) && tabName === '세계의 기념일') {
-            await expect(listHeadline).toHaveText(/중 .+ 0건$/);
+            await expect(page.getByTestId('calendar-item-list')).toContainText(
+              '이 날짜에 표시할 항목이 없어요',
+            );
           }
         }
       }

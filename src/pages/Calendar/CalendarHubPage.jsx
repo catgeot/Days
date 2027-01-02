@@ -38,6 +38,10 @@ import {
 } from './lib/calendarHubSearchParams.js';
 import { consumeCalendarHubScroll } from './lib/calendarHubReturn.js';
 import {
+  formatCalendarHubSelectedDayHeadline,
+  groupCalendarHubDayListItems,
+} from './lib/calendarDayListGroups.js';
+import {
   fetchPublishedEditorialSlugSet,
   resolveAnniversaryBlogSlug,
 } from './lib/anniversaryEditorialBlog.js';
@@ -279,6 +283,8 @@ export default function CalendarHubPage() {
           title: anniversaryDisplayTitle(item, locale),
           sub: anniversaryLocationLine(item, locale),
           dateIso: item.date,
+          startIso: item.date,
+          endIso: item.date,
         }));
     }
     if (activeTab === 'world-events') {
@@ -288,19 +294,25 @@ export default function CalendarHubPage() {
           const end = event.endDate || start;
           return start && selectedIso >= start && selectedIso <= end;
         })
-        .map((event) => ({
-          kind: 'world-event',
-          id: event.id,
-          title: getWorldEventTitle(event, locale),
-          sub: formatCalendarHubItemSub(
-            formatWorldEventDateRange(event, locale),
-            selectedIso,
-            event.startDate,
-            event.endDate || event.startDate,
-            t('worldEventsHub.badge.ongoing'),
-          ),
-          event,
-        }));
+        .map((event) => {
+          const start = event.startDate;
+          const end = event.endDate || start;
+          return {
+            kind: 'world-event',
+            id: event.id,
+            title: getWorldEventTitle(event, locale),
+            sub: formatCalendarHubItemSub(
+              formatWorldEventDateRange(event, locale),
+              selectedIso,
+              start,
+              end,
+              t('worldEventsHub.badge.ongoing'),
+            ),
+            event,
+            startIso: start,
+            endIso: end,
+          };
+        });
     }
     const todayYmd = seoulTodayYmd();
     return monthFestivals
@@ -329,6 +341,8 @@ export default function CalendarHubPage() {
             t('worldEventsHub.badge.ongoing'),
           ),
           contentId: String(item.contentId || item.contentid),
+          startIso: start,
+          endIso: end,
         };
       });
   }, [
@@ -342,6 +356,20 @@ export default function CalendarHubPage() {
     viewMonth,
     viewYear,
   ]);
+
+  const dayListGroups = useMemo(
+    () =>
+      groupCalendarHubDayListItems(dayListItems, selectedIso, (row) => ({
+        startIso: row.startIso,
+        endIso: row.endIso,
+      })),
+    [dayListItems, selectedIso],
+  );
+
+  const flatDayListItems = useMemo(
+    () => dayListGroups.flatMap((group) => group.items),
+    [dayListGroups],
+  );
 
   const sortedDaysFor = useCallback(
     (tab, year, month) => {
@@ -527,35 +555,34 @@ export default function CalendarHubPage() {
       }
     }
     if (anniversaryDetailDismissed || searchParams.get('item')) return;
-    const first = dayListItems[0];
+    const first = flatDayListItems[0];
     if (first?.kind === 'anniversary') setSelectedAnniversaryId(first.id);
   }, [
     activeTab,
     anniversaryDetailDismissed,
-    dayListItems,
+    flatDayListItems,
     searchParams,
     selectedAnniversaryId,
     selectedIso,
   ]);
 
-  const monthCount = useMemo(() => {
-    if (activeTab === 'anniversaries') return monthAnniversaryItems.length;
-    if (activeTab === 'world-events') return monthWorldEvents.length;
-    return monthFestivals.length;
-  }, [activeTab, monthAnniversaryItems.length, monthFestivals.length, monthWorldEvents.length]);
-
   const listHeadline = useMemo(() => {
-    const dayCount = dayListItems.length;
-    const dayLabel = formatDayLabel(selectedIso, locale);
-    const monthName = formatMonthName(viewMonth, locale);
-    return t('calendarHub.listSummary', {
-      month: viewMonth,
-      monthCount,
-      dayCount,
-      dayLabel,
-      monthName,
-    });
-  }, [dayListItems.length, locale, monthCount, selectedIso, t, viewMonth]);
+    const headline = formatCalendarHubSelectedDayHeadline(selectedIso, locale);
+    return t('calendarHub.listSelectedDayHeadline', { headline });
+  }, [locale, selectedIso, t]);
+
+  const listGroupLabel = useCallback(
+    (bucketId) => {
+      const key = {
+        'starts-today': 'startsToday',
+        'ending-soon': 'endingSoon',
+        'just-started': 'justStarted',
+        ongoing: 'ongoing',
+      }[bucketId];
+      return key ? t(`calendarHub.listGroups.${key}`) : bucketId;
+    },
+    [t],
+  );
 
   const nextItemIso = useMemo(
     () => nextMonthDayIsoAfter(selectedIso, sortedDaysWithItems, viewYear, viewMonth),
@@ -578,8 +605,6 @@ export default function CalendarHubPage() {
       : activeTab === 'world-events'
         ? { dot: 'bg-orange-500' }
         : { dot: 'bg-amber-500' };
-
-  const firstListItemId = dayListItems[0]?.kind === 'anniversary' ? dayListItems[0].id : null;
 
   useEffect(() => {
     const saved = consumeCalendarHubScroll();
@@ -735,12 +760,12 @@ export default function CalendarHubPage() {
             ) : null}
 
             <section data-testid="calendar-item-list">
-              <h2 className="text-sm font-extrabold text-stone-900">{listHeadline}</h2>
-              {selectedIso ? (
-                <p className="mt-0.5 text-xs text-stone-500">
-                  {t('calendarHub.selectedDay', { date: selectedIso })}
-                </p>
-              ) : null}
+              <h2
+                className="text-sm font-extrabold text-stone-900"
+                data-testid="calendar-item-list-headline"
+              >
+                {listHeadline}
+              </h2>
 
               {emptyMonth && !festivalState.loading ? (
                 <p className="mt-3 rounded-2xl border border-dashed border-stone-200 bg-white p-4 text-sm text-stone-600">
@@ -749,32 +774,54 @@ export default function CalendarHubPage() {
               ) : null}
 
               <ul className="mt-2 space-y-2">
-                {dayListItems.map((row, index) => (
-                  <li key={`${row.kind}-${row.id}`}>
-                    <CalendarHubListCard
-                      row={row}
-                      isFirst={index === 0}
-                      calendarReturnTo={calendarReturnTo}
-                      localeHref={(path) => hrefWithLocale(path, locale)}
-                      ctaLabels={{
-                        anniversary: t('calendarHub.anniversaryDetailCta'),
-                        worldEvent: t('calendarHub.worldEventDetailCta'),
-                        festival: t('calendarHub.festivalDetailCta'),
-                      }}
-                      onAnniversaryOpen={(id) => {
-                        setAnniversaryDetailDismissed(false);
-                        setSelectedAnniversaryId(id);
-                        pushCalendarStateToUrl({ itemId: id }, { replace: false });
-                        requestAnimationFrame(() => {
-                          document
-                            .querySelector('[data-testid="anniversary-detail-card"]')
-                            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        });
-                      }}
-                    />
-                  </li>
-                ))}
-                {!dayListItems.length && !emptyMonth && !festivalState.loading ? (
+                {(() => {
+                  let listCardIndex = 0;
+                  return dayListGroups.map((group) => (
+                  <React.Fragment key={group.id}>
+                    <li>
+                      <h3
+                        className="pt-1 text-xs font-bold text-stone-500"
+                        data-testid={`calendar-list-group-${group.id}`}
+                      >
+                        {t('calendarHub.listGroupHeading', {
+                          label: listGroupLabel(group.id),
+                          count: group.items.length,
+                        })}
+                      </h3>
+                    </li>
+                    {group.items.map((row) => {
+                      const isFirstCard = listCardIndex === 0;
+                      listCardIndex += 1;
+                      return (
+                      <li key={`${row.kind}-${row.id}`}>
+                        <CalendarHubListCard
+                          row={row}
+                          isFirst={isFirstCard}
+                          calendarReturnTo={calendarReturnTo}
+                          localeHref={(path) => hrefWithLocale(path, locale)}
+                          ctaLabels={{
+                            anniversary: t('calendarHub.anniversaryDetailCta'),
+                            worldEvent: t('calendarHub.worldEventDetailCta'),
+                            festival: t('calendarHub.festivalDetailCta'),
+                          }}
+                          onAnniversaryOpen={(id) => {
+                            setAnniversaryDetailDismissed(false);
+                            setSelectedAnniversaryId(id);
+                            pushCalendarStateToUrl({ itemId: id }, { replace: false });
+                            requestAnimationFrame(() => {
+                              document
+                                .querySelector('[data-testid="anniversary-detail-card"]')
+                                ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
+                          }}
+                        />
+                      </li>
+                      );
+                    })}
+                  </React.Fragment>
+                  ));
+                })()}
+                {!flatDayListItems.length && !emptyMonth && !festivalState.loading ? (
                   <li className="space-y-2">
                     <p className="rounded-2xl border border-dashed border-stone-200 bg-white p-4 text-sm text-stone-600">
                       {t('calendarHub.emptyDay')}
