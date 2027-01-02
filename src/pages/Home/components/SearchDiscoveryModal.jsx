@@ -1475,14 +1475,14 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               if (hasChoiceCards) return;
               setIsSearchHistoryOpen((prev) => !prev);
             }}
-            className="relative flex min-h-11 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-10"
+            className="relative flex h-10 max-h-10 min-h-10 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15]"
           >
             <Search size={20} className="ml-3 shrink-0 text-gray-300 md:ml-3 md:h-[18px] md:w-[18px]" />
-            <div className="relative min-h-11 min-w-0 flex-1 py-2 md:h-full md:min-h-0 md:py-2">
+            <div className="relative flex h-full min-h-0 min-w-0 flex-1 items-center">
               <span
                 data-testid="explore-search-hint"
                 aria-hidden="true"
-                className={`pointer-events-none block px-3 text-[16px] font-medium leading-5 text-gray-500 line-clamp-2 break-words md:truncate md:text-base md:leading-6 ${query ? 'invisible absolute inset-x-0 top-0' : ''}`}
+                className={`pointer-events-none block min-w-0 flex-1 truncate whitespace-nowrap px-3 text-[16px] font-medium leading-5 text-gray-500 md:text-base ${query ? 'invisible absolute inset-x-0 top-0' : ''}`}
               >
                 {t('home.explore.searchPlaceholder')}
               </span>

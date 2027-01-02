@@ -333,7 +333,7 @@ test.describe('GAT-210 place QA', () => {
     await shot(page, 'explore-1280-close');
   });
 
-  test('390 영어 검색 힌트는 잘리지 않고 결과 제목은 영어다', async ({ page }) => {
+  test('390 영어 검색 힌트는 한 줄 말줄임이고 결과 제목은 영어다', async ({ page }) => {
     test.skip(page.viewportSize().width > 500, '390 only');
     await page.goto('/explore?lang=en', { waitUntil: 'domcontentloaded' });
     const input = page.locator('[data-testid="explore-header-mobile"] input').first();
@@ -342,23 +342,18 @@ test.describe('GAT-210 place QA', () => {
     await expect(input).toHaveAttribute('placeholder', fullHint);
     const hint = page.locator('[data-testid="explore-header-mobile"] [data-testid="explore-search-hint"]').first();
     await expect(hint).toHaveText(fullHint);
-    const fits = await hint.evaluate((el) => {
+    const hintSingleLine = await hint.evaluate((el) => {
       const style = getComputedStyle(el);
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const width = ctx.measureText(el.textContent || '').width;
       const lineHeight = parseFloat(style.lineHeight) || 20;
-      const contentWidth = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const lines = el.getBoundingClientRect().height / lineHeight;
+      const lines = el.scrollHeight / lineHeight;
       return {
-        width,
-        contentWidth,
         lines,
-        fits: width <= contentWidth * 2 - 4 && lines > 0 && lines <= 2.25,
+        whiteSpace: style.whiteSpace,
+        textOverflow: style.textOverflow,
+        singleLine: lines <= 1.25 && style.whiteSpace === 'nowrap' && style.textOverflow === 'ellipsis',
       };
     });
-    expect(fits.fits, JSON.stringify(fits)).toBe(true);
+    expect(hintSingleLine.singleLine, JSON.stringify(hintSingleLine)).toBe(true);
     await shot(page, 'explore-390-en-placeholder');
     await input.fill('Paris');
     await input.press('Enter');

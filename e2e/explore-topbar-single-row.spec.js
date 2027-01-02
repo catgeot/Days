@@ -45,9 +45,8 @@ test.describe('explore topbar — close + search one row', () => {
     expect(closeBox.width).toBeGreaterThanOrEqual(44);
     expect(closeBox.height).toBeGreaterThanOrEqual(44);
     expect(closeBox.height).toBeLessThanOrEqual(46);
-    expect(searchBox.height).toBeGreaterThanOrEqual(44);
-    expect(searchBox.height).toBeLessThanOrEqual(46);
-    expect(Math.abs(closeBox.height - searchBox.height)).toBeLessThanOrEqual(2);
+    expect(searchBox.height).toBeGreaterThanOrEqual(39);
+    expect(searchBox.height).toBeLessThanOrEqual(41);
     expect(searchBox.x).toBeGreaterThan(closeBox.x + closeBox.width - 4);
     expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(374);
   });
