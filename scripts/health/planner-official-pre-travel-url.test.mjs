@@ -9,6 +9,7 @@ import {
   isOfficialGovernmentHostname,
   resolveOfficialVisaDestinationIso2,
   resolveSafeOfficialPreTravelHref,
+  resolveSafePreTravelBookingHref,
 } from '../../src/components/PlaceCard/tabs/planner/officialPreTravelUrl.js';
 import { OFFICIAL_VISA_LINKS } from '../../src/components/PlaceCard/tabs/planner/constants.js';
 import { getMultiLinks } from '../../src/components/PlaceCard/tabs/planner/utils.js';
@@ -51,12 +52,28 @@ test('resolveSafeOfficialPreTravelHref — http·javascript·비공식 도메인
   assert.equal(resolveSafeOfficialPreTravelHref(''), null);
 });
 
-test('PreTravelChecklist — 안전 URL 가드 import 사용', () => {
+test('resolveSafePreTravelBookingHref — 검수 예매·정부 허용·OTA·http 차단', () => {
+  assert.equal(
+    resolveSafePreTravelBookingHref('https://iguazuargentina.com/'),
+    'https://iguazuargentina.com/',
+  );
+  assert.equal(resolveSafePreTravelBookingHref('https://kr.trip.com/foo'), null);
+  assert.equal(resolveSafePreTravelBookingHref('https://www.getyourguide.com/'), null);
+  assert.equal(resolveSafePreTravelBookingHref('http://iguazuargentina.com/'), null);
+  assert.equal(resolveSafePreTravelBookingHref('https://random-booking-scam.example/'), null);
+  assert.equal(
+    resolveSafePreTravelBookingHref('https://tdac.immigration.go.th/'),
+    'https://tdac.immigration.go.th/',
+  );
+  assert.equal(resolveSafeOfficialPreTravelHref('https://iguazuargentina.com/'), null);
+});
+
+test('PreTravelChecklist — 출발 전 예매 URL 가드 import 사용', () => {
   const src = readFileSync(
     join(root, 'src/components/PlaceCard/tabs/planner/components/PreTravelChecklist.jsx'),
     'utf8',
   );
-  assert.match(src, /resolveSafeOfficialPreTravelHref/);
+  assert.match(src, /resolveSafePreTravelBookingHref/);
   assert.doesNotMatch(src, /href=\{item\.url\}/);
 });
 
