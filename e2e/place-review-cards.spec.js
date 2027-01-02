@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixtures.js';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 
 const assets = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/place-review-cards.json'), 'utf8'),
@@ -800,10 +801,10 @@ async function assertProductionOnepageChrome(page, viewportWidth) {
   });
   expect(legacyGalleryChipRow).toEqual([]);
 
-  await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
   if (viewportWidth < 1024) {
-    await expect(page.locator('[data-testid="gateo-sitemap-menu-trigger"]:visible').first()).toBeVisible();
+    await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
   } else {
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
     await expect(page.locator('#place-booking-core')).toBeVisible();
   }
 }
