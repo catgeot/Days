@@ -100,11 +100,27 @@ export async function expectPlaceSitemapMenuTopRowLayout(page) {
     const closeMid = midY(closeR);
     const yDeltas = boxes.map((b) => Math.abs(midY(b.box) - closeMid));
     const minSize = [...boxes.map((b) => Math.min(b.box.width, b.box.height)), Math.min(closeR.width, closeR.height)];
+    const ordered = [...boxes.map((b) => b.box), closeR];
+    const horizontalGaps = [];
+    for (let i = 0; i < ordered.length - 1; i += 1) {
+      horizontalGaps.push(ordered[i + 1].left - ordered[i].right);
+    }
+    let maxHorizontalOverlap = 0;
+    for (let i = 0; i < ordered.length; i += 1) {
+      for (let j = i + 1; j < ordered.length; j += 1) {
+        const overlap =
+          Math.min(ordered[i].right, ordered[j].right) - Math.max(ordered[i].left, ordered[j].left);
+        if (overlap > maxHorizontalOverlap) maxHorizontalOverlap = overlap;
+      }
+    }
     return {
       ok: true,
       yDeltas,
       maxYDelta: Math.max(...yDeltas),
       minSize: Math.min(...minSize),
+      horizontalGaps,
+      minHorizontalGap: Math.min(...horizontalGaps),
+      maxHorizontalOverlap,
       sizes: {
         close: { w: closeR.width, h: closeR.height },
         share: { w: boxes[0].box.width, h: boxes[0].box.height },
@@ -116,4 +132,7 @@ export async function expectPlaceSitemapMenuTopRowLayout(page) {
   expect(metrics.ok, JSON.stringify(metrics)).toBe(true);
   expect(metrics.maxYDelta).toBeLessThanOrEqual(4);
   expect(metrics.minSize).toBeGreaterThanOrEqual(40);
+  expect(metrics.maxHorizontalOverlap).toBeLessThanOrEqual(0);
+  expect(metrics.minHorizontalGap).toBeGreaterThanOrEqual(0);
+  expect(metrics.minHorizontalGap).toBeGreaterThanOrEqual(4);
 }

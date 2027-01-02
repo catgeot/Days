@@ -164,18 +164,22 @@ test.describe('vertical menu placement', () => {
       await page.waitForURL((url) => new URL(url).pathname === '/', { timeout: 15_000 });
     });
 
-    test(`${viewport.label} — share·홈·EN and collapse on one row (40px)`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await page.goto(PLACE_PATH, { waitUntil: 'domcontentloaded' });
-      await waitPlaceReady(page, PLACE_TITLE);
-      await openPlaceSitemapMenu(page);
-      await expect(page.getByTestId('home-sitemap-menu-top-row')).toBeVisible();
-      await expectPlaceSitemapMenuTopRowLayout(page);
-      fs.mkdirSync(MENU_TOP_ARTIFACTS, { recursive: true });
-      await page.screenshot({
-        path: path.join(MENU_TOP_ARTIFACTS, `place-menu-open-${viewport.label}.png`),
-        clip: { x: 0, y: 0, width: viewport.width, height: Math.min(viewport.height, 420) },
+    for (const lang of ['ko', 'en']) {
+      test(`${viewport.label} ${lang} — top row buttons do not overlap (40px)`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(`/place/${PLACE_SLUG}?lang=${lang}`, { waitUntil: 'domcontentloaded' });
+        await waitPlaceReady(page, PLACE_TITLE);
+        await openPlaceSitemapMenu(page);
+        await expect(page.getByTestId('home-sitemap-menu-top-row')).toBeVisible();
+        await expectPlaceSitemapMenuTopRowLayout(page);
+        if (viewport.label === '390' && lang === 'ko') {
+          fs.mkdirSync(MENU_TOP_ARTIFACTS, { recursive: true });
+          await page.screenshot({
+            path: path.join(MENU_TOP_ARTIFACTS, `place-menu-open-${viewport.label}-ko.png`),
+            clip: { x: 0, y: 0, width: viewport.width, height: Math.min(viewport.height, 420) },
+          });
+        }
       });
-    });
+    }
   }
 });
