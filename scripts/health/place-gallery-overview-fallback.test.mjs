@@ -300,6 +300,7 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
   ];
 
   const indexAllow = [
+    /^[+-].*hideMapChromeToolbar/,
     /^[+-]\s*import \{/,
     /^[+-].*isLatinPlaceStatsSlug/,
     /^[+-].*isHangulPlaceStatsSlug/,
@@ -761,7 +762,8 @@ test('Home gallery PR drift guard; MOONi session wiring line allowlist', () => {
           /startStatsIntroEnsure/.test(diff) &&
           /resolvePlaceChatIntroLocationAfterCountryHeal\(focusTarget/.test(diff)) ||
         (/openMooniFromSitemapMenu/.test(diff) && /logoPanelOpenFocus/.test(diff)) ||
-        (/consumeSitemapMenuMooniOpen/.test(diff) && /openMooniFromSitemapMenu/.test(diff)))
+        (/consumeSitemapMenuMooniOpen/.test(diff) && /openMooniFromSitemapMenu/.test(diff)) ||
+        (/hideMapChromeToolbar/.test(diff) && /isPlaceRoute/.test(diff)))
     ) {
       return;
     }

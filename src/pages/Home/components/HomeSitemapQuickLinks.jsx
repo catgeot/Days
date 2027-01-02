@@ -37,6 +37,7 @@ import {
   stashSitemapMenuLogoFocus,
 } from '../lib/homeSitemapMenuAuthHandoff.js';
 import { markHomeSitemapMenuRouteNavigation } from '../hooks/homeSitemapMenuRouteNavigation.js';
+import HomeSitemapMenuPlaceQuickRow from '../../../shared/navigation/HomeSitemapMenuPlaceQuickRow.jsx';
 
 const ITEM_ICONS = {
   explore_search: Search,
@@ -150,6 +151,7 @@ export default function HomeSitemapQuickLinks({
   onOpenLogoPanel,
   onLogout,
   initialExpandedGroupKey,
+  placeQuickActions = null,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -480,6 +482,13 @@ export default function HomeSitemapQuickLinks({
           <ChevronUp strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
+      {placeQuickActions ? (
+        <HomeSitemapMenuPlaceQuickRow
+          placeId={placeQuickActions.placeId}
+          placeTitle={placeQuickActions.placeTitle}
+          onGoHome={placeQuickActions.onGoHome}
+        />
+      ) : null}
       <div
         data-testid="home-sitemap-menu-scroll"
         className="gateo-scrollbar [-webkit-overflow-scrolling:touch]"

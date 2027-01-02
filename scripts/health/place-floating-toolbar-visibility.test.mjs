@@ -53,11 +53,10 @@ test('PlaceFloatingToolbar docks in the overview slot, then a FAB, and keeps top
   assert.match(toolbar, /h-11 w-11/);
 });
 
-test('PlaceCardExpanded shows toolbar on all tabs; PlaceFloatingToolbar takes mediaMode', () => {
+test('PlaceCardExpanded does not mount floating toolbar on place surfaces', () => {
   const expanded = read('src/components/PlaceCard/modes/PlaceCardExpanded.jsx');
-  assert.doesNotMatch(expanded, /isPlaceFloatingToolbarVisibleForMediaMode/);
-  assert.match(expanded, /mediaMode=\{mediaMode\}/);
-  const toolbar = read('src/components/PlaceCard/common/PlaceFloatingToolbar.jsx');
-  assert.match(toolbar, /shouldCollapseFloatingToolbar/);
-  assert.match(toolbar, /floatingToolbarScrollSelector/);
+  const mapbox = read('src/pages/Home/components/HomeGlobeMapbox.jsx');
+  assert.doesNotMatch(expanded, /<PlaceFloatingToolbar/);
+  assert.match(mapbox, /hideMapChromeToolbar/);
+  assert.match(mapbox, /data-testid="home-globe-map-toolbar"/);
 });

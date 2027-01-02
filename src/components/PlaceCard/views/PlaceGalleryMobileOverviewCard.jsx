@@ -14,8 +14,6 @@ import {
 } from '../common/galleryOverviewLocaleNotices.js';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import { placeGalleryMobileToolbarInsetClass } from '../common/placeGalleryRowChrome.js';
-import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
-import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
 
 /**
  * Gallery scroll overview (@media below lg). Desktop uses GalleryInfoOverviewScrollContent.
@@ -45,7 +43,6 @@ export default function PlaceGalleryMobileOverviewCard({
   });
   const noticeOnly = notices.showAnyLocaleNotice && !hasOverviewBody;
   const toolbarInsetClass = placeGalleryMobileToolbarInsetClass();
-  const menuSlotOn = isGateoFloatingToolbarEnabled();
   const showingPending = overviewHydrationPending && !fixedOverview;
   const measuring = showingPending && Boolean(String(overviewReserveText || '').trim());
   const pendingMinPx = showingPending
@@ -58,14 +55,13 @@ export default function PlaceGalleryMobileOverviewCard({
   return (
     <div
       data-place-overview-prose-block=""
-      data-overview-toolbar-inset={menuSlotOn ? '1' : '0'}
+      data-overview-toolbar-inset="0"
       className={`rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md shadow-inner ${
         noticeOnly ? 'px-4 py-3' : 'px-4 py-4'
       } ${toolbarInsetClass}`}
       data-place-gallery-overview-pending={overviewHydrationPending && !fixedOverview ? '1' : '0'}
     >
-      <div className="flex items-start gap-3">
-        <div className={`min-w-0 flex-1 ${noticeOnly ? 'space-y-3' : 'space-y-3.5'}`}>
+      <div className={`min-w-0 ${noticeOnly ? 'space-y-3' : 'space-y-3.5'}`}>
           <PlaceMonthlyReasonBox location={location} />
           <PlaceGalleryLocaleNoticeChips
             showDescriptionInKoreanLabel={notices.showDescriptionInKoreanLabel}
@@ -107,8 +103,6 @@ export default function PlaceGalleryMobileOverviewCard({
               ) : null}
             </div>
           ) : null}
-        </div>
-        {menuSlotOn ? <PlaceOverviewMenuSlot /> : null}
       </div>
     </div>
   );

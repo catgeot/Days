@@ -62,13 +62,15 @@ for (const place of PLACES) {
 test.describe('@floating-toolbar-on', () => {
   for (const place of PLACES) {
     for (const viewport of VIEWPORTS) {
-      test(`${place.path} @${viewport.width} — EN FAB on toolbar (no more menu)`, async ({ page }) => {
+      test(`${place.path} @${viewport.width} — no place floating toolbar; header locale remains`, async ({
+        page,
+      }) => {
         await page.setViewportSize(viewport);
         await page.goto(`${place.path}?lang=ko`, { waitUntil: 'domcontentloaded' });
         await expect(page.getByRole('button', { name: place.koTitle }).first()).toBeVisible({
           timeout: 60_000,
         });
-        await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
+        await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
         await expect(page.locator('[data-testid="place-surface-locale-toggle"]:visible')).toHaveCount(1);
         const toggle = await surfaceLocaleButton(page);
         await assertLocaleToggleClickable(page);
