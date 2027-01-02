@@ -26,6 +26,8 @@ export default function GateoOffHomeSitemapMenu({
   className = '',
   /** 인라인 타이틀 행: flex 흐름은 36×36, 버튼 터치·시각은 44×44 (/blog·/social 로고 행과 동일 효과) */
   compactInline = false,
+  /** /explore 검색 줄 전용 — 트리거 40×40 (검색바 높이와 맞춤) */
+  exploreSearchRow = false,
   placeQuickActions = null,
 }) {
   const { t } = useTranslation();
@@ -46,7 +48,8 @@ export default function GateoOffHomeSitemapMenu({
   if (!enabled || mooniOpen) return null;
 
   const variantClass = VARIANT_CLASS[variant] || VARIANT_CLASS.light;
-  const buttonClass = `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${
+  const touchSizeClass = exploreSearchRow ? 'h-10 w-10' : 'h-11 w-11';
+  const buttonClass = `flex ${touchSizeClass} shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${
     compactInline ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2' : className
   }`;
 
