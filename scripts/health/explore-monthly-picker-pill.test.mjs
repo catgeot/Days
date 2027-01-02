@@ -77,7 +77,7 @@ test('explore mobile pill fixed bottom; scroll-to-top sits above with gap', () =
     bottom: EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX,
     right: 24,
   });
-  assert.equal(exploreMobileScrollToTopBottomPx(), 76);
+  assert.equal(exploreMobileScrollToTopBottomPx(), 72);
   const scrollBottomDesktop = 800 - 40;
   assert.equal(
     exploreMonthlyPillBottomAlignedToAnchor({ viewportHeight: 800, anchorBottom: scrollBottomDesktop }),
