@@ -417,6 +417,44 @@ async function captureGalleryLayoutDuringNavigation(page, gotoUrl, { intervalMs,
   return series;
 }
 
+/** goto 직후 고정 duration만 쓰면 느린 첫 로드에서 로더가 창 밖 — 런던 1280 전용 */
+async function captureGalleryLayoutDuringNavigationUntilLoaderSettled(page, gotoUrl, {
+  intervalMs,
+  maxTotalMs,
+  settleMsAfterLoaderGone,
+}) {
+  const navigation = page.goto(gotoUrl, { waitUntil: 'domcontentloaded' });
+  const series = [];
+  const startedAt = Date.now();
+  let loaderLastSeenAt = null;
+
+  while (Date.now() - startedAt < maxTotalMs) {
+    try {
+      const row = await readGalleryColumnAnchorRow(page);
+      if (row) {
+        series.push({ ...row, at: Date.now() });
+        if (row.loaderTop != null) loaderLastSeenAt = Date.now();
+      }
+    } catch {
+      /* transient execution context during navigation */
+    }
+
+    const loaderEverSeen = series.some((row) => row.loaderTop != null);
+    const gridEverSeen = series.some((row) => row.tileTop != null || row.photoGridTop != null);
+    if (loaderEverSeen && gridEverSeen && loaderLastSeenAt != null) {
+      const lastRow = series[series.length - 1];
+      if (lastRow?.loaderTop == null && Date.now() - loaderLastSeenAt >= settleMsAfterLoaderGone) {
+        break;
+      }
+    }
+
+    await page.waitForTimeout(intervalMs);
+  }
+
+  await navigation;
+  return series;
+}
+
 async function seedPlaceReviewCountHint(page, slug, hint) {
   const value = hint >= 1 ? '1' : '0';
   await page.addInitScript(({ placeSlug, stored }) => {
@@ -1101,7 +1139,10 @@ test.describe('place visit story cards', () => {
     const REVIEW_DELAY_MS = 2_200;
     const REPORT_DELAY_MS = 3_600;
     const GALLERY_DELAY_MS = 600;
-    const SAMPLE_TOTAL_MS = 8_000;
+    const IMAGE_DELAY_MS = 1_200;
+    const SAMPLE_INTERVAL_MS = 150;
+    const SAMPLE_MAX_MS = 60_000;
+    const SAMPLE_SETTLE_AFTER_LOADER_MS = 1_500;
     const MAX_WHOLE_LOAD_SHIFT_PX = 80;
     const MAX_STORY_COLLAPSE_SHIFT_PX = 80;
 
@@ -1113,14 +1154,19 @@ test.describe('place visit story cards', () => {
       reportDelayMs: REPORT_DELAY_MS,
       galleryDelayMs: GALLERY_DELAY_MS,
       countProbeDelayMs: COLD_COUNT_PROBE_DELAY_MS,
+      imageDelayMs: IMAGE_DELAY_MS,
       emptyReviewSlugs: ['london'],
     });
 
     const galleryScroll = page.locator('[data-place-gallery-scroll]');
-    const seriesPromise = captureGalleryLayoutDuringNavigation(
+    const seriesPromise = captureGalleryLayoutDuringNavigationUntilLoaderSettled(
       page,
       '/place/london?lang=ko',
-      { intervalMs: 150, durationMs: SAMPLE_TOTAL_MS },
+      {
+        intervalMs: SAMPLE_INTERVAL_MS,
+        maxTotalMs: SAMPLE_MAX_MS,
+        settleMsAfterLoaderGone: SAMPLE_SETTLE_AFTER_LOADER_MS,
+      },
     );
 
     await expect(galleryScroll).toBeVisible({ timeout: 60_000 });
