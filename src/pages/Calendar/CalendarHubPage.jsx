@@ -15,6 +15,7 @@ import {
 import {
   defaultViewMonth,
   formatCalendarHubItemSub,
+  seoulTodayIso,
   monthRangeDayMarkers,
   nextMonthDayIsoAfter,
   parseIsoDate,
@@ -274,6 +275,7 @@ export default function CalendarHubPage() {
   );
 
   const dayListItems = useMemo(() => {
+    const todayIso = seoulTodayIso();
     if (activeTab === 'anniversaries') {
       return monthAnniversaryItems
         .filter((item) => item.date === selectedIso)
@@ -306,7 +308,8 @@ export default function CalendarHubPage() {
               selectedIso,
               start,
               end,
-              t('worldEventsHub.badge.ongoing'),
+              todayIso,
+              locale,
             ),
             event,
             startIso: start,
@@ -314,7 +317,6 @@ export default function CalendarHubPage() {
           };
         });
     }
-    const todayYmd = seoulTodayYmd();
     return monthFestivals
       .filter((item) => {
         const start = ymdToIso(item.eventStartDate);
@@ -332,13 +334,14 @@ export default function CalendarHubPage() {
             formatFestivalDetailDateRange(
               item.eventStartDate,
               item.eventEndDate,
-              todayYmd,
+              seoulTodayYmd(),
               locale,
             ),
             selectedIso,
             start,
             end,
-            t('worldEventsHub.badge.ongoing'),
+            todayIso,
+            locale,
           ),
           contentId: String(item.contentId || item.contentid),
           startIso: start,
@@ -352,7 +355,6 @@ export default function CalendarHubPage() {
     monthFestivals,
     monthWorldEvents,
     selectedIso,
-    t,
     viewMonth,
     viewYear,
   ]);
