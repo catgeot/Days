@@ -33,7 +33,7 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
   return (
     <div
       data-testid="home-sitemap-menu-place-quick-row"
-      className="home-sitemap-menu-place-quick-row mb-2 flex items-center justify-center gap-2 border-b border-white/10 pb-2"
+      className="home-sitemap-menu-place-quick-row flex min-w-0 flex-1 items-center justify-start gap-1.5"
       role="group"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >
@@ -85,7 +85,7 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
         ·
       </span>
       <div data-testid="home-sitemap-menu-place-locale" className="shrink-0">
-        <LocaleToggle compact className="!h-8 !min-w-[2rem] !px-2" />
+        <LocaleToggle compact className="home-sitemap-menu-place-quick-btn !h-11 !w-11 !min-w-11 !px-0" />
       </div>
     </div>
   );

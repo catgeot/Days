@@ -1,8 +1,13 @@
 /**
  * 세로 지도 툴바 — 지구본 홈만 · 장소 카드는 통합 메뉴 상단 빠른 줄(공유·홈·EN).
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { test, expect } from './fixtures.js';
 import { installExploreTourapiMock } from './explore-tourapi-mock.js';
+import { expectPlaceSitemapMenuTopRowLayout } from './helpers.js';
+
+const MENU_TOP_ARTIFACTS = '/opt/cursor/artifacts/menu-top-row';
 
 const GALLERY_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKklEQVR42mPQqDhBU8QwasGoBaMWjFowasGoBaMWjFowasGoBaMWDBULAIuXoExJIezsAAAAAElFTkSuQmCC',
@@ -157,6 +162,20 @@ test.describe('vertical menu placement', () => {
       await openPlaceSitemapMenu(page);
       await page.getByTestId('home-sitemap-menu-place-home').click();
       await page.waitForURL((url) => new URL(url).pathname === '/', { timeout: 15_000 });
+    });
+
+    test(`${viewport.label} — share·홈·EN and collapse on one row (44px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(PLACE_PATH, { waitUntil: 'domcontentloaded' });
+      await waitPlaceReady(page, PLACE_TITLE);
+      await openPlaceSitemapMenu(page);
+      await expect(page.getByTestId('home-sitemap-menu-top-row')).toBeVisible();
+      await expectPlaceSitemapMenuTopRowLayout(page);
+      fs.mkdirSync(MENU_TOP_ARTIFACTS, { recursive: true });
+      await page.screenshot({
+        path: path.join(MENU_TOP_ARTIFACTS, `place-menu-open-${viewport.label}.png`),
+        clip: { x: 0, y: 0, width: viewport.width, height: Math.min(viewport.height, 420) },
+      });
     });
   }
 });

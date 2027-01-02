@@ -185,7 +185,9 @@ export default function HomeSitemapQuickLinks({
         return;
       }
       const menuTop = menuEl.getBoundingClientRect().top;
-      const closeRow = menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
+      const closeRow =
+        menuEl.querySelector('[data-testid="home-sitemap-menu-top-row"]')
+        ?? menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
       const closeRowHeight = closeRow?.getBoundingClientRect().height ?? 0;
       const authRow = menuEl.querySelector('[data-testid="home-sitemap-menu-auth"]');
       const authRowHeight = authRow?.getBoundingClientRect().height ?? 0;
@@ -471,24 +473,27 @@ export default function HomeSitemapQuickLinks({
       onPointerLeave={handleMenuPointerLeave}
       onPointerMove={handleMenuPointerMove}
     >
-      <div className="flex items-stretch justify-end gap-1.5">
+      <div
+        data-testid="home-sitemap-menu-top-row"
+        className="flex w-full min-w-0 items-center gap-1.5"
+      >
+        {placeQuickActions ? (
+          <HomeSitemapMenuPlaceQuickRow
+            placeId={placeQuickActions.placeId}
+            placeTitle={placeQuickActions.placeTitle}
+            onGoHome={placeQuickActions.onGoHome}
+          />
+        ) : null}
         <button
           type="button"
           onClick={onCollapse}
-          className="home-sitemap-menu-close shrink-0 touch-manipulation transition-colors hover:border-amber-300/60 hover:bg-[#1c1710] active:scale-[0.97]"
+          className="home-sitemap-menu-close ml-auto shrink-0 touch-manipulation transition-colors hover:border-amber-300/60 hover:bg-[#1c1710] active:scale-[0.97]"
           aria-label={t('home.quickLinks.collapseMenu')}
           title={t('home.quickLinks.collapseTitle')}
         >
           <ChevronUp strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
-      {placeQuickActions ? (
-        <HomeSitemapMenuPlaceQuickRow
-          placeId={placeQuickActions.placeId}
-          placeTitle={placeQuickActions.placeTitle}
-          onGoHome={placeQuickActions.onGoHome}
-        />
-      ) : null}
       <div
         data-testid="home-sitemap-menu-scroll"
         className="gateo-scrollbar [-webkit-overflow-scrolling:touch]"

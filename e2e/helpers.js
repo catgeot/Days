@@ -62,3 +62,58 @@ export async function expectPlaceSitemapMenuWithoutFloatingToolbar(page, opts = 
     timeout,
   });
 }
+
+/**
+ * 장소 통합 메뉴: 공유·홈·EN과 접힘(^)이 같은 줄 · 각 버튼 44px 이상.
+ * @param {Page} page
+ */
+export async function expectPlaceSitemapMenuTopRowLayout(page) {
+  const metrics = await page.evaluate(() => {
+    const row = document.querySelector('[data-testid="home-sitemap-menu-top-row"]');
+    if (!row) return { ok: false, reason: 'no-top-row' };
+    const pickBox = (testId) => {
+      const root = document.querySelector(`[data-testid="${testId}"]`);
+      if (!root) return null;
+      const btn =
+        root instanceof HTMLButtonElement
+          ? root
+          : root.querySelector('button')
+            ?? root.querySelector('.home-sitemap-menu-close');
+      if (!(btn instanceof HTMLElement)) return null;
+      const r = btn.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return null;
+      return r;
+    };
+    const closeBtn = row.querySelector('.home-sitemap-menu-close');
+    const closeR =
+      closeBtn instanceof HTMLElement ? closeBtn.getBoundingClientRect() : null;
+    const ids = [
+      'home-sitemap-menu-place-share',
+      'home-sitemap-menu-place-home',
+      'home-sitemap-menu-place-locale',
+    ];
+    const boxes = ids.map((id) => ({ id, box: pickBox(id) }));
+    if (!closeR || boxes.some((b) => !b.box)) {
+      return { ok: false, reason: 'missing-controls', boxes, close: !!closeR };
+    }
+    const midY = (r) => (r.top + r.bottom) / 2;
+    const closeMid = midY(closeR);
+    const yDeltas = boxes.map((b) => Math.abs(midY(b.box) - closeMid));
+    const minSize = [...boxes.map((b) => Math.min(b.box.width, b.box.height)), Math.min(closeR.width, closeR.height)];
+    return {
+      ok: true,
+      yDeltas,
+      maxYDelta: Math.max(...yDeltas),
+      minSize: Math.min(...minSize),
+      sizes: {
+        close: { w: closeR.width, h: closeR.height },
+        share: { w: boxes[0].box.width, h: boxes[0].box.height },
+        home: { w: boxes[1].box.width, h: boxes[1].box.height },
+        locale: { w: boxes[2].box.width, h: boxes[2].box.height },
+      },
+    };
+  });
+  expect(metrics.ok, JSON.stringify(metrics)).toBe(true);
+  expect(metrics.maxYDelta).toBeLessThanOrEqual(4);
+  expect(metrics.minSize).toBeGreaterThanOrEqual(44);
+}
