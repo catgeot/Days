@@ -184,6 +184,41 @@ test.describe('calendar hub stage 1', () => {
       await expect(page.getByTestId('calendar-day-2027-01-16')).toHaveClass(/border-amber-700/);
     });
 
+    test('⑦ back after empty day then item day clears stale detail card', async ({ page }) => {
+      await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
+      await page.goto('/calendar?month=2027-02');
+      await page.getByTestId('calendar-day-2027-02-10').click();
+      await expect(page).toHaveURL(/date=2027-02-10/);
+      await expect(page.getByTestId('anniversary-detail-card')).toHaveCount(0);
+
+      await page.getByLabel('다음 달').click();
+      await expect(page).toHaveURL(/month=2027-03/);
+      await page.getByTestId('calendar-day-2027-03-01').click();
+      await expect(page).toHaveURL(/date=2027-03-01/);
+      await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+
+      await page.goBack();
+      await expect(page).toHaveURL(/date=2027-02-10/);
+      await expect(page.getByTestId('calendar-day-2027-02-10')).toHaveClass(/border-amber-700/);
+      await expect(page.getByTestId('anniversary-detail-card')).toHaveCount(0);
+    });
+
+    test('B1 ⑥ returning to current month picks first anniversary day not today', async ({
+      page,
+    }) => {
+      await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
+      await page.goto('/calendar?month=2027-01');
+      await expect(page.getByTestId('calendar-day-2027-01-02')).toHaveClass(/border-amber-700/);
+
+      await page.getByLabel('다음 달').click();
+      await expect(page).toHaveURL(/month=2027-02/);
+      await page.getByLabel('이전 달').click();
+      await expect(page).toHaveURL(/month=2027-01/);
+      await expect(page.getByTestId('calendar-day-2027-01-16')).toHaveClass(/border-amber-700/);
+      await expect(page.getByTestId('calendar-day-2027-01-02')).not.toHaveClass(/border-amber-700/);
+      await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+    });
+
     test('⑩ Today button and month picker', async ({ page }) => {
       await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
       await page.setViewportSize({ width: 375, height: 844 });
