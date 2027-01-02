@@ -475,7 +475,7 @@ export default function HomeSitemapQuickLinks({
     >
       <div
         data-testid="home-sitemap-menu-top-row"
-        className="flex w-full min-w-0 items-center gap-1.5"
+        className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-1"
       >
         {placeQuickActions ? (
           <HomeSitemapMenuPlaceQuickRow
@@ -483,11 +483,13 @@ export default function HomeSitemapQuickLinks({
             placeTitle={placeQuickActions.placeTitle}
             onGoHome={placeQuickActions.onGoHome}
           />
-        ) : null}
+        ) : (
+          <span className="min-w-0" aria-hidden="true" />
+        )}
         <button
           type="button"
           onClick={onCollapse}
-          className="home-sitemap-menu-close ml-auto shrink-0 touch-manipulation transition-colors hover:border-amber-300/60 hover:bg-[#1c1710] active:scale-[0.97]"
+          className="home-sitemap-menu-close shrink-0 touch-manipulation transition-colors hover:border-amber-300/60 hover:bg-[#1c1710] active:scale-[0.97]"
           aria-label={t('home.quickLinks.collapseMenu')}
           title={t('home.quickLinks.collapseTitle')}
         >
