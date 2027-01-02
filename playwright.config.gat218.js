@@ -8,6 +8,7 @@ const viteEnv = {
   DEV_SSL: '0',
   VITE_GATEO_PLACE_ONEPAGE: '1',
   VITE_GATEO_FLOATING_TOOLBAR: '1',
+  VITE_GATEO_SITEMAP_MENU: '1',
   VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || 'https://example.supabase.co',
   VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || 'e2e-anon-placeholder',
   ...(process.env.VITE_MAPBOX_TOKEN ? { VITE_MAPBOX_TOKEN: process.env.VITE_MAPBOX_TOKEN } : {}),

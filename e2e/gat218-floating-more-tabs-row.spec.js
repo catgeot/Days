@@ -1,10 +1,11 @@
 /**
- * GAT-218 — collapsed red … FAB aligns with header core tab chips (right end).
+ * GAT-218 — 장소 카드 core 탭 줄·입국 안내 치환 클리어 + ☰ 상단 공유·홈·EN 빠른 줄 (플로팅 세로 툴바 없음).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { installExploreTourapiMock } from './explore-tourapi-mock.js';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 
 const ARTIFACTS = '/opt/cursor/artifacts/gat218-floating-more-tabs-row';
 const PLACE_PATH = '/place/yap?lang=ko';
@@ -52,7 +53,14 @@ async function preparePlace(page) {
       });
     return Boolean(pick('[data-place-gallery-scroll]') || pick('[data-place-overview-scroll]'));
   }, { timeout: 60_000 });
-  await expect(page.getByTestId('place-floating-toolbar')).toBeVisible({ timeout: 60_000 });
+  await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
+}
+
+async function openPlaceSitemapMenu(page) {
+  const trigger = page.locator('[data-testid="gateo-sitemap-menu-trigger"]:visible').first();
+  await expect(trigger).toBeVisible({ timeout: 30_000 });
+  await trigger.click();
+  await expect(page.getByTestId('home-sitemap-menu')).toBeVisible({ timeout: 30_000 });
 }
 
 function scrollGalleryOrOverview(page) {
@@ -69,7 +77,7 @@ function scrollGalleryOrOverview(page) {
   });
 }
 
-async function layoutMetrics(page) {
+async function coreTabRowLayoutMetrics(page) {
   return page.evaluate(() => {
     const intersect = (a, b) => {
       const left = Math.max(a.left, b.left);
@@ -79,23 +87,32 @@ async function layoutMetrics(page) {
       if (right <= left || bottom <= top) return 0;
       return (right - left) * (bottom - top);
     };
-    const more = document.querySelector('[data-testid="place-floating-more"]');
     const tabRow = document.querySelector('[data-place-core-tabs-row]');
     const entry = [...document.querySelectorAll('[data-local-info-row="entry"]')].find((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 8 && r.height > 8;
     });
-    const moreR = more?.getBoundingClientRect();
     const tabR = tabRow?.getBoundingClientRect();
-    if (!moreR || !tabR || moreR.width < 1) return { ok: false };
-    const moreMidY = (moreR.top + moreR.bottom) / 2;
-    const rowMidY = (tabR.top + tabR.bottom) / 2;
-    const yDelta = Math.abs(moreMidY - rowMidY);
-    const yAligned = yDelta <= Math.max(6, tabR.height * 0.35);
-    const onRowBand = moreMidY >= tabR.top - 4 && moreMidY <= tabR.bottom + 4;
-    const rightInset = tabR.right - moreR.right;
-    const leftOfViewport = moreR.left >= 4;
-    const rightOfViewport = moreR.right <= window.innerWidth - 4;
+    if (!tabR || tabR.width < 1) return { ok: false };
+
+    const floatingControls = [
+      ...document.querySelectorAll(
+        '[data-testid="place-floating-share"], [data-testid="place-floating-more"], [data-testid="place-floating-toolbar"]',
+      ),
+    ].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+
+    const menuTrigger = [...document.querySelectorAll('[data-testid="gateo-sitemap-menu-trigger"]')].find(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+      },
+    );
+    const menuR = menuTrigger?.getBoundingClientRect();
+
     let entryOverlapPx = 0;
     if (entry) {
       const er = entry.getBoundingClientRect();
@@ -105,27 +122,32 @@ async function layoutMetrics(page) {
         right: er.right,
         bottom: er.bottom,
       };
-      entryOverlapPx = Math.round(intersect(moreR, chevronZone));
+      for (const control of floatingControls) {
+        entryOverlapPx = Math.max(entryOverlapPx, intersect(control.getBoundingClientRect(), chevronZone));
+      }
     }
+
     const tabs = [...tabRow.querySelectorAll('button, a')].filter((el) => {
-      if (el.closest('[data-testid="place-floating-toolbar"]')) return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     });
     let tabOverlapPx = 0;
-    for (const tab of tabs) {
-      tabOverlapPx = Math.max(tabOverlapPx, intersect(moreR, tab.getBoundingClientRect()));
+    for (const control of floatingControls) {
+      const cr = control.getBoundingClientRect();
+      for (const tab of tabs) {
+        tabOverlapPx = Math.max(tabOverlapPx, intersect(cr, tab.getBoundingClientRect()));
+      }
     }
+
     return {
       ok: true,
-      yAligned: yAligned && onRowBand,
-      yDelta: Math.round(yDelta * 10) / 10,
-      rightInset: Math.round(rightInset),
-      leftOfViewport,
-      rightOfViewport,
-      entryOverlapPx,
-      tabOverlapPx,
-      dock: document.querySelector('[data-testid="place-floating-toolbar"]')?.getAttribute('data-floating-dock'),
+      tabCount: tabs.length,
+      floatingControlCount: floatingControls.length,
+      leftOfViewport: menuR ? menuR.left >= 4 : true,
+      rightOfViewport: menuR ? menuR.right <= window.innerWidth - 4 : true,
+      entryOverlapPx: Math.round(entryOverlapPx),
+      tabOverlapPx: Math.round(tabOverlapPx),
+      menuTriggerVisible: Boolean(menuR && menuR.width > 0),
     };
   });
 }
@@ -133,39 +155,49 @@ async function layoutMetrics(page) {
 async function clipShot(page, fileName) {
   const out = path.join(ARTIFACTS, fileName);
   fs.mkdirSync(ARTIFACTS, { recursive: true });
-  await page.screenshot({ path: out, clip: { x: 0, y: 0, width: page.viewportSize().width, height: page.viewportSize().height } });
+  await page.screenshot({
+    path: out,
+    clip: { x: 0, y: 0, width: page.viewportSize().width, height: page.viewportSize().height },
+  });
 }
 
-test.describe('GAT-218 floating more · tab row', () => {
+test.describe('GAT-218 sitemap menu · core tab row', () => {
   for (const viewport of [
     { tag: '390', width: 390, height: 844 },
     { tag: '1280', width: 1280, height: 900 },
   ]) {
-    test(`${viewport.tag} yap — collapsed … aligns on tab row, entry chevron clear`, async ({ page }) => {
+    test(`${viewport.tag} yap — no floating toolbar, ☰ quick row, tab row clear`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await preparePlace(page);
-      await expect(page.getByTestId('place-floating-share')).toBeVisible();
       await clipShot(page, `${viewport.tag}-before-scroll.png`);
 
-      const scrolled = await scrollGalleryOrOverview(page);
-      expect(scrolled).toBe(true);
-      await expect(page.getByTestId('place-floating-more')).toBeVisible({ timeout: 10_000 });
-      await expect(page.getByTestId('place-floating-toolbar')).toHaveAttribute('data-floating-dock', 'fab');
-
-      const metrics = await layoutMetrics(page);
+      let metrics = await coreTabRowLayoutMetrics(page);
       expect(metrics.ok).toBe(true);
-      expect(metrics.yAligned).toBe(true);
+      expect(metrics.tabCount).toBeGreaterThanOrEqual(3);
+      expect(metrics.floatingControlCount).toBe(0);
+      expect(metrics.menuTriggerVisible).toBe(true);
       expect(metrics.leftOfViewport).toBe(true);
       expect(metrics.rightOfViewport).toBe(true);
       expect(metrics.tabOverlapPx).toBe(0);
       expect(metrics.entryOverlapPx).toBe(0);
-      expect(metrics.rightInset).toBeGreaterThanOrEqual(-2);
-      expect(metrics.rightInset).toBeLessThanOrEqual(20);
 
-      await clipShot(page, `${viewport.tag}-after-scroll-more.png`);
+      const scrolled = await scrollGalleryOrOverview(page);
+      expect(scrolled).toBe(true);
+      await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
 
-      await page.getByTestId('place-floating-more').click();
-      await expect(page.getByTestId('place-floating-share')).toBeVisible({ timeout: 10_000 });
+      metrics = await coreTabRowLayoutMetrics(page);
+      expect(metrics.ok).toBe(true);
+      expect(metrics.floatingControlCount).toBe(0);
+      expect(metrics.tabOverlapPx).toBe(0);
+      expect(metrics.entryOverlapPx).toBe(0);
+
+      await clipShot(page, `${viewport.tag}-after-scroll.png`);
+
+      await openPlaceSitemapMenu(page);
+      await expect(page.getByTestId('home-sitemap-menu-place-quick-row')).toBeVisible();
+      await expect(page.getByTestId('home-sitemap-menu-place-share')).toBeVisible();
+      await expect(page.getByTestId('home-sitemap-menu-place-home')).toBeVisible();
+      await expect(page.getByTestId('home-sitemap-menu-place-locale')).toBeVisible();
       await clipShot(page, `${viewport.tag}-menu-open.png`);
     });
   }
