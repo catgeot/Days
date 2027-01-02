@@ -239,6 +239,12 @@ function renderMarkdownReport({ todayIso, mode, core, selection, samples, log, a
         `- 실행 결과: validation=${outcome.validation} · archived=${outcome.archived} · updated=${outcome.updated} · keptExisting=${outcome.keptExisting} · length ${outcome.previousLength}→${outcome.nextLength}`,
       );
       if (outcome.error) lines.push(`- 오류: ${outcome.error}`);
+      if (outcome.validationExcerpt) {
+        lines.push(`- 검증 실패 시 생성 본문(비자·발췌):`);
+        lines.push('```');
+        lines.push(outcome.validationExcerpt);
+        lines.push('```');
+      }
     } else {
       lines.push(`- 예상 변경: 기존 update-place-toolkit 프롬프트로 ${sample.locale} 본문 재생성. 검증 실패 시 기존 본문 유지.`);
     }
