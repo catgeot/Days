@@ -19,17 +19,15 @@ test('inclusiveRangeDayCount — 31 vs 32 day band eligibility', () => {
   assert.ok(!eventRangeEligibleForOngoingBand('2027-01-01', '2027-02-01'));
 });
 
-test('monthRangeDayMarkers — start dot vs ongoing band', () => {
+test('monthRangeDayMarkers — start dot only (no ongoing band)', () => {
   const ranges = [
     { startIso: '2026-11-28', endIso: '2027-01-10' },
     { startIso: '2027-01-09', endIso: '2027-01-31' },
   ];
-  const { startDays, ongoingDays } = monthRangeDayMarkers(ranges, 2027, 1);
-  assert.ok(!ongoingDays.has(2), '44-day span has no band in January');
+  const { startDays } = monthRangeDayMarkers(ranges, 2027, 1);
   assert.ok(!startDays.has(2));
   assert.ok(startDays.has(9));
-  assert.ok(!ongoingDays.has(9));
-  assert.ok(ongoingDays.has(15));
+  assert.ok(!startDays.has(15));
 });
 
 test('formatCalendarHubItemSub — long event list card ongoing', () => {

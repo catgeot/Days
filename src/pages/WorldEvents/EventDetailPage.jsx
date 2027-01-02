@@ -61,6 +61,7 @@ import WorldEventScrollTopButton, {
 import { getWorldEventHubBadgeKind } from '../../shared/worldEventTimeline.js';
 import { shouldShowWorldEventNextSeasonTbd } from '../../shared/worldEventEndedUx.js';
 import WorldEventEndedBadge from './WorldEventEndedBadge.jsx';
+import { navigateBackFromCalendarOpenedDetail } from '../Calendar/lib/calendarHubReturn.js';
 
 export default function EventDetailPage() {
   const { eventId } = useParams();
@@ -262,6 +263,7 @@ export default function EventDetailPage() {
                     }
                     return;
                   }
+                  if (navigateBackFromCalendarOpenedDetail(navigate, routeLocation)) return;
                   navigate('/world-events');
                 }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"

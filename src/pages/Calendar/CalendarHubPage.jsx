@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Home } from 'lucide-react';
 import SEO from '../../components/SEO';
@@ -36,6 +36,7 @@ import {
   parseCalendarDateParam,
   selectedIsoForMonthNavigation,
 } from './lib/calendarHubSearchParams.js';
+import { consumeCalendarHubScroll } from './lib/calendarHubReturn.js';
 import {
   fetchPublishedEditorialSlugSet,
   resolveAnniversaryBlogSlug,
@@ -122,7 +123,9 @@ export default function CalendarHubPage() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const mainScrollRef = useRef(null);
 
   const activeTab = normalizeCalendarHubTab(searchParams.get('tab'));
   const monthParam = searchParams.get('month');
@@ -235,10 +238,31 @@ export default function CalendarHubPage() {
     [activeTab, anniversaries, festivalState.items, viewMonth, viewYear],
   );
 
-  const { startDays, ongoingDays } = useMemo(
+  const { startDays } = useMemo(
     () => monthRangeDayMarkers(monthItemRanges, viewYear, viewMonth),
     [monthItemRanges, viewYear, viewMonth],
   );
+
+  const calendarReturnTo = useMemo(() => {
+    const qs = buildCalendarHubSearchParams(searchParams, {
+      activeTab,
+      viewYear,
+      viewMonth,
+      selectedIso,
+      itemId:
+        selectedAnniversaryId ||
+        (activeTab === 'anniversaries' ? searchParams.get('item') : null),
+    });
+    return hrefWithLocale(`/calendar?${qs}`, locale);
+  }, [
+    activeTab,
+    locale,
+    searchParams,
+    selectedAnniversaryId,
+    selectedIso,
+    viewMonth,
+    viewYear,
+  ]);
 
   const sortedDaysWithItems = useMemo(
     () => sortedMonthDaysWithItems(monthItemRanges, viewYear, viewMonth),
@@ -563,6 +587,15 @@ export default function CalendarHubPage() {
     el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [searchParams, selectedAnniversary]);
 
+  useEffect(() => {
+    const saved = consumeCalendarHubScroll();
+    if (saved == null) return;
+    const el = mainScrollRef.current;
+    requestAnimationFrame(() => {
+      if (el) el.scrollTop = saved;
+    });
+  }, [location.key]);
+
   const calendarTabHref = useCallback(
     (tabId) => {
       const qs = buildCalendarHubSearchParams(new URLSearchParams(), {
@@ -642,14 +675,17 @@ export default function CalendarHubPage() {
         </div>
       </header>
 
-      <main className="min-h-0 flex-1 overflow-y-auto">
+      <main
+        ref={mainScrollRef}
+        data-calendar-hub-scroll=""
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
         <div className="mx-auto w-full max-w-3xl px-3 py-3 md:px-5 lg:max-w-6xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:px-8 lg:py-4">
           <CalendarMonthGrid
             year={viewYear}
             month={viewMonth}
             locale={locale}
             startDays={startDays}
-            ongoingDays={ongoingDays}
             selectedIso={selectedIso}
             onSelectDay={(iso) => {
               setSelectedIso(iso);
@@ -662,7 +698,6 @@ export default function CalendarHubPage() {
             onGoToday={goToday}
             onJumpToMonth={(y, m) => applyViewMonth(y, m, { push: true, replace: false })}
             legendStartLabel={t('calendarHub.legendStart')}
-            legendOngoingLabel={t('calendarHub.legendOngoing')}
             legendClassName={legend.dot}
           />
 
@@ -725,6 +760,7 @@ export default function CalendarHubPage() {
                     <CalendarHubListCard
                       row={row}
                       isFirst={index === 0}
+                      calendarReturnTo={calendarReturnTo}
                       localeHref={(path) => hrefWithLocale(path, locale)}
                       ctaLabels={{
                         anniversary: t('calendarHub.anniversaryDetailCta'),
@@ -771,6 +807,7 @@ export default function CalendarHubPage() {
                 item={selectedAnniversary}
                 blogSlug={selectedAnniversaryBlogSlug}
                 locale={locale}
+                calendarReturnTo={calendarReturnTo}
                 defaultExpandHistorical={selectedAnniversaryId === firstListItemId}
                 labels={{
                   historical: t('calendarHub.sections.historical'),

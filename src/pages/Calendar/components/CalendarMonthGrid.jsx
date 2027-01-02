@@ -20,7 +20,6 @@ const PICKER_YEAR_MAX = 2030;
  *   month: number,
  *   locale: string,
  *   startDays: Set<number>,
- *   ongoingDays: Set<number>,
  *   selectedIso: string,
  *   onSelectDay: (iso: string) => void,
  *   onPrevMonth: () => void,
@@ -28,7 +27,6 @@ const PICKER_YEAR_MAX = 2030;
  *   onGoToday: () => void,
  *   onJumpToMonth: (year: number, month: number) => void,
  *   legendStartLabel: string,
- *   legendOngoingLabel: string,
  *   legendClassName: string,
  * }} props
  */
@@ -37,7 +35,6 @@ export default function CalendarMonthGrid({
   month,
   locale,
   startDays,
-  ongoingDays,
   selectedIso,
   onSelectDay,
   onPrevMonth,
@@ -45,7 +42,6 @@ export default function CalendarMonthGrid({
   onGoToday,
   onJumpToMonth,
   legendStartLabel,
-  legendOngoingLabel,
   legendClassName,
 }) {
   const weekdays = locale === 'en' ? WEEKDAYS_EN : WEEKDAYS_KO;
@@ -84,11 +80,10 @@ export default function CalendarMonthGrid({
         iso: toIsoDate(year, month, d),
         key: `d-${d}`,
         isStart: startDays.has(d),
-        isOngoing: ongoingDays.has(d),
       });
     }
     return rows;
-  }, [year, month, startDays, ongoingDays]);
+  }, [year, month, startDays]);
 
   const monthLabel =
     locale === 'en'
@@ -242,13 +237,6 @@ export default function CalendarMonthGrid({
               onClick={() => onSelectDay(cell.iso)}
             >
               {cell.day}
-              {cell.isOngoing ? (
-                <span
-                  className={`pointer-events-none absolute inset-x-0.5 bottom-0.5 h-1 rounded-full ${legendClassName} opacity-35`}
-                  aria-hidden
-                  data-calendar-ongoing="1"
-                />
-              ) : null}
               {cell.isStart ? (
                 <span
                   className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${legendClassName}`}
@@ -267,13 +255,6 @@ export default function CalendarMonthGrid({
         <span className="inline-flex items-center gap-1">
           <span className={`inline-block h-2 w-2 rounded-full ${legendClassName}`} aria-hidden />
           {legendStartLabel}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span
-            className={`inline-block h-1.5 w-4 rounded-full ${legendClassName} opacity-35`}
-            aria-hidden
-          />
-          {legendOngoingLabel}
         </span>
       </p>
     </section>

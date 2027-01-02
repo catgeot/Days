@@ -6,6 +6,9 @@ import {
   anniversaryLocationLine,
   anniversaryPlaceLinkLabel,
 } from '../lib/historyAnniversaries.js';
+import { captureCalendarHubScroll } from '../lib/calendarHubReturn.js';
+import { setPlaceReturnTo } from '../../Home/lib/placeReturnTo.js';
+import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookDetailBack.js';
 
 /**
  * @param {{
@@ -21,6 +24,7 @@ import {
  *     viewInKorean: string,
  *   },
  *   blogSlug?: string | null,
+ *   calendarReturnTo?: string | null,
  *   onClose: () => void,
  *   defaultExpandHistorical?: boolean,
  * }} props
@@ -30,6 +34,7 @@ export default function AnniversaryDetailCard({
   locale,
   labels,
   blogSlug,
+  calendarReturnTo = null,
   onClose,
   defaultExpandHistorical = false,
 }) {
@@ -110,8 +115,14 @@ export default function AnniversaryDetailCard({
           {location ? <p className="mt-1 text-sm text-stone-600">{location}</p> : null}
           <Link
             to={placeHref}
+            state={calendarReturnTo ? { returnTo: calendarReturnTo } : undefined}
             className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-800 underline-offset-2 hover:underline"
             data-testid="anniversary-place-link"
+            onClick={() => {
+              if (!calendarReturnTo) return;
+              captureCalendarHubScroll();
+              setPlaceReturnTo(calendarReturnTo);
+            }}
           >
             {anniversaryPlaceLinkLabel(item, locale)}
           </Link>
@@ -179,6 +190,11 @@ export default function AnniversaryDetailCard({
           to={`/blog/e/${encodeURIComponent(blogSlug)}`}
           className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900 hover:bg-amber-100"
           data-testid="anniversary-blog-link"
+          onClick={() => {
+            if (!calendarReturnTo) return;
+            captureCalendarHubScroll();
+            rememberLogbookDetailReturn(`/blog/e/${encodeURIComponent(blogSlug)}`);
+          }}
         >
           {labels.blog}
         </Link>
