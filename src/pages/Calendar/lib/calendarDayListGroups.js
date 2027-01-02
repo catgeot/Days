@@ -1,6 +1,6 @@
 import { inclusiveRangeDayCount, parseIsoDate } from './calendarMonthModel.js';
 
-export const CALENDAR_NEAR_DAYS = 7;
+export const CALENDAR_NEAR_DAYS = 3;
 
 /** @typedef {'starts-today' | 'ending-soon' | 'just-started' | 'ongoing'} CalendarHubDayListBucket */
 
