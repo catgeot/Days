@@ -148,8 +148,8 @@ test.describe('calendar hub stage 1', () => {
     await expect(page.getByTestId('anniversary-section-historical')).toContainText(
       'Historical background',
     );
-    await expect(page.getByTestId('anniversary-section-meaning')).toContainText('Meaning today');
-    await expect(page.getByTestId('anniversary-section-korea')).toContainText('A Korean lens');
+    await expect(page.getByTestId('anniversary-section-meaning')).toHaveCount(0);
+    await expect(page.getByTestId('anniversary-section-korea')).toHaveCount(0);
     await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
     await expect(page.getByTestId('anniversary-place-link')).toContainText('travel spot');
 
@@ -504,6 +504,30 @@ test.describe('calendar hub stage 1', () => {
           page,
           page.getByTestId('calendar-item-list').locator('li').last(),
         );
+      });
+    }
+
+    for (const width of [390, 1280]) {
+      test(`B4a — English Edsa hides empty meaning/korea sections (${width}px)`, async ({
+        page,
+      }) => {
+        const height = width === 1280 ? 800 : 844;
+        await page.setViewportSize({ width, height });
+        await page.goto(
+          '/calendar?lang=en&tab=anniversaries&month=2027-02&date=2027-02-25&item=ann-07',
+        );
+        await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+        await expect(page.getByTestId('anniversary-section-historical')).toContainText(
+          'Historical background',
+        );
+        await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
+        const enBody = (await page.getByTestId('anniversary-section-historical-body').innerText()).trim();
+        expect(enBody.length).toBeGreaterThan(0);
+        expect(enBody).toMatch(/EDSA|Marcos/i);
+        expect(enBody).not.toMatch(/[\uAC00-\uD7A3]/);
+        await expect(page.getByTestId('anniversary-section-meaning')).toHaveCount(0);
+        await expect(page.getByTestId('anniversary-section-korea')).toHaveCount(0);
+        await clipScreenshot(page, `calendar-edsa-en-${width}-after.png`, width, height);
       });
     }
 

@@ -45,8 +45,8 @@ test.describe('calendar anniversary English summary', () => {
     expect(text).toMatch(/Jan Palach|Prague|1969/i);
     expect(text).not.toMatch(HANGUL);
 
-    await expect(page.getByTestId('anniversary-section-meaning')).toContainText('Meaning today');
-    await expect(page.getByTestId('anniversary-section-korea')).toContainText('A Korean lens');
+    await expect(page.getByTestId('anniversary-section-meaning')).toHaveCount(0);
+    await expect(page.getByTestId('anniversary-section-korea')).toHaveCount(0);
 
     mkdirSync(artifactDir, { recursive: true });
     await page.screenshot({

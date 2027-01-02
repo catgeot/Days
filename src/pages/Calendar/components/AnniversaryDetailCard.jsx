@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnniversaryBodyText } from '../lib/anniversaryBodyText.jsx';
+import { buildAnniversaryDetailSections } from '../lib/anniversaryDetailSections.js';
 import { X } from 'lucide-react';
 import {
   anniversaryDisplayTitle,
@@ -60,48 +61,7 @@ export default function AnniversaryDetailCard({
         })
       : item.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1년 $2월 $3일');
 
-  const sections =
-    locale === 'en'
-      ? [
-          {
-            id: 'historical',
-            title: labels.historical,
-            body: item.summaryEn ?? '',
-            testId: 'anniversary-section-historical',
-          },
-          {
-            id: 'meaning',
-            title: labels.meaning,
-            body: '',
-            testId: 'anniversary-section-meaning',
-          },
-          {
-            id: 'korea',
-            title: labels.korea,
-            body: '',
-            testId: 'anniversary-section-korea',
-          },
-        ]
-      : [
-          {
-            id: 'historical',
-            title: labels.historical,
-            body: item.historicalBackground,
-            testId: 'anniversary-section-historical',
-          },
-          {
-            id: 'meaning',
-            title: labels.meaning,
-            body: item.todaysMeaning,
-            testId: 'anniversary-section-meaning',
-          },
-          {
-            id: 'korea',
-            title: labels.korea,
-            body: item.koreaReflection ?? '',
-            testId: 'anniversary-section-korea',
-          },
-        ];
+  const sections = buildAnniversaryDetailSections(item, locale, labels);
 
   return (
     <section
