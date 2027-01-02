@@ -113,7 +113,7 @@ export default function LogbookPlaceRegionDropdown({
         <button
           ref={triggerRef}
           type="button"
-          className="inline-flex min-h-11 w-full max-w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left text-sm font-medium text-gray-800 shadow-sm transition-colors hover:border-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
+          className="inline-flex min-h-10 w-full max-w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left text-sm font-medium text-gray-800 shadow-sm transition-colors hover:border-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listboxId}
@@ -160,7 +160,7 @@ export default function LogbookPlaceRegionDropdown({
                 >
                   <button
                     type="button"
-                    className={`flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-sm ${placeChipClass(selected)} ${
+                    className={`flex min-h-10 w-full items-center justify-between gap-2 px-3 text-left text-sm ${placeChipClass(selected)} ${
                       highlighted ? 'ring-1 ring-inset ring-blue-200' : ''
                     }`}
                     onMouseEnter={() => setActiveIndex(index)}

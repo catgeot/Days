@@ -69,14 +69,14 @@ test('MOONi chat close button — top-right anchor, 44px tap target, contrast', 
   const chatModal = readFileSync(join(root, 'src/pages/Home/components/ChatModal.jsx'), 'utf8');
   assert.match(chatModal, new RegExp(`data-testid="${MOONI_CHAT_CLOSE.testId}"`));
   assert.match(chatModal, /data-testid="mooni-chat-close"[\s\S]*?absolute\s+z-\[60\]/);
-  assert.match(chatModal, /min-h-\[44px\][\s\S]*?min-w-\[44px\]/);
-  assert.match(chatModal, /min-h-\[44px\].*min-w-\[44px\]|min-w-\[44px\].*min-h-\[44px\]/);
+  assert.match(chatModal, /min-h-\[40px\][\s\S]*?min-w-\[40px\]/);
+  assert.match(chatModal, /min-h-\[40px\].*min-w-\[40px\]|min-w-\[40px\].*min-h-\[40px\]/);
 
   for (const [label, colors] of Object.entries(MOONI_CHAT_CLOSE_COLORS)) {
     assert.ok(contrastRatio(colors.icon, colors.bg) >= 4.5, `${label} close icon`);
     assert.ok(contrastRatio(colors.bg, colors.panel) >= 3, `${label} close on panel`);
   }
-  assert.equal(MOONI_CHAT_CLOSE.minTapPx, 44);
+  assert.equal(MOONI_CHAT_CLOSE.minTapPx, 40);
 });
 
 test('MOONi chat accent gradient — white on cyan/teal-700 stops ≥ 4.5:1', () => {
@@ -131,7 +131,7 @@ test('MOONi chat main header — close reserve padding, mobile new-chat label', 
   assert.match(chatModal, /data-testid="mooni-chat-main-header-title"/);
   assert.match(chatModal, /max-md:line-clamp-2/);
   assert.match(chatModal, /from '\.\.\/lib\/mooniChatModalChromeTokens\.js'/);
-  assert.ok(MOONI_CHAT_MAIN_HEADER_RESERVE_CLASS.includes('2.75rem'));
+  assert.ok(MOONI_CHAT_MAIN_HEADER_RESERVE_CLASS.includes('2.5rem'));
   assert.match(chatModal, /data-testid="mooni-chat-new"[\s\S]*?\{t\('mooni\.chat\.newChat'\)\}/);
   assert.doesNotMatch(
     chatModal,

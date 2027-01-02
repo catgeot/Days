@@ -38,8 +38,8 @@ function passwordFieldToggle(input) {
 async function assertToggleMinSize(toggle) {
   const box = await toggle.boundingBox();
   expect(box).not.toBeNull();
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(40);
+  expect(box.height).toBeGreaterThanOrEqual(40);
 }
 
 async function assertPasswordToggleCycle(input) {

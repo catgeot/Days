@@ -516,11 +516,11 @@ function flapChipClass(active) {
 }
 
 function parentRegionBackButtonClass() {
-  return 'inline-flex min-h-11 shrink-0 items-center border-0 bg-transparent px-1 text-xs font-semibold text-amber-900 underline-offset-2 hover:text-amber-950 hover:underline';
+  return 'inline-flex min-h-10 shrink-0 items-center border-0 bg-transparent px-1 text-xs font-semibold text-amber-900 underline-offset-2 hover:text-amber-950 hover:underline';
 }
 
 function parentRegionSideBackClass() {
-  return 'flex w-full min-h-11 items-center border-0 border-b border-stone-100 bg-transparent px-1 text-left text-[11px] font-semibold text-amber-900 hover:bg-amber-50/80 hover:text-amber-950';
+  return 'flex w-full min-h-10 items-center border-0 border-b border-stone-100 bg-transparent px-1 text-left text-[11px] font-semibold text-amber-900 hover:bg-amber-50/80 hover:text-amber-950';
 }
 
 function ParentRegionBackButton({ parentRegionLabel, onBack, layout = 'row' }) {
@@ -4445,7 +4445,7 @@ export default function KoreaFestivalHub() {
         onClick={() => {
           mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className={`fixed z-40 flex h-11 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 md:hidden ${
+        className={`fixed z-40 flex h-10 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 md:hidden ${
           useFestivalGrid
             ? FESTIVAL_HUB_GRID_SCROLL_TOP_BOTTOM_CLASS
             : 'right-3 bottom-[max(3.6rem,calc(env(safe-area-inset-bottom)+2.85rem))]'

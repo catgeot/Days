@@ -2,7 +2,7 @@ export const EXPLORE_MONTHLY_PILL_MOONI_GAP_PX = 8;
 export const EXPLORE_SCROLL_TO_TOP_TEST_ID = 'explore-scroll-to-top';
 /** Explore 모바일: 월 선택 알약 고정 위치 */
 export const EXPLORE_MOBILE_MONTHLY_PILL_BOTTOM_PX = 24;
-export const EXPLORE_MOBILE_MONTHLY_PILL_HEIGHT_PX = 44;
+export const EXPLORE_MOBILE_MONTHLY_PILL_HEIGHT_PX = 40;
 export const EXPLORE_SCROLL_TO_TOP_ABOVE_MONTHLY_PILL_GAP_PX = 8;
 
 /** 스크롤-to-top 버튼 `bottom` (px) — 알약 위 8px 간격 */

@@ -8,7 +8,7 @@ export default function PlaceOverviewMenuSlot() {
   return (
     <div
       data-place-overview-menu-slot=""
-      className="relative w-11 shrink-0 self-stretch"
+      className="relative w-10 shrink-0 self-stretch"
       style={{ minHeight: OVERVIEW_MENU_SLOT_MIN_PX }}
     />
   );

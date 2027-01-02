@@ -554,7 +554,7 @@ test('skip control copy is i18n Korean 해요체, English label, 44px min', () =
   assert.match(String(ko.home.globeIntro.skipAria), /요$/);
   assert.equal(String(en.home.globeIntro.skip), 'Skip intro');
   assert.equal(String(en.home.globeIntro.skipAria), 'Skip the globe intro');
-  assert.ok(GLOBE_INTRO_SKIP_MIN_PX >= 44);
+  assert.ok(GLOBE_INTRO_SKIP_MIN_PX >= 40);
 });
 
 test('English locale uses the same display name as monthly cards', () => {

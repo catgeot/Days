@@ -197,7 +197,7 @@ export function measurePlaceReviewScrollHeaderOffset(scrollRoot) {
   const isMobile = window.matchMedia('(max-width: 767px)').matches;
   if (!scrollRoot) return base + (isMobile ? 88 : 16);
   const nav = scrollRoot.querySelector('[data-place-reviews-scroll-chrome]');
-  const navHeight = nav ? nav.getBoundingClientRect().height : (isMobile ? 44 : 0);
+  const navHeight = nav ? nav.getBoundingClientRect().height : (isMobile ? 40 : 0);
   return base + navHeight;
 }
 

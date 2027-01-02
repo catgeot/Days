@@ -39,10 +39,10 @@ function formatVisitedAt(visitedAt, lang) {
 export const VISITED_ROW_ACTIONS_GAP = 'gap-3';
 
 const HOME_LINK_BASE =
-  'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] px-2 rounded-lg text-[11px] font-bold border transition-colors';
+  'inline-flex items-center justify-center shrink-0 min-h-[40px] min-w-[40px] px-2 rounded-lg text-[11px] font-bold border transition-colors';
 
 const REMOVE_BTN_BASE =
-  'inline-flex items-center justify-center shrink-0 min-h-[44px] min-w-[44px] rounded-full transition-colors';
+  'inline-flex items-center justify-center shrink-0 min-h-[40px] min-w-[40px] rounded-full transition-colors';
 
 const SECTION_SUBTITLE_BASE = 'text-base font-bold leading-snug';
 
@@ -216,7 +216,7 @@ function PanelAgencySummaryButton({ open, onToggle, connectedCount, active = fal
       }`}
     >
       <span className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-300 lg:h-12 lg:w-12">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-300 lg:h-12 lg:w-12">
           <Building2 size={22} className="shrink-0" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5 text-left">
@@ -422,7 +422,7 @@ const TravelAgencyDirectory = ({
           data-testid="planner-visited-agencies-toggle"
           aria-expanded={plannerOpen}
           onClick={() => setPlannerOpen((value) => !value)}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left"
+          className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left"
         >
           <span className={styles.heading}>
             <Building2 size={16} className={styles.headingIcon} />

@@ -170,7 +170,7 @@ const ExploreMonthlyFloatingMonthPill = ({
           ref={pillRef}
           type="button"
           data-testid="explore-v2-monthly-picker-pill"
-          className="inline-flex min-h-11 items-center gap-1 rounded-full border border-white/20 bg-[#261d16]/72 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-white/20 bg-[#261d16]/72 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listboxId}
@@ -206,7 +206,7 @@ const ExploreMonthlyFloatingMonthPill = ({
                 >
                   <button
                     type="button"
-                    className={`flex min-h-11 w-full items-center px-4 text-left text-sm ${
+                    className={`flex min-h-10 w-full items-center px-4 text-left text-sm ${
                       selected ? 'font-bold text-white' : 'text-white/85 hover:bg-white/[0.06]'
                     }`}
                     onClick={() => handleSelect(option.monthKey)}

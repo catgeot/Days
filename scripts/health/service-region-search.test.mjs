@@ -308,8 +308,8 @@ test('nearby fallback notice, chips, empty, own tours, and parent fallback', asy
         const chips = [...node.querySelectorAll('[data-tour-nearby-chip]')];
         assert.ok(chips.length >= 2);
         assert.equal(chips[0].getAttribute('aria-pressed'), 'true');
-        assert.equal(chips[0].style.minHeight, '44px');
-        assert.equal(chips[0].style.minWidth, '44px');
+        assert.equal(chips[0].style.minHeight, '40px');
+        assert.equal(chips[0].style.minWidth, '40px');
         assert.equal(node.querySelector('[data-gyg-q]')?.getAttribute('data-gyg-q'), 'Palacio de La Moneda');
         assert.equal(node.querySelector('[data-tour-region-fallback]'), null);
         return chips[1];

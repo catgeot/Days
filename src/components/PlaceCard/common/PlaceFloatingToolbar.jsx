@@ -27,7 +27,7 @@ import {
 } from './placeFloatingToolbarScroll.js';
 
 const CIRCLE_BTN_LAYOUT =
-  'h-11 w-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0';
+  'h-10 w-10 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0';
 
 const GLOBE_MAP_BTN_SHAPE = `${CIRCLE_BTN_LAYOUT} shadow-lg`;
 
@@ -459,9 +459,9 @@ export default function PlaceFloatingToolbar({
         data-floating-dock={inOverviewSlot ? 'overview' : galleryAnchor ? 'fab' : 'top'}
         className={
           inOverviewSlot
-            ? 'pointer-events-auto w-11'
+            ? 'pointer-events-auto w-10'
             : galleryAnchor && fabAnchor
-              ? `fixed z-[170] w-11 pointer-events-auto overflow-visible drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] ${toolbarRootMotionClass}`
+              ? `fixed z-[170] w-10 pointer-events-auto overflow-visible drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] ${toolbarRootMotionClass}`
               : `fixed z-[170] pointer-events-auto overflow-visible right-3 drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] md:top-8 md:right-[24.8%] ${toolbarRootMotionClass}`
         }
         style={

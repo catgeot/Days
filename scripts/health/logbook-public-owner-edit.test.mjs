@@ -68,5 +68,5 @@ test('LogbookOwnerEditButton public vs compact variants', () => {
   const src = readFileSync(join(root, 'src/pages/DailyReport/components/LogbookOwnerEditButton.jsx'), 'utf8');
   assert.match(src, /variant = 'public'/);
   assert.match(src, /hidden sm:inline/);
-  assert.match(src, /min-h-11/);
+  assert.match(src, /min-h-10/);
 });

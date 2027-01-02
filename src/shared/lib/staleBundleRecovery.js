@@ -142,7 +142,7 @@ export function showStaleBundleFallback(doc = typeof document !== 'undefined' ? 
     <div style="max-width:320px;">
       <p style="margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.4;">사이트가 업데이트됐어요</p>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.5;opacity:0.92;">새로고침하면 이어서 볼 수 있어요.</p>
-      <button type="button" id="gateo-stale-bundle-fallback-btn" style="margin:0;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 18px;border:0;border-radius:999px;background:#38bdf8;color:#0f172a;font-size:15px;font-weight:600;cursor:pointer;">새로고침</button>
+      <button type="button" id="gateo-stale-bundle-fallback-btn" style="margin:0;box-sizing:border-box;min-height:40px;min-width:40px;padding:0 18px;border:0;border-radius:999px;background:#38bdf8;color:#0f172a;font-size:15px;font-weight:600;cursor:pointer;">새로고침</button>
     </div>
   `;
   root.appendChild(panel);

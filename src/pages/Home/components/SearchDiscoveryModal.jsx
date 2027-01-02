@@ -1767,7 +1767,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   }
                 : undefined
             }
-            className={`fixed bottom-6 right-6 left-auto z-50 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-blue-500 max-md:[bottom:var(--explore-scroll-top-bottom-mobile,1.5rem)] md:bottom-10 md:right-10 md:h-14 md:w-14 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+            className={`fixed bottom-6 right-6 left-auto z-50 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-blue-500 max-md:[bottom:var(--explore-scroll-top-bottom-mobile,1.5rem)] md:bottom-10 md:right-10 md:h-14 md:w-14 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
             aria-label={t('home.explore.scrollTop')}
           >
             <ArrowUp size={24} />

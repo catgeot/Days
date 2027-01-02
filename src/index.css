@@ -10,6 +10,7 @@ body {
 
 /* GAT-394 — fixed TrustLinkBar (About·약관·출처…) clearance SSOT */
 :root {
+  --gateo-touch-min: 40px;
   --gateo-trust-link-bar-height: 1.875rem;
   --gateo-trust-link-bar-gap: 1.25rem;
   --gateo-trust-link-bar-bottom-inset: max(0.4rem, env(safe-area-inset-bottom, 0px));
@@ -816,7 +817,7 @@ html.mooni-fab-dragging * {
 
 /* 홈 사이트맵 메뉴 — GAT-325 확정 시안 A */
 .home-sitemap-collapsed-pill {
-  min-height: 44px;
+  min-height: var(--gateo-touch-min);
   padding: 6px 12px;
   gap: 6px;
   border-color: rgba(245, 158, 11, 0.7);
@@ -1097,7 +1098,7 @@ html::-webkit-scrollbar-thumb:hover {
   gap: 5.25px;
   width: 100%;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--gateo-touch-min);
   padding: 6.125px 5.25px;
   border: 1px solid rgba(var(--sitemap-group-rgb), 0.48);
   border-radius: 12px;
@@ -1199,7 +1200,7 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .home-sitemap-menu-item {
-  min-height: 44px;
+  min-height: var(--gateo-touch-min);
   contain: inline-size;
 }
 
@@ -1243,7 +1244,7 @@ html::-webkit-scrollbar-thumb:hover {
 .home-sitemap-menu-auth-link {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--gateo-touch-min);
   display: flex;
   align-items: center;
   justify-content: center;

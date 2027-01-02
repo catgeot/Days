@@ -288,7 +288,7 @@ function placeLabelPropertyKeysForLocale(locale) {
 }
 
 const GLOBE_MAP_BTN_BASE =
-  'h-11 w-11 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
+  'h-10 w-10 rounded-full bg-black/55 border shadow-lg backdrop-blur-sm flex items-center justify-center active:scale-95 hover:bg-black/70 transition-colors shrink-0';
 
 const ZERO_GLOBE_PADDING = { top: 0, bottom: 0, left: 0, right: 0 };
 

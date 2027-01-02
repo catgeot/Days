@@ -366,7 +366,7 @@ test.describe('safari tab reload recovery', () => {
     const button = page.getByRole('button', { name: '새로고침' });
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(40);
     expect(docs.count).toBe(2);
     expect(versionCalls).toBe(2);
     await page.waitForTimeout(700);

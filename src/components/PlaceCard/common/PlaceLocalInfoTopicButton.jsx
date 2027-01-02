@@ -14,7 +14,7 @@ export function PlaceLocalInfoTopicButton({
       aria-expanded={open}
       aria-controls={controls}
       data-local-info-topic=""
-      className={`flex w-full min-h-11 items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors ${light
+      className={`flex w-full min-h-10 items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors ${light
         ? 'hover:bg-gray-50 active:bg-gray-100'
         : 'hover:bg-white/[0.06] active:bg-white/[0.1]'}`}
       onClick={(event) => {

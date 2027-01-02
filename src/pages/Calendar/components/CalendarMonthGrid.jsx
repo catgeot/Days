@@ -219,7 +219,7 @@ export default function CalendarMonthGrid({
       <div className="mt-1 grid grid-cols-7 gap-1">
         {cells.map((cell) => {
           if (cell.type === 'empty') {
-            return <div key={cell.key} className="h-11" aria-hidden />;
+            return <div key={cell.key} className="h-10" aria-hidden />;
           }
           const selected = cell.iso === selectedIso;
           const isToday = Boolean(todayIso) && cell.iso === todayIso;
@@ -246,7 +246,7 @@ export default function CalendarMonthGrid({
               title={locale === 'en' && holidayName ? `Korean public holiday: ${holidayName}` : undefined}
               aria-label={ariaLabel}
               data-calendar-holiday={holidayName ? '1' : undefined}
-              className={`flex h-11 touch-manipulation flex-col items-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
+              className={`flex h-10 touch-manipulation flex-col items-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
                 selected
                   ? 'border-2 border-amber-700 bg-amber-50 text-stone-900'
                   : `border border-transparent ${unselectedDayTextClass} ${

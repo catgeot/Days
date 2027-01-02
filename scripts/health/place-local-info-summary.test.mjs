@@ -107,7 +107,7 @@ test('topic buttons start collapsed and one press opens only that topic', async 
   assert.equal(button('airport').getAttribute('aria-expanded'), 'false');
   assert.equal(row('entry').getAttribute('data-local-info-open'), 'false');
   assert.equal(row('airport').getAttribute('data-local-info-open'), 'false');
-  assert.equal(button('entry').className.includes('min-h-11'), true);
+  assert.equal(button('entry').className.includes('min-h-10'), true);
   assert.equal(button('entry').textContent.includes('입국'), true);
   assert.equal(button('entry').textContent.includes('›'), true);
   assert.equal(button('entry').querySelector('svg'), null);

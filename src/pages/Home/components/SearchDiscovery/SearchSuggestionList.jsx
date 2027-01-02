@@ -188,7 +188,7 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
         type="button"
         data-search-typo-suggestion=""
         onClick={() => onSelect?.(places[0])}
-        className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+        className={`flex min-h-[40px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
           isPopover ? 'px-3' : 'px-4'
         }`}
       >
@@ -208,7 +208,7 @@ export function SearchTypoSuggestRow({ hint, onSelect, isPopover = false }) {
             type="button"
             data-search-typo-choice=""
             onClick={() => onSelect?.(place)}
-            className={`flex min-h-[44px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
+            className={`flex min-h-[40px] w-full items-center text-left text-sm font-semibold text-white break-keep hover:bg-white/[0.1] transition-colors ${
               isPopover ? 'px-3' : 'px-4'
             }`}
           >

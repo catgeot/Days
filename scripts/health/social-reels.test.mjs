@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const NOW = new Date('2026-11-27T03:00:00.000Z');
 const SHIPPED_NOW = new Date('2026-12-05T05:53:00+09:00');
-const FLAG_OFF_HTML_SHA256 = 'fcfa0cbb9ce1aff12ca20039927f262030b85e7c41d8afdf500f8dc2e90285de';
+const FLAG_OFF_HTML_SHA256 = '7c8374cd023c393cdebbb86728a0621c2da3a7cd9593258792f2baaba12af803';
 
 globalThis.__GATEO_DISABLE_SOCIAL_PHOTO_FETCH__ = true;
 globalThis.__VITE_ENV__ = {
@@ -1105,11 +1105,11 @@ test('like count is hidden at 10 and shown at 11, and the comment icon is absent
   assert.equal(like.getAttribute('aria-pressed'), 'true');
   assert.match(like.getAttribute('style') || '', /253,\s*164,\s*175/);
   assert.equal(document.querySelector('[data-testid="social-reel-like-count"]').textContent, '11');
-  assert.match(share.className, /h-11/);
-  assert.match(share.className, /w-11/);
+  assert.match(share.className, /h-10/);
+  assert.match(share.className, /w-10/);
   assert.match(share.className, /bg-black\/55/);
-  assert.match(like.className, /h-11/);
-  assert.match(like.className, /w-11/);
+  assert.match(like.className, /h-10/);
+  assert.match(like.className, /w-10/);
   assert.match(like.className, /bg-black\/55/);
   assert.match(document.querySelector('[data-testid="social-reel-rail"]').className, /gap-3/);
   assert.equal(document.querySelector('[data-testid="social-reel-credit-author"]').textContent, '저작자: 국가유산청');

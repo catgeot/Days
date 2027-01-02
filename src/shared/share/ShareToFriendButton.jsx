@@ -70,7 +70,7 @@ export default function ShareToFriendButton({
       <button
         type="button"
         data-share-to-friend={surface}
-        className={`inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-xl px-4 text-sm font-semibold leading-snug touch-manipulation ${toneClass} ${className}`.trim()}
+        className={`inline-flex min-h-10 min-w-10 max-w-full items-center justify-center rounded-xl px-4 text-sm font-semibold leading-snug touch-manipulation ${toneClass} ${className}`.trim()}
         onClick={async (event) => {
           event.preventDefault();
           event.stopPropagation();

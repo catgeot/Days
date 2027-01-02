@@ -23,8 +23,8 @@ export default function OfficialVisaLinkButtons({ location, light = false, class
   if (!items.length) return null;
 
   const linkClass = light
-    ? 'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-left text-[12px] font-semibold leading-snug text-blue-800 break-keep whitespace-normal hover:bg-blue-100'
-    : 'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border border-sky-300/45 bg-sky-500/20 px-3 py-2 text-left text-[12px] font-semibold leading-snug text-sky-50 break-keep whitespace-normal hover:bg-sky-500/30';
+    ? 'inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-left text-[12px] font-semibold leading-snug text-blue-800 break-keep whitespace-normal hover:bg-blue-100'
+    : 'inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border border-sky-300/45 bg-sky-500/20 px-3 py-2 text-left text-[12px] font-semibold leading-snug text-sky-50 break-keep whitespace-normal hover:bg-sky-500/30';
 
   return (
     <div

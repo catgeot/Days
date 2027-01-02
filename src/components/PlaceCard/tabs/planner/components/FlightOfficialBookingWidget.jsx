@@ -44,7 +44,7 @@ const FlightOfficialBookingWidget = ({ location }) => {
               href={link.url}
               target={isMobileDevice() ? '_self' : '_blank'}
               rel="noopener noreferrer"
-              className={`flex flex-col gap-0.5 justify-center w-full px-2 py-2.5 min-h-[44px] rounded-xl transition-colors border overflow-hidden ${
+              className={`flex flex-col gap-0.5 justify-center w-full px-2 py-2.5 min-h-[40px] rounded-xl transition-colors border overflow-hidden ${
                 PROVIDER_BUTTON_STYLES[link.provider] ?? PROVIDER_BUTTON_STYLES.direct
               } ${officialLinks.length === 1 ? 'col-span-2' : ''}`}
               aria-label={

@@ -1170,7 +1170,7 @@ const PlaceWikiDetailsView = ({
                                             gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         }
                                     }}
-                                    className="flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600/20 to-pink-600/20 hover:from-purple-600/30 hover:to-pink-600/30 rounded-2xl border border-purple-500/30 transition-all duration-300 group shadow-lg min-h-[44px] w-full md:w-auto"
+                                    className="flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600/20 to-pink-600/20 hover:from-purple-600/30 hover:to-pink-600/30 rounded-2xl border border-purple-500/30 transition-all duration-300 group shadow-lg min-h-[40px] w-full md:w-auto"
                                     aria-label={t('place.wiki.goGallery')}
                                 >
                                     <Camera size={22} className="text-purple-400 group-hover:text-purple-300 group-hover:scale-110 transition-transform" />
@@ -1201,7 +1201,7 @@ const PlaceWikiDetailsView = ({
                             handleRequestAiInfo(placeName || wikiData?.title);
                         }
                     }}
-                    className={`group flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-blue-600/20 to-purple-600/20 hover:from-blue-600/30 hover:to-purple-600/30 border border-blue-500/30 rounded-xl transition-all duration-300 shadow-sm min-h-[44px] ${matchedPackage ? 'flex-1' : 'w-full'}`}
+                    className={`group flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-blue-600/20 to-purple-600/20 hover:from-blue-600/30 hover:to-purple-600/30 border border-blue-500/30 rounded-xl transition-all duration-300 shadow-sm min-h-[40px] ${matchedPackage ? 'flex-1' : 'w-full'}`}
                 >
                     <Sparkles size={16} className="text-blue-400 group-hover:scale-110 transition-transform shrink-0" />
                     <span className="text-[11px] sm:text-xs font-medium text-gray-200 tracking-wide truncate">
@@ -1213,7 +1213,7 @@ const PlaceWikiDetailsView = ({
                     <button
                         type="button"
                         onClick={onOpenPackage}
-                        className="flex-1 group flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl transition-all duration-300 shadow-sm border bg-gradient-to-r from-purple-600/80 to-blue-600/80 hover:from-purple-500/90 hover:to-blue-500/90 border-purple-400/50 min-h-[44px]"
+                        className="flex-1 group flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl transition-all duration-300 shadow-sm border bg-gradient-to-r from-purple-600/80 to-blue-600/80 hover:from-purple-500/90 hover:to-blue-500/90 border-purple-400/50 min-h-[40px]"
                     >
                         <Briefcase size={16} className="text-purple-100 group-hover:scale-110 transition-transform shrink-0" />
                         <span className="text-[11px] sm:text-xs font-medium text-white tracking-wide truncate">
@@ -1265,7 +1265,7 @@ const PlaceWikiDetailsView = ({
                                 onClick={goLightboxPrev}
                                 disabled={!canGoLightboxPrev}
                                 aria-label={t('place.gallery.prevPhoto')}
-                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all touch-manipulation active:scale-95 md:h-11 md:w-11 ${
+                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all touch-manipulation active:scale-95 md:h-10 md:w-10 ${
                                     canGoLightboxPrev ? 'hover:bg-blue-600/90 hover:border-blue-300/60' : 'opacity-45'
                                 }`}
                             >
@@ -1284,7 +1284,7 @@ const PlaceWikiDetailsView = ({
                                     <button
                                         type="button"
                                         onClick={() => handleLightboxDownload(lightboxImg)}
-                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white"
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white"
                                         title={t('place.gallery.download')}
                                         aria-label={t('place.gallery.download')}
                                     >
@@ -1298,7 +1298,7 @@ const PlaceWikiDetailsView = ({
                                 onClick={goLightboxNext}
                                 disabled={!canGoLightboxNext}
                                 aria-label={t('place.gallery.nextPhoto')}
-                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all touch-manipulation active:scale-95 md:h-11 md:w-11 ${
+                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all touch-manipulation active:scale-95 md:h-10 md:w-10 ${
                                     canGoLightboxNext ? 'hover:bg-blue-600/90 hover:border-blue-300/60' : 'opacity-45'
                                 }`}
                             >
@@ -1326,7 +1326,7 @@ const PlaceWikiDetailsView = ({
                             type="button"
                             onClick={() => setLightboxImg(null)}
                             aria-label={t('place.gallery.close')}
-                            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40"
+                            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40"
                         >
                             <X size={22} strokeWidth={2.5} />
                         </button>

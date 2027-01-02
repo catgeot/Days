@@ -88,7 +88,7 @@ const TripcomFlightDateRangeCalendar = ({
         <div data-tripcom-date-range="1">
             <button
                 type="button"
-                className="flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-gray-200/90 bg-gray-50/60 px-3 py-2.5 text-left transition-colors hover:border-sky-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-100"
+                className="flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-gray-200/90 bg-gray-50/60 px-3 py-2.5 text-left transition-colors hover:border-sky-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-100"
                 aria-expanded={open}
                 aria-label={t('place.planner.banners.tripcomFlight.nativeDateRangeOpen')}
                 onClick={() => {

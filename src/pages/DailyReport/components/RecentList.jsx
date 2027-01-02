@@ -353,7 +353,7 @@ const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList
                 type="button"
                 data-testid="logbook-my-records-write"
                 onClick={() => (onWrite ? onWrite() : navigate('/blog/write'))}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
               >
                 <PenTool size={16} aria-hidden /> {t('logbook.dashboard.write')}
               </button>
@@ -392,7 +392,7 @@ const RecentList = ({ reports, loading, isPublicMode, feedType = '', writeInList
               type="button"
               data-testid="logbook-my-records-write"
               onClick={() => (onWrite ? onWrite() : navigate('/blog/write'))}
-              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >
               <PenTool size={16} aria-hidden /> {t('logbook.dashboard.write')}
             </button>

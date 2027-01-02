@@ -14,7 +14,7 @@ function readDashboard() {
 test('write CTA uses secondary outline styling and 44px touch target', () => {
   const source = readDashboard();
   assert.match(source, /data-testid="logbook-write-cta"/);
-  assert.match(source, /min-h-11/);
+  assert.match(source, /min-h-10/);
   assert.match(source, /border border-gray-200 bg-white text-gray-700/);
   assert.doesNotMatch(source, /from-blue-600 via-blue-500 to-indigo-600/);
   assert.doesNotMatch(source, /shadow-lg hover:shadow-blue-500/);

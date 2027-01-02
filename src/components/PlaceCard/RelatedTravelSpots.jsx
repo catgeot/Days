@@ -112,7 +112,7 @@ export default function RelatedTravelSpots({ location, className = '' }) {
         <button
           type="button"
           data-testid="related-spots-mobile-toggle"
-          className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1 py-2 text-left"
+          className="flex min-h-[40px] w-full items-center gap-2 rounded-xl px-1 py-2 text-left"
           aria-expanded={false}
           aria-controls={panelId}
           onClick={toggleExpanded}
@@ -143,7 +143,7 @@ export default function RelatedTravelSpots({ location, className = '' }) {
                 <button
                   type="button"
                   data-testid="related-spots-mobile-toggle"
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600"
+                  className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600"
                   aria-expanded
                   aria-controls={panelId}
                   aria-label={t('place.common.relatedSpotsCollapseAria')}

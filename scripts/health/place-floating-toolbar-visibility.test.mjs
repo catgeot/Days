@@ -50,7 +50,7 @@ test('PlaceFloatingToolbar docks in the overview slot, then a FAB, and keeps top
   assert.doesNotMatch(toolbar, /useState\(64\)/);
   assert.match(toolbar, /findVisibleOverviewMenuSlot/);
   assert.match(toolbar, /measureFloatingToolbarGalleryFabAnchor/);
-  assert.match(toolbar, /h-11 w-11/);
+  assert.match(toolbar, /h-10 w-10/);
 });
 
 test('PlaceCardExpanded does not mount floating toolbar on place surfaces', () => {

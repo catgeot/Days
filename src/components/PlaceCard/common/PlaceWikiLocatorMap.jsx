@@ -96,7 +96,7 @@ function PlaceStaticMapExplorer({ lat, lng, placeLabel, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40"
           >
             <X size={22} strokeWidth={2.5} />
           </button>

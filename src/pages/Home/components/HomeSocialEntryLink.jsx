@@ -14,7 +14,7 @@ export default function HomeSocialEntryLink() {
     <Link
       to="/social"
       data-testid="home-social-entry-link"
-      className="group relative flex w-auto max-w-[14rem] min-h-11 items-center gap-2 rounded-xl border border-fuchsia-400/40 bg-[#130f18] px-2.5 py-2 shadow-[0_0_14px_rgba(232,121,249,0.16)] transition-colors touch-manipulation hover:border-fuchsia-300/60 hover:bg-[#18121f] active:scale-[0.98]"
+      className="group relative flex w-auto max-w-[14rem] min-h-10 items-center gap-2 rounded-xl border border-fuchsia-400/40 bg-[#130f18] px-2.5 py-2 shadow-[0_0_14px_rgba(232,121,249,0.16)] transition-colors touch-manipulation hover:border-fuchsia-300/60 hover:bg-[#18121f] active:scale-[0.98]"
       aria-label={t('home.socialEntry.aria', { label })}
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-200 group-hover:bg-fuchsia-500/25">

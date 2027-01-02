@@ -223,7 +223,7 @@ function PlaceBookingCoreBody({ location, setMediaMode }) {
       <button
         type="button"
         data-testid="place-booking-planner"
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-blue-400/30 bg-gradient-to-r from-indigo-600 to-blue-500 px-3 text-sm font-bold text-white"
+        className="flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-blue-400/30 bg-gradient-to-r from-indigo-600 to-blue-500 px-3 text-sm font-bold text-white"
         onClick={() => setMediaMode?.('PLANNER')}
       >
         <Plane size={16} aria-hidden />

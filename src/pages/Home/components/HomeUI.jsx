@@ -443,7 +443,7 @@ const HomeUI = React.memo(({
           <button
             type="button"
             onClick={collapseQuickLinks}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-black/70 text-white shadow-[0_0_14px_rgba(255,255,255,0.14)] touch-manipulation transition-colors hover:border-white/50 hover:bg-black/85 active:scale-[0.97]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-black/70 text-white shadow-[0_0_14px_rgba(255,255,255,0.14)] touch-manipulation transition-colors hover:border-white/50 hover:bg-black/85 active:scale-[0.97]"
             aria-label={t('home.quickLinks.collapseMenu')}
             title={t('home.quickLinks.collapseTitle')}
           >

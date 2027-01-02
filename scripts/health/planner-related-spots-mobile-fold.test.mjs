@@ -17,7 +17,7 @@ test('RelatedTravelSpots collapses multi-gateway region card below md', () => {
   assert.match(related, /data-testid="related-spots-mobile-toggle"/);
   assert.match(related, /aria-expanded/);
   assert.match(related, /max-width: 767px/);
-  assert.match(related, /min-h-\[44px\]/);
+  assert.match(related, /min-h-\[40px\]/);
   assert.match(related, /related-spots-region/);
 
   for (const blob of [ko, en]) {

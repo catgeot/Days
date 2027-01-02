@@ -22,7 +22,7 @@ const GEO_ERROR_KEYS = {
 
 const LISTBOX_MAX_HEIGHT = 176;
 /** 좁은 visualViewport(키보드)에서도 1행은 보이도록 */
-const LISTBOX_FLOOR_HEIGHT = 44;
+const LISTBOX_FLOOR_HEIGHT = 40;
 const LISTBOX_GAP = 4;
 const LISTBOX_VIEWPORT_PAD = 8;
 /** FlightCinemaBar z-[120]·SearchDiscovery popover z-[215] 위 */
@@ -330,12 +330,12 @@ export default function FlightOriginSelector({
   }, [disabled, geoPending, handleSelect, locateOrigin, t]);
 
   const inputClass = isBar
-    ? 'min-h-[44px] w-full rounded-md border border-white/15 bg-white/5 py-2 pl-7 pr-11 text-[16px] md:text-xs font-medium text-white placeholder:text-white/35 focus:border-sky-300/50 focus:outline-none focus:ring-1 focus:ring-sky-300/30'
+    ? 'min-h-[40px] w-full rounded-md border border-white/15 bg-white/5 py-2 pl-7 pr-11 text-[16px] md:text-xs font-medium text-white placeholder:text-white/35 focus:border-sky-300/50 focus:outline-none focus:ring-1 focus:ring-sky-300/30'
     : isLightComposer
-      ? 'min-h-[44px] w-full rounded-lg border border-slate-400 bg-slate-50 py-2 pl-8 pr-12 text-[16px] md:text-sm font-medium text-slate-900 placeholder:text-slate-600 focus:border-cyan-700 focus:outline-none focus:ring-1 focus:ring-cyan-700/30'
+      ? 'min-h-[40px] w-full rounded-lg border border-slate-400 bg-slate-50 py-2 pl-8 pr-12 text-[16px] md:text-sm font-medium text-slate-900 placeholder:text-slate-600 focus:border-cyan-700 focus:outline-none focus:ring-1 focus:ring-cyan-700/30'
       : isSummary || isSummaryPanel
         ? 'min-h-[40px] w-full rounded-lg border border-sky-400/35 bg-black/40 py-2 pl-8 pr-12 text-[16px] md:text-sm font-medium text-white placeholder:text-white/45 shadow-inner shadow-black/20 focus:border-sky-300/55 focus:outline-none focus:ring-1 focus:ring-sky-400/35'
-        : 'min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.04] py-2 pl-7 pr-11 text-[16px] md:text-xs font-medium text-gray-100 placeholder:text-gray-500 focus:border-sky-400/40 focus:outline-none focus:ring-1 focus:ring-sky-400/25';
+        : 'min-h-[40px] w-full rounded-lg border border-white/10 bg-white/[0.04] py-2 pl-7 pr-11 text-[16px] md:text-xs font-medium text-gray-100 placeholder:text-gray-500 focus:border-sky-400/40 focus:outline-none focus:ring-1 focus:ring-sky-400/25';
 
   const listPortalClass = isBar
     ? 'overflow-y-auto overscroll-contain rounded-md border border-sky-400/45 bg-[#0b1220]/98 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.92),0_0_0_1px_rgba(56,189,248,0.22)] ring-1 ring-sky-400/15 backdrop-blur-xl'
@@ -345,14 +345,14 @@ export default function FlightOriginSelector({
 
   const itemClass = (active) =>
     isBar
-      ? `flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
+      ? `flex min-h-[40px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
           active ? 'bg-sky-400/20 text-white' : 'text-white/85 hover:bg-white/10'
         }`
       : isLightComposer
-        ? `flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
+        ? `flex min-h-[40px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
             active ? 'bg-cyan-100 text-slate-900' : 'text-slate-800 hover:bg-slate-100'
           }`
-        : `flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
+        : `flex min-h-[40px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors ${
             active ? 'bg-sky-500/15 text-sky-100' : 'text-gray-200 hover:bg-white/[0.08]'
           }`;
 
@@ -389,10 +389,10 @@ export default function FlightOriginSelector({
     : 'text-xs font-bold text-sky-100 tabular-nums';
 
   const geoButtonClass = isLightComposer
-    ? 'inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-violet-800 bg-violet-50 px-2.5 text-xs font-semibold text-violet-950 transition-colors hover:border-violet-950 hover:bg-violet-100'
+    ? 'inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1 rounded-lg border border-violet-800 bg-violet-50 px-2.5 text-xs font-semibold text-violet-950 transition-colors hover:border-violet-950 hover:bg-violet-100'
     : isBar
       ? 'inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-violet-300/40 bg-violet-500/15 px-3 text-sm font-semibold text-violet-100 transition-colors hover:border-violet-200/55 hover:bg-violet-500/25'
-      : 'inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/10 px-2.5 text-xs font-semibold text-violet-200 transition-colors hover:border-violet-300/50 hover:bg-violet-500/15';
+      : 'inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/10 px-2.5 text-xs font-semibold text-violet-200 transition-colors hover:border-violet-300/50 hover:bg-violet-500/15';
 
   const geoInlineClass = isLightComposer
     ? 'absolute right-1 top-1/2 inline-flex h-10 min-h-0 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-violet-800 bg-violet-50 p-0 text-violet-950'
@@ -458,7 +458,7 @@ export default function FlightOriginSelector({
       }`
     : isSummaryHeader
       ? summaryHeaderChipClass
-      : `inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-sky-100 transition-colors hover:border-sky-300/40 hover:bg-white/10 ${
+      : `inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-sky-100 transition-colors hover:border-sky-300/40 hover:bg-white/10 ${
           disabled ? 'opacity-60 cursor-wait' : ''
         }`;
 
@@ -745,7 +745,7 @@ export default function FlightOriginSelector({
           disabled={disabled}
           onClick={onApplyBrowserOriginSuggestion}
           data-testid="flight-origin-browser-suggest"
-          className={`min-h-[44px] w-full rounded-lg border px-3 py-2 text-left text-xs font-semibold break-keep ${
+          className={`min-h-[40px] w-full rounded-lg border px-3 py-2 text-left text-xs font-semibold break-keep ${
             isLightComposer
               ? 'border-cyan-200 bg-sky-50 text-slate-900 hover:bg-sky-100'
               : isBar

@@ -88,7 +88,7 @@ const FlightSearchCta = ({
             />
 
             <div className="relative flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm sm:h-12 sm:w-12">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm sm:h-12 sm:w-12">
                     <Plane size={20} className="text-white sm:hidden" />
                     <Plane size={22} className="hidden text-white sm:block" />
                 </div>

@@ -269,7 +269,7 @@ const PlaceCardSummary = ({
                     corrected: correctedNoticeName,
                   })}
                 </span>
-                <span className="inline-flex min-h-[44px] shrink-0 items-center">
+                <span className="inline-flex min-h-[40px] shrink-0 items-center">
                   <span
                     aria-hidden="true"
                     data-search-typo-dot=""
@@ -280,7 +280,7 @@ const PlaceCardSummary = ({
                   <button
                     type="button"
                     data-search-typo-original=""
-                    className="inline-flex min-h-[44px] items-center font-semibold text-sky-200 underline"
+                    className="inline-flex min-h-[40px] items-center font-semibold text-sky-200 underline"
                     onClick={() => {
                       const original = String(searchTypoNotice.originalQuery || '').trim();
                       if (!original) return;
@@ -360,7 +360,7 @@ const PlaceCardSummary = ({
                   e.nativeEvent?.stopImmediatePropagation?.();
                   onClose?.();
                 }}
-                className="relative z-20 inline-flex items-center justify-center min-h-11 min-w-11 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors touch-manipulation"
+                className="relative z-20 inline-flex items-center justify-center min-h-10 min-w-10 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors touch-manipulation"
               >
                 <X size={18} aria-hidden="true" />
               </button>

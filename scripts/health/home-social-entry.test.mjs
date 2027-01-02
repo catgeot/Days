@@ -98,7 +98,7 @@ test('home social entry visible with label, aria, and 44px tap target when flag 
   assert.equal(link.getAttribute('href'), '/social');
   assert.equal(link.textContent.trim(), '릴스에 나온 곳');
   assert.equal(link.getAttribute('aria-label'), '릴스에 나온 곳으로 이동');
-  assert.match(link.className, /min-h-11/);
+  assert.match(link.className, /min-h-10/);
 
   await act(async () => {
     await i18n.changeLanguage('en');

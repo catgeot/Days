@@ -101,8 +101,8 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
       onClick={close}
       className={
         tone === 'dark'
-          ? 'flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-white/35 bg-black/50 text-gray-100 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] touch-manipulation hover:border-white/55 hover:bg-white/10 hover:text-white active:opacity-80'
-          : 'flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-gray-300/90 bg-white/95 text-gray-600 shadow-sm touch-manipulation transition-all hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 active:opacity-80'
+          ? 'flex min-h-10 min-w-10 items-center justify-center rounded-full border-2 border-white/35 bg-black/50 text-gray-100 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] touch-manipulation hover:border-white/55 hover:bg-white/10 hover:text-white active:opacity-80'
+          : 'flex min-h-10 min-w-10 items-center justify-center rounded-full border-2 border-gray-300/90 bg-white/95 text-gray-600 shadow-sm touch-manipulation transition-all hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 active:opacity-80'
       }
       title={t('authPage.login.backTitle')}
       aria-label={t('authPage.login.backTitle')}
@@ -415,7 +415,7 @@ const AccountProfile = ({ embedded = false, onBack, embeddedCloseInParent = fals
                         {profilePublic ? t('authPage.account.publicOn') : t('authPage.account.publicOff')}
                       </span>
                     </span>
-                    <span className={`relative h-6 w-11 shrink-0 rounded-full ${profilePublic ? 'bg-blue-600' : 'bg-gray-300'}`}>
+                    <span className={`relative h-6 w-10 shrink-0 rounded-full ${profilePublic ? 'bg-blue-600' : 'bg-gray-300'}`}>
                       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${profilePublic ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </span>
                   </button>

@@ -831,7 +831,7 @@ export default function CalendarHubPage() {
                     {nextItemIso ? (
                       <button
                         type="button"
-                        className="inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800"
+                        className="inline-flex min-h-[40px] touch-manipulation items-center text-sm font-bold text-amber-800"
                         data-testid="calendar-next-item-hint"
                         onClick={() => {
                           setSelectedIso(nextItemIso);

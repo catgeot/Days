@@ -2687,14 +2687,14 @@ export default function ThemeSpotDetailModal({
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
+            className="inline-flex h-10 min-h-10 min-w-10 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
           >
             {t('korea.common.scrollToTop')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
+            className="inline-flex h-10 min-h-10 min-w-10 items-center justify-center rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-xs font-bold text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:bg-amber-600"
           >
             {t('korea.theme.spotDetail.close')}
           </button>
@@ -2709,7 +2709,7 @@ export default function ThemeSpotDetailModal({
           e.stopPropagation();
           scrollToTop();
         }}
-        className={`md:hidden fixed bottom-[max(3.6rem,calc(env(safe-area-inset-bottom)+2.85rem))] right-3 z-20 flex h-11 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 ${
+        className={`md:hidden fixed bottom-[max(3.6rem,calc(env(safe-area-inset-bottom)+2.85rem))] right-3 z-20 flex h-10 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 ${
           showScrollTop &&
           !lightboxOpen &&
           !mooniOpen &&
@@ -2889,7 +2889,7 @@ export default function ThemeSpotDetailModal({
                         stepLightbox(-1);
                       }}
                       aria-label={t('korea.theme.spotDetail.lightboxPrev')}
-                      className="pointer-events-auto absolute left-0 top-1/2 flex h-11 w-11 min-h-11 min-w-11 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75 md:left-2"
+                      className="pointer-events-auto absolute left-0 top-1/2 flex h-10 w-10 min-h-10 min-w-10 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75 md:left-2"
                     >
                       <ChevronLeft size={22} aria-hidden="true" />
                     </button>
@@ -2900,7 +2900,7 @@ export default function ThemeSpotDetailModal({
                         stepLightbox(1);
                       }}
                       aria-label={t('korea.theme.spotDetail.lightboxNext')}
-                      className="pointer-events-auto absolute right-0 top-1/2 flex h-11 w-11 min-h-11 min-w-11 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75 md:right-2"
+                      className="pointer-events-auto absolute right-0 top-1/2 flex h-10 w-10 min-h-10 min-w-10 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75 md:right-2"
                     >
                       <ChevronRight size={22} aria-hidden="true" />
                     </button>
