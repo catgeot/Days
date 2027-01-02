@@ -74,6 +74,20 @@ slug 기본 `sydney` 사진은 12월 하버브리지·오페라하우스 불꽃�
 
 `HERO_OBJECT_POSITION`은 2026-12-25 로컬 빌드 카드 캡처(390·1280)에서 무대·Sydney Tower·SYDNEY FESTIVAL 현수막이 남도록 `2027-01:sydney`를 `50% 42%`로 둔다. 12월 시드니는 기존 `50% 38%`를 유지한다.
 
+## 2027-02 월별 여행지 사진 (Commons imageinfo · 2027-01-02)
+
+`2027-02` 카드: 삿포로·타이베이·베네치아·나트랑·몰디브. 태백은 시·축제 공식 페이지에서 2027 눈축제 일정 미확인으로 목록에서 제외했다.
+
+slug 기본 `sapporo`는 12월 오도리 공원 사진을 유지한다. `2027-02:sapporo`만 겨울 시가지(Commons)로 덮어쓴다.
+
+| 키 | 저작자(Commons Artist) | 라이선스(표기) | 파일 페이지 URL | 코드·렌더 직접 URL |
+|------|-------------------------|----------------|-------------------|---------------------|
+| 2027-02:sapporo | Ray Swi-hymn | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:20181107_Sapporo_6517_(48437224587).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/20181107_Sapporo_6517_%2848437224587%29.jpg/1280px-20181107_Sapporo_6517_%2848437224587%29.jpg |
+| venice | Frank Kovalchek | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Venice_Carnival_-_Masked_Lovers_(2010).jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg |
+| taipei | sam garza | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Taipei_101.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Taipei_101.jpg/1280px-Taipei_101.jpg |
+| nha-trang | Christophe95 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Beach_in_Nha_Trang.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Beach_in_Nha_Trang.jpg/1280px-Beach_in_Nha_Trang.jpg |
+| maldives | Saumesh Kumar | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Water_bungalow_at_sunset_-_Rannalhi,_Maldives_-_2016.jpg | (slug 기본 `maldives` URL 유지) |
+
 ## 래스터 확대
 
 `object-fit: cover`로 컨테이너를 채우므로, 컨테이너 짧은 변이 원본보다 크면 **확대(업스케일)** 될 수 있다. `maxHeight`·`aspect-ratio`로 컨테이너 최대 크기를 제한한다. 아티팩트 `explore-monthly-*-img-sizes.json`에 `natural` 대비 `client` 비교 기록.

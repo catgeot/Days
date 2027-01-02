@@ -51,6 +51,12 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Shirakawa_Village_observation_point_%2851815451116%29.jpg/1280px-Shirakawa_Village_observation_point_%2851815451116%29.jpg',
   guam:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg',
+  venice:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg',
+  taipei:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Taipei_101.jpg/1280px-Taipei_101.jpg',
+  'nha-trang':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Beach_in_Nha_Trang.jpg/1280px-Beach_in_Nha_Trang.jpg',
 };
 
 /** object-position for object-fit:cover — 사진별 주제(단풍·랜턴 등)에 맞춤 */
@@ -79,6 +85,9 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   harbin: '50% 45%',
   shirakawa: '50% 55%',
   guam: '50% 50%',
+  venice: '50% 40%',
+  taipei: '50% 35%',
+  'nha-trang': '50% 45%',
 };
 
 /** 로드 전 그리드 variant·종횡비 힌트(1280px 썸 경로 기준 ffprobe) */
@@ -107,6 +116,9 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   harbin: { width: 1280, height: 719 },
   shirakawa: { width: 1280, height: 853 },
   guam: { width: 1280, height: 960 },
+  venice: { width: 1280, height: 853 },
+  taipei: { width: 1280, height: 960 },
+  'nha-trang': { width: 1280, height: 960 },
 };
 
 /**
@@ -243,6 +255,21 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     en: 'By David Burdick / NOAA · Public domain',
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:A_magnificent_white_sand_beach_on_Guam_(line378129763).jpg',
   },
+  venice: {
+    ko: '저작 Frank Kovalchek · CC BY 2.0',
+    en: 'By Frank Kovalchek · CC BY 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Venice_Carnival_-_Masked_Lovers_(2010).jpg',
+  },
+  taipei: {
+    ko: '저작 sam garza · CC BY 2.0',
+    en: 'By sam garza · CC BY 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Taipei_101.jpg',
+  },
+  'nha-trang': {
+    ko: '저작 Christophe95 · CC BY-SA 4.0',
+    en: 'By Christophe95 · CC BY-SA 4.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Beach_in_Nha_Trang.jpg',
+  },
 };
 
 const MONTH_SLUG_KEY = /^\d{4}-\d{2}$/;
@@ -268,16 +295,20 @@ export const EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg/1280px-Wat_Chedi_Luang%2C_Buddhist_temple%2C_Chiang_Mai%2C_Thailand.jpg',
   '2027-01:sydney':
     'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
+  '2027-02:sapporo':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/20181107_Sapporo_6517_%2848437224587%29.jpg/1280px-20181107_Sapporo_6517_%2848437224587%29.jpg',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION = {
   '2027-01:chiang-mai': '50% 42%',
   '2027-01:sydney': '50% 42%',
+  '2027-02:sapporo': '50% 42%',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE = {
   '2027-01:chiang-mai': { width: 1280, height: 853 },
   '2027-01:sydney': { width: 1280, height: 960 },
+  '2027-02:sapporo': { width: 1280, height: 853 },
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
@@ -291,6 +322,11 @@ export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
     ko: '저작 Alex from Australia · CC BY-SA 2.0',
     en: 'By Alex from Australia · CC BY-SA 2.0',
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:Jazz_in_the_Domain.jpg',
+  },
+  '2027-02:sapporo': {
+    ko: '저작 Ray Swi-hymn · CC BY-SA 2.0',
+    en: 'By Ray Swi-hymn · CC BY-SA 2.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:20181107_Sapporo_6517_(48437224587).jpg',
   },
 };
 
