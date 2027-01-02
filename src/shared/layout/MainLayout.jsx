@@ -4,6 +4,7 @@ import FooterModal from '../../pages/Home/components/FooterModal';
 import { FOOTER_MODAL_OPEN_EVENT } from '../lib/footerModalEvents';
 import TrustLinkBar from './TrustLinkBar';
 import { useTrustBarOverlayHidden } from '../hooks/useTrustBarOverlayHidden';
+import { useTrustLinkBarDocumentState } from '../hooks/useTrustLinkBarDocumentState';
 
 const MainLayout = () => {
   const location = useLocation();
@@ -13,6 +14,13 @@ const MainLayout = () => {
   const isHomeGlobe =
     location.pathname === '/' || location.pathname.startsWith('/explore');
   const hideTrustBar = location.pathname.startsWith('/place/');
+  const showTrustBar = !hideTrustBar && !trustBarOverlayHidden;
+
+  useTrustLinkBarDocumentState({
+    showTrustBar,
+    hideOnHomeGlobeMobile: true,
+    isHomeGlobe,
+  });
 
   useEffect(() => {
     const onOpen = (event) => {

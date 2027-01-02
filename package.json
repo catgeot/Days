@@ -210,6 +210,7 @@
     "audit:history-anniversaries-2027": "node scripts/audit-history-anniversaries-2027.mjs",
     "verify:calendar-hub-links": "node scripts/verify-calendar-hub-links.mjs",
     "test:e2e:calendar-hub-stage1": "DEV_SSL=0 playwright test --config=playwright.config.calendar-hub-stage1.js",
+    "test:e2e:trust-link-bar-scroll-clearance": "DEV_SSL=0 playwright test --config=playwright.config.trust-link-bar-scroll-clearance.js",
     "audit:docs-handoff-sync": "node scripts/audit-docs-handoff-sync.mjs",
     "audit:logbook-official-reviews-pr0": "node scripts/audit-logbook-official-reviews-pr0.mjs",
     "smoke:world-events-hub": "node scripts/smoke-world-events-hub.mjs",

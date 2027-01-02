@@ -9,7 +9,7 @@ const AboutPage = () => {
   const { title, content } = resolveFooterBlock('about', i18n.language);
 
   return (
-    <div className="min-h-screen w-full bg-black text-gray-200 overflow-y-auto">
+    <div className="gateo-trust-link-bar-root-scroll min-h-screen w-full bg-black text-gray-200 overflow-y-auto">
       <div className="max-w-2xl mx-auto px-5 py-8 md:py-12">
         <Link
           to="/"

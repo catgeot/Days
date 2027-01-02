@@ -3372,13 +3372,7 @@ export default function KoreaFestivalHub() {
   );
 
   return (
-    <div
-      className={`relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-stone-100 text-stone-900 ${
-        mapOpen
-          ? ''
-          : 'pb-[calc(1.5rem+max(0.4rem,env(safe-area-inset-bottom,0px)))]'
-      }`}
-    >
+    <div className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-stone-100 text-stone-900">
       <SEO
         title={festivalClientSeo?.title || t('korea.festival.title')}
         description={festivalClientSeo?.description || t('korea.festival.seoDescription')}
@@ -3868,7 +3862,7 @@ export default function KoreaFestivalHub() {
             ? 'pointer-events-none flex max-w-none flex-col overflow-hidden px-0 pb-0 pt-0'
             : mapOpen
               ? 'flex max-w-none flex-col overflow-hidden px-0 pb-0 pt-0 lg:max-w-6xl lg:px-8 lg:pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] lg:pt-3 xl:max-w-7xl'
-              : 'max-w-3xl overflow-y-auto overscroll-contain [overflow-anchor:none] px-3 pb-[max(8.25rem,calc(env(safe-area-inset-bottom)+6.75rem))] pt-3 md:flex md:max-w-3xl md:flex-col md:overflow-hidden md:px-5 md:pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:px-8 xl:max-w-7xl'
+              : 'max-w-3xl overflow-y-auto overscroll-contain [overflow-anchor:none] px-3 pt-3 md:flex md:max-w-3xl md:flex-col md:overflow-hidden md:px-5 md:pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:px-8 xl:max-w-7xl'
         }`}
       >
         {loading && !mapOpen && (

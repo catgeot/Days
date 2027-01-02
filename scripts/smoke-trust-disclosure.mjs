@@ -46,6 +46,14 @@ assert.match(creditsEn.dataSources[0].name, /Korea Tourism Organization/);
 
 const layout = read('src/shared/layout/MainLayout.jsx');
 assert.match(layout, /TrustLinkBar/, 'MainLayout 신뢰 링크 바');
+assert.match(layout, /useTrustLinkBarDocumentState/, 'GAT-394 문서 data-gateo-trust-link-bar');
+
+const metrics = read('src/shared/layout/trustLinkBarMetrics.js');
+assert.match(metrics, /TRUST_LINK_BAR_CLEARANCE_EXPR/, '신뢰 바 clearance SSOT');
+
+const indexCss = read('src/index.css');
+assert.match(indexCss, /--gateo-trust-link-bar-clearance/, '신뢰 바 CSS 변수');
+assert.match(indexCss, /data-gateo-trust-link-bar='visible'/, '신뢰 바 scroll clearance 규칙');
 assert.match(layout, /max-md:hidden/, '홈 모바일은 고정 바 숨김(카테고리 스택으로)');
 assert.match(layout, /FooterModal/, 'MainLayout FooterModal 호스트');
 assert.match(layout, /FOOTER_MODAL_OPEN_EVENT/, '전역 푸터 이벤트');
