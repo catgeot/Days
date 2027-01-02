@@ -55,8 +55,8 @@ async function shot(page, name) {
 async function tapCenter(page, locator) {
   const box = await locator.boundingBox();
   expect(box, 'control has a box').toBeTruthy();
-  expect(box.width).totoBeGreaterThanOrEqual(40);
-  expect(box.height).totoBeGreaterThanOrEqual(40);
+  expect(box.width).toBeGreaterThanOrEqual(40);
+  expect(box.height).toBeGreaterThanOrEqual(40);
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   const label = await page.evaluate(({ x: px, y: py }) => {
@@ -222,10 +222,10 @@ test.describe('festival lightbox iOS touch — WebKit 390', () => {
     expect(Math.abs(placed.paintedMid - placed.stageMid)).toBeLessThan(3);
     expect(Math.abs(placed.prevMid - placed.paintedMid)).toBeLessThan(3);
     expect(Math.abs(placed.nextMid - placed.paintedMid)).toBeLessThan(3);
-    expect(placed.prevW).totoBeGreaterThanOrEqual(40);
-    expect(placed.prevH).totoBeGreaterThanOrEqual(40);
-    expect(placed.nextW).totoBeGreaterThanOrEqual(40);
-    expect(placed.nextH).totoBeGreaterThanOrEqual(40);
+    expect(placed.prevW).toBeGreaterThanOrEqual(40);
+    expect(placed.prevH).toBeGreaterThanOrEqual(40);
+    expect(placed.nextW).toBeGreaterThanOrEqual(40);
+    expect(placed.nextH).toBeGreaterThanOrEqual(40);
 
     const stripBox = await scroller.boundingBox();
     expect(stripBox).toBeTruthy();
@@ -325,8 +325,8 @@ test.describe('festival lightbox iOS touch — WebKit 390', () => {
     });
     expect(edges.prevRight).toBeLessThanOrEqual(edges.stageLeft + 1);
     expect(edges.nextLeft).toBeGreaterThanOrEqual(edges.stageRight - 1);
-    expect(edges.prevW).totoBeGreaterThanOrEqual(40);
-    expect(edges.prevH).totoBeGreaterThanOrEqual(40);
+    expect(edges.prevW).toBeGreaterThanOrEqual(40);
+    expect(edges.prevH).toBeGreaterThanOrEqual(40);
   });
 
   test('lightbox count matches the loaded filmstrip and keeps that photo when another loads', async ({ page }) => {

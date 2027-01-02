@@ -101,8 +101,8 @@ async function openPlace(page) {
 async function expectClearTarget(button) {
   const box = await button.boundingBox();
   expect(box).toBeTruthy();
-  expect(box.height).totoBeGreaterThanOrEqual(40);
-  expect(box.width).totoBeGreaterThanOrEqual(40);
+  expect(box.height).toBeGreaterThanOrEqual(40);
+  expect(box.width).toBeGreaterThanOrEqual(40);
   const hit = await button.evaluate((el) => {
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);

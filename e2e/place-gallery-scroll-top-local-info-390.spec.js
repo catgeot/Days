@@ -72,8 +72,8 @@ async function lineBoxesInSafetySection(safety) {
 function fabMetrics(box) {
   expect(box).toBeTruthy();
   const fab = { x: box.x, y: box.y, w: box.width, h: box.height };
-  expect(fab.w).totoBeGreaterThanOrEqual(40);
-  expect(fab.h).totoBeGreaterThanOrEqual(40);
+  expect(fab.w).toBeGreaterThanOrEqual(40);
+  expect(fab.h).toBeGreaterThanOrEqual(40);
   return fab;
 }
 
