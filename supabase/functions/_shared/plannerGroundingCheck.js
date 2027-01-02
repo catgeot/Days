@@ -1,15 +1,18 @@
 const URL_IN_TEXT_RE = /https?:\/\/[^\s)\]"'<>]+/gi;
 
 const COST_TOKEN_RE =
-  /(?:[$₩€£]|USD|EUR|THB|VND)\s*[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:원|엔|달러|유로|usd|eur|thb|vnd)|[$₩€£][\d,]+(?:\.\d+)?/gi;
+  /(?:US\$|USD|EUR|THB|VND|JPY|KRW)\s*[\d,]+(?:\.\d+)?|[$₩€£¥฿]\s*[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:만|천)?\s*(?:원|엔|달러|유로|바트|동|usd|eur|thb|vnd|jpy|krw|yen|won)|[\d,]+(?:\.\d+)?\s*(?:~|–|-)\s*[\d,]+(?:\.\d+)?\s*(?:엔|원|달러|유로|바트|동)?|[$₩€£¥฿][\d,]+(?:\.\d+)?/gi;
 
 const DATE_TOKEN_RE =
-  /\d{4}-\d{2}-\d{2}|\d{4}년\s*\d{1,2}월|\d{1,2}~\d{1,2}월|\d{1,2}월(?:\s*~\s*\d{1,2}월)?|\d{4}년/g;
+  /\d{4}-\d{2}-\d{2}|\d{4}년\s*\d{1,2}월\s*\d{1,2}일?|\d{4}년\s*\d{1,2}월|\d{1,2}\.\d{1,2}(?:\.\d{4})?|\d{1,2}~\d{1,2}월|\d{1,2}월(?:\s*~\s*\d{1,2}월)?|\d{4}년/gi;
 
 const SKIP_PATH_RE = /complexity_score|is_complex|primary_arrival_airports_iata|\.step$/;
 
 const SKIP_NUMBER_RE =
   /^(112|119|110|911|100|166|113|115|1330|0404|064|054|\+82-2-3210-0404)$/;
+
+const COST_FIELD_EMPTY_FALLBACK_KO = '비용은 공식 사이트에서 확인하세요.';
+const COST_FIELD_EMPTY_FALLBACK_EN = 'Check the official site for current fees.';
 
 function normalizeCorpusPart(text) {
   return String(text || '')
@@ -29,14 +32,170 @@ function buildGroundingCorpus({ researchText, sourceUrls, systemPrompt, userProm
   return normalizeCorpusPart(parts.join('\n'));
 }
 
+function parseKoreanWonAmount(raw) {
+  const t = String(raw).replace(/\s+/g, '');
+  const manMatch = t.match(/([\d,.]+)만원?/);
+  if (manMatch) {
+    const base = parseFloat(manMatch[1].replace(/,/g, ''));
+    if (!Number.isNaN(base)) return Math.round(base * 10000);
+  }
+  const cheonMatch = t.match(/([\d,.]+)천원?/);
+  if (cheonMatch) {
+    const base = parseFloat(cheonMatch[1].replace(/,/g, ''));
+    if (!Number.isNaN(base)) return Math.round(base * 1000);
+  }
+  const wonMatch = t.match(/([\d,.]+)원/);
+  if (wonMatch) {
+    const base = parseFloat(wonMatch[1].replace(/,/g, ''));
+    if (!Number.isNaN(base)) return Math.round(base);
+  }
+  if (/[₩￦]/.test(t)) {
+    const n = parseFloat(t.replace(/[^\d.]/g, ''));
+    if (!Number.isNaN(n)) return Math.round(n);
+  }
+  return null;
+}
+
+function detectCurrencyUnit(text) {
+  const lower = String(text).toLowerCase();
+  if (/원|₩|￦|krw|won/.test(lower)) return 'krw';
+  if (/엔|¥|jpy|yen/.test(lower)) return 'jpy';
+  if (/달러|usd|us\$|\$/.test(lower)) return 'usd';
+  if (/유로|eur|€/.test(lower)) return 'eur';
+  if (/바트|฿|thb/.test(lower)) return 'thb';
+  if (/동|vnd/.test(lower)) return 'vnd';
+  if (/£|gbp/.test(lower)) return 'gbp';
+  return null;
+}
+
+function extractPrimaryNumber(text) {
+  const cleaned = String(text).replace(/,/g, '');
+  const rangeMatch = cleaned.match(/([\d.]+)\s*(?:~|–|-)\s*([\d.]+)/);
+  if (rangeMatch) {
+    return {
+      kind: 'range',
+      low: parseFloat(rangeMatch[1]),
+      high: parseFloat(rangeMatch[2]),
+    };
+  }
+  const nums = cleaned.match(/[\d.]+/g);
+  if (!nums?.length) return null;
+  const n = parseFloat(nums[0]);
+  return Number.isNaN(n) ? null : { kind: 'single', value: n };
+}
+
+/**
+ * @returns {string[]} comparable signatures (e.g. "krw:10000", "usd:40.62", "jpy:270-310")
+ */
+export function normalizeComparableToken(token) {
+  const signatures = [];
+  const raw = String(token || '').trim();
+  if (!raw) return signatures;
+
+  const corpusStyle = normalizeCorpusPart(raw);
+  if (corpusStyle) signatures.push(`raw:${corpusStyle}`);
+
+  const won = parseKoreanWonAmount(raw);
+  const currency = detectCurrencyUnit(raw);
+  const num = extractPrimaryNumber(raw);
+
+  if (won != null) signatures.push(`krw:${won}`);
+
+  if (num) {
+    const unit = currency || (/\$|usd|us\$/i.test(raw) ? 'usd' : null);
+    if (num.kind === 'range' && unit) {
+      signatures.push(`${unit}:${num.low}-${num.high}`);
+      signatures.push(`${unit}:${Math.round(num.low)}-${Math.round(num.high)}`);
+    } else if (num.kind === 'single') {
+      const u = unit || 'num';
+      const rounded = Number.isInteger(num.value) ? num.value : num.value;
+      signatures.push(`${u}:${rounded}`);
+      if (u !== 'num') {
+        signatures.push(`${u}:${num.value.toFixed(2)}`.replace(/\.?0+$/, (m) => (m === '.' ? '' : m)));
+      }
+    }
+  }
+
+  const dateSig = normalizeDateToken(raw);
+  if (dateSig) signatures.push(`date:${dateSig}`);
+
+  const digitsOnly = raw.replace(/[^\d]/g, '');
+  if (digitsOnly.length >= 4) signatures.push(`digits:${digitsOnly}`);
+
+  return [...new Set(signatures)];
+}
+
+function normalizeDateToken(token) {
+  const t = String(token).trim();
+  const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+
+  const ymdKr = t.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일?/);
+  if (ymdKr) {
+    const mm = String(ymdKr[2]).padStart(2, '0');
+    const dd = String(ymdKr[3]).padStart(2, '0');
+    return `${ymdKr[1]}-${mm}-${dd}`;
+  }
+
+  const ymKr = t.match(/(\d{4})년\s*(\d{1,2})월/);
+  if (ymKr) {
+    const mm = String(ymKr[2]).padStart(2, '0');
+    return `${ymKr[1]}-${mm}`;
+  }
+
+  const md = t.match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?$/);
+  if (md) {
+    const year = md[3] || '';
+    const mm = String(md[1]).padStart(2, '0');
+    const dd = String(md[2]).padStart(2, '0');
+    return year ? `${year}-${mm}-${dd}` : `${mm}-${dd}`;
+  }
+
+  const yearOnly = t.match(/^(\d{4})년$/);
+  if (yearOnly) return yearOnly[1];
+
+  return null;
+}
+
+function buildNormalizedCorpusIndex(corpusOptions) {
+  const parts = [
+    corpusOptions.researchText,
+    ...(corpusOptions.sourceUrls || []),
+    corpusOptions.systemPrompt,
+    corpusOptions.userPrompt,
+  ].filter(Boolean);
+  const rawCorpus = parts.join('\n');
+  const corpusNorm = normalizeCorpusPart(rawCorpus);
+  const index = new Set();
+
+  for (const token of [
+    ...extractCostTokens(rawCorpus),
+    ...extractDateTokens(rawCorpus),
+  ]) {
+    for (const sig of normalizeComparableToken(token)) {
+      index.add(sig);
+    }
+  }
+
+  for (const token of [...extractCostTokens(corpusNorm), ...extractDateTokens(corpusNorm)]) {
+    for (const sig of normalizeComparableToken(token)) {
+      index.add(sig);
+    }
+  }
+
+  return { corpusNorm, index };
+}
+
 function extractCostTokens(text) {
   const hay = String(text || '');
+  COST_TOKEN_RE.lastIndex = 0;
   const matches = hay.match(COST_TOKEN_RE) || [];
   return [...new Set(matches.map((m) => m.trim()).filter(Boolean))];
 }
 
 function extractDateTokens(text) {
   const hay = String(text || '');
+  DATE_TOKEN_RE.lastIndex = 0;
   const matches = hay.match(DATE_TOKEN_RE) || [];
   return [...new Set(matches.map((m) => m.trim()).filter(Boolean))];
 }
@@ -44,18 +203,28 @@ function extractDateTokens(text) {
 function numericCore(token) {
   const digits = String(token).replace(/[^\d]/g, '');
   if (digits.length < 2) return null;
-  return [digits];
+  return digits;
 }
 
-function isTokenGrounded(token, corpusNorm) {
+function isTokenGrounded(token, corpusNorm, corpusIndex) {
   const normToken = normalizeCorpusPart(token);
   if (!normToken) return true;
   if (corpusNorm.includes(normToken)) return true;
-  const cores = numericCore(token);
-  if (!cores?.length) return false;
-  for (const core of cores) {
+
+  const signatures = normalizeComparableToken(token);
+  for (const sig of signatures) {
+    if (corpusIndex.has(sig)) return true;
+    if (sig.startsWith('raw:')) {
+      const inner = sig.slice(4);
+      if (corpusNorm.includes(inner)) return true;
+    }
+  }
+
+  const core = numericCore(token);
+  if (core) {
     if (SKIP_NUMBER_RE.test(core)) return true;
     if (core.length >= 4 && corpusNorm.includes(core)) return true;
+    if (corpusIndex.has(`digits:${core}`)) return true;
   }
   return false;
 }
@@ -117,6 +286,43 @@ function collectHttpUrls(guide) {
   return urls;
 }
 
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function stripTokensFromText(text, tokens) {
+  let out = String(text);
+  const sorted = [...tokens].sort((a, b) => b.length - a.length);
+  for (const token of sorted) {
+    out = out.replace(new RegExp(escapeRegExp(token), 'gi'), ' ');
+  }
+  out = out
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/(\()\s+/g, '$1')
+    .replace(/\s+(\))/g, '$1')
+    .trim();
+  out = out.replace(/(?:about|약|대략|around)\s*$/i, '').trim();
+  return out;
+}
+
+function isMostlyEmpty(value) {
+  const t = String(value || '').trim();
+  if (!t) return true;
+  return /^[\s,.;:!?·\-–—()]+$/.test(t);
+}
+
+function fallbackForEmptyField(path, previous) {
+  const prev = String(previous || '');
+  const isCost = path.endsWith('.cost');
+  if (!isCost) {
+    if (/[\uac00-\ud7a3]/.test(prev)) return COST_FIELD_EMPTY_FALLBACK_KO;
+    return COST_FIELD_EMPTY_FALLBACK_EN;
+  }
+  if (/[\uac00-\ud7a3]/.test(prev)) return COST_FIELD_EMPTY_FALLBACK_KO;
+  return COST_FIELD_EMPTY_FALLBACK_EN;
+}
+
 function domainRootUrl(url) {
   try {
     const parsed = new URL(url);
@@ -155,7 +361,7 @@ async function probeUrl(fetchImpl, url) {
 }
 
 export function clearUngroundedCostsAndDates(guide, corpusOptions) {
-  const corpusNorm = buildGroundingCorpus(corpusOptions);
+  const { corpusNorm, index: corpusIndex } = buildNormalizedCorpusIndex(corpusOptions);
   const ungroundedCleared = [];
   const next = structuredClone(guide);
 
@@ -166,10 +372,15 @@ export function clearUngroundedCostsAndDates(guide, corpusOptions) {
     const tokens = [...extractCostTokens(value), ...extractDateTokens(value)];
     if (!tokens.length) continue;
 
-    const bad = tokens.filter((token) => !isTokenGrounded(token, corpusNorm));
+    const bad = tokens.filter((token) => !isTokenGrounded(token, corpusNorm, corpusIndex));
     if (!bad.length) continue;
 
-    setAtPath(next, path, path.endsWith('.cost') ? '' : '');
+    let revised = stripTokensFromText(value, bad);
+    if (isMostlyEmpty(revised)) {
+      revised = fallbackForEmptyField(path, value);
+    }
+
+    setAtPath(next, path, revised);
     ungroundedCleared.push({
       path,
       tokens: bad,

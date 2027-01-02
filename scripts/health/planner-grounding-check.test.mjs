@@ -5,6 +5,7 @@ import {
   applyPlannerGroundingCheck,
   clearUngroundedCostsAndDates,
   checkPlannerGuideLinks,
+  normalizeComparableToken,
 } from '../../supabase/functions/_shared/plannerGroundingCheck.js';
 import { buildPlannerResearchUserPrompt } from '../../supabase/functions/_shared/plannerToolkitGemini.js';
 
@@ -19,7 +20,25 @@ test('research prompts mention national entry rules and official sources (ko/en)
   assert.match(en, /k-eta\.go\.kr/i);
 });
 
-test('clearUngroundedCostsAndDates keeps grounded values and clears ungrounded fields', () => {
+test('normalizeComparableToken matches currency and date variants', () => {
+  const usdA = new Set(normalizeComparableToken('$40.62'));
+  const usdB = new Set(normalizeComparableToken('40.62달러'));
+  assert.ok([...usdA].some((s) => usdB.has(s)), 'USD variants align');
+
+  const krwA = new Set(normalizeComparableToken('10,000원'));
+  const krwB = new Set(normalizeComparableToken('1만 원'));
+  assert.ok([...krwA].some((s) => krwB.has(s)), 'KRW 만원 aligns with digits');
+
+  const yenRange = new Set(normalizeComparableToken('270~310엔'));
+  const yenRangeHyphen = new Set(normalizeComparableToken('270-310 엔'));
+  assert.ok([...yenRange].some((s) => yenRangeHyphen.has(s)), 'yen range variants');
+
+  const d1 = new Set(normalizeComparableToken('2027-12-31'));
+  const d2 = new Set(normalizeComparableToken('2027년 12월 31일'));
+  assert.ok([...d1].some((s) => d2.has(s)), 'ISO and Korean date');
+});
+
+test('clearUngroundedCostsAndDates keeps grounded values and strips only ungrounded tokens', () => {
   const guide = {
     categories: {
       money: { advice: 'K-ETA fee 10,000원 and taxi about 50,000원', url: null },
@@ -34,11 +53,27 @@ test('clearUngroundedCostsAndDates keeps grounded values and clears ungrounded f
     userPrompt: '',
   };
   const { guide: next, ungroundedCleared } = clearUngroundedCostsAndDates(guide, corpus);
-  assert.equal(next.categories.money.advice, '');
+  assert.match(next.categories.money.advice, /10,000원/);
+  assert.doesNotMatch(next.categories.money.advice, /50,000원/);
   assert.equal(next.categories.season.advice, '한시 면제 2027-12-31까지');
-  assert.equal(next.pre_travel[0].cost, '');
+  assert.equal(next.pre_travel[0].cost, 'Check the official site for current fees.');
   assert.ok(ungroundedCleared.some((row) => row.path.includes('money')));
   assert.ok(ungroundedCleared.some((row) => row.path.includes('pre_travel[0].cost')));
+});
+
+test('clearUngroundedCostsAndDates treats corpus dollar spelling as grounded', () => {
+  const guide = {
+    categories: { money: { advice: 'ESTA fee $40.62 per person', url: null } },
+  };
+  const corpus = {
+    researchText: 'ESTA 신청비는 40.62달러입니다.',
+    sourceUrls: [],
+    systemPrompt: '',
+    userPrompt: '',
+  };
+  const { guide: next, ungroundedCleared } = clearUngroundedCostsAndDates(guide, corpus);
+  assert.match(next.categories.money.advice, /\$40\.62/);
+  assert.equal(ungroundedCleared.length, 0);
 });
 
 test('checkPlannerGuideLinks replaces 404 with domain root when root is ok', async () => {
