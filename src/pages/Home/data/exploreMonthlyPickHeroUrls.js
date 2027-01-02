@@ -54,9 +54,11 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
   venice:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg',
   taipei:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Taipei_101.jpg/1280px-Taipei_101.jpg',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg/1280px-Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg',
+  taebaek:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019%28AMJ%29.jpg/1280px-%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019%28AMJ%29.jpg',
   'nha-trang':
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Beach_in_Nha_Trang.jpg/1280px-Beach_in_Nha_Trang.jpg',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Nha_Trang_Beach%2C_Vietnam.jpg/1280px-Nha_Trang_Beach%2C_Vietnam.jpg',
 };
 
 /** object-position for object-fit:cover — 사진별 주제(단풍·랜턴 등)에 맞춤 */
@@ -86,8 +88,9 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   shirakawa: '50% 55%',
   guam: '50% 50%',
   venice: '50% 40%',
-  taipei: '50% 35%',
-  'nha-trang': '50% 45%',
+  taipei: '50% 42%',
+  taebaek: '50% 42%',
+  'nha-trang': '50% 40%',
 };
 
 /** 로드 전 그리드 variant·종횡비 힌트(1280px 썸 경로 기준 ffprobe) */
@@ -117,7 +120,8 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   shirakawa: { width: 1280, height: 853 },
   guam: { width: 1280, height: 960 },
   venice: { width: 1280, height: 853 },
-  taipei: { width: 1280, height: 960 },
+  taipei: { width: 1280, height: 853 },
+  taebaek: { width: 1280, height: 853 },
   'nha-trang': { width: 1280, height: 960 },
 };
 
@@ -261,14 +265,20 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:Venice_Carnival_-_Masked_Lovers_(2010).jpg',
   },
   taipei: {
-    ko: '저작 sam garza · CC BY 2.0',
-    en: 'By sam garza · CC BY 2.0',
-    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Taipei_101.jpg',
+    ko: '저작 Jirka Matousek · CC BY 2.0',
+    en: 'By Jirka Matousek · CC BY 2.0',
+    filePageUrl:
+      'https://commons.wikimedia.org/wiki/File:Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg',
+  },
+  taebaek: {
+    ko: '저작 칼빈500 · CC BY-SA 3.0',
+    en: 'By 칼빈500 · CC BY-SA 3.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019(AMJ).jpg',
   },
   'nha-trang': {
-    ko: '저작 Christophe95 · CC BY-SA 4.0',
-    en: 'By Christophe95 · CC BY-SA 4.0',
-    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Beach_in_Nha_Trang.jpg',
+    ko: '저작 Ken Eckert · CC BY-SA 4.0',
+    en: 'By Ken Eckert · CC BY-SA 4.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Nha_Trang_Beach,_Vietnam.jpg',
   },
 };
 
@@ -296,19 +306,19 @@ export const EXPLORE_MONTHLY_PICK_MONTH_HERO_URLS = {
   '2027-01:sydney':
     'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jazz_in_the_Domain.jpg/1280px-Jazz_in_the_Domain.jpg',
   '2027-02:sapporo':
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/20181107_Sapporo_6517_%2848437224587%29.jpg/1280px-20181107_Sapporo_6517_%2848437224587%29.jpg',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Odori_Park_Sapporo_Snow_Festival_2007.JPG/1280px-Odori_Park_Sapporo_Snow_Festival_2007.JPG',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_OBJECT_POSITION = {
   '2027-01:chiang-mai': '50% 42%',
   '2027-01:sydney': '50% 42%',
-  '2027-02:sapporo': '50% 42%',
+  '2027-02:sapporo': '50% 38%',
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_HERO_INTRINSIC_SIZE = {
   '2027-01:chiang-mai': { width: 1280, height: 853 },
   '2027-01:sydney': { width: 1280, height: 960 },
-  '2027-02:sapporo': { width: 1280, height: 853 },
+  '2027-02:sapporo': { width: 1280, height: 1920 },
 };
 
 export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
@@ -324,9 +334,10 @@ export const EXPLORE_MONTHLY_PICK_MONTH_PHOTO_CREDIT = {
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:Jazz_in_the_Domain.jpg',
   },
   '2027-02:sapporo': {
-    ko: '저작 Ray Swi-hymn · CC BY-SA 2.0',
-    en: 'By Ray Swi-hymn · CC BY-SA 2.0',
-    filePageUrl: 'https://commons.wikimedia.org/wiki/File:20181107_Sapporo_6517_(48437224587).jpg',
+    ko: '저작 Eckhard Pecher · CC BY 2.5',
+    en: 'By Eckhard Pecher · CC BY 2.5',
+    filePageUrl:
+      'https://commons.wikimedia.org/wiki/File:Odori_Park_Sapporo_Snow_Festival_2007.JPG',
   },
 };
 

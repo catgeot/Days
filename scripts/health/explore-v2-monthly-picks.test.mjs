@@ -77,7 +77,7 @@ const JAN_EXPECTED_SLUGS = [
   'okinawa',
 ];
 const FEB_MONTH_KEY = '2027-02';
-const FEB_EXPECTED_SLUGS = ['sapporo', 'taipei', 'venice', 'nha-trang', 'maldives'];
+const FEB_EXPECTED_SLUGS = ['sapporo', 'taebaek', 'taipei', 'venice', 'nha-trang', 'maldives'];
 
 function monthlyPickMinCount(monthKey) {
   if (monthKey === FEB_MONTH_KEY) return FEB_EXPECTED_SLUGS.length;
@@ -223,7 +223,7 @@ test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
   assert.equal(monthlyPickDisplayName(sapporo, 'sapporo', 'ko'), '삿포로');
 });
 
-test('MONTHLY_PICKS 2027-02 has five confirmed slugs (Taebaek omitted — no official date)', () => {
+test('MONTHLY_PICKS 2027-02 has six confirmed slugs with festival or season dates', () => {
   const entries = MONTHLY_PICKS[FEB_MONTH_KEY];
   assert.ok(Array.isArray(entries));
   assertMonthlyPickCardsOpenPublishedPlaces(FEB_MONTH_KEY);
@@ -235,12 +235,22 @@ test('MONTHLY_PICKS 2027-02 has five confirmed slugs (Taebaek omitted — no off
   assert.equal(slugs.includes('phu-quoc'), false);
   assert.equal(slugs.includes('guam'), false);
   assert.equal(slugs.includes('okinawa'), false);
-  assert.equal(slugs.includes('taebaek'), false);
 
   const sapporo = entries.find((entry) => entry.slug === 'sapporo');
   assert.equal(sapporo?.checked, '2027-01-02');
   assert.match(String(sapporo?.best || ''), /삿포로 눈축제가 2027년 2월 4~11일/);
   assert.equal(sapporo?.sources?.[0]?.url, 'https://www.snowfes.com/news/948.html');
+
+  const taebaek = entries.find((entry) => entry.slug === 'taebaek');
+  assert.equal(taebaek?.festivalStartYmd, '20270130');
+  assert.equal(taebaek?.festivalEndYmd, '20270209');
+  assert.match(String(taebaek?.best || ''), /태백산 눈축제가 2027년 1월 30일~2월 9일/);
+
+  const nhaTrang = entries.find((entry) => entry.slug === 'nha-trang');
+  assert.match(String(nhaTrang?.reason || ''), /2~8월/);
+  assert.equal(nhaTrang?.reason_en, 'Dry Feb–Aug');
+  assert.match(String(nhaTrang?.best || ''), /2~8월/);
+  assert.match(String(nhaTrang?.best_en || ''), /February through August/);
 
   for (const entry of entries) {
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
@@ -285,12 +295,57 @@ test('2027-02 monthly picks resolve verified heroes', () => {
   }
   assert.match(
     resolveExploreMonthlyPickVerifiedHeroUrl('sapporo', FEB_MONTH_KEY),
-    /20181107_Sapporo_6517/,
+    /Odori_Park_Sapporo_Snow_Festival_2007/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('sapporo', FEB_MONTH_KEY),
+    /Hokkaido_Sapporo_Odori_Park|20181107_Sapporo_6517/,
   );
   assert.match(
     EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS.sapporo,
     /Hokkaido_Sapporo_Odori_Park/,
   );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('taipei', FEB_MONTH_KEY),
+    /Pingxi_Sky_Lantern_Festival_2014_in_Taiwan/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('taipei', FEB_MONTH_KEY),
+    /Taipei_101/,
+  );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('nha-trang', FEB_MONTH_KEY),
+    /Nha_Trang_Beach%2C_Vietnam/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('nha-trang', FEB_MONTH_KEY),
+    /Beach_in_Nha_Trang\.jpg/,
+  );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('taebaek', FEB_MONTH_KEY),
+    /%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019/,
+  );
+});
+
+test('2027-02 Sapporo month photo applies on cards; December keeps slug Odori default', () => {
+  const febUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sapporo' }, FEB_MONTH_KEY);
+  const decUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sapporo' }, DEC_MONTH_KEY);
+  assert.match(febUrl, /Odori_Park_Sapporo_Snow_Festival_2007/);
+  assert.match(decUrl, /Hokkaido_Sapporo_Odori_Park/);
+  assert.notEqual(febUrl, decUrl);
+
+  const febCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(FEB_MONTH_KEY),
+    FEB_MONTH_KEY,
+  ).withHero;
+  const decCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(DEC_MONTH_KEY),
+    DEC_MONTH_KEY,
+  ).withHero;
+  const febSapporo = febCards.find((card) => card.entry.slug === 'sapporo');
+  const decSapporo = decCards.find((card) => card.entry.slug === 'sapporo');
+  assert.match(String(febSapporo?.imageUrl || ''), /Odori_Park_Sapporo_Snow_Festival_2007/);
+  assert.match(String(decSapporo?.imageUrl || ''), /Hokkaido_Sapporo_Odori_Park/);
 });
 
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {

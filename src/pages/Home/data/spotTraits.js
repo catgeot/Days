@@ -391,6 +391,29 @@ export const MONTHLY_PICKS = {
       estimate: false,
     },
     {
+      slug: 'taebaek',
+      festivalStartYmd: '20270130',
+      festivalEndYmd: '20270209',
+      reason: '눈축제 2027.1.30~2.9',
+      reason_en: 'Snow fest 2027.1.30–2.9',
+      best: '태백산 눈축제가 2027년 1월 30일~2월 9일에 열려요.',
+      best_en: 'The Taebaeksan Snow Festival runs from 30 January to 9 February 2027.',
+      sources: [
+        {
+          url: 'https://www.taebaek.go.kr/www/selectBbsNttView.do?bbsNo=31&key=359&nttNo=189152',
+          label: '태백시청',
+          label_en: 'Taebaek City',
+        },
+        {
+          url: 'https://www.taebaeksnow.com/',
+          label: '태백시문화재단·눈축제',
+          label_en: 'Taebaek Cultural Foundation · Snow Festival',
+        },
+      ],
+      checked: '2027-01-02',
+      estimate: false,
+    },
+    {
       slug: 'taipei',
       festivalStartYmd: '20270220',
       festivalEndYmd: '20270227',
@@ -428,10 +451,10 @@ export const MONTHLY_PICKS = {
     },
     {
       slug: 'nha-trang',
-      reason: '1~8월 맑고 건조',
-      reason_en: 'Dry Jan–Aug',
-      best: '1~8월 맑고 건조해 해변에 좋아요.',
-      best_en: 'January through August is sunny and dry, ideal for the beach.',
+      reason: '2~8월 맑고 건조',
+      reason_en: 'Dry Feb–Aug',
+      best: '2~8월 맑고 건조해 해변에 좋아요.',
+      best_en: 'February through August is sunny and dry, ideal for the beach.',
       sources: [
         {
           url: 'https://vietnam.travel/places-to-go/central-vietnam/nha-trang',
