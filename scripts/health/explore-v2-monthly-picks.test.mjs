@@ -285,12 +285,53 @@ test('2027-02 monthly picks resolve verified heroes', () => {
   }
   assert.match(
     resolveExploreMonthlyPickVerifiedHeroUrl('sapporo', FEB_MONTH_KEY),
-    /20181107_Sapporo_6517/,
+    /Odori_Park_Sapporo_Snow_Festival_2007/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('sapporo', FEB_MONTH_KEY),
+    /Hokkaido_Sapporo_Odori_Park|20181107_Sapporo_6517/,
   );
   assert.match(
     EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS.sapporo,
     /Hokkaido_Sapporo_Odori_Park/,
   );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('taipei', FEB_MONTH_KEY),
+    /Pingxi_Sky_Lantern_Festival_2014_in_Taiwan/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('taipei', FEB_MONTH_KEY),
+    /Taipei_101/,
+  );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('nha-trang', FEB_MONTH_KEY),
+    /Nha_Trang_Beach%2C_Vietnam/,
+  );
+  assert.doesNotMatch(
+    resolveExploreMonthlyPickVerifiedHeroUrl('nha-trang', FEB_MONTH_KEY),
+    /Beach_in_Nha_Trang\.jpg/,
+  );
+});
+
+test('2027-02 Sapporo month photo applies on cards; December keeps slug Odori default', () => {
+  const febUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sapporo' }, FEB_MONTH_KEY);
+  const decUrl = resolveExploreMonthlyPickHeroUrl({ slug: 'sapporo' }, DEC_MONTH_KEY);
+  assert.match(febUrl, /Odori_Park_Sapporo_Snow_Festival_2007/);
+  assert.match(decUrl, /Hokkaido_Sapporo_Odori_Park/);
+  assert.notEqual(febUrl, decUrl);
+
+  const febCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(FEB_MONTH_KEY),
+    FEB_MONTH_KEY,
+  ).withHero;
+  const decCards = partitionExploreMonthlyPickCardsByHero(
+    buildVisibleMonthlyPickCards(DEC_MONTH_KEY),
+    DEC_MONTH_KEY,
+  ).withHero;
+  const febSapporo = febCards.find((card) => card.entry.slug === 'sapporo');
+  const decSapporo = decCards.find((card) => card.entry.slug === 'sapporo');
+  assert.match(String(febSapporo?.imageUrl || ''), /Odori_Park_Sapporo_Snow_Festival_2007/);
+  assert.match(String(decSapporo?.imageUrl || ''), /Hokkaido_Sapporo_Odori_Park/);
 });
 
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {
