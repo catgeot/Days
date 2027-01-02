@@ -43,7 +43,7 @@ html[data-gateo-trust-link-bar='visible'] .page-scroll-end-pad {
 
 html[data-gateo-trust-link-bar='visible']
   div.relative.flex.h-\[100dvh\].max-h-\[100dvh\].flex-col.overflow-hidden
-  > main.min-h-0.flex-1.overflow-y-auto {
+  > main.min-h-0.flex-1.overflow-y-auto:not(:has(.page-scroll-end-pad)) {
   padding-bottom: max(1.25rem, var(--gateo-trust-link-bar-clearance));
 }
 

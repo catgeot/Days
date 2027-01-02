@@ -1,5 +1,9 @@
 import { test } from './fixtures.js';
-import { assertTrustLinkBarScrollClearance } from './trust-link-bar-scroll-clearance.js';
+import {
+  assertHomeDesktopChatClearsTrustBar,
+  assertPageScrollEndPadNotStacked,
+  assertTrustLinkBarScrollClearance,
+} from './trust-link-bar-scroll-clearance.js';
 import { installReadOnlyGuard } from './readOnlyGuard.js';
 import { mkdirSync } from 'fs';
 import { join } from 'path';
@@ -44,6 +48,12 @@ test.describe('GAT-394 trust link bar scroll clearance', () => {
       await assertTrustLinkBarScrollClearance(page, { label: '390 /calendar' });
       await clipAfterScroll(page, 'trust-bar-clearance-calendar-390-after.png', 390);
     });
+
+    test('world events hub list pad not stacked', async ({ page }) => {
+      await page.goto('/world-events');
+      await assertPageScrollEndPadNotStacked(page, { label: '390 /world-events list' });
+      await clipAfterScroll(page, 'trust-bar-clearance-world-events-390-after.png', 390);
+    });
   });
 
   test.describe('1280×800', () => {
@@ -62,6 +72,21 @@ test.describe('GAT-394 trust link bar scroll clearance', () => {
       await page.goto('/world-events/vienna-staatsoper-season-2026');
       await assertTrustLinkBarScrollClearance(page, { label: '1280 world event detail' });
       await clipAfterScroll(page, 'trust-bar-clearance-world-event-1280-after.png', 1280);
+    });
+
+    test('world events hub list pad not stacked', async ({ page }) => {
+      await page.goto('/world-events');
+      await assertPageScrollEndPadNotStacked(page, { label: '1280 /world-events list' });
+      await clipAfterScroll(page, 'trust-bar-clearance-world-events-1280-after.png', 1280);
+    });
+
+    test('home desktop AI chat clears trust bar', async ({ page }) => {
+      await page.goto('/');
+      await assertHomeDesktopChatClearsTrustBar(page, { label: '1280 / home chat' });
+      await page.screenshot({
+        path: join(artifactDir, 'trust-bar-clearance-home-1280-after.png'),
+        clip: { x: 0, y: 0, width: 1280, height: 800 },
+      });
     });
   });
 });

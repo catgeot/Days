@@ -897,7 +897,7 @@ const HomeUI = React.memo(({
           </Link>
         </div>
 
-        <div className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 items-center pointer-events-auto">
+        <div className="hidden md:flex absolute bottom-[var(--gateo-trust-link-bar-clearance)] left-1/2 -translate-x-1/2 items-center pointer-events-auto">
           <button
             type="button"
             data-testid="home-bottom-chat"

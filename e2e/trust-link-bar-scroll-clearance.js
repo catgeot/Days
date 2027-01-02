@@ -99,6 +99,72 @@ export async function readLastContentBox(page) {
   });
 }
 
+/** GAT-394 — .page-scroll-end-pad carries end spacing; main must not add clearance too. */
+export async function assertPageScrollEndPadNotStacked(page, { label }) {
+  const trust = page.locator('[data-testid="home-about-row"]:visible').first();
+  await expect(trust, `${label}: trust bar visible`).toBeVisible({ timeout: 25_000 });
+  await scrollPageToEnd(page);
+
+  const metrics = await page.evaluate(() => {
+    const pad = document.querySelector('.page-scroll-end-pad');
+    const main = pad?.closest('main');
+    if (!pad || !main) return null;
+    const padPb = parseFloat(getComputedStyle(pad).paddingBottom) || 0;
+    const mainPb = parseFloat(getComputedStyle(main).paddingBottom) || 0;
+    const articles = [...main.querySelectorAll('article')];
+    const last = articles[articles.length - 1];
+    if (!last) return null;
+    const mainRect = main.getBoundingClientRect();
+    const lastRect = last.getBoundingClientRect();
+    const gapBelowLast = mainRect.bottom - lastRect.bottom;
+    return { padPb, mainPb, gapBelowLast };
+  });
+
+  expect(metrics, `${label}: page-scroll-end-pad in scroll main`).toBeTruthy();
+  expect(
+    metrics.mainPb,
+    `${label}: main padding-bottom must not add trust clearance on top of pad`,
+  ).toBeLessThanOrEqual(21);
+  const clearanceProbe = await page.evaluate(() => {
+    const el = document.createElement('div');
+    el.style.position = 'absolute';
+    el.style.visibility = 'hidden';
+    el.style.paddingBottom = 'var(--gateo-trust-link-bar-clearance)';
+    document.body.appendChild(el);
+    const clearancePx = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+    el.remove();
+    return clearancePx;
+  });
+  const extraBelowPad = metrics.gapBelowLast - metrics.padPb;
+  expect(
+    extraBelowPad,
+    `${label}: gap below last card should not include stacked main clearance (pad-only)`,
+  ).toBeLessThanOrEqual(16);
+  expect(
+    extraBelowPad,
+    `${label}: suspiciously large extra gap vs pad (double-stack)`,
+  ).toBeLessThan(clearanceProbe * 0.5);
+}
+
+export async function assertHomeDesktopChatClearsTrustBar(page, { label }) {
+  const trust = page.locator('[data-testid="home-about-row"]:visible').first();
+  const chat = page.locator('[data-testid="home-bottom-chat"]');
+  await expect(trust, `${label}: trust bar visible`).toBeVisible({ timeout: 25_000 });
+  await expect(chat, `${label}: chat button visible`).toBeVisible({ timeout: 15_000 });
+  const trustBox = await readVisibleBox(trust);
+  const chatBox = await readVisibleBox(chat);
+  expect(trustBox, `${label}: trust box`).toBeTruthy();
+  expect(chatBox, `${label}: chat box`).toBeTruthy();
+  expect(
+    boxesOverlap(trustBox, chatBox, 1),
+    `${label}: AI chat overlaps trust link bar`,
+  ).toBe(false);
+  expect(
+    chatBox.bottom,
+    `${label}: chat bottom above trust top`,
+  ).toBeLessThanOrEqual((trustBox?.top ?? 0) + 1);
+}
+
 export async function assertTrustLinkBarScrollClearance(page, { label }) {
   const trust = page.locator('[data-testid="home-about-row"]:visible').first();
   await expect(trust, `${label}: trust bar visible`).toBeVisible({ timeout: 25_000 });
