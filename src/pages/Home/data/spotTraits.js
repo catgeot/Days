@@ -394,9 +394,9 @@ export const MONTHLY_PICKS = {
       slug: 'taipei',
       festivalStartYmd: '20270220',
       festivalEndYmd: '20270227',
-      reason: '천등축제 2027.2.20·27',
-      reason_en: 'Lanterns 2027.2.20 & 27',
-      best: '평시 천등축제가 2027년 2월 20일·27일에 열려요.',
+      reason: '핑시 천등 2027.2.20·27',
+      reason_en: 'Pingxi lanterns 2027.2.20 & 27',
+      best: '핑시 천등축제가 2027년 2월 20일·27일에 열려요.',
       best_en: 'The Pingxi Sky Lantern Festival events fall on 20 and 27 February 2027.',
       sources: [
         {
