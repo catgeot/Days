@@ -792,7 +792,11 @@ test('planner prompt dry-run script stays file-only and reuses production assemb
   assert.match(src, /buildCatalogToolkitInvokeBody/);
   assert.match(src, /resolveToolkitDomesticArrivalAirport/);
   assert.match(src, /fetchToolkitCountryEntryInfo/);
-  assert.match(src, /thinkingConfigForBodyText/);
+  assert.match(src, /generatePlannerToolkitGemini/);
+  assert.match(src, /--search/);
+  assert.match(src, /--repeat/);
+  assert.match(src, /applyPlannerGroundingCheck/);
+  assert.match(src, /groundingCheck/);
   assert.match(src, /dbWrite: false/);
   assert.doesNotMatch(src, /\.insert\(/);
   assert.doesNotMatch(src, /\.upsert\(/);
