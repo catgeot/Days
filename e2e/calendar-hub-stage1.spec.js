@@ -219,6 +219,58 @@ test.describe('calendar hub stage 1', () => {
       await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
     });
 
+    test('B3 — 2027-02 Korean public holidays, list counts unchanged, 375 grid overflow', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 844 });
+      await page.goto('/calendar?month=2027-02');
+      const listHeadline = page.getByTestId('calendar-item-list').locator('h2');
+
+      const tabs = ['세계의 기념일', '세계의 행사', '한국의 축제'];
+      const holidayDays = ['2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09'];
+
+      for (const tabName of tabs) {
+        if (tabName !== '세계의 기념일') {
+          await page.getByTestId('calendar-hub-tabs').getByRole('link', { name: tabName }).click();
+        }
+        if (tabName === '한국의 축제') {
+          await expect(page.getByTestId('calendar-festival-loading')).toHaveCount(0, {
+            timeout: 60_000,
+          });
+        }
+        await expect
+          .poll(async () => listHeadline.textContent(), { timeout: 15_000 })
+          .toMatch(/2월 \d+건 중/);
+        const monthSummary = await listHeadline.textContent();
+        expect(monthSummary).toMatch(/2월 \d+건/);
+        const assertStableMonthCount = tabName !== '한국의 축제';
+
+        const holidayOnlyDays = ['2027-02-07', '2027-02-08', '2027-02-09'];
+
+        for (const iso of holidayDays) {
+          const dayBtn = page.getByTestId(`calendar-day-${iso}`);
+          await expect(dayBtn).toHaveAttribute('data-calendar-holiday', '1');
+          await expect(dayBtn.locator('[data-calendar-holiday-label="1"]')).toBeVisible();
+          const box = await dayBtn.boundingBox();
+          expect(box?.height ?? 0).toBeLessThanOrEqual(46);
+          const grid = page.getByTestId('calendar-month-grid');
+          const gridBox = await grid.boundingBox();
+          expect(box.x + box.width).toBeLessThanOrEqual((gridBox?.x ?? 0) + (gridBox?.width ?? 0) + 1);
+
+          const beforeClick = await listHeadline.textContent();
+          const monthCountBefore = beforeClick?.match(/2월 (\d+)건/)?.[1];
+          await dayBtn.click();
+          if (assertStableMonthCount && monthCountBefore) {
+            const afterText = await listHeadline.textContent();
+            expect(afterText?.match(/2월 (\d+)건/)?.[1]).toBe(monthCountBefore);
+          }
+          if (holidayOnlyDays.includes(iso) && tabName === '세계의 기념일') {
+            await expect(listHeadline).toHaveText(/중 .+ 0건$/);
+          }
+        }
+      }
+    });
+
     test('⑩ Today button and month picker', async ({ page }) => {
       await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
       await page.setViewportSize({ width: 375, height: 844 });
