@@ -11,7 +11,7 @@ import { getFlightDestinationSearchHint } from '../../../../../utils/rentalAirpo
 import { plannerAirportTransferPickupSubtext } from '../../../../../utils/rentalAirportMatch.js';
 import { plannerCaption, plannerMicroLabel } from '../readableText';
 import { scrollPlannerFlightSearchForm } from '../../../../../utils/placePlannerFocus.js';
-import { resolveSafeOfficialPreTravelHref } from '../officialPreTravelUrl.js';
+import { resolveSafePreTravelBookingHref } from '../officialPreTravelUrl.js';
 import { applyCountryEntryFeesToPreTravelItems } from '../../../../../data/countryEntryExtra.js';
 
 const PreTravelChecklist = ({
@@ -46,7 +46,7 @@ const PreTravelChecklist = ({
                 {displayItems && displayItems.length > 0 && (
                     <div className="space-y-3">
                         {displayItems.map((item, idx) => {
-                            const safeHref = resolveSafeOfficialPreTravelHref(item.url);
+                            const safeHref = resolveSafePreTravelBookingHref(item.url);
                             return (
                             <div key={idx} className="flex items-center justify-between bg-white/60 p-3 rounded-xl border border-amber-100">
                                 <div className="flex items-center gap-3">

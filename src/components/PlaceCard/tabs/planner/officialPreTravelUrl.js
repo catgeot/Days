@@ -3,6 +3,22 @@ import {
   getOfficialVisaLinksForIso2,
   OFFICIAL_VISA_LINKS,
 } from '../../../../data/countryEntryExtra.js';
+import { getOfficialPreTravelBookingHostSet } from './officialBookingHosts.js';
+
+/** 재판매·광고·OTA — 하위 도메인 포함 차단(출발 전 예매 전용, 안전·비자 가드와 분리) */
+const BLOCKED_PRE_TRAVEL_BOOKING_HOST_SUFFIXES = [
+  'trip.com',
+  'getyourguide.com',
+  'viator.com',
+  'klook.com',
+  'tripadvisor.com',
+  'booking.com',
+  'agoda.com',
+  'expedia.com',
+  'safaribookings.com',
+  'ostrovok.ru',
+  'sevensummitstreks.com',
+];
 
 /** @type {Set<string> | null} */
 let officialVisaLinkHosts = null;
@@ -44,6 +60,45 @@ export function isOfficialGovernmentHostname(hostname) {
     return true;
   }
   return false;
+}
+
+/**
+ * @param {string} hostname
+ */
+function isBlockedPreTravelBookingHostname(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+  if (!host) return true;
+  for (const suffix of BLOCKED_PRE_TRAVEL_BOOKING_HOST_SUFFIXES) {
+    const needle = suffix.toLowerCase();
+    if (host === needle || host.endsWith(`.${needle}`)) return true;
+  }
+  return false;
+}
+
+/**
+ * 출발 전 준비 항목 전용 — https, OTA 차단 우선, 정부·비자 SSOT, 검수 예매 호스트.
+ * @param {string | null | undefined} rawUrl
+ * @returns {string | null}
+ */
+export function resolveSafePreTravelBookingHref(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return null;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  const host = parsed.hostname.toLowerCase();
+  if (isBlockedPreTravelBookingHostname(host)) return null;
+  if (isOfficialGovernmentHostname(host) || getOfficialVisaLinkHosts().has(host)) {
+    return parsed.href;
+  }
+  if (getOfficialPreTravelBookingHostSet().has(host)) {
+    return parsed.href;
+  }
+  return null;
 }
 
 /**
