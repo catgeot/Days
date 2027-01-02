@@ -185,7 +185,9 @@ export default function HomeSitemapQuickLinks({
         return;
       }
       const menuTop = menuEl.getBoundingClientRect().top;
-      const closeRow = menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
+      const closeRow =
+        menuEl.querySelector('[data-testid="home-sitemap-menu-top-row"]')
+        ?? menuEl.querySelector('.home-sitemap-menu-close')?.parentElement;
       const closeRowHeight = closeRow?.getBoundingClientRect().height ?? 0;
       const authRow = menuEl.querySelector('[data-testid="home-sitemap-menu-auth"]');
       const authRowHeight = authRow?.getBoundingClientRect().height ?? 0;
@@ -471,7 +473,19 @@ export default function HomeSitemapQuickLinks({
       onPointerLeave={handleMenuPointerLeave}
       onPointerMove={handleMenuPointerMove}
     >
-      <div className="flex items-stretch justify-end gap-1.5">
+      <div
+        data-testid="home-sitemap-menu-top-row"
+        className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-1"
+      >
+        {placeQuickActions ? (
+          <HomeSitemapMenuPlaceQuickRow
+            placeId={placeQuickActions.placeId}
+            placeTitle={placeQuickActions.placeTitle}
+            onGoHome={placeQuickActions.onGoHome}
+          />
+        ) : (
+          <span className="min-w-0" aria-hidden="true" />
+        )}
         <button
           type="button"
           onClick={onCollapse}
@@ -482,13 +496,6 @@ export default function HomeSitemapQuickLinks({
           <ChevronUp strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
-      {placeQuickActions ? (
-        <HomeSitemapMenuPlaceQuickRow
-          placeId={placeQuickActions.placeId}
-          placeTitle={placeQuickActions.placeTitle}
-          onGoHome={placeQuickActions.onGoHome}
-        />
-      ) : null}
       <div
         data-testid="home-sitemap-menu-scroll"
         className="gateo-scrollbar [-webkit-overflow-scrolling:touch]"

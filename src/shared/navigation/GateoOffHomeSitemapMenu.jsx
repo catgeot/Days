@@ -26,6 +26,8 @@ export default function GateoOffHomeSitemapMenu({
   className = '',
   /** 인라인 타이틀 행: flex 흐름은 36×36, 버튼 터치·시각은 40×40 (/blog·/social 로고 행과 동일 효과) */
   compactInline = false,
+  /** /explore 검색 줄 전용 — 트리거 40×40 (검색바 높이와 맞춤) */
+  exploreSearchRow = false,
   placeQuickActions = null,
 }) {
   const { t } = useTranslation();

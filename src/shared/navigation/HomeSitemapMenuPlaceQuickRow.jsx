@@ -33,7 +33,7 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
   return (
     <div
       data-testid="home-sitemap-menu-place-quick-row"
-      className="home-sitemap-menu-place-quick-row mb-2 flex items-center justify-center gap-2 border-b border-white/10 pb-2"
+      className="home-sitemap-menu-place-quick-row flex w-full min-w-0 items-center justify-start gap-1"
       role="group"
       aria-label={t('place.floatingToolbar.ariaLabel')}
     >
@@ -58,9 +58,6 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
           <path d="M4.9 10.5v8.4A2.1 2.1 0 0 0 7 21h10a2.1 2.1 0 0 0 2.1-2.1v-8.4" />
         </svg>
       </button>
-      <span className="text-white/35 text-xs" aria-hidden>
-        ·
-      </span>
       <button
         type="button"
         onClick={handleHome}
@@ -81,11 +78,8 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
           <path d="M5.8 12h12.4M12 5.8c2 1.9 3.1 4 3.1 6.2S14 16.3 12 18.2M12 5.8c-2 1.9-3.1 4-3.1 6.2s1.1 4.3 3.1 6.2" />
         </svg>
       </button>
-      <span className="text-white/35 text-xs" aria-hidden>
-        ·
-      </span>
       <div data-testid="home-sitemap-menu-place-locale" className="shrink-0">
-        <LocaleToggle compact className="!h-8 !min-w-[2rem] !px-2" />
+        <LocaleToggle compact className="home-sitemap-menu-place-quick-btn !h-10 !w-10 !min-w-10 !px-0" />
       </div>
     </div>
   );
