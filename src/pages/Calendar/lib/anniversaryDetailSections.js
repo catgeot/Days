@@ -28,14 +28,12 @@ export function anniversaryDetailSectionBody(item, sectionId, locale) {
 }
 
 /**
- * Korean detail keeps all three section headings (empty korea body may omit paragraph only).
- * Other locales hide the whole section when there is no displayable body.
+ * Hide the whole section (heading included) when there is no displayable body.
  *
  * @param {string} body
- * @param {string} locale
+ * @param {string} _locale
  */
-export function shouldRenderAnniversaryDetailSection(body, locale) {
-  if (isKoreanLocale(locale)) return true;
+export function shouldRenderAnniversaryDetailSection(body, _locale) {
   return String(body ?? '').trim().length > 0;
 }
 
