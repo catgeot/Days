@@ -76,7 +76,7 @@ slug 기본 `sydney` 사진은 12월 하버브리지·오페라하우스 불꽃�
 
 ## 2027-02 월별 여행지 사진 (Commons imageinfo · 2027-01-02)
 
-`2027-02` 카드: 삿포로·태백·타이베이·베네치아·나트랑·전주(6곳). 태백 일정은 태백시청 보도자료·태백시문화재단 눈축제 공식 사이트(`taebaeksnow.com`)에서 2027.1.30~2.9 확인. 전주는 몰디브 자리 교체(구성안 2027-01-02); slug 기본 `maldives` 사진은 변경 없음.
+`2027-02` 카드: 삿포로·태백·타이베이·베네치아·나트랑·몰디브(6곳). 태백 일정은 태백시청 보도자료·태백시문화재단 눈축제 공식 사이트(`taebaeksnow.com`)에서 2027.1.30~2.9 확인.
 
 slug 기본 `sapporo`는 12월 오도리 공원 사진을 유지한다. `2027-02:sapporo`만 오도리 회장 눈축제 전경(TV 타워 뷰, Commons)으로 덮어쓴다.
 
@@ -87,7 +87,7 @@ slug 기본 `sapporo`는 12월 오도리 공원 사진을 유지한다. `2027-02
 | venice | Frank Kovalchek | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Venice_Carnival_-_Masked_Lovers_(2010).jpg | https://commons.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg |
 | taipei | Jirka Matousek | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg/1280px-Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg |
 | nha-trang | Ken Eckert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nha_Trang_Beach,_Vietnam.jpg | https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Nha_Trang_Beach%2C_Vietnam.jpg/1280px-Nha_Trang_Beach%2C_Vietnam.jpg |
-| jeonju | Shamus7792003 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hanock_Village_-_2014_(1)..JPG | https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Hanock_Village_-_2014_%281%29..JPG/1280px-Hanock_Village_-_2014_%281%29..JPG |
+| maldives | Saumesh Kumar | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Water_bungalow_at_sunset_-_Rannalhi,_Maldives_-_2016.jpg | (slug 기본 `maldives` URL 유지) |
 
 ## 래스터 확대
 

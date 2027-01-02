@@ -53,8 +53,6 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg/1280px-A_magnificent_white_sand_beach_on_Guam_%28line378129763%29.jpg',
   venice:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg',
-  jeonju:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Hanock_Village_-_2014_%281%29..JPG/1280px-Hanock_Village_-_2014_%281%29..JPG',
   taipei:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg/1280px-Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg',
   taebaek:
@@ -90,7 +88,6 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   shirakawa: '50% 55%',
   guam: '50% 50%',
   venice: '50% 40%',
-  jeonju: '50% 42%',
   taipei: '50% 42%',
   taebaek: '50% 42%',
   'nha-trang': '50% 40%',
@@ -123,7 +120,6 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   shirakawa: { width: 1280, height: 853 },
   guam: { width: 1280, height: 960 },
   venice: { width: 1280, height: 853 },
-  jeonju: { width: 1280, height: 960 },
   taipei: { width: 1280, height: 853 },
   taebaek: { width: 1280, height: 853 },
   'nha-trang': { width: 1280, height: 960 },
@@ -267,11 +263,6 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     ko: '저작 Frank Kovalchek · CC BY 2.0',
     en: 'By Frank Kovalchek · CC BY 2.0',
     filePageUrl: 'https://commons.wikimedia.org/wiki/File:Venice_Carnival_-_Masked_Lovers_(2010).jpg',
-  },
-  jeonju: {
-    ko: '저작 Shamus7792003 · CC BY-SA 4.0',
-    en: 'By Shamus7792003 · CC BY-SA 4.0',
-    filePageUrl: 'https://commons.wikimedia.org/wiki/File:Hanock_Village_-_2014_(1)..JPG',
   },
   taipei: {
     ko: '저작 Jirka Matousek · CC BY 2.0',

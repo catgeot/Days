@@ -466,27 +466,16 @@ export const MONTHLY_PICKS = {
       estimate: false,
     },
     {
-      slug: 'jeonju',
-      reason: '2월 겨울 한옥',
-      reason_en: 'Quiet Feb hanok',
-      best: '겨울 한옥마을은 한적한 골목을 천천히 걷기 좋아요. 눈 내린 기와와 돌담길 풍경도 만나요.',
-      best_en:
-        'Winter is a good time for a slow stroll through quiet hanok alleys, with snow on tiled roofs and stone walls.',
+      slug: 'maldives',
+      reason: '2~3월 건기',
+      reason_en: 'Dry Feb–Mar',
+      best: '2~3월이 건기예요. 신혼·겨울 휴양지예요.',
+      best_en: 'February and March are the dry season—a classic honeymoon and winter escape.',
       sources: [
         {
-          url: 'https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4b3c8cc1-31a0-4765-92ab-07c3f7f1e94a',
-          label: '한국관광공사',
-          label_en: 'Korea Tourism Organization',
-        },
-        {
-          url: 'https://tour.jb.go.kr/index.do?menuCd=DOM_000000109001038000',
-          label: '전북문화관광',
-          label_en: 'Jeonbuk Culture & Tourism',
-        },
-        {
-          url: 'https://hanok.jeonju.go.kr/tour/info',
-          label: '전주한옥마을',
-          label_en: 'Jeonju Hanok Village',
+          url: 'https://www.climate.mv/climatology/',
+          label: '몰디브 기후 자료',
+          label_en: 'Maldives climate data',
         },
       ],
       checked: '2027-01-02',
