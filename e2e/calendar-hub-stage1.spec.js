@@ -150,4 +150,53 @@ test.describe('calendar hub stage 1', () => {
     await expect(page.getByTestId('calendar-month-label')).toBeVisible();
     await clipScreenshot(page, 'calendar-hub-390-en.png', 390);
   });
+
+  test.describe('B2 url and navigation', () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true,
+    });
+
+    test('⑦ date in URL, history back, invalid date falls back', async ({ page }) => {
+      await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
+      await page.goto('/calendar?month=2027-01&date=2027-01-16');
+      await expect(page).toHaveURL(/date=2027-01-16/);
+      await expect(page.getByTestId('calendar-day-2027-01-16')).toHaveClass(/border-amber-700/);
+
+      await page.getByTestId('calendar-day-2027-01-17').click();
+      await expect(page).toHaveURL(/date=2027-01-17/);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/date=2027-01-16/);
+      await expect(page.getByTestId('calendar-day-2027-01-16')).toHaveClass(/border-amber-700/);
+
+      await page.goto('/calendar?month=2027-01&date=2027-01-99');
+      await expect(page.getByTestId('calendar-day-2027-01-02')).toHaveClass(/border-amber-700/);
+    });
+
+    test('⑧ anniversary deep link opens detail', async ({ page }) => {
+      await page.goto(
+        '/calendar?tab=anniversaries&month=2027-01&date=2027-01-16&item=ann-01',
+      );
+      await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+      await expect(page.getByTestId('calendar-day-2027-01-16')).toHaveClass(/border-amber-700/);
+    });
+
+    test('⑩ Today button and month picker', async ({ page }) => {
+      await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
+      await page.setViewportSize({ width: 375, height: 844 });
+      await page.goto('/calendar?month=2027-01&date=2027-01-16');
+      await page.getByTestId('calendar-today-button').click();
+      await expect(page).toHaveURL(/date=2027-01-02/);
+      await expect(page.getByTestId('calendar-day-2027-01-02')).toHaveClass(/border-amber-700/);
+
+      await page.getByTestId('calendar-month-label').click();
+      await expect(page.getByTestId('calendar-month-picker')).toBeVisible();
+      await page.getByTestId('calendar-month-picker-month-3').click();
+      await expect(page).toHaveURL(/month=2027-03/);
+      await expect(page.getByTestId('calendar-month-label')).toContainText('3');
+    });
+  });
 });
