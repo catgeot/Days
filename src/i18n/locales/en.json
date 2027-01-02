@@ -2477,6 +2477,14 @@
     "legendStart": "Starts (dot)",
     "legendOngoing": "Ongoing (band, events ≤31 days)",
     "listSummary": "{{dayCount}} of {{monthCount}} in {{monthName}} · {{dayLabel}}",
+    "listSelectedDayHeadline": "{{headline}}",
+    "listGroups": {
+      "startsToday": "This day",
+      "endingSoon": "Ending soon",
+      "justStarted": "Just started",
+      "ongoing": "Ongoing"
+    },
+    "listGroupHeading": "{{label}} {{count}}",
     "listMonthAnniversaries": "Anniversaries in {{month}} · {{count}}",
     "listMonthFestivals": "Festivals in {{month}} · {{count}}",
     "listMonthWorldEvents": "Events in {{month}} · {{count}}",
