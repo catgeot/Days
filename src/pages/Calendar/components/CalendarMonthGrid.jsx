@@ -246,7 +246,7 @@ export default function CalendarMonthGrid({
               title={locale === 'en' && holidayName ? `Korean public holiday: ${holidayName}` : undefined}
               aria-label={ariaLabel}
               data-calendar-holiday={holidayName ? '1' : undefined}
-              className={`relative flex h-11 touch-manipulation flex-col items-center justify-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
+              className={`flex h-11 touch-manipulation flex-col items-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
                 selected
                   ? 'border-2 border-amber-700 bg-amber-50 text-stone-900'
                   : `border border-transparent ${unselectedDayTextClass} ${
@@ -255,23 +255,26 @@ export default function CalendarMonthGrid({
               } ${holidayTint && selected ? '[&>span:first-child]:text-red-600' : ''}`}
               onClick={() => onSelectDay(cell.iso)}
             >
-              <span className="leading-none">{cell.day}</span>
+              <span className="flex min-h-0 flex-1 items-center justify-center leading-none">
+                {cell.day}
+              </span>
               {holidayName && locale !== 'en' ? (
                 <span
-                  className="pointer-events-none absolute inset-x-0.5 bottom-1.5 max-w-full truncate text-[8px] font-bold leading-none text-red-600/90"
+                  className="pointer-events-none max-w-full shrink-0 truncate px-0.5 text-[8px] font-bold leading-none text-red-600/90"
                   data-calendar-holiday-label="1"
                   aria-hidden
                 >
                   {holidayName}
                 </span>
               ) : null}
-              {cell.isStart ? (
-                <span
-                  className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${legendClassName}`}
-                  aria-hidden
-                  data-calendar-start="1"
-                />
-              ) : null}
+              <span className="flex h-2 w-full shrink-0 items-center justify-center" aria-hidden>
+                {cell.isStart ? (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${legendClassName}`}
+                    data-calendar-start="1"
+                  />
+                ) : null}
+              </span>
             </button>
           );
         })}

@@ -417,6 +417,36 @@ test.describe('calendar hub stage 1', () => {
 
     const holidayNumberRed = 'rgb(220, 38, 38)';
 
+    async function expectHolidayLabelAndStartDotDoNotOverlap(page, iso) {
+      const dayBtn = page.getByTestId(`calendar-day-${iso}`);
+      const label = dayBtn.locator('[data-calendar-holiday-label="1"]');
+      const dot = dayBtn.locator('[data-calendar-start="1"]');
+      await expect(label).toBeVisible();
+      await expect(dot).toBeVisible();
+      const labelBox = await label.boundingBox();
+      const dotBox = await dot.boundingBox();
+      expect(labelBox).toBeTruthy();
+      expect(dotBox).toBeTruthy();
+      const separatedHorizontally =
+        labelBox.x + labelBox.width <= dotBox.x + 0.5 ||
+        dotBox.x + dotBox.width <= labelBox.x + 0.5;
+      const separatedVertically =
+        labelBox.y + labelBox.height <= dotBox.y + 0.5 ||
+        dotBox.y + dotBox.height <= labelBox.y + 0.5;
+      expect(separatedHorizontally || separatedVertically).toBe(true);
+    }
+
+    for (const width of [390, 1280]) {
+      test(`B3 — holiday label and start dot do not overlap on ${width}px (2027-02-06)`, async ({
+        page,
+      }) => {
+        const height = width === 1280 ? 800 : 844;
+        await page.setViewportSize({ width, height });
+        await page.goto('/calendar?month=2027-02');
+        await expectHolidayLabelAndStartDotDoNotOverlap(page, '2027-02-06');
+      });
+    }
+
     for (const width of [390, 1280]) {
       test(`B3 — unselected holiday day number is red (${width}px)`, async ({ page }) => {
         const height = width === 1280 ? 800 : 844;
