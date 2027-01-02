@@ -57,11 +57,19 @@ test('Korean Edsa — three section slots remain', () => {
   assert.ok(anniversaryDetailSectionBody(item, 'korea', 'ko').includes('6·10'));
 });
 
-test('Korean — empty koreaReflection still keeps korea heading slot', () => {
+test('Korean — empty koreaReflection omits korea section; sections with body remain', () => {
   const item = getHistoryAnniversaryById('ann-02');
   assert.ok(item);
   assert.equal(String(item.koreaReflection || ''), '');
   const sections = buildAnniversaryDetailSections(item, 'ko', KO_LABELS);
-  assert.ok(sections.some((s) => s.id === 'korea'));
-  assert.equal(shouldRenderAnniversaryDetailSection('', 'ko'), true);
+  assert.deepEqual(
+    sections.map((s) => s.id),
+    ['historical', 'meaning'],
+  );
+  assert.ok(!sections.some((s) => s.id === 'korea'));
+  assert.equal(shouldRenderAnniversaryDetailSection('', 'ko'), false);
+  assert.equal(
+    shouldRenderAnniversaryDetailSection(anniversaryDetailSectionBody(item, 'historical', 'ko'), 'ko'),
+    true,
+  );
 });
