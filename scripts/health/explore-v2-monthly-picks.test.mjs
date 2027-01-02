@@ -76,6 +76,13 @@ const JAN_EXPECTED_SLUGS = [
   'sydney',
   'okinawa',
 ];
+const FEB_MONTH_KEY = '2027-02';
+const FEB_EXPECTED_SLUGS = ['sapporo', 'taipei', 'venice', 'nha-trang', 'maldives'];
+
+function monthlyPickMinCount(monthKey) {
+  if (monthKey === FEB_MONTH_KEY) return FEB_EXPECTED_SLUGS.length;
+  return 6;
+}
 
 /** @param {number} y @param {number} m @param {number} d @param {number} [h] @param {number} [min] @param {number} [sec] */
 function instantAtKst(y, m, d, h = 0, min = 0, sec = 0) {
@@ -97,7 +104,8 @@ function monthlyPickSlugs(monthKey) {
 function assertMonthlyPickCardsOpenPublishedPlaces(monthKey) {
   const entries = MONTHLY_PICKS[monthKey];
   assert.ok(Array.isArray(entries), monthKey);
-  assert.ok(entries.length >= 6, `${monthKey} needs at least 6 picks`);
+  const minCount = monthlyPickMinCount(monthKey);
+  assert.ok(entries.length >= minCount, `${monthKey} needs at least ${minCount} picks`);
   const slugs = entries.map((entry) => entry.slug);
   assert.equal(new Set(slugs).size, slugs.length, `${monthKey} duplicate slugs`);
 
@@ -213,6 +221,76 @@ test('normalizeMonthlyPickKoPlaceName fixes 샷포로·삿뽀로 typos', () => {
   assert.equal(normalizeMonthlyPickKoPlaceName('삿포로'), '삿포로');
   const sapporo = TRAVEL_SPOTS.find((s) => s.slug === 'sapporo');
   assert.equal(monthlyPickDisplayName(sapporo, 'sapporo', 'ko'), '삿포로');
+});
+
+test('MONTHLY_PICKS 2027-02 has five confirmed slugs (Taebaek omitted — no official date)', () => {
+  const entries = MONTHLY_PICKS[FEB_MONTH_KEY];
+  assert.ok(Array.isArray(entries));
+  assertMonthlyPickCardsOpenPublishedPlaces(FEB_MONTH_KEY);
+
+  const slugs = entries.map((e) => e.slug);
+  assert.deepEqual(slugs, FEB_EXPECTED_SLUGS);
+  assert.equal(slugs.includes('harbin'), false);
+  assert.equal(slugs.includes('chiang-mai'), false);
+  assert.equal(slugs.includes('phu-quoc'), false);
+  assert.equal(slugs.includes('guam'), false);
+  assert.equal(slugs.includes('okinawa'), false);
+  assert.equal(slugs.includes('taebaek'), false);
+
+  const sapporo = entries.find((entry) => entry.slug === 'sapporo');
+  assert.equal(sapporo?.checked, '2027-01-02');
+  assert.match(String(sapporo?.best || ''), /삿포로 눈축제가 2027년 2월 4~11일/);
+  assert.equal(sapporo?.sources?.[0]?.url, 'https://www.snowfes.com/news/948.html');
+
+  for (const entry of entries) {
+    assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
+    assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
+    const festivalDated = Boolean(String(entry.festivalStartYmd || '').match(/^\d{8}$/));
+    const koSummaryMax = festivalDated ? 40 : 16;
+    const enSummaryMax = festivalDated ? 40 : 18;
+    const whenPattern = festivalDated ? /\d{4}\.\d{1,2}\.\d{1,2}/ : /월|\//;
+    assert.ok(entry.reason.length <= koSummaryMax, `${entry.slug} summary too long: ${entry.reason}`);
+    assert.ok(
+      entry.reason_en.length <= enSummaryMax,
+      `${entry.slug} en summary too long: ${entry.reason_en}`,
+    );
+    assert.match(entry.reason, whenPattern, `${entry.slug} summary should say when`);
+    assert.ok(entry.best.length >= 12 && entry.best.length <= 160, entry.slug);
+    assert.ok(entry.best_en.length >= 12 && entry.best_en.length <= 220, entry.slug);
+    assert.equal(entry.estimate, false);
+    assert.equal(entry.checked, '2027-01-02');
+    assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1);
+    assert.ok(entry.sources.some((source) => source.label_en));
+    for (const raw of entry.sources) {
+      const source = normalizeMonthlyPickSource(raw);
+      assert.ok(source, `invalid source ${JSON.stringify(raw)}`);
+      assert.ok(isValidMonthlyPickSource(source.url), `invalid url ${source.url}`);
+      assert.ok(source.label.length > 0 && source.label !== '출처');
+      assert.ok(String(raw.label_en || '').length > 0);
+    }
+  }
+});
+
+test('2027-02 monthly picks resolve verified heroes', () => {
+  assertMonthlyPickCardsOpenPublishedPlaces(FEB_MONTH_KEY);
+  const slugs = monthlyPickSlugs(FEB_MONTH_KEY);
+  assert.deepEqual(slugs, FEB_EXPECTED_SLUGS);
+  for (const slug of slugs) {
+    const url = resolveExploreMonthlyPickHeroUrl({ slug }, FEB_MONTH_KEY);
+    assert.ok(url, `no hero for ${slug}`);
+    assert.match(url, /^https:\/\//);
+    const credit = resolveExploreMonthlyPickPhotoCredit(slug, FEB_MONTH_KEY);
+    assert.ok(credit?.ko && credit?.en, `missing credit ${slug}`);
+    assert.match(String(credit.filePageUrl || ''), /^https:\/\/commons\.wikimedia\.org\//);
+  }
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('sapporo', FEB_MONTH_KEY),
+    /20181107_Sapporo_6517/,
+  );
+  assert.match(
+    EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS.sapporo,
+    /Hokkaido_Sapporo_Odori_Park/,
+  );
 });
 
 test('MONTHLY_PICKS 2027-01 has eight confirmed slugs and not angkor-wat', () => {
@@ -640,7 +718,8 @@ test('monthly pick cards expose /place/{slug} href for crawlers and middle-click
 test('every visible monthly card click resolves to /place/{canonical slug}', () => {
   for (const monthKey of Object.keys(MONTHLY_PICKS)) {
     const cards = buildVisibleMonthlyPickCards(monthKey);
-    assert.ok(cards.length >= 6, `${monthKey} visible cards`);
+    const minCount = monthlyPickMinCount(monthKey);
+    assert.ok(cards.length >= minCount, `${monthKey} visible cards`);
     for (const { entry, spot } of cards) {
       const decision = resolveSearchResultSelect(spot);
       assert.equal(decision?.type, 'place', `${monthKey} ${entry.slug} select`);
