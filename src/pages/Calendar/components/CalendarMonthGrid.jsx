@@ -7,6 +7,7 @@ import {
   ymdToIso,
 } from '../lib/calendarMonthModel.js';
 import { seoulTodayYmd } from '../../Korea/festivalDateFilter.js';
+import { getKrPublicHolidayName } from '../lib/krPublicHolidays.js';
 
 const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -222,21 +223,48 @@ export default function CalendarMonthGrid({
           }
           const selected = cell.iso === selectedIso;
           const isToday = Boolean(todayIso) && cell.iso === todayIso;
+          const holidayName = getKrPublicHolidayName(cell.iso);
+          const isSunday = weekdaySun0(year, month, cell.day) === 0;
+          const holidayTint = Boolean(holidayName) || isSunday;
+          const unselectedDayTextClass = holidayTint ? 'text-red-600' : 'text-stone-800';
+          const ariaDay =
+            locale === 'en'
+              ? new Date(year, month - 1, cell.day).toLocaleString('en-US', {
+                  month: 'long',
+                  day: 'numeric',
+                })
+              : `${month}월 ${cell.day}일`;
+          const ariaLabel =
+            locale === 'en' && holidayName
+              ? `${ariaDay}, Korean public holiday: ${holidayName}`
+              : undefined;
           return (
             <button
               key={cell.key}
               type="button"
               data-testid={`calendar-day-${cell.iso}`}
-              className={`relative flex h-11 touch-manipulation flex-col items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+              title={locale === 'en' && holidayName ? `Korean public holiday: ${holidayName}` : undefined}
+              aria-label={ariaLabel}
+              data-calendar-holiday={holidayName ? '1' : undefined}
+              className={`relative flex h-11 touch-manipulation flex-col items-center justify-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
                 selected
                   ? 'border-2 border-amber-700 bg-amber-50 text-stone-900'
-                  : `border border-transparent text-stone-800 ${
+                  : `border border-transparent ${unselectedDayTextClass} ${
                       isToday ? 'ring-1 ring-amber-400/40' : ''
                     } [@media(hover:hover)]:hover:bg-stone-50`
-              } ${weekdaySun0(year, month, cell.day) === 0 ? 'text-red-600' : ''}`}
+              } ${holidayTint && selected ? '[&>span:first-child]:text-red-600' : ''}`}
               onClick={() => onSelectDay(cell.iso)}
             >
-              {cell.day}
+              <span className="leading-none">{cell.day}</span>
+              {holidayName && locale !== 'en' ? (
+                <span
+                  className="pointer-events-none absolute inset-x-0.5 bottom-1.5 max-w-full truncate text-[8px] font-bold leading-none text-red-600/90"
+                  data-calendar-holiday-label="1"
+                  aria-hidden
+                >
+                  {holidayName}
+                </span>
+              ) : null}
               {cell.isStart ? (
                 <span
                   className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${legendClassName}`}
