@@ -219,6 +219,24 @@ test.describe('calendar hub stage 1', () => {
       await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
     });
 
+    const holidayNumberRed = 'rgb(220, 38, 38)';
+
+    for (const width of [390, 1280]) {
+      test(`B3 — unselected holiday day number is red (${width}px)`, async ({ page }) => {
+        const height = width === 1280 ? 800 : 844;
+        await page.setViewportSize({ width, height });
+        await page.goto('/calendar?month=2027-02&date=2027-02-06');
+        await expect(page.getByTestId('calendar-day-2027-02-06')).toHaveClass(/border-amber-700/);
+
+        for (const iso of ['2027-02-07', '2027-02-09']) {
+          const dayBtn = page.getByTestId(`calendar-day-${iso}`);
+          await expect(dayBtn).not.toHaveClass(/border-amber-700/);
+          const color = await dayBtn.locator('span').first().evaluate((el) => getComputedStyle(el).color);
+          expect(color).toBe(holidayNumberRed);
+        }
+      });
+    }
+
     test('B3 — 2027-02 Korean public holidays, list counts unchanged, 375 grid overflow', async ({
       page,
     }) => {

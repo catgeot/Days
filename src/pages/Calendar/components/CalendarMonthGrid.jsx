@@ -231,6 +231,7 @@ export default function CalendarMonthGrid({
           const holidayName = getKrPublicHolidayName(cell.iso);
           const isSunday = weekdaySun0(year, month, cell.day) === 0;
           const holidayTint = Boolean(holidayName) || isSunday;
+          const unselectedDayTextClass = holidayTint ? 'text-red-600' : 'text-stone-800';
           const ariaDay =
             locale === 'en'
               ? new Date(year, month - 1, cell.day).toLocaleString('en-US', {
@@ -253,12 +254,10 @@ export default function CalendarMonthGrid({
               className={`relative flex h-11 touch-manipulation flex-col items-center justify-center overflow-hidden rounded-lg text-sm font-semibold transition-colors ${
                 selected
                   ? 'border-2 border-amber-700 bg-amber-50 text-stone-900'
-                  : `border border-transparent text-stone-800 ${
+                  : `border border-transparent ${unselectedDayTextClass} ${
                       isToday ? 'ring-1 ring-amber-400/40' : ''
                     } [@media(hover:hover)]:hover:bg-stone-50`
-              } ${holidayTint && !selected ? 'text-red-600' : ''} ${
-                holidayTint && selected ? '[&>span:first-child]:text-red-600' : ''
-              }`}
+              } ${holidayTint && selected ? '[&>span:first-child]:text-red-600' : ''}`}
               onClick={() => onSelectDay(cell.iso)}
             >
               <span className="leading-none">{cell.day}</span>
