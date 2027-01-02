@@ -77,7 +77,7 @@ const JAN_EXPECTED_SLUGS = [
   'okinawa',
 ];
 const FEB_MONTH_KEY = '2027-02';
-const FEB_EXPECTED_SLUGS = ['sapporo', 'taebaek', 'taipei', 'venice', 'nha-trang', 'maldives'];
+const FEB_EXPECTED_SLUGS = ['sapporo', 'taebaek', 'taipei', 'venice', 'nha-trang', 'jeonju'];
 
 function monthlyPickMinCount(monthKey) {
   if (monthKey === FEB_MONTH_KEY) return FEB_EXPECTED_SLUGS.length;
@@ -252,6 +252,16 @@ test('MONTHLY_PICKS 2027-02 has six confirmed slugs with festival or season date
   assert.match(String(nhaTrang?.best || ''), /2~8월/);
   assert.match(String(nhaTrang?.best_en || ''), /February through August/);
 
+  const jeonju = entries.find((entry) => entry.slug === 'jeonju');
+  assert.equal(slugs.includes('maldives'), false);
+  assert.match(String(jeonju?.reason || ''), /2월/);
+  assert.match(String(jeonju?.best || ''), /한옥마을/);
+  assert.ok(
+    jeonju?.sources?.some((source) =>
+      String(source.url || '').includes('hanok.jeonju.go.kr'),
+    ),
+  );
+
   for (const entry of entries) {
     assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0);
     assert.ok(typeof entry.reason_en === 'string' && entry.reason_en.trim().length > 0);
@@ -324,6 +334,10 @@ test('2027-02 monthly picks resolve verified heroes', () => {
   assert.match(
     resolveExploreMonthlyPickVerifiedHeroUrl('taebaek', FEB_MONTH_KEY),
     /%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019/,
+  );
+  assert.match(
+    resolveExploreMonthlyPickVerifiedHeroUrl('jeonju', FEB_MONTH_KEY),
+    /Hanock_Village_-_2014/,
   );
 });
 
