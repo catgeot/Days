@@ -29,6 +29,10 @@ import { resolveListImageUrl } from '../../utils/listImageUrl';
 import { ThemeFestivalBackLink } from '../KoreaTheme/ThemeModuleBackButton';
 import { setPlaceReturnTo } from '../Home/lib/placeReturnTo';
 import {
+  isCalendarHubReturnPath,
+  navigateBackFromCalendarOpenedDetail,
+} from '../Calendar/lib/calendarHubReturn.js';
+import {
   peekMooniChatDetailReturn,
   requestMooniChatRestore,
 } from '../../shared/lib/mooniChatPlannerReturn.js';
@@ -1641,6 +1645,10 @@ export default function KoreaFestivalHub() {
 
   const closeFestivalDetail = useCallback(() => {
     prepareFestivalCoursesLeave();
+    if (navigateBackFromCalendarOpenedDetail(navigate, location)) {
+      festivalDetailPushedRef.current = false;
+      return;
+    }
     const detailReturn = peekMooniChatDetailReturn();
     if (
       detailReturn?.originPath &&
@@ -1862,6 +1870,15 @@ export default function KoreaFestivalHub() {
   }, [festivalId, festivalDeepLink.clearUrl, clearFestivalFromUrl, navigate, t]);
 
   useLayoutEffect(() => {
+    if (
+      festivalId &&
+      location.state &&
+      typeof location.state === 'object' &&
+      isCalendarHubReturnPath(location.state.returnTo)
+    ) {
+      festivalDetailPushedRef.current = true;
+      return undefined;
+    }
     if (festivalId && readFestivalArticleReturnFromWindow()) {
       // Do not replace this entry with /korea and push the detail again.
       // That extra list slot is what X and browser back land on.

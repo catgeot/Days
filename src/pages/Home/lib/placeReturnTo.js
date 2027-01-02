@@ -26,8 +26,9 @@ export function isLogbookPlaceReturnPath(path) {
 function isAllowed(path) {
   if (typeof path !== 'string' || !path.startsWith('/')) return false;
   if (isBlogReturnPath(path)) return true;
+  const pathname = path.split('?')[0].split('#')[0];
+  if (pathname === '/calendar') return true;
   if (ALLOWED_EXACT.has(path)) return true;
-  const pathname = path.split('?')[0];
   if (pathname === '/korea') return true;
   if (pathname === '/korea/theme' || pathname.startsWith('/korea/theme/')) {
     return ALLOWED_EXACT.has(pathname) || pathname === '/korea/theme';

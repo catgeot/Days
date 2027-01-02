@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { tripWindowPresetsFromEvent } from '../../../utils/worldEventTripPresets';
+import { captureCalendarHubScroll } from '../lib/calendarHubReturn.js';
 
 /**
  * @param {{
@@ -8,6 +9,7 @@ import { tripWindowPresetsFromEvent } from '../../../utils/worldEventTripPresets
  *   localeHref: (path: string) => string,
  *   ctaLabels: { anniversary: string, worldEvent: string, festival: string },
  *   onAnniversaryOpen: (id: string) => void,
+ *   calendarReturnTo?: string | null,
  *   isFirst?: boolean,
  * }} props
  */
@@ -16,8 +18,13 @@ export default function CalendarHubListCard({
   localeHref,
   ctaLabels,
   onAnniversaryOpen,
+  calendarReturnTo = null,
   isFirst = false,
 }) {
+  const leaveCalendar = () => {
+    if (calendarReturnTo) captureCalendarHubScroll();
+  };
+  const detailLinkState = calendarReturnTo ? { returnTo: calendarReturnTo } : undefined;
   const inner = (
     <>
       <h3 className="text-sm font-extrabold text-stone-900">{row.title}</h3>
@@ -65,8 +72,10 @@ export default function CalendarHubListCard({
       <article>
         <Link
           to={href}
+          state={detailLinkState}
           className={shellClass}
           data-testid={`world-event-link-${row.id}`}
+          onClick={leaveCalendar}
         >
           {inner}
         </Link>
@@ -80,8 +89,10 @@ export default function CalendarHubListCard({
       <article>
         <Link
           to={href}
+          state={detailLinkState}
           className={shellClass}
           data-testid={`festival-link-${row.contentId}`}
+          onClick={leaveCalendar}
         >
           {inner}
         </Link>

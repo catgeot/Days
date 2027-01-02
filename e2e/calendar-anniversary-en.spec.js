@@ -38,11 +38,6 @@ test.describe('calendar anniversary English summary', () => {
     await page.goto('/calendar?lang=en&month=2027-01');
     await page.getByTestId('calendar-day-2027-01-16').tap();
     await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
-    const historical = page.getByTestId('anniversary-section-historical');
-    if ((await historical.getAttribute('aria-expanded')) !== 'true') {
-      await historical.tap();
-    }
-
     const body = page.getByTestId('anniversary-section-historical-body');
     await expect(body).toBeVisible();
     const text = (await body.innerText()).trim();
@@ -50,10 +45,8 @@ test.describe('calendar anniversary English summary', () => {
     expect(text).toMatch(/Jan Palach|Prague|1969/i);
     expect(text).not.toMatch(HANGUL);
 
-    await expect(
-      page.getByTestId('anniversary-section-meaning'),
-    ).toHaveCount(0);
-    await expect(page.getByTestId('anniversary-section-korea')).toHaveCount(0);
+    await expect(page.getByTestId('anniversary-section-meaning')).toContainText('Meaning today');
+    await expect(page.getByTestId('anniversary-section-korea')).toContainText('A Korean lens');
 
     mkdirSync(artifactDir, { recursive: true });
     await page.screenshot({

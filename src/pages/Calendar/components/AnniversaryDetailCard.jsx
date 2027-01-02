@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AnniversaryBodyText } from '../lib/anniversaryBodyText.jsx';
 import { X } from 'lucide-react';
 import {
   anniversaryDisplayTitle,
   anniversaryLocationLine,
   anniversaryPlaceLinkLabel,
 } from '../lib/historyAnniversaries.js';
+import { captureCalendarHubScroll } from '../lib/calendarHubReturn.js';
+import { setPlaceReturnTo } from '../../Home/lib/placeReturnTo.js';
+import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookDetailBack.js';
 
 /**
  * @param {{
@@ -21,8 +25,8 @@ import {
  *     viewInKorean: string,
  *   },
  *   blogSlug?: string | null,
+ *   calendarReturnTo?: string | null,
  *   onClose: () => void,
- *   defaultExpandHistorical?: boolean,
  * }} props
  */
 export default function AnniversaryDetailCard({
@@ -30,15 +34,10 @@ export default function AnniversaryDetailCard({
   locale,
   labels,
   blogSlug,
+  calendarReturnTo = null,
   onClose,
-  defaultExpandHistorical = false,
 }) {
   const [searchParams] = useSearchParams();
-  const [open, setOpen] = useState({
-    historical: defaultExpandHistorical,
-    meaning: false,
-    korea: false,
-  });
 
   if (!item) return null;
 
@@ -63,16 +62,26 @@ export default function AnniversaryDetailCard({
 
   const sections =
     locale === 'en'
-      ? item.summaryEn
-        ? [
-            {
-              id: 'historical',
-              title: labels.historical,
-              body: item.summaryEn,
-              testId: 'anniversary-section-historical',
-            },
-          ]
-        : []
+      ? [
+          {
+            id: 'historical',
+            title: labels.historical,
+            body: item.summaryEn ?? '',
+            testId: 'anniversary-section-historical',
+          },
+          {
+            id: 'meaning',
+            title: labels.meaning,
+            body: '',
+            testId: 'anniversary-section-meaning',
+          },
+          {
+            id: 'korea',
+            title: labels.korea,
+            body: '',
+            testId: 'anniversary-section-korea',
+          },
+        ]
       : [
           {
             id: 'historical',
@@ -86,16 +95,12 @@ export default function AnniversaryDetailCard({
             body: item.todaysMeaning,
             testId: 'anniversary-section-meaning',
           },
-          ...(item.koreaReflection
-            ? [
-                {
-                  id: 'korea',
-                  title: labels.korea,
-                  body: item.koreaReflection,
-                  testId: 'anniversary-section-korea',
-                },
-              ]
-            : []),
+          {
+            id: 'korea',
+            title: labels.korea,
+            body: item.koreaReflection ?? '',
+            testId: 'anniversary-section-korea',
+          },
         ];
 
   return (
@@ -110,8 +115,14 @@ export default function AnniversaryDetailCard({
           {location ? <p className="mt-1 text-sm text-stone-600">{location}</p> : null}
           <Link
             to={placeHref}
+            state={calendarReturnTo ? { returnTo: calendarReturnTo } : undefined}
             className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-800 underline-offset-2 hover:underline"
             data-testid="anniversary-place-link"
+            onClick={() => {
+              if (!calendarReturnTo) return;
+              captureCalendarHubScroll();
+              setPlaceReturnTo(calendarReturnTo);
+            }}
           >
             {anniversaryPlaceLinkLabel(item, locale)}
           </Link>
@@ -145,33 +156,23 @@ export default function AnniversaryDetailCard({
             </Link>
           </p>
         ) : null}
-        {sections.map((section) => {
-          const expanded = open[section.id];
-          return (
-            <div key={section.id} className="border-t border-stone-100 pt-2">
-              <button
-                type="button"
-                className="flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 text-left text-sm font-bold text-stone-800"
-                aria-expanded={expanded}
-                data-testid={section.testId}
-                onClick={() =>
-                  setOpen((prev) => ({ ...prev, [section.id]: !prev[section.id] }))
-                }
-              >
-                {section.title}
-                <span className="text-stone-400">{expanded ? '−' : '+'}</span>
-              </button>
-              {expanded ? (
-                <p
-                  className="pb-2 text-sm leading-relaxed text-stone-700 whitespace-pre-wrap"
-                  data-testid={`${section.testId}-body`}
-                >
-                  {section.body}
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
+        {sections.map((section) => (
+          <div key={section.id} className="border-t border-stone-100 pt-2">
+            <h3
+              className="py-1 text-sm font-bold text-stone-800"
+              data-testid={section.testId}
+            >
+              {section.title}
+            </h3>
+            {section.body ? (
+              <AnniversaryBodyText
+                text={section.body}
+                className="pb-2"
+                data-testid={`${section.testId}-body`}
+              />
+            ) : null}
+          </div>
+        ))}
       </div>
 
       {blogSlug ? (
@@ -179,6 +180,11 @@ export default function AnniversaryDetailCard({
           to={`/blog/e/${encodeURIComponent(blogSlug)}`}
           className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900 hover:bg-amber-100"
           data-testid="anniversary-blog-link"
+          onClick={() => {
+            if (!calendarReturnTo) return;
+            captureCalendarHubScroll();
+            rememberLogbookDetailReturn(`/blog/e/${encodeURIComponent(blogSlug)}`);
+          }}
         >
           {labels.blog}
         </Link>

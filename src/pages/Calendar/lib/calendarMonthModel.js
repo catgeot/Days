@@ -109,27 +109,23 @@ export function formatCalendarHubItemSub(baseSub, selectedIso, startIso, endIso,
  * @param {{ startIso: string, endIso?: string }[]} ranges
  * @param {number} year
  * @param {number} month
- * @returns {{ startDays: Set<number>, ongoingDays: Set<number> }}
+ * @returns {{ startDays: Set<number> }}
  */
 export function monthRangeDayMarkers(ranges, year, month) {
   const startDays = new Set();
-  const ongoingDays = new Set();
   const total = daysInMonth(year, month);
   for (let day = 1; day <= total; day += 1) {
     const iso = toIsoDate(year, month, day);
     let isStart = false;
-    let isOngoing = false;
     for (const range of ranges) {
       const start = range.startIso || range.endIso || '';
       const end = range.endIso || range.startIso || '';
       if (!isoInInclusiveRange(iso, start, end)) continue;
       if (iso === start) isStart = true;
-      else if (eventRangeEligibleForOngoingBand(start, end)) isOngoing = true;
     }
     if (isStart) startDays.add(day);
-    else if (isOngoing) ongoingDays.add(day);
   }
-  return { startDays, ongoingDays };
+  return { startDays };
 }
 
 /**
