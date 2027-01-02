@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { X } from 'lucide-react';
 import {
   anniversaryDisplayTitle,
@@ -17,6 +17,8 @@ import {
  *     korea: string,
  *     blog: string,
  *     close: string,
+ *     detailsKoreanOnly: string,
+ *     viewInKorean: string,
  *   },
  *   blogSlug?: string | null,
  *   onClose: () => void,
@@ -31,6 +33,7 @@ export default function AnniversaryDetailCard({
   onClose,
   defaultExpandHistorical = false,
 }) {
+  const [searchParams] = useSearchParams();
   const [open, setOpen] = useState({
     historical: defaultExpandHistorical,
     meaning: false,
@@ -38,6 +41,13 @@ export default function AnniversaryDetailCard({
   });
 
   if (!item) return null;
+
+  const koreanViewHref = (() => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('lang');
+    const qs = next.toString();
+    return qs ? `/calendar?${qs}` : '/calendar';
+  })();
 
   const title = anniversaryDisplayTitle(item, locale);
   const location = anniversaryLocationLine(item, locale);
@@ -51,30 +61,42 @@ export default function AnniversaryDetailCard({
         })
       : item.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1년 $2월 $3일');
 
-  const sections = [
-    {
-      id: 'historical',
-      title: labels.historical,
-      body: item.historicalBackground,
-      testId: 'anniversary-section-historical',
-    },
-    {
-      id: 'meaning',
-      title: labels.meaning,
-      body: item.todaysMeaning,
-      testId: 'anniversary-section-meaning',
-    },
-    ...(item.koreaReflection
-      ? [
+  const sections =
+    locale === 'en'
+      ? item.summaryEn
+        ? [
+            {
+              id: 'historical',
+              title: labels.historical,
+              body: item.summaryEn,
+              testId: 'anniversary-section-historical',
+            },
+          ]
+        : []
+      : [
           {
-            id: 'korea',
-            title: labels.korea,
-            body: item.koreaReflection,
-            testId: 'anniversary-section-korea',
+            id: 'historical',
+            title: labels.historical,
+            body: item.historicalBackground,
+            testId: 'anniversary-section-historical',
           },
-        ]
-      : []),
-  ];
+          {
+            id: 'meaning',
+            title: labels.meaning,
+            body: item.todaysMeaning,
+            testId: 'anniversary-section-meaning',
+          },
+          ...(item.koreaReflection
+            ? [
+                {
+                  id: 'korea',
+                  title: labels.korea,
+                  body: item.koreaReflection,
+                  testId: 'anniversary-section-korea',
+                },
+              ]
+            : []),
+        ];
 
   return (
     <section
@@ -108,6 +130,21 @@ export default function AnniversaryDetailCard({
       </div>
 
       <div className="mt-3 space-y-2">
+        {locale === 'en' && !item.summaryEn ? (
+          <p
+            className="text-sm leading-relaxed text-stone-700"
+            data-testid="anniversary-en-korean-only-notice"
+          >
+            {labels.detailsKoreanOnly}{' '}
+            <Link
+              to={koreanViewHref}
+              className="font-bold text-amber-800 underline-offset-2 hover:underline"
+              data-testid="anniversary-view-korean-link"
+            >
+              {labels.viewInKorean}
+            </Link>
+          </p>
+        ) : null}
         {sections.map((section) => {
           const expanded = open[section.id];
           return (
@@ -125,7 +162,10 @@ export default function AnniversaryDetailCard({
                 <span className="text-stone-400">{expanded ? '−' : '+'}</span>
               </button>
               {expanded ? (
-                <p className="pb-2 text-sm leading-relaxed text-stone-700 whitespace-pre-wrap">
+                <p
+                  className="pb-2 text-sm leading-relaxed text-stone-700 whitespace-pre-wrap"
+                  data-testid={`${section.testId}-body`}
+                >
                   {section.body}
                 </p>
               ) : null}

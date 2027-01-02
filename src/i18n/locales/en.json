@@ -2491,6 +2491,8 @@
     "worldEventDetailCta": "Event page ›",
     "festivalDetailCta": "Festival page ›",
     "closeDetail": "Close details",
+    "detailsKoreanOnly": "Details are available in Korean.",
+    "viewInKorean": "View in Korean",
     "sections": {
       "historical": "Historical background",
       "meaning": "Meaning today",

@@ -778,6 +778,8 @@ export default function CalendarHubPage() {
                   korea: t('calendarHub.sections.korea'),
                   blog: t('calendarHub.sections.blog'),
                   close: t('calendarHub.closeDetail'),
+                  detailsKoreanOnly: t('calendarHub.detailsKoreanOnly'),
+                  viewInKorean: t('calendarHub.viewInKorean'),
                 }}
                 onClose={() => {
                   setSelectedAnniversaryId(null);
