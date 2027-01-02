@@ -36,9 +36,10 @@ const {
   loadTravelAgencyVisits,
   recordTravelAgencyVisit,
 } = await import('../../src/utils/travelAgencyVisits.js');
-const { default: TravelAgencyDirectory } = await import(
-  '../../src/components/travelAgencies/TravelAgencyDirectory.jsx'
-);
+const {
+  default: TravelAgencyDirectory,
+  VISITED_ROW_ACTIONS_GAP,
+} = await import('../../src/components/travelAgencies/TravelAgencyDirectory.jsx');
 const { default: TravelAgencyVisitCapture } = await import(
   '../../src/components/travelAgencies/TravelAgencyVisitCapture.jsx'
 );
@@ -235,10 +236,21 @@ test('visited agencies stay in the catalog and the home control does not rewrite
     assert.equal(homeLink.getAttribute('aria-label'), '마이리얼트립 홈 열기');
     assert.match(homeLink.className, /min-h-\[44px\]/);
     assert.match(homeLink.className, /min-w-\[44px\]/);
+    assert.match(homeLink.className, /border-amber/);
+
+    const row = homeLink.parentElement;
+    const removeBtn = row.querySelector('button[type="button"]');
+    assert.ok(removeBtn, `${variant} visited row remove button`);
+    assert.match(removeBtn.className, /min-h-\[44px\]/);
+    assert.match(removeBtn.className, /min-w-\[44px\]/);
+    assert.ok(
+      row.className.includes(VISITED_ROW_ACTIONS_GAP),
+      `${variant} visited row uses shared actions gap (${VISITED_ROW_ACTIONS_GAP})`,
+    );
+
     assert.equal(homeLink.getAttribute('target'), '_blank');
     assert.equal(homeLink.getAttribute('rel'), 'noopener');
 
-    const row = homeLink.parentElement;
     const body = row.querySelector('a[href]');
     assert.equal(body.getAttribute('href'), STAY_HREF);
     const name = row.querySelector('span');
