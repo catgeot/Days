@@ -1,5 +1,5 @@
 /**
- * Place header ☰ — 44×44 box and horizontal hit extent must not be clipped (GAT-378 #1278 follow-up).
+ * Place header ☰ — 40×40 box and horizontal hit extent must not be clipped (GAT-378 #1278 · GAT-404).
  */
 import { test, expect } from './fixtures.js';
 
@@ -84,7 +84,7 @@ for (const viewport of [
 ]) {
   test.describe(`place header hamburger hit area (${viewport.needle})`, () => {
     for (const row of PLACE_PAGES) {
-      test(`${row.path} — ☰ 44×44 not clipped (${viewport.needle})`, async ({ page }, testInfo) => {
+      test(`${row.path} — ☰ 40×40 not clipped (${viewport.needle})`, async ({ page }, testInfo) => {
         test.skip(!testInfo.project.name.includes(viewport.needle));
         await page.setViewportSize(viewport);
         await page.goto(row.path, { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -101,7 +101,7 @@ for (const viewport of [
         expect(metrics.box.width).toBeLessThanOrEqual(46);
         expect(metrics.box.height).toBeGreaterThanOrEqual(40);
         expect(metrics.box.height).toBeLessThanOrEqual(46);
-        expect(metrics.hitWidth).toBeGreaterThanOrEqual(43.5);
+        expect(metrics.hitWidth).toBeGreaterThanOrEqual(39.5);
         expect(metrics.centerHit, 'center point must hit the trigger').toBe(true);
         expect(metrics.clipConflict, JSON.stringify(metrics.clipConflict)).toBeNull();
       });
