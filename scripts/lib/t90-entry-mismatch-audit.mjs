@@ -285,7 +285,7 @@ export const FIXTURE_AUDIT_SAMPLES = [
     },
     guide: {
       categories: {
-        visa: { advice: '도착비자 30일 무비자 입국이 가능합니다.' },
+        visa: { advice: '무비자 30일 체류 가능합니다.' },
         pre_travel: [],
       },
     },
