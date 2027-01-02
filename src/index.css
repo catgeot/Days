@@ -8,6 +8,18 @@ body {
   margin: 0; 
 }
 
+/* GAT-394 — fixed TrustLinkBar (About·약관·출처…) clearance SSOT */
+:root {
+  --gateo-trust-link-bar-height: 1.875rem;
+  --gateo-trust-link-bar-gap: 1.25rem;
+  --gateo-trust-link-bar-bottom-inset: max(0.4rem, env(safe-area-inset-bottom, 0px));
+  --gateo-trust-link-bar-clearance: calc(
+    var(--gateo-trust-link-bar-bottom-inset)
+    + var(--gateo-trust-link-bar-height)
+    + var(--gateo-trust-link-bar-gap)
+  );
+}
+
 /*
  * 스크롤 페이지 끝 여백 — 마지막 버튼·본문이 화면 하단에 붙지 않고
  * 스크롤 끝에서 대략 뷰포트 중앙에 올 수 있게 함 (명승홈 접힘 파드 등).
@@ -18,6 +30,29 @@ body {
     50vh,
     calc(env(safe-area-inset-bottom, 0px) + 8rem)
   );
+}
+
+html[data-gateo-trust-link-bar='visible'] .page-scroll-end-pad {
+  padding-bottom: max(
+    8rem,
+    50vh,
+    calc(env(safe-area-inset-bottom, 0px) + 8rem),
+    var(--gateo-trust-link-bar-clearance)
+  );
+}
+
+html[data-gateo-trust-link-bar='visible']
+  div.relative.flex.h-\[100dvh\].max-h-\[100dvh\].flex-col.overflow-hidden
+  > main.min-h-0.flex-1.overflow-y-auto {
+  padding-bottom: max(1.25rem, var(--gateo-trust-link-bar-clearance));
+}
+
+html[data-gateo-trust-link-bar='visible'] main.overflow-y-auto:not(:has(.page-scroll-end-pad)) {
+  padding-bottom: max(1.25rem, var(--gateo-trust-link-bar-clearance));
+}
+
+html[data-gateo-trust-link-bar='visible'] .gateo-trust-link-bar-root-scroll {
+  padding-bottom: max(1.25rem, var(--gateo-trust-link-bar-clearance));
 }
 
 @media (max-width: 767px) {
