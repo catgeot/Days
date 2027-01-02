@@ -582,12 +582,6 @@ export default function CalendarHubPage() {
   const firstListItemId = dayListItems[0]?.kind === 'anniversary' ? dayListItems[0].id : null;
 
   useEffect(() => {
-    if (!searchParams.get('item') || !selectedAnniversary) return;
-    const el = document.querySelector('[data-testid="anniversary-detail-card"]');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [searchParams, selectedAnniversary]);
-
-  useEffect(() => {
     const saved = consumeCalendarHubScroll();
     if (saved == null) return;
     const el = mainScrollRef.current;
@@ -771,6 +765,11 @@ export default function CalendarHubPage() {
                         setAnniversaryDetailDismissed(false);
                         setSelectedAnniversaryId(id);
                         pushCalendarStateToUrl({ itemId: id }, { replace: false });
+                        requestAnimationFrame(() => {
+                          document
+                            .querySelector('[data-testid="anniversary-detail-card"]')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        });
                       }}
                     />
                   </li>
@@ -808,7 +807,6 @@ export default function CalendarHubPage() {
                 blogSlug={selectedAnniversaryBlogSlug}
                 locale={locale}
                 calendarReturnTo={calendarReturnTo}
-                defaultExpandHistorical={selectedAnniversaryId === firstListItemId}
                 labels={{
                   historical: t('calendarHub.sections.historical'),
                   meaning: t('calendarHub.sections.meaning'),

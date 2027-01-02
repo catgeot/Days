@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AnniversaryBodyText } from '../lib/anniversaryBodyText.jsx';
 import { X } from 'lucide-react';
 import {
   anniversaryDisplayTitle,
@@ -26,7 +27,6 @@ import { rememberLogbookDetailReturn } from '../../../shared/navigation/logbookD
  *   blogSlug?: string | null,
  *   calendarReturnTo?: string | null,
  *   onClose: () => void,
- *   defaultExpandHistorical?: boolean,
  * }} props
  */
 export default function AnniversaryDetailCard({
@@ -36,14 +36,8 @@ export default function AnniversaryDetailCard({
   blogSlug,
   calendarReturnTo = null,
   onClose,
-  defaultExpandHistorical = false,
 }) {
   const [searchParams] = useSearchParams();
-  const [open, setOpen] = useState({
-    historical: defaultExpandHistorical,
-    meaning: false,
-    korea: false,
-  });
 
   if (!item) return null;
 
@@ -68,16 +62,26 @@ export default function AnniversaryDetailCard({
 
   const sections =
     locale === 'en'
-      ? item.summaryEn
-        ? [
-            {
-              id: 'historical',
-              title: labels.historical,
-              body: item.summaryEn,
-              testId: 'anniversary-section-historical',
-            },
-          ]
-        : []
+      ? [
+          {
+            id: 'historical',
+            title: labels.historical,
+            body: item.summaryEn ?? '',
+            testId: 'anniversary-section-historical',
+          },
+          {
+            id: 'meaning',
+            title: labels.meaning,
+            body: '',
+            testId: 'anniversary-section-meaning',
+          },
+          {
+            id: 'korea',
+            title: labels.korea,
+            body: '',
+            testId: 'anniversary-section-korea',
+          },
+        ]
       : [
           {
             id: 'historical',
@@ -91,16 +95,12 @@ export default function AnniversaryDetailCard({
             body: item.todaysMeaning,
             testId: 'anniversary-section-meaning',
           },
-          ...(item.koreaReflection
-            ? [
-                {
-                  id: 'korea',
-                  title: labels.korea,
-                  body: item.koreaReflection,
-                  testId: 'anniversary-section-korea',
-                },
-              ]
-            : []),
+          {
+            id: 'korea',
+            title: labels.korea,
+            body: item.koreaReflection ?? '',
+            testId: 'anniversary-section-korea',
+          },
         ];
 
   return (
@@ -156,33 +156,23 @@ export default function AnniversaryDetailCard({
             </Link>
           </p>
         ) : null}
-        {sections.map((section) => {
-          const expanded = open[section.id];
-          return (
-            <div key={section.id} className="border-t border-stone-100 pt-2">
-              <button
-                type="button"
-                className="flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 text-left text-sm font-bold text-stone-800"
-                aria-expanded={expanded}
-                data-testid={section.testId}
-                onClick={() =>
-                  setOpen((prev) => ({ ...prev, [section.id]: !prev[section.id] }))
-                }
-              >
-                {section.title}
-                <span className="text-stone-400">{expanded ? '−' : '+'}</span>
-              </button>
-              {expanded ? (
-                <p
-                  className="pb-2 text-sm leading-relaxed text-stone-700 whitespace-pre-wrap"
-                  data-testid={`${section.testId}-body`}
-                >
-                  {section.body}
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
+        {sections.map((section) => (
+          <div key={section.id} className="border-t border-stone-100 pt-2">
+            <h3
+              className="py-1 text-sm font-bold text-stone-800"
+              data-testid={section.testId}
+            >
+              {section.title}
+            </h3>
+            {section.body ? (
+              <AnniversaryBodyText
+                text={section.body}
+                className="pb-2"
+                data-testid={`${section.testId}-body`}
+              />
+            ) : null}
+          </div>
+        ))}
       </div>
 
       {blogSlug ? (

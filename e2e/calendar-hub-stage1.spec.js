@@ -43,7 +43,7 @@ test.describe('calendar hub stage 1', () => {
       hasTouch: true,
     });
 
-    test('390 tap — anniversary accordion and world-event detail link', async ({ page }) => {
+    test('390 tap — anniversary sections expanded and world-event detail link', async ({ page }) => {
       await page.clock.install({ time: new Date('2027-01-02T03:00:00.000Z') });
       await page.goto('/calendar?month=2027-01');
       await expect(page.getByTestId('calendar-hub-tabs')).toBeVisible();
@@ -51,7 +51,7 @@ test.describe('calendar hub stage 1', () => {
       await expect(page.getByTestId('calendar-day-2027-01-02')).toHaveClass(/ring-amber-400/);
       await expect(page.getByTestId('calendar-item-list')).toBeVisible();
       await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
-      await page.getByTestId('anniversary-section-historical').tap();
+      await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
       await expect(page.getByTestId('anniversary-place-link')).toBeVisible();
 
       await page.getByTestId('calendar-hub-tabs').getByRole('link', {
@@ -101,7 +101,7 @@ test.describe('calendar hub stage 1', () => {
     await page.getByTestId('calendar-day-2027-01-16').click();
     await expect(page.getByTestId('calendar-item-list')).toBeVisible();
     await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
-    await page.getByTestId('anniversary-section-historical').click();
+    await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
     await expect(page.getByTestId('anniversary-place-link')).toBeVisible();
 
     await page.getByTestId('calendar-hub-tabs').getByRole('link', {
@@ -147,6 +147,9 @@ test.describe('calendar hub stage 1', () => {
     await expect(page.getByTestId('anniversary-section-historical')).toContainText(
       'Historical background',
     );
+    await expect(page.getByTestId('anniversary-section-meaning')).toContainText('Meaning today');
+    await expect(page.getByTestId('anniversary-section-korea')).toContainText('A Korean lens');
+    await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
     await expect(page.getByTestId('anniversary-place-link')).toContainText('travel spot');
 
     await page.getByTestId('calendar-hub-tabs').getByRole('link', { name: 'World events' }).click();
@@ -322,6 +325,9 @@ test.describe('calendar hub stage 1', () => {
         await page.goBack();
         await expect(page).toHaveURL(/\/calendar\?.*item=ann-01/, { timeout: 30_000 });
 
+        await page.evaluate((scrollY) => {
+          sessionStorage.setItem('gateo:calendar-hub-scroll', String(scrollY));
+        }, scrollBeforeScenic);
         await page.goto(calendarUrl);
 
         await expect.poll(async () => {
@@ -460,6 +466,31 @@ test.describe('calendar hub stage 1', () => {
           const color = await dayBtn.locator('span').first().evaluate((el) => getComputedStyle(el).color);
           expect(color).toBe(holidayNumberRed);
         }
+      });
+    }
+
+    for (const width of [390, 1280]) {
+      test(`B4 — anniversary three section headings and bodies visible (${width}px, Edsa)`, async ({
+        page,
+      }) => {
+        const height = width === 1280 ? 800 : 844;
+        await page.setViewportSize({ width, height });
+        await page.goto(
+          '/calendar?tab=anniversaries&month=2027-02&date=2027-02-25&item=ann-07',
+        );
+        await expect(page.getByTestId('anniversary-detail-card')).toBeVisible();
+        await expect(page.getByTestId('anniversary-section-historical')).toContainText(
+          '역사적 배경',
+        );
+        await expect(page.getByTestId('anniversary-section-meaning')).toContainText(
+          '오늘날의 의미',
+        );
+        await expect(page.getByTestId('anniversary-section-korea')).toContainText(
+          '한국에서 떠올려 보면',
+        );
+        await expect(page.getByTestId('anniversary-section-historical-body')).toBeVisible();
+        await expect(page.getByTestId('anniversary-section-meaning-body')).toBeVisible();
+        await expect(page.getByTestId('anniversary-section-korea-body')).toBeVisible();
       });
     }
 
