@@ -489,8 +489,8 @@ function galleryFactsSectionClass() {
 }
 
 const sectionToggleBtnClass = (light) => (light
-  ? 'flex w-full min-h-11 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-gray-50 active:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
-  : 'flex w-full min-h-11 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300/60');
+  ? 'flex w-full min-h-10 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-gray-50 active:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
+  : 'flex w-full min-h-10 items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300/60');
 
 function PlaceFactsSectionHeader({
   title,
@@ -499,7 +499,7 @@ function PlaceFactsSectionHeader({
   icon: Icon = Compass,
 }) {
   return (
-    <div className={`flex w-full min-h-11 items-start gap-2.5 px-1 py-2 ${light ? '' : ''}`}>
+    <div className={`flex w-full min-h-10 items-start gap-2.5 px-1 py-2 ${light ? '' : ''}`}>
       <Icon
         size={18}
         className={`mt-0.5 shrink-0 ${light ? 'text-amber-700' : 'text-amber-200'}`}
@@ -645,7 +645,7 @@ function PlaceLocalInfoEmpty({ className = '', onOpenPlanner }) {
       <button
         type="button"
         data-testid="place-local-info-run-planner"
-        className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-sky-200/55 bg-sky-500/35 px-3 text-sm font-bold text-white"
+        className="mt-3 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border border-sky-200/55 bg-sky-500/35 px-3 text-sm font-bold text-white"
         onClick={() => onOpenPlanner?.()}
       >
         <span>{t('place.facts.loadCta')}</span>
@@ -850,7 +850,7 @@ export function PlaceVisitStories({
 
   const logbookRows = (stories || []).filter((story) => story.kind !== 'review').map((story) => {
     const kindLabel = t('place.facts.logbookLink');
-    const rowClass = 'flex w-full min-h-11 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-left transition-colors hover:bg-white/[0.07] active:bg-white/[0.1]';
+    const rowClass = 'flex w-full min-h-10 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-left transition-colors hover:bg-white/[0.07] active:bg-white/[0.1]';
     return (
       <Link
         key={`${story.kind}-${story.id}`}
@@ -924,7 +924,7 @@ export function PlaceVisitStories({
             const kindLabel = story.kind === 'review'
               ? t('place.facts.reviewLink')
               : t('place.facts.logbookLink');
-            const rowClass = 'flex w-full min-h-11 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-left transition-colors hover:bg-white/[0.07] active:bg-white/[0.1]';
+            const rowClass = 'flex w-full min-h-10 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-left transition-colors hover:bg-white/[0.07] active:bg-white/[0.1]';
             const body = (
               <>
                 <span data-visit-story-title="" className="min-w-0 flex-1 truncate text-sm font-medium text-white">

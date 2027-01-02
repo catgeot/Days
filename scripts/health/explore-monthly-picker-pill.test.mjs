@@ -60,7 +60,7 @@ test('pill bottom above MOONi top with 8px gap', () => {
   assert.equal(pillBottom, 700);
   assert.ok(
     !rectsOverlap(
-      { left: 299, right: 374, top: 656, bottom: 700, width: 75, height: 44 },
+      { left: 299, right: 374, top: 656, bottom: 700, width: 75, height: 40 },
       { left: 294, right: 374, top: 708, bottom: 812, width: 80, height: 104 },
     ),
   );

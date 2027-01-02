@@ -202,7 +202,7 @@ const ToolkitCard = ({
                                 target={isMobileDevice() ? "_self" : "_blank"}
                                 rel="noopener noreferrer"
                                 onClick={() => trackPlannerPartnerClick(link.url)}
-                                className={`flex ${link.subtext ? 'flex-col gap-0.5 py-2' : 'flex-row items-center gap-1 py-3'} justify-center w-full px-1 min-h-[44px] rounded-xl transition-colors border overflow-hidden ${link.colorClass} ${isColSpan2 ? 'col-span-2' : ''}`}
+                                className={`flex ${link.subtext ? 'flex-col gap-0.5 py-2' : 'flex-row items-center gap-1 py-3'} justify-center w-full px-1 min-h-[40px] rounded-xl transition-colors border overflow-hidden ${link.colorClass} ${isColSpan2 ? 'col-span-2' : ''}`}
                                 aria-label={link.subtext ? `${link.text}. ${link.subtext}` : t('place.planner.searchOn', { label: link.text })}
                             >
                                 <span className={`flex items-center justify-center gap-1 min-w-0 text-[11px] md:text-xs font-semibold ${link.subtext ? '' : 'w-full'}`}>

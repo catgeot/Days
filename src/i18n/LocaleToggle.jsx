@@ -34,7 +34,7 @@ export default function LocaleToggle({
         type="button"
         onPointerDown={handlePointerDown}
         onClick={handleClick}
-        className={`relative z-20 h-11 w-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0 border-white/20 text-[10px] font-bold tracking-wide text-gray-100 touch-manipulation ${
+        className={`relative z-20 h-10 w-10 rounded-full border flex items-center justify-center active:scale-95 transition-colors shrink-0 border-white/20 text-[10px] font-bold tracking-wide text-gray-100 touch-manipulation ${
           floatingOpaque
             ? 'bg-[#05070a] hover:bg-[#12161c] shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
             : 'bg-black/55 backdrop-blur-sm hover:bg-black/70 shadow-lg'

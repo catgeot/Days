@@ -617,7 +617,7 @@ export default function SocialLinksPage({ cards, now, reels }) {
               type="button"
               ref={reelOpenRef}
               data-testid="social-reels-open"
-              className="mt-4 inline-flex h-11 items-center rounded-2xl bg-white px-4 text-sm font-semibold text-black"
+              className="mt-4 inline-flex h-10 items-center rounded-2xl bg-white px-4 text-sm font-semibold text-black"
               onClick={() => openReelsAt(0)}
             >
               지난 릴스 보기

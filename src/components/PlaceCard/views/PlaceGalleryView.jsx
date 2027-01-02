@@ -355,7 +355,7 @@ const GalleryManageSheet = ({
                 key={reason}
                 type="button"
                 onClick={() => onReport?.(reason)}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 text-sm font-semibold text-amber-100 transition-all touch-manipulation active:scale-95 hover:bg-amber-500/25"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 text-sm font-semibold text-amber-100 transition-all touch-manipulation active:scale-95 hover:bg-amber-500/25"
               >
                 <Flag size={14} strokeWidth={2.25} />
                 {t(REPORT_REASON_I18N[reason])}
@@ -1345,7 +1345,7 @@ const PlaceGalleryView = React.memo(({
                 onClick={handlePrev}
                 disabled={!canGoPrev}
                 aria-label={t('place.gallery.prevPhoto')}
-                className={`${mobileNavButtonClass(canGoPrev)} portrait:hidden landscape:absolute landscape:left-[max(0.5rem,env(safe-area-inset-left,0px))] landscape:top-1/2 landscape:z-[220] landscape:h-11 landscape:w-11 landscape:-translate-y-1/2 ${isUIHidden ? 'opacity-0 pointer-events-none' : ''}`}
+                className={`${mobileNavButtonClass(canGoPrev)} portrait:hidden landscape:absolute landscape:left-[max(0.5rem,env(safe-area-inset-left,0px))] landscape:top-1/2 landscape:z-[220] landscape:h-10 landscape:w-10 landscape:-translate-y-1/2 ${isUIHidden ? 'opacity-0 pointer-events-none' : ''}`}
               >
                 <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
               </button>
@@ -1354,7 +1354,7 @@ const PlaceGalleryView = React.memo(({
                 onClick={handleNext}
                 disabled={!canGoNext}
                 aria-label={t('place.gallery.nextPhoto')}
-                className={`${mobileNavButtonClass(canGoNext)} portrait:hidden landscape:absolute landscape:right-[max(0.5rem,env(safe-area-inset-right,0px))] landscape:top-1/2 landscape:z-[220] landscape:h-11 landscape:w-11 landscape:-translate-y-1/2 ${isUIHidden ? 'opacity-0 pointer-events-none' : ''}`}
+                className={`${mobileNavButtonClass(canGoNext)} portrait:hidden landscape:absolute landscape:right-[max(0.5rem,env(safe-area-inset-right,0px))] landscape:top-1/2 landscape:z-[220] landscape:h-10 landscape:w-10 landscape:-translate-y-1/2 ${isUIHidden ? 'opacity-0 pointer-events-none' : ''}`}
               >
                 <ChevronRight className="h-6 w-6" strokeWidth={2.5} />
               </button>
@@ -1402,7 +1402,7 @@ const PlaceGalleryView = React.memo(({
                 <button
                   type="button"
                   onClick={() => handleDownload && handleDownload(selectedImg)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white landscape:h-10 landscape:w-10"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white landscape:h-10 landscape:w-10"
                   title={t('place.gallery.download')}
                   aria-label={t('place.gallery.download')}
                 >
@@ -1546,7 +1546,7 @@ const PlaceGalleryView = React.memo(({
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label={t('place.gallery.prevPhoto')}
-            className={`${mobileNavButtonClass(canGoPrev)} h-12 w-12 md:h-11 md:w-11`}
+            className={`${mobileNavButtonClass(canGoPrev)} h-12 w-12 md:h-10 md:w-10`}
           >
             <ChevronLeft className="h-7 w-7 md:h-6 md:w-6" strokeWidth={2.5} />
           </button>
@@ -1564,7 +1564,7 @@ const PlaceGalleryView = React.memo(({
             <button
               type="button"
               onClick={() => handleDownload && handleDownload(selectedImg)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur-md transition-all hover:bg-blue-600 hover:text-white"
               title={t('place.gallery.download')}
               aria-label={t('place.gallery.download')}
             >
@@ -1577,7 +1577,7 @@ const PlaceGalleryView = React.memo(({
             onClick={handleNext}
             disabled={!canGoNext}
             aria-label={t('place.gallery.nextPhoto')}
-            className={`${mobileNavButtonClass(canGoNext)} h-12 w-12 md:h-11 md:w-11`}
+            className={`${mobileNavButtonClass(canGoNext)} h-12 w-12 md:h-10 md:w-10`}
           >
             <ChevronRight className="h-7 w-7 md:h-6 md:w-6" strokeWidth={2.5} />
           </button>
@@ -1618,7 +1618,7 @@ const PlaceGalleryView = React.memo(({
           type="button"
           onClick={() => toggleFullScreen(fullScreenContainerRef)}
           aria-label={isFullScreen ? t('place.gallery.exitFullscreen') : t('place.gallery.fullscreen')}
-          className="hidden lg:flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-blue-300/60 hover:bg-blue-600/90 hover:ring-blue-300/40"
+          className="hidden lg:flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-blue-300/60 hover:bg-blue-600/90 hover:ring-blue-300/40"
         >
           {isFullScreen ? <Minimize2 size={22} strokeWidth={2.25} /> : <Maximize2 size={22} strokeWidth={2.25} />}
         </button>
@@ -1626,7 +1626,7 @@ const PlaceGalleryView = React.memo(({
           type="button"
           onClick={isFullScreen ? closeImageKeepFullscreen : () => setSelectedImg(null)}
           aria-label={t('place.gallery.close')}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40 md:h-11 md:w-11"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-[0_4px_24px_rgba(0,0,0,0.55)] ring-2 ring-white/25 backdrop-blur-md transition-all hover:border-red-300/60 hover:bg-red-500/90 hover:ring-red-300/40 md:h-10 md:w-10"
         >
           <X size={22} strokeWidth={2.5} />
         </button>

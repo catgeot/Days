@@ -37,7 +37,7 @@ export default function HomeMonthlyEntryLink() {
     <Link
       to={exploreTo}
       data-testid="home-monthly-entry-link"
-      className="group relative flex w-auto max-w-[14rem] min-h-11 items-center gap-2 rounded-xl border border-sky-400/40 bg-[#0f1418] px-2.5 py-2 shadow-[0_0_14px_rgba(56,189,248,0.14)] transition-colors touch-manipulation hover:border-sky-300/60 hover:bg-[#121a21] active:scale-[0.98]"
+      className="group relative flex w-auto max-w-[14rem] min-h-10 items-center gap-2 rounded-xl border border-sky-400/40 bg-[#0f1418] px-2.5 py-2 shadow-[0_0_14px_rgba(56,189,248,0.14)] transition-colors touch-manipulation hover:border-sky-300/60 hover:bg-[#121a21] active:scale-[0.98]"
       aria-label={ariaLabel}
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-400/35 bg-sky-500/15 text-sky-200 group-hover:bg-sky-500/25">

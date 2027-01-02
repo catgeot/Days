@@ -60,7 +60,7 @@ async function assertExplorePillPlacement(page, viewportLabel) {
   );
   expect(Math.abs(pillBox.bottom - scrollBox.bottom), `${viewportLabel} bottom align`).toBeLessThanOrEqual(2);
   expect(overlaps(pillBox, scrollBox), `${viewportLabel} no overlap scroll-top`).toBe(false);
-  expect(pillBox.height).toBeGreaterThanOrEqual(44);
+  expect(pillBox.height).totoBeGreaterThanOrEqual(40);
 
   const exploreModalOpen = (await page.locator('[class*="z-[200]"]').count()) > 0;
   const tabBar = page.getByTestId('home-category-bar');

@@ -1105,11 +1105,11 @@ test('like count is hidden at 10 and shown at 11, and the comment icon is absent
   assert.equal(like.getAttribute('aria-pressed'), 'true');
   assert.match(like.getAttribute('style') || '', /253,\s*164,\s*175/);
   assert.equal(document.querySelector('[data-testid="social-reel-like-count"]').textContent, '11');
-  assert.match(share.className, /h-11/);
-  assert.match(share.className, /w-11/);
+  assert.match(share.className, /h-10/);
+  assert.match(share.className, /w-10/);
   assert.match(share.className, /bg-black\/55/);
-  assert.match(like.className, /h-11/);
-  assert.match(like.className, /w-11/);
+  assert.match(like.className, /h-10/);
+  assert.match(like.className, /w-10/);
   assert.match(like.className, /bg-black\/55/);
   assert.match(document.querySelector('[data-testid="social-reel-rail"]').className, /gap-3/);
   assert.equal(document.querySelector('[data-testid="social-reel-credit-author"]').textContent, '저작자: 국가유산청');

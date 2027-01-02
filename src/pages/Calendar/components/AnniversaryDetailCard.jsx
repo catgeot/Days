@@ -76,7 +76,7 @@ export default function AnniversaryDetailCard({
           <Link
             to={placeHref}
             state={calendarReturnTo ? { returnTo: calendarReturnTo } : undefined}
-            className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-800 underline-offset-2 hover:underline"
+            className="mt-2 inline-flex min-h-[40px] items-center text-sm font-bold text-amber-800 underline-offset-2 hover:underline"
             data-testid="anniversary-place-link"
             onClick={() => {
               if (!calendarReturnTo) return;
@@ -138,7 +138,7 @@ export default function AnniversaryDetailCard({
       {blogSlug ? (
         <Link
           to={`/blog/e/${encodeURIComponent(blogSlug)}`}
-          className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900 hover:bg-amber-100"
+          className="mt-3 inline-flex min-h-[40px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900 hover:bg-amber-100"
           data-testid="anniversary-blog-link"
           onClick={() => {
             if (!calendarReturnTo) return;

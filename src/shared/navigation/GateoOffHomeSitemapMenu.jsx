@@ -24,7 +24,7 @@ const VARIANT_CLASS = {
 export default function GateoOffHomeSitemapMenu({
   variant = 'light',
   className = '',
-  /** 인라인 타이틀 행: flex 흐름은 36×36, 버튼 터치·시각은 44×44 (/blog·/social 로고 행과 동일 효과) */
+  /** 인라인 타이틀 행: flex 흐름은 36×36, 버튼 터치·시각은 40×40 (/blog·/social 로고 행과 동일 효과) */
   compactInline = false,
   placeQuickActions = null,
 }) {
@@ -46,7 +46,7 @@ export default function GateoOffHomeSitemapMenu({
   if (!enabled || mooniOpen) return null;
 
   const variantClass = VARIANT_CLASS[variant] || VARIANT_CLASS.light;
-  const buttonClass = `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${
+  const buttonClass = `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border touch-manipulation transition-colors active:scale-[0.98] ${variantClass} ${
     compactInline ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2' : className
   }`;
 

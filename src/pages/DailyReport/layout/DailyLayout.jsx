@@ -175,7 +175,7 @@ const DailyLayout = () => {
                 type="button"
                 data-logbook-header-profile
                 onClick={openProfile}
-                className="relative z-[1] flex min-h-11 max-w-[min(100vw-7rem,14rem)] items-center gap-1.5 rounded-lg px-1 py-1 touch-manipulation active:opacity-80"
+                className="relative z-[1] flex min-h-10 max-w-[min(100vw-7rem,14rem)] items-center gap-1.5 rounded-lg px-1 py-1 touch-manipulation active:opacity-80"
                 aria-expanded={profileOpen}
               >
                 {avatarUrl ? (
@@ -202,7 +202,7 @@ const DailyLayout = () => {
               type="button"
               data-logbook-header-login
               onClick={handleLogin}
-              className="min-h-11 shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 touch-manipulation active:opacity-80"
+              className="min-h-10 shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 touch-manipulation active:opacity-80"
             >
               {t('logbook.common.loginSignup')}
             </button>

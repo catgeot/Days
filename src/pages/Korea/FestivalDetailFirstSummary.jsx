@@ -32,7 +32,7 @@ function FestivalVenueKakaoDirections({ target }) {
       data-festival-venue-directions=""
       data-kakao-map-directions=""
       aria-label={t('place.directions.kakao.ariaLabel', { name: placeName })}
-      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-800/30 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-950 shadow-sm transition-colors hover:border-emerald-900/45 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+      className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-emerald-800/30 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-950 shadow-sm transition-colors hover:border-emerald-900/45 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
     >
       {t('place.directions.kakao.label')}
     </a>
@@ -68,10 +68,10 @@ function SummaryRow({ label, children, dataKey, singleLine = false, trailing = n
 }
 
 const officialLinkClass =
-  'flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-bold text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-100 min-[1280px]:h-11 min-[1280px]:w-auto min-[1280px]:shrink-0';
+  'flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-bold text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-100 min-[1280px]:h-10 min-[1280px]:w-auto min-[1280px]:shrink-0';
 
 const lodgingCtaClass =
-  'flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500 bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-600 min-[1280px]:h-11 min-[1280px]:w-auto min-[1280px]:shrink-0';
+  'flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500 bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-600 min-[1280px]:h-10 min-[1280px]:w-auto min-[1280px]:shrink-0';
 
 /**
  * @param {{

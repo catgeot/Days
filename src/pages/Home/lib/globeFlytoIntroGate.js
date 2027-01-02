@@ -23,7 +23,7 @@ export const GLOBE_INTRO_START_ZOOM = 0.55;
 /** Above rotate resume (2.4) and full marker reveal (3.0) so the pin stays put. */
 export const GLOBE_INTRO_END_ZOOM = 3.45;
 
-export const GLOBE_INTRO_SKIP_MIN_PX = 44;
+export const GLOBE_INTRO_SKIP_MIN_PX = 40;
 
 /** After first paint / LCP — intro work (import, flyTo) must not run before this. */
 export function waitForGlobeIntroPaintDeferral({ windowRef = typeof window !== 'undefined' ? window : null } = {}) {

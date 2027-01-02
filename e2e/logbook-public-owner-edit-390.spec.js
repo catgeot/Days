@@ -45,8 +45,8 @@ function defineViewportSuite({ tag, width, height, outDir }) {
       await expect(edit).toHaveAttribute('data-logbook-owner-edit-variant', 'public');
       await expect(edit).toContainText('수정');
       const box = await page.locator('[data-logbook-owner-edit]').boundingBox();
-      expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(box?.width ?? 0).totoBeGreaterThanOrEqual(40);
+      expect(box?.height ?? 0).totoBeGreaterThanOrEqual(40);
       await shot(page, outDir, 'owner-edit-visible.png', width, height);
     });
 

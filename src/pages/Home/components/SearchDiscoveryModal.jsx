@@ -1444,9 +1444,9 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
           type="button"
           data-testid="explore-header-close"
           onClick={onClose}
-          className="flex min-h-11 min-w-11 items-center gap-2.5 text-gray-400 transition-colors hover:text-white group md:min-h-0 md:min-w-0"
+          className="flex min-h-10 min-w-10 items-center gap-2.5 text-gray-400 transition-colors hover:text-white group md:min-h-0 md:min-w-0"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1] md:h-9 md:w-9">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] shadow-lg transition-all group-hover:scale-105 group-hover:bg-white/[0.1] md:h-9 md:w-9">
             <X size={24} className="md:hidden" />
             <X size={18} className="hidden md:block" />
           </div>
@@ -1475,10 +1475,10 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
               if (hasChoiceCards) return;
               setIsSearchHistoryOpen((prev) => !prev);
             }}
-            className="relative flex min-h-11 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-10"
+            className="relative flex min-h-10 items-center overflow-hidden rounded-2xl border border-white/[0.25] bg-white/[0.12] focus-within:bg-white/[0.15] md:h-10 md:min-h-0 md:max-h-10"
           >
             <Search size={20} className="ml-3 shrink-0 text-gray-300 md:ml-3 md:h-[18px] md:w-[18px]" />
-            <div className="relative min-h-11 min-w-0 flex-1 py-2 md:h-full md:min-h-0 md:py-2">
+            <div className="relative min-h-10 min-w-0 flex-1 py-2 md:h-full md:min-h-0 md:py-2">
               <span
                 data-testid="explore-search-hint"
                 aria-hidden="true"
@@ -1764,7 +1764,7 @@ const SearchDiscoveryModal = ({ isOpen, onClose, onSelect, onSearch, onAskMooni,
                   }
                 : undefined
             }
-            className={`fixed bottom-6 right-6 left-auto z-50 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-blue-500 max-md:[bottom:var(--explore-scroll-top-bottom-mobile,1.5rem)] md:bottom-10 md:right-10 md:h-14 md:w-14 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+            className={`fixed bottom-6 right-6 left-auto z-50 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-blue-500 max-md:[bottom:var(--explore-scroll-top-bottom-mobile,1.5rem)] md:bottom-10 md:right-10 md:h-14 md:w-14 ${showTopBtn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
             aria-label={t('home.explore.scrollTop')}
           >
             <ArrowUp size={24} />

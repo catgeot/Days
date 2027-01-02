@@ -234,15 +234,15 @@ test('visited agencies stay in the catalog and the home control does not rewrite
     assert.equal(homeLink.getAttribute('href'), getTravelAgencyHomeUrl('mrt'));
     assert.equal(homeLink.textContent.trim(), '홈');
     assert.equal(homeLink.getAttribute('aria-label'), '마이리얼트립 홈 열기');
-    assert.match(homeLink.className, /min-h-\[44px\]/);
-    assert.match(homeLink.className, /min-w-\[44px\]/);
+    assert.match(homeLink.className, /min-h-\[40px\]/);
+    assert.match(homeLink.className, /min-w-\[40px\]/);
     assert.match(homeLink.className, /border-amber/);
 
     const row = homeLink.parentElement;
     const removeBtn = row.querySelector('button[type="button"]');
     assert.ok(removeBtn, `${variant} visited row remove button`);
-    assert.match(removeBtn.className, /min-h-\[44px\]/);
-    assert.match(removeBtn.className, /min-w-\[44px\]/);
+    assert.match(removeBtn.className, /min-h-\[40px\]/);
+    assert.match(removeBtn.className, /min-w-\[40px\]/);
     assert.ok(
       row.className.includes(VISITED_ROW_ACTIONS_GAP),
       `${variant} visited row uses shared actions gap (${VISITED_ROW_ACTIONS_GAP})`,

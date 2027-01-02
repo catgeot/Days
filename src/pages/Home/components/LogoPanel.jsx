@@ -228,7 +228,7 @@ const LogoPanel = ({
                             className="group flex min-h-[3.25rem] flex-1 items-center justify-between gap-2 rounded-2xl border border-blue-500/40 bg-blue-600/10 px-3 py-2.5 transition-all hover:bg-blue-600/20 lg:min-h-0 lg:flex-1 lg:px-4 lg:py-3"
                           >
                             <span className="flex min-w-0 flex-1 items-center gap-3">
-                              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 lg:h-12 lg:w-12">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 lg:h-12 lg:w-12">
                                 <BookOpen size={22} className="shrink-0" />
                               </span>
                               <span className="flex min-w-0 flex-col gap-0.5 text-left">

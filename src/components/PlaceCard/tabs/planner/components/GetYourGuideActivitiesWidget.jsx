@@ -280,12 +280,12 @@ const GetYourGuideActivitiesWidget = ({
             type="button"
             data-tour-nearby-chip={candidate.query}
             aria-pressed={selected}
-            style={{ minHeight: 44, minWidth: 44 }}
+            style={{ minHeight: 40, minWidth: 40 }}
             onClick={(event) => {
               event.stopPropagation();
               setNearbyPick({ key: nearbyKey, index });
             }}
-            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-[13px] font-medium ${
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border px-3 text-[13px] font-medium ${
               selected
                 ? isBoxed
                   ? 'border-orange-400 bg-white text-orange-900'

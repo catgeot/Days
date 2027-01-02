@@ -636,7 +636,7 @@ export default function GlobeTourStrip({
               onClick={() => {
                 mobileListScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`absolute bottom-[max(2.25rem,calc(env(safe-area-inset-bottom)+1rem))] right-3 z-10 flex h-11 items-center gap-1 rounded-full border border-orange-300/50 bg-orange-500 px-3.5 text-black shadow-[0_4px_20px_rgba(249,115,22,0.45)] transition-all duration-300 active:scale-95 ${
+              className={`absolute bottom-[max(2.25rem,calc(env(safe-area-inset-bottom)+1rem))] right-3 z-10 flex h-10 items-center gap-1 rounded-full border border-orange-300/50 bg-orange-500 px-3.5 text-black shadow-[0_4px_20px_rgba(249,115,22,0.45)] transition-all duration-300 active:scale-95 ${
                 showMobileScrollTop
                   ? 'pointer-events-auto translate-y-0 opacity-100'
                   : 'pointer-events-none translate-y-3 opacity-0'

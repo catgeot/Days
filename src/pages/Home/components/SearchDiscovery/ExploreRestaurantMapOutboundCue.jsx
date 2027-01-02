@@ -35,7 +35,7 @@ export default function ExploreRestaurantMapOutboundCue({ item = null, name = ''
       rel="noopener noreferrer"
       aria-label={copy.aria}
       onClick={(event) => event.stopPropagation()}
-      className={`mt-1 inline-flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-0.5 py-1 text-[11px] font-medium text-orange-100/90 underline-offset-2 hover:underline ${className}`}
+      className={`mt-1 inline-flex min-h-10 flex-wrap items-center gap-x-1.5 gap-y-0.5 py-1 text-[11px] font-medium text-orange-100/90 underline-offset-2 hover:underline ${className}`}
     >
       <span className="inline-flex items-center gap-1">
         <ExternalLink size={12} className="shrink-0" aria-hidden="true" />

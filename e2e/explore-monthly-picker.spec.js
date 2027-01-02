@@ -100,7 +100,7 @@ test.describe('Explore monthly picker @defaultOn', () => {
     const scrollBox = await boundingBox(scrollToTop(page));
     expect(Math.abs(pillBox.bottom - scrollBox.bottom)).toBeLessThanOrEqual(2);
     expect(overlaps(pillBox, scrollBox)).toBe(false);
-    expect(pillBox.height).toBeGreaterThanOrEqual(44);
+    expect(pillBox.height).totoBeGreaterThanOrEqual(40);
   });
 
   test('floating pill bottom aligns with explore scroll-to-top (360x800)', async ({ page }) => {

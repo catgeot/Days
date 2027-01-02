@@ -583,7 +583,7 @@ const PlannerTab = ({
                             type="button"
                             data-testid="mooni-return-to-chat"
                             onClick={() => requestMooniChatRestore()}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-cyan-800 bg-cyan-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-cyan-800 transition-colors"
+                            className="inline-flex min-h-[40px] w-full items-center justify-center rounded-lg border border-cyan-800 bg-cyan-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-cyan-800 transition-colors"
                         >
                             {t('mooni.planner.backToChat')}
                         </button>

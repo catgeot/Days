@@ -162,7 +162,7 @@ describe('staleTabVersionReload', () => {
     assert.equal(source.includes('</script>'), false);
     assert.equal(source.includes(STALE_TAB_RELOAD_GUARD_PREFIX), true);
     assert.equal(source.includes('사이트가 업데이트됐어요'), true);
-    assert.equal(source.includes('min-height:44px'), true);
+    assert.equal(source.includes('min-height:40px'), true);
 
     const listeners = new Map();
     const store = new Map();

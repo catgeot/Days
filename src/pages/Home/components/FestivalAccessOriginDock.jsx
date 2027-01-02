@@ -313,8 +313,8 @@ export default function FestivalAccessOriginDock({
               onClick={() => onChip(row)}
               className={tone(
                 fresh,
-                `inline-flex shrink-0 items-center justify-center min-h-11 rounded-full border ${chipSize} py-1 font-medium touch-manipulation disabled:opacity-50 ${selected ? 'border-cyan-300 bg-cyan-500/30 text-cyan-50' : 'border-cyan-500/35 bg-cyan-950/30 text-cyan-100'}`,
-                `inline-flex shrink-0 items-center justify-center min-h-11 rounded-full border ${chipSize} py-1 font-medium touch-manipulation disabled:opacity-50 ${selected ? 'border-cyan-400 bg-cyan-50 text-cyan-800' : 'border-cyan-200 bg-white text-cyan-700'}`,
+                `inline-flex shrink-0 items-center justify-center min-h-10 rounded-full border ${chipSize} py-1 font-medium touch-manipulation disabled:opacity-50 ${selected ? 'border-cyan-300 bg-cyan-500/30 text-cyan-50' : 'border-cyan-500/35 bg-cyan-950/30 text-cyan-100'}`,
+                `inline-flex shrink-0 items-center justify-center min-h-10 rounded-full border ${chipSize} py-1 font-medium touch-manipulation disabled:opacity-50 ${selected ? 'border-cyan-400 bg-cyan-50 text-cyan-800' : 'border-cyan-200 bg-white text-cyan-700'}`,
               )}
             >
               {festivalOriginLabel(row, locale)}
@@ -332,8 +332,8 @@ export default function FestivalAccessOriginDock({
           }}
           className={tone(
             fresh,
-            `inline-flex shrink-0 items-center justify-center min-h-11 rounded-full border border-gray-500/55 bg-gray-800/90 ${chipSize} py-1 font-semibold text-gray-100 touch-manipulation disabled:opacity-50`,
-            `inline-flex shrink-0 items-center justify-center min-h-11 rounded-full border border-cyan-200 bg-white ${chipSize} py-1 font-semibold text-slate-600 touch-manipulation disabled:opacity-50`,
+            `inline-flex shrink-0 items-center justify-center min-h-10 rounded-full border border-gray-500/55 bg-gray-800/90 ${chipSize} py-1 font-semibold text-gray-100 touch-manipulation disabled:opacity-50`,
+            `inline-flex shrink-0 items-center justify-center min-h-10 rounded-full border border-cyan-200 bg-white ${chipSize} py-1 font-semibold text-slate-600 touch-manipulation disabled:opacity-50`,
           )}
         >
           {expanded ? t('mooni.chat.originCollapse') : t('mooni.chat.originMore')}
@@ -439,8 +439,8 @@ export default function FestivalAccessOriginDock({
             onKeyDown={onKeyDown}
             className={tone(
               fresh,
-              'h-11 min-w-0 flex-1 rounded-full border border-gray-600 bg-gray-800 px-3 text-[16px] text-white placeholder:text-gray-500 focus:border-cyan-400 focus:outline-none disabled:opacity-50',
-              'h-11 min-w-0 flex-1 rounded-full border border-cyan-200 bg-white px-3 text-[16px] text-slate-800 placeholder:text-slate-600 focus:border-cyan-400 focus:outline-none disabled:opacity-50',
+              'h-10 min-w-0 flex-1 rounded-full border border-gray-600 bg-gray-800 px-3 text-[16px] text-white placeholder:text-gray-500 focus:border-cyan-400 focus:outline-none disabled:opacity-50',
+              'h-10 min-w-0 flex-1 rounded-full border border-cyan-200 bg-white px-3 text-[16px] text-slate-800 placeholder:text-slate-600 focus:border-cyan-400 focus:outline-none disabled:opacity-50',
             )}
           />
           <button
@@ -451,8 +451,8 @@ export default function FestivalAccessOriginDock({
             onClick={onLocate}
             className={tone(
               fresh,
-              'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cyan-500/40 text-cyan-100 touch-manipulation disabled:opacity-50',
-              'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cyan-200 text-cyan-700 touch-manipulation disabled:opacity-50',
+              'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-cyan-500/40 text-cyan-100 touch-manipulation disabled:opacity-50',
+              'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-cyan-200 text-cyan-700 touch-manipulation disabled:opacity-50',
             )}
           >
             <MapPin size={18} aria-hidden />

@@ -125,9 +125,9 @@ for (const viewport of [
         ).toBeVisible({ timeout: 90_000 });
         const metrics = await measureVisibleMenuTrigger(page);
         expect(metrics).toBeTruthy();
-        expect(metrics.button.width).toBeGreaterThanOrEqual(44);
+        expect(metrics.button.width).totoBeGreaterThanOrEqual(40);
         expect(metrics.button.width).toBeLessThanOrEqual(46);
-        expect(metrics.button.height).toBeGreaterThanOrEqual(44);
+        expect(metrics.button.height).totoBeGreaterThanOrEqual(40);
         expect(metrics.button.height).toBeLessThanOrEqual(46);
         expect(metrics.icon?.width).toBeGreaterThanOrEqual(15);
         expect(metrics.icon?.width).toBeLessThanOrEqual(17);

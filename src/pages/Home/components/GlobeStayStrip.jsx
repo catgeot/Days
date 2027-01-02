@@ -822,7 +822,7 @@ function StayAgencyGuideLinks({
     ? 'break-keep text-[11px] font-semibold tracking-wide text-slate-100/90'
     : 'break-keep text-[13px] font-semibold tracking-wide text-slate-100';
   const linkClass = compact
-    ? 'group flex w-full min-h-[44px] items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-left text-slate-800 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100'
+    ? 'group flex w-full min-h-[40px] items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-left text-slate-800 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100'
     : 'group flex w-full min-h-[48px] items-center gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-left text-slate-800 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100';
 
   return (
@@ -1728,9 +1728,9 @@ export default function GlobeStayStrip({
     'inline-flex items-center justify-center rounded-xl border border-sky-300/40 bg-sky-500/20 px-3.5 py-2 text-[12px] font-semibold text-sky-50 transition-colors hover:bg-sky-500/30';
   /** 공식 안내와 나란히 둘 때 — 보조이되 폭·대비를 맞춤 */
   const tripcomCtaBesideAgencyDesktopClassName =
-    'inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-sky-200/70 bg-sky-500/40 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-sky-500/55';
+    'inline-flex w-full min-h-[40px] items-center justify-center gap-2 rounded-xl border border-sky-200/70 bg-sky-500/40 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-sky-500/55';
   const tripcomCtaBesideAgencyMobileClassName =
-    'inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-sky-200/70 bg-sky-500/40 px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-sky-500/55';
+    'inline-flex w-full min-h-[40px] items-center justify-center gap-2 rounded-xl border border-sky-200/70 bg-sky-500/40 px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-sky-500/55';
 
   const stayPanelCopy =
     status === 'error' ? getTripcomHotelErrorCopy() : getTripcomHotelEmptyCopy(location);
@@ -2199,7 +2199,7 @@ export default function GlobeStayStrip({
               onClick={() => {
                 mobileListScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`absolute bottom-[max(2.25rem,calc(env(safe-area-inset-bottom)+1rem))] right-3 z-10 flex h-11 items-center gap-1 rounded-full border border-amber-300/50 bg-amber-500 px-3.5 text-black shadow-[0_4px_20px_rgba(245,158,11,0.45)] transition-all duration-300 active:scale-95 ${
+              className={`absolute bottom-[max(2.25rem,calc(env(safe-area-inset-bottom)+1rem))] right-3 z-10 flex h-10 items-center gap-1 rounded-full border border-amber-300/50 bg-amber-500 px-3.5 text-black shadow-[0_4px_20px_rgba(245,158,11,0.45)] transition-all duration-300 active:scale-95 ${
                 showMobileScrollTop
                   ? 'pointer-events-auto translate-y-0 opacity-100'
                   : 'pointer-events-none translate-y-3 opacity-0'

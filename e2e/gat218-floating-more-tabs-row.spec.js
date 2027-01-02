@@ -117,7 +117,7 @@ async function coreTabRowLayoutMetrics(page) {
     if (entry) {
       const er = entry.getBoundingClientRect();
       const chevronZone = {
-        left: er.right - 44,
+        left: er.right - 40,
         top: er.top,
         right: er.right,
         bottom: er.bottom,

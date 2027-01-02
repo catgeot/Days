@@ -95,7 +95,7 @@ const PlaceMobileSecondaryNav = ({
   const pillClass = (active) =>
     `${
       compactPill
-        ? 'min-h-11 px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:px-1.5'
+        ? 'min-h-10 px-2 py-2 gap-1 text-[11px] leading-tight max-lg:text-[10.5px] max-lg:px-1.5'
         : 'px-3 py-1.5 gap-1.5 text-xs'
     } rounded-full transition-all duration-300 flex items-center font-bold group shrink-0 active:scale-95 ${
       active ? activePill : inactivePill

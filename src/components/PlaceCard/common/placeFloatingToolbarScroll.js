@@ -2,13 +2,13 @@
 
 export const FLOATING_TOOLBAR_SCROLL_COLLAPSE_PX = 48;
 
-export const FLOATING_TOOLBAR_BTN_PX = 44;
+export const FLOATING_TOOLBAR_BTN_PX = 40;
 
 const FLOATING_TOOLBAR_FAB_EDGE_INSET_PX = 8;
 const FLOATING_TOOLBAR_FAB_AFTER_TAB_GAP_PX = 6;
 
-/** 개요 단락 안 세로 메뉴(버튼 5 × 44px + gap)가 들어가는 최소 칸 높이. */
-export const OVERVIEW_MENU_SLOT_MIN_PX = 248;
+/** 개요 단락 안 세로 메뉴(버튼 5 × 40px + gap)가 들어가는 최소 칸 높이. */
+export const OVERVIEW_MENU_SLOT_MIN_PX = 228;
 
 export function intersectionAreaPx(a, b) {
   if (!a || !b) return 0;
@@ -254,7 +254,7 @@ export function measureFloatingToolbarHomeHintPosition() {
   }
   const measured = document.querySelector('[data-testid="place-floating-toolbar-home-hint"]');
   const measuredRect = measured?.getBoundingClientRect?.();
-  const height = measuredRect?.height > 0 ? measuredRect.height : 44;
+  const height = measuredRect?.height > 0 ? measuredRect.height : 40;
   let left = 12;
   let startTop = 64;
 

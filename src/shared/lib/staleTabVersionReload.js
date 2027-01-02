@@ -280,7 +280,7 @@ function showNotice(){
   btn.id='gateo-stale-bundle-fallback-btn';
   btn.type='button';
   btn.textContent='새로고침';
-  btn.style.cssText='margin-top:16px;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 20px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;';
+  btn.style.cssText='margin-top:16px;box-sizing:border-box;min-height:40px;min-width:40px;padding:0 20px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;';
   btn.addEventListener('click',function(){location.reload();});
   card.appendChild(title);
   card.appendChild(body);

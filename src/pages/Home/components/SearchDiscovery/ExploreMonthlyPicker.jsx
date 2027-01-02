@@ -27,7 +27,7 @@ const ExploreMonthlyPicker = ({ options, selectedMonthKey, onSelectMonth, langua
               type="button"
               data-testid={`explore-v2-monthly-picker-${option.monthKey}`}
               onClick={() => onSelectMonth(option.monthKey)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-2 text-white/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm px-2 text-white/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               aria-pressed={selected}
             >
               <span

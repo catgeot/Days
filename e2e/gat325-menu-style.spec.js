@@ -261,7 +261,7 @@ test.describe('GAT-325 — PC 마우스 그룹 전환 후 메뉴 유지', () => 
     expect(box).toBeTruthy();
     const centerX = Math.floor(box.x + box.width / 2);
     await page.mouse.move(centerX, Math.floor(box.y + 36));
-    await page.mouse.move(centerX, Math.floor(box.y + 44));
+    await page.mouse.move(centerX, Math.floor(box.y + 40));
 
     await moveMouseOutsideMenu(page);
     await page.waitForTimeout(POINTER_LEAVE_SETTLE_MS);

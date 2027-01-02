@@ -11,7 +11,7 @@ import {
 import { splitSocialReelCreditLines } from './socialReels.js';
 
 const RAIL_BUTTON =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-white shadow-[0_2px_8px_rgba(0,0,0,0.55)]';
+  'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/55 text-white shadow-[0_2px_8px_rgba(0,0,0,0.55)]';
 
 const SWIPE_PX = 48;
 const WHEEL_LOCK_MS = 420;

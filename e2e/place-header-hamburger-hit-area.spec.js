@@ -97,9 +97,9 @@ for (const viewport of [
 
         const metrics = await measureMenuTriggerHitArea(page);
         expect(metrics, 'visible menu trigger').toBeTruthy();
-        expect(metrics.box.width).toBeGreaterThanOrEqual(44);
+        expect(metrics.box.width).totoBeGreaterThanOrEqual(40);
         expect(metrics.box.width).toBeLessThanOrEqual(46);
-        expect(metrics.box.height).toBeGreaterThanOrEqual(44);
+        expect(metrics.box.height).totoBeGreaterThanOrEqual(40);
         expect(metrics.box.height).toBeLessThanOrEqual(46);
         expect(metrics.hitWidth).toBeGreaterThanOrEqual(43.5);
         expect(metrics.centerHit, 'center point must hit the trigger').toBe(true);

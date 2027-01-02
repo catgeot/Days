@@ -42,10 +42,10 @@ test.describe('explore topbar — close + search one row', () => {
     expect(closeBox).toBeTruthy();
     expect(searchBox).toBeTruthy();
     expect(Math.abs(closeBox.y - searchBox.y)).toBeLessThanOrEqual(4);
-    expect(closeBox.width).toBeGreaterThanOrEqual(44);
-    expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    expect(closeBox.width).totoBeGreaterThanOrEqual(40);
+    expect(closeBox.height).totoBeGreaterThanOrEqual(40);
     expect(closeBox.height).toBeLessThanOrEqual(46);
-    expect(searchBox.height).toBeGreaterThanOrEqual(44);
+    expect(searchBox.height).totoBeGreaterThanOrEqual(40);
     expect(searchBox.height).toBeLessThanOrEqual(46);
     expect(Math.abs(closeBox.height - searchBox.height)).toBeLessThanOrEqual(2);
     expect(searchBox.x).toBeGreaterThan(closeBox.x + closeBox.width - 4);

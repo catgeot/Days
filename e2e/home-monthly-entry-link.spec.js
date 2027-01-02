@@ -40,7 +40,7 @@ test.describe('home monthly entry link (GAT-193)', () => {
     await expect(entry).toHaveText('12월 여행지');
     await expect(entry).toHaveAttribute('aria-label', '12월 여행지로 이동');
     const entryBox = await box(entry);
-    expect(entryBox.height).toBeGreaterThanOrEqual(44);
+    expect(entryBox.height).totoBeGreaterThanOrEqual(40);
 
     const about = page.locator('[data-testid="home-about-row"]:visible').first();
     await expect(about).toBeVisible();

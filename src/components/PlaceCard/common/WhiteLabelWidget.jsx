@@ -73,7 +73,7 @@ const WhiteLabelWidget = ({
         <button
             type="button"
             onClick={handleOpen}
-            className="flex items-center justify-center gap-1.5 w-full mt-3 py-3 min-h-[44px] rounded-xl text-xs font-semibold transition-colors border bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
+            className="flex items-center justify-center gap-1.5 w-full mt-3 py-3 min-h-[40px] rounded-xl text-xs font-semibold transition-colors border bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
             aria-label="Trip.com 항공권 검색"
         >
             <Plane size={14} />

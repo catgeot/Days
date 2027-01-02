@@ -4012,7 +4012,7 @@ export default function FestivalDetailSheet({
           e.stopPropagation();
           sheetScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-      className={`fixed bottom-[max(3.6rem,calc(env(safe-area-inset-bottom)+2.85rem))] right-3 z-[45] flex h-11 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 md:hidden ${
+      className={`fixed bottom-[max(3.6rem,calc(env(safe-area-inset-bottom)+2.85rem))] right-3 z-[45] flex h-10 items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500 px-3.5 text-white shadow-[0_4px_18px_rgba(245,158,11,0.45)] transition-all duration-300 md:hidden ${
           showScrollTop && !lightboxOpen && !mooniOpen && !nestedSpotModalOpen
             ? 'pointer-events-auto translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-3 opacity-0'
@@ -4118,7 +4118,7 @@ export default function FestivalDetailSheet({
                   type="button"
                   {...lightboxControlProps(closeLightbox)}
                   aria-label={t('korea.festival.detail.lightboxClose')}
-                  className="relative z-30 flex h-11 w-11 min-h-11 min-w-11 touch-manipulation pointer-events-auto items-center justify-center rounded-full border-2 border-white bg-stone-950 text-white shadow-[0_2px_14px_rgba(0,0,0,0.72)]"
+                  className="relative z-30 flex h-10 w-10 min-h-10 min-w-10 touch-manipulation pointer-events-auto items-center justify-center rounded-full border-2 border-white bg-stone-950 text-white shadow-[0_2px_14px_rgba(0,0,0,0.72)]"
                 >
                   <X size={22} strokeWidth={2.5} className="pointer-events-none" aria-hidden="true" />
                 </button>
@@ -4162,7 +4162,7 @@ export default function FestivalDetailSheet({
                       type="button"
                       {...lightboxControlProps(() => stepLightbox(-1))}
                       aria-label={t('korea.festival.detail.lightboxPrev')}
-                      className="absolute left-0 top-1/2 z-20 flex h-11 w-11 min-h-11 min-w-11 -translate-y-1/2 touch-manipulation pointer-events-auto items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75"
+                      className="absolute left-0 top-1/2 z-20 flex h-10 w-10 min-h-10 min-w-10 -translate-y-1/2 touch-manipulation pointer-events-auto items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75"
                     >
                       <ChevronLeft size={22} className="pointer-events-none" aria-hidden="true" />
                     </button>
@@ -4170,7 +4170,7 @@ export default function FestivalDetailSheet({
                       type="button"
                       {...lightboxControlProps(() => stepLightbox(1))}
                       aria-label={t('korea.festival.detail.lightboxNext')}
-                      className="absolute right-0 top-1/2 z-20 flex h-11 w-11 min-h-11 min-w-11 -translate-y-1/2 touch-manipulation pointer-events-auto items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75"
+                      className="absolute right-0 top-1/2 z-20 flex h-10 w-10 min-h-10 min-w-10 -translate-y-1/2 touch-manipulation pointer-events-auto items-center justify-center rounded-full border border-white/20 bg-stone-900/55 text-white hover:bg-stone-900/75"
                     >
                       <ChevronRight size={22} className="pointer-events-none" aria-hidden="true" />
                     </button>

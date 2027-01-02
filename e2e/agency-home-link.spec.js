@@ -100,8 +100,8 @@ test('planner keeps a visited agency in the catalog and the home link preserves 
   if (!mobile) await expect(home).toHaveAttribute('rel', 'noopener');
 
   const box = await home.boundingBox();
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.width ?? 0).totoBeGreaterThanOrEqual(40);
+  expect(box?.height ?? 0).totoBeGreaterThanOrEqual(40);
 
   const row = home.locator('xpath=..');
   const body = row.locator('a[href]').first();

@@ -112,7 +112,7 @@ export function PlaceOnepageModeLinks({ setMediaMode }) {
         <button
           key={mode}
           type="button"
-          className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-sm font-semibold text-white ${PLACE_GALLERY_TEXT_ROW_OUTER_CLASS}`}
+          className={`flex min-h-10 w-full items-center justify-between px-3 text-left text-sm font-semibold text-white ${PLACE_GALLERY_TEXT_ROW_OUTER_CLASS}`}
           data-place-onpage-mode-link={mode}
           onClick={() => setMediaMode?.(mode)}
         >

@@ -173,7 +173,7 @@ test('가미고치 shows the corrected name while typing and opens the card on E
   await expect(suggestion).toBeVisible({ timeout: 20_000 });
   await expect(suggestion).toHaveText('가미코치');
   const box = await suggestion.boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.height).totoBeGreaterThanOrEqual(40);
   const remain = 4000 - (Date.now() - started);
   if (remain > 0) await page.waitForTimeout(remain);
   await expect(page.locator('[data-search-typo-notice]')).toHaveCount(0);
@@ -339,7 +339,7 @@ test('captures the opened card, the choice buttons, and loading without overlap'
     await expect(page.getByText('가미코치로 찾으셨나요?')).toHaveCount(0);
     for (const choice of await choices.all()) {
       const box = await choice.boundingBox();
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.height).totoBeGreaterThanOrEqual(40);
     }
     await saveShot(page, `search-direct-open-${shot.id}-choices.png`, shot);
     await choices.first().click();
@@ -386,7 +386,7 @@ async function expectTypoNoticeSeparator(page, shot) {
       dotRight: dr.right,
     };
   });
-  expect(layout.linkHeight).toBeGreaterThanOrEqual(44);
+  expect(layout.linkHeight).totoBeGreaterThanOrEqual(40);
   if (layout.sameLine) {
     expect(layout.dotVisible).toBe(true);
     expect(layout.dotLeft).toBeGreaterThanOrEqual(layout.sentenceRight - 1);
@@ -582,7 +582,7 @@ test('typing a typo for 4s keeps the card closed until Enter or the suggestion c
     await expect(suggestion).toBeVisible({ timeout: 20_000 });
     await expect(suggestion).toHaveText('가미코치');
     const box = await suggestion.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).totoBeGreaterThanOrEqual(40);
     const mooni = page.locator('[data-search-mooni-row]');
     if (await mooni.count()) {
       const mooniBox = await mooni.boundingBox();

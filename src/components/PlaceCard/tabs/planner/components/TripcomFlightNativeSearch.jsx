@@ -355,7 +355,7 @@ const TripcomFlightNativeSearch = ({
 
                 <button
                     type="submit"
-                    className="group relative mt-0.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2.5 font-bold text-white shadow-sm transition-all duration-200 hover:from-sky-600 hover:to-blue-700 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                    className="group relative mt-0.5 inline-flex min-h-[40px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2.5 font-bold text-white shadow-sm transition-all duration-200 hover:from-sky-600 hover:to-blue-700 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
                 >
                     <Search size={15} className="transition-transform group-hover:scale-110" />
                     <span className="text-sm tracking-wide">

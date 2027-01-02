@@ -30,17 +30,17 @@ export default function CalendarHubListCard({
       <h3 className="text-sm font-extrabold text-stone-900">{row.title}</h3>
       {row.sub ? <p className="mt-1 text-xs text-stone-600">{row.sub}</p> : null}
       {row.kind === 'anniversary' ? (
-        <span className="mt-2 inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800">
+        <span className="mt-2 inline-flex min-h-[40px] touch-manipulation items-center text-sm font-bold text-amber-800">
           {ctaLabels.anniversary}
         </span>
       ) : null}
       {row.kind === 'world-event' ? (
-        <span className="mt-2 inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800">
+        <span className="mt-2 inline-flex min-h-[40px] touch-manipulation items-center text-sm font-bold text-amber-800">
           {ctaLabels.worldEvent}
         </span>
       ) : null}
       {row.kind === 'festival' ? (
-        <span className="mt-2 inline-flex min-h-[44px] touch-manipulation items-center text-sm font-bold text-amber-800">
+        <span className="mt-2 inline-flex min-h-[40px] touch-manipulation items-center text-sm font-bold text-amber-800">
           {ctaLabels.festival}
         </span>
       ) : null}

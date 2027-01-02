@@ -31,7 +31,7 @@ const MrtDynamicLink = ({
             href={url}
             target={isMobileDevice() ? "_self" : "_blank"}
             rel="noopener noreferrer"
-            className={`flex items-center justify-center gap-1 w-full py-3 px-1 min-h-[44px] rounded-xl text-[11px] md:text-xs font-semibold transition-colors border overflow-hidden ${colorClass} ${isColSpan2 ? 'col-span-2' : ''}`}
+            className={`flex items-center justify-center gap-1 w-full py-3 px-1 min-h-[40px] rounded-xl text-[11px] md:text-xs font-semibold transition-colors border overflow-hidden ${colorClass} ${isColSpan2 ? 'col-span-2' : ''}`}
             aria-label={`${text} 검색`}
             onClick={() => {
                 trackPlaceBookingClick({

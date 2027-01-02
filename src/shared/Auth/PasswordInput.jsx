@@ -26,7 +26,7 @@ export default function PasswordInput({
       />
       <button
         type="button"
-        className="absolute inset-y-0 right-0 flex items-center justify-center min-w-[44px] min-h-[44px] px-2 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:text-gray-700"
+        className="absolute inset-y-0 right-0 flex items-center justify-center min-w-[40px] min-h-[40px] px-2 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:text-gray-700"
         aria-label={visible ? hideLabel : showLabel}
         aria-pressed={visible}
         onClick={() => setVisible((v) => !v)}

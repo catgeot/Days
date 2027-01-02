@@ -209,7 +209,7 @@ export default function PlaceScenicGateway({
             state={returnPath ? { returnTo: returnPath } : undefined}
             onClick={handleHubListClick}
             data-testid="place-scenic-view-all-count"
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 text-[13px] font-bold text-amber-100 hover:bg-amber-400/20"
+            className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 text-[13px] font-bold text-amber-100 hover:bg-amber-400/20"
           >
             {t('place.scenicGateway.viewAllCount', {
               hub: regionalHubLabel,
