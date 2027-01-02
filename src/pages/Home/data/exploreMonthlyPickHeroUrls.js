@@ -55,6 +55,8 @@ export const EXPLORE_MONTHLY_PICK_VERIFIED_HERO_URLS = {
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Venice_Carnival_-_Masked_Lovers_%282010%29.jpg/1280px-Venice_Carnival_-_Masked_Lovers_%282010%29.jpg',
   taipei:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg/1280px-Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg',
+  taebaek:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019%28AMJ%29.jpg/1280px-%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019%28AMJ%29.jpg',
   'nha-trang':
     'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Nha_Trang_Beach%2C_Vietnam.jpg/1280px-Nha_Trang_Beach%2C_Vietnam.jpg',
 };
@@ -87,6 +89,7 @@ export const EXPLORE_MONTHLY_PICK_HERO_OBJECT_POSITION = {
   guam: '50% 50%',
   venice: '50% 40%',
   taipei: '50% 42%',
+  taebaek: '50% 42%',
   'nha-trang': '50% 40%',
 };
 
@@ -118,6 +121,7 @@ export const EXPLORE_MONTHLY_PICK_HERO_INTRINSIC_SIZE = {
   guam: { width: 1280, height: 960 },
   venice: { width: 1280, height: 853 },
   taipei: { width: 1280, height: 853 },
+  taebaek: { width: 1280, height: 853 },
   'nha-trang': { width: 1280, height: 960 },
 };
 
@@ -265,6 +269,11 @@ export const EXPLORE_MONTHLY_PICK_PHOTO_CREDIT = {
     en: 'By Jirka Matousek · CC BY 2.0',
     filePageUrl:
       'https://commons.wikimedia.org/wiki/File:Pingxi_Sky_Lantern_Festival_2014_in_Taiwan.jpg',
+  },
+  taebaek: {
+    ko: '저작 칼빈500 · CC BY-SA 3.0',
+    en: 'By 칼빈500 · CC BY-SA 3.0',
+    filePageUrl: 'https://commons.wikimedia.org/wiki/File:%ED%83%9C%EB%B0%B1%EC%82%B0%EB%88%88%EC%B6%95%EC%A0%9C2019(AMJ).jpg',
   },
   'nha-trang': {
     ko: '저작 Ken Eckert · CC BY-SA 4.0',
