@@ -497,6 +497,7 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
   isPinVisible = true,
   onGlobeModeChange,
   hideTourControls = false,
+  hideMapChromeToolbar = false,
   focusSlug = null,
   onFatalError,
   highlightCategory = null,
@@ -3849,8 +3850,9 @@ const HomeGlobeMapbox = React.memo(forwardRef(({
       </Map>
       </div>
 
-      {!isZenMode && !hideTourControls && !(isMobileDevice && isTourMode(globeMode)) && (
+      {!isZenMode && !hideTourControls && !hideMapChromeToolbar && !(isMobileDevice && isTourMode(globeMode)) && (
         <div
+          data-testid="home-globe-map-toolbar"
           className="absolute z-[70] pointer-events-auto flex flex-col gap-1 right-3 top-16 md:top-8 md:right-[24.8%] md:gap-2 md:flex-row md:flex-wrap md:items-center"
           role="toolbar"
           aria-label="지도 도구"

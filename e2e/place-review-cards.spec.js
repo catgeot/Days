@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixtures.js';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 
 const assets = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/place-review-cards.json'), 'utf8'),
@@ -771,7 +772,7 @@ async function openStories(page, slug, mockOptions) {
   return section;
 }
 
-/** Production mirror (VERCEL_ENV=production) bakes onepage + floating toolbar on. */
+/** Production mirror (VERCEL_ENV=production) bakes onepage chrome; 세로 툴바는 지구본 홈만. */
 async function assertProductionOnepageChrome(page, viewportWidth) {
   await expect(page.locator('[data-place-header-secondary-tabs]')).toBeVisible();
   const headerTabLabels = await page.locator('[data-place-core-tabs-row]').evaluate((row) => (
@@ -801,8 +802,9 @@ async function assertProductionOnepageChrome(page, viewportWidth) {
   expect(legacyGalleryChipRow).toEqual([]);
 
   if (viewportWidth < 1024) {
-    await expect(page.getByTestId('place-floating-toolbar')).toBeVisible();
+    await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
   } else {
+    await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
     await expect(page.locator('#place-booking-core')).toBeVisible();
   }
 }

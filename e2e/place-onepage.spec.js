@@ -4,6 +4,7 @@
  * npx playwright test -c playwright.config.place-onepage.js
  */
 import { test, expect } from '@playwright/test';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 import { MRT_STAY_IGUAZU_CONTRACT_FIXTURE } from './fixtures/mrtStayIguazuContract.fixture.mjs';
 
 async function mockStays(page) {
@@ -390,15 +391,11 @@ test.describe('place onepage', () => {
     await expect(page.getByText('이 도시의 행사')).toHaveCount(0);
   });
 
-  test('390 — reviews entry shows expanded top floating toolbar (no bottom dock)', async ({ page }) => {
+  test('390 — reviews entry: no floating toolbar, header ☰ sitemap menu visible', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/place/iguazu-falls/reviews?lang=ko', { waitUntil: 'domcontentloaded' });
-    const toolbar = page.getByTestId('place-floating-toolbar');
-    await expect(toolbar).toBeVisible({ timeout: 60_000 });
-    await expect(toolbar).toHaveAttribute('data-floating-dock', 'top');
-    await expect(toolbar).toHaveAttribute('data-floating-folded', 'false');
+    await expectPlaceSitemapMenuWithoutFloatingToolbar(page, { timeout: 60_000 });
     await expect(page.getByTestId('place-floating-more')).toHaveCount(0);
-    await expect(page.getByTestId('place-floating-share')).toBeVisible();
     await expect(page.getByTestId('place-booking-shortcut')).toBeVisible();
   });
 

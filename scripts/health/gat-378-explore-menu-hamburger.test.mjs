@@ -21,10 +21,7 @@ test('off-home menu trigger uses 44px touch target', () => {
   assert.match(menu, /compactInline/);
   assert.match(menu, /inline-flex h-9 w-9/);
   const place = read('src/components/PlaceCard/panels/PlaceChatPanel.jsx');
-  assert.match(
-    place,
-    /min-w-0 flex-1 overflow-hidden[\s\S]*primaryName[\s\S]*<\/div>\s*\n\s*<GateoOffHomeSitemapMenu variant="dark" className="relative z-\[1\] shrink-0" compactInline \/>/,
-  );
+  assert.match(place, /min-w-0 flex-1 overflow-hidden[\s\S]*primaryName[\s\S]*<GateoOffHomeSitemapMenu[\s\S]*compactInline[\s\S]*placeQuickActions/);
   assert.doesNotMatch(place, /overflow-hidden max-lg:basis-0[\s\S]*<GateoOffHomeSitemapMenu/);
   assert.match(menu, /compactInline/);
   const korea = read('src/pages/Korea/index.jsx');

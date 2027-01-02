@@ -101,20 +101,13 @@ for (const place of PLACES) {
 test.describe('@floating-toolbar-on', () => {
   for (const place of PLACES) {
     for (const viewport of VIEWPORTS) {
-      test(`${place.path} @${viewport.width} — toolbar does not overlap MOONi`, async ({ page }) => {
+      test(`${place.path} @${viewport.width} — place floating toolbar removed`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto(`${place.path}?lang=ko`, { waitUntil: 'domcontentloaded' });
-        await expect(page.getByTestId('place-floating-toolbar')).toBeVisible({ timeout: 60_000 });
-        const bookmarkMode = viewport.width < 1024 ? 'mobile' : 'desktop';
-        const boxes = await collectChromeBoxes(page, bookmarkMode, { includeHome: false });
-        const toolbar = await page.getByTestId('place-floating-toolbar').boundingBox();
-        expect(toolbar).toBeTruthy();
-        for (const [key, box] of Object.entries(boxes)) {
-          expect(
-            boxesOverlap(toolbar, box),
-            `toolbar overlaps ${key}`,
-          ).toBe(false);
-        }
+        await expect(page.getByRole('button', { name: place.koTitle }).first()).toBeVisible({
+          timeout: 60_000,
+        });
+        await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
       });
     }
   }

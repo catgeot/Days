@@ -26,6 +26,7 @@ export default function GateoOffHomeSitemapMenu({
   className = '',
   /** 인라인 타이틀 행: flex 흐름은 36×36, 버튼 터치·시각은 44×44 (/blog·/social 로고 행과 동일 효과) */
   compactInline = false,
+  placeQuickActions = null,
 }) {
   const { t } = useTranslation();
   const enabled = isGateoSitemapMenuEnabled();
@@ -71,7 +72,12 @@ export default function GateoOffHomeSitemapMenu({
         trigger
       )}
       {open && Layer ? (
-        <Layer open={open} onClose={() => setOpen(false)} anchorRef={triggerRef} />
+        <Layer
+          open={open}
+          onClose={() => setOpen(false)}
+          anchorRef={triggerRef}
+          placeQuickActions={placeQuickActions}
+        />
       ) : null}
     </>
   );

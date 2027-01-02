@@ -266,6 +266,38 @@ jobs:
           DEV_SSL: '0'
         run: npx playwright test -c playwright.config.gat39-sitemap-menu.js --reporter=line
 
+  vertical-menu-placement-e2e:
+    name: Vertical menu placement E2E (Chromium · globe home vs place)
+    runs-on: ubuntu-24.04
+    needs: lint-and-build
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright — vertical menu placement
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-placeholder
+          VITE_GATEO_FLOATING_TOOLBAR: '1'
+          VITE_GATEO_SITEMAP_MENU: '1'
+          VITE_MAPBOX_TOKEN: pk.e2e-vertical-menu-placement-placeholder
+          CI: true
+          DEV_SSL: '0'
+        run: npx playwright test -c playwright.config.vertical-menu-placement.js --reporter=line
+
   ib-06-explore-style-chips-e2e:
     name: IB-06 explore style chips E2E (WebKit 390 · Chromium 1280)
     runs-on: ubuntu-24.04

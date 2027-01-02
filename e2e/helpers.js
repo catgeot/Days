@@ -49,3 +49,16 @@ export async function mooniOneChatTurn(page, message = '안녕') {
     await chatForm.locator('button[type="submit"]').click();
   }
 }
+
+/**
+ * 장소 화면: 플로팅 세로 툴바 없음 · 헤더 ☰ 통합 메뉴 트리거 보임.
+ * @param {Page} page
+ * @param {{ timeout?: number }} [opts]
+ */
+export async function expectPlaceSitemapMenuWithoutFloatingToolbar(page, opts = {}) {
+  const timeout = opts.timeout ?? 45_000;
+  await expect(page.getByTestId('place-floating-toolbar')).toHaveCount(0);
+  await expect(page.locator('[data-testid="gateo-sitemap-menu-trigger"]:visible').first()).toBeVisible({
+    timeout,
+  });
+}

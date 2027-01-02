@@ -361,7 +361,20 @@ const PlaceChatPanel = React.memo(({
                         {primaryName || location.name}
                      </button>
                      </div>
-                     <GateoOffHomeSitemapMenu variant="dark" className="relative z-[1] shrink-0" compactInline />
+                     <GateoOffHomeSitemapMenu
+                       variant="dark"
+                       className="relative z-[1] shrink-0"
+                       compactInline
+                       placeQuickActions={
+                         onGoHome
+                           ? {
+                               placeId: getPlaceUrlParam(location) || '',
+                               placeTitle: location?.name || '',
+                               onGoHome,
+                             }
+                           : null
+                       }
+                     />
                      <div className="hidden lg:block shrink-0 -mt-0.5 min-[1400px]:mr-0.5" data-testid="place-header-bookmark-desktop">
                          <BookmarkButton location={location} isBookmarked={isBookmarked} onToggle={onToggleBookmark} />
                      </div>

@@ -3,6 +3,7 @@
  * Mock place_chat_intro only (no gemini-proxy).
  */
 import { test, expect } from '@playwright/test';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -201,12 +202,13 @@ for (const [id, cfg] of Object.entries(FIXTURES)) {
 
       await expect(page.locator('[data-place-gallery-overview-toggle]')).toHaveCount(0);
       await expect(page.locator('[data-place-gallery-mobile-overview]')).toContainText(cfg.mooni.slice(0, 40));
+      await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
 
       const metrics = await overviewMetrics(page);
       expect(metrics.hasToggle).toBe(false);
       expect(metrics.hasClamp).toBe(false);
       expect(metrics.fullTextInDom).toBe(true);
-      expect(metrics.hasToolbar).toBe(true);
+      expect(metrics.hasToolbar).toBe(false);
       expect(metrics.paddingRight).toBeGreaterThanOrEqual(56);
       if (metrics.hasFacts) expect(metrics.overlapsFacts).toBe(false);
 

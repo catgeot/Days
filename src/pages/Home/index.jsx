@@ -2544,6 +2544,7 @@ function Home() {
           autoRotatePaused={globeRotatePaused}
           onGlobeModeChange={handleGlobeModeChange}
           hideTourControls={isTourCinema}
+          hideMapChromeToolbar={isPlaceRoute || isPlaceCardSummaryVisible}
           highlightCategory={category}
           categoryFaceEpoch={categoryFaceEpoch}
           focusSlug={globeFocusSlug}

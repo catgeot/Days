@@ -13,13 +13,11 @@ import PlaceGalleryFactsAndStories from '../common/PlaceGalleryFactsAndStories';
 import { VisitStoriesProvider } from '../hooks/VisitStoriesContext.jsx';
 import PlaceGalleryLocaleNoticeChips from './PlaceGalleryLocaleNoticeChips';
 import PlaceMonthlyReasonBox from '../common/PlaceMonthlyReasonBox';
-import PlaceOverviewMenuSlot from '../common/PlaceOverviewMenuSlot.jsx';
 import PlaceGalleryOverviewSkeleton from '../common/PlaceGalleryOverviewSkeleton.jsx';
 import {
   domesticPendingSkeletonMinPx,
   guessOverviewContentWidth,
 } from '../common/overviewSkeletonReserve.js';
-import { isGateoFloatingToolbarEnabled } from '../../../shared/gateoFeatureFlags.js';
 import { usePlaceDesktopLeftInfoLayout } from '../common/usePlaceDesktopLeftInfoLayout';
 
 export default function GalleryInfoOverviewScrollContent({
@@ -112,7 +110,6 @@ export default function GalleryInfoOverviewScrollContent({
 
   const restaurantPin = isExploreRestaurantItem(selectedPlace);
 
-  const menuSlotOn = isGateoFloatingToolbarEnabled();
   const showingPending = overviewHydrationPending && !fixedOverview;
   const measuring = showingPending && Boolean(String(overviewReserveText || '').trim());
   const pendingMinPx = showingPending
@@ -129,8 +126,7 @@ export default function GalleryInfoOverviewScrollContent({
         data-place-overview-prose-block=""
         className="rounded-2xl border border-white/10 bg-black/35 px-4 py-4 shadow-inner"
       >
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1 space-y-4">
+        <div className="min-w-0 space-y-4">
             <PlaceMonthlyReasonBox location={selectedPlace} />
             <PlaceGalleryLocaleNoticeChips
               showDescriptionInKoreanLabel={showDescriptionInKoreanLabel}
@@ -174,8 +170,6 @@ export default function GalleryInfoOverviewScrollContent({
                 <PlaceDirectionsLink target={directionsInputFromLocation(selectedPlace)} />
               </div>
             ) : null}
-          </div>
-          {menuSlotOn ? <PlaceOverviewMenuSlot /> : null}
         </div>
       </div>
 

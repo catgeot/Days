@@ -11,7 +11,7 @@ import {
   stashSitemapMenuMooniOpen,
 } from '../../pages/Home/lib/homeSitemapMenuAuthHandoff.js';
 
-export default function GateoOffHomeSitemapMenuLayer({ open, onClose, anchorRef }) {
+export default function GateoOffHomeSitemapMenuLayer({ open, onClose, anchorRef, placeQuickActions = null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const menuWrapRef = useRef(null);
@@ -100,6 +100,7 @@ export default function GateoOffHomeSitemapMenuLayer({ open, onClose, anchorRef 
           onOpenMooniChat={onOpenMooniChat}
           onOpenLogoPanel={onOpenLogoPanel}
           onLogout={onLogout}
+          placeQuickActions={placeQuickActions}
         />
       </div>
     </div>,

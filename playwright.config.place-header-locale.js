@@ -8,7 +8,8 @@ const baseOn = `http://127.0.0.1:${portOn}`;
 const sharedServerEnv = {
   VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || 'https://example.supabase.co',
   VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || 'e2e-anon-placeholder',
-  ...(process.env.VITE_MAPBOX_TOKEN ? { VITE_MAPBOX_TOKEN: process.env.VITE_MAPBOX_TOKEN } : {}),
+  VITE_MAPBOX_TOKEN: process.env.VITE_MAPBOX_TOKEN || 'pk.e2e-place-header-locale-placeholder',
+  VITE_GATEO_SITEMAP_MENU: '1',
 };
 
 export default defineConfig({

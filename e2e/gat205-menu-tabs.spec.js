@@ -2,6 +2,7 @@
  * GAT-205 — overview vs floating toolbar (0px overlap) · onepage header tabs 3개 통일
  */
 import { test, expect } from '@playwright/test';
+import { expectPlaceSitemapMenuWithoutFloatingToolbar } from './helpers.js';
 
 const CORE_TABS_KO = ['여행 스케치', '유튜브 영상', '리뷰'];
 const CORE_TABS_EN = ['Travel sketches', 'YouTube videos', 'Reviews'];
@@ -245,7 +246,7 @@ test.describe('GAT-205 menu · tabs', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/place/prague?lang=ko', { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await expect(page.locator('[data-place-overview-scroll]').first()).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('place-floating-toolbar')).toBeVisible();
+    await expectPlaceSitemapMenuWithoutFloatingToolbar(page);
     const metrics = await overlapGapPx(page, '[data-place-overview-scroll] p');
     expect(metrics.gap).toBeGreaterThanOrEqual(-0.5);
   });
