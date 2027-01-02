@@ -164,7 +164,7 @@ test.describe('vertical menu placement', () => {
       await page.waitForURL((url) => new URL(url).pathname === '/', { timeout: 15_000 });
     });
 
-    test(`${viewport.label} — share·홈·EN and collapse on one row (44px)`, async ({ page }) => {
+    test(`${viewport.label} — share·홈·EN and collapse on one row (40px)`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto(PLACE_PATH, { waitUntil: 'domcontentloaded' });
       await waitPlaceReady(page, PLACE_TITLE);

@@ -85,7 +85,7 @@ export default function HomeSitemapMenuPlaceQuickRow({ placeId, placeTitle = '',
         ·
       </span>
       <div data-testid="home-sitemap-menu-place-locale" className="shrink-0">
-        <LocaleToggle compact className="home-sitemap-menu-place-quick-btn !h-11 !w-11 !min-w-11 !px-0" />
+        <LocaleToggle compact className="home-sitemap-menu-place-quick-btn !h-10 !w-10 !min-w-10 !px-0" />
       </div>
     </div>
   );

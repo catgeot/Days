@@ -64,7 +64,7 @@ export async function expectPlaceSitemapMenuWithoutFloatingToolbar(page, opts = 
 }
 
 /**
- * 장소 통합 메뉴: 공유·홈·EN과 접힘(^)이 같은 줄 · 각 버튼 44px 이상.
+ * 장소 통합 메뉴: 공유·홈·EN과 접힘(^)이 같은 줄 · 각 버튼 40px 이상.
  * @param {Page} page
  */
 export async function expectPlaceSitemapMenuTopRowLayout(page) {
@@ -115,5 +115,5 @@ export async function expectPlaceSitemapMenuTopRowLayout(page) {
   });
   expect(metrics.ok, JSON.stringify(metrics)).toBe(true);
   expect(metrics.maxYDelta).toBeLessThanOrEqual(4);
-  expect(metrics.minSize).toBeGreaterThanOrEqual(44);
+  expect(metrics.minSize).toBeGreaterThanOrEqual(40);
 }
